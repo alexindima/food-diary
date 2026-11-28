@@ -4622,6 +4622,13 @@
               "Type": "boolean"
             },
             {
+              "Name": "FeedbackCandidatesOnly",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
+            },
+            {
               "Name": "From",
               "Location": "query",
               "Required": false,
@@ -25507,6 +25514,32 @@
       ]
     },
     {
+      "Name": "AdminUserDiaryActivityHttpResponse",
+      "Properties": [
+        {
+          "Name": "activeDayCount",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "lastMealAddedAtUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": true
+        },
+        {
+          "Name": "mealCount",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        }
+      ]
+    },
+    {
       "Name": "AdminUserHttpResponse",
       "Properties": [
         {
@@ -25596,6 +25629,12 @@
           "Type": "number",
           "Format": "double",
           "Nullable": true
+        },
+        {
+          "Name": "diaryActivity",
+          "Required": false,
+          "Reference": "#/components/schemas/AdminUserDiaryActivityHttpResponse",
+          "Nullable": false
         },
         {
           "Name": "email",

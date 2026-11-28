@@ -420,14 +420,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "fc9938997850f332cfdc45db79cfbcc57e0418e849a39ba1f22b2147792a84e4",
-          "reviewReason": "The full API contract adds the optional ExcludeRecipients query array and the optional isSourceVerified response field. Real host snapshot checks and SDK export passed. API compatibility found no breaking changes or new behavioral restrictions; the workflow guidance remains accurate."
+          "sha256": "3d39da68beab19f302e6e12a937ef02f4482f3cd41b5c750298294dae15a5dc9",
+          "reviewReason": "Reviewed the regenerated full and auth/admin Swagger snapshots. The only runtime changes are an optional false-default admin users query parameter and an optional diary activity response property with a new component schema. The real-host snapshot and admin SDK checks passed, and compatibility against abec48300ad36bbc525e97ac51c5f6b0e00de94f reported five additive changes, zero breaking changes and zero behavioral restrictions. Existing compatibility guidance still applies."
         }
       ],
-      "reason": "The full API contract adds the optional ExcludeRecipients query array and the optional isSourceVerified response field. Real host snapshot checks and SDK export passed. API compatibility found no breaking changes or new behavioral restrictions; the workflow guidance remains accurate.",
+      "reason": "Reviewed the regenerated full and auth/admin Swagger snapshots. The only runtime changes are an optional false-default admin users query parameter and an optional diary activity response property with a new component schema. The real-host snapshot and admin SDK checks passed, and compatibility against abec48300ad36bbc525e97ac51c5f6b0e00de94f reported five additive changes, zero breaking changes and zero behavioral restrictions. Existing compatibility guidance still applies.",
       "baseRef": "HEAD",
-      "gitHead": "ae591f2d9d519f74523ddeb2daff59a6385c32d7",
-      "reviewedAtUtc": "2026-11-25T14:20:05.6105225Z"
+      "gitHead": "abec48300ad36bbc525e97ac51c5f6b0e00de94f",
+      "reviewedAtUtc": "2026-11-28T19:28:17.3005614Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

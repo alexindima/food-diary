@@ -6,7 +6,7 @@ import type { AdminUserLoginDeviceSummaryHttpResponse } from '../../../shared/ap
 import type { AdminUserLoginEventHttpResponse } from '../../../shared/api/sdk/generated/model/admin-user-login-event-http-response';
 import type { AdminUserPremiumGrantHttpResponse } from '../../../shared/api/sdk/generated/model/admin-user-premium-grant-http-response';
 import type { AdminUserRoleAuditEventHttpResponse } from '../../../shared/api/sdk/generated/model/admin-user-role-audit-event-http-response';
-import { requireSdkFields } from '../../../shared/api/sdk/sdk-response';
+import { requireSdkFields, sdkMaybe } from '../../../shared/api/sdk/sdk-response';
 import {
     adminId,
     adminUtcInstant,
@@ -35,6 +35,10 @@ export function adminUserPremiumGrantFromSdk(response: AdminUserPremiumGrantHttp
 
 export function adminUserFromSdk(response: AdminUserHttpResponse): AdminUser {
     const value = requireSdkFields(response, ['id', 'isActive', 'isEmailConfirmed', 'createdOnUtc', 'roles']);
+    const diaryActivity = sdkMaybe(value.diaryActivity, activity => {
+        const { mealCount, activeDayCount, lastMealAddedAtUtc } = requireSdkFields(activity, ['mealCount', 'activeDayCount']);
+        return { mealCount, activeDayCount, lastMealAddedAtUtc: optionalAdminUtcInstant(lastMealAddedAtUtc) ?? null };
+    });
     return {
         ...value,
         email: value.email ?? null,
@@ -45,6 +49,7 @@ export function adminUserFromSdk(response: AdminUserHttpResponse): AdminUser {
         createdOnUtc: adminUtcInstant(value.createdOnUtc),
         deletedAt: optionalAdminUtcInstant(value.deletedAt),
         lastActiveAtUtc: optionalAdminUtcInstant(value.lastActiveAtUtc),
+        diaryActivity,
     };
 }
 

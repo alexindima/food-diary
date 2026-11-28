@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 4930,
-    "symbols": 4902,
-    "interfaceImplementationLinks": 222,
+    "sourceFiles": 4934,
+    "symbols": 4906,
+    "interfaceImplementationLinks": 223,
     "dependencyInjectionRegistrations": 81,
     "kinds": {
-      "class": 2532,
+      "class": 2533,
       "enum": 78,
-      "interface": 442,
-      "record": 1692,
+      "interface": 443,
+      "record": 1694,
       "record class": 5,
       "record struct": 144,
       "union": 9
@@ -34,14 +34,14 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 78,
-      "Other": 2071,
+      "Other": 2074,
       "Query": 313,
       "QueryHandler": 226,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 106,
       "Request": 190,
-      "Response": 285,
+      "Response": 286,
       "Service": 183,
       "Validator": 240,
       "ValueObject": 183,
@@ -1688,6 +1688,13 @@
       "line": 10
     },
     {
+      "name": "AdminUserDiaryActivityReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserDiaryActivityReader.cs",
+      "line": 10
+    },
+    {
       "name": "AdminUserRoleAuditRepository",
       "kind": "class",
       "role": "Repository",
@@ -3025,6 +3032,13 @@
       "line": 4
     },
     {
+      "name": "IAdminUserDiaryActivityReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Admin/Application.Abstractions/Common/IAdminUserDiaryActivityReader.cs",
+      "line": 5
+    },
+    {
       "name": "IAdminUserRoleAuditQuery",
       "kind": "interface",
       "role": "Query",
@@ -3225,6 +3239,13 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Admin/Application.Abstractions/Models/AdminRetentionReport.cs",
+      "line": 2
+    },
+    {
+      "name": "AdminUserDiaryActivity",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminUserDiaryActivity.cs",
       "line": 2
     },
     {
@@ -3939,7 +3960,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Admin/Application/Models/AdminUserModel.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "GetAdminAchievementDefinitionsQuery",
@@ -4373,7 +4394,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminUser/GetAdminUserQueryHandler.cs",
-      "line": 16
+      "line": 17
     },
     {
       "name": "GetAdminUserLoginEventsQuery",
@@ -4450,7 +4471,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminUsers/GetAdminUsersQueryHandler.cs",
-      "line": 13
+      "line": 16
     },
     {
       "name": "GetAdminUsersQueryValidator",
@@ -5643,11 +5664,18 @@
       "line": 2
     },
     {
+      "name": "AdminUserDiaryActivityHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Admin/Presentation/Responses/AdminUserDiaryActivityHttpResponse.cs",
+      "line": 2
+    },
+    {
       "name": "AdminUserHttpResponse",
       "kind": "record",
       "role": "Response",
       "path": "Modules/Admin/Presentation/Responses/AdminUserHttpResponse.cs",
-      "line": 2
+      "line": 4
     },
     {
       "name": "AdminUserLoginDeviceSummaryHttpResponse",
@@ -28439,7 +28467,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Users/Contracts/Common/UserAdministrationFilter.cs",
-      "line": 2
+      "line": 4
     },
     {
       "name": "UserAuthenticationErrors",
@@ -34461,6 +34489,13 @@
       "interfacePath": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IAdminSsoService.cs",
       "implementation": "AdminSsoService",
       "implementationPath": "Modules/Identity/Infrastructure/Authentication/AdminSsoService.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IAdminUserDiaryActivityReader",
+      "interfacePath": "Modules/Admin/Application.Abstractions/Common/IAdminUserDiaryActivityReader.cs",
+      "implementation": "AdminUserDiaryActivityReader",
+      "implementationPath": "FoodDiary.ReadModel.Composition/Admin/AdminUserDiaryActivityReader.cs",
       "confidence": "naming-convention"
     },
     {

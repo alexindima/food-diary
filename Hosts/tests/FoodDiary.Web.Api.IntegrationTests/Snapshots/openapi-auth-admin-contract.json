@@ -864,6 +864,13 @@
               "Type": "boolean"
             },
             {
+              "Name": "FeedbackCandidatesOnly",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
+            },
+            {
               "Name": "From",
               "Location": "query",
               "Required": false,

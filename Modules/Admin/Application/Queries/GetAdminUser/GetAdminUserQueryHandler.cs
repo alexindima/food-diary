@@ -11,10 +11,11 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadLatestWeightEntry;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Models;
+using FoodDiary.Modules.Admin.Application.Abstractions.Common;
 
 namespace FoodDiary.Modules.Admin.Application.Queries.GetAdminUser;
 
-public sealed class GetAdminUserQueryHandler(ISender userReadService)
+public sealed class GetAdminUserQueryHandler(ISender userReadService, IAdminUserDiaryActivityReader diaryActivity)
     : IQueryHandler<GetAdminUserQuery, Result<AdminUserModel>> {
     public async Task<Result<AdminUserModel>> Handle(
         GetAdminUserQuery query,
@@ -35,6 +36,7 @@ public sealed class GetAdminUserQueryHandler(ISender userReadService)
         return Result.Success(user.ToAdminModel() with {
             LatestWeightKg = latestWeight?.WeightKg,
             LatestWeightDate = latestWeight?.Date,
+            DiaryActivity = await diaryActivity.GetAsync(userId, cancellationToken),
         });
     }
 }

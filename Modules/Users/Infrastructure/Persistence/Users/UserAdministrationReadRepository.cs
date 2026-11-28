@@ -83,6 +83,9 @@ public sealed class UserAdministrationReadRepository(DbSet<User> users, DbSet<Us
         int pageNumber = PaginationPolicy.NormalizePage(page);
         int pageSize = PaginationPolicy.NormalizePageSize(limit, defaultPageSize: 1);
         IQueryable<User> filteredQuery = users.AsNoTracking().Where(user => user.Id != SystemContentOwner.Id);
+        if (filter.IncludedUserIds is { } includedUserIds) {
+            filteredQuery = filteredQuery.Where(user => includedUserIds.Contains(user.Id));
+        }
         if (filter.RegisteredFrom is { } registeredFrom) {
             var start = registeredFrom.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
             filteredQuery = filteredQuery.Where(user => user.CreatedOnUtc >= start);

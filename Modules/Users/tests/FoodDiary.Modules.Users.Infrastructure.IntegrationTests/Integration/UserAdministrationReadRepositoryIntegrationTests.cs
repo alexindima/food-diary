@@ -104,6 +104,36 @@ public sealed class UserAdministrationReadRepositoryIntegrationTests(PostgresDat
     }
 
     [RequiresDockerFact]
+    public async Task GetFilteredPagedReadModelsAsync_RestrictsCandidateIdsBeforeCountingAndPaging() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var first = User.Create("candidate-first@example.com", "hash");
+        var second = User.Create("candidate-second@example.com", "hash");
+        var excluded = User.Create("candidate-excluded@example.com", "hash");
+        context.Users.AddRange(first, second, excluded);
+        var registered = new DateTime(2032, 1, 10, 0, 0, 0, DateTimeKind.Utc);
+        context.Entry(first).Property(user => user.CreatedOnUtc).CurrentValue = registered.AddDays(2);
+        context.Entry(excluded).Property(user => user.CreatedOnUtc).CurrentValue = registered.AddDays(1);
+        context.Entry(second).Property(user => user.CreatedOnUtc).CurrentValue = registered;
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        var repository = new UserAdministrationReadRepository(context.Users, context.UserRoles);
+        var filter = new UserAdministrationFilter(IncludedUserIds: new[] { first.Id, second.Id });
+
+        (IReadOnlyList<UserAdminReadModel> items, int total) = await repository.GetFilteredPagedReadModelsAsync(
+            "candidate-", page: 2, limit: 1, UserAccountStatusFilter.Active, filter, CancellationToken.None);
+        (IReadOnlyList<UserAdminReadModel> emptyItems, int emptyTotal) = await repository.GetFilteredPagedReadModelsAsync(
+            search: null, page: 1, limit: 20, UserAccountStatusFilter.Active,
+            filter with { IncludedUserIds = Array.Empty<UserId>() }, CancellationToken.None);
+
+        Assert.Equal(second.Id.Value, Assert.Single(items).Id);
+        Assert.Multiple(
+            () => Assert.Equal(2, total),
+            () => Assert.Empty(emptyItems),
+            () => Assert.Equal(0, emptyTotal),
+            () => Assert.Empty(context.ChangeTracker.Entries()));
+    }
+
+    [RequiresDockerFact]
     public async Task GetPagedReadModelsAsync_PreservesStatusOrderingPagingAndDetachedRoles() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var oldest = User.Create("oldest@example.com", "hash");

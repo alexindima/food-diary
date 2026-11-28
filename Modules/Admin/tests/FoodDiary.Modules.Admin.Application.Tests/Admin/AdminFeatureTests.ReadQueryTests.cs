@@ -24,6 +24,7 @@ using FoodDiary.Modules.Admin.Application.Services;
 
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Admin.Application.Abstractions.Models;
+using FoodDiary.Modules.Admin.Application.Abstractions.Common;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminAiUsageSummary;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminAiPrompts;
@@ -64,7 +65,8 @@ public partial class AdminFeatureTests {
         var filter = new UserAdministrationFilter(Role: "Admin", EmailConfirmed: true);
         repository.GetFilteredPagedReadModelsAsync("filtered", 2, 10, UserAccountStatusFilter.All, filter, cancellation.Token)
             .Returns((new[] { user.ToAdminReadModel() }, 31));
-        var handler = new GetAdminUsersQueryHandler(RequestTestSender.Create(new GetFilteredUsersForAdministrationQueryHandler(repository), new GetUserForAdministrationQueryHandler(repository), new GetUsersForAdministrationQueryHandler(repository), new GetUserAdministrationSummaryQueryHandler(repository)));
+        var handler = new GetAdminUsersQueryHandler(RequestTestSender.Create(new GetFilteredUsersForAdministrationQueryHandler(repository), new GetUserForAdministrationQueryHandler(repository), new GetUsersForAdministrationQueryHandler(repository), new GetUserAdministrationSummaryQueryHandler(repository)),
+            Substitute.For<IAdminUserDiaryActivityReader>(), TimeProvider.System);
         Result<PagedResponse<AdminUserModel>> result = await handler.Handle(new GetAdminUsersQuery(2, 10, "filtered", UserAccountStatusFilter.All, filter), cancellation.Token);
         ResultAssert.Success(result);
         AdminUserModel actual = Assert.Single(result.Value.Data);
@@ -369,7 +371,7 @@ public partial class AdminFeatureTests {
     [Fact]
     public async Task GetAdminUserQueryHandler_WithEmptyUserId_ReturnsValidationFailure() {
         User user = CreateUserWithRoles("admin@example.com", [RoleNames.Admin]);
-        var handler = new GetAdminUserQueryHandler(new InMemoryUserRepository(user, [RoleNames.Admin]));
+        var handler = new GetAdminUserQueryHandler(new InMemoryUserRepository(user, [RoleNames.Admin]), Substitute.For<IAdminUserDiaryActivityReader>());
 
         Result<AdminUserModel> result = await handler.Handle(new GetAdminUserQuery(Guid.Empty), CancellationToken.None);
 
@@ -380,7 +382,7 @@ public partial class AdminFeatureTests {
     [Fact]
     public async Task GetAdminUserQueryHandler_WhenUserMissing_ReturnsNotFound() {
         User user = CreateUserWithRoles("admin@example.com", [RoleNames.Admin]);
-        var handler = new GetAdminUserQueryHandler(new InMemoryUserRepository(user, [RoleNames.Admin]));
+        var handler = new GetAdminUserQueryHandler(new InMemoryUserRepository(user, [RoleNames.Admin]), Substitute.For<IAdminUserDiaryActivityReader>());
 
         Result<AdminUserModel> result = await handler.Handle(new GetAdminUserQuery(Guid.NewGuid()), CancellationToken.None);
 
@@ -395,7 +397,10 @@ public partial class AdminFeatureTests {
         var repository = new InMemoryUserRepository(user, [RoleNames.Admin]) {
             LatestWeight = new WeightEntryModel(Guid.NewGuid(), user.Id.Value, recordedDate, 78.4),
         };
-        var handler = new GetAdminUserQueryHandler(repository);
+        IAdminUserDiaryActivityReader diaryReader = Substitute.For<IAdminUserDiaryActivityReader>();
+        var diaryActivity = new AdminUserDiaryActivity(3, 2, recordedDate);
+        diaryReader.GetAsync(user.Id, CancellationToken.None).Returns(diaryActivity);
+        var handler = new GetAdminUserQueryHandler(repository, diaryReader);
 
         Result<AdminUserModel> result = await handler.Handle(new GetAdminUserQuery(user.Id.Value), CancellationToken.None);
 
@@ -404,6 +409,7 @@ public partial class AdminFeatureTests {
         Assert.Equal("admin@example.com", result.Value.Email);
         Assert.Equal(78.4, result.Value.LatestWeightKg);
         Assert.Equal(recordedDate, result.Value.LatestWeightDate);
+        Assert.Equal(diaryActivity, result.Value.DiaryActivity);
         Assert.Contains(RoleNames.Admin, result.Value.Roles, StringComparer.Ordinal);
     }
 

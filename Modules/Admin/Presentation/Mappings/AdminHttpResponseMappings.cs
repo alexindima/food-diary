@@ -93,6 +93,9 @@ public static class AdminHttpResponseMappings {
             ) {
                 LatestWeightKg = model.LatestWeightKg,
                 LatestWeightDate = model.LatestWeightDate,
+                DiaryActivity = model.DiaryActivity is { } activity
+                    ? new AdminUserDiaryActivityHttpResponse(activity.MealCount, activity.ActiveDayCount, activity.LastMealAddedAtUtc)
+                    : null,
             };
         }
     }

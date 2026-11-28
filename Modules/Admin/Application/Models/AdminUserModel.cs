@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using FoodDiary.Modules.Admin.Application.Abstractions.Models;
 
 namespace FoodDiary.Modules.Admin.Application.Models;
 
@@ -58,4 +59,5 @@ public sealed record AdminUserModel(
     DateTime? LastActiveAtUtc = null) {
     public double? LatestWeightKg { get; init; }
     public DateTime? LatestWeightDate { get; init; }
+    public AdminUserDiaryActivity? DiaryActivity { get; init; }
 }

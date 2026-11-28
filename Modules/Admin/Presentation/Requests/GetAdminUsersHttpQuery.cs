@@ -21,4 +21,5 @@ public sealed record GetAdminUsersHttpQuery(
     DateOnly? LastLoginFrom = null,
     DateOnly? LastLoginTo = null,
     DateOnly? LastActiveFrom = null,
-    DateOnly? LastActiveTo = null);
+    DateOnly? LastActiveTo = null,
+    bool FeedbackCandidatesOnly = false);

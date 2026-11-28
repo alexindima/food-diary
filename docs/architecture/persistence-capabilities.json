@@ -1509,6 +1509,15 @@
       ],
       "reason": "ADR 0038: host-composed no-tracking SQL projection. Admin-only aggregate retention projection. No-tracking reads of account registration and meal creation timestamps; counts distinct users and mature calendar cohorts without returning identities or diary content. No aggregate writes or context escape. Explicit Meals Domain reference follows the existing Admin reporting adapter boundary under ADR 0029. Scanner marks composed IQueryable aliases as potentially tracked; both roots explicitly use AsNoTracking and only aggregates are materialized."
     },
+    "FoodDiary.ReadModel.Composition/Admin/AdminUserDiaryActivityReader.cs": {
+      "module": "ReadModelComposition",
+      "capabilities": [
+        "entity:Meal",
+        "entity:User",
+        "entity:UserActivity"
+      ],
+      "reason": "ADR 0038: Admin-only no-tracking counts and last creation timestamp for retained meals, and an ID-only candidate selection across account state, foreground activity and diary activity. No diary content, credentials, entity materialization or writes."
+    },
     "FoodDiary.ReadModel.Composition/Admin/AdminUserRoleAuditRepository.cs": {
       "module": "ReadModelComposition",
       "capabilities": [

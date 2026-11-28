@@ -5,6 +5,12 @@ export type AdminUserPremiumGrant = {
     reason: string;
 };
 
+export type AdminUserDiaryActivity = {
+    mealCount: number;
+    activeDayCount: number;
+    lastMealAddedAtUtc: AdminUtcInstant | null;
+};
+
 export type AdminUser = {
     id: AdminId<'user'>;
     email: string | null;
@@ -55,6 +61,7 @@ export type AdminUser = {
     createdOnUtc: AdminUtcInstant;
     deletedAt?: AdminUtcInstant | null;
     lastActiveAtUtc?: AdminUtcInstant | null;
+    diaryActivity?: AdminUserDiaryActivity | null;
     roles: string[];
     aiInputTokenLimit?: number;
     aiOutputTokenLimit?: number;

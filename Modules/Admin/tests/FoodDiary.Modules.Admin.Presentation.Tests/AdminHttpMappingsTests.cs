@@ -247,6 +247,24 @@ public sealed class AdminHttpMappingsTests {
     }
 
     [Fact]
+    public void GetAdminUsersHttpQuery_ToQuery_PreservesCandidateFilter() {
+        GetAdminUsersQuery query = new GetAdminUsersHttpQuery(FeedbackCandidatesOnly: true).ToQuery();
+
+        Assert.True(query.FeedbackCandidatesOnly);
+    }
+
+    [Fact]
+    public void AdminUser_ToHttpResponse_MapsOptionalDiaryActivity() {
+        var lastAdded = new DateTime(2032, 1, 20, 12, 0, 0, DateTimeKind.Utc);
+        AdminUserModel user = CreateUser(Guid.NewGuid(), lastAdded.AddDays(-1));
+        AdminUserModel detailedUser = user with { DiaryActivity = new AdminUserDiaryActivity(3, 2, lastAdded) };
+
+        Assert.Null(user.ToHttpResponse().DiaryActivity);
+        var expectedActivity = new AdminUserDiaryActivityHttpResponse(3, 2, lastAdded);
+        Assert.Equal(expectedActivity, detailedUser.ToHttpResponse().DiaryActivity);
+    }
+
+    [Fact]
     public void AdminQueryMappings_MapSimpleQueries() {
         var userId = Guid.NewGuid();
         var messageId = Guid.NewGuid();

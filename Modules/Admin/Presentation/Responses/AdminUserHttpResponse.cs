@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace FoodDiary.Modules.Admin.Presentation.Responses;
 
 public sealed record AdminUserHttpResponse(
@@ -55,4 +57,6 @@ public sealed record AdminUserHttpResponse(
     DateTime? LastActiveAtUtc = null) {
     public double? LatestWeightKg { get; init; }
     public DateTime? LatestWeightDate { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AdminUserDiaryActivityHttpResponse? DiaryActivity { get; init; }
 }

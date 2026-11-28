@@ -74,6 +74,7 @@ export * from './admin-sso-start-http-response';
 export * from './admin-template-revision-http-response';
 export * from './admin-user-create-http-request';
 export * from './admin-user-creation-http-response';
+export * from './admin-user-diary-activity-http-response';
 export * from './admin-user-http-response';
 export * from './admin-user-http-response-paged-http-response';
 export * from './admin-user-login-device-summary-http-response';

@@ -1758,6 +1758,14 @@
         "ROLES": "Role",
         "LAST_ACTIVE": "Last active",
         "ACTIVITY_UNKNOWN": "No data",
+        "DIARY_ACTIVITY": {
+            "TITLE": "Diary activity",
+            "MEAL_COUNT": "Total entries",
+            "ACTIVE_DAY_COUNT": "Days with additions (UTC)",
+            "LAST_ADDED": "Last entry added",
+            "NEVER_ADDED": "No entries yet"
+        },
+        "FEEDBACK_CANDIDATES_ONLY": "Feedback email candidates only",
         "PROFILE": "Full profile",
         "EDIT": "Edit account",
         "RELATED": "Related records",

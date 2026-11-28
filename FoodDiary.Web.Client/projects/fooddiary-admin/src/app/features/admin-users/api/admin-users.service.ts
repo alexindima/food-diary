@@ -60,7 +60,7 @@ export class AdminUsersService {
             .set('limit', limit)
             .set('status', filters['status'] ?? 'active');
         for (const [key, value] of Object.entries(filters)) {
-            if (value.length > 0) {
+            if (key !== 'feedbackCandidatesOnly' && value.length > 0) {
                 params = params.set(key, value);
             }
         }
@@ -70,7 +70,12 @@ export class AdminUsersService {
         }
 
         return this.sdk.client
-            .getAdminUsers({ version: this.sdk.version }, 'body', false, sdkRequestOptions(undefined, params))
+            .getAdminUsers(
+                { version: this.sdk.version, feedbackCandidatesOnly: filters['feedbackCandidatesOnly'] === 'true' ? true : undefined },
+                'body',
+                false,
+                sdkRequestOptions(undefined, params),
+            )
             .pipe(map(response => sdkPage(response, adminUserFromSdk)))
             .pipe(
                 map(response => ({

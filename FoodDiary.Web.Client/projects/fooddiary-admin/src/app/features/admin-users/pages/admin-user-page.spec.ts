@@ -1,10 +1,12 @@
 import { DOCUMENT } from '@angular/common';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter, UrlSegment } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit';
-import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import ruCore from '../../../../../../../assets/i18n/ru/core.json';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { adminCalendarDate, adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminUsersService } from '../api/admin-users.service';
@@ -217,6 +219,27 @@ describe('AdminUserPageComponent avatars', () => {
 });
 
 describe('AdminUserPageComponent', () => {
+    it.each([
+        { mealCount: 5, activeDayCount: 2, lastMealAddedAtUtc: adminUtcInstant('2026-01-29T23:45:00Z') },
+        { mealCount: 0, activeDayCount: 0, lastMealAddedAtUtc: null },
+    ])('renders the localized diary summary with $mealCount entries', async diaryActivity => {
+        const { fixture } = await createContextAsync(usersService => {
+            usersService.getUser.mockReturnValueOnce(of({ ...baseUser, diaryActivity }));
+        });
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('ru', ruCore);
+        await firstValueFrom(translate.use('ru'));
+        fixture.detectChanges();
+
+        expect(host(fixture).textContent).toContain('Активность дневника');
+        expect(detailField(fixture, 'Всего записей')).toBe(String(diaryActivity.mealCount));
+        expect(detailField(fixture, 'Дней с добавлениями (UTC)')).toBe(String(diaryActivity.activeDayCount));
+        expect(detailField(fixture, 'Последняя запись добавлена')).toBe(
+            diaryActivity.lastMealAddedAtUtc === null ? 'Записей ещё нет' : new Date(diaryActivity.lastMealAddedAtUtc).toLocaleString(),
+        );
+        expect(host(fixture).textContent).not.toContain('\uFFFD');
+    });
+
     it('renders a Telegram-only account without email or names', async () => {
         const telegramUser: AdminUser = {
             ...baseUser,

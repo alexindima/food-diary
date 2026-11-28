@@ -3,11 +3,13 @@ import type { AdminUser } from '../models/admin-user.models';
 export type DetailField = {
     label: string;
     value: string;
+    translateValue?: true;
 };
 
 export type DetailSection = {
     title: string;
     fields: DetailField[];
+    translateLabels?: true;
 };
 
 // eslint-disable-next-line max-lines-per-function -- Static account field metadata is kept together for review.
@@ -17,7 +19,7 @@ export function buildAdminUserSections(
     lastActiveLabel: string,
     unknownActivityLabel: string,
 ): DetailSection[] {
-    return [
+    const sections: DetailSection[] = [
         {
             title: 'Account',
             fields: [
@@ -112,6 +114,26 @@ export function buildAdminUserSections(
             ],
         },
     ];
+    const activity = currentUser.diaryActivity;
+    if (activity !== null && activity !== undefined) {
+        const lastAdded = activity.lastMealAddedAtUtc;
+        sections.push({
+            title: 'ADMIN_USER.DIARY_ACTIVITY.TITLE',
+            translateLabels: true,
+            fields: [
+                { label: 'ADMIN_USER.DIARY_ACTIVITY.MEAL_COUNT', value: String(activity.mealCount) },
+                { label: 'ADMIN_USER.DIARY_ACTIVITY.ACTIVE_DAY_COUNT', value: String(activity.activeDayCount) },
+                lastAdded === null
+                    ? {
+                          label: 'ADMIN_USER.DIARY_ACTIVITY.LAST_ADDED',
+                          value: 'ADMIN_USER.DIARY_ACTIVITY.NEVER_ADDED',
+                          translateValue: true,
+                      }
+                    : { label: 'ADMIN_USER.DIARY_ACTIVITY.LAST_ADDED', value: dateTime(lastAdded) },
+            ],
+        });
+    }
+    return sections;
 }
 
 function text(value: string | null | undefined): string {

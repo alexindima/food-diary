@@ -4,6 +4,7 @@ import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiDateInputComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
+import { FdUiCheckboxComponent } from 'fd-ui-kit/checkbox/fd-ui-checkbox';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { fdUiCoerceInputTextValue, FdUiInputComponent, type FdUiInputValue } from 'fd-ui-kit/input/fd-ui-input';
 import { FdUiSelectComponent, type FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
@@ -30,6 +31,7 @@ type UserListFilters = {
     emailConfirmed: string;
     lastActiveFrom: string;
     lastActiveTo: string;
+    feedbackCandidatesOnly: boolean;
 };
 
 type UserListRequest = { page: number; search: string | null; filters: Record<string, string> };
@@ -42,6 +44,7 @@ type UserListRequest = { page: number; search: string | null; filters: Record<st
         AdminPeriodControlComponent,
         TranslatePipe,
         FdUiButtonComponent,
+        FdUiCheckboxComponent,
         FdUiInputComponent,
         FdUiSelectComponent,
         AdminUsersTableComponent,
@@ -63,6 +66,7 @@ export class AdminUsersComponent {
     public readonly emailConfirmed = input(undefined, { transform: firstAdminQueryValue });
     public readonly lastActiveFrom = input(undefined, { transform: firstAdminQueryValue });
     public readonly lastActiveTo = input(undefined, { transform: firstAdminQueryValue });
+    public readonly feedbackCandidatesOnly = input(undefined, { transform: firstAdminQueryValue });
     public readonly period = input(undefined, { transform: firstAdminQueryValue });
     public readonly from = input(undefined, { transform: firstAdminQueryValue });
     public readonly to = input(undefined, { transform: firstAdminQueryValue });
@@ -75,6 +79,7 @@ export class AdminUsersComponent {
         emailConfirmed: this.emailConfirmed() ?? null,
         lastActiveFrom: this.lastActiveFrom() ?? null,
         lastActiveTo: this.lastActiveTo() ?? null,
+        feedbackCandidatesOnly: this.feedbackCandidatesOnly() ?? null,
     }));
     private readonly periodInputs = computed(() => ({ period: this.period() ?? null, from: this.from() ?? null, to: this.to() ?? null }));
     private readonly registrationPeriod = computed(() => adminPeriod(convertToParamMap(this.periodInputs())));
@@ -88,6 +93,7 @@ export class AdminUsersComponent {
             emailConfirmed: query.emailConfirmed ?? '',
             lastActiveFrom: query.lastActiveFrom ?? '',
             lastActiveTo: query.lastActiveTo ?? '',
+            feedbackCandidatesOnly: query.feedbackCandidatesOnly === 'true',
         };
     });
     private readonly request = linkedSignal(() => this.buildRequest());
@@ -131,6 +137,7 @@ export class AdminUsersComponent {
     protected readonly draftConfirmed = linkedSignal(() => this.draftDefaults().emailConfirmed);
     protected readonly draftLastActiveFrom = linkedSignal(() => this.draftDefaults().lastActiveFrom);
     protected readonly draftLastActiveTo = linkedSignal(() => this.draftDefaults().lastActiveTo);
+    protected readonly draftFeedbackCandidatesOnly = linkedSignal(() => this.draftDefaults().feedbackCandidatesOnly);
     protected readonly limit = ADMIN_USERS_PAGE_SIZE;
     protected readonly statusOptions: Array<FdUiSelectOption<AdminUserStatusFilter>> = [
         { value: 'active', label: 'Active users' },
@@ -174,6 +181,7 @@ export class AdminUsersComponent {
                 emailConfirmed: adminQueryValue(this.draftConfirmed()),
                 lastActiveFrom: adminQueryValue(this.draftLastActiveFrom()),
                 lastActiveTo: adminQueryValue(this.draftLastActiveTo()),
+                feedbackCandidatesOnly: this.draftFeedbackCandidatesOnly() ? 'true' : null,
                 page: this.draftPage(),
             },
         });
@@ -241,8 +249,15 @@ export class AdminUsersComponent {
     }
 
     private buildRequest(): UserListRequest | undefined {
-        const { page, search, ...filters } = this.appliedFilters();
+        const { page, search, feedbackCandidatesOnly, ...filters } = this.appliedFilters();
         const range = this.registrationPeriod();
-        return range === null ? undefined : { page, search: adminQueryValue(search.trim()), filters: { ...filters, ...range } };
+        if (range === null) {
+            return undefined;
+        }
+        const requestFilters: Record<string, string> = { ...filters, ...range };
+        if (feedbackCandidatesOnly) {
+            requestFilters['feedbackCandidatesOnly'] = 'true';
+        }
+        return { page, search: adminQueryValue(search.trim()), filters: requestFilters };
     }
 }

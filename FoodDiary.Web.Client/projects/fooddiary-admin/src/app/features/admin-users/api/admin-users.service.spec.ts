@@ -158,6 +158,16 @@ describe('AdminUsersService', () => {
         await expect(result).resolves.toEqual({ ...expected, items });
     });
 
+    it('sends the feedback candidates parameter together with the existing list filters', async () => {
+        const filters = { role: 'Support', feedbackCandidatesOnly: 'true' };
+        const result = firstValueFrom(service.getUsers(USERS_PAGE, USERS_LIMIT, null, filters));
+        const request = httpMock.expectOne(candidate => candidate.url === baseUrl);
+        expect(request.request.params.get('role')).toBe(filters.role);
+        expect(request.request.params.getAll('feedbackCandidatesOnly')).toEqual(['true']);
+        request.flush({ data: [], page: USERS_PAGE, limit: USERS_LIMIT, totalPages: 1, totalItems: 0 });
+        await expect(result).resolves.toMatchObject({ items: [] });
+    });
+
     it('should patch user update payload', () => {
         const payload = {
             isActive: false,
@@ -197,8 +207,14 @@ describe('AdminUsersService', () => {
     });
 
     it('should request user details by id', () => {
+        const diaryActivity = {
+            mealCount: 4,
+            activeDayCount: 2,
+            lastMealAddedAtUtc: adminUtcInstant('2026-01-04T14:18:00Z'),
+        };
         service.getUser(adminId<'user'>('u1')).subscribe(result => {
             expect(result.id).toBe('u1');
+            expect(result.diaryActivity).toEqual(diaryActivity);
         });
 
         const req = httpMock.expectOne(`${baseUrl}/u1`);
@@ -209,6 +225,7 @@ describe('AdminUsersService', () => {
             isActive: true,
             isEmailConfirmed: true,
             createdOnUtc: '2026-01-01T00:00:00Z',
+            diaryActivity,
             roles: [],
         });
     });

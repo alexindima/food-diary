@@ -159,6 +159,7 @@ describe('AdminUsersComponent activity', () => {
         expect(element.querySelectorAll('tbody td')[3].textContent.trim()).toBe('Нет данных');
         expect(element.textContent).toContain('Был активен с');
         expect(element.textContent).toContain('Был активен по');
+        expect(element.textContent).toContain('Только кандидаты на письмо');
         expect(element.textContent).not.toContain('\uFFFD');
     });
 
@@ -279,6 +280,63 @@ describe('AdminUsersComponent dialogs', () => {
         expect(navigate).toHaveBeenCalledTimes(EXPECTED_ACTION_COUNT);
         expect(navigate).toHaveBeenLastCalledWith(['/users', 'u1'], { queryParamsHandling: 'preserve' });
         expect(dialogService.open).not.toHaveBeenCalled();
+    });
+});
+
+describe('Admin users feedback candidates', () => {
+    beforeEach(async () => {
+        await setupComponentAsync();
+    });
+
+    it('applies and clears the feedback candidates filter, preserving the remaining URL filters', async () => {
+        const router = TestBed.inject(Router);
+        await router.navigate([], { queryParams: { page: SECOND_PAGE, role: 'Support' } });
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        const checkbox = root.querySelector<HTMLInputElement>('fd-ui-checkbox input');
+        if (checkbox === null) {
+            throw new Error('Expected the feedback candidates filter.');
+        }
+        expect(checkbox.labels).toHaveLength(1);
+        expect(checkbox.labels?.item(0).textContent).toContain('ADMIN_USER.FEEDBACK_CANDIDATES_ONLY');
+        const apply = findControl(root, '.admin-filter-bar > fd-ui-button button');
+        expect(checkbox.checked).toBe(false);
+        checkbox.click();
+        expect(router.url).not.toContain('feedbackCandidatesOnly');
+        apply.click();
+        await fixture.whenStable();
+
+        expect(router.parseUrl(router.url).queryParams).toMatchObject({ page: '1', role: 'Support', feedbackCandidatesOnly: 'true' });
+        expect(usersService.getUsers).toHaveBeenLastCalledWith(
+            FIRST_PAGE,
+            PAGE_SIZE,
+            null,
+            expect.objectContaining({ role: 'Support', feedbackCandidatesOnly: 'true' }),
+        );
+
+        checkbox.click();
+        apply.click();
+        await fixture.whenStable();
+
+        expect(router.url).not.toContain('feedbackCandidatesOnly');
+        expect(usersService.getUsers).toHaveBeenLastCalledWith(FIRST_PAGE, PAGE_SIZE, null, {
+            status: 'active',
+            role: 'Support',
+            emailConfirmed: '',
+            lastActiveFrom: '',
+            lastActiveTo: '',
+        });
+
+        await router.navigateByUrl('/?feedbackCandidatesOnly=true&role=Support');
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(checkbox.checked).toBe(true);
+        expect(usersService.getUsers).toHaveBeenLastCalledWith(
+            FIRST_PAGE,
+            PAGE_SIZE,
+            null,
+            expect.objectContaining({ role: 'Support', feedbackCandidatesOnly: 'true' }),
+        );
     });
 });
 

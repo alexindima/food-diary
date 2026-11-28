@@ -1336,6 +1336,14 @@
         "ROLES": "Роль",
         "LAST_ACTIVE": "Был активен",
         "ACTIVITY_UNKNOWN": "Нет данных",
+        "DIARY_ACTIVITY": {
+            "TITLE": "Активность дневника",
+            "MEAL_COUNT": "Всего записей",
+            "ACTIVE_DAY_COUNT": "Дней с добавлениями (UTC)",
+            "LAST_ADDED": "Последняя запись добавлена",
+            "NEVER_ADDED": "Записей ещё нет"
+        },
+        "FEEDBACK_CANDIDATES_ONLY": "Только кандидаты на письмо",
         "PROFILE": "Полный профиль",
         "EDIT": "Изменить аккаунт",
         "RELATED": "Связанные записи",

@@ -2456,6 +2456,25 @@
                 },
                 "type": "object"
             },
+            "AdminUserDiaryActivityHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "activeDayCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "lastMealAddedAtUtc": {
+                        "format": "date-time",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "mealCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "AdminUserHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
@@ -2515,6 +2534,14 @@
                         "format": "double",
                         "nullable": true,
                         "type": "number"
+                    },
+                    "diaryActivity": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminUserDiaryActivityHttpResponse"
+                            }
+                        ],
+                        "nullable": true
                     },
                     "email": {
                         "nullable": true,
@@ -14034,6 +14061,14 @@
                         "schema": {
                             "format": "date",
                             "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "FeedbackCandidatesOnly",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
                         }
                     },
                     {

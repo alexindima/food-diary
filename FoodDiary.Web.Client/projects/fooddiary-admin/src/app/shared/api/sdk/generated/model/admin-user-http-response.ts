@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { AdminUserDiaryActivityHttpResponse } from './admin-user-diary-activity-http-response';
 
 export interface AdminUserHttpResponse {
     activityLevel?: string;
@@ -22,6 +23,7 @@ export interface AdminUserHttpResponse {
     deletedAt?: string | null;
     desiredWaistCm?: number | null;
     desiredWeightKg?: number | null;
+    diaryActivity?: AdminUserDiaryActivityHttpResponse | null;
     email?: string | null;
     fastingCheckInFollowUpReminderHours?: number;
     fastingCheckInReminderHours?: number;

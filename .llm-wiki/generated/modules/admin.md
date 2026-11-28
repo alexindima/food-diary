@@ -220,14 +220,14 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: assembly-isolated
 - Declared owned entities: AdminImpersonationSession
-- Public contract files: 44
+- Public contract files: 46
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 44
-- Interfaces: 13
+- Public contract types: 46
+- Interfaces: 14
 - DTO/read-model/projection types: 15
 - Enums: 0
 - Exported repository-shaped contracts: 3
@@ -243,6 +243,7 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - `interface IAdminImpersonationSessionWriteRepository`
 - `interface IAdminMailInboxReader`
 - `interface IAdminRetentionReader`
+- `interface IAdminUserDiaryActivityReader`
 - `interface IAdminUserRoleAuditQuery`
 - `interface IAdminUserRoleAuditRepository`
 - `interface IBugAcknowledgementReceipts`
@@ -261,8 +262,7 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - `record AdminBugReportFilter`
 - `record AdminBugReportPage`
 - `record AdminDashboardMetrics`
-- `record AdminDashboardRevenuePoint`
-- ... 14 more type(s)
+- ... 16 more type(s)
 
 ## Focused Tests
 

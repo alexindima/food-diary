@@ -86,7 +86,7 @@ public static class AdminHttpQueryMappings {
                 query.EmailConfirmed.HasValue || query.LastLoginFrom.HasValue || query.LastLoginTo.HasValue || query.LastActiveFrom.HasValue || query.LastActiveTo.HasValue
                 ? new UserAdministrationFilter(query.From, query.To, query.Role, query.EmailConfirmed, query.LastLoginFrom, query.LastLoginTo, query.LastActiveFrom, query.LastActiveTo)
                 : null;
-            return new GetAdminUsersQuery(query.Page, query.Limit, query.Search, ResolveUserStatus(query), filter);
+            return new GetAdminUsersQuery(query.Page, query.Limit, query.Search, ResolveUserStatus(query), filter, query.FeedbackCandidatesOnly);
         }
     }
 
