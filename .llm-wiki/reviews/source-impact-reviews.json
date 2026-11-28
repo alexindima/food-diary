@@ -545,8 +545,8 @@
         },
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "dd0eea78ce46bdcc69245b23749b270a4b2bab23c4ce5e2de17d4a3dc471780e",
-          "reviewReason": "Follow the real browser credential value read to AuthLoginFormComponent after helper removal and the pending report transition to the ContentReports owner command after module extraction. Ambiguous substitution wording no longer expands globally to renderer terms, and generic transformation-utility ranking excludes browser autofill intent. Explicit write queries rank write-repository file roles ahead of read-only candidates. Both rules stay within the existing ranking budget and retrieval quality thresholds."
+          "sha256": "d2f90b97128ccc85ce915654d8e072f80ba949c9ad3e04d7f31b999bc62dca07",
+          "reviewReason": "Reviewed the existing application collection-reader signal against both ranking runtimes. Normalized query identity is now eligible for that one affinity check while the signal still requires both collection and read roles. The graph schema, freshness and parity rules are unchanged, and the full context-search evaluation passed."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -564,10 +564,10 @@
           "reviewReason": "Reviewed the ten HashSet collection expressions. SDK IL calls the same enumerable/comparer constructor; the linked SQLite reader preserves graph lookup and ranking. The 242 SQLite reader tests passed."
         }
       ],
-      "reason": "The frontend runtime-owner query retains all directly requested owners within its configured limit, ordering them by relevance. Exact component or template matches take precedence over adjacent directory fallback. The same SQLite source, live projection checks, consumer graph and query-only ranking apply.",
-      "baseRef": "f8be0c29dc00915b4be338268407c3240d9d2007",
-      "gitHead": "f8be0c29dc00915b4be338268407c3240d9d2007",
-      "reviewedAtUtc": "2026-11-23T09:27:05.4728769Z"
+      "reason": "Reviewed the existing application collection-reader signal against both ranking runtimes. Normalized query identity is now eligible for that one affinity check while the signal still requires both collection and read roles. The graph schema, freshness and parity rules are unchanged, and the full context-search evaluation passed.",
+      "baseRef": "6c340d523e3165adfd613c24d533fa257edc2cda",
+      "gitHead": "6c340d523e3165adfd613c24d533fa257edc2cda",
+      "reviewedAtUtc": "2026-11-28T22:33:58.1797263Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -1525,14 +1525,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "f8cebdc06fdf35ba2d95aaa91fba9b83e8d42413d2fc2629095c47bba3167142",
-          "reviewReason": "The topology changes only the source fingerprint and count after four production Admin C# files were added. The reader is scoped in the existing composition root and issues read-only database queries. The deployable host, worker, client, webhook, job and network inventories remain the same."
+          "sha256": "0c7c55efe697c102d31a4d809833be6666e3b79a259c63a44ab732d17b92997f",
+          "reviewReason": "The regenerated source fingerprint reflects indentation of the existing Admin diary read query. The source count and runtime inventory are unchanged. The patch has no non-whitespace changes in the C# reader."
         }
       ],
-      "reason": "The topology changes only the source fingerprint and count after four production Admin C# files were added. The reader is scoped in the existing composition root and issues read-only database queries. The deployable host, worker, client, webhook, job and network inventories remain the same.",
-      "baseRef": "abec48300",
-      "gitHead": "85ae8924c340b596ed52cce421f995a8d32d666b",
-      "reviewedAtUtc": "2026-11-28T22:15:51.0773084Z"
+      "reason": "The regenerated source fingerprint reflects indentation of the existing Admin diary read query. The source count and runtime inventory are unchanged. The patch has no non-whitespace changes in the C# reader.",
+      "baseRef": "6c340d523e3165adfd613c24d533fa257edc2cda",
+      "gitHead": "6c340d523e3165adfd613c24d533fa257edc2cda",
+      "reviewedAtUtc": "2026-11-28T22:33:59.6219323Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1541,8 +1541,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "dd0eea78ce46bdcc69245b23749b270a4b2bab23c4ce5e2de17d4a3dc471780e",
-          "reviewReason": "Reviewed the changed normalization and role rules against the security workflow. Explicit security discovery terms and safety-control families remain in place, and the focused security retrieval corpus still meets its gate."
+          "sha256": "d2f90b97128ccc85ce915654d8e072f80ba949c9ad3e04d7f31b999bc62dca07",
+          "reviewReason": "The changed affinity flag is restricted to the existing application collection-reader signal. Security controls, classification and runtime boundaries are unchanged. The full retrieval evaluation, including the security regression corpus, passed."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1550,10 +1550,10 @@
           "reviewReason": "Reviewed quality publication and source integrity behavior. Atomic replacement preserves complete JSON and bounded sharing retry without changing sensitive-data candidates or asserting security proof. Existing source hashing, command-family restrictions and read-only snapshot mutation rejection remain in force."
         }
       ],
-      "reason": "Reviewed the changed normalization and role rules against the security workflow. Explicit security discovery terms and safety-control families remain in place, and the focused security retrieval corpus still meets its gate.",
-      "baseRef": "4272a4de2c7890f7b604378c8b5ee5ee3f35cbdd",
-      "gitHead": "4272a4de2c7890f7b604378c8b5ee5ee3f35cbdd",
-      "reviewedAtUtc": "2026-11-23T09:11:40.0563303Z"
+      "reason": "The changed affinity flag is restricted to the existing application collection-reader signal. Security controls, classification and runtime boundaries are unchanged. The full retrieval evaluation, including the security regression corpus, passed.",
+      "baseRef": "6c340d523e3165adfd613c24d533fa257edc2cda",
+      "gitHead": "6c340d523e3165adfd613c24d533fa257edc2cda",
+      "reviewedAtUtc": "2026-11-28T22:34:00.4129830Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -1888,63 +1888,18 @@
     {
       "pageId": "workflow.query-context",
       "pagePath": ".llm-wiki/workflows/query-context.md",
-      "pageSha256": "102735042edf1a9568331b8d86d23e006f4d4649c39d401f231351591829325a",
+      "pageSha256": "98244933c7b6b26b334a70e9f48cf9ab7de08833f5465d8935de859219f810ef",
       "sources": [
         {
-          "path": ".llm-wiki/evals/context-search-probe-3.json",
-          "sha256": "d09ea2ea0b6dc4030a8291525d200b6c9e8e3e146f4af3a973c2b6bc82be3c66",
-          "reviewReason": "The source scenario still asks how translated validation errors are resolved for touched or changed Angular fields. The current query finds the live resolver first, and all retrieval thresholds pass for this corpus."
-        },
-        {
-          "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "fb16c9708fc9c36a8f751c3b10c4dfad79caf36ac32193e3a8b5f3b86f76af63",
-          "reviewReason": "Compared the regenerated catalog for eight moderation and four image routes. Their HTTP verbs, route templates and controller owners match the previous catalog. The refreshed line anchors locate the expression-bodied actions."
-        },
-        {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "dd0eea78ce46bdcc69245b23749b270a4b2bab23c4ce5e2de17d4a3dc471780e",
-          "reviewReason": "The shared ranking policy uses a bounded Database-only write-repository role and prevents browser autofill wording from matching unrelated renderer and transformation roles. The result remains navigation evidence and the same change-policy and Node/.NET parity checks apply."
-        },
-        {
-          "path": ".llm-wiki/tools/Build-LlmWikiCatalog.ps1",
-          "sha256": "05e14ff01e5a121611dd7775729f48c7e7a91fdbc03880a7a371a07899895f7d",
-          "reviewReason": "Reviewed the declared changed owners for .llm-wiki/workflows/query-context.md against the final script diff and relevant workflow claims. Wiki-only index vocabulary no longer adds product EF paths/checks. Explicit database intent and mixed product/Wiki paths retain required database planning; actual public planner fixtures exercise all three scopes. All other task packet/manifest/plan evidence remains derived from declared sources. Node read commands validate metadata and select rows/counts in one read transaction, except batch search which already owns its transaction. Direct .NET domain/runtime readers now share the same snapshot across all commands. A real scheduled WAL writer proves Node generation A remains A after B publishes; independent .NET writer stress rejects stale metadata and never returns B under A. Existing index shape, ranking, consumer and privacy semantics are unchanged; full144Node tests passed. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment."
-        },
-        {
-          "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "43fc5b403de5ebae3fd5d2babf3bcb8823f6303d15f14656181fed8046074d46",
-          "reviewReason": "The frontend runtime-owner query retains all directly requested owners within its configured limit, ordering them by relevance. Exact component or template matches take precedence over adjacent directory fallback. The same SQLite source, live projection checks, consumer graph and query-only ranking apply."
-        },
-        {
-          "path": ".llm-wiki/tools/Find-LlmWikiContext.ps1",
-          "sha256": "27c76c1319e4bc64aae797fc1cbde89bb1076055316453c8d99913723d8b8ac5",
-          "reviewReason": "Updated and reviewed the backend-only context contract: nested generic lookup honors the scoped mode, explicit frontend lookup retains TypeScript prerequisites, and cache identity distinguishes the modes. The cold fixture verifies successful backend design/topology and rejected unsupported frontend preparation without changing caller files."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "6efe7fcd84e15241a3b19c4a7a011913ef67fc8f0d58e3d508afd48e19b3ad21",
-          "reviewReason": "Reviewed the declared changed owners for .llm-wiki/workflows/query-context.md against the final script diff and relevant workflow claims. Wiki-only index vocabulary no longer adds product EF paths/checks. Explicit database intent and mixed product/Wiki paths retain required database planning; actual public planner fixtures exercise all three scopes. All other task packet/manifest/plan evidence remains derived from declared sources. Node read commands validate metadata and select rows/counts in one read transaction, except batch search which already owns its transaction. Direct .NET domain/runtime readers now share the same snapshot across all commands. A real scheduled WAL writer proves Node generation A remains A after B publishes; independent .NET writer stress rejects stale metadata and never returns B under A. Existing index shape, ranking, consumer and privacy semantics are unchanged; full144Node tests passed. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment."
-        },
-        {
-          "path": ".llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1",
-          "sha256": "d9c1df817d929aeb76b846f391695dedfe61825891d6dea65b531228a509d38e",
-          "reviewReason": "Reviewed repository catalog changes for net11.0 and SDK-provided dependencies. The context search and retrieval smoke groups passed with the new extractor and scoped input overlay."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-          "sha256": "0a53247610c88d7c0a4bd2f5c0c9ee9fde47a99288c4b0ee50cf4dfcc1fe41e4",
-          "reviewReason": "The same HashSet constructor still consumes the same ranking terms with the same ordinal comparer. No query or ranking rules change. The 242 SQLite reader tests passed."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs",
-          "sha256": "9f98e13d910ff1fbbe955ba9ecb1b5d171ffdb13275c90c86eb149699023a5dc",
-          "reviewReason": "Reviewed repository catalog changes for net11.0 and SDK-provided dependencies. The context search and retrieval smoke groups passed with the new extractor and scoped input overlay."
+          "sha256": "d2f90b97128ccc85ce915654d8e072f80ba949c9ad3e04d7f31b999bc62dca07",
+          "reviewReason": "Verified that the Russian paged Admin user query now ranks the outward Admin list handler first while the adjacent Users query still ranks its supporting handler first for the distinct reader role. All Probe 7 cases and the full evaluation passed in the Node and .NET ranking paths. Corpus expectations and thresholds are unchanged."
         }
       ],
-      "reason": "The frontend runtime-owner query retains all directly requested owners within its configured limit, ordering them by relevance. Exact component or template matches take precedence over adjacent directory fallback. The same SQLite source, live projection checks, consumer graph and query-only ranking apply.",
-      "baseRef": "f8be0c29dc00915b4be338268407c3240d9d2007",
-      "gitHead": "f8be0c29dc00915b4be338268407c3240d9d2007",
-      "reviewedAtUtc": "2026-11-23T09:27:07.4801836Z"
+      "reason": "Verified that the Russian paged Admin user query now ranks the outward Admin list handler first while the adjacent Users query still ranks its supporting handler first for the distinct reader role. All Probe 7 cases and the full evaluation passed in the Node and .NET ranking paths. Corpus expectations and thresholds are unchanged.",
+      "baseRef": "6c340d523e3165adfd613c24d533fa257edc2cda",
+      "gitHead": "6c340d523e3165adfd613c24d533fa257edc2cda",
+      "reviewedAtUtc": "2026-11-28T22:33:58.9338326Z"
     },
     {
       "pageId": "workflow.review-diff",

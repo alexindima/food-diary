@@ -26,8 +26,8 @@ public sealed class AdminUserDiaryActivityReader(ICompositionReadContext context
             user.CreatedOnUtc >= registeredSinceUtc && user.CreatedOnUtc <= inactiveThroughUtc &&
             (user.Activity == null || user.Activity.LastActiveAtUtc <= inactiveThroughUtc));
         IQueryable<Meal> meals = from meal in context.Meals.AsNoTracking()
-            join account in accounts on meal.UserId equals account.Id
-            select meal;
+                                 join account in accounts on meal.UserId equals account.Id
+                                 select meal;
 
         return await SummarizeActivity(meals)
             .Where(activity => activity.ActiveDayCount >= minimumActiveDays &&

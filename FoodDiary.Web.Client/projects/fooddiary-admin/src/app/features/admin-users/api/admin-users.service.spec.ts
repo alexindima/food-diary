@@ -230,6 +230,21 @@ describe('AdminUsersService', () => {
         });
     });
 
+    it('normalizes an omitted last meal timestamp for a user with no diary entries', async () => {
+        const result = firstValueFrom(service.getUser(adminId<'user'>('u1')));
+        httpMock.expectOne(`${baseUrl}/u1`).flush({
+            id: 'u1',
+            isActive: true,
+            isEmailConfirmed: true,
+            createdOnUtc: '2026-01-01T00:00:00Z',
+            diaryActivity: { mealCount: 0, activeDayCount: 0 },
+            roles: [],
+        });
+
+        const { diaryActivity } = await result;
+        expect(diaryActivity).toEqual({ mealCount: 0, activeDayCount: 0, lastMealAddedAtUtc: null });
+    });
+
     it('should filter login events by user id', () => {
         service.getLoginEvents(LOGIN_EVENTS_PAGE, LOGIN_EVENTS_LIMIT, null, { userId: 'u1' }).subscribe(result => {
             expect(result.items).toEqual([]);
