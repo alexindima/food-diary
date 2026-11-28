@@ -436,8 +436,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "268208c13d3bee05a4fb91545495b1d97f87e37fe1b3e350ea8c0ee6ace02c5c",
-          "reviewReason": "Reviewed the actual Recipes.Contracts reference in Admin presentation tests and Recipes.Infrastructure reference in JobManager tests against the executable dependency matrix. The regenerated architecture index reports zero dependency violations. Routed UI entries and direct test references follow the documented candidate rules."
+          "sha256": "1c4b58ebd3a7ae62c12be98d80efac40e31516c20679d220cffc062a717f139b",
+          "reviewReason": "The index adds RefundPolicyComponent as a lazy public route and therefore increases the routed and no-direct-spec counts by one. The application route integration suite exercises both anonymous locale routes. Project edges, dependency violations, cycles, untracked projects and selector reachability remain unchanged."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
@@ -460,10 +460,10 @@
           "reviewReason": "Reviewed the actual Recipes.Contracts reference in Admin presentation tests and Recipes.Infrastructure reference in JobManager tests against the executable dependency matrix. The regenerated architecture index reports zero dependency violations. Routed UI entries and direct test references follow the documented candidate rules."
         }
       ],
-      "reason": "Reviewed the actual Recipes.Contracts reference in Admin presentation tests and Recipes.Infrastructure reference in JobManager tests against the executable dependency matrix. The regenerated architecture index reports zero dependency violations. Routed UI entries and direct test references follow the documented candidate rules.",
-      "baseRef": "a99d23b505940158aab883157531027a8266b7d4",
-      "gitHead": "eb8e92f04a6dd358407c21ff9db677629f03c0fa",
-      "reviewedAtUtc": "2026-11-28T10:25:11.6181101Z"
+      "reason": "The index adds RefundPolicyComponent as a lazy public route and therefore increases the routed and no-direct-spec counts by one. The application route integration suite exercises both anonymous locale routes. Project edges, dependency violations, cycles, untracked projects and selector reachability remain unchanged.",
+      "baseRef": "abec48300",
+      "gitHead": "85ae8924c340b596ed52cce421f995a8d32d666b",
+      "reviewedAtUtc": "2026-11-28T22:15:49.9907503Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1322,8 +1322,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "aa70b796dd7a88d01e3116a91da7c399854dedcfe6ce40017c42077c0ed83233",
-          "reviewReason": "Traced the added LeaseToken candidate to the server-side recipe moderation worker lease. The value guards the current revision before publication and is cleared on completion or supersession. The provider receives moderation content and cancellation, and the workflow correctly marks index matches for source review."
+          "sha256": "4b55a2602348649281c337e3ebe5d0ece27d51abc96d836fecb83bc4f328369e",
+          "reviewReason": "Reviewed 51 source-line relocations in existing Admin credential, identity, health and private-content fields. Field classifications and the boundary, logging and external-transfer inventories are identical. The new diary aggregates and candidate filter use existing Admin-only read endpoints and add no persistence or provider transfers."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1336,10 +1336,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "Traced the added LeaseToken candidate to the server-side recipe moderation worker lease. The value guards the current revision before publication and is cleared on completion or supersession. The provider receives moderation content and cancellation, and the workflow correctly marks index matches for source review.",
-      "baseRef": "a99d23b505940158aab883157531027a8266b7d4",
-      "gitHead": "eb8e92f04a6dd358407c21ff9db677629f03c0fa",
-      "reviewedAtUtc": "2026-11-28T10:25:11.8921120Z"
+      "reason": "Reviewed 51 source-line relocations in existing Admin credential, identity, health and private-content fields. Field classifications and the boundary, logging and external-transfer inventories are identical. The new diary aggregates and candidate filter use existing Admin-only read endpoints and add no persistence or provider transfers.",
+      "baseRef": "abec48300",
+      "gitHead": "85ae8924c340b596ed52cce421f995a8d32d666b",
+      "reviewedAtUtc": "2026-11-28T22:15:50.5656168Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1525,14 +1525,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "b0812cac32505ddfa4e28290f4b543b92c1e8add335e11ee52dda4b6f856bfeb",
-          "reviewReason": "Regenerated and checked the runtime topology against 4931 current source files. The MailInbox detail path performs bounded DKIM lookup via the existing host after releasing the database reader. The documented runtime review starts at the inventory and follows the owning implementation for transports such as DNS."
+          "sha256": "f8cebdc06fdf35ba2d95aaa91fba9b83e8d42413d2fc2629095c47bba3167142",
+          "reviewReason": "The topology changes only the source fingerprint and count after four production Admin C# files were added. The reader is scoped in the existing composition root and issues read-only database queries. The deployable host, worker, client, webhook, job and network inventories remain the same."
         }
       ],
-      "reason": "Regenerated and checked the runtime topology against 4931 current source files. The MailInbox detail path performs bounded DKIM lookup via the existing host after releasing the database reader. The documented runtime review starts at the inventory and follows the owning implementation for transports such as DNS.",
-      "baseRef": "a99d23b505940158aab883157531027a8266b7d4",
-      "gitHead": "eb8e92f04a6dd358407c21ff9db677629f03c0fa",
-      "reviewedAtUtc": "2026-11-28T10:25:12.1135020Z"
+      "reason": "The topology changes only the source fingerprint and count after four production Admin C# files were added. The reader is scoped in the existing composition root and issues read-only database queries. The deployable host, worker, client, webhook, job and network inventories remain the same.",
+      "baseRef": "abec48300",
+      "gitHead": "85ae8924c340b596ed52cce421f995a8d32d666b",
+      "reviewedAtUtc": "2026-11-28T22:15:51.0773084Z"
     },
     {
       "pageId": "workflow-security-review",
