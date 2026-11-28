@@ -21,6 +21,7 @@ describe('Public site footer', () => {
             '/ru/contact',
             '/ru/privacy-policy',
             '/ru/terms-of-service',
+            '/ru/refund-policy',
             '/ru/guides/how-to-keep-a-food-diary',
             '/ru/guides/calories-in-homemade-meals',
         ]);
@@ -32,6 +33,7 @@ describe('Public site footer', () => {
         fixture.componentRef.setInput('path', '/about');
         fixture.detectChanges();
         expect(legalLinks(root)).toContain('/privacy-policy');
+        expect(legalLinks(root)).toContain('/refund-policy');
         expect(legalLinks(root)).toContain('/guides/how-to-keep-a-food-diary');
     });
 

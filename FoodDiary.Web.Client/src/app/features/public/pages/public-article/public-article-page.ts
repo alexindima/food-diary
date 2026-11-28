@@ -20,6 +20,7 @@ export class PublicArticlePageComponent {
     protected readonly home = localizedPublicPath('/', publicSiteLocale(this.router.url));
     protected readonly pricingPath = localizedPublicPath('/pricing', publicSiteLocale(this.router.url));
     protected readonly supportEmail = environment.supportEmail;
+    protected readonly publicPremiumPrices = { monthly: '$7.99', yearly: '$69.99' } as const;
     protected readonly isPricing = computed(() => this.publicPageKey() === 'PUBLIC_PAGES.PRICING');
     protected readonly isContact = computed(() => this.publicPageKey() === 'PUBLIC_PAGES.CONTACT');
     protected readonly sections = computed(() => {

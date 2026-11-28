@@ -14,12 +14,12 @@
     </header>
 
     @if (isPricing()) {
-        <!-- TODO(public-pricing): connect real localized prices only after the payment integration is ready.
-             Acceptance and rollout notes: docs/plans/PUBLIC_SITE_PRICING.md. -->
-        <aside class="public-article__next" role="status">
-            <h2>{{ 'PUBLIC_PAGES.PRICING.AVAILABILITY_TITLE' | translate }}</h2>
+        <section class="public-article__next" aria-labelledby="public-pricing-title">
+            <h2 id="public-pricing-title">{{ 'PUBLIC_PAGES.PRICING.PRICE_TITLE' | translate }}</h2>
+            <p>{{ 'PUBLIC_PAGES.PRICING.MONTHLY_PRICE' | translate: { price: publicPremiumPrices.monthly } }}</p>
+            <p>{{ 'PUBLIC_PAGES.PRICING.YEARLY_PRICE' | translate: { price: publicPremiumPrices.yearly } }}</p>
             <p>{{ 'PUBLIC_PAGES.PRICING.AVAILABILITY_TEXT' | translate }}</p>
-        </aside>
+        </section>
         <div class="public-article__table-wrap">
             <table>
                 <caption>

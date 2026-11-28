@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { environment } from '../../../../../environments/environment';
-import { localizedPublicPath, publicSiteLocale } from '../../../../config/public-site-paths';
+import { localizedPublicPath, publicSiteLocale, REFUND_POLICY_PATH } from '../../../../config/public-site-paths';
 
 @Component({
     selector: 'fd-terms-of-service',
@@ -15,6 +15,7 @@ import { localizedPublicPath, publicSiteLocale } from '../../../../config/public
 export class TermsOfServiceComponent {
     private readonly locale = publicSiteLocale(inject(Router).url);
     protected readonly privacyPath = localizedPublicPath('/privacy-policy', this.locale);
+    protected readonly refundPath = localizedPublicPath(REFUND_POLICY_PATH, this.locale);
     protected readonly supportEmail = environment.supportEmail;
     protected readonly operator = {
         name: 'DMITRII ALEKSIN',

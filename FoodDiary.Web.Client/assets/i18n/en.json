@@ -2203,6 +2203,7 @@
             "CONTACT": "Contact",
             "PRIVACY_POLICY": "Privacy policy",
             "TERMS_OF_SERVICE": "Terms of service",
+            "REFUND_POLICY": "Refund policy",
             "HOW_TO_KEEP_A_FOOD_DIARY": "How to keep a food diary",
             "CALORIES_IN_HOMEMADE_MEALS": "Homemade meal calories"
         }
@@ -4724,7 +4725,7 @@
             "TITLE": "Food Diary plans: free and Premium",
             "DESCRIPTION": "Keep your food diary manually for free. Premium adds AI recognition from photos, typed descriptions and voice, with usage allowances shown in your account.",
             "ACTION": "Start with the free diary",
-            "NEXT": "Start with free manual tracking while online payments are being prepared.",
+            "NEXT": "Start tracking your meals manually with a free account.",
             "SECTIONS": {
                 "FIRST": {
                     "TITLE": "Free manual tracking",
@@ -4736,7 +4737,7 @@
                 },
                 "THIRD": {
                     "TITLE": "Monthly or yearly subscription",
-                    "TEXT": "Monthly and yearly options are planned for Premium. Prices, renewal terms and the payment form will be published after the payment integration is connected. No payment is required to create an account and start manual tracking."
+                    "TEXT": "When paid subscriptions launch, Paddle will show the final total and renewal terms before you confirm your purchase."
                 },
                 "FOURTH": {
                     "TITLE": "Trial and usage allowances",
@@ -4778,8 +4779,10 @@
                     "PREMIUM": "Current allowance shown in account"
                 }
             },
-            "AVAILABILITY_TITLE": "Online payments are not available yet",
-            "AVAILABILITY_TEXT": "You can create an account and use manual tracking for free. Paid plans and prices will appear here when online payments are connected."
+            "PRICE_TITLE": "Premium launch pricing (USD)",
+            "MONTHLY_PRICE": "{{ price }} per month",
+            "YEARLY_PRICE": "{{ price }} per year",
+            "AVAILABILITY_TEXT": "Checkout through Paddle will be available when paid subscriptions launch."
         },
         "AI": {
             "EYEBROW": "Photo, text and voice",
@@ -4948,6 +4951,28 @@
         "PRIVACY": {
             "TITLE": "Privacy and personal data",
             "TEXT": "The Privacy Policy explains how Food Diary uses personal data and how you can manage your privacy choices, export your data or delete your account."
+        }
+    },
+    "REFUND_POLICY": {
+        "TITLE": "Food Diary Refund Policy",
+        "DESCRIPTION": "This policy explains how to request a refund and cancel renewal for Food Diary Premium purchases made through Paddle.",
+        "PADDLE_SUPPORT_LINK": "Paddle buyer support",
+        "ELIGIBILITY": {
+            "TITLE": "When a refund is available",
+            "TEXT": "Paddle is the authorized reseller for these purchases. Eligibility and deadlines depend on your purchase, applicable law, and Paddle’s Refund Policy. Paddle may also grant a refund at its discretion.",
+            "PADDLE_POLICY_LINK": "Paddle Refund Policy"
+        },
+        "REQUEST": {
+            "TITLE": "How to request a refund",
+            "TEXT": "Follow the support link on your Paddle receipt, or visit Paddle buyer support and choose “Request refund”. Have your Food Diary account email and the transaction reference from your receipt ready."
+        },
+        "CANCELLATION": {
+            "TITLE": "How to stop automatic renewal",
+            "TEXT": "Open the subscription management link in your Paddle purchase confirmation email and choose “Cancel subscription” in the Paddle Customer Portal. You can also request cancellation through Paddle buyer support. Cancellation takes effect at the end of your current billing period and stops future charges. To have a payment reviewed, submit a separate refund request."
+        },
+        "CONSUMER_RIGHTS": {
+            "TITLE": "Your consumer rights",
+            "TEXT": "Your rights and remedies under mandatory consumer law still apply, including any right to withdraw from the purchase or receive a refund. For purchases through another provider, follow the instructions in your Food Diary account or on your receipt."
         }
     },
     "PRIVACY_POLICY": {

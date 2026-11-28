@@ -2158,7 +2158,7 @@
             "TITLE": "Food Diary plans: free and Premium",
             "DESCRIPTION": "Keep your food diary manually for free. Premium adds AI recognition from photos, typed descriptions and voice, with usage allowances shown in your account.",
             "ACTION": "Start with the free diary",
-            "NEXT": "Start with free manual tracking while online payments are being prepared.",
+            "NEXT": "Start tracking your meals manually with a free account.",
             "SECTIONS": {
                 "FIRST": {
                     "TITLE": "Free manual tracking",
@@ -2170,7 +2170,7 @@
                 },
                 "THIRD": {
                     "TITLE": "Monthly or yearly subscription",
-                    "TEXT": "Monthly and yearly options are planned for Premium. Prices, renewal terms and the payment form will be published after the payment integration is connected. No payment is required to create an account and start manual tracking."
+                    "TEXT": "When paid subscriptions launch, Paddle will show the final total and renewal terms before you confirm your purchase."
                 },
                 "FOURTH": {
                     "TITLE": "Trial and usage allowances",
@@ -2212,8 +2212,10 @@
                     "PREMIUM": "Current allowance shown in account"
                 }
             },
-            "AVAILABILITY_TITLE": "Online payments are not available yet",
-            "AVAILABILITY_TEXT": "You can create an account and use manual tracking for free. Paid plans and prices will appear here when online payments are connected."
+            "PRICE_TITLE": "Premium launch pricing (USD)",
+            "MONTHLY_PRICE": "{{ price }} per month",
+            "YEARLY_PRICE": "{{ price }} per year",
+            "AVAILABILITY_TEXT": "Checkout through Paddle will be available when paid subscriptions launch."
         },
         "AI": {
             "EYEBROW": "Photo, text and voice",

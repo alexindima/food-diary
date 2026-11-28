@@ -8,14 +8,14 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 2963,
-    "symbols": 890,
+    "typescriptFiles": 2964,
+    "symbols": 891,
     "routes": 117,
     "features": 46,
     "specs": 973,
     "localeFiles": 5,
     "roles": {
-      "Component": 511,
+      "Component": 512,
       "Directive": 22,
       "Facade": 92,
       "Other": 42,
@@ -1317,6 +1317,7 @@
         "PublicAuthNavigationService",
         "PublicSiteFooterComponent",
         "PublicSiteHeaderComponent",
+        "RefundPolicyComponent",
         "SeoLandingContentSectionsComponent",
         "SeoLandingFooterSectionsComponent",
         "SeoLandingPageComponent",
@@ -6063,6 +6064,13 @@
       "line": 16
     },
     {
+      "name": "RefundPolicyComponent",
+      "role": "Component",
+      "selector": "fd-refund-policy",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/refund-policy/refund-policy.ts",
+      "line": 14
+    },
+    {
       "name": "SeoLandingPageComponent",
       "role": "Component",
       "selector": "fd-seo-landing-page",
@@ -7558,7 +7566,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/i18n/food-diary-translation.loader.ts",
-      "line": 21
+      "line": 27
     },
     {
       "name": "LocalizationService",
@@ -8206,137 +8214,137 @@
     {
       "path": "privacy-settings",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 60
+      "line": 66
     },
     {
       "path": "",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 67
+      "line": 73
     },
     {
       "path": "ru",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 74
+      "line": 80
     },
     {
       "path": "dashboard",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 86
+      "line": 92
     },
     {
       "path": "products",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 92
+      "line": 98
     },
     {
       "path": "meals",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 98
+      "line": 104
     },
     {
       "path": "recipes",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 104
+      "line": 110
     },
     {
       "path": "explore",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 110
+      "line": 116
     },
     {
       "path": "shopping-lists",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 115
+      "line": 121
     },
     {
       "path": "goals",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 121
+      "line": 127
     },
     {
       "path": "statistics",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 127
+      "line": 133
     },
     {
       "path": "weight-history",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 133
+      "line": 139
     },
     {
       "path": "waist-history",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 139
+      "line": 145
     },
     {
       "path": "cycle-tracking",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 145
+      "line": 151
     },
     {
       "path": "meal-plans",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 151
+      "line": 157
     },
     {
       "path": "weekly-check-in",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 157
+      "line": 163
     },
     {
       "path": "lessons",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 163
+      "line": 169
     },
     {
       "path": "gamification",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 169
+      "line": 175
     },
     {
       "path": "fasting",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 175
+      "line": 181
     },
     {
       "path": "premium",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 181
+      "line": 187
     },
     {
       "path": "profile",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 187
+      "line": 193
     },
     {
       "path": "dietologist",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 193
+      "line": 199
     },
     {
       "path": "dietologist-invitations/:invitationId",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 199
+      "line": 205
     },
     {
       "path": "recommendations",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 206
+      "line": 212
     },
     {
       "path": "privacy-policy",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 212
+      "line": 218
     },
     {
       "path": "ru/privacy-policy",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 218
+      "line": 224
     },
     {
       "path": "**",
       "source": "FoodDiary.Web.Client/src/app/app.routes.ts",
-      "line": 230
+      "line": 242
     },
     {
       "path": "auth/confirm-admin",
@@ -8567,8 +8575,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 1608,
-      "russianProperties": 1608,
+      "englishProperties": 1609,
+      "russianProperties": 1609,
       "countsMatch": true
     },
     {
@@ -8583,16 +8591,16 @@
       "name": "privacy.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 36,
-      "russianProperties": 36,
+      "englishProperties": 53,
+      "russianProperties": 53,
       "countsMatch": true
     },
     {
       "name": "seo.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 1801,
-      "russianProperties": 1801,
+      "englishProperties": 1803,
+      "russianProperties": 1803,
       "countsMatch": true
     }
   ]

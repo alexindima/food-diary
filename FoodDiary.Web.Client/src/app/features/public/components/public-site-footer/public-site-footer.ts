@@ -27,6 +27,7 @@ export class PublicSiteFooterComponent {
             'contact',
             'privacy-policy',
             'terms-of-service',
+            'refund-policy',
             'guides/how-to-keep-a-food-diary',
             'guides/calories-in-homemade-meals',
         ].map(path => ({

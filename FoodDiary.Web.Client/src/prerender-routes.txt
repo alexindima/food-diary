@@ -23,6 +23,7 @@
 /guides/calories-in-homemade-meals
 /privacy-policy
 /terms-of-service
+/refund-policy
 /ru
 /ru/food-diary
 /ru/calorie-counter
@@ -48,3 +49,4 @@
 /ru/guides/calories-in-homemade-meals
 /ru/privacy-policy
 /ru/terms-of-service
+/ru/refund-policy

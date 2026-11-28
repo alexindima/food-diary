@@ -126,10 +126,14 @@ const publicDeepLinks = [
     ['/ru/food-diary', 'ru', 'fd-seo-landing-page', 'NUTRITION_DIARY_PAGE.TITLE'],
     ['/about', 'en', 'fd-public-article-page', 'PUBLIC_PAGES.ABOUT.TITLE'],
     ['/ru/contact', 'ru', 'fd-public-article-page', 'PUBLIC_PAGES.CONTACT.TITLE'],
+    ['/pricing', 'en', 'fd-public-article-page', 'PUBLIC_PAGES.PRICING.TITLE'],
+    ['/ru/pricing', 'ru', 'fd-public-article-page', 'PUBLIC_PAGES.PRICING.TITLE'],
     ['/privacy-policy', 'en', 'fd-privacy-policy', 'PRIVACY_POLICY.TITLE'],
     ['/ru/privacy-policy', 'ru', 'fd-privacy-policy', 'PRIVACY_POLICY.TITLE'],
     ['/terms-of-service', 'en', 'fd-terms-of-service', 'TERMS_OF_SERVICE.TITLE'],
     ['/ru/terms-of-service', 'ru', 'fd-terms-of-service', 'TERMS_OF_SERVICE.TITLE'],
+    ['/refund-policy', 'en', 'fd-refund-policy', 'REFUND_POLICY.TITLE'],
+    ['/ru/refund-policy', 'ru', 'fd-refund-policy', 'REFUND_POLICY.TITLE'],
     ['/ru/no-longer-available', 'ru', 'fd-not-found', 'NOT_FOUND.TITLE'],
 ] as const;
 

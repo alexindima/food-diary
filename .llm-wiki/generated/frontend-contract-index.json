@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 521,
-    "componentsWithoutDirectSpecs": 128,
+    "components": 522,
+    "componentsWithoutDirectSpecs": 129,
     "inputs": 1903,
     "outputs": 576,
     "apiCalls": 343,
-    "templatesWithTranslations": 380,
-    "translationKeys": 2350,
+    "templatesWithTranslations": 381,
+    "translationKeys": 2365,
     "consumerEdges": 1383,
     "consumedComponents": 334,
-    "unconsumedComponents": 186
+    "unconsumedComponents": 187
   },
   "components": [
     {
@@ -13268,6 +13268,20 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-site-header.spec.ts"
     },
     {
+      "class": "RefundPolicyComponent",
+      "selector": "fd-refund-policy",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/refund-policy/refund-policy.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/refund-policy/refund-policy.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.scss",
+        "FoodDiary.Web.Client/src/app/features/public/pages/refund-policy/refund-policy.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "SeoLandingContentSectionsComponent",
       "selector": "fd-seo-landing-content-sections",
       "feature": "public",
@@ -22566,7 +22580,7 @@
       "responseType": "TranslationDictionary",
       "urlExpression": "url",
       "path": "FoodDiary.Web.Client/src/app/shared/i18n/food-diary-translation.loader.ts",
-      "line": 75,
+      "line": 81,
       "publicMethod": "loadBundle",
       "transport": "HttpClient",
       "baseUrlExpression": null,
@@ -26638,11 +26652,32 @@
       "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.html",
       "keys": [
         "PUBLIC_PAGES.PRICING.AVAILABILITY_TEXT",
-        "PUBLIC_PAGES.PRICING.AVAILABILITY_TITLE",
         "PUBLIC_PAGES.PRICING.COMPARISON.FEATURE",
         "PUBLIC_PAGES.PRICING.COMPARISON.FREE",
         "PUBLIC_PAGES.PRICING.COMPARISON.TITLE",
+        "PUBLIC_PAGES.PRICING.MONTHLY_PRICE",
+        "PUBLIC_PAGES.PRICING.PRICE_TITLE",
+        "PUBLIC_PAGES.PRICING.YEARLY_PRICE",
         "PUBLIC_SITE.NAV.PRICING"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/refund-policy/refund-policy.html",
+      "keys": [
+        "REFUND_POLICY.CANCELLATION.TEXT",
+        "REFUND_POLICY.CANCELLATION.TITLE",
+        "REFUND_POLICY.CONSUMER_RIGHTS.TEXT",
+        "REFUND_POLICY.CONSUMER_RIGHTS.TITLE",
+        "REFUND_POLICY.DESCRIPTION",
+        "REFUND_POLICY.ELIGIBILITY.PADDLE_POLICY_LINK",
+        "REFUND_POLICY.ELIGIBILITY.TEXT",
+        "REFUND_POLICY.ELIGIBILITY.TITLE",
+        "REFUND_POLICY.PADDLE_SUPPORT_LINK",
+        "REFUND_POLICY.REQUEST.TEXT",
+        "REFUND_POLICY.REQUEST.TITLE",
+        "REFUND_POLICY.TITLE",
+        "TERMS_OF_SERVICE.TITLE"
       ]
     },
     {
@@ -26663,6 +26698,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/public/pages/terms-of-service/terms-of-service.html",
       "keys": [
         "PUBLIC_SITE.FOOTER.PRIVACY_POLICY",
+        "PUBLIC_SITE.FOOTER.REFUND_POLICY",
         "TERMS_OF_SERVICE.DESCRIPTION",
         "TERMS_OF_SERVICE.PRIVACY.TEXT",
         "TERMS_OF_SERVICE.PRIVACY.TITLE",

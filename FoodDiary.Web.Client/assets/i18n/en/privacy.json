@@ -42,6 +42,28 @@
             "TEXT": "The Privacy Policy explains how Food Diary uses personal data and how you can manage your privacy choices, export your data or delete your account."
         }
     },
+    "REFUND_POLICY": {
+        "TITLE": "Food Diary Refund Policy",
+        "DESCRIPTION": "This policy explains how to request a refund and cancel renewal for Food Diary Premium purchases made through Paddle.",
+        "PADDLE_SUPPORT_LINK": "Paddle buyer support",
+        "ELIGIBILITY": {
+            "TITLE": "When a refund is available",
+            "TEXT": "Paddle is the authorized reseller for these purchases. Eligibility and deadlines depend on your purchase, applicable law, and Paddle’s Refund Policy. Paddle may also grant a refund at its discretion.",
+            "PADDLE_POLICY_LINK": "Paddle Refund Policy"
+        },
+        "REQUEST": {
+            "TITLE": "How to request a refund",
+            "TEXT": "Follow the support link on your Paddle receipt, or visit Paddle buyer support and choose “Request refund”. Have your Food Diary account email and the transaction reference from your receipt ready."
+        },
+        "CANCELLATION": {
+            "TITLE": "How to stop automatic renewal",
+            "TEXT": "Open the subscription management link in your Paddle purchase confirmation email and choose “Cancel subscription” in the Paddle Customer Portal. You can also request cancellation through Paddle buyer support. Cancellation takes effect at the end of your current billing period and stops future charges. To have a payment reviewed, submit a separate refund request."
+        },
+        "CONSUMER_RIGHTS": {
+            "TITLE": "Your consumer rights",
+            "TEXT": "Your rights and remedies under mandatory consumer law still apply, including any right to withdraw from the purchase or receive a refund. For purchases through another provider, follow the instructions in your Food Diary account or on your receipt."
+        }
+    },
     "PRIVACY_POLICY": {
         "TITLE": "Privacy Policy",
         "CONTACT": "For privacy requests, information about recipients and safeguards, or to exercise your rights, contact:",

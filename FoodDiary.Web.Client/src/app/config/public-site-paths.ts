@@ -11,11 +11,13 @@ export const PUBLIC_INFORMATION_PAGES = [
 
 const PRIVACY_POLICY_PATH = '/privacy-policy';
 export const TERMS_OF_SERVICE_PATH = '/terms-of-service';
+export const REFUND_POLICY_PATH = '/refund-policy';
 
 export const PUBLIC_MARKETING_PATHS = new Set<string>([
     '/',
     PRIVACY_POLICY_PATH,
     TERMS_OF_SERVICE_PATH,
+    REFUND_POLICY_PATH,
     ...PUBLIC_SEO_PATHS,
     ...PUBLIC_INFORMATION_PAGES.map(page => `/${page.path}`),
 ]);

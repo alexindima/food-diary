@@ -6,7 +6,13 @@ import { catchError, forkJoin, map, type Observable, of, shareReplay, tap, throw
 
 import { environment } from '../../../environments/environment';
 import { PUBLIC_SEO_PATHS } from '../../config/public-seo-landing-routes.config';
-import { PUBLIC_INFORMATION_PAGES, stripPublicLocale, TERMS_OF_SERVICE_PATH } from '../../config/public-site-paths';
+import {
+    PUBLIC_INFORMATION_PAGES,
+    PUBLIC_MARKETING_PATHS,
+    REFUND_POLICY_PATH,
+    stripPublicLocale,
+    TERMS_OF_SERVICE_PATH,
+} from '../../config/public-site-paths';
 import { BrowserWindowService } from '../platform/browser-window.service';
 import { SERVER_TRANSLATIONS, type TranslationBundle } from './server-translations.token';
 
@@ -94,7 +100,7 @@ export class FoodDiaryTranslationLoader extends TranslateLoader {
             return 'landing';
         }
 
-        if (normalizedPath === '/privacy-policy' || normalizedPath === TERMS_OF_SERVICE_PATH) {
+        if (normalizedPath === '/privacy-policy' || normalizedPath === TERMS_OF_SERVICE_PATH || normalizedPath === REFUND_POLICY_PATH) {
             return 'privacy';
         }
 
@@ -111,13 +117,7 @@ export class FoodDiaryTranslationLoader extends TranslateLoader {
 
     private isPublicPath(pathname: string): boolean {
         const normalizedPath = normalizePath(pathname);
-        return (
-            this.isLandingPath(normalizedPath) ||
-            normalizedPath === '/privacy-policy' ||
-            normalizedPath === TERMS_OF_SERVICE_PATH ||
-            this.isSeoPath(normalizedPath) ||
-            PUBLIC_INFORMATION_PAGES.some(page => normalizedPath === `/${page.path}`)
-        );
+        return this.isLandingPath(normalizedPath) || PUBLIC_MARKETING_PATHS.has(normalizedPath);
     }
 
     private isLandingPath(normalizedPath: string): boolean {

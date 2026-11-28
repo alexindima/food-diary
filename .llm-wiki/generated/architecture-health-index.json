@@ -11,8 +11,8 @@
     "ambiguousBackendContracts": 34,
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 111,
-    "routedStandaloneComponents": 75,
-    "componentsWithoutDirectSpecs": 128,
+    "routedStandaloneComponents": 76,
+    "componentsWithoutDirectSpecs": 129,
     "criticalSymbolsWithoutTestReferences": 45,
     "explicitDebtMarkers": 12
   },
@@ -5426,6 +5426,20 @@
           "required": true
         }
       ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "RefundPolicyComponent",
+      "selector": "fd-refund-policy",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/refund-policy/refund-policy.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/refund-policy/refund-policy.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.scss",
+        "FoodDiary.Web.Client/src/app/features/public/pages/refund-policy/refund-policy.scss"
+      ],
+      "inputs": [],
       "outputs": [],
       "specPath": null
     },

@@ -2,7 +2,13 @@ import type { Type } from '@angular/core';
 import type { Route, Routes } from '@angular/router';
 
 import { PUBLIC_SEO_LANDING_ROUTES, type PublicSeoLandingRouteConfig } from './config/public-seo-landing-routes.config';
-import { localizedPublicPath, PUBLIC_INFORMATION_PAGES, type PublicSiteLocale, TERMS_OF_SERVICE_PATH } from './config/public-site-paths';
+import {
+    localizedPublicPath,
+    PUBLIC_INFORMATION_PAGES,
+    type PublicSiteLocale,
+    REFUND_POLICY_PATH,
+    TERMS_OF_SERVICE_PATH,
+} from './config/public-site-paths';
 import { requireSessionForGuardedRoutes } from './config/session-route-policy';
 import { authRoutes } from './features/auth/auth.routes';
 import { authGuard } from './guards/auth.guard';
@@ -225,6 +231,12 @@ const configuredRoutes: Routes = [
         canActivate: [publicSiteLocaleGuard],
         loadComponent: async () => import('./features/public/pages/terms-of-service/terms-of-service').then(m => m.TermsOfServiceComponent),
         data: { shell: 'public', seo: { titleKey: 'TERMS_OF_SERVICE.TITLE', descriptionKey: 'TERMS_OF_SERVICE.DESCRIPTION' } },
+    })),
+    ...(['en', 'ru'] as const).map((locale): Route => ({
+        path: localizedPublicPath(REFUND_POLICY_PATH, locale).slice(1),
+        canActivate: [publicSiteLocaleGuard],
+        loadComponent: async () => import('./features/public/pages/refund-policy/refund-policy').then(m => m.RefundPolicyComponent),
+        data: { shell: 'public', seo: { titleKey: 'REFUND_POLICY.TITLE', descriptionKey: 'REFUND_POLICY.DESCRIPTION' } },
     })),
     {
         path: '**',

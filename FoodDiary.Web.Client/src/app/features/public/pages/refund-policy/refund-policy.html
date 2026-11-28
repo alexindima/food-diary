@@ -1,0 +1,38 @@
+<article class="public-article refund-policy">
+    <header>
+        <h1>{{ 'REFUND_POLICY.TITLE' | translate }}</h1>
+        <p>{{ 'REFUND_POLICY.DESCRIPTION' | translate }}</p>
+    </header>
+
+    <section>
+        <h2>{{ 'REFUND_POLICY.ELIGIBILITY.TITLE' | translate }}</h2>
+        <p>{{ 'REFUND_POLICY.ELIGIBILITY.TEXT' | translate }}</p>
+        <p>
+            <a href="https://www.paddle.com/legal/refund-policy">{{ 'REFUND_POLICY.ELIGIBILITY.PADDLE_POLICY_LINK' | translate }}</a>
+        </p>
+    </section>
+
+    <section>
+        <h2>{{ 'REFUND_POLICY.REQUEST.TITLE' | translate }}</h2>
+        <p>{{ 'REFUND_POLICY.REQUEST.TEXT' | translate }}</p>
+        <p>
+            <a [href]="paddleSupportUrl">{{ 'REFUND_POLICY.PADDLE_SUPPORT_LINK' | translate }}</a>
+        </p>
+    </section>
+
+    <section>
+        <h2>{{ 'REFUND_POLICY.CANCELLATION.TITLE' | translate }}</h2>
+        <p>{{ 'REFUND_POLICY.CANCELLATION.TEXT' | translate }}</p>
+        <p>
+            <a [href]="paddleSupportUrl">{{ 'REFUND_POLICY.PADDLE_SUPPORT_LINK' | translate }}</a>
+        </p>
+    </section>
+
+    <section>
+        <h2>{{ 'REFUND_POLICY.CONSUMER_RIGHTS.TITLE' | translate }}</h2>
+        <p>{{ 'REFUND_POLICY.CONSUMER_RIGHTS.TEXT' | translate }}</p>
+        <p>
+            <a [routerLink]="termsPath">{{ 'TERMS_OF_SERVICE.TITLE' | translate }}</a>
+        </p>
+    </section>
+</article>

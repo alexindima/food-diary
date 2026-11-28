@@ -18,6 +18,11 @@
         <section>
             <h2>{{ `TERMS_OF_SERVICE.SECTIONS.${section}.TITLE` | translate }}</h2>
             <p>{{ `TERMS_OF_SERVICE.SECTIONS.${section}.TEXT` | translate }}</p>
+            @if (section === 'SUBSCRIPTIONS') {
+                <p>
+                    <a [routerLink]="refundPath">{{ 'PUBLIC_SITE.FOOTER.REFUND_POLICY' | translate }}</a>
+                </p>
+            }
         </section>
     }
 
