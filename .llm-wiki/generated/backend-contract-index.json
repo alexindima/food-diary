@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1462,
     "ambiguousContracts": 34,
-    "consumerEdges": 11986,
+    "consumerEdges": 11987,
     "productionConsumerEdges": 6664,
-    "testConsumerEdges": 5322,
+    "testConsumerEdges": 5323,
     "consumedContracts": 1462,
     "unconsumedContracts": 0
   },
@@ -64575,6 +64575,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IAdminMcpQaAccountRepository",
+      "roles": [
+        "Repository"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application.Abstractions/Common/IAdminMcpQaAccountRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedAdminContextCompositionIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 2
     },

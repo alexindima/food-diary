@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 import ts from 'typescript';
@@ -44,6 +45,24 @@ async function run(command, args, env = process.env) {
     });
 }
 
+async function downloadGeneratorJar(url) {
+    const maxRetries = 3;
+    for (let retries = 0; ; retries++) {
+        const response = await fetch(url);
+        if (response.ok) return Buffer.from(await response.arrayBuffer());
+        await response.body?.cancel().catch(() => undefined);
+        if (![429, 500, 502, 503, 504].includes(response.status) || retries === maxRetries) {
+            throw new Error(`Generator download failed: HTTP ${response.status}`);
+        }
+
+        const retryAfter = response.headers.get('retry-after') ?? '';
+        const serverDelay = /^\d+$/u.test(retryAfter) ? Number(retryAfter) * 1000 : Date.parse(retryAfter) - Date.now();
+        const waitMs = Math.min(30_000, Math.max(2 ** (retries + 1) * 1000, Number.isNaN(serverDelay) ? 0 : serverDelay));
+        console.log(`Generator download returned HTTP ${response.status}. Retrying in ${waitMs} ms (${retries + 1}/${maxRetries}).`);
+        await delay(waitMs);
+    }
+}
+
 async function generatorJar() {
     const name = `openapi-generator-cli-${config.version}.jar`;
     const path = join(artifactRoot, 'tools', name);
@@ -53,16 +72,14 @@ async function generatorJar() {
     } catch (error) {
         if (error.code !== 'ENOENT') throw error;
         console.log(`Downloading pinned OpenAPI Generator ${config.version}...`);
-        const response = await fetch(
+        bytes = await downloadGeneratorJar(
             `https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/${config.version}/${name}`,
         );
-        if (!response.ok) throw new Error(`Generator download failed: HTTP ${response.status}`);
-        bytes = Buffer.from(await response.arrayBuffer());
     }
     const hash = createHash('sha256').update(bytes).digest('hex');
     if (hash !== config.sha256) throw new Error('OpenAPI Generator checksum mismatch; refusing to execute it.');
     await mkdir(dirname(path), { recursive: true });
-    await writeFile(path, bytes);
+    await writeGeneratedFile(path, bytes);
     return path;
 }
 
