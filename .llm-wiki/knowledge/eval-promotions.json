@@ -4387,6 +4387,96 @@
       },
       "reason": "",
       "eventHash": "e7fa741b6ca64fe9b34c8241795e4015e4faa3949a47e436e03cb2fb2e692a67"
+    },
+    {
+      "schemaVersion": 1,
+      "sequence": 33,
+      "kind": "observed",
+      "candidateId": "learned-ec2210a27e5bf40d",
+      "createdAtUtc": "2026-11-29T16:54:20.4162050Z",
+      "previousHash": "e7fa741b6ca64fe9b34c8241795e4015e4faa3949a47e436e03cb2fb2e692a67",
+      "observation": {
+        "workspace": ".artifacts/llm-wiki/tasks/admin-oauth-handoff",
+        "retrospectiveHash": "200280c38a15b6c7dcee18a8f97128f824b963a942f92f99d008fb0bf9c4bc92",
+        "packetFingerprint": "6fc03bc754d6c35563cdc4d4c8fd1fa3ae79aef7a35597d85d2ac507869c491d",
+        "signals": [
+          {
+            "id": "cost-api-compatibility",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'api-compatibility'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "api-compatibility",
+              "error=1409.46%"
+            ]
+          },
+          {
+            "id": "cost-api-integration-tests",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'api-integration-tests'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "api-integration-tests",
+              "error=194.44%"
+            ]
+          },
+          {
+            "id": "cost-architecture-tests",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'architecture-tests'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "architecture-tests",
+              "error=397.32%"
+            ]
+          },
+          {
+            "id": "cost-presentation-api-tests",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'presentation-api-tests'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "error=1630.77%",
+              "presentation-api-tests"
+            ]
+          }
+        ],
+        "case": {
+          "id": "learned-ec2210a27e5bf40d",
+          "changedPaths": [
+            "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/RecipePluginOAuthTests.Admin.cs",
+            "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/RecipePluginOAuthTests.cs",
+            "Modules/Identity/Presentation/Features/Auth/Responses/RecipePluginConsentPage.cs"
+          ],
+          "expectedModules": [
+            "Identity"
+          ],
+          "expectedScopes": [
+            "Api",
+            "Backend",
+            "Contracts",
+            "Tests"
+          ],
+          "expectedRules": [
+            "api-contract",
+            "backend-boundaries",
+            "backend-public-contract",
+            "observability-critical-flow",
+            "privacy-data-lifecycle",
+            "security-sensitive"
+          ],
+          "expectedChecks": [
+            "api-compatibility",
+            "api-integration-tests",
+            "architecture-tests",
+            "presentation-api-tests"
+          ],
+          "expectedViolationRules": []
+        },
+        "caseHash": "97a81ffc0de5dc08879d37f3ed24f937ff616a4a5cbb44bb2f540e293ad329bb"
+      },
+      "reason": "",
+      "eventHash": "0e3921d3c46fd274d4d35b6c0a42b41e564ac1b80339551a22fa01df33dc0d00"
     }
   ]
 }

@@ -19,9 +19,9 @@ public sealed partial class RecipePluginOAuthTests {
     private static Uri AdminResource => new(Origin, AdminMcpAccess.ResourcePath);
 
     [RequiresDockerTheory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task AdminOAuthSeparatesAccountsAudiencesAndScopesAndRechecksTheOperator(bool removeRole) {
+    [InlineData(false, "en")]
+    [InlineData(true, "ru")]
+    public async Task AdminOAuthSeparatesAccountsAudiencesAndScopesAndRechecksTheOperator(bool removeRole, string language) {
         using HttpClient oauth = CreateBrowser(Origin, cookies: false);
         using HttpClient ordinaryBrowser = CreateBrowser(WebOrigin, cookies: true);
         using HttpClient operatorBrowser = CreateBrowser(WebOrigin, cookies: true);
@@ -56,6 +56,7 @@ public sealed partial class RecipePluginOAuthTests {
         string recipeToken = recipeGrant.GetProperty("access_token").GetString()!;
         await roles.EnsureRoleAsync(factory.AdminOperator.Id, RoleNames.Admin);
         await CookieAuthenticationScenario.LoginAsync(operatorBrowser, factory.AdminOperator.Email!);
+        operatorBrowser.DefaultRequestHeaders.AcceptLanguage.ParseAdd(language);
 
         JsonElement grant = await ConnectAsync(operatorBrowser, oauth, AdminMcpAccess.ReadUsersScope + " offline_access",
             browserNavigation: true, AdminMcpAccess.ClientId, AdminCallback, AdminResource);

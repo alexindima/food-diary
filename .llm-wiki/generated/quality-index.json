@@ -40338,11 +40338,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/RecipePluginConsentPage.cs",
-      "nonBlankLines": 246,
-      "decisionPoints": 18,
+      "nonBlankLines": 264,
+      "decisionPoints": 20,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 31.92
+      "structuralRiskScore": 35.28
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/TelegramAuthenticationIntentHttpResponse.cs",

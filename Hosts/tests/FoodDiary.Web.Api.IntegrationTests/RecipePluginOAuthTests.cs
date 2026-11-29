@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using FoodDiary.Infrastructure.Persistence;
@@ -131,6 +132,9 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
 
     internal static async Task<JsonElement> ConnectAsync(HttpClient browser, HttpClient oauth, string scopes,
         bool browserNavigation = false, string clientId = ClientId, string callback = Callback, Uri? resource = null) {
+        bool admin = clientId is AdminMcpAccess.ClientId;
+        bool russian = browser.DefaultRequestHeaders.AcceptLanguage.Any(language =>
+            string.Equals(language.Value, "ru", StringComparison.OrdinalIgnoreCase));
         (Dictionary<string, string> parameters, string verifier) = CreateAuthorization(scopes, clientId, callback);
         parameters["resource"] = (resource ?? Resource).AbsoluteUri;
         using HttpResponseMessage consent = await browser.GetAsync(AuthorizationUrl(parameters));
@@ -143,8 +147,8 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
         string styleHash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(page[styleStart..styleEnd])));
         Assert.Equal($"default-src 'none'; img-src 'self'; style-src 'sha256-{styleHash}'; form-action 'self'; frame-ancestors 'none'",
             Assert.Single(consent.Headers.GetValues("Content-Security-Policy")));
-        if (clientId is AdminMcpAccess.ClientId) {
-            Assert.Contains("Connect Codex to FoodDiary Admin", page, StringComparison.Ordinal);
+        if (admin) {
+            Assert.Contains(russian ? "Подключить Codex к админке FoodDiary" : "Connect Codex to FoodDiary Admin", page, StringComparison.Ordinal);
         } else {
             Assert.Contains("Сохранять личные рецепты", page, StringComparison.Ordinal);
             if (scopes.Contains(RecipePluginAccess.ShoppingListScope, StringComparison.Ordinal)) {
@@ -170,7 +174,7 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
         using HttpResponseMessage approved = await browser.SendAsync(approval);
         Assert.Equal(browserNavigation ? HttpStatusCode.OK : HttpStatusCode.Redirect, approved.StatusCode);
         Uri redirect = browserNavigation
-            ? await ReadContinuationAsync(approved)
+            ? await ReadContinuationAsync(approved, admin, russian)
             : Assert.IsType<Uri>(approved.Headers.Location, exactMatch: false);
         Assert.Equal(callback, redirect.GetLeftPart(UriPartial.Path));
         Dictionary<string, StringValues> query = QueryHelpers.ParseQuery(redirect.Query);
@@ -197,15 +201,29 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
         return await token.Content.ReadFromJsonAsync<JsonElement>();
     }
 
-    private static async Task<Uri> ReadContinuationAsync(HttpResponseMessage approved) {
-        Assert.Null(approved.Headers.Location);
-        Assert.Equal("no-referrer", Assert.Single(approved.Headers.GetValues("Referrer-Policy")));
+    private static async Task<Uri> ReadContinuationAsync(HttpResponseMessage approved, bool admin, bool russian) {
         string page = await approved.Content.ReadAsStringAsync();
         Match link = ContinuationLink().Match(page);
         Assert.True(link.Success);
         string encodedUrl = link.Groups["url"].Value;
-        Assert.Contains($"http-equiv=\"refresh\" content=\"0;url={encodedUrl}\"", page, StringComparison.Ordinal);
-        return new Uri(WebUtility.HtmlDecode(encodedUrl));
+        var redirect = new Uri(WebUtility.HtmlDecode(encodedUrl));
+        string heading = (admin, russian) switch {
+            (true, true) => "Возвращаемся в Codex",
+            (true, false) => "Returning to Codex",
+            (false, true) => "Подключить ChatGPT к FoodDiary",
+            _ => "Connect ChatGPT to FoodDiary",
+        };
+        string fallbackLabel = (russian ? "Вернуться в " : "Return to ") + (admin ? "Codex" : "ChatGPT");
+        Assert.Multiple(
+            () => Assert.Null(approved.Headers.Location),
+            () => Assert.Equal("no-referrer", Assert.Single(approved.Headers.GetValues("Referrer-Policy"))),
+            () => Assert.True(approved.Headers.CacheControl?.NoStore),
+            () => Assert.Contains($"<html lang=\"{(russian ? "ru" : "en")}\">", page, StringComparison.Ordinal),
+            () => Assert.Contains($">{heading}</h1>", WebUtility.HtmlDecode(page), StringComparison.Ordinal),
+            () => Assert.Equal(fallbackLabel, WebUtility.HtmlDecode(link.Groups["label"].Value)),
+            () => Assert.Equal(HtmlEncoder.Default.Encode(redirect.AbsoluteUri), encodedUrl),
+            () => Assert.Contains($"http-equiv=\"refresh\" content=\"0;url={encodedUrl}\"", page, StringComparison.Ordinal));
+        return redirect;
     }
 
     private static async Task<string> RefreshAsync(HttpClient oauth, string refreshToken, string clientId) {
@@ -246,7 +264,7 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
     [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"(?<token>[^\"]+)\"", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex FormToken();
 
-    [GeneratedRegex("""<a [^>]*\brel="noreferrer" href="(?<url>[^"]+)">""", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex("""<a [^>]*\brel="noreferrer" href="(?<url>[^"]+)">(?<label>[^<]+)</a>""", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex ContinuationLink();
 
     [ExcludeFromCodeCoverage]

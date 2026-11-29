@@ -743,8 +743,8 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/learning-promotions.json",
-          "sha256": "0c1c4d6cacacfbe4503754cfc187eba5c8e9d6fa9338c53e3965b7027ed0b3ba",
-          "reviewReason": "Verified append-only observation 126 from backend-coverage-cleanup-602. The architecture-tests forecast overestimate is a pending cost-calibration candidate. Approval, materialization and calibration still follow the documented promotion workflow."
+          "sha256": "8fd5e73fe50917b9dde24d5efa412aa2bd634b000423a7caa372b98508a1134c",
+          "reviewReason": "Task completion appended observed verification-cost records for the Codex OAuth handoff. The observations require a separate review and do not apply calibration or change promotion rules."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -782,10 +782,10 @@
           "reviewReason": "Reviewed the empty-check telemetry and orphan cost-estimate guards against the learning contracts. No observations are invented or silently promoted; original sealing, receipt hashes and candidate review remain required. Pure calibration and real empty-check retrospective regressions retain their assertions."
         }
       ],
-      "reason": "Verified append-only observation 126 from backend-coverage-cleanup-602. The architecture-tests forecast overestimate is a pending cost-calibration candidate. Approval, materialization and calibration still follow the documented promotion workflow.",
-      "baseRef": "74844c5eb820935c0cba1f4d0bea881454234a6f",
-      "gitHead": "bcbde2a494952766acbbc64bc8a21b6643e74c77",
-      "reviewedAtUtc": "2026-11-23T07:52:05.6570465Z"
+      "reason": "Task completion appended observed verification-cost records for the Codex OAuth handoff. The observations require a separate review and do not apply calibration or change promotion rules.",
+      "baseRef": "HEAD",
+      "gitHead": "69f6952a42427a95294ca42f63e595bf0faef5d3",
+      "reviewedAtUtc": "2026-11-29T16:55:32.2687318Z"
     },
     {
       "pageId": "workflow-controlled-repair-loop",
@@ -1159,14 +1159,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "adda927ec6b0156f12fdc886bbbda109e75060179f42490f01280f82a5602005",
-          "reviewReason": "Verified five appended schema-2 task outcome records. The entries retain the applied AGENTS.md fingerprints, risk and complexity cohorts, outcome scores and predecessor hashes. They are input observations for the existing effectiveness metrics."
+          "sha256": "2b4f78506a89ce1de1d986fd1c8a03c033ce39bebc033e92bce0a137e614e679",
+          "reviewReason": "The current task contributed one instruction-outcome observation with its exact AGENTS fingerprints. The append-only metrics workflow and revision decision rules remain accurate."
         }
       ],
-      "reason": "Verified five appended schema-2 task outcome records. The entries retain the applied AGENTS.md fingerprints, risk and complexity cohorts, outcome scores and predecessor hashes. They are input observations for the existing effectiveness metrics.",
-      "baseRef": "74844c5eb820935c0cba1f4d0bea881454234a6f",
-      "gitHead": "bcbde2a494952766acbbc64bc8a21b6643e74c77",
-      "reviewedAtUtc": "2026-11-23T07:52:06.0059229Z"
+      "reason": "The current task contributed one instruction-outcome observation with its exact AGENTS fingerprints. The append-only metrics workflow and revision decision rules remain accurate.",
+      "baseRef": "HEAD",
+      "gitHead": "69f6952a42427a95294ca42f63e595bf0faef5d3",
+      "reviewedAtUtc": "2026-11-29T16:55:32.6080696Z"
     },
     {
       "pageId": "workflow-integration-scan",
@@ -1196,8 +1196,8 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/eval-promotions.json",
-          "sha256": "614cc2e318cd2251d0870a0299b182fd7ea4f555be99d1cf089c5ae76540b49c",
-          "reviewReason": "Verified observed event 32 for learned-3b3065d6ece656e4. The architecture-tests cost-miss case records expected modules, scopes, policy rules and check. It is pending and reaches the active suite only through the documented approval and application steps."
+          "sha256": "b8176ee5031b1db90cb58336ea949c8bea278177e2c6fe417687e96f2ddbbc93",
+          "reviewReason": "The seal recorded one observed candidate for the Codex OAuth handoff. The pending candidate has no approval or application event and the active eval lifecycle remains accurately described."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -1220,10 +1220,10 @@
           "reviewReason": "Reviewed changed evidence, review, CLI and test contracts. Canonicalization preserves real requirement/source/check drift detection and original payload integrity. Recovery validates original logs/command/checkout/fingerprints under an exclusive lease and preserves actual failure codes. UTF-8 and additive progress diagnostics do not promote silence or wrapper success into passing evidence; focused behavior, lease, canonical mapping and execution-result regressions passed."
         }
       ],
-      "reason": "Verified observed event 32 for learned-3b3065d6ece656e4. The architecture-tests cost-miss case records expected modules, scopes, policy rules and check. It is pending and reaches the active suite only through the documented approval and application steps.",
-      "baseRef": "74844c5eb820935c0cba1f4d0bea881454234a6f",
-      "gitHead": "bcbde2a494952766acbbc64bc8a21b6643e74c77",
-      "reviewedAtUtc": "2026-11-23T07:52:06.3493509Z"
+      "reason": "The seal recorded one observed candidate for the Codex OAuth handoff. The pending candidate has no approval or application event and the active eval lifecycle remains accurately described.",
+      "baseRef": "HEAD",
+      "gitHead": "69f6952a42427a95294ca42f63e595bf0faef5d3",
+      "reviewedAtUtc": "2026-11-29T16:55:32.9544419Z"
     },
     {
       "pageId": "workflow-model-routing",
@@ -1550,14 +1550,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "5b165c76e9bd03327161614ba040914c6c2b632cc6fd26dece1ba2be0c5e05a4",
-          "reviewReason": "Reviewed the optional fixed dashboard smoke probe, operations confirmation and no changes to the API host process topology against the regenerated runtime index."
+          "sha256": "c108c308a82e45562fc4be6f352a179e2fd08c7d1272506fd2c99fa3ea61a9f9",
+          "reviewReason": "The generated runtime topology changed only its source fingerprint after the Admin OAuth HTML presentation update. The indexed hosts, workers, clients, recurring jobs, and the runtime-impact guide remain accurate."
         }
       ],
-      "reason": "Reviewed the optional fixed dashboard smoke probe, operations confirmation and no changes to the API host process topology against the regenerated runtime index.",
-      "baseRef": "origin/master",
-      "gitHead": "78e9910f81e933249e505b94bd4bd8db3a33d1c1",
-      "reviewedAtUtc": "2026-11-29T12:59:33.0329321Z"
+      "reason": "The generated runtime topology changed only its source fingerprint after the Admin OAuth HTML presentation update. The indexed hosts, workers, clients, recurring jobs, and the runtime-impact guide remain accurate.",
+      "baseRef": "HEAD",
+      "gitHead": "69f6952a42427a95294ca42f63e595bf0faef5d3",
+      "reviewedAtUtc": "2026-11-29T14:36:12.7043739Z"
     },
     {
       "pageId": "workflow-security-review",

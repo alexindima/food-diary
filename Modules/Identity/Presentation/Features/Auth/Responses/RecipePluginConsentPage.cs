@@ -113,6 +113,15 @@ internal static class RecipePluginConsentPage {
         .button.primary:hover { border-color: var(--blue-700); background: var(--blue-700); }
         .button:focus-visible { outline: 3px solid var(--blue-700); outline-offset: 3px; }
         .standalone-action { margin-top: 1.25rem; width: 100%; }
+        .handoff { text-align: center; }
+        .handoff .brand {
+            width: fit-content;
+            margin: 0 auto 1.25rem;
+            padding: .375rem .875rem;
+            border-radius: .875rem;
+            background: var(--blue-50);
+        }
+        .handoff h1 { max-width: none; }
         @media (max-width: 28rem) {
             .actions { grid-template-columns: 1fr; gap: .5rem; }
         }
@@ -184,8 +193,14 @@ internal static class RecipePluginConsentPage {
     public static string Continue(Uri destination, bool admin = false) {
         bool russian = IsRussian();
         string link = HtmlEncoder.Default.Encode(destination.AbsoluteUri);
-        return Open(russian, link, admin)
-            .Append("<a class=\"button primary standalone-action\" rel=\"noreferrer\" href=\"").Append(link).Append("\">")
+        StringBuilder page = Open(russian, link, admin);
+        if (admin) {
+            page.Append("<p class=\"hint\">")
+                .Append(russian ? "Если переход не сработает, нажми кнопку ниже." : "If you are not redirected, use the button below.")
+                .Append("</p>");
+        }
+
+        return page.Append("<a class=\"button primary standalone-action\" rel=\"noreferrer\" href=\"").Append(link).Append("\">")
             .Append(russian ? "Вернуться в " : "Return to ")
             .Append(admin ? "Codex" : "ChatGPT")
             .Append("</a></main></body></html>").ToString();
@@ -194,7 +209,10 @@ internal static class RecipePluginConsentPage {
     private static bool IsRussian() => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "ru";
 
     private static StringBuilder Open(bool russian, string? redirectLink = null, bool admin = false) {
+        bool adminHandoff = admin && redirectLink is not null;
         string title = (admin, russian) switch {
+            (true, true) when adminHandoff => "Возвращаемся в Codex",
+            (true, false) when adminHandoff => "Returning to Codex",
             (true, true) => "Подключить Codex к админке FoodDiary",
             (true, false) => "Connect Codex to FoodDiary Admin",
             (false, true) => "Подключить ChatGPT к FoodDiary",
@@ -208,7 +226,8 @@ internal static class RecipePluginConsentPage {
             page.Append("<meta http-equiv=\"refresh\" content=\"0;url=").Append(redirectLink).Append("\">");
         }
         return page.Append("<style>").Append(Styles).Append("</style></head><body>")
-            .Append("<main class=\"consent-card\" aria-labelledby=\"consent-title\">")
+            .Append("<main class=\"").Append(adminHandoff ? "consent-card handoff" : "consent-card")
+            .Append("\" aria-labelledby=\"consent-title\">")
             .Append("<div class=\"brand\"><img src=\"/assets/images/header/logo.svg\" width=\"36\" height=\"43\" alt=\"\">FoodDiary</div>")
             .Append("<h1 id=\"consent-title\">").Append(title).Append("</h1>");
     }
