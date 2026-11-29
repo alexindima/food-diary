@@ -79,7 +79,11 @@ jobs:
           docker run --rm --entrypoint sh --volume "$PWD:/repo:ro" --workdir /repo \
             --env FOODDIARY_NGINX_BINARY=/usr/sbin/nginx \
             nginx:1.31.9-alpine@sha256:90b6bd2aec278b16b98221d64deb1d6d35d164567f507ab0716e6053878315aa \
-            -ec 'apk add --no-cache python3 >/dev/null; python3 -B -m unittest discover -s scripts/deploy -p test_blue_green_nginx.py'
+            -ec '
+              apk add --no-cache python3 >/dev/null
+              python3 -B -m unittest discover -s scripts/deploy -p test_blue_green_nginx.py
+              python3 -B -m unittest discover -s scripts/deploy -p test_api_disclosure_nginx.py
+            '
 
       - name: Test protected runtime diagnostics and Nginx rotation
         env:

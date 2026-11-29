@@ -43,10 +43,12 @@ public static class McpIntegrationPresentationExtensions {
     }
 
     extension(WebApplication app) {
-        public WebApplication UseMcpIntegration(Uri issuer, bool adminEnabled = false) {
-            app.UseWhen(context => context.Request.Path.StartsWithSegments(RecipePluginAccess.ResourcePath, StringComparison.OrdinalIgnoreCase),
-                branch => branch.Use((context, next) => AuthenticateAsync(context, next, issuer, isAdmin: false, context.RequestAborted)));
-            app.MapMcp(RecipePluginAccess.ResourcePath).RequireHost(issuer.Authority).AllowAnonymous();
+        public WebApplication UseMcpIntegration(Uri issuer, bool adminEnabled = false, bool recipeEnabled = true) {
+            if (recipeEnabled) {
+                app.UseWhen(context => context.Request.Path.StartsWithSegments(RecipePluginAccess.ResourcePath, StringComparison.OrdinalIgnoreCase),
+                    branch => branch.Use((context, next) => AuthenticateAsync(context, next, issuer, isAdmin: false, context.RequestAborted)));
+                app.MapMcp(RecipePluginAccess.ResourcePath).RequireHost(issuer.Authority).AllowAnonymous();
+            }
             if (adminEnabled) {
                 app.UseWhen(context => context.Request.Path.StartsWithSegments(AdminMcpAccess.ResourcePath, StringComparison.OrdinalIgnoreCase),
                     branch => branch.Use((context, next) => AuthenticateAsync(context, next, issuer, isAdmin: true, context.RequestAborted)));

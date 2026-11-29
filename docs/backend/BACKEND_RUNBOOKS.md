@@ -698,26 +698,41 @@ review stack if switching back is necessary.
 
 ### Private FoodDiary admin MCP
 
-The API enables the administrative MCP only when configured for one FoodDiary
-administrator. It uses the existing OAuth issuer with a separate resource,
-`/api/admin-mcp`, and the fixed OAuth client `fooddiary-admin-codex`.
-Apply the normal API database migrations before enabling it. Configure these
-values in the API environment and use the canonical admin origin for browser
-confirmation.
+The main API enables the administrative MCP for one FoodDiary administrator.
+In production it uses `admin.fooddiary.club` as its OAuth issuer, with the
+resource `/api/admin-mcp` and the client `fooddiary-admin-codex`. OAuth consent
+opens on `fooddiary.club` using the main browser session. Operation confirmation
+opens on `admin.fooddiary.club` using the admin session.
+
+Apply the API database migrations before enabling it. Add the standalone
+settings to `/etc/fooddiary/fooddiary.env` and use the normal API deployment to
+apply them to the active slot.
 
 ```ini
 AdminMcp__Enabled=true
 AdminMcp__OperatorUserId=<FoodDiary administrator UUID>
+AdminMcp__Issuer=https://admin.fooddiary.club/
+AdminMcp__WebOrigin=https://fooddiary.club/
 AdminMcp__RedirectUri=http://127.0.0.1:38107/callback
 AdminMcp__AdminOrigin=https://admin.fooddiary.club/
+AdminMcp__SigningCertificatePath=/var/lib/fooddiary/data-protection-keys/admin-mcp/signing.pfx
+AdminMcp__EncryptionCertificatePath=/var/lib/fooddiary/data-protection-keys/admin-mcp/encryption.pfx
 ```
+
+Provide separate signing and encryption PKCS#12 certificates readable by both
+API slots. Keep the passwords in `AdminMcp__SigningCertificatePassword` and
+`AdminMcp__EncryptionCertificatePassword` in the deployment environment. Leave
+`RecipePlugin__Enabled` off in the main API while the public plugin runs on its
+review stack. In an environment using the shared issuer, set the operator,
+redirect and admin origin and omit the standalone issuer settings.
 
 Add this entry to your personal Codex configuration. The callback URL and
 listener port must match the API registration.
 
 ```toml
 [mcp_servers.fooddiary-admin]
-url = "https://mcp.fooddiary.club/api/admin-mcp"
+url = "https://admin.fooddiary.club/api/admin-mcp"
+oauth_resource = "https://admin.fooddiary.club/api/admin-mcp"
 scopes = ["admin:users:read", "admin:users:deactivate", "admin:premium:write"]
 
 [mcp_servers.fooddiary-admin.oauth]

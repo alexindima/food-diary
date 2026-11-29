@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7193,
+    "productionFiles": 7195,
     "wikiToolFiles": 227,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1069,
@@ -5562,19 +5562,19 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/AdminMcpOAuthExtensions.cs",
-      "nonBlankLines": 73,
-      "decisionPoints": 15,
+      "nonBlankLines": 86,
+      "decisionPoints": 20,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 23.96
+      "structuralRiskScore": 31.72
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiApplicationBuilderExtensions.cs",
-      "nonBlankLines": 79,
-      "decisionPoints": 5,
+      "nonBlankLines": 82,
+      "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.08
+      "structuralRiskScore": 12.14
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiAuthenticationServiceCollectionExtensions.cs",
@@ -5705,12 +5705,20 @@
       "structuralRiskScore": 2.2
     },
     {
-      "path": "FoodDiary.Web.Api/Extensions/RecipePluginServiceCollectionExtensions.cs",
-      "nonBlankLines": 120,
-      "decisionPoints": 16,
+      "path": "FoodDiary.Web.Api/Extensions/McpOAuthServiceCollectionExtensions.cs",
+      "nonBlankLines": 68,
+      "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 26.4
+      "structuralRiskScore": 13.36
+    },
+    {
+      "path": "FoodDiary.Web.Api/Extensions/RecipePluginServiceCollectionExtensions.cs",
+      "nonBlankLines": 68,
+      "decisionPoints": 8,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 13.36
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/RequestObservabilityMiddleware.cs",
@@ -5762,11 +5770,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Options/AdminMcpOptions.cs",
-      "nonBlankLines": 24,
-      "decisionPoints": 7,
+      "nonBlankLines": 43,
+      "decisionPoints": 20,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.98
+      "structuralRiskScore": 30.86
     },
     {
       "path": "FoodDiary.Web.Api/Options/ApiBuildInfoOptions.cs",
@@ -5841,6 +5849,14 @@
       "structuralRiskScore": 8.24
     },
     {
+      "path": "FoodDiary.Web.Api/Options/McpOAuthServerSettings.cs",
+      "nonBlankLines": 19,
+      "decisionPoints": 4,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 6.38
+    },
+    {
       "path": "FoodDiary.Web.Api/Options/NotificationTestSchedulerOptions.cs",
       "nonBlankLines": 6,
       "decisionPoints": 0,
@@ -5882,11 +5898,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Options/RecipePluginOptions.cs",
-      "nonBlankLines": 43,
-      "decisionPoints": 20,
+      "nonBlankLines": 39,
+      "decisionPoints": 16,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 30.86
+      "structuralRiskScore": 24.78
     },
     {
       "path": "FoodDiary.Web.Api/Program.cs",
@@ -40210,11 +40226,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "nonBlankLines": 223,
-      "decisionPoints": 55,
+      "nonBlankLines": 233,
+      "decisionPoints": 58,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 86.96
+      "structuralRiskScore": 91.66
     },
     {
       "path": "Modules/Identity/Presentation/Security/RefreshTokenCookieService.cs",
@@ -41770,11 +41786,11 @@
     },
     {
       "path": "Modules/McpIntegration/Presentation/Extensions/McpIntegrationPresentationExtensions.cs",
-      "nonBlankLines": 163,
-      "decisionPoints": 20,
+      "nonBlankLines": 165,
+      "decisionPoints": 21,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 33.26
+      "structuralRiskScore": 34.8
     },
     {
       "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanCatalogRecipeReader.cs",

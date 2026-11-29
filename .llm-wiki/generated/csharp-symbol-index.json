@@ -8,12 +8,12 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 4970,
-    "symbols": 4943,
+    "sourceFiles": 4972,
+    "symbols": 4945,
     "interfaceImplementationLinks": 225,
     "dependencyInjectionRegistrations": 81,
     "kinds": {
-      "class": 2554,
+      "class": 2556,
       "enum": 80,
       "interface": 445,
       "record": 1706,
@@ -34,7 +34,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 79,
-      "Other": 2094,
+      "Other": 2096,
       "Query": 316,
       "QueryHandler": 229,
       "ReadModelRepository": 33,
@@ -2616,7 +2616,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/AdminMcpOAuthExtensions.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "ApiApplicationBuilderExtensions",
@@ -2738,11 +2738,18 @@
       "line": 5
     },
     {
+      "name": "McpOAuthServiceCollectionExtensions",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Web.Api/Extensions/McpOAuthServiceCollectionExtensions.cs",
+      "line": 8
+    },
+    {
       "name": "RecipePluginServiceCollectionExtensions",
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/RecipePluginServiceCollectionExtensions.cs",
-      "line": 12
+      "line": 10
     },
     {
       "name": "RequestObservabilityMiddleware",
@@ -2876,6 +2883,13 @@
       "role": "Other",
       "path": "FoodDiary.Web.Api/Options/ForwardedHeadersOptionsSetup.cs",
       "line": 11
+    },
+    {
+      "name": "McpOAuthServerSettings",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Web.Api/Options/McpOAuthServerSettings.cs",
+      "line": 2
     },
     {
       "name": "NotificationTestSchedulerOptions",
@@ -18954,7 +18968,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "line": 247
+      "line": 260
     },
     {
       "name": "RefreshTokenCookieService",

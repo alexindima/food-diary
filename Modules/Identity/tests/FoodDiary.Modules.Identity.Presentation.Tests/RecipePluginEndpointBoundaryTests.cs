@@ -85,6 +85,45 @@ public sealed class RecipePluginEndpointBoundaryTests {
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task StandaloneAdminOAuthMapsOnlyAdminMetadataAndRejectsRecipeClients(bool authorize) {
+        var issuer = new Uri("https://admin.example.test/");
+        var webOrigin = new Uri("https://app.example.test/");
+        var callback = new Uri("http://127.0.0.1:38107/callback");
+        var settings = new AdminMcpAuthorizationSettings(new Uri(issuer, AdminMcpAccess.ResourcePath), Guid.NewGuid(), callback);
+        IAuthenticationService authentication = Substitute.For<IAuthenticationService>();
+        WebApplicationBuilder builder = WebApplication.CreateBuilder();
+        builder.Services.AddSingleton(authentication);
+        builder.Services.AddSingleton(Substitute.For<IAntiforgery>());
+        await using WebApplication app = builder.Build();
+        app.MapAdminMcpOAuth(issuer, webOrigin, settings);
+        RouteEndpoint[] routes = [.. ((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints).OfType<RouteEndpoint>()];
+        RouteEndpoint metadata = Assert.Single(routes, candidate => string.Equals(candidate.RoutePattern.RawText, AdminMcpAccess.ResourceMetadataPath, StringComparison.Ordinal));
+        string path = authorize ? RecipePluginAccess.AuthorizationPath : RecipePluginAccess.TokenPath;
+        RouteEndpoint endpoint = Assert.Single(routes, candidate => string.Equals(candidate.RoutePattern.RawText, path, StringComparison.Ordinal));
+        string metadataHost = Assert.Single(metadata.Metadata.GetRequiredMetadata<IHostMetadata>().Hosts);
+        string endpointHost = Assert.Single(endpoint.Metadata.GetRequiredMetadata<IHostMetadata>().Hosts);
+        Assert.Multiple(
+            () => Assert.DoesNotContain(routes, candidate => string.Equals(candidate.RoutePattern.RawText, RecipePluginAccess.ResourceMetadataPath, StringComparison.Ordinal)),
+            () => Assert.Equal(issuer.Authority, metadataHost, StringComparer.Ordinal),
+            () => Assert.Equal((authorize ? webOrigin : issuer).Authority, endpointHost, StringComparer.Ordinal));
+
+        var request = new OpenIddictRequest { ClientId = "recipe-client", Scope = RecipePluginAccess.RecipeScope };
+        request.SetParameter(OpenIddictConstants.Parameters.Resource, new Uri(issuer, RecipePluginAccess.ResourcePath).AbsoluteUri);
+        var context = new DefaultHttpContext { RequestServices = app.Services };
+        context.Request.Method = authorize ? HttpMethods.Get : HttpMethods.Post;
+        context.Features.Set(new OpenIddictServerAspNetCoreFeature { Transaction = new OpenIddictServerTransaction { Request = request } });
+
+        await endpoint.RequestDelegate!(context);
+
+        await authentication.Received(1).ForbidAsync(context, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+            Arg.Is<AuthenticationProperties>(properties => string.Equals(properties.Items[OpenIddictServerAspNetCoreConstants.Properties.Error],
+                OpenIddictConstants.Errors.UnauthorizedClient, StringComparison.Ordinal)));
+        _ = authentication.DidNotReceiveWithAnyArgs().AuthenticateAsync(default!, default);
+    }
+
+    [Theory]
     [InlineData(false, "invalid_target")]
     [InlineData(true, "invalid_grant")]
     public async Task TokenEndpointRejectsAnUnboundResourceOrMissingAuthenticatedGrant(bool validResource, string expectedError) {

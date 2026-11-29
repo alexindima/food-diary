@@ -23,49 +23,58 @@ public static class RecipePluginOAuthEndpoints {
     private const string DecisionField = "fooddiary_decision";
 
     public static IEndpointRouteBuilder MapRecipePluginOAuth(
-        this IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin, AdminMcpAuthorizationSettings? admin = null) {
-        Uri resource = new(issuer, RecipePluginAccess.ResourcePath);
+        this IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin, AdminMcpAuthorizationSettings? admin = null) =>
+        MapOAuth(endpoints, issuer, webOrigin, new Uri(issuer, RecipePluginAccess.ResourcePath), admin);
+
+    public static IEndpointRouteBuilder MapAdminMcpOAuth(
+        this IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin, AdminMcpAuthorizationSettings admin) =>
+        MapOAuth(endpoints, issuer, webOrigin, recipeResource: null, admin);
+
+    private static IEndpointRouteBuilder MapOAuth(
+        IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin, Uri? recipeResource, AdminMcpAuthorizationSettings? admin) {
         endpoints.MapMethods(RecipePluginAccess.AuthorizationPath, ["GET", "POST"],
                 (HttpContext context, IAntiforgery antiforgery) =>
-                    AuthorizeAsync(context, antiforgery, resource, webOrigin, admin))
+                    AuthorizeAsync(context, antiforgery, recipeResource, webOrigin, admin))
             .RequireHost(webOrigin.Authority)
             .WithMetadata(new ConsentEndpoint())
             .ExcludeFromDescription()
             .AllowAnonymous();
-        endpoints.MapPost(RecipePluginAccess.TokenPath,
-                (HttpContext context, IDelegatedAccessTokenValidator validator) =>
-                    ExchangeAsync(context, validator, resource, admin))
+        Func<HttpContext, Task<IResult>> exchange = context => ExchangeAsync(context, recipeResource, admin);
+        endpoints.MapPost(RecipePluginAccess.TokenPath, exchange)
             .RequireHost(issuer.Authority)
             .ExcludeFromDescription()
             .AllowAnonymous();
-        endpoints.MapGet(RecipePluginAccess.ResourceMetadataPath, () => HttpResults.Json(new {
-            resource = resource.AbsoluteUri,
-            authorization_servers = new[] { issuer.AbsoluteUri },
-            scopes_supported = new[] { RecipePluginAccess.RecipeScope, RecipePluginAccess.ShoppingListScope },
-        }))
-            .RequireHost(issuer.Authority)
-            .ExcludeFromDescription()
-            .AllowAnonymous();
+        if (recipeResource is not null) {
+            MapResourceMetadata(endpoints, issuer, RecipePluginAccess.ResourceMetadataPath, recipeResource,
+                [RecipePluginAccess.RecipeScope, RecipePluginAccess.ShoppingListScope]);
+        }
         if (admin is not null) {
-            endpoints.MapGet(AdminMcpAccess.ResourceMetadataPath, () => HttpResults.Json(new {
-                resource = admin.Resource.AbsoluteUri,
-                authorization_servers = new[] { issuer.AbsoluteUri },
-                scopes_supported = AdminMcpAccess.Scopes,
-            }))
-                .RequireHost(issuer.Authority)
-                .ExcludeFromDescription()
-                .AllowAnonymous();
+            MapResourceMetadata(endpoints, issuer, AdminMcpAccess.ResourceMetadataPath, admin.Resource, AdminMcpAccess.Scopes);
         }
         return endpoints;
     }
 
+    private static void MapResourceMetadata(
+        IEndpointRouteBuilder endpoints, Uri issuer, string path, Uri resource, IReadOnlyList<string> scopes) =>
+        endpoints.MapGet(path, () => HttpResults.Json(new {
+                resource = resource.AbsoluteUri,
+                authorization_servers = new[] { issuer.AbsoluteUri },
+                scopes_supported = scopes,
+            }))
+            .RequireHost(issuer.Authority)
+            .ExcludeFromDescription()
+            .AllowAnonymous();
+
     private static async Task<IResult> AuthorizeAsync(
-        HttpContext context, IAntiforgery antiforgery, Uri resource, Uri webOrigin, AdminMcpAuthorizationSettings? admin) {
+        HttpContext context, IAntiforgery antiforgery, Uri? recipeResource, Uri webOrigin, AdminMcpAuthorizationSettings? admin) {
         if (context.GetOpenIddictServerRequest() is not { } request) {
             return HttpResults.NotFound();
         }
         if (admin is not null && IsAdminClient(request)) {
             return await AuthorizeAdminAsync(context, antiforgery, request, admin, webOrigin);
+        }
+        if (recipeResource is not { } resource) {
+            return Reject(Errors.UnauthorizedClient);
         }
         if (!HasResource(request, resource)) {
             return Reject(Errors.InvalidTarget);
@@ -182,17 +191,21 @@ public static class RecipePluginOAuthEndpoints {
     }
 
     private static async Task<IResult> ExchangeAsync(
-        HttpContext context, IDelegatedAccessTokenValidator validator, Uri resource, AdminMcpAuthorizationSettings? admin) {
+        HttpContext context, Uri? recipeResource, AdminMcpAuthorizationSettings? admin) {
         if (context.GetOpenIddictServerRequest() is not { } request) {
             return HttpResults.NotFound();
         }
         if (admin is not null && IsAdminClient(request)) {
             return await ExchangeAdminAsync(context, request, admin);
         }
+        if (recipeResource is not { } resource) {
+            return Reject(Errors.UnauthorizedClient);
+        }
         if (!HasResource(request, resource)) {
             return Reject(Errors.InvalidTarget);
         }
         AuthenticateResult grant = await context.AuthenticateAsync(Scheme);
+        IDelegatedAccessTokenValidator validator = context.RequestServices.GetRequiredService<IDelegatedAccessTokenValidator>();
         if (!grant.Succeeded || grant.Principal is not { } principal ||
             !principal.HasResource(resource.AbsoluteUri) ||
             !await validator.IsCurrentAsync(principal, context.RequestAborted)) {

@@ -164,14 +164,20 @@ public sealed class TelemetrySecurityGuardrailTests {
         Assert.True(mcpEnd > mcpStart, "The MCP proxy block must have an end.");
         string mcp = nginx[mcpStart..mcpEnd];
         string browserIngress = nginx.Remove(mcpStart, mcpEnd - mcpStart);
+        int adminStart = browserIngress.IndexOf("server_name admin.fooddiary.club;\n    ssl_certificate ", StringComparison.Ordinal);
+        Assert.True(adminStart >= 0, "The admin HTTPS proxy must be present.");
+        string publicIngress = browserIngress[..adminStart];
+        string adminIngress = browserIngress[adminStart..];
 
         Assert.Multiple(
             () => Assert.Contains("listen 80 default_server;", nginx, StringComparison.Ordinal),
             () => Assert.Contains("listen 443 ssl default_server;", nginx, StringComparison.Ordinal),
             () => Assert.Contains("listen 443 quic reuseport default_server;", nginx, StringComparison.Ordinal),
             () => Assert.Contains("ssl_reject_handshake on;", nginx, StringComparison.Ordinal),
-            () => Assert.Equal(4, CountOccurrences(browserIngress, "proxy_set_header Host $server_name;")),
-            () => Assert.Equal(4, CountOccurrences(browserIngress, "proxy_set_header X-Forwarded-Host $server_name;")),
+            () => Assert.Equal(3, CountOccurrences(publicIngress, "proxy_set_header Host $server_name;")),
+            () => Assert.Equal(3, CountOccurrences(publicIngress, "proxy_set_header X-Forwarded-Host $server_name;")),
+            () => Assert.Equal(3, CountOccurrences(adminIngress, "proxy_set_header Host $server_name;")),
+            () => Assert.Equal(3, CountOccurrences(adminIngress, "proxy_set_header X-Forwarded-Host $server_name;")),
             () => Assert.Contains("server_name mcp.fooddiary.club;", mcp, StringComparison.Ordinal),
             () => Assert.Contains("if ($host != mcp.fooddiary.club) {", mcp, StringComparison.Ordinal),
             () => Assert.Contains("return 421;", mcp, StringComparison.Ordinal),

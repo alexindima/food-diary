@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Modules.Identity.Presentation.Security;
 using FoodDiary.Modules.McpIntegration.Presentation.Admin;
+using FoodDiary.Modules.McpIntegration.Presentation.Extensions;
 using FoodDiary.Web.Api.Options;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -14,19 +15,31 @@ internal static class AdminMcpOAuthExtensions {
             if (AdminMcpOptions.ReadEnabled(configuration, development) is not { } options) {
                 return services;
             }
-            RecipePluginOptions issuerOptions = RecipePluginOptions.ReadEnabled(configuration, development) ??
-                throw new InvalidOperationException("AdminMcp requires the existing FoodDiary OAuth issuer.");
-            if (string.Equals(AdminMcpAccess.ClientId, issuerOptions.ClientId, StringComparison.Ordinal) ||
-                string.Equals(AdminMcpAccess.ClientId, issuerOptions.CodexClientId, StringComparison.Ordinal)) {
+            var recipe = RecipePluginOptions.ReadEnabled(configuration, development);
+            if (options.Issuer is not null && recipe is not null) {
+                throw new InvalidOperationException("Standalone AdminMcp requires RecipePlugin to be disabled in this API instance.");
+            }
+            Uri issuer = options.Issuer ?? recipe?.Issuer ??
+                throw new InvalidOperationException("AdminMcp requires a standalone issuer or the existing FoodDiary OAuth issuer.");
+            if (recipe is not null && (string.Equals(AdminMcpAccess.ClientId, recipe.ClientId, StringComparison.Ordinal) ||
+                string.Equals(AdminMcpAccess.ClientId, recipe.CodexClientId, StringComparison.Ordinal))) {
                 throw new InvalidOperationException("The AdminMcp OAuth client ID is reserved for the administrative integration.");
             }
 
-            Uri resource = new(issuerOptions.Issuer!, AdminMcpAccess.ResourcePath);
+            Uri resource = new(issuer, AdminMcpAccess.ResourcePath);
             services.AddSingleton(options);
             services.AddSingleton(new AdminMcpAuthorizationSettings(resource, options.OperatorUserId, options.RedirectUri!));
             services.AddSingleton(new AdminMcpLinks(options.AdminOrigin!));
             services.AddScoped<AdminMcpAuthorization>();
             services.AddScoped<IAdminMcpAuthorization>(provider => provider.GetRequiredService<AdminMcpAuthorization>());
+            if (options.Issuer is not null) {
+                var oauth = new McpOAuthServerSettings(issuer, options.WebOrigin!, options.SigningCertificatePath, options.SigningCertificatePassword,
+                    options.EncryptionCertificatePath, options.EncryptionCertificatePassword);
+                return services.AddMcpOAuthServer(oauth, resource.AbsoluteUri, [.. AdminMcpAccess.Scopes], development)
+                    .AddMcpIntegrationPresentation(issuer)
+                    .WithTools<AdminMcpTools>()
+                    .Services;
+            }
             services.AddOpenIddict()
                 .AddServer(server => server.RegisterResources(resource))
                 .AddValidation(validation => validation.AddAudiences(resource.AbsoluteUri));

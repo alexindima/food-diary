@@ -292,7 +292,7 @@ public sealed partial class RecipePluginOAuthTests {
         browser.DefaultRequestHeaders.AcceptLanguage.ParseAdd("ru");
     }
 
-    private static (Dictionary<string, string> Parameters, string Verifier) CreateAuthorization(
+    internal static (Dictionary<string, string> Parameters, string Verifier) CreateAuthorization(
         string scopes, string clientId = ClientId, string callback = Callback) {
         string verifier = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
         return (new Dictionary<string, string>(StringComparer.Ordinal) {
@@ -307,11 +307,11 @@ public sealed partial class RecipePluginOAuthTests {
         }, verifier);
     }
 
-    private static string AuthorizationUrl(Dictionary<string, string> parameters) =>
+    internal static string AuthorizationUrl(Dictionary<string, string> parameters) =>
         QueryHelpers.AddQueryString(RecipePluginAccess.AuthorizationPath,
             parameters.Select(static parameter => new KeyValuePair<string, string?>(parameter.Key, parameter.Value)));
 
-    private static HttpRequestMessage CreateMcpRequest(string token, string method, object parameters, string path = RecipePluginAccess.ResourcePath) {
+    internal static HttpRequestMessage CreateMcpRequest(string token, string method, object parameters, string path = RecipePluginAccess.ResourcePath) {
         var request = new HttpRequestMessage(HttpMethod.Post, path);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         request.Headers.Accept.ParseAdd("application/json, text/event-stream");
@@ -321,7 +321,7 @@ public sealed partial class RecipePluginOAuthTests {
         return request;
     }
 
-    private static Dictionary<string, object> McpClientMetadata() => new(StringComparer.Ordinal) {
+    internal static Dictionary<string, object> McpClientMetadata() => new(StringComparer.Ordinal) {
         ["io.modelcontextprotocol/protocolVersion"] = ProtocolVersion,
         ["io.modelcontextprotocol/clientInfo"] = new { name = "FoodDiary integration test", version = "1.0" },
         ["io.modelcontextprotocol/clientCapabilities"] = new { },

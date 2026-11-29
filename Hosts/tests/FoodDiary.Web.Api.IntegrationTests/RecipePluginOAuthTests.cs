@@ -129,7 +129,7 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
         items = new[] { new { name = "Beans", amountText = "250 g" } },
     };
 
-    private static async Task<JsonElement> ConnectAsync(HttpClient browser, HttpClient oauth, string scopes,
+    internal static async Task<JsonElement> ConnectAsync(HttpClient browser, HttpClient oauth, string scopes,
         bool browserNavigation = false, string clientId = ClientId, string callback = Callback, Uri? resource = null) {
         (Dictionary<string, string> parameters, string verifier) = CreateAuthorization(scopes, clientId, callback);
         parameters["resource"] = (resource ?? Resource).AbsoluteUri;
@@ -175,7 +175,8 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
         Assert.Equal(callback, redirect.GetLeftPart(UriPartial.Path));
         Dictionary<string, StringValues> query = QueryHelpers.ParseQuery(redirect.Query);
         Assert.Equal(parameters["state"], query["state"].ToString());
-        Assert.Equal(Origin.AbsoluteUri, query["iss"].ToString());
+        Assert.NotNull(oauth.BaseAddress);
+        Assert.Equal(oauth.BaseAddress.AbsoluteUri, query["iss"].ToString());
         string code = Assert.Single(query["code"])!;
         var exchange = new Dictionary<string, string>(StringComparer.Ordinal) {
             ["client_id"] = clientId,
@@ -225,7 +226,7 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
         return await ReadMcpResultAsync(response);
     }
 
-    private static async Task<JsonElement> ReadMcpResultAsync(HttpResponseMessage response) {
+    internal static async Task<JsonElement> ReadMcpResultAsync(HttpResponseMessage response) {
         string body = await response.Content.ReadAsStringAsync();
         Assert.True(response.StatusCode == HttpStatusCode.OK, $"MCP call returned {response.StatusCode}: {body}");
         string json = response.Content.Headers.ContentType?.MediaType is "text/event-stream"
@@ -236,7 +237,7 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
         return result.Clone();
     }
 
-    private static async Task<HttpResponseMessage> SendMcpAsync(HttpClient client, string token, string tool, object arguments, string path = RecipePluginAccess.ResourcePath) {
+    internal static async Task<HttpResponseMessage> SendMcpAsync(HttpClient client, string token, string tool, object arguments, string path = RecipePluginAccess.ResourcePath) {
         using HttpRequestMessage request = CreateMcpRequest(token, "tools/call", new { name = tool, arguments, _meta = McpClientMetadata() }, path);
         request.Headers.Add("Mcp-Name", tool);
         return await client.SendAsync(request);

@@ -3,8 +3,9 @@
 ADR 0058 adds the direct Users.Contracts principal projection to Identity
 Presentation. Its focused presentation tests consume own Application/Contracts
 models and Users.Contracts explicitly; record those references in the exact
-matrix. The primary Nginx configuration has four API proxy locations, including
-the same-origin admin API, with canonical Host and X-Forwarded-Host on each.
+matrix. The primary browser Nginx configuration has three proxy locations on
+the main site and three on the admin site, including the admin MCP resource and
+discovery locations. Each sends canonical Host and X-Forwarded-Host headers.
 Controller dependency and claim parsing guards remain unchanged.
 
 Architecture guards must discover current project roots and assert non-empty coverage

@@ -16,13 +16,29 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 METADATA = b'{"commitSha":"private-deployment-marker"}'
+FIRST_MCP_EVENT = b"event: message\ndata: first\n\n"
+FINAL_MCP_EVENT = b"event: message\ndata: final\n\n"
 
 
 class Backend(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
+        self.send_header("X-Test-Upstream-Host", self.headers.get("Host", ""))
+        self.send_header("X-Test-Forwarded-Host", self.headers.get("X-Forwarded-Host", ""))
         self.end_headers()
         self.wfile.write(METADATA if self.path == "/internal/version" else b"public-api")
+
+    def do_POST(self):
+        self.rfile.read(int(self.headers.get("Content-Length", "0")))
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Content-Length", str(len(FIRST_MCP_EVENT) + len(FINAL_MCP_EVENT)))
+        self.send_header("X-Test-Upstream-Host", self.headers.get("Host", ""))
+        self.end_headers()
+        self.wfile.write(FIRST_MCP_EVENT)
+        self.wfile.flush()
+        self.server.finish_mcp.wait(8)
+        self.wfile.write(FINAL_MCP_EVENT)
 
     def log_message(self, *_):
         pass
@@ -60,15 +76,16 @@ class ApiDisclosureNginxTests(unittest.TestCase):
             "telegram": next(server_blocks(telegram)),
         }
         backend = ThreadingHTTPServer(("127.0.0.1", 0), Backend)
+        backend.finish_mcp = threading.Event()
         worker = threading.Thread(target=backend.serve_forever, daemon=True)
         worker.start()
         self.addCleanup(backend.server_close)
         self.addCleanup(backend.shutdown)
         for label, block in cases.items():
             with self.subTest(proxy=label), tempfile.TemporaryDirectory(prefix="fd-nginx-disclosure-") as directory:
-                self.verify_proxy(label, block, Path(directory), backend.server_port)
+                self.verify_proxy(label, block, Path(directory), backend)
 
-    def verify_proxy(self, label, block, directory, backend_port):
+    def verify_proxy(self, label, block, directory, backend):
         port = available_port()
         (directory / "logs").mkdir()
         (directory / "temp").mkdir()
@@ -79,7 +96,7 @@ class ApiDisclosureNginxTests(unittest.TestCase):
         # TLS, filesystem and backend addresses with isolated fixture resources.
         block = re.sub(r"^\s*(?:listen|http2|ssl_\w+|access_log|error_log)\s+[^;]+;", "", block, flags=re.MULTILINE)
         block = re.sub(r"root\s+[^;]+;", f'root "{(directory / "html").as_posix()}";', block)
-        block = re.sub(r"proxy_pass\s+[^;]+;", f"proxy_pass http://127.0.0.1:{backend_port};", block)
+        block = re.sub(r"proxy_pass\s+[^;]+;", f"proxy_pass http://127.0.0.1:{backend.server_port};", block)
         block = block.replace("server {", f"server {{\nlisten 127.0.0.1:{port};", 1)
         tokens = (re.search(r"^\s*server_tokens\s+[^;]+;", (ROOT / "nginx.conf").read_text(), re.MULTILINE)
                   if label in ("public", "admin") else None)
@@ -107,6 +124,11 @@ class ApiDisclosureNginxTests(unittest.TestCase):
                 if label != "standalone":
                     status, _, body = self.request(port, "/api/probe")
                     self.assertEqual((200, b"public-api"), (status, body))
+                if label == "public":
+                    status, headers, body = self.request(port, "/api/oauth/authorize")
+                    self.assertEqual((200, "fooddiary.club", b"public-api"), (status, headers.get("x-test-upstream-host"), body))
+                if label == "admin":
+                    self.verify_admin_mcp(port, backend.finish_mcp)
                 for path in ("/internal/version", "/internal/version/", "/INTERNAL/VERSION", "/internal%2fversion",
                              "/api/../internal/version", "/api/%2e%2e/internal/version", "/api/%2e%2e%2finternal/version"):
                     status, headers, body = self.request(port, path)
@@ -120,6 +142,32 @@ class ApiDisclosureNginxTests(unittest.TestCase):
                 except subprocess.TimeoutExpired:
                     process.kill()
                     process.wait(timeout=5)
+
+    def verify_admin_mcp(self, port, finish):
+        for path in ("/.well-known/oauth-authorization-server", "/.well-known/jwks",
+                     "/.well-known/oauth-protected-resource/api/admin-mcp", "/api/oauth/token", "/api/oauth/revoke"):
+            with self.subTest(path=path):
+                status, headers, body = self.request(port, path)
+                self.assertEqual((200, "admin.fooddiary.club", "admin.fooddiary.club", b"public-api"),
+                                 (status, headers.get("x-test-upstream-host"), headers.get("x-test-forwarded-host"), body))
+
+        for path in ("/.well-known/jwks/", "/.well-known/oauth-authorization-server/extra",
+                     "/.well-known/oauth-protected-resource/api/mcp", "/.well-known/oauth-protected-resource/api/admin-mcp/extra"):
+            with self.subTest(path=path):
+                _, headers, _ = self.request(port, path)
+                self.assertNotIn("x-test-upstream-host", headers)
+
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+        try:
+            connection.request("POST", "/api/admin-mcp", "{}", {"Content-Type": "application/json"})
+            response = connection.getresponse()
+            self.assertEqual("admin.fooddiary.club", response.getheader("X-Test-Upstream-Host"))
+            self.assertEqual(FIRST_MCP_EVENT, response.read(len(FIRST_MCP_EVENT)))
+            finish.set()
+            self.assertEqual(FINAL_MCP_EVENT, response.read())
+        finally:
+            finish.set()
+            connection.close()
 
     @staticmethod
     def request(port, path):

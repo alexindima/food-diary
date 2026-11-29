@@ -33,8 +33,14 @@
       "properties": [
         "AdminOrigin",
         "Enabled",
+        "EncryptionCertificatePassword",
+        "EncryptionCertificatePath",
+        "Issuer",
         "OperatorUserId",
-        "RedirectUri"
+        "RedirectUri",
+        "SigningCertificatePassword",
+        "SigningCertificatePath",
+        "WebOrigin"
       ],
       "path": "FoodDiary.Web.Api/Options/AdminMcpOptions.cs"
     },

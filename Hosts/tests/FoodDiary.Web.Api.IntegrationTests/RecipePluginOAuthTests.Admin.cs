@@ -104,7 +104,7 @@ public sealed partial class RecipePluginOAuthTests {
             () => Assert.Equal("invalid_grant", refreshError.GetProperty("error").GetString()));
     }
 
-    private static async Task<HttpResponseMessage> RefreshAdminAsync(HttpClient oauth, string refreshToken) {
+    internal static async Task<HttpResponseMessage> RefreshAdminAsync(HttpClient oauth, string refreshToken) {
         using var form = new FormUrlEncodedContent(new Dictionary<string, string>(StringComparer.Ordinal) {
             ["client_id"] = AdminMcpAccess.ClientId,
             ["refresh_token"] = refreshToken,

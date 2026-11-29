@@ -201,7 +201,7 @@
       "reason": "Reviewed the Angular app and Admin coverage targets and their shared metadata adapter. The strict index check confirmed 46 features, 885 symbols and 115 routed entries.",
       "baseRef": "HEAD",
       "gitHead": "25ea593d55f40a1e509cf920e0db8f61bae5ca27",
-      "reviewedAtUtc": "2026-11-22T23:32:34.1811620Z"
+      "reviewedAtUtc": "2026-11-22T23:32:34.181162Z"
     },
     {
       "pageId": "system.knowledge-model",
@@ -395,8 +395,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "5e0c6aeff83f16503929452d5cc83e7eb32c71fd1666e7e1e9dba560dccc1d64",
-          "reviewReason": "Reviewed the affected CI step. The NGINX handover fixture uses the updated production digest. The documented API compatibility, index verification and review report jobs use their existing commands and dependencies."
+          "sha256": "24709aa38d4da979b53b6b0c04bfa4fd19f4fb5683430a871ec358449d6d5473",
+          "reviewReason": "The Nginx container lane now also runs disclosure and Admin MCP route coverage. Reviewed the existing API snapshot export, compatibility comparison base and deployment gates, which do not change."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiApiCompatibility.ps1",
@@ -424,10 +424,10 @@
           "reviewReason": "Reviewed the regenerated full and auth/admin Swagger snapshots. The only runtime changes are an optional false-default admin users query parameter and an optional diary activity response property with a new component schema. The real-host snapshot and admin SDK checks passed, and compatibility against abec48300ad36bbc525e97ac51c5f6b0e00de94f reported five additive changes, zero breaking changes and zero behavioral restrictions. Existing compatibility guidance still applies."
         }
       ],
-      "reason": "Reviewed the regenerated full and auth/admin Swagger snapshots. The only runtime changes are an optional false-default admin users query parameter and an optional diary activity response property with a new component schema. The real-host snapshot and admin SDK checks passed, and compatibility against abec48300ad36bbc525e97ac51c5f6b0e00de94f reported five additive changes, zero breaking changes and zero behavioral restrictions. Existing compatibility guidance still applies.",
+      "reason": "The Nginx container lane now also runs disclosure and Admin MCP route coverage. Reviewed the existing API snapshot export, compatibility comparison base and deployment gates, which do not change.",
       "baseRef": "HEAD",
-      "gitHead": "abec48300ad36bbc525e97ac51c5f6b0e00de94f",
-      "reviewedAtUtc": "2026-11-28T19:28:17.3005614Z"
+      "gitHead": "f391f9f9771341d85684a7350bae1a1cfa4bfee4",
+      "reviewedAtUtc": "2026-11-29T04:59:24.984345Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -463,7 +463,7 @@
       "reason": "The regenerated architecture index reports zero dependency violations, unused allowances, untracked projects and module cycle nodes. The exact matrix records the narrow Admin MCP, OAuth and JobManager contract edges. The new lookup is listed as a direct-reference candidate while its real OAuth path is covered by a host integration test.",
       "baseRef": "c9b014f46aa0c8dbef39d8c43b51b555ce7c5479",
       "gitHead": "80b3c6a7b4ee9f8dfbf1ea2656c4c36d47298d93",
-      "reviewedAtUtc": "2026-11-29T01:17:58.0936380Z"
+      "reviewedAtUtc": "2026-11-29T01:17:58.093638Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -857,8 +857,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/configuration-index.json",
-          "sha256": "5116ec80bb29aa06436b72c486878015c9a5ef20e95cbb11212817bd5a0fbe2d",
-          "reviewReason": "The configuration inventory now includes AdminMcp Options and the operator, callback and admin origin settings. Admin MCP is opt-in, validates its configured values, and requires the existing OAuth issuer. The rollout guidance about environment-specific validation still applies."
+          "sha256": "b807999e379d0f727d5bc5293703523e66121de2340f7598e78cc1febb9a1883",
+          "reviewReason": "The configuration inventory now lists standalone AdminMcp issuer, main consent origin and both certificate settings under their bound section. Dependency inventories and rollout command behavior remain accurate."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiDependencyManifest.ps1",
@@ -866,10 +866,10 @@
           "reviewReason": "The shared backend TFM is net11.0. EF Core 10 and Npgsql 10 continue to resolve from central packages. The extractor target and in-process reader were verified by the affected index, query and audit smoke checks."
         }
       ],
-      "reason": "The configuration inventory now includes AdminMcp Options and the operator, callback and admin origin settings. Admin MCP is opt-in, validates its configured values, and requires the existing OAuth issuer. The rollout guidance about environment-specific validation still applies.",
-      "baseRef": "c9b014f46aa0c8dbef39d8c43b51b555ce7c5479",
-      "gitHead": "80b3c6a7b4ee9f8dfbf1ea2656c4c36d47298d93",
-      "reviewedAtUtc": "2026-11-29T01:17:58.5106009Z"
+      "reason": "The configuration inventory now lists standalone AdminMcp issuer, main consent origin and both certificate settings under their bound section. Dependency inventories and rollout command behavior remain accurate.",
+      "baseRef": "HEAD",
+      "gitHead": "f391f9f9771341d85684a7350bae1a1cfa4bfee4",
+      "reviewedAtUtc": "2026-11-29T04:59:56.7477413Z"
     },
     {
       "pageId": "workflow-developer-experience",
@@ -900,7 +900,7 @@
       "reason": "The frontend runtime-owner query retains all directly requested owners within its configured limit, ordering them by relevance. Exact component or template matches take precedence over adjacent directory fallback. The same SQLite source, live projection checks, consumer graph and query-only ranking apply.",
       "baseRef": "f8be0c29dc00915b4be338268407c3240d9d2007",
       "gitHead": "f8be0c29dc00915b4be338268407c3240d9d2007",
-      "reviewedAtUtc": "2026-11-23T09:27:06.2218340Z"
+      "reviewedAtUtc": "2026-11-23T09:27:06.221834Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1010,7 +1010,7 @@
       "reason": "Added an opt-in local Vitest coverage entry point with per-run retention. Reviewed the package commands for visual evidence, browser QA, build and CI; those workflows still call their existing commands.",
       "baseRef": "HEAD",
       "gitHead": "ae4ce53ce4f396a93ca20fab940c84521028b0ff",
-      "reviewedAtUtc": "2026-11-23T12:02:49.9014710Z"
+      "reviewedAtUtc": "2026-11-23T12:02:49.901471Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -1138,14 +1138,14 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "5e0c6aeff83f16503929452d5cc83e7eb32c71fd1666e7e1e9dba560dccc1d64",
-          "reviewReason": "Reviewed the affected CI step. The NGINX handover fixture uses the updated production digest. The documented API compatibility, index verification and review report jobs use their existing commands and dependencies."
+          "sha256": "24709aa38d4da979b53b6b0c04bfa4fd19f4fb5683430a871ec358449d6d5473",
+          "reviewReason": "The focused CI lane adds a real Nginx ingress regression check. Reviewed the index pipeline invocation, source selection, caches and aggregate Wiki verification, which keep their current contract."
         }
       ],
-      "reason": "Reviewed the affected CI step. The NGINX handover fixture uses the updated production digest. The documented API compatibility, index verification and review report jobs use their existing commands and dependencies.",
+      "reason": "The focused CI lane adds a real Nginx ingress regression check. Reviewed the index pipeline invocation, source selection, caches and aggregate Wiki verification, which keep their current contract.",
       "baseRef": "HEAD",
-      "gitHead": "230cd2659ef4ab434b3eba9dfe5431fe7dd9fed1",
-      "reviewedAtUtc": "2026-11-19T21:21:50.7037879Z"
+      "gitHead": "f391f9f9771341d85684a7350bae1a1cfa4bfee4",
+      "reviewedAtUtc": "2026-11-29T04:59:54.8215604Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1342,8 +1342,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "437158fc8f3ce5240222958b18acce3a2a2e45d5feb4395b0ad145843cf5974f",
-          "reviewReason": "The inventory records the target email and the lookup and status boundary models. Confirmation and lookup are gated by the configured operator, the confirmation reply is no-store, and the cleanup covers old unconfirmed drafts. Confirmed receipts retain the existing user-deletion cascades."
+          "sha256": "f6879f7e133e21076c5122738f81a6b3a21385ac678dc0643c1752aa6521eed2",
+          "reviewReason": "Verified four metadata entries for certificate password fields in options and shared OAuth settings. The index contains only field names and source locations. Passwords remain deployment configuration and are passed only to PKCS12 loading."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1356,10 +1356,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "The inventory records the target email and the lookup and status boundary models. Confirmation and lookup are gated by the configured operator, the confirmation reply is no-store, and the cleanup covers old unconfirmed drafts. Confirmed receipts retain the existing user-deletion cascades.",
-      "baseRef": "c9b014f46aa0c8dbef39d8c43b51b555ce7c5479",
-      "gitHead": "80b3c6a7b4ee9f8dfbf1ea2656c4c36d47298d93",
-      "reviewedAtUtc": "2026-11-29T01:17:59.3355309Z"
+      "reason": "Verified four metadata entries for certificate password fields in options and shared OAuth settings. The index contains only field names and source locations. Passwords remain deployment configuration and are passed only to PKCS12 loading.",
+      "baseRef": "HEAD",
+      "gitHead": "f391f9f9771341d85684a7350bae1a1cfa4bfee4",
+      "reviewedAtUtc": "2026-11-29T04:59:58.0343397Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1503,14 +1503,14 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "5e0c6aeff83f16503929452d5cc83e7eb32c71fd1666e7e1e9dba560dccc1d64",
-          "reviewReason": "Reviewed the affected CI step. The NGINX handover fixture uses the updated production digest. The documented API compatibility, index verification and review report jobs use their existing commands and dependencies."
+          "sha256": "24709aa38d4da979b53b6b0c04bfa4fd19f4fb5683430a871ec358449d6d5473",
+          "reviewReason": "The focused CI lane now validates Admin MCP ingress on Nginx. Report provenance, check summaries and the CI failure aggregation still use the existing run and status metadata."
         }
       ],
-      "reason": "Reviewed the affected CI step. The NGINX handover fixture uses the updated production digest. The documented API compatibility, index verification and review report jobs use their existing commands and dependencies.",
+      "reason": "The focused CI lane now validates Admin MCP ingress on Nginx. Report provenance, check summaries and the CI failure aggregation still use the existing run and status metadata.",
       "baseRef": "HEAD",
-      "gitHead": "230cd2659ef4ab434b3eba9dfe5431fe7dd9fed1",
-      "reviewedAtUtc": "2026-11-19T21:21:52.0556482Z"
+      "gitHead": "f391f9f9771341d85684a7350bae1a1cfa4bfee4",
+      "reviewedAtUtc": "2026-11-29T04:59:55.821202Z"
     },
     {
       "pageId": "workflow-risk-calibration",
@@ -1545,14 +1545,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "0c98d0b366bb317d9de9a9762946f53163cb35e3dc052ce75873c57b5e0a610d",
-          "reviewReason": "Runtime topology adds the daily Admin MCP draft cleanup registration within JobManager. The private MCP uses the existing Web API and OAuth issuer, while confirmation uses the existing admin origin. The index still describes declarations rather than effective production exposure."
+          "sha256": "d51efe6c9045a6fb591799a716f7446c88935ad08c6487278e38a7094c4624fa",
+          "reviewReason": "The runtime topology fingerprint changes for main API OAuth configuration and composition. The registered service, worker and client inventory and the documented topology query workflow are unchanged."
         }
       ],
-      "reason": "Runtime topology adds the daily Admin MCP draft cleanup registration within JobManager. The private MCP uses the existing Web API and OAuth issuer, while confirmation uses the existing admin origin. The index still describes declarations rather than effective production exposure.",
-      "baseRef": "c9b014f46aa0c8dbef39d8c43b51b555ce7c5479",
-      "gitHead": "80b3c6a7b4ee9f8dfbf1ea2656c4c36d47298d93",
-      "reviewedAtUtc": "2026-11-29T01:18:00.6159431Z"
+      "reason": "The runtime topology fingerprint changes for main API OAuth configuration and composition. The registered service, worker and client inventory and the documented topology query workflow are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "f391f9f9771341d85684a7350bae1a1cfa4bfee4",
+      "reviewedAtUtc": "2026-11-29T04:59:59.1412104Z"
     },
     {
       "pageId": "workflow-security-review",
