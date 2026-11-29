@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Admin.Contracts.Commands.ConfirmAdminMcpOperation;
+using FoodDiary.Modules.Admin.Contracts.Commands.ConfirmAdminMcpQaAccount;
 using FoodDiary.Modules.Admin.Contracts.Models;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpOperation;
+using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpQaAccount;
 using FoodDiary.Modules.Admin.Presentation.Responses;
 using FoodDiary.Presentation.Api.Authorization;
 using FoodDiary.Presentation.Api.Security;
@@ -18,6 +20,7 @@ namespace FoodDiary.Modules.Admin.Presentation.Extensions;
 
 public static class AdminMcpConfirmationEndpoints {
     private const string OperationRoute = "/api/admin/mcp/operations/{operationId:guid}";
+    private const string QaAccountRoute = "/api/admin/mcp/qa-accounts/{operationId:guid}";
     private static readonly AuthorizationPolicy AdminPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .RequireRole(PresentationRoleNames.Admin)
@@ -25,15 +28,19 @@ public static class AdminMcpConfirmationEndpoints {
 
     public static IEndpointRouteBuilder MapAdminMcpConfirmation(
         this IEndpointRouteBuilder endpoints, Uri adminOrigin, string browserScheme, Guid operatorUserId) {
-        endpoints.MapMethods(OperationRoute, [HttpMethods.Get, HttpMethods.Post],
+        MapConfirmation(endpoints, OperationRoute, adminOrigin, browserScheme, operatorUserId, isQaAccount: false);
+        MapConfirmation(endpoints, QaAccountRoute, adminOrigin, browserScheme, operatorUserId, isQaAccount: true);
+        return endpoints;
+    }
+
+    private static void MapConfirmation(IEndpointRouteBuilder endpoints, string route, Uri adminOrigin, string browserScheme, Guid operatorUserId, bool isQaAccount) =>
+        endpoints.MapMethods(route, [HttpMethods.Get, HttpMethods.Post],
                 (Guid operationId, HttpContext context, IAuthorizationService authorization, IAntiforgery antiforgery, ISender sender) =>
-                    HandleAsync(operationId, context, authorization, antiforgery, sender, browserScheme, operatorUserId))
+                    HandleAsync(operationId, context, authorization, antiforgery, sender, browserScheme, operatorUserId, isQaAccount))
             .RequireHost(adminOrigin.Authority)
             .WithMetadata(new ConfirmationForm(), new BlockImpersonatedAccessAttribute())
             .ExcludeFromDescription()
             .AllowAnonymous();
-        return endpoints;
-    }
 
     public static IResult ConcurrentChange(HttpContext context) {
         SetPageHeaders(context);
@@ -49,7 +56,7 @@ public static class AdminMcpConfirmationEndpoints {
 
     private static async Task<IResult> HandleAsync(
         Guid operationId, HttpContext context, IAuthorizationService authorization, IAntiforgery antiforgery, ISender sender,
-        string browserScheme, Guid operatorUserId) {
+        string browserScheme, Guid operatorUserId, bool isQaAccount) {
         SetPageHeaders(context);
         var page = AdminMcpConfirmationPage.ForRequest(context);
 
@@ -63,21 +70,17 @@ public static class AdminMcpConfirmationEndpoints {
         }
 
         if (HttpMethods.IsGet(context.Request.Method)) {
-            Result<AdminMcpOperationModel> operation = await sender.Send(
-                new GetAdminMcpOperationQuery(actorUserId, operationId), context.RequestAborted);
-            if (operation.IsFailure) {
-                return Page(page.Unavailable(), StatusCodes.Status404NotFound);
-            }
-            AntiforgeryTokenSet? tokens = operation.Value.Status == AdminMcpOperationStatus.Pending
-                ? antiforgery.GetAndStoreTokens(context) : null;
-            return Page(page.Review(operation.Value, tokens));
+            return isQaAccount
+                ? await ReviewQaAccountAsync(operationId, actorUserId, context, antiforgery, sender, page)
+                : await ReviewOperationAsync(operationId, actorUserId, context, antiforgery, sender, page);
         }
 
         if (!await ConfirmedFormAsync(context, antiforgery)) {
             return Page(page.InvalidForm(), StatusCodes.Status400BadRequest);
         }
-        Result<AdminMcpOperationModel> receipt = await sender.Send(
-            new ConfirmAdminMcpOperationCommand(actorUserId, operationId), context.RequestAborted);
+        Result receipt = isQaAccount
+            ? await sender.Send(new ConfirmAdminMcpQaAccountCommand(actorUserId, operationId), context.RequestAborted)
+            : await sender.Send(new ConfirmAdminMcpOperationCommand(actorUserId, operationId), context.RequestAborted);
         if (receipt.IsFailure) {
             return receipt.Error.Kind == ErrorKind.NotFound
                 ? Page(page.Unavailable(), StatusCodes.Status404NotFound)
@@ -86,6 +89,30 @@ public static class AdminMcpConfirmationEndpoints {
 
         context.Response.Headers.Location = context.Request.Path.ToString();
         return HttpResults.StatusCode(StatusCodes.Status303SeeOther);
+    }
+
+    private static async Task<IResult> ReviewOperationAsync(Guid operationId, Guid actorUserId, HttpContext context,
+        IAntiforgery antiforgery, ISender sender, AdminMcpConfirmationPage page) {
+        Result<AdminMcpOperationModel> operation = await sender.Send(
+            new GetAdminMcpOperationQuery(actorUserId, operationId), context.RequestAborted);
+        if (operation.IsFailure) {
+            return Page(page.Unavailable(), StatusCodes.Status404NotFound);
+        }
+        AntiforgeryTokenSet? tokens = operation.Value.Status == AdminMcpOperationStatus.Pending
+            ? antiforgery.GetAndStoreTokens(context) : null;
+        return Page(page.Review(operation.Value, tokens));
+    }
+
+    private static async Task<IResult> ReviewQaAccountAsync(Guid operationId, Guid actorUserId, HttpContext context,
+        IAntiforgery antiforgery, ISender sender, AdminMcpConfirmationPage page) {
+        Result<AdminMcpQaAccountModel> operation = await sender.Send(
+            new GetAdminMcpQaAccountQuery(actorUserId, operationId), context.RequestAborted);
+        if (operation.IsFailure) {
+            return Page(page.Unavailable(), StatusCodes.Status404NotFound);
+        }
+        AntiforgeryTokenSet? tokens = operation.Value.Status == AdminMcpOperationStatus.Pending
+            ? antiforgery.GetAndStoreTokens(context) : null;
+        return Page(page.ReviewQaAccount(operation.Value, tokens));
     }
 
     private static async Task<bool> ConfirmedFormAsync(HttpContext context, IAntiforgery antiforgery) {

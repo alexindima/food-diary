@@ -94,7 +94,34 @@ internal sealed class AdminMcpConfirmationPage(bool russian) {
             AdminMcpOperationStatus.Stale => L("Данные изменились. Подготовь операцию заново в Codex.", "The account changed. Prepare the action again in Codex."),
             _ => L("Проверь аккаунт и данные операции.", "Review the account and the action details."),
         };
-        string form = tokens is { RequestToken: { } token }
+        return Render(title, $"<p>{status}</p><dl>{details}</dl>{effect}{existingPremium}{ConfirmationForm(tokens)}");
+    }
+
+    internal string ReviewQaAccount(AdminMcpQaAccountModel account, AntiforgeryTokenSet? tokens) {
+        string title = L("Создание тестового аккаунта", "Create a QA account");
+        var details = new StringBuilder();
+        AddDetail(details, "Email", account.Email);
+        if (account.UserId is { } userId) {
+            AddDetail(details, "ID", userId.ToString("D"));
+            AddDetail(details, L("Создан", "Created at"), Date(account.AppliedAtUtc));
+            string nextStep = L("Задай временный пароль в карточке пользователя. FoodDiary попросит сменить его при первом входе.",
+                "Set a temporary password from the user details page. FoodDiary will ask for a new password at the first sign-in.");
+            string openUser = L("Открыть карточку пользователя", "Open user details");
+            return Render(title, $"<dl>{details}</dl><p>{nextStep}</p><a class=\"button\" href=\"/users/{userId:D}\">{openUser}</a>");
+        }
+
+        bool pending = account.Status == AdminMcpOperationStatus.Pending;
+        if (pending) {
+            AddDetail(details, L("Подтвердить до", "Confirm by"), Date(account.ExpiresAtUtc));
+        }
+        string status = pending
+            ? L("FoodDiary создаст обычный тестовый аккаунт без отправки письма.", "FoodDiary will create a standard QA account without sending an email.")
+            : L("Срок подтверждения истёк. Подготовь операцию заново в Codex.", "Confirmation expired. Prepare the action again in Codex.");
+        return Render(title, $"<p>{status}</p><dl>{details}</dl>{ConfirmationForm(tokens)}");
+    }
+
+    private string ConfirmationForm(AntiforgeryTokenSet? tokens) =>
+        tokens is { RequestToken: { } token }
             ? $"""
                 <form method="post">
                     <input type="hidden" name="{Text(tokens.FormFieldName)}" value="{Text(token)}">
@@ -102,9 +129,6 @@ internal sealed class AdminMcpConfirmationPage(bool russian) {
                 </form>
                 """
             : string.Empty;
-        return Render(title, $"<p>{status}</p><dl>{details}</dl>{effect}{existingPremium}{form}");
-    }
-
     private string Render(string title, string body) => $$"""
         <!doctype html>
         <html lang="{{L("ru", "en")}}">

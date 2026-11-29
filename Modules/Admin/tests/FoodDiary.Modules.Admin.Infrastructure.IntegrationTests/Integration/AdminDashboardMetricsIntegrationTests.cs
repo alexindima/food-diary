@@ -1,5 +1,6 @@
 using FoodDiary.Infrastructure.IntegrationTests.Integration;
 using FoodDiary.Modules.Admin.Application.Abstractions.Models;
+using FoodDiary.Modules.Admin.Domain.Entities;
 using FoodDiary.Modules.Ai.Domain.Entities;
 using FoodDiary.Modules.Billing.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -40,6 +41,44 @@ public sealed class AdminDashboardMetricsIntegrationTests(PostgresDatabaseFixtur
         Assert.Empty(context.ChangeTracker.Entries());
         AdminDashboardMetrics monthly = await reader.GetAsync(start, start.AddDays(3), monthly: true, CancellationToken.None);
         Assert.Equal(2, Assert.Single(monthly.Trend).Revenue.Count);
+    }
+
+    [RequiresDockerFact]
+    public async Task Registrations_ExcludeProvisionedQaAccountsWithinTheHalfOpenRange() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        DateTime start = new(2031, 2, 1, 20, 0, 0, DateTimeKind.Utc);
+        DateTime end = start.AddDays(1);
+        AddRegistration(context, start.AddSeconds(-1));
+        User actor = AddRegistration(context, start);
+        User softDeleted = AddRegistration(context, end.AddSeconds(-1));
+        softDeleted.MarkDeleted(end);
+        AddRegistration(context, end);
+        User qaUser = AddRegistration(context, start.AddMinutes(1));
+        DateTimeOffset reservedAt = new(start);
+        var qaAccount = AdminMcpQaAccount.Reserve(slot: 1, actor.Id, reservedAt);
+        qaAccount.Apply(qaUser.Id, reservedAt.AddMinutes(1));
+        context.Add(qaAccount);
+        context.Add(AdminMcpQaAccount.Reserve(slot: 2, actor.Id, reservedAt));
+        var systemOwner = User.CreateSystemContentOwner();
+        context.Users.Add(systemOwner);
+        context.Entry(systemOwner).Property(item => item.CreatedOnUtc).CurrentValue = start;
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        var reader = new AdminDashboardMetricsReader(context);
+
+        int count = await reader.CountRegistrationsAsync(start, end, CancellationToken.None);
+        AdminDashboardMetrics dashboard = await reader.GetAsync(start, end, monthly: false, CancellationToken.None);
+
+        Assert.Equal(2, count);
+        Assert.Equal(3, dashboard.Registrations);
+        Assert.Empty(context.ChangeTracker.Entries());
+    }
+
+    private static User AddRegistration(FoodDiaryDbContext context, DateTime registeredAtUtc) {
+        var user = User.Create($"dashboard-{Guid.NewGuid():N}@example.com", "hash");
+        context.Users.Add(user);
+        context.Entry(user).Property(item => item.CreatedOnUtc).CurrentValue = registeredAtUtc;
+        return user;
     }
 
     private static BillingPayment Payment(UserId userId, DateTime occurred, string currency, decimal amount, string status = "completed") =>

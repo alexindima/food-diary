@@ -235,6 +235,18 @@ internal static class RecipePluginConsentPage {
         if (request.HasScope(AdminMcpAccess.WritePremiumScope)) {
             AppendPermission(page, russian ? "Подготавливать выдачу или продление Premium" : "Prepare manual Premium grants or extensions");
         }
+        if (request.HasScope(AdminMcpAccess.ReadSupportScope)) {
+            AppendPermission(page, russian ? "Читать статус аккаунта и источники Premium" : "Read account status and Premium sources");
+        }
+        if (request.HasScope(AdminMcpAccess.ReadReportsScope)) {
+            AppendPermission(page, russian ? "Читать статистику регистраций и сводку аудита" : "Read registration statistics and the audit summary");
+        }
+        if (request.HasScope(AdminMcpAccess.RunSmokeScope)) {
+            AppendPermission(page, russian ? "Проверять вход и дневник под тестовым аккаунтом" : "Check sign-in and the diary using the test account");
+        }
+        if (request.HasScope(AdminMcpAccess.CreateQaAccountScope)) {
+            AppendPermission(page, russian ? "Подготавливать создание тестовых аккаунтов" : "Prepare test account creation");
+        }
     }
 
     private static void AppendHidden(StringBuilder page, string name, string value) =>

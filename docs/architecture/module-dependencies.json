@@ -4,6 +4,7 @@
   "modules": {
     "Admin": [
       "Ai",
+      "Billing",
       "BodyMetrics",
       "ContentReports",
       "DailyAdvices",
@@ -160,6 +161,7 @@
   "contractDependencies": {
     "Admin": [
       "Ai",
+      "Billing",
       "BodyMetrics",
       "ContentReports",
       "DailyAdvices",

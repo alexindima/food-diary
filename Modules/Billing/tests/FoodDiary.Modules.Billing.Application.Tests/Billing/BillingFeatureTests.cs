@@ -405,7 +405,8 @@ public partial class BillingFeatureTests {
                 user.HasRole(RoleNames.Premium),
                 user.PremiumTrialStartedAtUtc,
                 user.PremiumTrialEndsAtUtc,
-                user.IsEmailConfirmed);
+                user.IsEmailConfirmed,
+                ManualPremiumEndsAtUtc: user.ManualPremiumEndsAtUtc);
 
         public override Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default) => request switch {
             GetUserBillingProfileQuery r => (Task<TResponse>)(object)GetAccessibleProfileAsync(r.UserId, cancellationToken),

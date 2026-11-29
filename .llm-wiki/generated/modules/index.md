@@ -18,9 +18,9 @@ are reported separately; `none observed` never means proven isolation.
 
 | Module | Role | Business deps | Contract deps | App consumers | Host consumers | Enforcement |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| [Admin](admin.md) | orchestrator | 8 | 8 | 0 | 3 | assembly-isolated |
+| [Admin](admin.md) | orchestrator | 9 | 9 | 0 | 3 | assembly-isolated |
 | [Ai](ai.md) | aggregate-owner | 2 | 2 | 2 | 3 | assembly-isolated |
-| [Billing](billing.md) | aggregate-owner | 3 | 3 | 0 | 3 | project-reference-matrix-and-module-boundary-tests |
+| [Billing](billing.md) | aggregate-owner | 3 | 3 | 1 | 3 | project-reference-matrix-and-module-boundary-tests |
 | [BodyMetrics](body-metrics.md) | aggregate-owner | 1 | 1 | 5 | 3 | project-reference-matrix-and-module-boundary-tests |
 | [ContentReports](content-reports.md) | aggregate-owner | 1 | 1 | 1 | 2 | project-reference-matrix |
 | [Cycles](cycles.md) | aggregate-owner | 2 | 2 | 2 | 2 | project-reference-matrix |

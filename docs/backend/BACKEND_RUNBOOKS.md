@@ -733,7 +733,7 @@ listener port must match the API registration.
 [mcp_servers.fooddiary-admin]
 url = "https://admin.fooddiary.club/api/admin-mcp"
 oauth_resource = "https://admin.fooddiary.club/api/admin-mcp"
-scopes = ["admin:users:read", "admin:users:deactivate", "admin:premium:write"]
+scopes = ["admin:users:read", "admin:users:deactivate", "admin:premium:write", "admin:support:read", "admin:reports:read", "admin:smoke:run", "admin:qa:create"]
 
 [mcp_servers.fooddiary-admin.oauth]
 client_id = "fooddiary-admin-codex"
@@ -747,13 +747,66 @@ consent screen asks you to sign in again, sign out of the main site, sign back
 in, and reload the consent screen. The OAuth grant lasts up to one hour and
 depends on that browser session. For prepared changes, open the link
 from Codex in the admin site, check the details, and confirm in the admin
-session within ten minutes. Premium preparation accepts an explicit future timestamp and creates
-or extends the manual grant. Deactivation revokes the target's sessions.
+session. The deadline is ten minutes for Premium and deactivation. Premium
+preparation accepts an explicit future timestamp and creates or extends the
+manual grant. Deactivation revokes the target's sessions.
 Set `AdminMcp__Enabled=false` and restart the API to turn off access.
+
+Existing OAuth grants retain their original permissions. Add the scopes to Codex
+and run `codex mcp login fooddiary-admin` again to approve the new tools.
+The API adds permissions to the registered client only when it matches the
+previous Admin MCP registration. Earlier releases expect that older permission
+set on startup. Restore it before restarting an earlier API after rollback.
+
+- `get_registration_stats` counts retained accounts in an inclusive calendar
+  range and excludes QA accounts created by Admin MCP. With no dates it counts
+  today in `Asia/Tbilisi`. Pass `timeZoneId` to
+  choose another zone. The result includes the inclusive start and exclusive end
+  in UTC. A current-day result is partial.
+- `get_account_support_summary` returns one account's active and email
+  confirmation status, role-based access, manual grant, trial, and subscription
+  status by exact email.
+- `get_production_audit_status` reports the latest registered log audit interval,
+  status, freshness, and finding count.
+- `prepare_qa_account_creation` prepares a regular account with a generated
+  synthetic email address. Confirm in the admin site within fifteen minutes. Use
+  `get_qa_account_operation_status` to retrieve the result and the admin user
+  link. Set a temporary password on that page, then sign in as the QA user and
+  choose a permanent password when prompted. The tool keeps at most eight QA
+  accounts. A slot is released when the corresponding account is permanently
+  removed through its existing lifecycle.
 
 JobManager runs `admin-mcp-drafts-cleanup` daily at 03:45 UTC. Drafts become
 eligible for deletion 24 hours after their confirmation deadline. Applied
 receipts remain available for audit until either linked account is purged.
+
+### Dashboard smoke check
+
+`run_dashboard_smoke_check` uses the `admin:smoke:run` scope. It signs in to the
+main web origin, requests today's dashboard in UTC, and logs out. It reports
+the outcome, HTTP status when available, and elapsed time for each step. Readiness
+requires success in all three steps. Login produces the usual authentication
+session and login event. The response is limited to the step results.
+
+The check is disabled until explicitly configured. Enroll a dedicated regular
+account with synthetic data and health-tracking consent. Record its
+UUID and password on the server. The UUID must differ from the MCP operator's.
+The check rejects inactive accounts, accounts that must change their password,
+and accounts with roles other than Premium. Login verifies the enrolled UUID
+before issuing a session.
+
+Place a private JSON file with string fields `email` and `password` in the
+shared API key volume, next to the Admin MCP certificates. Use mode `0600` and
+make it readable by both API slots. The deployment warmup uses the same JSON
+format. Enter the credentials directly in that file on the server. Add these
+settings to `/etc/fooddiary/fooddiary.env`
+and apply them through normal API deployment.
+
+```ini
+AdminMcp__DashboardSmoke__Enabled=true
+AdminMcp__DashboardSmoke__UserId=<dedicated synthetic account UUID>
+AdminMcp__DashboardSmoke__CredentialsPath=/var/lib/fooddiary/data-protection-keys/admin-mcp/dashboard-smoke.json
+```
 
 ## Post-Incident Template
 

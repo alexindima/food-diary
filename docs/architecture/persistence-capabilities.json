@@ -327,7 +327,7 @@
         "tracked:AdminMcpOperation"
       ],
       "reason": "Admin composition supplies the owned impersonation session and MCP operation sets to their adapters. Impersonation reads use the existing composed query port, and MCP status uses a no-tracking projection.",
-      "technicalSourceSha256": "7a666f7ba6a6eaf76f2cd8ca551e8a92fe9c548a164708cb763e182b72477482"
+      "technicalSourceSha256": "3b2e8294b83bcdc03a2dfd2a15fde6fb6c31b77fc137984b1f0f57a0a02ca88c"
     },
     "Modules/Admin/Infrastructure/Persistence/AdminImpersonationSessionRepository.cs": {
       "module": "Admin",
@@ -346,6 +346,17 @@
         "write:AdminMcpOperation"
       ],
       "reason": "The adapter works on the owned MCP operation table. It projects status without tracking, stages drafts, locks the operator's matching row for atomic confirmation, and deletes bounded batches of expired unapplied drafts. The owning command retains confirmation transaction and save ownership."
+    },
+    "Modules/Admin/Infrastructure/Persistence/AdminMcpQaAccountRepository.cs": {
+      "module": "Admin",
+      "capabilities": [
+        "context:Database",
+        "entity:AdminMcpQaAccount",
+        "tracked:AdminMcpQaAccount",
+        "write:AdminMcpQaAccount"
+      ],
+      "reason": "The adapter locks the bounded QA account slot pool within the caller's transaction and stages changes in the Admin context for the shared unit of work. The owning operator reads status through a no-tracking scalar projection.",
+      "technicalSourceSha256": "91a9a79995fb71430cc87d6dce5f2cd62bf24212212a9caffe46bff232f1ef61"
     },
     "Modules/Admin/Infrastructure/Persistence/AdminUserDataPurgeParticipant.cs": {
       "module": "Admin",
@@ -1506,11 +1517,12 @@
     "FoodDiary.ReadModel.Composition/Admin/AdminDashboardMetricsReader.cs": {
       "module": "ReadModelComposition",
       "capabilities": [
+        "entity:AdminMcpQaAccount",
         "entity:AiUsage",
         "entity:BillingPayment",
         "entity:User"
       ],
-      "reason": "ADR 0038: host-composed no-tracking SQL projection. Admin-only aggregate reporting: no-tracking UTC period counts and trends over registration dates, positive completed payments and token counts. Projects no addresses, prompts, bodies or provider metadata; no tracking, writes or context escapes. Explicit owner domain references document read capability under ADR 0029."
+      "reason": "ADR 0038: host-composed no-tracking SQL projection. Admin-only aggregate reporting: no-tracking UTC period counts and trends over registration dates, positive completed payments and token counts. The direct MCP registration count excludes provisioned QA account IDs with a SQL anti-join. Projects no addresses, prompts, bodies or provider metadata; no tracking, writes or context escapes. Explicit owner domain references document read capability under ADR 0029."
     },
     "FoodDiary.ReadModel.Composition/Admin/AdminRetentionReader.cs": {
       "module": "ReadModelComposition",

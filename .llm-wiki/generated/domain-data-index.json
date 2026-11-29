@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "domainTypes": 298,
-    "entities": 100,
+    "domainTypes": 299,
+    "entities": 101,
     "valueObjects": 143,
-    "invariants": 662,
-    "persistenceMappings": 107,
-    "indexes": 196,
+    "invariants": 664,
+    "persistenceMappings": 108,
+    "indexes": 198,
     "relationships": 44
   },
   "domainTypes": [
@@ -148,6 +148,13 @@
       "name": "AdminMcpOperation",
       "role": "entity",
       "path": "Modules/Admin/Domain/Entities/AdminMcpOperation.cs",
+      "line": 4
+    },
+    {
+      "area": "FoodDiary",
+      "name": "AdminMcpQaAccount",
+      "role": "entity",
+      "path": "Modules/Admin/Domain/Entities/AdminMcpQaAccount.cs",
       "line": 4
     },
     {
@@ -2132,6 +2139,20 @@
       "message": "throw new ArgumentOutOfRangeException(paramName, \"UTC timestamp kind must be specified.\") : value.ToUniversalTime()",
       "path": "Modules/Admin/Domain/Entities/AdminImpersonationSession.cs",
       "line": 66
+    },
+    {
+      "area": "FoodDiary",
+      "type": "InvalidOperationException",
+      "message": "throw new InvalidOperationException(\"Only an unused or expired QA slot may be reserved.\")",
+      "path": "Modules/Admin/Domain/Entities/AdminMcpQaAccount.cs",
+      "line": 34
+    },
+    {
+      "area": "FoodDiary",
+      "type": "InvalidOperationException",
+      "message": "throw new InvalidOperationException(\"Only a pending QA account may be applied.\")",
+      "path": "Modules/Admin/Domain/Entities/AdminMcpQaAccount.cs",
+      "line": 45
     },
     {
       "area": "FoodDiary",
@@ -6779,6 +6800,17 @@
       ],
       "relationships": [],
       "path": "Modules/Admin/PersistenceModel/Configurations/AdminMcpOperationConfiguration.cs"
+    },
+    {
+      "area": "FoodDiary",
+      "entity": "AdminMcpQaAccount",
+      "table": "AdminMcpQaAccounts",
+      "indexes": [
+        "account => account.OperationId).IsUnique()",
+        "account => account.UserId).IsUnique()"
+      ],
+      "relationships": [],
+      "path": "Modules/Admin/PersistenceModel/Configurations/AdminMcpQaAccountConfiguration.cs"
     },
     {
       "area": "FoodDiary",

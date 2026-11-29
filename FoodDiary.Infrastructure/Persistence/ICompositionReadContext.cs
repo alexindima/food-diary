@@ -35,6 +35,7 @@ namespace FoodDiary.Infrastructure.Persistence;
 /// <summary>Only query surfaces for cross-module projections on the current persistence session.</summary>
 public interface ICompositionReadContext {
     IQueryable<AdminImpersonationSession> AdminImpersonationSessions { get; }
+    IQueryable<AdminMcpQaAccount> AdminMcpQaAccounts { get; }
     IQueryable<AiUsage> AiUsages { get; }
     IQueryable<ImageAsset> FoodRecognitionImageAssets { get; }
     IQueryable<BillingCancellation> BillingCancellations { get; }

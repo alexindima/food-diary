@@ -70,6 +70,7 @@ public sealed class UserDataLifecycleGuardrailTests {
             "BillingCancellation(UserId):Cascade",
             "AdminMcpOperation(ActorUserId):Cascade",
             "AdminMcpOperation(TargetUserId):Cascade",
+            "AdminMcpQaAccount(UserId):Cascade",
             "BillingPayment(UserId):Cascade",
             "BillingSubscription(UserId):Cascade",
             "ContentReport(UserId):Cascade",
@@ -125,6 +126,8 @@ public sealed class UserDataLifecycleGuardrailTests {
             StringComparer.Ordinal);
         policies.Add("AdminImpersonationSession(ActorUserId):Restrict", new UserDataLifecyclePolicy(UserDataDisposition.Delete, "Impersonation sessions are security credentials and are deleted before the user row."));
         policies.Add("AdminImpersonationSession(TargetUserId):Restrict", new UserDataLifecyclePolicy(UserDataDisposition.Delete, "Impersonation sessions are security credentials and are deleted before the user row."));
+        policies.Add("AdminMcpQaAccount(ActorUserId):SetNull", new UserDataLifecyclePolicy(UserDataDisposition.Anonymize,
+            "Deleting the operator clears that reference while the QA user's owned slot follows the QA account's retention."));
         policies.Add("ClientTask(ClientUserId):Restrict", new UserDataLifecyclePolicy(UserDataDisposition.Delete, "Client collaboration tasks are removed when either participant is deleted."));
         policies.Add("ClientTask(DietologistUserId):Restrict", new UserDataLifecyclePolicy(UserDataDisposition.Delete, "Client collaboration tasks are removed when either participant is deleted."));
         policies.Add("DietologistInvitation(DietologistUserId):SetNull", new UserDataLifecyclePolicy(UserDataDisposition.Anonymize, "The optional dietologist reference is cleared by the database."));

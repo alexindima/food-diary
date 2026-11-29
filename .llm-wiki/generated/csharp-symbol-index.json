@@ -8,38 +8,38 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 4972,
-    "symbols": 4945,
-    "interfaceImplementationLinks": 225,
+    "sourceFiles": 5008,
+    "symbols": 4981,
+    "interfaceImplementationLinks": 227,
     "dependencyInjectionRegistrations": 81,
     "kinds": {
-      "class": 2556,
-      "enum": 80,
-      "interface": 445,
-      "record": 1706,
+      "class": 2572,
+      "enum": 81,
+      "interface": 447,
+      "record": 1722,
       "record class": 5,
-      "record struct": 144,
+      "record struct": 145,
       "union": 9
     },
     "roles": {
-      "Command": 258,
-      "CommandHandler": 252,
-      "Configuration": 111,
+      "Command": 260,
+      "CommandHandler": 254,
+      "Configuration": 112,
       "Controller": 120,
-      "Entity": 113,
+      "Entity": 114,
       "Event": 20,
       "Factory": 15,
       "Handler": 11,
       "LookupRepository": 3,
       "Mapper": 9,
       "Mapping": 4,
-      "Options": 79,
-      "Other": 2096,
-      "Query": 316,
-      "QueryHandler": 229,
+      "Options": 80,
+      "Other": 2111,
+      "Query": 322,
+      "QueryHandler": 235,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
-      "Repository": 108,
+      "Repository": 110,
       "Request": 190,
       "Response": 286,
       "Service": 183,
@@ -1678,7 +1678,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.ReadModel.Composition/Admin/AdminDashboardMetricsReader.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "AdminImpersonationSessionQuery",
@@ -2612,6 +2612,13 @@
       "line": 9
     },
     {
+      "name": "AdminDashboardSmokeExtensions",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Web.Api/Extensions/AdminDashboardSmokeExtensions.cs",
+      "line": 6
+    },
+    {
       "name": "AdminMcpOAuthExtensions",
       "kind": "class",
       "role": "Other",
@@ -2792,6 +2799,13 @@
       "role": "Other",
       "path": "FoodDiary.Web.Api/HealthChecks/S3HealthCheck.cs",
       "line": 11
+    },
+    {
+      "name": "AdminDashboardSmokeOptions",
+      "kind": "class",
+      "role": "Options",
+      "path": "FoodDiary.Web.Api/Options/AdminDashboardSmokeOptions.cs",
+      "line": 4
     },
     {
       "name": "AdminMcpOptions",
@@ -3067,6 +3081,13 @@
       "line": 6
     },
     {
+      "name": "IAdminMcpQaAccountRepository",
+      "kind": "interface",
+      "role": "Repository",
+      "path": "Modules/Admin/Application.Abstractions/Common/IAdminMcpQaAccountRepository.cs",
+      "line": 6
+    },
+    {
       "name": "IAdminRetentionReader",
       "kind": "interface",
       "role": "Other",
@@ -3270,6 +3291,13 @@
       "line": 4
     },
     {
+      "name": "AdminMcpQaAccountReadModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminMcpQaAccountReadModel.cs",
+      "line": 4
+    },
+    {
       "name": "AdminRetentionCohort",
       "kind": "record",
       "role": "Other",
@@ -3317,6 +3345,13 @@
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "line": 22
+    },
+    {
+      "name": "ConfirmAdminMcpQaAccountCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "line": 19
     },
     {
       "name": "CreateAdminAchievementDefinitionCommand",
@@ -3541,6 +3576,13 @@
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
       "line": 18
+    },
+    {
+      "name": "PrepareAdminMcpQaAccountCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
+      "line": 13
     },
     {
       "name": "ReviewContentReportCommand",
@@ -3781,6 +3823,13 @@
       "line": 5
     },
     {
+      "name": "IAdminDashboardSmokeProbe",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Admin/Application/Common/IAdminDashboardSmokeProbe.cs",
+      "line": 4
+    },
+    {
       "name": "DependencyInjection",
       "kind": "class",
       "role": "Other",
@@ -3855,6 +3904,13 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Admin/Application/Mappings/AdminMcpOperationMappings.cs",
+      "line": 7
+    },
+    {
+      "name": "AdminMcpQaAccountMappings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Application/Mappings/AdminMcpQaAccountMappings.cs",
       "line": 7
     },
     {
@@ -4404,11 +4460,32 @@
       "line": 4
     },
     {
+      "name": "GetAdminMcpAccountSupportQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminMcpAccountSupport/GetAdminMcpAccountSupportQueryHandler.cs",
+      "line": 11
+    },
+    {
+      "name": "GetAdminMcpAuditStatusQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminMcpAuditStatus/GetAdminMcpAuditStatusQueryHandler.cs",
+      "line": 8
+    },
+    {
       "name": "GetAdminMcpOperationQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
       "line": 15
+    },
+    {
+      "name": "GetAdminMcpQaAccountQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
+      "line": 13
     },
     {
       "name": "GetAdminOutgoingEmailsQuery",
@@ -4430,6 +4507,13 @@
       "role": "Validator",
       "path": "Modules/Admin/Application/Queries/GetAdminOutgoingEmails/GetAdminOutgoingEmailsQueryValidator.cs",
       "line": 4
+    },
+    {
+      "name": "GetAdminRegistrationStatsQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminRegistrationStats/GetAdminRegistrationStatsQueryHandler.cs",
+      "line": 10
     },
     {
       "name": "GetAdminRetentionQuery",
@@ -4600,6 +4684,13 @@
       "line": 6
     },
     {
+      "name": "RunAdminDashboardSmokeQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/RunAdminDashboardSmoke/RunAdminDashboardSmokeQueryHandler.cs",
+      "line": 12
+    },
+    {
       "name": "AdminBillingQueryFilters",
       "kind": "class",
       "role": "Other",
@@ -4628,6 +4719,13 @@
       "line": 6
     },
     {
+      "name": "ConfirmAdminMcpQaAccountCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Admin/Contracts/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommand.cs",
+      "line": 6
+    },
+    {
       "name": "ExchangeAdminImpersonationCommand",
       "kind": "record",
       "role": "Command",
@@ -4639,6 +4737,13 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Admin/Contracts/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommand.cs",
+      "line": 6
+    },
+    {
+      "name": "PrepareAdminMcpQaAccountCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Admin/Contracts/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommand.cs",
       "line": 6
     },
     {
@@ -4656,11 +4761,53 @@
       "line": 4
     },
     {
+      "name": "AdminMcpQaAccountErrors",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Errors/AdminMcpQaAccountErrors.cs",
+      "line": 4
+    },
+    {
       "name": "ImpersonationErrors",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Admin/Contracts/Errors/ImpersonationErrors.cs",
       "line": 4
+    },
+    {
+      "name": "AdminDashboardSmokeOutcome",
+      "kind": "enum",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminDashboardSmokeOutcome.cs",
+      "line": 2
+    },
+    {
+      "name": "AdminDashboardSmokeResult",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminDashboardSmokeResult.cs",
+      "line": 2
+    },
+    {
+      "name": "AdminDashboardSmokeStep",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminDashboardSmokeStep.cs",
+      "line": 2
+    },
+    {
+      "name": "AdminMcpAccountSupportModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminMcpAccountSupportModel.cs",
+      "line": 2
+    },
+    {
+      "name": "AdminMcpAuditStatusModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminMcpAuditStatusModel.cs",
+      "line": 2
     },
     {
       "name": "AdminMcpOperationKind",
@@ -4684,11 +4831,39 @@
       "line": 2
     },
     {
+      "name": "AdminMcpQaAccountModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminMcpQaAccountModel.cs",
+      "line": 2
+    },
+    {
       "name": "AdminMcpUserModel",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Admin/Contracts/Models/AdminMcpUserModel.cs",
       "line": 2
+    },
+    {
+      "name": "AdminRegistrationStatsModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminRegistrationStatsModel.cs",
+      "line": 2
+    },
+    {
+      "name": "GetAdminMcpAccountSupportQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Admin/Contracts/Queries/GetAdminMcpAccountSupport/GetAdminMcpAccountSupportQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetAdminMcpAuditStatusQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Admin/Contracts/Queries/GetAdminMcpAuditStatus/GetAdminMcpAuditStatusQuery.cs",
+      "line": 5
     },
     {
       "name": "GetAdminMcpOperationQuery",
@@ -4698,11 +4873,32 @@
       "line": 6
     },
     {
+      "name": "GetAdminMcpQaAccountQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Admin/Contracts/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetAdminRegistrationStatsQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Admin/Contracts/Queries/GetAdminRegistrationStats/GetAdminRegistrationStatsQuery.cs",
+      "line": 8
+    },
+    {
       "name": "LookupAdminMcpUserQuery",
       "kind": "record",
       "role": "Query",
       "path": "Modules/Admin/Contracts/Queries/LookupAdminMcpUser/LookupAdminMcpUserQuery.cs",
       "line": 6
+    },
+    {
+      "name": "RunAdminDashboardSmokeQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Admin/Contracts/Queries/RunAdminDashboardSmoke/RunAdminDashboardSmokeQuery.cs",
+      "line": 5
     },
     {
       "name": "AdminImpersonationSession",
@@ -4716,6 +4912,13 @@
       "kind": "class",
       "role": "Entity",
       "path": "Modules/Admin/Domain/Entities/AdminMcpOperation.cs",
+      "line": 4
+    },
+    {
+      "name": "AdminMcpQaAccount",
+      "kind": "class",
+      "role": "Entity",
+      "path": "Modules/Admin/Domain/Entities/AdminMcpQaAccount.cs",
       "line": 4
     },
     {
@@ -4738,6 +4941,13 @@
       "role": "Other",
       "path": "Modules/Admin/Infrastructure/Integrations/AdminBugTriageIntegration.cs",
       "line": 8
+    },
+    {
+      "name": "AdminDashboardSmokeProbe",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Infrastructure/Integrations/AdminDashboardSmokeProbe.cs",
+      "line": 10
     },
     {
       "name": "AdminMailInboxIntegration",
@@ -4817,6 +5027,13 @@
       "line": 8
     },
     {
+      "name": "AdminMcpQaAccountRepository",
+      "kind": "class",
+      "role": "Repository",
+      "path": "Modules/Admin/Infrastructure/Persistence/AdminMcpQaAccountRepository.cs",
+      "line": 8
+    },
+    {
       "name": "AdminUserDataPurgeParticipant",
       "kind": "class",
       "role": "Other",
@@ -4849,6 +5066,13 @@
       "kind": "class",
       "role": "Configuration",
       "path": "Modules/Admin/PersistenceModel/Configurations/AdminMcpOperationConfiguration.cs",
+      "line": 7
+    },
+    {
+      "name": "AdminMcpQaAccountConfiguration",
+      "kind": "class",
+      "role": "Configuration",
+      "path": "Modules/Admin/PersistenceModel/Configurations/AdminMcpQaAccountConfiguration.cs",
       "line": 7
     },
     {
@@ -5010,14 +5234,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Admin/Presentation/Extensions/AdminMcpConfirmationEndpoints.cs",
-      "line": 18
+      "line": 20
     },
     {
       "name": "ConfirmationForm",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Admin/Presentation/Extensions/AdminMcpConfirmationEndpoints.cs",
-      "line": 107
+      "line": 134
     },
     {
       "name": "AdminPresentationServiceCollectionExtensions",
@@ -7806,6 +8030,13 @@
       "line": 2
     },
     {
+      "name": "BillingPremiumAccessSnapshot",
+      "kind": "record struct",
+      "role": "Other",
+      "path": "Modules/Billing/Application/Common/BillingPremiumAccessSnapshot.cs",
+      "line": 6
+    },
+    {
       "name": "BillingTrialPolicy",
       "kind": "class",
       "role": "Other",
@@ -7860,6 +8091,13 @@
       "role": "QueryHandler",
       "path": "Modules/Billing/Application/Queries/GetBillingOverview/GetBillingOverviewQueryHandler.cs",
       "line": 13
+    },
+    {
+      "name": "GetUserPremiumForSupportQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Billing/Application/Queries/GetUserPremiumForSupport/GetUserPremiumForSupportQueryHandler.cs",
+      "line": 14
     },
     {
       "name": "BillingAccessService",
@@ -7944,6 +8182,20 @@
       "role": "Other",
       "path": "Modules/Billing/Contracts/Models/PaddleNotificationRecoveryResult.cs",
       "line": 2
+    },
+    {
+      "name": "UserPremiumSupportModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Billing/Contracts/Models/UserPremiumSupportModel.cs",
+      "line": 2
+    },
+    {
+      "name": "GetUserPremiumForSupportQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Billing/Contracts/Queries/GetUserPremiumForSupport/GetUserPremiumForSupportQuery.cs",
+      "line": 5
     },
     {
       "name": "BillingPremiumAccessPolicy",
@@ -20347,7 +20599,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/McpIntegration/Presentation/Admin/AdminMcpTools.cs",
-      "line": 18
+      "line": 25
     },
     {
       "name": "McpIntegrationPresentationExtensions",
@@ -34737,6 +34989,13 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IAdminDashboardSmokeProbe",
+      "interfacePath": "Modules/Admin/Application/Common/IAdminDashboardSmokeProbe.cs",
+      "implementation": "AdminDashboardSmokeProbe",
+      "implementationPath": "Modules/Admin/Infrastructure/Integrations/AdminDashboardSmokeProbe.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IAdminImpersonationHandoffService",
       "interfacePath": "Modules/Admin/Application.Abstractions/Common/IAdminImpersonationHandoffService.cs",
       "implementation": "AdminImpersonationHandoffService",
@@ -34762,6 +35021,13 @@
       "interfacePath": "Modules/Admin/Application.Abstractions/Common/IAdminMcpOperationRepository.cs",
       "implementation": "AdminMcpOperationRepository",
       "implementationPath": "Modules/Admin/Infrastructure/Persistence/AdminMcpOperationRepository.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IAdminMcpQaAccountRepository",
+      "interfacePath": "Modules/Admin/Application.Abstractions/Common/IAdminMcpQaAccountRepository.cs",
+      "implementation": "AdminMcpQaAccountRepository",
+      "implementationPath": "Modules/Admin/Infrastructure/Persistence/AdminMcpQaAccountRepository.cs",
       "confidence": "naming-convention"
     },
     {

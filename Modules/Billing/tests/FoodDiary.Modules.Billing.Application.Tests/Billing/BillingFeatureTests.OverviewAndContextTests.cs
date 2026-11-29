@@ -4,6 +4,9 @@ using FoodDiary.Modules.Users.Contracts.Queries.CheckUserAccess;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfile;
 using FoodDiary.Results;
 using FoodDiary.Modules.Billing.Application.Queries.GetBillingOverview;
+using FoodDiary.Modules.Billing.Application.Queries.GetUserPremiumForSupport;
+using FoodDiary.Modules.Billing.Contracts.Models;
+using FoodDiary.Modules.Billing.Contracts.Queries.GetUserPremiumForSupport;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Billing.Domain.Contracts;
 using FoodDiary.Modules.Billing.Domain.Entities;
@@ -16,6 +19,33 @@ using System.Globalization;
 namespace FoodDiary.Modules.Billing.Application.Tests.Billing;
 
 public partial class BillingFeatureTests {
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, true)]
+    public async Task GetUserPremiumForSupport_MatchesBillingOverviewAtManualGrantExpiry(int minutesUntilExpiry, bool isPremium) {
+        var user = User.Create("manual-premium@example.com", "hash");
+        user.SetEmailConfirmed(isConfirmed: true);
+        DateTime end = Now.AddMinutes(minutesUntilExpiry);
+        user.SetManualPremiumGrant(end, "Test grant");
+        var users = new FakeUserRepository(user);
+        var subscriptions = new InMemoryBillingSubscriptionRepository();
+        var clock = new FixedDateTimeProvider(Now);
+        var supportHandler = new GetUserPremiumForSupportQueryHandler(users, subscriptions, clock);
+        GetBillingOverviewQueryHandler overviewHandler = CreateBillingOverviewHandler(users, subscriptions, new FakeBillingPublicConfigProvider(), clock);
+
+        UserPremiumSupportModel? support = await supportHandler.Handle(new GetUserPremiumForSupportQuery(user.Id.Value), CancellationToken.None);
+        Result<BillingOverviewModel> overview = await overviewHandler.Handle(new GetBillingOverviewQuery(user.Id.Value), CancellationToken.None);
+
+        Assert.NotNull(support);
+        ResultAssert.Success(overview);
+        Assert.Multiple(
+            () => Assert.Equal(isPremium, support.IsPremium),
+            () => Assert.Equal(overview.Value.IsPremium, support.IsPremium),
+            () => Assert.Equal(isPremium, support.IsManualPremiumActive),
+            () => Assert.Equal(end, support.ManualPremiumEndsAtUtc),
+            () => Assert.False(support.HasSubscriptionAccess));
+    }
 
     [Fact]
     public async Task GetBillingOverview_WithExistingSubscription_ReturnsBillingTimelineAndRenewalState() {

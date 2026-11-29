@@ -32,6 +32,7 @@ internal static class AdminMcpOAuthExtensions {
             services.AddSingleton(new AdminMcpLinks(options.AdminOrigin!));
             services.AddScoped<AdminMcpAuthorization>();
             services.AddScoped<IAdminMcpAuthorization>(provider => provider.GetRequiredService<AdminMcpAuthorization>());
+            services = services.AddAdminDashboardSmoke(configuration, options.OperatorUserId, options.WebOrigin ?? recipe!.WebOrigin!, development);
             if (options.Issuer is not null) {
                 var oauth = new McpOAuthServerSettings(issuer, options.WebOrigin!, options.SigningCertificatePath, options.SigningCertificatePassword,
                     options.EncryptionCertificatePath, options.EncryptionCertificatePassword);
@@ -81,12 +82,29 @@ internal static class AdminMcpOAuthExtensions {
                 return;
             }
             if (!string.Equals(await applications.GetClientTypeAsync(current, cancellationToken), ClientTypes.Public, StringComparison.Ordinal) ||
-                !client.Permissions.SetEquals(await applications.GetPermissionsAsync(current, cancellationToken)) ||
                 !client.Requirements.SetEquals(await applications.GetRequirementsAsync(current, cancellationToken)) ||
                 (await applications.GetRedirectUrisAsync(current, cancellationToken)) is not [string redirect] ||
                 !string.Equals(redirect, options.RedirectUri!.AbsoluteUri, StringComparison.Ordinal)) {
                 throw new InvalidOperationException("The registered AdminMcp client differs from the configured OAuth client.");
             }
+            IReadOnlyList<string> registeredPermissions = await applications.GetPermissionsAsync(current, cancellationToken);
+            if (client.Permissions.SetEquals(registeredPermissions)) {
+                return;
+            }
+
+            var previousPermissions = new HashSet<string>(client.Permissions, StringComparer.Ordinal);
+            previousPermissions.ExceptWith(new[] {
+                AdminMcpAccess.ReadSupportScope, AdminMcpAccess.ReadReportsScope,
+                AdminMcpAccess.RunSmokeScope, AdminMcpAccess.CreateQaAccountScope,
+            }.Select(name => Permissions.Prefixes.Scope + name));
+            if (!previousPermissions.SetEquals(registeredPermissions)) {
+                throw new InvalidOperationException("The registered AdminMcp client differs from the configured OAuth client.");
+            }
+
+            var updatedClient = new OpenIddictApplicationDescriptor();
+            await applications.PopulateAsync(updatedClient, current, cancellationToken);
+            updatedClient.Permissions.UnionWith(client.Permissions);
+            await applications.UpdateAsync(current, updatedClient, cancellationToken);
         }
     }
 }

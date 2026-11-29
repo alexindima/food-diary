@@ -18,7 +18,7 @@ sources:
 - Extracted project: `Modules/Billing/Application/FoodDiary.Modules.Billing.Application.csproj`
 - Business-module dependencies: Identity, Marketing, Users
 - Abstraction-contract dependencies: Identity, Marketing, Users
-- Business-module consumers: none observed
+- Business-module consumers: Admin
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
@@ -61,7 +61,7 @@ Source: `Modules/Billing/Presentation/Controllers/TelegramStarsController.cs`
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: BillingSubscription, BillingPayment, BillingWebhookEvent, BillingCancellation
 - Public contract files: 37
-- Observed external consumer groups: 3
+- Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface

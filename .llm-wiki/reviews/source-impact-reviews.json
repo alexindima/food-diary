@@ -121,20 +121,25 @@
       "pageSha256": "79e76caa10fa8ebe6c5ffcbdd11e4571277fc9b7052381d064af58b6603f55df",
       "sources": [
         {
+          "path": "docs/architecture/module-dependencies.json",
+          "sha256": "a88b1c930551a30c8f9eaff08cf3eb9d462b8d37c5128863d946a043eec29e84",
+          "reviewReason": "Reviewed private Admin MCP tool registration, dedicated OAuth scopes, QA account confirmation and additive persistence, aggregate reports, and how the deployment composes the smoke probe. The API contract snapshots passed. The private confirmation routes use the existing Admin browser checks and antiforgery."
+        },
+        {
           "path": "docs/BACKEND_MODULE_MAP.md",
           "sha256": "ae906e398791f446dacee973a09164ae9074c2ea03c60f6529cbea5ea0c6af42",
           "reviewReason": "The dependency matrix and module map show a narrow MCP Presentation dependency on Identity Contracts and the presentation kernel, wired only by the current Web.Api host. The dependency rules and deployment model on this page still apply."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "9ee7ba1751935b1f474b0292d443577e6cac907be057fc827f7d729a305cf4bd",
-          "reviewReason": "The existing Web API hosts private Admin MCP and browser confirmation through narrow Admin and Identity contracts. JobManager now dispatches the Admin-owned draft cleanup request using a narrow contract and registration, and the test references cover those exact edges. The owning modules retain database writes and the existing host composition boundary."
+          "sha256": "a09fdbbd85d243c5b28ff11a770050017c79976e07b288a1fed1020480ad33f5",
+          "reviewReason": "Reviewed private Admin MCP tool registration, dedicated OAuth scopes, QA account confirmation and additive persistence, aggregate reports, and how the deployment composes the smoke probe. The API contract snapshots passed. The private confirmation routes use the existing Admin browser checks and antiforgery."
         }
       ],
-      "reason": "The existing Web API hosts private Admin MCP and browser confirmation through narrow Admin and Identity contracts. JobManager now dispatches the Admin-owned draft cleanup request using a narrow contract and registration, and the test references cover those exact edges. The owning modules retain database writes and the existing host composition boundary.",
-      "baseRef": "HEAD",
-      "gitHead": "c9b014f46aa0c8dbef39d8c43b51b555ce7c5479",
-      "reviewedAtUtc": "2026-11-29T01:13:13.5606631Z"
+      "reason": "Reviewed private Admin MCP tool registration, dedicated OAuth scopes, QA account confirmation and additive persistence, aggregate reports, and how the deployment composes the smoke probe. The API contract snapshots passed. The private confirmation routes use the existing Admin browser checks and antiforgery.",
+      "baseRef": "8e0ede0a792acb83e4c2e892534ae99272d211c4",
+      "gitHead": "8e0ede0a792acb83e4c2e892534ae99272d211c4",
+      "reviewedAtUtc": "2026-11-29T07:12:44.8312742Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -271,8 +276,8 @@
         },
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "731cfb023e2f892ba7c0da02e47e6cdf703ba99de433bef8d9fb676c0f8e0a3f",
-          "reviewReason": "Regenerated catalog includes privacy controller, profile filter, DTOs, modules and project references. Literal route discovery remains navigation only; current exported OpenAPI and generated SDK establish the HTTP surface. No catalog algorithm or inventory semantics changed."
+          "sha256": "a88b1c930551a30c8f9eaff08cf3eb9d462b8d37c5128863d946a043eec29e84",
+          "reviewReason": "Reviewed private Admin MCP tool registration, dedicated OAuth scopes, QA account confirmation and additive persistence, aggregate reports, and how the deployment composes the smoke probe. The API contract snapshots passed. The private confirmation routes use the existing Admin browser checks and antiforgery."
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
@@ -280,10 +285,10 @@
           "reviewReason": "Reviewed the Angular project build targets and coverage test entries after sharing the adapter. The strict catalog check confirmed 459 .NET projects and 393 HTTP endpoints."
         }
       ],
-      "reason": "Reviewed the Angular project build targets and coverage test entries after sharing the adapter. The strict catalog check confirmed 459 .NET projects and 393 HTTP endpoints.",
-      "baseRef": "HEAD",
-      "gitHead": "25ea593d55f40a1e509cf920e0db8f61bae5ca27",
-      "reviewedAtUtc": "2026-11-22T23:32:34.4990914Z"
+      "reason": "Reviewed private Admin MCP tool registration, dedicated OAuth scopes, QA account confirmation and additive persistence, aggregate reports, and how the deployment composes the smoke probe. The API contract snapshots passed. The private confirmation routes use the existing Admin browser checks and antiforgery.",
+      "baseRef": "8e0ede0a792acb83e4c2e892534ae99272d211c4",
+      "gitHead": "8e0ede0a792acb83e4c2e892534ae99272d211c4",
+      "reviewedAtUtc": "2026-11-29T07:12:44.9797418Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -436,8 +441,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "67bf1cb5ddd5e73f3cf5a84efa63b60847989494e51ab1525c001b97946b9138",
-          "reviewReason": "The regenerated architecture index reports zero dependency violations, unused allowances, untracked projects and module cycle nodes. The exact matrix records the narrow Admin MCP, OAuth and JobManager contract edges. The new lookup is listed as a direct-reference candidate while its real OAuth path is covered by a host integration test."
+          "sha256": "709bf295f477d7c6ade6513c073c040fdac1fc15ac598981e4124adea28589dc",
+          "reviewReason": "Reviewed the Admin to Billing contract dependency, QA SQL projection and reviewed persistence capabilities against the updated architecture index and targeted architecture checks."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
@@ -456,14 +461,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "9ee7ba1751935b1f474b0292d443577e6cac907be057fc827f7d729a305cf4bd",
-          "reviewReason": "The regenerated architecture index reports zero dependency violations, unused allowances, untracked projects and module cycle nodes. The exact matrix records the narrow Admin MCP, OAuth and JobManager contract edges. The new lookup is listed as a direct-reference candidate while its real OAuth path is covered by a host integration test."
+          "sha256": "a09fdbbd85d243c5b28ff11a770050017c79976e07b288a1fed1020480ad33f5",
+          "reviewReason": "Reviewed the Admin to Billing contract dependency, QA SQL projection and reviewed persistence capabilities against the updated architecture index and targeted architecture checks."
         }
       ],
-      "reason": "The regenerated architecture index reports zero dependency violations, unused allowances, untracked projects and module cycle nodes. The exact matrix records the narrow Admin MCP, OAuth and JobManager contract edges. The new lookup is listed as a direct-reference candidate while its real OAuth path is covered by a host integration test.",
-      "baseRef": "c9b014f46aa0c8dbef39d8c43b51b555ce7c5479",
-      "gitHead": "80b3c6a7b4ee9f8dfbf1ea2656c4c36d47298d93",
-      "reviewedAtUtc": "2026-11-29T01:17:58.093638Z"
+      "reason": "Reviewed the Admin to Billing contract dependency, QA SQL projection and reviewed persistence capabilities against the updated architecture index and targeted architecture checks.",
+      "baseRef": "origin/master",
+      "gitHead": "78e9910f81e933249e505b94bd4bd8db3a33d1c1",
+      "reviewedAtUtc": "2026-11-29T12:59:31.6349144Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -857,8 +862,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/configuration-index.json",
-          "sha256": "b807999e379d0f727d5bc5293703523e66121de2340f7598e78cc1febb9a1883",
-          "reviewReason": "The configuration inventory now lists standalone AdminMcp issuer, main consent origin and both certificate settings under their bound section. Dependency inventories and rollout command behavior remain accurate."
+          "sha256": "d69c65bd549bbffe8da1d52a4bc48292a243b1b6ccdc6fa020a05bd29d255d7f",
+          "reviewReason": "Reviewed the dashboard smoke opt-in configuration and the additive OAuth permission change against the configuration index and deployed rollback instructions."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiDependencyManifest.ps1",
@@ -866,10 +871,10 @@
           "reviewReason": "The shared backend TFM is net11.0. EF Core 10 and Npgsql 10 continue to resolve from central packages. The extractor target and in-process reader were verified by the affected index, query and audit smoke checks."
         }
       ],
-      "reason": "The configuration inventory now lists standalone AdminMcp issuer, main consent origin and both certificate settings under their bound section. Dependency inventories and rollout command behavior remain accurate.",
-      "baseRef": "HEAD",
-      "gitHead": "f391f9f9771341d85684a7350bae1a1cfa4bfee4",
-      "reviewedAtUtc": "2026-11-29T04:59:56.7477413Z"
+      "reason": "Reviewed the dashboard smoke opt-in configuration and the additive OAuth permission change against the configuration index and deployed rollback instructions.",
+      "baseRef": "origin/master",
+      "gitHead": "78e9910f81e933249e505b94bd4bd8db3a33d1c1",
+      "reviewedAtUtc": "2026-11-29T12:59:31.8909402Z"
     },
     {
       "pageId": "workflow-developer-experience",
@@ -909,8 +914,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "f084884401ff02482e190ee6c718b831d6ddd67201206678827b594e0d7802cf",
-          "reviewReason": "The Admin MCP operation entity and table are now in the inventory. The owner migration adds its own foreign keys and the filtered expiry index, while confirmation locks only the owned operation and cleanup only deletes expired unapplied drafts. PostgreSQL integration checks and EF model parity passed."
+          "sha256": "fb1029d065fa39ff96d33d71fe0cffc2b2ee9117ff93b0bb20993a691643cc74",
+          "reviewReason": "Reviewed the additive QA reservation table, foreign keys, slot constraint, indexes and read projection against the generated domain data index and PostgreSQL tests."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -918,10 +923,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "The Admin MCP operation entity and table are now in the inventory. The owner migration adds its own foreign keys and the filtered expiry index, while confirmation locks only the owned operation and cleanup only deletes expired unapplied drafts. PostgreSQL integration checks and EF model parity passed.",
-      "baseRef": "c9b014f46aa0c8dbef39d8c43b51b555ce7c5479",
-      "gitHead": "80b3c6a7b4ee9f8dfbf1ea2656c4c36d47298d93",
-      "reviewedAtUtc": "2026-11-29T01:17:58.8613186Z"
+      "reason": "Reviewed the additive QA reservation table, foreign keys, slot constraint, indexes and read projection against the generated domain data index and PostgreSQL tests.",
+      "baseRef": "origin/master",
+      "gitHead": "78e9910f81e933249e505b94bd4bd8db3a33d1c1",
+      "reviewedAtUtc": "2026-11-29T12:59:32.1372601Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1248,14 +1253,14 @@
       "sources": [
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "731cfb023e2f892ba7c0da02e47e6cdf703ba99de433bef8d9fb676c0f8e0a3f",
-          "reviewReason": "Reviewed Users-owned consent writes, Export-owned use case, composed read archive, Recipes/Products owner redaction and Billing payload minimization. Narrow consent port stages changes in caller UOW; no foreign aggregate writes were acquired. Generic downstream-impact workflow remains accurate."
+          "sha256": "a88b1c930551a30c8f9eaff08cf3eb9d462b8d37c5128863d946a043eec29e84",
+          "reviewReason": "Reviewed private Admin MCP tool registration, dedicated OAuth scopes, QA account confirmation and additive persistence, aggregate reports, and how the deployment composes the smoke probe. The API contract snapshots passed. The private confirmation routes use the existing Admin browser checks and antiforgery."
         }
       ],
-      "reason": "Reviewed Users-owned consent writes, Export-owned use case, composed read archive, Recipes/Products owner redaction and Billing payload minimization. Narrow consent port stages changes in caller UOW; no foreign aggregate writes were acquired. Generic downstream-impact workflow remains accurate.",
-      "baseRef": "HEAD",
-      "gitHead": "2ac962cbcacde63be1994eac2044eb9facde88ce",
-      "reviewedAtUtc": "2026-11-01T22:12:29.6477712Z"
+      "reason": "Reviewed private Admin MCP tool registration, dedicated OAuth scopes, QA account confirmation and additive persistence, aggregate reports, and how the deployment composes the smoke probe. The API contract snapshots passed. The private confirmation routes use the existing Admin browser checks and antiforgery.",
+      "baseRef": "8e0ede0a792acb83e4c2e892534ae99272d211c4",
+      "gitHead": "8e0ede0a792acb83e4c2e892534ae99272d211c4",
+      "reviewedAtUtc": "2026-11-29T07:12:45.3740951Z"
     },
     {
       "pageId": "workflow-performance-observability-review",
@@ -1342,8 +1347,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "f6879f7e133e21076c5122738f81a6b3a21385ac678dc0643c1752aa6521eed2",
-          "reviewReason": "Verified four metadata entries for certificate password fields in options and shared OAuth settings. The index contains only field names and source locations. Passwords remain deployment configuration and are passed only to PKCS12 loading."
+          "sha256": "3281bf25aef690053c8e10a68b32e7c180adc84683a2ad2a3ee95bb4d56f5115",
+          "reviewReason": "Reviewed OAuth scoping, synthetic account email, credential file inputs and sanitized smoke output against the generated sensitive data index and local authorization tests."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1356,10 +1361,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "Verified four metadata entries for certificate password fields in options and shared OAuth settings. The index contains only field names and source locations. Passwords remain deployment configuration and are passed only to PKCS12 loading.",
-      "baseRef": "HEAD",
-      "gitHead": "f391f9f9771341d85684a7350bae1a1cfa4bfee4",
-      "reviewedAtUtc": "2026-11-29T04:59:58.0343397Z"
+      "reason": "Reviewed OAuth scoping, synthetic account email, credential file inputs and sanitized smoke output against the generated sensitive data index and local authorization tests.",
+      "baseRef": "origin/master",
+      "gitHead": "78e9910f81e933249e505b94bd4bd8db3a33d1c1",
+      "reviewedAtUtc": "2026-11-29T12:59:32.4337546Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1545,14 +1550,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "d875a1aa6de35bfbf7c3c196b7971b39d85f3487fe5825dc403618ddab4b45b7",
-          "reviewReason": "The OAuth metadata formatting pass changes the runtime source fingerprint only. Verified the standalone main API scope and unchanged Compose service and integration inventory."
+          "sha256": "5b165c76e9bd03327161614ba040914c6c2b632cc6fd26dece1ba2be0c5e05a4",
+          "reviewReason": "Reviewed the optional fixed dashboard smoke probe, operations confirmation and no changes to the API host process topology against the regenerated runtime index."
         }
       ],
-      "reason": "The OAuth metadata formatting pass changes the runtime source fingerprint only. Verified the standalone main API scope and unchanged Compose service and integration inventory.",
-      "baseRef": "HEAD",
-      "gitHead": "a381aac6a78a186f068babe894dcbf315b8a9178",
-      "reviewedAtUtc": "2026-11-29T05:10:33.8816955Z"
+      "reason": "Reviewed the optional fixed dashboard smoke probe, operations confirmation and no changes to the API host process topology against the regenerated runtime index.",
+      "baseRef": "origin/master",
+      "gitHead": "78e9910f81e933249e505b94bd4bd8db3a33d1c1",
+      "reviewedAtUtc": "2026-11-29T12:59:33.0329321Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1907,8 +1912,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "8371621db1144957ebfbba47ea79076d71d88fadacddf2e4463b18268a87b2b2",
-          "reviewReason": "The catalog now includes the Admin MCP transport, confirmation, owner requests and worker source. The current dependency and source listings are navigation for the new feature. The documented context queries and verification limitations are unchanged."
+          "sha256": "038b5a6acaa967b3c64893a7c0a778eb3ec3673ccac2a12b6fee60f27b70f339",
+          "reviewReason": "Reviewed the new migration pair and project inventory in the regenerated catalog. Existing query commands and source precedence remain applicable."
         },
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
@@ -1921,10 +1926,10 @@
           "reviewReason": "Context queries keep the existing response shape and bound. Focused diff results favor the module tests and the shared creation aliases recognize both word forms, verified through complete SQLite DiffContext and matching Node and .NET holdout results."
         }
       ],
-      "reason": "Context queries keep the existing response shape and bound. Focused diff results favor the module tests and the shared creation aliases recognize both word forms, verified through complete SQLite DiffContext and matching Node and .NET holdout results.",
-      "baseRef": "bc613670427a3780a97fda016eb831b0a6085dc9",
-      "gitHead": "bc613670427a3780a97fda016eb831b0a6085dc9",
-      "reviewedAtUtc": "2026-11-29T01:31:32.3497112Z"
+      "reason": "Reviewed the new migration pair and project inventory in the regenerated catalog. Existing query commands and source precedence remain applicable.",
+      "baseRef": "origin/master",
+      "gitHead": "78e9910f81e933249e505b94bd4bd8db3a33d1c1",
+      "reviewedAtUtc": "2026-11-29T12:59:32.7687733Z"
     },
     {
       "pageId": "workflow.review-diff",

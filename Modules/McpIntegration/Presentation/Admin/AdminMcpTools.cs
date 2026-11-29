@@ -1,11 +1,18 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Admin.Contracts.Commands.PrepareAdminMcpOperation;
+using FoodDiary.Modules.Admin.Contracts.Commands.PrepareAdminMcpQaAccount;
 using FoodDiary.Modules.Admin.Contracts.Models;
+using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpAccountSupport;
+using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpAuditStatus;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpOperation;
+using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpQaAccount;
+using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminRegistrationStats;
 using FoodDiary.Modules.Admin.Contracts.Queries.LookupAdminMcpUser;
+using FoodDiary.Modules.Admin.Contracts.Queries.RunAdminDashboardSmoke;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Results;
 using Microsoft.AspNetCore.Http;
@@ -20,7 +27,15 @@ public sealed class AdminMcpTools(ISender sender, IHttpContextAccessor http, Adm
     private const string DeactivateTool = "prepare_user_deactivation";
     private const string PremiumTool = "prepare_manual_premium_extension";
     private const string StatusTool = "get_admin_operation_status";
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private const string AccountSupportTool = "get_account_support_summary";
+    private const string RegistrationStatsTool = "get_registration_stats";
+    private const string AuditStatusTool = "get_production_audit_status";
+    private const string DashboardSmokeTool = "run_dashboard_smoke_check";
+    private const string PrepareQaAccountTool = "prepare_qa_account_creation";
+    private const string QaAccountStatusTool = "get_qa_account_operation_status";
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) {
+        Converters = { new JsonStringEnumConverter<AdminDashboardSmokeOutcome>() },
+    };
     private static readonly string[] ExpirationFormats = ["yyyy-MM-dd'T'HH:mm:ssK", "yyyy-MM-dd'T'HH:mm:ss.FFFFFFFK"];
 
     [McpServerTool(Name = LookupTool, Title = "Find user by exact email", ReadOnly = true, OpenWorld = false)]
@@ -53,10 +68,52 @@ public sealed class AdminMcpTools(ISender sender, IHttpContextAccessor http, Adm
     public async Task<CallToolResult> GetOperationStatusAsync(Guid operationId, CancellationToken cancellationToken) =>
         OperationReply(await sender.Send(new GetAdminMcpOperationQuery(OperatorId, operationId), cancellationToken));
 
+    [McpServerTool(Name = AccountSupportTool, Title = "Get account support summary", ReadOnly = true, OpenWorld = false)]
+    [Description("Find one account by exact email and report account status, email confirmation, and Premium from role, subscription, trial, or manual grant.")]
+    public async Task<CallToolResult> GetAccountSupportSummaryAsync(string email, CancellationToken cancellationToken) {
+        Result<AdminMcpAccountSupportModel> result = await sender.Send(new GetAdminMcpAccountSupportQuery(OperatorId, email), cancellationToken);
+        return result.IsSuccess ? Reply(result.Value) : Error(result.Error.Message);
+    }
+
+    [McpServerTool(Name = RegistrationStatsTool, Title = "Count account registrations", ReadOnly = true, OpenWorld = false)]
+    [Description("Count retained FoodDiary registrations for an inclusive calendar date range, excluding QA accounts created by Admin MCP. Omit dates for today. Return the effective zone and UTC range.")]
+    public async Task<CallToolResult> GetRegistrationStatsAsync(
+        [Description("First calendar date, YYYY-MM-DD.")] DateOnly? from = null,
+        [Description("Last calendar date, YYYY-MM-DD. A single supplied date counts that day.")] DateOnly? to = null,
+        [Description("IANA time zone, for example Asia/Tbilisi. Defaults to Asia/Tbilisi.")] string? timeZoneId = null,
+        CancellationToken cancellationToken = default) {
+        Result<AdminRegistrationStatsModel> result = await sender.Send(new GetAdminRegistrationStatsQuery(from, to, timeZoneId), cancellationToken);
+        return result.IsSuccess ? Reply(result.Value) : Error(result.Error.Message);
+    }
+
+    [McpServerTool(Name = AuditStatusTool, Title = "Get production audit status", ReadOnly = true, OpenWorld = false)]
+    [Description("Report the latest registered production log audit, its coverage, freshness, and finding count.")]
+    public async Task<CallToolResult> GetProductionAuditStatusAsync(CancellationToken cancellationToken) =>
+        Reply(await sender.Send(new GetAdminMcpAuditStatusQuery(), cancellationToken));
+
+    [McpServerTool(Name = DashboardSmokeTool, Title = "Check test account sign-in and dashboard", ReadOnly = false, Destructive = false, OpenWorld = false)]
+    [Description("Run a sign-in, dashboard read, and sign-out on the configured synthetic account. Report each step without returning login credentials or diary data.")]
+    public async Task<CallToolResult> RunDashboardSmokeCheckAsync(CancellationToken cancellationToken) =>
+        Reply(await sender.Send(new RunAdminDashboardSmokeQuery(), cancellationToken));
+
+    [McpServerTool(Name = PrepareQaAccountTool, Title = "Prepare QA account creation", ReadOnly = false, Destructive = false, OpenWorld = false)]
+    [Description("Prepare creation of one regular test account with a server-generated address. Show the confirmationUrl so the operator can confirm it in the FoodDiary admin site.")]
+    public async Task<CallToolResult> PrepareQaAccountCreationAsync(CancellationToken cancellationToken) =>
+        QaAccountReply(await sender.Send(new PrepareAdminMcpQaAccountCommand(OperatorId), cancellationToken));
+
+    [McpServerTool(Name = QaAccountStatusTool, Title = "Check QA account creation status", ReadOnly = true, OpenWorld = false)]
+    [Description("Check whether the operator confirmed test account creation. When complete, return the account link in the admin site.")]
+    public async Task<CallToolResult> GetQaAccountOperationStatusAsync(Guid operationId, CancellationToken cancellationToken) =>
+        QaAccountReply(await sender.Send(new GetAdminMcpQaAccountQuery(OperatorId, operationId), cancellationToken));
+
     internal static string? ScopeFor(string name) => name switch {
         LookupTool or StatusTool => AdminMcpAccess.ReadUsersScope,
         DeactivateTool => AdminMcpAccess.DeactivateUserScope,
         PremiumTool => AdminMcpAccess.WritePremiumScope,
+        AccountSupportTool => AdminMcpAccess.ReadSupportScope,
+        RegistrationStatsTool or AuditStatusTool => AdminMcpAccess.ReadReportsScope,
+        DashboardSmokeTool => AdminMcpAccess.RunSmokeScope,
+        PrepareQaAccountTool or QaAccountStatusTool => AdminMcpAccess.CreateQaAccountScope,
         _ => null,
     };
 
@@ -83,6 +140,23 @@ public sealed class AdminMcpTools(ISender sender, IHttpContextAccessor http, Adm
             operation.ExpiresAtUtc,
             operation.AppliedAtUtc,
             confirmationUrl = operation.Status == AdminMcpOperationStatus.Pending ? links.Operation(operation.OperationId).AbsoluteUri : null,
+        });
+    }
+
+    private CallToolResult QaAccountReply(Result<AdminMcpQaAccountModel> result) {
+        if (result.IsFailure) {
+            return Error(result.Error.Message);
+        }
+        AdminMcpQaAccountModel operation = result.Value;
+        return Reply(new {
+            operation.OperationId,
+            status = operation.Status.ToString(),
+            operation.Email,
+            operation.UserId,
+            operation.ExpiresAtUtc,
+            operation.AppliedAtUtc,
+            confirmationUrl = operation.Status == AdminMcpOperationStatus.Pending ? links.QaAccountOperation(operation.OperationId).AbsoluteUri : null,
+            adminUserUrl = operation.UserId is { } id ? links.User(id).AbsoluteUri : null,
         });
     }
 

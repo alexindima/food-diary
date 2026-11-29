@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "optionTypes": 72,
+    "optionTypes": 73,
     "configurationFiles": 8,
     "configurationKeys": 305,
     "environmentVariables": 188
@@ -26,6 +26,16 @@
         "ReadApiKey"
       ],
       "path": "Modules/Admin/Infrastructure/Integrations/BugTriage/AdminBugTriageOptions.cs"
+    },
+    {
+      "type": "AdminDashboardSmokeOptions",
+      "section": "AdminMcp:DashboardSmoke",
+      "properties": [
+        "CredentialsPath",
+        "Enabled",
+        "UserId"
+      ],
+      "path": "FoodDiary.Web.Api/Options/AdminDashboardSmokeOptions.cs"
     },
     {
       "type": "AdminMcpOptions",

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "freshness": {
-    "sourceFingerprint": "91ad6b6e3cbf7ca1e27895c27319e4248619a563983b815ee8e4480fa93490b5",
-    "sourceFileCount": 4973
+    "sourceFingerprint": "2b4534dd76cd8e2fb08e2bd14250697ed0ef7d0ff5850109c49c4c7137c14f64",
+    "sourceFileCount": 5009
   },
   "summary": {
     "composeServices": 20,
@@ -10,7 +10,7 @@
     "httpClients": 26,
     "webhooks": 22,
     "recurringJobRegistrations": 21,
-    "networkPolicies": 49
+    "networkPolicies": 50
   },
   "semantics": {
     "declared": "Compose fields describe repository declarations, not effective production exposure or IAM.",
@@ -1375,6 +1375,28 @@
       ],
       "behaviorSignals": [
         "cancellation-propagation-candidate"
+      ],
+      "behaviorSignalScope": "policy-file",
+      "evidenceStatus": "inferred-from-code",
+      "runtimeEvidenceRequired": [
+        "effective DNS result at connection time",
+        "effective proxy and redirect behavior"
+      ]
+    },
+    {
+      "name": "AdminDashboardSmokeProbe",
+      "path": "Modules/Admin/Infrastructure/Integrations/AdminDashboardSmokeProbe.cs",
+      "securitySignals": [
+        "ip-address-policy",
+        "proxy-disabled",
+        "redirects-disabled",
+        "timeout-policy",
+        "uri-policy"
+      ],
+      "behaviorSignals": [
+        "cancellation-suppressed",
+        "concurrency-control",
+        "timeout-or-delay"
       ],
       "behaviorSignalScope": "policy-file",
       "evidenceStatus": "inferred-from-code",

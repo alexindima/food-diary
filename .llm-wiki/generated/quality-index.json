@@ -5,12 +5,12 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7195,
+    "productionFiles": 7231,
     "wikiToolFiles": 227,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1069,
-    "criticalSymbolsWithTestReferences": 1022,
-    "criticalSymbolsWithoutTestReferences": 47,
+    "criticalSymbols": 1077,
+    "criticalSymbolsWithTestReferences": 1027,
+    "criticalSymbolsWithoutTestReferences": 50,
     "debtMarkers": 12
   },
   "hotspots": [
@@ -3202,11 +3202,11 @@
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/Composition/AdminCrossModuleRelationships.cs",
-      "nonBlankLines": 24,
+      "nonBlankLines": 32,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.48
+      "structuralRiskScore": 0.64
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/Composition/AiCrossModuleRelationships.cs",
@@ -3466,11 +3466,11 @@
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.Reads.cs",
-      "nonBlankLines": 130,
+      "nonBlankLines": 131,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.1
+      "structuralRiskScore": 4.12
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.Recipes.cs",
@@ -3522,11 +3522,11 @@
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "nonBlankLines": 127,
+      "nonBlankLines": 128,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.04
+      "structuralRiskScore": 4.06
     },
     {
       "path": "FoodDiary.Infrastructure/Properties/AssemblyInfo.cs",
@@ -4482,11 +4482,11 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Admin/AdminDashboardMetricsReader.cs",
-      "nonBlankLines": 45,
+      "nonBlankLines": 49,
       "decisionPoints": 17,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 26.4
+      "structuralRiskScore": 26.48
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Admin/AdminImpersonationSessionQuery.cs",
@@ -5561,12 +5561,20 @@
       "structuralRiskScore": 25.68
     },
     {
-      "path": "FoodDiary.Web.Api/Extensions/AdminMcpOAuthExtensions.cs",
-      "nonBlankLines": 86,
-      "decisionPoints": 20,
+      "path": "FoodDiary.Web.Api/Extensions/AdminDashboardSmokeExtensions.cs",
+      "nonBlankLines": 23,
+      "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 31.72
+      "structuralRiskScore": 7.96
+    },
+    {
+      "path": "FoodDiary.Web.Api/Extensions/AdminMcpOAuthExtensions.cs",
+      "nonBlankLines": 102,
+      "decisionPoints": 22,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 35.04
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiApplicationBuilderExtensions.cs",
@@ -5767,6 +5775,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 3.56
+    },
+    {
+      "path": "FoodDiary.Web.Api/Options/AdminDashboardSmokeOptions.cs",
+      "nonBlankLines": 43,
+      "decisionPoints": 16,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 24.86
     },
     {
       "path": "FoodDiary.Web.Api/Options/AdminMcpOptions.cs",
@@ -21970,11 +21986,11 @@
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Common/IAdminDashboardMetricsReader.cs",
-      "nonBlankLines": 5,
-      "decisionPoints": 0,
+      "nonBlankLines": 7,
+      "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.1
+      "structuralRiskScore": 1.64
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Common/IAdminImpersonationHandoffService.cs",
@@ -22010,6 +22026,14 @@
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Common/IAdminMcpOperationRepository.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/Admin/Application.Abstractions/Common/IAdminMcpQaAccountRepository.cs",
       "nonBlankLines": 10,
       "decisionPoints": 0,
       "criticalSymbols": 0,
@@ -22249,6 +22273,14 @@
       "structuralRiskScore": 0.28
     },
     {
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminMcpQaAccountReadModel.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
+    },
+    {
       "path": "Modules/Admin/Application.Abstractions/Models/AdminRetentionCohort.cs",
       "nonBlankLines": 2,
       "decisionPoints": 0,
@@ -22311,6 +22343,14 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 13.9
+    },
+    {
+      "path": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "nonBlankLines": 51,
+      "decisionPoints": 4,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 1,
+      "structuralRiskScore": 14.02
     },
     {
       "path": "Modules/Admin/Application/Commands/CreateAdminAchievementDefinition/CreateAdminAchievementDefinitionCommand.cs",
@@ -22567,6 +22607,14 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 22.96
+    },
+    {
+      "path": "Modules/Admin/Application/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
+      "nonBlankLines": 38,
+      "decisionPoints": 5,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 10.26
     },
     {
       "path": "Modules/Admin/Application/Commands/ReviewContentReport/ReviewContentReportCommand.cs",
@@ -22841,6 +22889,14 @@
       "structuralRiskScore": 0.12
     },
     {
+      "path": "Modules/Admin/Application/Common/IAdminDashboardSmokeProbe.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
       "path": "Modules/Admin/Application/DependencyInjection.cs",
       "nonBlankLines": 15,
       "decisionPoints": 0,
@@ -22927,6 +22983,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 18.76
+    },
+    {
+      "path": "Modules/Admin/Application/Mappings/AdminMcpQaAccountMappings.cs",
+      "nonBlankLines": 20,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.9
     },
     {
       "path": "Modules/Admin/Application/Mappings/AdminUserMappings.cs",
@@ -23553,12 +23617,36 @@
       "structuralRiskScore": 2.2
     },
     {
+      "path": "Modules/Admin/Application/Queries/GetAdminMcpAccountSupport/GetAdminMcpAccountSupportQueryHandler.cs",
+      "nonBlankLines": 27,
+      "decisionPoints": 1,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 1,
+      "structuralRiskScore": 9.04
+    },
+    {
+      "path": "Modules/Admin/Application/Queries/GetAdminMcpAuditStatus/GetAdminMcpAuditStatusQueryHandler.cs",
+      "nonBlankLines": 18,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 1,
+      "structuralRiskScore": 7.36
+    },
+    {
       "path": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
       "nonBlankLines": 35,
       "decisionPoints": 4,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 8.7
+    },
+    {
+      "path": "Modules/Admin/Application/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
+      "nonBlankLines": 24,
+      "decisionPoints": 1,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 3.98
     },
     {
       "path": "Modules/Admin/Application/Queries/GetAdminOutgoingEmails/GetAdminOutgoingEmailsQuery.cs",
@@ -23583,6 +23671,14 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 5.26
+    },
+    {
+      "path": "Modules/Admin/Application/Queries/GetAdminRegistrationStats/GetAdminRegistrationStatsQueryHandler.cs",
+      "nonBlankLines": 30,
+      "decisionPoints": 10,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 17.6
     },
     {
       "path": "Modules/Admin/Application/Queries/GetAdminRetention/GetAdminRetentionQuery.cs",
@@ -23777,6 +23873,14 @@
       "structuralRiskScore": 7.18
     },
     {
+      "path": "Modules/Admin/Application/Queries/RunAdminDashboardSmoke/RunAdminDashboardSmokeQueryHandler.cs",
+      "nonBlankLines": 26,
+      "decisionPoints": 4,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 8.52
+    },
+    {
       "path": "Modules/Admin/Application/Services/AdminBillingQueryFilters.cs",
       "nonBlankLines": 51,
       "decisionPoints": 4,
@@ -23809,6 +23913,14 @@
       "structuralRiskScore": 0.1
     },
     {
+      "path": "Modules/Admin/Contracts/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommand.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
+    },
+    {
       "path": "Modules/Admin/Contracts/Commands/ExchangeAdminImpersonation/ExchangeAdminImpersonationCommand.cs",
       "nonBlankLines": 4,
       "decisionPoints": 0,
@@ -23823,6 +23935,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/Admin/Contracts/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommand.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
     },
     {
       "path": "Modules/Admin/Contracts/Commands/SendBugAcknowledgements/SendBugAcknowledgementsCommand.cs",
@@ -23841,12 +23961,60 @@
       "structuralRiskScore": 0.12
     },
     {
+      "path": "Modules/Admin/Contracts/Errors/AdminMcpQaAccountErrors.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
       "path": "Modules/Admin/Contracts/Errors/ImpersonationErrors.cs",
       "nonBlankLines": 12,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 1.74
+    },
+    {
+      "path": "Modules/Admin/Contracts/Models/AdminDashboardSmokeOutcome.cs",
+      "nonBlankLines": 11,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.22
+    },
+    {
+      "path": "Modules/Admin/Contracts/Models/AdminDashboardSmokeResult.cs",
+      "nonBlankLines": 12,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 4.74
+    },
+    {
+      "path": "Modules/Admin/Contracts/Models/AdminDashboardSmokeStep.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/Admin/Contracts/Models/AdminMcpAccountSupportModel.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
+      "path": "Modules/Admin/Contracts/Models/AdminMcpAuditStatusModel.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
     },
     {
       "path": "Modules/Admin/Contracts/Models/AdminMcpOperationKind.cs",
@@ -23873,12 +24041,44 @@
       "structuralRiskScore": 0.14
     },
     {
+      "path": "Modules/Admin/Contracts/Models/AdminMcpQaAccountModel.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
+    },
+    {
       "path": "Modules/Admin/Contracts/Models/AdminMcpUserModel.cs",
       "nonBlankLines": 2,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/Admin/Contracts/Models/AdminRegistrationStatsModel.cs",
+      "nonBlankLines": 9,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.18
+    },
+    {
+      "path": "Modules/Admin/Contracts/Queries/GetAdminMcpAccountSupport/GetAdminMcpAccountSupportQuery.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
+      "path": "Modules/Admin/Contracts/Queries/GetAdminMcpAuditStatus/GetAdminMcpAuditStatusQuery.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
     },
     {
       "path": "Modules/Admin/Contracts/Queries/GetAdminMcpOperation/GetAdminMcpOperationQuery.cs",
@@ -23889,12 +24089,36 @@
       "structuralRiskScore": 0.1
     },
     {
+      "path": "Modules/Admin/Contracts/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQuery.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
+    },
+    {
+      "path": "Modules/Admin/Contracts/Queries/GetAdminRegistrationStats/GetAdminRegistrationStatsQuery.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
+    },
+    {
       "path": "Modules/Admin/Contracts/Queries/LookupAdminMcpUser/LookupAdminMcpUserQuery.cs",
       "nonBlankLines": 5,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.1
+    },
+    {
+      "path": "Modules/Admin/Contracts/Queries/RunAdminDashboardSmoke/RunAdminDashboardSmokeQuery.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
     },
     {
       "path": "Modules/Admin/Domain/Entities/AdminImpersonationSession.cs",
@@ -23913,12 +24137,20 @@
       "structuralRiskScore": 0.72
     },
     {
+      "path": "Modules/Admin/Domain/Entities/AdminMcpQaAccount.cs",
+      "nonBlankLines": 40,
+      "decisionPoints": 4,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 6.8
+    },
+    {
       "path": "Modules/Admin/Infrastructure/AdminModuleRegistration.cs",
-      "nonBlankLines": 32,
+      "nonBlankLines": 33,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.64
+      "structuralRiskScore": 0.66
     },
     {
       "path": "Modules/Admin/Infrastructure/Authentication/AdminImpersonationHandoffService.cs",
@@ -23935,6 +24167,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 1.88
+    },
+    {
+      "path": "Modules/Admin/Infrastructure/Integrations/AdminDashboardSmokeProbe.cs",
+      "nonBlankLines": 120,
+      "decisionPoints": 30,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 47.4
     },
     {
       "path": "Modules/Admin/Infrastructure/Integrations/AdminMailInboxIntegration.cs",
@@ -24002,11 +24242,11 @@
     },
     {
       "path": "Modules/Admin/Infrastructure/Persistence/AdminDbContext.cs",
-      "nonBlankLines": 12,
+      "nonBlankLines": 13,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.24
+      "structuralRiskScore": 0.26
     },
     {
       "path": "Modules/Admin/Infrastructure/Persistence/AdminImpersonationSessionRepository.cs",
@@ -24023,6 +24263,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 3.56
+    },
+    {
+      "path": "Modules/Admin/Infrastructure/Persistence/AdminMcpQaAccountRepository.cs",
+      "nonBlankLines": 31,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 5.12
     },
     {
       "path": "Modules/Admin/Infrastructure/Persistence/AdminUserDataPurgeParticipant.cs",
@@ -24042,11 +24290,11 @@
     },
     {
       "path": "Modules/Admin/PersistenceModel/AdminPersistenceModelRegistration.cs",
-      "nonBlankLines": 14,
+      "nonBlankLines": 15,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.28
+      "structuralRiskScore": 0.3
     },
     {
       "path": "Modules/Admin/PersistenceModel/BugAcknowledgementReceipt.cs",
@@ -24071,6 +24319,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.34
+    },
+    {
+      "path": "Modules/Admin/PersistenceModel/Configurations/AdminMcpQaAccountConfiguration.cs",
+      "nonBlankLines": 25,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.5
     },
     {
       "path": "Modules/Admin/Presentation/Controllers/AdminAchievementDefinitionsController.cs",
@@ -24250,11 +24506,11 @@
     },
     {
       "path": "Modules/Admin/Presentation/Extensions/AdminMcpConfirmationEndpoints.cs",
-      "nonBlankLines": 96,
-      "decisionPoints": 13,
+      "nonBlankLines": 120,
+      "decisionPoints": 14,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 21.42
+      "structuralRiskScore": 23.4
     },
     {
       "path": "Modules/Admin/Presentation/Extensions/AdminPresentationServiceCollectionExtensions.cs",
@@ -25154,11 +25410,11 @@
     },
     {
       "path": "Modules/Admin/Presentation/Responses/AdminMcpConfirmationPage.cs",
-      "nonBlankLines": 115,
-      "decisionPoints": 9,
+      "nonBlankLines": 137,
+      "decisionPoints": 12,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.8
+      "structuralRiskScore": 20.74
     },
     {
       "path": "Modules/Admin/Presentation/Responses/AdminOutgoingEmailHttpResponse.cs",
@@ -27393,6 +27649,14 @@
       "structuralRiskScore": 0.08
     },
     {
+      "path": "Modules/Billing/Application/Common/BillingPremiumAccessSnapshot.cs",
+      "nonBlankLines": 15,
+      "decisionPoints": 4,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 6.3
+    },
+    {
       "path": "Modules/Billing/Application/Common/BillingTrialPolicy.cs",
       "nonBlankLines": 9,
       "decisionPoints": 3,
@@ -27450,11 +27714,19 @@
     },
     {
       "path": "Modules/Billing/Application/Queries/GetBillingOverview/GetBillingOverviewQueryHandler.cs",
-      "nonBlankLines": 121,
-      "decisionPoints": 27,
+      "nonBlankLines": 118,
+      "decisionPoints": 23,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 44.92
+      "structuralRiskScore": 38.86
+    },
+    {
+      "path": "Modules/Billing/Application/Queries/GetUserPremiumForSupport/GetUserPremiumForSupportQueryHandler.cs",
+      "nonBlankLines": 34,
+      "decisionPoints": 4,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 8.68
     },
     {
       "path": "Modules/Billing/Application/Services/BillingAccessService.cs",
@@ -27551,6 +27823,22 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/Billing/Contracts/Models/UserPremiumSupportModel.cs",
+      "nonBlankLines": 14,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.28
+    },
+    {
+      "path": "Modules/Billing/Contracts/Queries/GetUserPremiumForSupport/GetUserPremiumForSupportQuery.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
     },
     {
       "path": "Modules/Billing/Domain.Contracts/BillingPremiumAccessPolicy.cs",
@@ -39042,11 +39330,11 @@
     },
     {
       "path": "Modules/Identity/Contracts/Authentication/Common/AdminMcpAccess.cs",
-      "nonBlankLines": 10,
+      "nonBlankLines": 17,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
+      "structuralRiskScore": 0.34
     },
     {
       "path": "Modules/Identity/Contracts/Authentication/Common/BrowserSessionCredential.cs",
@@ -40050,11 +40338,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/RecipePluginConsentPage.cs",
-      "nonBlankLines": 234,
-      "decisionPoints": 14,
+      "nonBlankLines": 246,
+      "decisionPoints": 18,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 25.68
+      "structuralRiskScore": 31.92
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/TelegramAuthenticationIntentHttpResponse.cs",
@@ -41762,11 +42050,11 @@
     },
     {
       "path": "Modules/McpIntegration/Presentation/Admin/AdminMcpLinks.cs",
-      "nonBlankLines": 4,
+      "nonBlankLines": 6,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.08
+      "structuralRiskScore": 0.12
     },
     {
       "path": "Modules/McpIntegration/Presentation/Admin/AdminMcpOperator.cs",
@@ -41778,11 +42066,11 @@
     },
     {
       "path": "Modules/McpIntegration/Presentation/Admin/AdminMcpTools.cs",
-      "nonBlankLines": 83,
-      "decisionPoints": 11,
+      "nonBlankLines": 150,
+      "decisionPoints": 15,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 18.16
+      "structuralRiskScore": 25.5
     },
     {
       "path": "Modules/McpIntegration/Presentation/Extensions/McpIntegrationPresentationExtensions.cs",
@@ -58815,6 +59103,16 @@
       "coveredThrough": []
     },
     {
+      "name": "ConfirmAdminMcpQaAccountCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "line": 19,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "ConfirmImageUploadCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Images/Application/Commands/ConfirmUpload/ConfirmImageUploadCommandHandler.cs",
@@ -60075,6 +60373,18 @@
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "PrepareAdminMcpQaAccountCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
+      "line": 13,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -63750,6 +64060,26 @@
       "coveredThrough": []
     },
     {
+      "name": "GetAdminMcpAccountSupportQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminMcpAccountSupport/GetAdminMcpAccountSupportQueryHandler.cs",
+      "line": 11,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
+      "name": "GetAdminMcpAuditStatusQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminMcpAuditStatus/GetAdminMcpAuditStatusQueryHandler.cs",
+      "line": 8,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "GetAdminMcpOperationQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
@@ -63762,6 +64092,18 @@
       "coveredThrough": []
     },
     {
+      "name": "GetAdminMcpQaAccountQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
+      "line": 13,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
       "name": "GetAdminOutgoingEmailsQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminOutgoingEmails/GetAdminOutgoingEmailsQueryHandler.cs",
@@ -63769,6 +64111,18 @@
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminJournalQueryTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "GetAdminRegistrationStatsQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminRegistrationStats/GetAdminRegistrationStatsQueryHandler.cs",
+      "line": 10,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminRegistrationStatsTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -65382,6 +65736,18 @@
       "coveredThrough": []
     },
     {
+      "name": "GetUserPremiumForSupportQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Billing/Application/Queries/GetUserPremiumForSupport/GetUserPremiumForSupportQueryHandler.cs",
+      "line": 14,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.OverviewAndContextTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
       "name": "GetUserPrivacyQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetUserPrivacy/GetUserPrivacyQueryHandler.cs",
@@ -66204,6 +66570,18 @@
         "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardSnapshotBuilderTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "RunAdminDashboardSmokeQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/RunAdminDashboardSmoke/RunAdminDashboardSmokeQueryHandler.cs",
+      "line": 12,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminDashboardSmokeTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []

@@ -37,11 +37,10 @@ public sealed class GetBillingOverviewQueryHandler(
         BillingSubscriptionOverviewReadModel? subscription = await billingSubscriptionRepository
             .GetOverviewReadModelByUserIdAsync(userId, cancellationToken);
         DateTime nowUtc = dateTimeProvider.GetUtcNow().UtcDateTime;
-        bool isTrialActive = userProfile.PremiumTrialStartedAtUtc <= nowUtc && userProfile.PremiumTrialEndsAtUtc > nowUtc;
+        var access = BillingPremiumAccessSnapshot.Evaluate(userProfile, subscription, nowUtc);
+        bool isTrialActive = access.IsTrialActive;
         bool hasUsedTrial = userProfile.HasUsedPremiumTrial;
-        bool hasPaidPremium = userProfile.HasPaidPremium;
-        bool paidSubscriptionActive = IsPaidPremiumActive(subscription, nowUtc);
-        bool isPremium = hasPaidPremium || paidSubscriptionActive || isTrialActive || userProfile.ManualPremiumEndsAtUtc > nowUtc;
+        bool isPremium = access.IsPremium;
         bool providerTrialExpired = IsExpiredProviderTrial(subscription, nowUtc);
         string? subscriptionStatus = ResolveSubscriptionStatus(subscription, isTrialActive, providerTrialExpired);
         DateTime? currentPeriodStartUtc = ResolveCurrentPeriodStartUtc(subscription, userProfile, isTrialActive, providerTrialExpired);
@@ -86,9 +85,6 @@ public sealed class GetBillingOverviewQueryHandler(
             },
             userProfile.TelegramUserId is > 0 ? publicConfig.TelegramStarsPrice : null));
     }
-
-    private static bool IsPaidPremiumActive(BillingSubscriptionOverviewReadModel? subscription, DateTime nowUtc) =>
-        BillingPremiumAccessPolicy.GrantsPremiumAccess(subscription?.Status, subscription?.CurrentPeriodEndUtc, nowUtc, subscription?.Provider);
 
     private static bool IsExpiredProviderTrial(BillingSubscriptionOverviewReadModel? subscription, DateTime nowUtc) {
         if (subscription is null ||

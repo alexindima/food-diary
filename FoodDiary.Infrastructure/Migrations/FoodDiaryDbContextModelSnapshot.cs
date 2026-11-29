@@ -254,6 +254,49 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.ToTable("AdminMcpOperations", (string)null);
                 });
 
+            modelBuilder.Entity("FoodDiary.Modules.Admin.Domain.Entities.AdminMcpQaAccount", b =>
+                {
+                    b.Property<int>("Slot")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("ActorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("AppliedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(96)
+                        .HasColumnType("character varying(96)");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Slot");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("OperationId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("AdminMcpQaAccounts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AdminMcpQaAccounts_AppliedAccount", "(\"UserId\" IS NULL) = (\"AppliedAtUtc\" IS NULL)");
+
+                            t.HasCheckConstraint("CK_AdminMcpQaAccounts_Slot", "\"Slot\" BETWEEN 1 AND 8");
+                        });
+                });
+
             modelBuilder.Entity("FoodDiary.Modules.Admin.PersistenceModel.BugAcknowledgementReceipt", b =>
                 {
                     b.Property<Guid>("InboxId")
@@ -5765,6 +5808,19 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasForeignKey("TargetUserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.Admin.Domain.Entities.AdminMcpQaAccount", b =>
+                {
+                    b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Ai.Domain.Entities.AiPromptTemplate", b =>

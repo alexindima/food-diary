@@ -17,7 +17,7 @@ using static FoodDiary.Web.Api.IntegrationTests.RecipePluginOAuthTests;
 namespace FoodDiary.Web.Api.IntegrationTests;
 
 [ExcludeFromCodeCoverage]
-public sealed class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuthTests.StandaloneFactory factory)
+public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuthTests.StandaloneFactory factory)
     : IClassFixture<AdminMcpStandaloneOAuthTests.StandaloneFactory> {
     private const string Callback = "http://127.0.0.1:38107/callback";
     private const string LookupTool = "find_user_by_email";
@@ -91,7 +91,11 @@ public sealed class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuthTests.St
         using HttpRequestMessage list = CreateMcpRequest(access, "tools/list", new { _meta = McpClientMetadata() }, AdminMcpAccess.ResourcePath);
         using HttpResponseMessage listResponse = await oauth.SendAsync(list);
         JsonElement tools = await ReadMcpResultAsync(listResponse);
-        Assert.Equal(new[] { LookupTool, "get_admin_operation_status", "prepare_manual_premium_extension", "prepare_user_deactivation" },
+        Assert.Equal(new[] {
+                LookupTool, "get_account_support_summary", "get_admin_operation_status", "get_production_audit_status",
+                "get_qa_account_operation_status", "get_registration_stats", "prepare_manual_premium_extension",
+                "prepare_qa_account_creation", "prepare_user_deactivation", "run_dashboard_smoke_check",
+            },
             tools.GetProperty("tools").EnumerateArray().Select(tool => tool.GetProperty("name").GetString()).Order(StringComparer.Ordinal), StringComparer.Ordinal);
 
         using HttpResponseMessage lookup = await SendMcpAsync(oauth, access, LookupTool, new { email = target.Email }, AdminMcpAccess.ResourcePath);
@@ -105,6 +109,8 @@ public sealed class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuthTests.St
             () => Assert.Equal(HttpStatusCode.NotFound, wrongHost.StatusCode),
             () => Assert.True(rejectedTool.GetProperty("isError").GetBoolean()));
 
+        await CheckExpandedReadToolsAsync(oauth, access, target);
+
         using HttpResponseMessage refresh = await RefreshAdminAsync(oauth, grant.GetProperty("refresh_token").GetString()!);
         Assert.Equal(HttpStatusCode.OK, refresh.StatusCode);
         JsonElement refreshed = await refresh.Content.ReadFromJsonAsync<JsonElement>();
@@ -117,6 +123,27 @@ public sealed class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuthTests.St
             () => Assert.Equal(HttpStatusCode.Unauthorized, lostAccess.StatusCode),
             () => Assert.Equal(HttpStatusCode.BadRequest, lostRefresh.StatusCode),
             () => Assert.Equal("invalid_grant", refreshError.GetProperty("error").GetString()));
+    }
+
+    private static async Task CheckExpandedReadToolsAsync(HttpClient oauth, string access, CookieIdentity target) {
+        using HttpResponseMessage supportResponse = await SendMcpAsync(oauth, access, "get_account_support_summary",
+            new { email = target.Email }, AdminMcpAccess.ResourcePath);
+        JsonElement support = (await ReadMcpResultAsync(supportResponse)).GetProperty("structuredContent");
+        using HttpResponseMessage statsResponse = await SendMcpAsync(oauth, access, "get_registration_stats",
+            new { from = "2025-01-01", to = "2025-01-01", timeZoneId = "Asia/Tbilisi" }, AdminMcpAccess.ResourcePath);
+        JsonElement stats = (await ReadMcpResultAsync(statsResponse)).GetProperty("structuredContent");
+        using HttpResponseMessage smokeResponse = await SendMcpAsync(oauth, access, "run_dashboard_smoke_check",
+            new { }, AdminMcpAccess.ResourcePath);
+        JsonElement smoke = (await ReadMcpResultAsync(smokeResponse)).GetProperty("structuredContent");
+        Assert.Multiple(
+            () => Assert.Equal(target.Id, support.GetProperty("userId").GetGuid()),
+            () => Assert.True(support.GetProperty("isActive").GetBoolean()),
+            () => Assert.False(support.GetProperty("isPremium").GetBoolean()),
+            () => Assert.False(support.TryGetProperty("externalCustomerId", out _)),
+            () => Assert.Equal("Asia/Tbilisi", stats.GetProperty("timeZoneId").GetString()),
+            () => Assert.Equal(new DateTimeOffset(2024, 12, 31, 20, 0, 0, TimeSpan.Zero), stats.GetProperty("fromUtc").GetDateTimeOffset()),
+            () => Assert.Equal(new DateTimeOffset(2025, 1, 1, 20, 0, 0, TimeSpan.Zero), stats.GetProperty("toUtcExclusive").GetDateTimeOffset()),
+            () => Assert.False(smoke.GetProperty("enabled").GetBoolean()));
     }
 
     private HttpClient CreateClient(Uri origin, bool cookies) => factory.CreateClient(new WebApplicationFactoryClientOptions {
