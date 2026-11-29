@@ -101,7 +101,7 @@
   },
   "queryTermExpansions": {
     "collaborative": ["collaboration"],
-    "login": ["authentication","auth"],
+    "login|authentication": ["authentication","auth"],
     "reviews|identities|boundaries|calibrates|clients|receives|components|endpoints|exceptions|saves|definitions|initializes|loads|passwords|roles|tests|scenarios|sections|verified|retrying|suppressed|templates": ["@inflect"],
     "dirty": ["unsaved"],
     "create": ["factory", "creation"],
@@ -152,7 +152,6 @@
     "checks": ["check","test"],
     "scheduled": ["schedule"],
     "signed": ["auth","logged"],
-    "authentication": ["auth"],
     "token": ["jwt"],
     "addresses": ["address"],
     "impersonate|impersonates|impersonated": ["impersonation"],
@@ -163,7 +162,7 @@
     "estimate": ["cost","forecast"],
     "isolate": ["invoke","run"]
   },
-  "queryContextExpansions": [{"requiredTerms":["wiki","background"],"terms":["runtime","topology"]},{"requiredTerms":["daily","target","calories"],"terms":["tdee","calculator"]},{"requiredTerms":["hydration","persist"],"terms":["repository","entry"]},{"requiredTerms":["task","commit"],"terms":["wiki","session"]},{"requiredTerms":["task","resume"],"terms":["wiki","session"]},{"requiredTerms":["jwt","parse"],"terms":["decode","decoder","payload"]}],
+  "queryContextExpansions": [{"requiredTerms":["wiki","background"],"terms":["runtime","topology"]},{"requiredTerms":["daily","target","calories"],"terms":["tdee","calculator"]},{"requiredTerms":["hydration","persist"],"terms":["repository","entry"]},{"requiredTerms":["task","commit"],"terms":["wiki","session"]},{"requiredTerms":["task","resume"],"terms":["wiki","session"]},{"requiredTerms":["jwt","parse"],"terms":["decode","decoder","payload"]},{"requiredTerms":["administrator","user","accounts"],"terms":["administration"]}],
   "queryPrefixExpansions": {
     "вода$|воды$|воду$|воде$|водой$|water$|hydration$": ["hydration","water"],
     "норма$|норму$|нормы$": ["target"],
@@ -1753,9 +1752,9 @@
     },
     {
       "id": "identity-mutation-service-intent",
-      "queryTerms": ["change", "mutation", "persisted", "identity"],
-      "minimumMatches": 2,
-      "identityTerms": ["identity", "mutation", "service"],
+      "queryTerms": ["mutation", "identity", "authentication", "link", "unlink"],
+      "minimumMatches": 3,
+      "identityTerms": ["identity", "authentication", "service"],
       "minimumIdentityMatches": 3,
       "score": 450,
       "identityScope": "file",

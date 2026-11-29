@@ -555,8 +555,8 @@
         },
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "a8026cc3903d9da077514297fc4230e9b3801c2d51873b4786b437d3badb9bc4",
-          "reviewReason": "The bounded diff path selection prioritizes module-owned tests and passes the SQLite DiffContext regression. Existing creation aliases expand the same action consistently. The unchanged 100-case holdout passes in Node/SQLite and .NET with matching top-five results."
+          "sha256": "014f29e31424c5756cce6bd3315d6e4abd6a49946ec45f766b0912f9de3cd15f",
+          "reviewReason": "Reviewed the existing normalized term rules and identity service affinity against their owner names. Node.js and .NET returned identical ranked results and scores for all 302 parity cases."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -579,10 +579,10 @@
           "reviewReason": "Reviewed the ten HashSet collection expressions. SDK IL calls the same enumerable/comparer constructor; the linked SQLite reader preserves graph lookup and ranking. The 242 SQLite reader tests passed."
         }
       ],
-      "reason": "The bounded diff path selection prioritizes module-owned tests and passes the SQLite DiffContext regression. Existing creation aliases expand the same action consistently. The unchanged 100-case holdout passes in Node/SQLite and .NET with matching top-five results.",
-      "baseRef": "bc613670427a3780a97fda016eb831b0a6085dc9",
-      "gitHead": "bc613670427a3780a97fda016eb831b0a6085dc9",
-      "reviewedAtUtc": "2026-11-29T01:31:31.7892909Z"
+      "reason": "Reviewed the existing normalized term rules and identity service affinity against their owner names. Node.js and .NET returned identical ranked results and scores for all 302 parity cases.",
+      "baseRef": "a0de25eacc403a611331f4d9df53e6a1b895bddc",
+      "gitHead": "a0de25eacc403a611331f4d9df53e6a1b895bddc",
+      "reviewedAtUtc": "2026-11-29T13:15:15.5128699Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -1566,8 +1566,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "a8026cc3903d9da077514297fc4230e9b3801c2d51873b4786b437d3badb9bc4",
-          "reviewReason": "The existing creation-word expansion now also matches the creation noun in source identities. The ranking budget and corpus remain fixed, and Node/SQLite and .NET passed matching retrieval gates. Security decisions remain grounded in reviewed source."
+          "sha256": "014f29e31424c5756cce6bd3315d6e4abd6a49946ec45f766b0912f9de3cd15f",
+          "reviewReason": "Reviewed the normalized vocabulary for owner discovery against the user identity and account administration flows. Permission and persistence checks remain in the actual owner implementations."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1575,10 +1575,10 @@
           "reviewReason": "Reviewed quality publication and source integrity behavior. Atomic replacement preserves complete JSON and bounded sharing retry without changing sensitive-data candidates or asserting security proof. Existing source hashing, command-family restrictions and read-only snapshot mutation rejection remain in force."
         }
       ],
-      "reason": "The existing creation-word expansion now also matches the creation noun in source identities. The ranking budget and corpus remain fixed, and Node/SQLite and .NET passed matching retrieval gates. Security decisions remain grounded in reviewed source.",
-      "baseRef": "bc613670427a3780a97fda016eb831b0a6085dc9",
-      "gitHead": "bc613670427a3780a97fda016eb831b0a6085dc9",
-      "reviewedAtUtc": "2026-11-29T01:31:32.7900983Z"
+      "reason": "Reviewed the normalized vocabulary for owner discovery against the user identity and account administration flows. Permission and persistence checks remain in the actual owner implementations.",
+      "baseRef": "a0de25eacc403a611331f4d9df53e6a1b895bddc",
+      "gitHead": "a0de25eacc403a611331f4d9df53e6a1b895bddc",
+      "reviewedAtUtc": "2026-11-29T13:15:16.4442054Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -1917,8 +1917,8 @@
         },
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "a8026cc3903d9da077514297fc4230e9b3801c2d51873b4786b437d3badb9bc4",
-          "reviewReason": "Context queries keep the existing response shape and bound. Focused diff results favor the module tests and the shared creation aliases recognize both word forms, verified through complete SQLite DiffContext and matching Node and .NET holdout results."
+          "sha256": "014f29e31424c5756cce6bd3315d6e4abd6a49946ec45f766b0912f9de3cd15f",
+          "reviewReason": "Reproduced the two owner retrieval misses and verified their corrected rank against unchanged expectations. The full 22-corpus evaluation and the existing normalization budget passed."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1926,10 +1926,10 @@
           "reviewReason": "Context queries keep the existing response shape and bound. Focused diff results favor the module tests and the shared creation aliases recognize both word forms, verified through complete SQLite DiffContext and matching Node and .NET holdout results."
         }
       ],
-      "reason": "Reviewed the new migration pair and project inventory in the regenerated catalog. Existing query commands and source precedence remain applicable.",
-      "baseRef": "origin/master",
-      "gitHead": "78e9910f81e933249e505b94bd4bd8db3a33d1c1",
-      "reviewedAtUtc": "2026-11-29T12:59:32.7687733Z"
+      "reason": "Reproduced the two owner retrieval misses and verified their corrected rank against unchanged expectations. The full 22-corpus evaluation and the existing normalization budget passed.",
+      "baseRef": "a0de25eacc403a611331f4d9df53e6a1b895bddc",
+      "gitHead": "a0de25eacc403a611331f4d9df53e6a1b895bddc",
+      "reviewedAtUtc": "2026-11-29T13:15:16.0348751Z"
     },
     {
       "pageId": "workflow.review-diff",
