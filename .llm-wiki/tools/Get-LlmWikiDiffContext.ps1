@@ -392,9 +392,11 @@ $repositoryTestSources = @(
 )
 foreach ($module in $matchedModules) {
     $escapedName = [regex]::Escape($module.name)
+    $moduleTestPrefix = "Modules/$($module.name)/tests/"
     $candidateTests = @(
         $repositoryTestSources |
             Where-Object { $_ -match "/$escapedName(/|[^/]*Tests?\.cs$)" } |
+            Sort-Object @{ Expression = { $_.StartsWith($moduleTestPrefix, [StringComparison]::OrdinalIgnoreCase) }; Descending = $true }, { $_ } |
             Select-Object -First 8
     )
     foreach ($candidateTest in $candidateTests) {

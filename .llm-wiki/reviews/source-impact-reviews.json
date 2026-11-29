@@ -508,15 +508,20 @@
       "pageSha256": "10d9c661a0d0a6f7aad4524e1d8db67eb35549d6d1716fe76b0b64067bfaf24e",
       "sources": [
         {
+          "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
+          "sha256": "add3082828488a0459c7fc18414e3520c30697db71a002d5318f0b637af8a8c9",
+          "reviewReason": "The shared diff object still supplies the same bounded focused-test collection to packet consumers. Module-owned tests now have priority when cross-module matches would fill its eight-path budget. The complete DiffContext SQLite test passed."
+        },
+        {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
           "sha256": "6efe7fcd84e15241a3b19c4a7a011913ef67fc8f0d58e3d508afd48e19b3ad21",
           "reviewReason": "Reviewed the declared changed owners for .llm-wiki/workflows/change-packet.md against the final script diff and relevant workflow claims. Wiki-only index vocabulary no longer adds product EF paths/checks. Explicit database intent and mixed product/Wiki paths retain required database planning; actual public planner fixtures exercise all three scopes. All other task packet/manifest/plan evidence remains derived from declared sources. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment."
         }
       ],
-      "reason": "Reviewed the declared changed owners for .llm-wiki/workflows/change-packet.md against the final script diff and relevant workflow claims. Wiki-only index vocabulary no longer adds product EF paths/checks. Explicit database intent and mixed product/Wiki paths retain required database planning; actual public planner fixtures exercise all three scopes. All other task packet/manifest/plan evidence remains derived from declared sources. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment.",
-      "baseRef": "HEAD",
-      "gitHead": "aff2322c6746f2440b83c92190f432de7d94ff65",
-      "reviewedAtUtc": "2026-11-06T22:43:43.3125461Z"
+      "reason": "The shared diff object still supplies the same bounded focused-test collection to packet consumers. Module-owned tests now have priority when cross-module matches would fill its eight-path budget. The complete DiffContext SQLite test passed.",
+      "baseRef": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "gitHead": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "reviewedAtUtc": "2026-11-29T01:31:01.9811938Z"
     },
     {
       "pageId": "workflow-code-graph",
@@ -545,13 +550,18 @@
         },
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "d2f90b97128ccc85ce915654d8e072f80ba949c9ad3e04d7f31b999bc62dca07",
-          "reviewReason": "Reviewed the existing application collection-reader signal against both ranking runtimes. Normalized query identity is now eligible for that one affinity check while the signal still requires both collection and read roles. The graph schema, freshness and parity rules are unchanged, and the full context-search evaluation passed."
+          "sha256": "a8026cc3903d9da077514297fc4230e9b3801c2d51873b4786b437d3badb9bc4",
+          "reviewReason": "The bounded diff path selection prioritizes module-owned tests and passes the SQLite DiffContext regression. Existing creation aliases expand the same action consistently. The unchanged 100-case holdout passes in Node/SQLite and .NET with matching top-five results."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
           "sha256": "43fc5b403de5ebae3fd5d2babf3bcb8823f6303d15f14656181fed8046074d46",
           "reviewReason": "The frontend runtime-owner query retains all directly requested owners within its configured limit, ordering them by relevance. Exact component or template matches take precedence over adjacent directory fallback. The same SQLite source, live projection checks, consumer graph and query-only ranking apply."
+        },
+        {
+          "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
+          "sha256": "add3082828488a0459c7fc18414e3520c30697db71a002d5318f0b637af8a8c9",
+          "reviewReason": "The bounded diff path selection prioritizes module-owned tests and passes the SQLite DiffContext regression. Existing creation aliases expand the same action consistently. The unchanged 100-case holdout passes in Node/SQLite and .NET with matching top-five results."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiSqliteColdCheckout.ps1",
@@ -564,10 +574,10 @@
           "reviewReason": "Reviewed the ten HashSet collection expressions. SDK IL calls the same enumerable/comparer constructor; the linked SQLite reader preserves graph lookup and ranking. The 242 SQLite reader tests passed."
         }
       ],
-      "reason": "Reviewed the existing application collection-reader signal against both ranking runtimes. Normalized query identity is now eligible for that one affinity check while the signal still requires both collection and read roles. The graph schema, freshness and parity rules are unchanged, and the full context-search evaluation passed.",
-      "baseRef": "6c340d523e3165adfd613c24d533fa257edc2cda",
-      "gitHead": "6c340d523e3165adfd613c24d533fa257edc2cda",
-      "reviewedAtUtc": "2026-11-28T22:33:58.1797263Z"
+      "reason": "The bounded diff path selection prioritizes module-owned tests and passes the SQLite DiffContext regression. Existing creation aliases expand the same action consistently. The unchanged 100-case holdout passes in Node/SQLite and .NET with matching top-five results.",
+      "baseRef": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "gitHead": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "reviewedAtUtc": "2026-11-29T01:31:31.7892909Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -627,6 +637,11 @@
           "reviewReason": "Reviewed shared resolver freshness and cache reuse. Backend-only mode is explicit in the context cache key and scoped to the snapshot invocation; explicit Frontend still requires TypeScript. Bundle integrity/security and ranking contracts are untouched, and retrieval/cache smoke remains part of final verify."
         },
         {
+          "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
+          "sha256": "add3082828488a0459c7fc18414e3520c30697db71a002d5318f0b637af8a8c9",
+          "reviewReason": "Bundle inputs keep the existing test-path shape and budgets. The diff source now gives module-owned test evidence priority before filling the per-module limit, verified by the paired DiffContext tests."
+        },
+        {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskHandoff.ps1",
           "sha256": "492353120af92ad464618d5be23a4dca4bc984d5b615a0c6f838b37b4434aadc",
           "reviewReason": "Reviewed .llm-wiki/workflows/context-bundles.md handoff and audit integration against the final source diff: the compact journal now selects unresolved blockers from the complete journal before applying its display limit and reports omitted blockers. Extended artifact, verdict, graph, learning, proof and forecast projections retain their existing producers and fields; the page does not promise a complete compact journal. Regression covers an old blocker behind recent decisions, Markdown and overflow. Earlier verified audit attention semantics remain in effect; this review does not certify the separate open task-completion recovery issue. Reviewed decomposition owner grouping: Modules/<owner> now forms independent buckets alongside Services and Shared; child bundle creation and mandatory-context rules are unchanged. Actual public create succeeds for independent Users and Meals scopes."
@@ -637,10 +652,10 @@
           "reviewReason": "Reviewed .llm-wiki/workflows/context-bundles.md handoff and audit integration against the final source diff: the compact journal now selects unresolved blockers from the complete journal before applying its display limit and reports omitted blockers. Extended artifact, verdict, graph, learning, proof and forecast projections retain their existing producers and fields; the page does not promise a complete compact journal. Regression covers an old blocker behind recent decisions, Markdown and overflow. Earlier verified audit attention semantics remain in effect; this review does not certify the separate open task-completion recovery issue. Reviewed decomposition owner grouping: Modules/<owner> now forms independent buckets alongside Services and Shared; child bundle creation and mandatory-context rules are unchanged. Actual public create succeeds for independent Users and Meals scopes."
         }
       ],
-      "reason": "Reviewed .llm-wiki/workflows/context-bundles.md handoff and audit integration against the final source diff: the compact journal now selects unresolved blockers from the complete journal before applying its display limit and reports omitted blockers. Extended artifact, verdict, graph, learning, proof and forecast projections retain their existing producers and fields; the page does not promise a complete compact journal. Regression covers an old blocker behind recent decisions, Markdown and overflow. Earlier verified audit attention semantics remain in effect; this review does not certify the separate open task-completion recovery issue. Reviewed decomposition owner grouping: Modules/<owner> now forms independent buckets alongside Services and Shared; child bundle creation and mandatory-context rules are unchanged. Actual public create succeeds for independent Users and Meals scopes.",
-      "baseRef": "HEAD",
-      "gitHead": "aff2322c6746f2440b83c92190f432de7d94ff65",
-      "reviewedAtUtc": "2026-11-06T21:54:56.4641575Z"
+      "reason": "Bundle inputs keep the existing test-path shape and budgets. The diff source now gives module-owned test evidence priority before filling the per-module limit, verified by the paired DiffContext tests.",
+      "baseRef": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "gitHead": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "reviewedAtUtc": "2026-11-29T01:31:02.3416351Z"
     },
     {
       "pageId": "workflow-context-quality-benchmark",
@@ -1029,6 +1044,11 @@
           "reviewReason": "Reviewed the declared changed owners for .llm-wiki/workflows/impact-simulation.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Wiki-only index vocabulary no longer adds product EF paths/checks. Explicit database intent and mixed product/Wiki paths retain required database planning; actual public planner fixtures exercise all three scopes. All other task packet/manifest/plan evidence remains derived from declared sources. Node read commands validate metadata and select rows/counts in one read transaction, except batch search which already owns its transaction. Direct .NET domain/runtime readers now share the same snapshot across all commands. A real scheduled WAL writer proves Node generation A remains A after B publishes; independent .NET writer stress rejects stale metadata and never returns B under A. Existing index shape, ranking, consumer and privacy semantics are unchanged; full144Node tests passed. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment."
         },
         {
+          "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
+          "sha256": "add3082828488a0459c7fc18414e3520c30697db71a002d5318f0b637af8a8c9",
+          "reviewReason": "Impact simulation still consumes the same diff and projection contracts. The navigation correction preserves module-owned tests within the existing cap; the paired SQLite DiffContext checks passed."
+        },
+        {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskAudit.ps1",
           "sha256": "51aafc713079e673f83ab652b9af11bcb785671bd9c0d4ced2ed3fbb2e681c21",
           "reviewReason": "Reviewed the declared changed owners for .llm-wiki/workflows/impact-simulation.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Wiki-only index vocabulary no longer adds product EF paths/checks. Explicit database intent and mixed product/Wiki paths retain required database planning; actual public planner fixtures exercise all three scopes. All other task packet/manifest/plan evidence remains derived from declared sources. Node read commands validate metadata and select rows/counts in one read transaction, except batch search which already owns its transaction. Direct .NET domain/runtime readers now share the same snapshot across all commands. A real scheduled WAL writer proves Node generation A remains A after B publishes; independent .NET writer stress rejects stale metadata and never returns B under A. Existing index shape, ranking, consumer and privacy semantics are unchanged; full144Node tests passed. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment."
@@ -1044,10 +1064,10 @@
           "reviewReason": "Reviewed the declared changed owners for .llm-wiki/workflows/impact-simulation.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Wiki-only index vocabulary no longer adds product EF paths/checks. Explicit database intent and mixed product/Wiki paths retain required database planning; actual public planner fixtures exercise all three scopes. All other task packet/manifest/plan evidence remains derived from declared sources. Node read commands validate metadata and select rows/counts in one read transaction, except batch search which already owns its transaction. Direct .NET domain/runtime readers now share the same snapshot across all commands. A real scheduled WAL writer proves Node generation A remains A after B publishes; independent .NET writer stress rejects stale metadata and never returns B under A. Existing index shape, ranking, consumer and privacy semantics are unchanged; full144Node tests passed. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment."
         }
       ],
-      "reason": "Reviewed the shared code graph implementation. The edit is confined to result selection for frontend-runtime-owner, so the backend contract and impact simulation routes, sensitive data queries, schema and graph freshness checks described by these pages are preserved.",
-      "baseRef": "f8be0c29dc00915b4be338268407c3240d9d2007",
-      "gitHead": "f8be0c29dc00915b4be338268407c3240d9d2007",
-      "reviewedAtUtc": "2026-11-23T09:27:12.4800741Z"
+      "reason": "Impact simulation still consumes the same diff and projection contracts. The navigation correction preserves module-owned tests within the existing cap; the paired SQLite DiffContext checks passed.",
+      "baseRef": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "gitHead": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "reviewedAtUtc": "2026-11-29T01:31:03.0973464Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1541,8 +1561,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "d2f90b97128ccc85ce915654d8e072f80ba949c9ad3e04d7f31b999bc62dca07",
-          "reviewReason": "The changed affinity flag is restricted to the existing application collection-reader signal. Security controls, classification and runtime boundaries are unchanged. The full retrieval evaluation, including the security regression corpus, passed."
+          "sha256": "a8026cc3903d9da077514297fc4230e9b3801c2d51873b4786b437d3badb9bc4",
+          "reviewReason": "The existing creation-word expansion now also matches the creation noun in source identities. The ranking budget and corpus remain fixed, and Node/SQLite and .NET passed matching retrieval gates. Security decisions remain grounded in reviewed source."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1550,10 +1570,10 @@
           "reviewReason": "Reviewed quality publication and source integrity behavior. Atomic replacement preserves complete JSON and bounded sharing retry without changing sensitive-data candidates or asserting security proof. Existing source hashing, command-family restrictions and read-only snapshot mutation rejection remain in force."
         }
       ],
-      "reason": "The changed affinity flag is restricted to the existing application collection-reader signal. Security controls, classification and runtime boundaries are unchanged. The full retrieval evaluation, including the security regression corpus, passed.",
-      "baseRef": "6c340d523e3165adfd613c24d533fa257edc2cda",
-      "gitHead": "6c340d523e3165adfd613c24d533fa257edc2cda",
-      "reviewedAtUtc": "2026-11-28T22:34:00.4129830Z"
+      "reason": "The existing creation-word expansion now also matches the creation noun in source identities. The ranking budget and corpus remain fixed, and Node/SQLite and .NET passed matching retrieval gates. Security decisions remain grounded in reviewed source.",
+      "baseRef": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "gitHead": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "reviewedAtUtc": "2026-11-29T01:31:32.7900983Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -1584,28 +1604,18 @@
     {
       "pageId": "workflow-task-brief",
       "pagePath": ".llm-wiki/workflows/task-brief.md",
-      "pageSha256": "f2d3b3b0c262c9b10eefe33654524cc6b4c9d41c8bbdf7a5bfcde32bac938c42",
+      "pageSha256": "73c052173db867a764297de827241ae651c4dc7b2b7adad50909771fc06bb552",
       "sources": [
         {
-          "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "c09ffcd5fad116825440053d01fe71f90ea060992ba98fdaabf64239ab240385",
-          "reviewReason": "Updated the brief recovery paragraph and declared its existing SQLite query helper as a source. A stale risk projection is reproduced before the fix; one private backend writer refresh now recovers it without JSON fallback or a broader path set. Compiled impact fields and reuse into ownership/planners are preserved."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "b31131e39823a55de2243cf0be2f18152ef1c99b65ff3eb685a5b10725dcfbba",
-          "reviewReason": "Updated the brief recovery paragraph and declared its existing SQLite query helper as a source. A stale risk projection is reproduced before the fix; one private backend writer refresh now recovers it without JSON fallback or a broader path set. Compiled impact fields and reuse into ownership/planners are preserved."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
-          "sha256": "4816e16271763e781f0d7437126f0c6dd30671b3cddc076446ab89576064023d",
-          "reviewReason": "Updated the brief recovery paragraph and declared its existing SQLite query helper as a source. A stale risk projection is reproduced before the fix; one private backend writer refresh now recovers it without JSON fallback or a broader path set. Compiled impact fields and reuse into ownership/planners are preserved."
+          "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
+          "sha256": "add3082828488a0459c7fc18414e3520c30697db71a002d5318f0b637af8a8c9",
+          "reviewReason": "The changed-path review still yields the same brief inputs and focused-test count bounds. The Admin layout probe now retains its own test paths even when host integration matches fill the budget. The full DiffContext regression passed."
         }
       ],
-      "reason": "Updated the brief recovery paragraph and declared its existing SQLite query helper as a source. A stale risk projection is reproduced before the fix; one private backend writer refresh now recovers it without JSON fallback or a broader path set. Compiled impact fields and reuse into ownership/planners are preserved.",
-      "baseRef": "HEAD",
-      "gitHead": "6d1463956c6680a070d6b3447aa58a18a4c4178f",
-      "reviewedAtUtc": "2026-11-06T10:11:19.8597186Z"
+      "reason": "The changed-path review still yields the same brief inputs and focused-test count bounds. The Admin layout probe now retains its own test paths even when host integration matches fill the budget. The full DiffContext regression passed.",
+      "baseRef": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "gitHead": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "reviewedAtUtc": "2026-11-29T01:31:31.4416607Z"
     },
     {
       "pageId": "workflow-task-contract",
@@ -1831,12 +1841,17 @@
           "path": ".llm-wiki/evals/context-search-conversational.json",
           "sha256": "1f5cd4f4e2c5ad20fc8f3be2c6b4ed22e4b97ce8f07792008c36d6f4423f09ff",
           "reviewReason": "Reviewed current ADR 0058, architecture, browser-session runbook and SDK guide. Updated 41/263 and 22/73 scope counts, separate user/admin cookies, per-tab support contexts and explicit Mini transport. Index/ADR navigation and mail ownership remain accurate; no BFF host was added."
+        },
+        {
+          "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
+          "sha256": "add3082828488a0459c7fc18414e3520c30697db71a002d5318f0b637af8a8c9",
+          "reviewReason": "The corrected diff navigation now retains module-owned focused tests under the unchanged eight-path bound. The existing module-layout and SQLite parity checks reproduced the failure and passed with the fix."
         }
       ],
-      "reason": "Reviewed current ADR 0058, architecture, browser-session runbook and SDK guide. Updated 41/263 and 22/73 scope counts, separate user/admin cookies, per-tab support contexts and explicit Mini transport. Index/ADR navigation and mail ownership remain accurate; no BFF host was added.",
-      "baseRef": "HEAD",
-      "gitHead": "a826573be4d41709ae0387d8c2a678dbd3490c31",
-      "reviewedAtUtc": "2026-10-25T22:06:29.9257294Z"
+      "reason": "The corrected diff navigation now retains module-owned focused tests under the unchanged eight-path bound. The existing module-layout and SQLite parity checks reproduced the failure and passed with the fix.",
+      "baseRef": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "gitHead": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "reviewedAtUtc": "2026-11-29T01:31:02.7002422Z"
     },
     {
       "pageId": "workflow.evidence-bundle",
@@ -1897,14 +1912,19 @@
         },
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "d2f90b97128ccc85ce915654d8e072f80ba949c9ad3e04d7f31b999bc62dca07",
-          "reviewReason": "Verified that the Russian paged Admin user query now ranks the outward Admin list handler first while the adjacent Users query still ranks its supporting handler first for the distinct reader role. All Probe 7 cases and the full evaluation passed in the Node and .NET ranking paths. Corpus expectations and thresholds are unchanged."
+          "sha256": "a8026cc3903d9da077514297fc4230e9b3801c2d51873b4786b437d3badb9bc4",
+          "reviewReason": "Context queries keep the existing response shape and bound. Focused diff results favor the module tests and the shared creation aliases recognize both word forms, verified through complete SQLite DiffContext and matching Node and .NET holdout results."
+        },
+        {
+          "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
+          "sha256": "add3082828488a0459c7fc18414e3520c30697db71a002d5318f0b637af8a8c9",
+          "reviewReason": "Context queries keep the existing response shape and bound. Focused diff results favor the module tests and the shared creation aliases recognize both word forms, verified through complete SQLite DiffContext and matching Node and .NET holdout results."
         }
       ],
-      "reason": "The catalog now includes the Admin MCP transport, confirmation, owner requests and worker source. The current dependency and source listings are navigation for the new feature. The documented context queries and verification limitations are unchanged.",
-      "baseRef": "c9b014f46aa0c8dbef39d8c43b51b555ce7c5479",
-      "gitHead": "80b3c6a7b4ee9f8dfbf1ea2656c4c36d47298d93",
-      "reviewedAtUtc": "2026-11-29T01:17:59.9914102Z"
+      "reason": "Context queries keep the existing response shape and bound. Focused diff results favor the module tests and the shared creation aliases recognize both word forms, verified through complete SQLite DiffContext and matching Node and .NET holdout results.",
+      "baseRef": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "gitHead": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "reviewedAtUtc": "2026-11-29T01:31:32.3497112Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -1917,15 +1937,20 @@
           "reviewReason": "Reviewed the declared changed owners for .llm-wiki/workflows/review-diff.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Fast cache publication requires its pre-check fingerprint; full groups and both canonical parent and surviving worker reject source drift before reusable success. Canonical switch arguments normalize to bool. Progress uses PID plus process start identity; unverified stale PIDs allow real checks, verified active orphan workers fail explicitly on repeated retries. Existing observed-stage UTF-8/telemetry assertions remain and now use a real source fingerprint. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment."
         },
         {
+          "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
+          "sha256": "add3082828488a0459c7fc18414e3520c30697db71a002d5318f0b637af8a8c9",
+          "reviewReason": "The diff navigation review now sees tests under the affected module before matching host tests use its per-module budget. Focused bounds and SQLite parity are covered by the existing regression."
+        },
+        {
           "path": ".llm-wiki/wiki.ps1",
           "sha256": "b8481ccc25b11e32e61f73334f893a50f5d441bd89e72587d362654135dd50c9",
           "reviewReason": "Read diff/review receipt guidance. Verify progress identity fields are independent of Git scope and page/source review hashes. Hidden projection discovery affects only the cold-checkout assertion; source review and diff contracts remain accurate."
         }
       ],
-      "reason": "Read diff/review receipt guidance. Verify progress identity fields are independent of Git scope and page/source review hashes. Hidden projection discovery affects only the cold-checkout assertion; source review and diff contracts remain accurate.",
-      "baseRef": "HEAD",
-      "gitHead": "405dcfafb79701dc336ab0053a4515c8552ad87b",
-      "reviewedAtUtc": "2026-11-08T04:24:01.5521555Z"
+      "reason": "The diff navigation review now sees tests under the affected module before matching host tests use its per-module budget. Focused bounds and SQLite parity are covered by the existing regression.",
+      "baseRef": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "gitHead": "bc613670427a3780a97fda016eb831b0a6085dc9",
+      "reviewedAtUtc": "2026-11-29T01:31:30.9681031Z"
     },
     {
       "pageId": "workflow.self-maintenance",
