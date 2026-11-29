@@ -2,7 +2,9 @@ using System.Reflection;
 using System.Xml.Linq;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Mediator;
+using FoodDiary.Modules.Admin.Contracts.Commands.ConfirmAdminMcpOperation;
 using FoodDiary.Modules.Admin.Contracts.Commands.ExchangeAdminImpersonation;
+using FoodDiary.Modules.Admin.Contracts.Commands.PrepareAdminMcpOperation;
 using FoodDiary.Modules.Dietologist.Contracts.Commands.SendClientTaskReminders;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -26,13 +28,16 @@ public sealed class ConsumerTransactionBoundaryTests {
         }).SelectMany(assembly => assembly.GetExportedTypes()).Where(IsRequest)];
         Assert.NotEmpty(requests);
         // These public contracts are outer HTTP/job entrypoints, not nested owner requests.
-        Type[] entrypoints = [typeof(ExchangeAdminImpersonationCommand), typeof(SendClientTaskRemindersCommand)];
+        Type[] entrypoints = [typeof(ConfirmAdminMcpOperationCommand), typeof(ExchangeAdminImpersonationCommand),
+            typeof(PrepareAdminMcpOperationCommand), typeof(SendClientTaskRemindersCommand)];
         Assert.Equal(entrypoints.OrderBy(type => type.FullName, StringComparer.Ordinal),
             FindTransactionOwners(requests).OrderBy(type => type.FullName, StringComparer.Ordinal));
     }
 
     [Theory]
+    [InlineData("Admin", typeof(ConfirmAdminMcpOperationCommand))]
     [InlineData("Admin", typeof(ExchangeAdminImpersonationCommand))]
+    [InlineData("Admin", typeof(PrepareAdminMcpOperationCommand))]
     [InlineData("Dietologist", typeof(SendClientTaskRemindersCommand))]
     public void TransactionOwningEntrypoints_AreNotConsumedByForeignApplications(string owner, Type request) {
         string[] violations = [.. ModuleSourceCatalog.ApplicationRoots

@@ -5,6 +5,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
+using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Presentation.Api.Policies;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
 using Microsoft.AspNetCore.Hosting;
@@ -128,8 +130,9 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
     };
 
     private static async Task<JsonElement> ConnectAsync(HttpClient browser, HttpClient oauth, string scopes,
-        bool browserNavigation = false, string clientId = ClientId, string callback = Callback) {
+        bool browserNavigation = false, string clientId = ClientId, string callback = Callback, Uri? resource = null) {
         (Dictionary<string, string> parameters, string verifier) = CreateAuthorization(scopes, clientId, callback);
+        parameters["resource"] = (resource ?? Resource).AbsoluteUri;
         using HttpResponseMessage consent = await browser.GetAsync(AuthorizationUrl(parameters));
         string page = await consent.Content.ReadAsStringAsync();
         Assert.True(consent.StatusCode == HttpStatusCode.OK, $"Consent page returned {consent.StatusCode}: {page}");
@@ -140,11 +143,15 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
         string styleHash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(page[styleStart..styleEnd])));
         Assert.Equal($"default-src 'none'; img-src 'self'; style-src 'sha256-{styleHash}'; form-action 'self'; frame-ancestors 'none'",
             Assert.Single(consent.Headers.GetValues("Content-Security-Policy")));
-        Assert.Contains("Сохранять личные рецепты", page, StringComparison.Ordinal);
-        if (scopes.Contains(RecipePluginAccess.ShoppingListScope, StringComparison.Ordinal)) {
-            Assert.Contains("Создавать списки покупок", page, StringComparison.Ordinal);
+        if (clientId is AdminMcpAccess.ClientId) {
+            Assert.Contains("Connect Codex to FoodDiary Admin", page, StringComparison.Ordinal);
         } else {
-            Assert.DoesNotContain("Создавать списки покупок", page, StringComparison.Ordinal);
+            Assert.Contains("Сохранять личные рецепты", page, StringComparison.Ordinal);
+            if (scopes.Contains(RecipePluginAccess.ShoppingListScope, StringComparison.Ordinal)) {
+                Assert.Contains("Создавать списки покупок", page, StringComparison.Ordinal);
+            } else {
+                Assert.DoesNotContain("Создавать списки покупок", page, StringComparison.Ordinal);
+            }
         }
         Match antiforgery = FormToken().Match(page);
         Assert.True(antiforgery.Success);
@@ -174,7 +181,7 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
             ["client_id"] = clientId,
             ["code"] = code,
             ["redirect_uri"] = callback,
-            ["resource"] = Resource.AbsoluteUri,
+            ["resource"] = parameters["resource"],
             ["grant_type"] = "authorization_code",
             ["code_verifier"] = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32)),
         };
@@ -229,8 +236,8 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
         return result.Clone();
     }
 
-    private static async Task<HttpResponseMessage> SendMcpAsync(HttpClient client, string token, string tool, object arguments) {
-        using HttpRequestMessage request = CreateMcpRequest(token, "tools/call", new { name = tool, arguments, _meta = McpClientMetadata() });
+    private static async Task<HttpResponseMessage> SendMcpAsync(HttpClient client, string token, string tool, object arguments, string path = RecipePluginAccess.ResourcePath) {
+        using HttpRequestMessage request = CreateMcpRequest(token, "tools/call", new { name = tool, arguments, _meta = McpClientMetadata() }, path);
         request.Headers.Add("Mcp-Name", tool);
         return await client.SendAsync(request);
     }
@@ -244,15 +251,20 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
     [ExcludeFromCodeCoverage]
     public sealed class PluginFactory : PostgresApiWebApplicationFactory {
         public CookieExpiryApiWebApplicationFactory.ControlledClock ValidationClock { get; } = new();
+        public User AdminOperator { get; } = User.Create("mcp-operator@example.com", new TestPasswordHasher().Hash(CookieAuthenticationScenario.Password));
 
         protected override async Task PrepareDatabaseAsync(string connectionString) {
             DbContextOptions<FoodDiaryDbContext> options = new DbContextOptionsBuilder<FoodDiaryDbContext>().UseNpgsql(connectionString).Options;
             await using var context = new FoodDiaryDbContext(options);
             await context.Database.MigrateAsync();
+            AdminOperator.SetEmailConfirmed(isConfirmed: true);
+            context.Set<User>().Add(AdminOperator);
+            await context.SaveChangesAsync();
         }
 
         protected override void ConfigureWebHost(IWebHostBuilder builder) {
             base.ConfigureWebHost(builder);
+            builder.UseSetting("AllowedHosts", $"{WebOrigin.Host};{Origin.Host};{AdminOrigin.Host}");
             builder.UseSetting("RecipePlugin:Enabled", "true");
             builder.UseSetting("RecipePlugin:Issuer", Origin.AbsoluteUri);
             builder.UseSetting("RecipePlugin:WebOrigin", WebOrigin.AbsoluteUri);
@@ -260,6 +272,10 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
             builder.UseSetting("RecipePlugin:RedirectUri", Callback);
             builder.UseSetting("RecipePlugin:CodexClientId", CodexClientId);
             builder.UseSetting("RecipePlugin:CodexRedirectUri", CodexCallback);
+            builder.UseSetting("AdminMcp:Enabled", "true");
+            builder.UseSetting("AdminMcp:OperatorUserId", AdminOperator.Id.Value.ToString("D"));
+            builder.UseSetting("AdminMcp:RedirectUri", AdminCallback);
+            builder.UseSetting("AdminMcp:AdminOrigin", AdminOrigin.AbsoluteUri);
             builder.ConfigureServices(services =>
                 services.Configure<OpenIddictValidationOptions>(options => options.TimeProvider = ValidationClock));
         }

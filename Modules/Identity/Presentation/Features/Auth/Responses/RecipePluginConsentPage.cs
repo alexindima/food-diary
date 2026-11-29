@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
+using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Presentation.Api.Policies;
 using Microsoft.AspNetCore.Antiforgery;
 using OpenIddict.Abstractions;
@@ -124,18 +125,22 @@ internal static class RecipePluginConsentPage {
 
     public static string StyleSource { get; } = $"'sha256-{Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(Styles)))}'";
 
-    public static string Render(OpenIddictRequest request, AntiforgeryTokenSet tokens, string decisionField) {
+    public static string Render(OpenIddictRequest request, AntiforgeryTokenSet tokens, string decisionField, bool admin = false) {
         bool russian = IsRussian();
-        StringBuilder page = Open(russian);
+        string lead = (admin, russian) switch {
+            (true, true) => "Разрешить Codex доступ к выбранным функциям админки?",
+            (true, false) => "Allow Codex to access these admin features?",
+            (false, true) => "Разрешить ChatGPT следующие действия в твоём аккаунте?",
+            _ => "Allow ChatGPT to take these actions in your account?",
+        };
+        StringBuilder page = Open(russian, admin: admin);
         page.Append("<p class=\"lead\">")
-            .Append(russian ? "Разрешить ChatGPT следующие действия в твоём аккаунте?"
-                : "Allow ChatGPT to take these actions in your account?")
+            .Append(lead)
             .Append("</p><ul class=\"permissions\" role=\"list\">");
-        if (request.HasScope(RecipePluginAccess.RecipeScope)) {
-            AppendPermission(page, russian ? "Сохранять личные рецепты" : "Save private recipes");
-        }
-        if (request.HasScope(RecipePluginAccess.ShoppingListScope)) {
-            AppendPermission(page, russian ? "Создавать списки покупок" : "Create shopping lists");
+        if (admin) {
+            AppendAdminPermissions(page, request, russian);
+        } else {
+            AppendRecipePermissions(page, request, russian);
         }
         page.Append("</ul><form class=\"actions\" method=\"post\" action=\"").Append(RecipePluginAccess.AuthorizationPath).Append("\">");
         foreach (string name in AuthorizationParameters) {
@@ -151,32 +156,50 @@ internal static class RecipePluginConsentPage {
         return page.Append("</form></main></body></html>").ToString();
     }
 
-    public static string SignIn(Uri webOrigin) {
+    public static string SignIn(Uri webOrigin, bool admin = false) {
         bool russian = IsRussian();
+        string hint = (admin, russian) switch {
+            (true, true) => "Если ты уже вошёл в FoodDiary, сначала выйди из аккаунта. Затем войди под разрешённой учётной записью администратора с паролем или через Google и обнови эту страницу.",
+            (true, false) => "If you are already signed in to FoodDiary, sign out first. Sign in with the authorized administrator account using your password or Google, then reload this page.",
+            (false, true) => "После входа обнови эту страницу.",
+            _ => "After signing in, reload this page.",
+        };
+        string action = (admin, russian) switch {
+            (true, true) => "Открыть FoodDiary",
+            (true, false) => "Open FoodDiary",
+            (false, true) => "Войти в FoodDiary",
+            _ => "Sign in to FoodDiary",
+        };
         Uri signIn = new(webOrigin, "/?auth=login");
-        StringBuilder page = Open(russian);
+        StringBuilder page = Open(russian, admin: admin);
         page.Append("<a class=\"button primary standalone-action\" target=\"_blank\" rel=\"noopener noreferrer\" href=\"")
             .Append(HtmlEncoder.Default.Encode(signIn.AbsoluteUri)).Append("\">")
-            .Append(russian ? "Войти в FoodDiary" : "Sign in to FoodDiary")
+            .Append(action)
             .Append("</a><p class=\"hint\">")
-            .Append(russian ? "После входа обнови эту страницу." : "After signing in, reload this page.")
+            .Append(hint)
             .Append("</p>");
         return page.Append("</main></body></html>").ToString();
     }
 
-    public static string Continue(Uri destination) {
+    public static string Continue(Uri destination, bool admin = false) {
         bool russian = IsRussian();
         string link = HtmlEncoder.Default.Encode(destination.AbsoluteUri);
-        return Open(russian, link)
+        return Open(russian, link, admin)
             .Append("<a class=\"button primary standalone-action\" rel=\"noreferrer\" href=\"").Append(link).Append("\">")
-            .Append(russian ? "Вернуться в ChatGPT" : "Return to ChatGPT")
+            .Append(russian ? "Вернуться в " : "Return to ")
+            .Append(admin ? "Codex" : "ChatGPT")
             .Append("</a></main></body></html>").ToString();
     }
 
     private static bool IsRussian() => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "ru";
 
-    private static StringBuilder Open(bool russian, string? redirectLink = null) {
-        string title = russian ? "Подключить ChatGPT к FoodDiary" : "Connect ChatGPT to FoodDiary";
+    private static StringBuilder Open(bool russian, string? redirectLink = null, bool admin = false) {
+        string title = (admin, russian) switch {
+            (true, true) => "Подключить Codex к админке FoodDiary",
+            (true, false) => "Connect Codex to FoodDiary Admin",
+            (false, true) => "Подключить ChatGPT к FoodDiary",
+            _ => "Connect ChatGPT to FoodDiary",
+        };
         StringBuilder page = new StringBuilder("<!doctype html><html lang=\"")
             .Append(russian ? "ru" : "en")
             .Append("\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>")
@@ -192,6 +215,27 @@ internal static class RecipePluginConsentPage {
 
     private static void AppendPermission(StringBuilder page, string label) =>
         page.Append("<li><span class=\"permission-mark\" aria-hidden=\"true\"></span>").Append(label).Append("</li>");
+
+    private static void AppendRecipePermissions(StringBuilder page, OpenIddictRequest request, bool russian) {
+        if (request.HasScope(RecipePluginAccess.RecipeScope)) {
+            AppendPermission(page, russian ? "Сохранять личные рецепты" : "Save private recipes");
+        }
+        if (request.HasScope(RecipePluginAccess.ShoppingListScope)) {
+            AppendPermission(page, russian ? "Создавать списки покупок" : "Create shopping lists");
+        }
+    }
+
+    private static void AppendAdminPermissions(StringBuilder page, OpenIddictRequest request, bool russian) {
+        if (request.HasScope(AdminMcpAccess.ReadUsersScope)) {
+            AppendPermission(page, russian ? "Искать учётные записи" : "Look up accounts");
+        }
+        if (request.HasScope(AdminMcpAccess.DeactivateUserScope)) {
+            AppendPermission(page, russian ? "Подготавливать деактивацию учётных записей" : "Prepare account deactivation");
+        }
+        if (request.HasScope(AdminMcpAccess.WritePremiumScope)) {
+            AppendPermission(page, russian ? "Подготавливать выдачу или продление Premium" : "Prepare manual Premium grants or extensions");
+        }
+    }
 
     private static void AppendHidden(StringBuilder page, string name, string value) =>
         page.Append("<input type=\"hidden\" name=\"").Append(HtmlEncoder.Default.Encode(name))

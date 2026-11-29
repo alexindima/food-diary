@@ -30,6 +30,9 @@ public sealed class UpdateUserByAdministratorCommandHandler(IUserLookupRepositor
         if (user is null) {
             return Result.Failure<UserAdminReadModel>(UserErrors.NotFound(input.UserId));
         }
+        if (input.ExpectedSecurityVersion is { } expectedVersion && user.SecurityVersion != expectedVersion) {
+            return Result.Failure<UserAdminReadModel>(UserErrors.AdministrationStateChanged);
+        }
 
         Result<string?> languageResult = UserPreferenceCodeParser.ParseOptionalLanguage(
             input.Language,

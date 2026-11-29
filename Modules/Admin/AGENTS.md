@@ -13,7 +13,8 @@ adapters under Modules/Admin. The legacy application assembly name remains stabl
 remain Identity-owned and role audit/User capabilities remain Users-owned despite
 legacy Admin namespaces. Shared context/migrations/cleanup, SSO store/JWT providers,
 HTTP authorization, structured audit and MailInbox client bridge remain central.
-Hosts call AddAdminModule; JobManager adds only AddAdminPersistence. See
+The Web API calls AddAdminModule. JobManager adds Admin persistence and the
+Admin MCP draft cleanup handler. See
 docs/ai/admin-ownership-inventory.md for current source evidence and test ownership.
 
 Do not acquire foreign write repositories or move authentication transport/provider logic. Keep SQL, authorization, impersonation expiry/audit, cancellation and HTTP contracts unchanged. No empty Contracts layer is needed.

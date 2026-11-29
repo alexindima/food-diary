@@ -3,6 +3,11 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Users.Contracts.Common;
 
 public static class UserErrors {
+    public static Error AdministrationStateChanged => new(
+        "User.AdministrationStateChanged",
+        "The account changed after the operation was prepared.",
+        Kind: ErrorKind.Conflict);
+
     public static Error TelegramAlreadyLinked => new(
         "User.TelegramAlreadyLinked",
         "This Telegram identity is already linked to an account.",

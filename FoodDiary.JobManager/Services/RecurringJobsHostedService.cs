@@ -102,6 +102,7 @@ public sealed class RecurringJobsHostedService(
             RecurringJobIds.AtomicCommandReceiptsCleanup,
             Job.FromExpression<AtomicCommandReceiptCleanupJob>(job => job.Execute(CancellationToken.None)),
             "*/15 * * * *");
+        RegisterAdminMcpDraftCleanup();
         recurringJobManager.AddOrUpdate(
             RecurringJobIds.NotificationsCleanup,
             Job.FromExpression<NotificationCleanupJob>(job => job.Execute(CancellationToken.None)),
@@ -136,6 +137,13 @@ public sealed class RecurringJobsHostedService(
             RecurringJobIds.UserSessionsCleanup,
             Job.FromExpression<UserSessionCleanupJob>(job => job.Execute(CancellationToken.None)),
             ResolveCron(userSessionCleanupOptions?.Value.Cron, "15 3 * * *"));
+
+    private void RegisterAdminMcpDraftCleanup() =>
+        recurringJobManager.AddOrUpdate(
+            RecurringJobIds.AdminMcpDraftsCleanup,
+            Job.FromExpression<AdminMcpDraftCleanupJob>(job => job.Execute(CancellationToken.None)),
+            "45 3 * * *",
+            new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
 
     private void RegisterBillingJobs() {
         recurringJobManager.AddOrUpdate(

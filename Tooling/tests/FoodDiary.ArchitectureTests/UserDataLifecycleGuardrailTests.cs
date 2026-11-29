@@ -68,6 +68,8 @@ public sealed class UserDataLifecycleGuardrailTests {
             "AiUsage(UserId):Cascade",
             "FoodRecognitionJob(UserId):Cascade",
             "BillingCancellation(UserId):Cascade",
+            "AdminMcpOperation(ActorUserId):Cascade",
+            "AdminMcpOperation(TargetUserId):Cascade",
             "BillingPayment(UserId):Cascade",
             "BillingSubscription(UserId):Cascade",
             "ContentReport(UserId):Cascade",

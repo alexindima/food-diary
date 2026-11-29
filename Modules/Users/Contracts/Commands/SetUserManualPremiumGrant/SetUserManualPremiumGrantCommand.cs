@@ -5,5 +5,5 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Users.Contracts.Commands.SetUserManualPremiumGrant;
 
-public sealed record SetUserManualPremiumGrantCommand(UserId UserId, DateTimeOffset? EndsAt, string? Reason)
+public sealed record SetUserManualPremiumGrantCommand(UserId UserId, DateTimeOffset? EndsAt, string? Reason, long? ExpectedSecurityVersion = null)
     : IRequest<Result<UserManualPremiumGrantModel>>;

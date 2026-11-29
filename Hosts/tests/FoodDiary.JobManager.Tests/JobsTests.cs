@@ -1148,6 +1148,7 @@ public sealed class JobsTests {
 
         await service.StartAsync(CancellationToken.None);
 
+        Assert.Equal(("45 3 * * *", TimeZoneInfo.Utc), recurringJobManager.Schedules[RecurringJobIds.AdminMcpDraftsCleanup]);
         Assert.Equal(
             [
                 RecurringJobIds.ImageAssetsCleanup,
@@ -1162,6 +1163,7 @@ public sealed class JobsTests {
                 RecurringJobIds.NotificationWebPushOutbox,
                 RecurringJobIds.AchievementEvaluationOutbox,
                 RecurringJobIds.AtomicCommandReceiptsCleanup,
+                RecurringJobIds.AdminMcpDraftsCleanup,
                 RecurringJobIds.NotificationsCleanup,
                 RecurringJobIds.UsersCleanup,
                 RecurringJobIds.UserLoginEventsCleanup,
@@ -1177,6 +1179,7 @@ public sealed class JobsTests {
                 RecurringJobIds.ImageAssetsCleanup,
                 RecurringJobIds.NotificationsCleanup,
                 RecurringJobIds.AtomicCommandReceiptsCleanup,
+                RecurringJobIds.AdminMcpDraftsCleanup,
                 RecurringJobIds.UsersCleanup,
                 RecurringJobIds.BillingRenewal,
                 RecurringJobIds.BillingWebhookInbox,
@@ -1878,6 +1881,7 @@ public sealed class JobsTests {
 
         public List<string> JobIds { get; } = [];
         public Dictionary<string, int> RegistrationAttempts { get; } = [with(StringComparer.Ordinal)];
+        public Dictionary<string, (string Cron, TimeZoneInfo TimeZone)> Schedules { get; } = [with(StringComparer.Ordinal)];
 
         public void AddOrUpdate(string recurringJobId, Job job, string cronExpression, RecurringJobOptions options) {
             RegistrationAttempts[recurringJobId] = RegistrationAttempts.GetValueOrDefault(recurringJobId) + 1;
@@ -1888,6 +1892,7 @@ public sealed class JobsTests {
             }
 
             JobIds.Add(recurringJobId);
+            Schedules[recurringJobId] = (cronExpression, options.TimeZone);
         }
 
         public void Trigger(string recurringJobId) => throw new NotSupportedException();

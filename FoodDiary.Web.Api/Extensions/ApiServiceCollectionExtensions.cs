@@ -109,6 +109,7 @@ public static class ApiServiceCollectionExtensions {
                 .AddLocalization()
                 .AddApiAuthentication(configuration)
                 .AddRecipePlugin(configuration, environment)
+                .AddAdminMcpOAuth(configuration, environment)
                 .AddApiHostServices()
                 .AddApiDataProtection(configuration)
                 .AddApiSwagger()

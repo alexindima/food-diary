@@ -39,4 +39,6 @@ WeeklyGoals reminders dispatch SendWeeklyGoalRemindersCommand through ISender. P
 
 UserCleanupJob dispatches one CleanupDeletedUsersCommand through ISender. Users Application owns paging; Users Infrastructure retains independent per-user transactions. Do not inject its internal cleanup port into the job.
 
+AdminMcpDraftCleanupJob dispatches CleanupAdminMcpDraftsCommand daily. The job supplies the 24-hour retention cutoff, and Admin owns bounded deletes. Register only the cleanup handler with AddAdminMcpDraftCleanup in the worker.
+
 AddJobManagerServices composes AddMealPlanningPersistence so ordered user purge removes owned meal plans before Recipes. Preserve this persistence-only dependency; scheduled workers do not require MealPlanning application handlers.

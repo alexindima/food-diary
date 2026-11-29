@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "domainTypes": 297,
-    "entities": 99,
+    "domainTypes": 298,
+    "entities": 100,
     "valueObjects": 143,
     "invariants": 662,
-    "persistenceMappings": 106,
-    "indexes": 193,
+    "persistenceMappings": 107,
+    "indexes": 196,
     "relationships": 44
   },
   "domainTypes": [
@@ -142,6 +142,13 @@
       "role": "entity",
       "path": "Modules/Admin/Domain/Entities/AdminImpersonationSession.cs",
       "line": 5
+    },
+    {
+      "area": "FoodDiary",
+      "name": "AdminMcpOperation",
+      "role": "entity",
+      "path": "Modules/Admin/Domain/Entities/AdminMcpOperation.cs",
+      "line": 4
     },
     {
       "area": "FoodDiary",
@@ -6760,6 +6767,18 @@
       ],
       "relationships": [],
       "path": "Modules/Admin/PersistenceModel/Configurations/AdminImpersonationSessionConfiguration.cs"
+    },
+    {
+      "area": "FoodDiary",
+      "entity": "AdminMcpOperation",
+      "table": "AdminMcpOperations",
+      "indexes": [
+        "operation => new { operation.ExpiresAtUtc, operation.Id }).HasFilter(\"\\\"AppliedAtUtc\\\" IS NULL\")",
+        "operation => operation.ActorUserId)",
+        "operation => operation.TargetUserId)"
+      ],
+      "relationships": [],
+      "path": "Modules/Admin/PersistenceModel/Configurations/AdminMcpOperationConfiguration.cs"
     },
     {
       "area": "FoodDiary",

@@ -696,6 +696,50 @@ Stop the isolated API, database, and proxy after this verification passes and
 keep their data available for rollback. Revert the tunnel target to the
 review stack if switching back is necessary.
 
+### Private FoodDiary admin MCP
+
+The API enables the administrative MCP only when configured for one FoodDiary
+administrator. It uses the existing OAuth issuer with a separate resource,
+`/api/admin-mcp`, and the fixed OAuth client `fooddiary-admin-codex`.
+Apply the normal API database migrations before enabling it. Configure these
+values in the API environment and use the canonical admin origin for browser
+confirmation.
+
+```ini
+AdminMcp__Enabled=true
+AdminMcp__OperatorUserId=<FoodDiary administrator UUID>
+AdminMcp__RedirectUri=http://127.0.0.1:38107/callback
+AdminMcp__AdminOrigin=https://admin.fooddiary.club/
+```
+
+Add this entry to your personal Codex configuration. The callback URL and
+listener port must match the API registration.
+
+```toml
+[mcp_servers.fooddiary-admin]
+url = "https://mcp.fooddiary.club/api/admin-mcp"
+scopes = ["admin:users:read", "admin:users:deactivate", "admin:premium:write"]
+
+[mcp_servers.fooddiary-admin.oauth]
+client_id = "fooddiary-admin-codex"
+callback_url = "http://127.0.0.1:38107/callback"
+callback_port = 38107
+```
+
+Run `codex mcp login fooddiary-admin` after a fresh password or Google sign-in
+on the main FoodDiary site with the configured administrator account. If the
+consent screen asks you to sign in again, sign out of the main site, sign back
+in, and reload the consent screen. The OAuth grant lasts up to one hour and
+depends on that browser session. For prepared changes, open the link
+from Codex in the admin site, check the details, and confirm in the admin
+session within ten minutes. Premium preparation accepts an explicit future timestamp and creates
+or extends the manual grant. Deactivation revokes the target's sessions.
+Set `AdminMcp__Enabled=false` and restart the API to turn off access.
+
+JobManager runs `admin-mcp-drafts-cleanup` daily at 03:45 UTC. Drafts become
+eligible for deletion 24 hours after their confirmation deadline. Applied
+receipts remain available for audit until either linked account is purged.
+
 ## Post-Incident Template
 
 Record these items after each incident:

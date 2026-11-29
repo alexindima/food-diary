@@ -1024,6 +1024,7 @@
           "FoodDiary.Email.MailRelay": "[1.0.0, )",
           "FoodDiary.Infrastructure": "[1.0.0, )",
           "FoodDiary.Mediator": "[1.0.0, )",
+          "FoodDiary.Modules.Admin.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Admin.Infrastructure": "[1.0.0, )",
           "FoodDiary.Modules.Ai.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Ai.Infrastructure": "[1.0.0, )",

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using FoodDiary.Modules.Admin.Presentation.Extensions;
 using FoodDiary.Presentation.Api.Controllers;
 using FoodDiary.Presentation.Api.Responses;
 using Microsoft.AspNetCore.Diagnostics;
@@ -38,21 +39,8 @@ public sealed class ApiExceptionHandler(
                     await httpContext.Response.WriteAsJsonAsync(unauthorizedResponse, cancellationToken);
                     return true;
                 }
-            case DbUpdateConcurrencyException: {
-                    logger.LogWarning(exception, "Concurrency conflict while processing request {Method} {Path}.",
-                        httpContext.Request.Method,
-                        TelemetryPrivacyProcessor.ResolveRouteLabel(httpContext));
-
-                    httpContext.Response.StatusCode = StatusCodes.Status409Conflict;
-
-                    var conflictResponse = new ApiErrorHttpResponse(
-                        "Concurrency.Conflict",
-                        "The resource was modified by another request. Please retry.",
-                        httpContext.TraceIdentifier);
-
-                    await httpContext.Response.WriteAsJsonAsync(conflictResponse, cancellationToken);
-                    return true;
-                }
+            case DbUpdateConcurrencyException:
+                return await HandleConcurrencyAsync(httpContext, exception, cancellationToken);
         }
 
         RequestObservabilityMiddleware.ReportHandledException(httpContext, exception);
@@ -68,6 +56,27 @@ public sealed class ApiExceptionHandler(
             httpContext.TraceIdentifier);
 
         await httpContext.Response.WriteAsJsonAsync(response, cancellationToken);
+        return true;
+    }
+
+    private async ValueTask<bool> HandleConcurrencyAsync(HttpContext context, Exception exception, CancellationToken cancellationToken) {
+        logger.LogWarning(exception, "Concurrency conflict while processing request {Method} {Path}.",
+            context.Request.Method,
+            TelemetryPrivacyProcessor.ResolveRouteLabel(context));
+
+        if (HttpMethods.IsPost(context.Request.Method) &&
+            context.Features.Get<IExceptionHandlerFeature>()?.Endpoint?.Metadata
+                .GetMetadata<AdminMcpConfirmationEndpoints.ConfirmationForm>() is not null) {
+            await AdminMcpConfirmationEndpoints.ConcurrentChange(context).ExecuteAsync(context);
+            return true;
+        }
+
+        context.Response.StatusCode = StatusCodes.Status409Conflict;
+        var conflictResponse = new ApiErrorHttpResponse(
+            "Concurrency.Conflict",
+            "The resource was modified by another request. Please retry.",
+            context.TraceIdentifier);
+        await context.Response.WriteAsJsonAsync(conflictResponse, cancellationToken);
         return true;
     }
 

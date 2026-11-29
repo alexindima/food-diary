@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -22,18 +23,18 @@ public static class RecipePluginOAuthEndpoints {
     private const string DecisionField = "fooddiary_decision";
 
     public static IEndpointRouteBuilder MapRecipePluginOAuth(
-        this IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin) {
+        this IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin, AdminMcpAuthorizationSettings? admin = null) {
         Uri resource = new(issuer, RecipePluginAccess.ResourcePath);
         endpoints.MapMethods(RecipePluginAccess.AuthorizationPath, ["GET", "POST"],
                 (HttpContext context, IAntiforgery antiforgery) =>
-                    AuthorizeAsync(context, antiforgery, resource, webOrigin))
+                    AuthorizeAsync(context, antiforgery, resource, webOrigin, admin))
             .RequireHost(webOrigin.Authority)
             .WithMetadata(new ConsentEndpoint())
             .ExcludeFromDescription()
             .AllowAnonymous();
         endpoints.MapPost(RecipePluginAccess.TokenPath,
                 (HttpContext context, IDelegatedAccessTokenValidator validator) =>
-                    ExchangeAsync(context, validator, resource))
+                    ExchangeAsync(context, validator, resource, admin))
             .RequireHost(issuer.Authority)
             .ExcludeFromDescription()
             .AllowAnonymous();
@@ -45,13 +46,26 @@ public static class RecipePluginOAuthEndpoints {
             .RequireHost(issuer.Authority)
             .ExcludeFromDescription()
             .AllowAnonymous();
+        if (admin is not null) {
+            endpoints.MapGet(AdminMcpAccess.ResourceMetadataPath, () => HttpResults.Json(new {
+                resource = admin.Resource.AbsoluteUri,
+                authorization_servers = new[] { issuer.AbsoluteUri },
+                scopes_supported = AdminMcpAccess.Scopes,
+            }))
+                .RequireHost(issuer.Authority)
+                .ExcludeFromDescription()
+                .AllowAnonymous();
+        }
         return endpoints;
     }
 
     private static async Task<IResult> AuthorizeAsync(
-        HttpContext context, IAntiforgery antiforgery, Uri resource, Uri webOrigin) {
+        HttpContext context, IAntiforgery antiforgery, Uri resource, Uri webOrigin, AdminMcpAuthorizationSettings? admin) {
         if (context.GetOpenIddictServerRequest() is not { } request) {
             return HttpResults.NotFound();
+        }
+        if (admin is not null && IsAdminClient(request)) {
+            return await AuthorizeAdminAsync(context, antiforgery, request, admin, webOrigin);
         }
         if (!HasResource(request, resource)) {
             return Reject(Errors.InvalidTarget);
@@ -99,7 +113,55 @@ public static class RecipePluginOAuthEndpoints {
         return await CompleteConsentAsync(context, HttpResults.SignIn(principal, authenticationScheme: Scheme), request.RedirectUri);
     }
 
-    private static async Task<IResult> CompleteConsentAsync(HttpContext context, IResult authorization, string? registeredRedirect) {
+    private static async Task<IResult> AuthorizeAdminAsync(HttpContext context, IAntiforgery antiforgery,
+        OpenIddictRequest request, AdminMcpAuthorizationSettings admin, Uri webOrigin) {
+        if (!HasResource(request, admin.Resource)) {
+            return Reject(Errors.InvalidTarget);
+        }
+        if (!string.Equals(request.RedirectUri, admin.RedirectUri.AbsoluteUri, StringComparison.Ordinal)) {
+            return Reject(Errors.InvalidRequest);
+        }
+        ImmutableArray<string> scopes = request.GetScopes();
+        if (!scopes.Any(IsAdminScope) || scopes.Any(static scope => !IsAdminScope(scope) && scope is not Scopes.OfflineAccess)) {
+            return Reject(Errors.InvalidScope);
+        }
+
+        AdminMcpAuthorization authorization = context.RequestServices.GetRequiredService<AdminMcpAuthorization>();
+        AuthenticateResult browser = await context.AuthenticateAsync(BrowserSessionCookieService.Scheme);
+        if (!browser.Succeeded || browser.Principal is not { } user || ImpersonationCookieService.HasContext(context) ||
+            BrowserSessionCookieService.IsAdmin(context) ||
+            !await authorization.CanAuthorizeBrowserAsync(user, context.RequestAborted)) {
+            return HttpMethods.IsGet(context.Request.Method)
+                ? ReplyHtml(context, RecipePluginConsentPage.SignIn(webOrigin, admin: true))
+                : Reject(Errors.AccessDenied);
+        }
+
+        if (HttpMethods.IsGet(context.Request.Method)) {
+            return ReplyHtml(context, RecipePluginConsentPage.Render(request, antiforgery.GetAndStoreTokens(context), DecisionField, admin: true));
+        }
+        try {
+            await antiforgery.ValidateRequestAsync(context);
+        } catch (AntiforgeryValidationException) {
+            return HttpResults.BadRequest();
+        }
+        IFormCollection form = await context.Request.ReadFormAsync(context.RequestAborted);
+        if (form[DecisionField].Count != 1 || form[DecisionField] != "approve") {
+            return await CompleteConsentAsync(context, Reject(Errors.AccessDenied), request.RedirectUri, admin: true);
+        }
+
+        var identity = new ClaimsIdentity(Scheme, Claims.Name, Claims.Role);
+        identity.SetClaim(Claims.Subject, admin.OperatorUserId.ToString("D"));
+        identity.SetClaim(JwtSecurityClaimNames.RefreshSessionId, user.FindFirstValue(JwtSecurityClaimNames.RefreshSessionId));
+        identity.SetClaim(JwtSecurityClaimNames.SecurityVersion, user.FindFirstValue(JwtSecurityClaimNames.SecurityVersion));
+        var principal = new ClaimsPrincipal(identity);
+        principal.SetScopes(scopes);
+        principal.SetResources(admin.Resource.AbsoluteUri);
+        authorization.StampGrant(principal);
+        principal.SetDestinations(static _ => [Destinations.AccessToken]);
+        return await CompleteConsentAsync(context, HttpResults.SignIn(principal, authenticationScheme: Scheme), request.RedirectUri, admin: true);
+    }
+
+    private static async Task<IResult> CompleteConsentAsync(HttpContext context, IResult authorization, string? registeredRedirect, bool admin = false) {
         if (context.Request.Headers["Sec-Fetch-Mode"] != "navigate") {
             return authorization;
         }
@@ -116,13 +178,16 @@ public static class RecipePluginOAuthEndpoints {
         response.StatusCode = StatusCodes.Status200OK;
         response.ContentLength = null;
         response.Headers.Remove("Location");
-        return ReplyHtml(context, RecipePluginConsentPage.Continue(destination), isRedirectPage: true);
+        return ReplyHtml(context, RecipePluginConsentPage.Continue(destination, admin), isRedirectPage: true);
     }
 
     private static async Task<IResult> ExchangeAsync(
-        HttpContext context, IDelegatedAccessTokenValidator validator, Uri resource) {
+        HttpContext context, IDelegatedAccessTokenValidator validator, Uri resource, AdminMcpAuthorizationSettings? admin) {
         if (context.GetOpenIddictServerRequest() is not { } request) {
             return HttpResults.NotFound();
+        }
+        if (admin is not null && IsAdminClient(request)) {
+            return await ExchangeAdminAsync(context, request, admin);
         }
         if (!HasResource(request, resource)) {
             return Reject(Errors.InvalidTarget);
@@ -135,6 +200,26 @@ public static class RecipePluginOAuthEndpoints {
         }
         return HttpResults.SignIn(principal, authenticationScheme: Scheme);
     }
+
+    private static async Task<IResult> ExchangeAdminAsync(
+        HttpContext context, OpenIddictRequest request, AdminMcpAuthorizationSettings admin) {
+        if (!request.GetResources().IsEmpty && !HasResource(request, admin.Resource)) {
+            return Reject(Errors.InvalidTarget);
+        }
+        AuthenticateResult grant = await context.AuthenticateAsync(Scheme);
+        AdminMcpAuthorization authorization = context.RequestServices.GetRequiredService<AdminMcpAuthorization>();
+        if (!grant.Succeeded || grant.Principal is not { } principal ||
+            principal.GetResources() is not [string resource] || !string.Equals(resource, admin.Resource.AbsoluteUri, StringComparison.Ordinal) ||
+            !await authorization.IsCurrentGrantAsync(principal, context.RequestAborted)) {
+            return Reject(Errors.InvalidGrant);
+        }
+        return HttpResults.SignIn(principal, authenticationScheme: Scheme);
+    }
+
+    private static bool IsAdminClient(OpenIddictRequest request) =>
+        string.Equals(request.ClientId, AdminMcpAccess.ClientId, StringComparison.Ordinal);
+
+    private static bool IsAdminScope(string scope) => AdminMcpAccess.Scopes.Contains(scope, StringComparer.Ordinal);
 
     private static bool IsOrdinaryBrowserPrincipal(ClaimsPrincipal principal) =>
         string.Equals(principal.Identity?.AuthenticationType, BrowserSessionCookieService.Scheme, StringComparison.Ordinal) &&

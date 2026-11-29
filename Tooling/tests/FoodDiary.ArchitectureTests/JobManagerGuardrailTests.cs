@@ -203,6 +203,7 @@ public sealed class JobManagerGuardrailTests {
         string root = ArchitectureTestPaths.RepositoryRoot;
         string servicesRoot = ArchitectureTestPaths.FromRoot("FoodDiary.JobManager", "Services");
         string[] migratedJobFiles = [
+            Path.Combine(servicesRoot, "AdminMcpDraftCleanupJob.cs"),
             Path.Combine(servicesRoot, "BillingRenewalJob.cs"),
             Path.Combine(servicesRoot, "EmailOutboxJob.cs"),
             Path.Combine(servicesRoot, "FastingNotificationJob.cs"),

@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
+using FoodDiary.Modules.McpIntegration.Presentation.Admin;
 using FoodDiary.Presentation.Api.Filters;
 using FoodDiary.Presentation.Api.Policies;
 using Microsoft.AspNetCore.Authentication;
@@ -23,58 +24,99 @@ public static class McpIntegrationPresentationExtensions {
     extension(IServiceCollection services) {
         public IMcpServerBuilder AddMcpIntegrationPresentation(Uri issuer) {
             string metadata = new Uri(issuer, RecipePluginAccess.ResourceMetadataPath).AbsoluteUri;
+            string adminMetadata = new Uri(issuer, AdminMcpAccess.ResourceMetadataPath).AbsoluteUri;
             return services.AddMcpServer()
                 .WithHttpTransport(transport => transport.SessionMode = HttpServerSessionMode.Stateless)
-                .WithRequestFilters(filters => filters.AddCallToolFilter(next => (context, cancellationToken) =>
-                    FilterCallAsync(context, next, metadata, cancellationToken)));
+                .WithRequestFilters(filters => filters
+                    .AddListToolsFilter(next => async (context, cancellationToken) => {
+                        ListToolsResult result = await next(context, cancellationToken);
+                        HttpContext http = context.Services!.GetRequiredService<IHttpContextAccessor>().HttpContext!;
+                        bool isAdmin = http.Features.Get<AdminMcpOperator>() is not null;
+                        result.Tools = [.. result.Tools.Where(tool => isAdmin
+                            ? AdminMcpTools.ScopeFor(tool.Name) is { } scope && http.User.HasScope(scope)
+                            : RecipeScopeFor(tool.Name) is not null)];
+                        return result;
+                    })
+                    .AddCallToolFilter(next => (context, cancellationToken) =>
+                        FilterCallAsync(context, next, metadata, adminMetadata, cancellationToken)));
         }
     }
 
     extension(WebApplication app) {
-        public WebApplication UseMcpIntegration(Uri issuer) {
+        public WebApplication UseMcpIntegration(Uri issuer, bool adminEnabled = false) {
             app.UseWhen(context => context.Request.Path.StartsWithSegments(RecipePluginAccess.ResourcePath, StringComparison.OrdinalIgnoreCase),
-                branch => branch.Use((context, next) => AuthenticateAsync(context, next, issuer, context.RequestAborted)));
+                branch => branch.Use((context, next) => AuthenticateAsync(context, next, issuer, isAdmin: false, context.RequestAborted)));
             app.MapMcp(RecipePluginAccess.ResourcePath).RequireHost(issuer.Authority).AllowAnonymous();
+            if (adminEnabled) {
+                app.UseWhen(context => context.Request.Path.StartsWithSegments(AdminMcpAccess.ResourcePath, StringComparison.OrdinalIgnoreCase),
+                    branch => branch.Use((context, next) => AuthenticateAsync(context, next, issuer, isAdmin: true, context.RequestAborted)));
+                app.MapMcp(AdminMcpAccess.ResourcePath).RequireHost(issuer.Authority).AllowAnonymous().ExcludeFromDescription();
+            }
             return app;
         }
     }
 
     private static async Task AuthenticateAsync(
-        HttpContext context, RequestDelegate next, Uri issuer, CancellationToken cancellationToken) {
+        HttpContext context, RequestDelegate next, Uri issuer, bool isAdmin, CancellationToken cancellationToken) {
         string origin = context.Request.Headers.Origin.ToString();
         if (origin.Length > 0 && !string.Equals(origin, issuer.GetLeftPart(UriPartial.Authority), StringComparison.Ordinal)) {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
         AuthenticateResult result = await context.AuthenticateAsync(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
-        IDelegatedAccessTokenValidator validator = context.RequestServices.GetRequiredService<IDelegatedAccessTokenValidator>();
+        string resourcePath = isAdmin ? AdminMcpAccess.ResourcePath : RecipePluginAccess.ResourcePath;
         if (!result.Succeeded || result.Principal is not { } principal ||
-            !await validator.IsCurrentAsync(principal, cancellationToken)) {
-            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            context.Response.Headers.WWWAuthenticate = "Bearer resource_metadata=\"" +
-                new Uri(issuer, RecipePluginAccess.ResourceMetadataPath).AbsoluteUri + "\"";
+            !principal.HasAudience(new Uri(issuer, resourcePath).AbsoluteUri)) {
+            Challenge(context, issuer, isAdmin);
             return;
+        }
+        if (isAdmin) {
+            IAdminMcpAuthorization authorization = context.RequestServices.GetRequiredService<IAdminMcpAuthorization>();
+            if (await authorization.GetCurrentOperatorAsync(principal, cancellationToken) is not { } operatorId) {
+                Challenge(context, issuer, isAdmin);
+                return;
+            }
+            context.Features.Set(new AdminMcpOperator(operatorId));
+            context.Response.Headers.CacheControl = "no-store";
+        } else {
+            IDelegatedAccessTokenValidator validator = context.RequestServices.GetRequiredService<IDelegatedAccessTokenValidator>();
+            if (!await validator.IsCurrentAsync(principal, cancellationToken)) {
+                Challenge(context, issuer, isAdmin);
+                return;
+            }
         }
         context.User = principal;
         await next(context);
     }
 
+    private static void Challenge(HttpContext context, Uri issuer, bool isAdmin) {
+        string metadata = isAdmin ? AdminMcpAccess.ResourceMetadataPath : RecipePluginAccess.ResourceMetadataPath;
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        context.Response.Headers.WWWAuthenticate = "Bearer resource_metadata=\"" + new Uri(issuer, metadata).AbsoluteUri + "\"";
+    }
+
     private static async ValueTask<CallToolResult> FilterCallAsync(
         RequestContext<CallToolRequestParams> context,
         McpRequestHandler<CallToolRequestParams, CallToolResult> next,
-        string metadata, CancellationToken cancellationToken) {
-        if (context.Params?.Name is not { } name || ScopeFor(name) is not { } scope) {
+        string metadata, string adminMetadata, CancellationToken cancellationToken) {
+        IServiceProvider services = context.Services!;
+        HttpContext http = services.GetRequiredService<IHttpContextAccessor>().HttpContext!;
+        bool isAdmin = http.Features.Get<AdminMcpOperator>() is not null;
+        if (context.Params?.Name is not { } name ||
+            (isAdmin ? AdminMcpTools.ScopeFor(name) : RecipeScopeFor(name)) is not { } scope) {
             return Error("This tool is unavailable.");
         }
-        IServiceProvider services = context.Services!;
-        ClaimsPrincipal user = services.GetRequiredService<IHttpContextAccessor>().HttpContext!.User;
+        ClaimsPrincipal user = http.User;
         if (!user.HasScope(scope)) {
             CallToolResult insufficient = Error("This operation needs additional FoodDiary permission.");
             insufficient.Meta = new JsonObject {
                 ["mcp/www_authenticate"] = new JsonArray(JsonValue.Create(
-                    "Bearer resource_metadata=\"" + metadata + "\", error=\"insufficient_scope\", scope=\"" + scope + "\"")),
+                    "Bearer resource_metadata=\"" + (isAdmin ? adminMetadata : metadata) + "\", error=\"insufficient_scope\", scope=\"" + scope + "\"")),
             };
             return insufficient;
+        }
+        if (isAdmin) {
+            return await next(context, cancellationToken);
         }
 
         Guid owner = RecipePluginAccess.GetOwner(user);
@@ -120,7 +162,7 @@ public static class McpIntegrationPresentationExtensions {
         return result;
     }
 
-    private static string? ScopeFor(string tool) => tool switch {
+    private static string? RecipeScopeFor(string tool) => tool switch {
         RecipePluginAccess.RecipeTool => RecipePluginAccess.RecipeScope,
         RecipePluginAccess.ShoppingListTool => RecipePluginAccess.ShoppingListScope,
         _ => null,

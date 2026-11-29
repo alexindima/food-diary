@@ -51,12 +51,14 @@ public sealed class UpdateAdminUserCommandHandler(
             return Result.Failure<AdminUserModel>(updateResult.Error);
         }
 
-        auditLogger.Log(
-            "admin.user.update",
-            userIdResult.Value,
-            "User",
-            command.UserId.ToString(),
-            $"roles={command.Roles?.Count.ToString() ?? "unchanged"} isActive={command.IsActive?.ToString() ?? "unchanged"}");
+        if (actorUserIdResult.Value is { } actorUserId) {
+            auditLogger.Log(
+                "admin.user.update",
+                actorUserId,
+                "User",
+                command.UserId.ToString(),
+                $"roles={command.Roles?.Count.ToString() ?? "unchanged"} isActive={command.IsActive?.ToString() ?? "unchanged"}");
+        }
 
         return Result.Success(updateResult.Value.ToAdminModel());
     }

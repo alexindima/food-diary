@@ -8,38 +8,38 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 4934,
-    "symbols": 4906,
-    "interfaceImplementationLinks": 223,
+    "sourceFiles": 4970,
+    "symbols": 4943,
+    "interfaceImplementationLinks": 225,
     "dependencyInjectionRegistrations": 81,
     "kinds": {
-      "class": 2533,
-      "enum": 78,
-      "interface": 443,
-      "record": 1694,
+      "class": 2554,
+      "enum": 80,
+      "interface": 445,
+      "record": 1706,
       "record class": 5,
       "record struct": 144,
       "union": 9
     },
     "roles": {
-      "Command": 255,
-      "CommandHandler": 249,
-      "Configuration": 110,
+      "Command": 258,
+      "CommandHandler": 252,
+      "Configuration": 111,
       "Controller": 120,
-      "Entity": 112,
+      "Entity": 113,
       "Event": 20,
       "Factory": 15,
       "Handler": 11,
       "LookupRepository": 3,
       "Mapper": 9,
       "Mapping": 4,
-      "Options": 78,
-      "Other": 2074,
-      "Query": 313,
-      "QueryHandler": 226,
+      "Options": 79,
+      "Other": 2094,
+      "Query": 316,
+      "QueryHandler": 229,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
-      "Repository": 106,
+      "Repository": 108,
       "Request": 190,
       "Response": 286,
       "Service": 183,
@@ -894,7 +894,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 114
+      "line": 115
     },
     {
       "name": "AchievementEvaluationOutboxJob",
@@ -909,6 +909,13 @@
       "role": "Options",
       "path": "FoodDiary.JobManager/Services/AchievementEvaluationOutboxOptions.cs",
       "line": 2
+    },
+    {
+      "name": "AdminMcpDraftCleanupJob",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.JobManager/Services/AdminMcpDraftCleanupJob.cs",
+      "line": 7
     },
     {
       "name": "AtomicCommandReceiptCleanupJob",
@@ -2605,11 +2612,18 @@
       "line": 9
     },
     {
+      "name": "AdminMcpOAuthExtensions",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Web.Api/Extensions/AdminMcpOAuthExtensions.cs",
+      "line": 9
+    },
+    {
       "name": "ApiApplicationBuilderExtensions",
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/ApiApplicationBuilderExtensions.cs",
-      "line": 19
+      "line": 20
     },
     {
       "name": "ApiAuthenticationServiceCollectionExtensions",
@@ -2637,7 +2651,7 @@
       "kind": "class",
       "role": "Handler",
       "path": "FoodDiary.Web.Api/Extensions/ApiExceptionHandler.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "ApiHostServiceCollectionExtensions",
@@ -2686,7 +2700,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/BrowserRequestProtectionMiddleware.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "DevelopmentRuntimeHeadersMiddleware",
@@ -2771,6 +2785,13 @@
       "role": "Other",
       "path": "FoodDiary.Web.Api/HealthChecks/S3HealthCheck.cs",
       "line": 11
+    },
+    {
+      "name": "AdminMcpOptions",
+      "kind": "class",
+      "role": "Options",
+      "path": "FoodDiary.Web.Api/Options/AdminMcpOptions.cs",
+      "line": 2
     },
     {
       "name": "ApiBuildInfoOptions",
@@ -2910,7 +2931,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Program.cs",
-      "line": 30
+      "line": 31
     },
     {
       "name": "NotificationTestScheduler",
@@ -3023,6 +3044,13 @@
       "role": "Other",
       "path": "Modules/Admin/Application.Abstractions/Common/IAdminMailInboxReader.cs",
       "line": 4
+    },
+    {
+      "name": "IAdminMcpOperationRepository",
+      "kind": "interface",
+      "role": "Repository",
+      "path": "Modules/Admin/Application.Abstractions/Common/IAdminMcpOperationRepository.cs",
+      "line": 6
     },
     {
       "name": "IAdminRetentionReader",
@@ -3221,6 +3249,13 @@
       "line": 2
     },
     {
+      "name": "AdminMcpOperationReadModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminMcpOperationReadModel.cs",
+      "line": 4
+    },
+    {
       "name": "AdminRetentionCohort",
       "kind": "record",
       "role": "Other",
@@ -3254,6 +3289,20 @@
       "role": "Other",
       "path": "Modules/Admin/Application.Abstractions/Models/AdminUserRoleAuditEventReadModel.cs",
       "line": 2
+    },
+    {
+      "name": "CleanupAdminMcpDraftsCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommandHandler.cs",
+      "line": 6
+    },
+    {
+      "name": "ConfirmAdminMcpOperationCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "line": 22
     },
     {
       "name": "CreateAdminAchievementDefinitionCommand",
@@ -3471,6 +3520,13 @@
       "role": "Validator",
       "path": "Modules/Admin/Application/Commands/MarkAdminMailInboxMessageRead/MarkAdminMailInboxMessageReadCommandValidator.cs",
       "line": 4
+    },
+    {
+      "name": "PrepareAdminMcpOperationCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "line": 18
     },
     {
       "name": "ReviewContentReportCommand",
@@ -3779,6 +3835,13 @@
       "role": "Other",
       "path": "Modules/Admin/Application/Mappings/AdminLessonMappings.cs",
       "line": 5
+    },
+    {
+      "name": "AdminMcpOperationMappings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Application/Mappings/AdminMcpOperationMappings.cs",
+      "line": 7
     },
     {
       "name": "AdminUserMappings",
@@ -4327,6 +4390,13 @@
       "line": 4
     },
     {
+      "name": "GetAdminMcpOperationQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
+      "line": 15
+    },
+    {
       "name": "GetAdminOutgoingEmailsQuery",
       "kind": "record",
       "role": "Query",
@@ -4495,6 +4565,13 @@
       "line": 8
     },
     {
+      "name": "LookupAdminMcpUserQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/LookupAdminMcpUser/LookupAdminMcpUserQueryHandler.cs",
+      "line": 13
+    },
+    {
       "name": "PreviewAdminAiPromptQuery",
       "kind": "record",
       "role": "Query",
@@ -4523,11 +4600,32 @@
       "line": 12
     },
     {
+      "name": "CleanupAdminMcpDraftsCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Admin/Contracts/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommand.cs",
+      "line": 4
+    },
+    {
+      "name": "ConfirmAdminMcpOperationCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Admin/Contracts/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommand.cs",
+      "line": 6
+    },
+    {
       "name": "ExchangeAdminImpersonationCommand",
       "kind": "record",
       "role": "Command",
       "path": "Modules/Admin/Contracts/Commands/ExchangeAdminImpersonation/ExchangeAdminImpersonationCommand.cs",
       "line": 5
+    },
+    {
+      "name": "PrepareAdminMcpOperationCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Admin/Contracts/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommand.cs",
+      "line": 6
     },
     {
       "name": "SendBugAcknowledgementsCommand",
@@ -4537,11 +4635,60 @@
       "line": 6
     },
     {
+      "name": "AdminMcpOperationErrors",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Errors/AdminMcpOperationErrors.cs",
+      "line": 4
+    },
+    {
       "name": "ImpersonationErrors",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Admin/Contracts/Errors/ImpersonationErrors.cs",
       "line": 4
+    },
+    {
+      "name": "AdminMcpOperationKind",
+      "kind": "enum",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminMcpOperationKind.cs",
+      "line": 2
+    },
+    {
+      "name": "AdminMcpOperationModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminMcpOperationModel.cs",
+      "line": 2
+    },
+    {
+      "name": "AdminMcpOperationStatus",
+      "kind": "enum",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminMcpOperationStatus.cs",
+      "line": 2
+    },
+    {
+      "name": "AdminMcpUserModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminMcpUserModel.cs",
+      "line": 2
+    },
+    {
+      "name": "GetAdminMcpOperationQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Admin/Contracts/Queries/GetAdminMcpOperation/GetAdminMcpOperationQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "LookupAdminMcpUserQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Admin/Contracts/Queries/LookupAdminMcpUser/LookupAdminMcpUserQuery.cs",
+      "line": 6
     },
     {
       "name": "AdminImpersonationSession",
@@ -4551,11 +4698,18 @@
       "line": 5
     },
     {
+      "name": "AdminMcpOperation",
+      "kind": "class",
+      "role": "Entity",
+      "path": "Modules/Admin/Domain/Entities/AdminMcpOperation.cs",
+      "line": 4
+    },
+    {
       "name": "AdminModuleRegistration",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Admin/Infrastructure/AdminModuleRegistration.cs",
-      "line": 11
+      "line": 14
     },
     {
       "name": "AdminImpersonationHandoffService",
@@ -4642,6 +4796,13 @@
       "line": 6
     },
     {
+      "name": "AdminMcpOperationRepository",
+      "kind": "class",
+      "role": "Repository",
+      "path": "Modules/Admin/Infrastructure/Persistence/AdminMcpOperationRepository.cs",
+      "line": 8
+    },
+    {
       "name": "AdminUserDataPurgeParticipant",
       "kind": "class",
       "role": "Other",
@@ -4667,6 +4828,13 @@
       "kind": "class",
       "role": "Configuration",
       "path": "Modules/Admin/PersistenceModel/Configurations/AdminImpersonationSessionConfiguration.cs",
+      "line": 7
+    },
+    {
+      "name": "AdminMcpOperationConfiguration",
+      "kind": "class",
+      "role": "Configuration",
+      "path": "Modules/Admin/PersistenceModel/Configurations/AdminMcpOperationConfiguration.cs",
       "line": 7
     },
     {
@@ -4822,6 +4990,20 @@
       "role": "Controller",
       "path": "Modules/Admin/Presentation/Controllers/AdminUsersController.cs",
       "line": 17
+    },
+    {
+      "name": "AdminMcpConfirmationEndpoints",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Presentation/Extensions/AdminMcpConfirmationEndpoints.cs",
+      "line": 18
+    },
+    {
+      "name": "ConfirmationForm",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Presentation/Extensions/AdminMcpConfirmationEndpoints.cs",
+      "line": 107
     },
     {
       "name": "AdminPresentationServiceCollectionExtensions",
@@ -5606,6 +5788,13 @@
       "role": "Response",
       "path": "Modules/Admin/Presentation/Responses/AdminMailInboxMessageSummaryHttpResponse.cs",
       "line": 2
+    },
+    {
+      "name": "AdminMcpConfirmationPage",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Presentation/Responses/AdminMcpConfirmationPage.cs",
+      "line": 11
     },
     {
       "name": "AdminOutgoingEmailHttpResponse",
@@ -17711,6 +17900,13 @@
       "line": 2
     },
     {
+      "name": "AdminMcpAccess",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/Contracts/Authentication/Common/AdminMcpAccess.cs",
+      "line": 2
+    },
+    {
       "name": "BrowserSessionCredential",
       "kind": "class",
       "role": "Other",
@@ -17730,6 +17926,13 @@
       "role": "Other",
       "path": "Modules/Identity/Contracts/Authentication/Common/EmailVerificationMessage.cs",
       "line": 2
+    },
+    {
+      "name": "IAdminMcpAuthorization",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Identity/Contracts/Authentication/Common/IAdminMcpAuthorization.cs",
+      "line": 4
     },
     {
       "name": "IDelegatedAccessTokenValidator",
@@ -18583,7 +18786,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/RecipePluginConsentPage.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "TelegramAuthenticationIntentHttpResponse",
@@ -18684,6 +18887,20 @@
       "line": 2
     },
     {
+      "name": "AdminMcpAuthorization",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/Presentation/Security/AdminMcpAuthorization.cs",
+      "line": 15
+    },
+    {
+      "name": "AdminMcpAuthorizationSettings",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Identity/Presentation/Security/AdminMcpAuthorizationSettings.cs",
+      "line": 2
+    },
+    {
       "name": "AdminSessionAuthorizationHandler",
       "kind": "class",
       "role": "Handler",
@@ -18730,14 +18947,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "line": 19
+      "line": 20
     },
     {
       "name": "ConsentEndpoint",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "line": 162
+      "line": 247
     },
     {
       "name": "RefreshTokenCookieService",
@@ -20098,11 +20315,32 @@
       "line": 7
     },
     {
+      "name": "AdminMcpLinks",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/McpIntegration/Presentation/Admin/AdminMcpLinks.cs",
+      "line": 2
+    },
+    {
+      "name": "AdminMcpOperator",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/McpIntegration/Presentation/Admin/AdminMcpOperator.cs",
+      "line": 2
+    },
+    {
+      "name": "AdminMcpTools",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/McpIntegration/Presentation/Admin/AdminMcpTools.cs",
+      "line": 18
+    },
+    {
       "name": "McpIntegrationPresentationExtensions",
       "kind": "class",
       "role": "Other",
       "path": "Modules/McpIntegration/Presentation/Extensions/McpIntegrationPresentationExtensions.cs",
-      "line": 19
+      "line": 20
     },
     {
       "name": "IMealPlanCatalogRecipeReader",
@@ -27903,6 +28141,13 @@
       "line": 4
     },
     {
+      "name": "GetUserAdministrationStateQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Users/Application/Queries/GetUserAdministrationState/GetUserAdministrationStateQueryHandler.cs",
+      "line": 7
+    },
+    {
       "name": "GetUserAdministrationSummaryQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -28547,6 +28792,13 @@
       "line": 4
     },
     {
+      "name": "UserAdministrationStateModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Models/UserAdministrationStateModel.cs",
+      "line": 4
+    },
+    {
       "name": "UserAdminReadModel",
       "kind": "record",
       "role": "Other",
@@ -28789,6 +29041,13 @@
       "kind": "record",
       "role": "Query",
       "path": "Modules/Users/Contracts/Queries/GetFilteredUsersForAdministration/GetFilteredUsersForAdministrationQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetUserAdministrationStateQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Users/Contracts/Queries/GetUserAdministrationState/GetUserAdministrationStateQuery.cs",
       "line": 6
     },
     {
@@ -34478,6 +34737,20 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IAdminMcpAuthorization",
+      "interfacePath": "Modules/Identity/Contracts/Authentication/Common/IAdminMcpAuthorization.cs",
+      "implementation": "AdminMcpAuthorization",
+      "implementationPath": "Modules/Identity/Presentation/Security/AdminMcpAuthorization.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IAdminMcpOperationRepository",
+      "interfacePath": "Modules/Admin/Application.Abstractions/Common/IAdminMcpOperationRepository.cs",
+      "implementation": "AdminMcpOperationRepository",
+      "implementationPath": "Modules/Admin/Infrastructure/Persistence/AdminMcpOperationRepository.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IAdminRetentionReader",
       "interfacePath": "Modules/Admin/Application.Abstractions/Common/IAdminRetentionReader.cs",
       "implementation": "AdminRetentionReader",
@@ -36010,7 +36283,7 @@
       "implementation": "HangfireRecurringJobRegistrationVerifier",
       "lifetime": "Singleton",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 104
+      "line": 105
     },
     {
       "service": "IEmailVerificationNotifier",
@@ -36038,7 +36311,7 @@
       "implementation": "JobExecutionStateTracker",
       "lifetime": "Singleton",
       "path": "FoodDiary.JobManager/Services/JobManagerServiceCollectionExtensions.cs",
-      "line": 135
+      "line": 136
     },
     {
       "service": "IIdempotencyStore",
@@ -36066,7 +36339,7 @@
       "implementation": "RedisIdempotencyStore",
       "lifetime": "Singleton",
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "line": 235
+      "line": 236
     },
     {
       "service": "IAdminDashboardReadService",

@@ -11,6 +11,23 @@ namespace FoodDiary.Modules.Admin.Infrastructure.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class AdminPersistenceRegistrationTests {
     [Fact]
+    public void WorkerRegistration_ResolvesOnlyTheAdminCleanupHandler() {
+        var services = new ServiceCollection();
+        services.AddAdminPersistence().AddAdminMcpDraftCleanup().AddAdminMcpDraftCleanup();
+        services.AddScoped(static _ => new AdminDbContext(new DbContextOptionsBuilder<AdminDbContext>()
+            .UseNpgsql("Host=localhost;Database=unused")
+            .Options));
+
+        ServiceDescriptor cleanup = Assert.Single(services,
+            descriptor => string.Equals(descriptor.ImplementationType?.Name, "CleanupAdminMcpDraftsCommandHandler", StringComparison.Ordinal));
+        Assert.DoesNotContain(services,
+            descriptor => string.Equals(descriptor.ImplementationType?.Name, "ConfirmAdminMcpOperationCommandHandler", StringComparison.Ordinal));
+        using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+        using IServiceScope scope = provider.CreateScope();
+        Assert.Equal(cleanup.ImplementationType, scope.ServiceProvider.GetRequiredService(cleanup.ServiceType).GetType());
+    }
+
+    [Fact]
     public void ImpersonationWriter_ResolvesWithoutReadComposition() {
         var services = new ServiceCollection();
         services.AddAdminPersistence();

@@ -311,8 +311,8 @@ public sealed partial class RecipePluginOAuthTests {
         QueryHelpers.AddQueryString(RecipePluginAccess.AuthorizationPath,
             parameters.Select(static parameter => new KeyValuePair<string, string?>(parameter.Key, parameter.Value)));
 
-    private static HttpRequestMessage CreateMcpRequest(string token, string method, object parameters) {
-        var request = new HttpRequestMessage(HttpMethod.Post, RecipePluginAccess.ResourcePath);
+    private static HttpRequestMessage CreateMcpRequest(string token, string method, object parameters, string path = RecipePluginAccess.ResourcePath) {
+        var request = new HttpRequestMessage(HttpMethod.Post, path);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         request.Headers.Accept.ParseAdd("application/json, text/event-stream");
         request.Headers.Add("MCP-Protocol-Version", ProtocolVersion);

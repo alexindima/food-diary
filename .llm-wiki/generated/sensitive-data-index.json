@@ -6,10 +6,10 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1835,
+    "candidateFields": 1837,
     "credential": 185,
-    "identity": 217,
-    "health": 838,
+    "identity": 221,
+    "health": 836,
     "financial": 169,
     "privateContent": 426,
     "boundaryFiles": 253,
@@ -1377,10 +1377,10 @@
     },
     {
       "category": "financial",
-      "name": "BillingWebhookInbox",
-      "type": "BillingRenewal,",
+      "name": "BillingRenewal",
+      "type": "UsersCleanup,",
       "path": "FoodDiary.JobManager/Services/RecurringJobIds.cs",
-      "line": 30
+      "line": 31
     },
     {
       "category": "financial",
@@ -2634,20 +2634,6 @@
       "type": "IQueryable<CycleConsent>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
       "line": 126
-    },
-    {
-      "category": "health",
-      "name": "FastingNotifications",
-      "type": "PaddleNotificationRecovery,",
-      "path": "FoodDiary.JobManager/Services/RecurringJobIds.cs",
-      "line": 34
-    },
-    {
-      "category": "health",
-      "name": "FastingTelemetryCleanup",
-      "type": "MarketingAttributionCleanup,",
-      "path": "FoodDiary.JobManager/Services/RecurringJobIds.cs",
-      "line": 42
     },
     {
       "category": "health",
@@ -8370,17 +8356,10 @@
     },
     {
       "category": "identity",
-      "name": "BillingCancellationTelegram",
-      "type": "BillingCancellationEmail,",
+      "name": "BillingCancellationEmail",
+      "type": "BillingWebhookInbox,",
       "path": "FoodDiary.JobManager/Services/RecurringJobIds.cs",
-      "line": 32
-    },
-    {
-      "category": "identity",
-      "name": "EmailOutbox",
-      "type": "ImageObjectDeletionOutbox,",
-      "path": "FoodDiary.JobManager/Services/RecurringJobIds.cs",
-      "line": 36
+      "line": 33
     },
     {
       "category": "identity",
@@ -8510,6 +8489,13 @@
     },
     {
       "category": "identity",
+      "name": "TargetEmail",
+      "type": "string?",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminMcpOperationReadModel.cs",
+      "line": 8
+    },
+    {
+      "category": "identity",
       "name": "ActorEmail",
       "type": "string?",
       "path": "Modules/Admin/Application.Abstractions/Models/AdminUserRoleAuditEventReadModel.cs",
@@ -8615,6 +8601,20 @@
     },
     {
       "category": "identity",
+      "name": "Email",
+      "type": "string?",
+      "path": "Modules/Admin/Contracts/Models/AdminMcpUserModel.cs",
+      "line": 3
+    },
+    {
+      "category": "identity",
+      "name": "Email",
+      "type": "string",
+      "path": "Modules/Admin/Contracts/Queries/LookupAdminMcpUser/LookupAdminMcpUserQuery.cs",
+      "line": 7
+    },
+    {
+      "category": "identity",
       "name": "ActorIpAddress",
       "type": "string?",
       "path": "Modules/Admin/Domain/Entities/AdminImpersonationSession.cs",
@@ -8625,6 +8625,13 @@
       "name": "ActorUserAgent",
       "type": "string?",
       "path": "Modules/Admin/Domain/Entities/AdminImpersonationSession.cs",
+      "line": 11
+    },
+    {
+      "category": "identity",
+      "name": "TargetEmail",
+      "type": "string?",
+      "path": "Modules/Admin/Domain/Entities/AdminMcpOperation.cs",
       "line": 11
     },
     {
@@ -9494,6 +9501,13 @@
       "type": "bool",
       "path": "Modules/Users/Contracts/Models/UserAdminCreateModel.cs",
       "line": 12
+    },
+    {
+      "category": "identity",
+      "name": "Email",
+      "type": "string?",
+      "path": "Modules/Users/Contracts/Models/UserAdministrationStateModel.cs",
+      "line": 7
     },
     {
       "category": "identity",

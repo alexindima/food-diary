@@ -104,6 +104,7 @@ public sealed class PersistenceTransactionGuardrailTests {
         string infrastructureRoot = ArchitectureTestPaths.FromRoot("FoodDiary.Infrastructure");
         string identityLoginEvents = ArchitectureTestPaths.FromRoot("Modules", "Identity", "Infrastructure", "Persistence", "Users", "UserLoginEventRepository.cs");
         string recipePublicationStore = ArchitectureTestPaths.FromRoot("Modules", "Recipes", "Infrastructure", "Moderation", "RecipePublicationStore.cs");
+        string adminMcpOperationStore = ArchitectureTestPaths.FromRoot("Modules", "Admin", "Infrastructure", "Persistence", "AdminMcpOperationRepository.cs");
         string[] allowedFiles = [
             // ADR 0052: only shared receipts are deleted for expired-key replacement, bounded retention and owner purge.
             ArchitectureTestPaths.FromRoot("Shared", "FoodDiary.Persistence.Runtime", "Persistence", "Shared", "EfAtomicCommandExecutor.cs"),
@@ -121,6 +122,7 @@ public sealed class PersistenceTransactionGuardrailTests {
             ArchitectureTestPaths.FromRoot("Modules", "Identity", "Infrastructure", "Persistence", "Authentication", "IdentityUserDataPurgeParticipant.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Identity", "Infrastructure", "Persistence", "Users", "RefreshTokenSessionRepository.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Users", "Infrastructure", "Persistence", "Users", "UserCleanupService.cs"),
+            adminMcpOperationStore,
             ArchitectureTestPaths.FromRoot("Modules", "Admin", "Infrastructure", "Persistence", "AdminUserDataPurgeParticipant.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Ai", "Infrastructure", "Persistence", "AiUserDataPurgeParticipant.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "BodyMetrics", "Infrastructure", "Persistence", "BodyMetricsUserDataPurgeParticipant.cs"),
@@ -159,6 +161,7 @@ public sealed class PersistenceTransactionGuardrailTests {
             .Order(StringComparer.Ordinal)];
 
         Assert.Empty(violations);
+        Assert.Equal(["DeleteExpiredDraftBatchAsync.ExecuteDeleteAsync"], ReadBulkMutationMethods(adminMcpOperationStore));
         // The persistence capability manifest also pins the reviewed source fingerprint.
         Assert.Equal(
             ["CancelAsync.ExecuteUpdateAsync", "SupersedeAsync.ExecuteUpdateAsync"],

@@ -10,8 +10,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../Admin/Contracts/FoodDiary.Modules.Admin.Contracts.csproj" />
     <ProjectReference Include="../../Identity/Contracts/FoodDiary.Modules.Identity.Contracts.csproj" />
+    <ProjectReference Include="../../../Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj" />
     <ProjectReference Include="../../../FoodDiary.Presentation.Api/FoodDiary.Presentation.Api.csproj" />
+    <ProjectReference Include="../../../Shared/FoodDiary.Results/FoodDiary.Results.csproj" />
   </ItemGroup>
 
 </Project>

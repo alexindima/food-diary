@@ -81,6 +81,7 @@
     <ProjectReference Include="../Modules/Hydration/Presentation/FoodDiary.Modules.Hydration.Presentation.csproj" />
     <ProjectReference Include="../Modules/Identity/Application.Abstractions/FoodDiary.Modules.Identity.Application.Abstractions.csproj" />
     <ProjectReference Include="../Modules/Identity/Application/FoodDiary.Modules.Identity.Application.csproj" />
+    <ProjectReference Include="../Modules/Identity/Contracts/FoodDiary.Modules.Identity.Contracts.csproj" />
     <ProjectReference Include="../Modules/Identity/Infrastructure/FoodDiary.Modules.Identity.Infrastructure.csproj" />
     <ProjectReference Include="../Modules/Identity/Presentation/FoodDiary.Modules.Identity.Presentation.csproj" />
     <ProjectReference Include="../Modules/Images/Application/FoodDiary.Modules.Images.Application.csproj" />

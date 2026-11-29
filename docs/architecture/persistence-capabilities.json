@@ -322,10 +322,12 @@
       "capabilities": [
         "context:CreateModuleContext",
         "entity:AdminImpersonationSession",
-        "tracked:AdminImpersonationSession"
+        "entity:AdminMcpOperation",
+        "tracked:AdminImpersonationSession",
+        "tracked:AdminMcpOperation"
       ],
-      "reason": "Admin composition supplies only the owned session set to its writer; composed reads stay behind the existing query port.",
-      "technicalSourceSha256": "e5eea3a0e49aa288fa250f8ecc2324686b1c9848b199a5605a10cf8c073b7234"
+      "reason": "Admin composition supplies the owned impersonation session and MCP operation sets to their adapters. Impersonation reads use the existing composed query port, and MCP status uses a no-tracking projection.",
+      "technicalSourceSha256": "7a666f7ba6a6eaf76f2cd8ca551e8a92fe9c548a164708cb763e182b72477482"
     },
     "Modules/Admin/Infrastructure/Persistence/AdminImpersonationSessionRepository.cs": {
       "module": "Admin",
@@ -335,6 +337,15 @@
         "write:AdminImpersonationSession"
       ],
       "reason": "Admin writer receives only its owned impersonation session set. Read handlers consume the separate composed query directly (ADR 0038); the writer has no reader or shared-context dependency."
+    },
+    "Modules/Admin/Infrastructure/Persistence/AdminMcpOperationRepository.cs": {
+      "module": "Admin",
+      "capabilities": [
+        "entity:AdminMcpOperation",
+        "tracked:AdminMcpOperation",
+        "write:AdminMcpOperation"
+      ],
+      "reason": "The adapter works on the owned MCP operation table. It projects status without tracking, stages drafts, locks the operator's matching row for atomic confirmation, and deletes bounded batches of expired unapplied drafts. The owning command retains confirmation transaction and save ownership."
     },
     "Modules/Admin/Infrastructure/Persistence/AdminUserDataPurgeParticipant.cs": {
       "module": "Admin",

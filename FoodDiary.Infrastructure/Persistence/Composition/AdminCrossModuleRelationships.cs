@@ -15,5 +15,15 @@ internal static class AdminCrossModuleRelationships {
             .WithMany()
             .HasForeignKey(x => x.TargetUserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<AdminMcpOperation>().HasOne<User>()
+            .WithMany()
+            .HasForeignKey(x => x.ActorUserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<AdminMcpOperation>().HasOne<User>()
+            .WithMany()
+            .HasForeignKey(x => x.TargetUserId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

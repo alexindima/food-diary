@@ -527,9 +527,10 @@ public partial class AdminFeatureTests {
         var userRepository = new InMemoryUserRepository(
             user,
             availableRoles: [RoleNames.Admin, RoleNames.Premium, RoleNames.Support]);
+        IAuditLogger auditLogger = Substitute.For<IAuditLogger>();
         var handler = new UpdateAdminUserCommandHandler(
             RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
-            new NullAuditLogger(),
+            auditLogger,
             new FixedDateTimeProvider(timestamp));
 
         Result<AdminUserModel> result = await handler.Handle(
@@ -545,6 +546,7 @@ public partial class AdminFeatureTests {
             CancellationToken.None);
 
         ResultAssert.Success(result);
+        auditLogger.Received(1).Log("admin.user.update", actorUserId, "User", user.Id.ToString(), "roles=2 isActive=unchanged");
         Assert.Collection(
             userRepository.RoleAuditEvents.OrderBy(auditEvent => auditEvent.RoleName, StringComparer.Ordinal),
             auditEvent => {

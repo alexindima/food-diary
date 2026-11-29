@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using FoodDiary.Modules.Admin.Presentation.Extensions;
 using FoodDiary.Modules.Notifications.Presentation.Extensions;
 using FoodDiary.Modules.Identity.Presentation.Extensions;
 using FoodDiary.Modules.Identity.Presentation.Security;
@@ -46,8 +47,9 @@ public static class ApiApplicationBuilderExtensions {
             app.UseCors(ApiCompositionConstants.CorsPolicyName);
             app.UseAuthentication();
             RecipePluginOptions? plugin = app.Services.GetService<RecipePluginOptions>();
+            AdminMcpOptions? adminMcp = app.Services.GetService<AdminMcpOptions>();
             if (plugin is not null) {
-                app.UseMcpIntegration(plugin.Issuer!);
+                app.UseMcpIntegration(plugin.Issuer!, adminMcp is not null);
             }
             app.UseRateLimiter();
             app.UseMiddleware<BrowserRequestProtectionMiddleware>();
@@ -58,7 +60,10 @@ public static class ApiApplicationBuilderExtensions {
 
             app.MapOperationalEndpoints();
             if (plugin is not null) {
-                app.MapRecipePluginOAuth(plugin.Issuer!, plugin.WebOrigin!);
+                app.MapRecipePluginOAuth(plugin.Issuer!, plugin.WebOrigin!, app.Services.GetService<AdminMcpAuthorizationSettings>());
+            }
+            if (adminMcp is not null) {
+                app.MapAdminMcpConfirmation(adminMcp.AdminOrigin!, BrowserSessionCookieService.Scheme, adminMcp.OperatorUserId);
             }
             return app
                 .MapPresentationApi()

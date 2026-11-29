@@ -1,0 +1,79 @@
+using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
+using FoodDiary.Modules.Identity.Presentation.Security;
+using FoodDiary.Modules.McpIntegration.Presentation.Admin;
+using FoodDiary.Web.Api.Options;
+using OpenIddict.Abstractions;
+using static OpenIddict.Abstractions.OpenIddictConstants;
+
+namespace FoodDiary.Web.Api.Extensions;
+
+internal static class AdminMcpOAuthExtensions {
+    extension(IServiceCollection services) {
+        public IServiceCollection AddAdminMcpOAuth(IConfiguration configuration, IHostEnvironment? environment) {
+            bool development = environment?.IsDevelopment() == true;
+            if (AdminMcpOptions.ReadEnabled(configuration, development) is not { } options) {
+                return services;
+            }
+            RecipePluginOptions issuerOptions = RecipePluginOptions.ReadEnabled(configuration, development) ??
+                throw new InvalidOperationException("AdminMcp requires the existing FoodDiary OAuth issuer.");
+            if (string.Equals(AdminMcpAccess.ClientId, issuerOptions.ClientId, StringComparison.Ordinal) ||
+                string.Equals(AdminMcpAccess.ClientId, issuerOptions.CodexClientId, StringComparison.Ordinal)) {
+                throw new InvalidOperationException("The AdminMcp OAuth client ID is reserved for the administrative integration.");
+            }
+
+            Uri resource = new(issuerOptions.Issuer!, AdminMcpAccess.ResourcePath);
+            services.AddSingleton(options);
+            services.AddSingleton(new AdminMcpAuthorizationSettings(resource, options.OperatorUserId, options.RedirectUri!));
+            services.AddSingleton(new AdminMcpLinks(options.AdminOrigin!));
+            services.AddScoped<AdminMcpAuthorization>();
+            services.AddScoped<IAdminMcpAuthorization>(provider => provider.GetRequiredService<AdminMcpAuthorization>());
+            services.AddOpenIddict()
+                .AddServer(server => server.RegisterResources(resource))
+                .AddValidation(validation => validation.AddAudiences(resource.AbsoluteUri));
+            return services.AddMcpServer().WithTools<AdminMcpTools>().Services;
+        }
+    }
+
+    extension(WebApplication app) {
+        public async Task InitializeAdminMcpOAuthAsync(CancellationToken cancellationToken) {
+            if (app.Services.GetService<AdminMcpOptions>() is not { } options) {
+                return;
+            }
+
+            await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
+            string resource = scope.ServiceProvider.GetRequiredService<AdminMcpAuthorizationSettings>().Resource.AbsoluteUri;
+            IOpenIddictScopeManager scopes = scope.ServiceProvider.GetRequiredService<IOpenIddictScopeManager>();
+            foreach (string name in AdminMcpAccess.Scopes) {
+                if (await scopes.FindByNameAsync(name, cancellationToken) is null) {
+                    await scopes.CreateAsync(new OpenIddictScopeDescriptor { Name = name, Resources = { resource } }, cancellationToken);
+                }
+            }
+
+            IOpenIddictApplicationManager applications = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+            var client = new OpenIddictApplicationDescriptor {
+                ClientId = AdminMcpAccess.ClientId,
+                ClientType = ClientTypes.Public,
+                DisplayName = "FoodDiary Admin for Codex",
+                RedirectUris = { options.RedirectUri! },
+                Permissions = {
+                    Permissions.Endpoints.Authorization, Permissions.Endpoints.Token, Permissions.Endpoints.Revocation,
+                    Permissions.GrantTypes.AuthorizationCode, Permissions.GrantTypes.RefreshToken,
+                    Permissions.ResponseTypes.Code, Permissions.Prefixes.Resource + resource,
+                },
+                Requirements = { Requirements.Features.ProofKeyForCodeExchange },
+            };
+            client.Permissions.UnionWith(AdminMcpAccess.Scopes.Select(name => Permissions.Prefixes.Scope + name));
+            if (await applications.FindByClientIdAsync(AdminMcpAccess.ClientId, cancellationToken) is not { } current) {
+                await applications.CreateAsync(client, cancellationToken);
+                return;
+            }
+            if (!string.Equals(await applications.GetClientTypeAsync(current, cancellationToken), ClientTypes.Public, StringComparison.Ordinal) ||
+                !client.Permissions.SetEquals(await applications.GetPermissionsAsync(current, cancellationToken)) ||
+                !client.Requirements.SetEquals(await applications.GetRequirementsAsync(current, cancellationToken)) ||
+                (await applications.GetRedirectUrisAsync(current, cancellationToken)) is not [string redirect] ||
+                !string.Equals(redirect, options.RedirectUri!.AbsoluteUri, StringComparison.Ordinal)) {
+                throw new InvalidOperationException("The registered AdminMcp client differs from the configured OAuth client.");
+            }
+        }
+    }
+}

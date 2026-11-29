@@ -63,6 +63,9 @@ public sealed class UserRepositoryDefaultMethodTests {
             throw new NotSupportedException();
         public Task<UserManualPremiumGrantModel?> GetManualPremiumGrantAsync(UserId id, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
+
+        public Task<UserAdministrationStateModel?> GetAdministrationStateAsync(UserId? id, string? email, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
         public Task<(IReadOnlyList<User> Items, int TotalItems)> GetPagedAsync(
             string? search,
             int page,

@@ -12,6 +12,36 @@ namespace FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 public sealed class UserAdministrationReadRepository(DbSet<User> users, DbSet<UserRole> userRoles, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IUserAdminReadRepository, IUserAdminReadModelRepository {
     private const string LikeEscapeCharacter = "\\";
 
+    public async Task<UserAdministrationStateModel?> GetAdministrationStateAsync(UserId? id, string? email, CancellationToken cancellationToken) {
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+
+        IQueryable<User> candidates = users.AsNoTracking().Where(user => user.Id != SystemContentOwner.Id && user.DeletedAt == null);
+        if (id is { } userId) {
+            candidates = candidates.Where(user => user.Id == userId);
+        } else if (!string.IsNullOrWhiteSpace(email)) {
+            string normalizedEmail = email.Trim().ToLowerInvariant();
+            candidates = candidates.Where(user => user.Email == normalizedEmail);
+        } else {
+            return null;
+        }
+
+        var state = await candidates.Select(user => new {
+            user.Id,
+            user.Email,
+            user.IsActive,
+            IsOwner = user.UserRoles.Any(membership => membership.Role.Name == RoleNames.Owner),
+            user.SecurityVersion,
+            user.ManualPremiumEndsAtUtc,
+            HasAssignedPremium = user.UserRoles.Any(membership => membership.Role.Name == RoleNames.Premium),
+            user.PremiumAccessEndsAtUtc,
+        }).SingleOrDefaultAsync(cancellationToken);
+        return state is null ? null : new UserAdministrationStateModel(
+            state.Id, state.Email, state.IsActive, state.IsOwner, state.SecurityVersion, state.ManualPremiumEndsAtUtc,
+            state.HasAssignedPremium, state.PremiumAccessEndsAtUtc);
+    }
+
     public async Task<UserManualPremiumGrantModel?> GetManualPremiumGrantAsync(UserId id, CancellationToken cancellationToken) {
         if (synchronizeTransactionAsync is not null) {
             await synchronizeTransactionAsync(cancellationToken);

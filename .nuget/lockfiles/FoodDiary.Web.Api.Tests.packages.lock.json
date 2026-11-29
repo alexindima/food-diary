@@ -766,6 +766,7 @@
           "FoodDiary.Authentication.Contracts": "[1.0.0, )",
           "FoodDiary.Email.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Admin.Application.Abstractions": "[1.0.0, )",
+          "FoodDiary.Modules.Admin.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Fasting.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Gamification.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Marketing.Contracts": "[1.0.0, )",
@@ -2253,8 +2254,11 @@
       "fooddiary.modules.mcpintegration.presentation": {
         "type": "Project",
         "dependencies": {
+          "FoodDiary.Mediator": "[1.0.0, )",
+          "FoodDiary.Modules.Admin.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Identity.Contracts": "[1.0.0, )",
           "FoodDiary.Presentation.Api": "[1.0.0, )",
+          "FoodDiary.Results": "[1.0.0, )",
           "ModelContextProtocol.AspNetCore": "[2.2.0, )",
           "OpenIddict.Validation.AspNetCore": "[7.7.2, )"
         }
@@ -3581,6 +3585,7 @@
           "FoodDiary.Modules.Hydration.Presentation": "[1.0.0, )",
           "FoodDiary.Modules.Identity.Application": "[1.0.0, )",
           "FoodDiary.Modules.Identity.Application.Abstractions": "[1.0.0, )",
+          "FoodDiary.Modules.Identity.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Identity.Infrastructure": "[1.0.0, )",
           "FoodDiary.Modules.Identity.Presentation": "[1.0.0, )",
           "FoodDiary.Modules.Images.Application": "[1.0.0, )",

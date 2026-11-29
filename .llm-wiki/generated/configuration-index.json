@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "optionTypes": 71,
+    "optionTypes": 72,
     "configurationFiles": 8,
     "configurationKeys": 305,
     "environmentVariables": 188
@@ -26,6 +26,17 @@
         "ReadApiKey"
       ],
       "path": "Modules/Admin/Infrastructure/Integrations/BugTriage/AdminBugTriageOptions.cs"
+    },
+    {
+      "type": "AdminMcpOptions",
+      "section": "AdminMcp",
+      "properties": [
+        "AdminOrigin",
+        "Enabled",
+        "OperatorUserId",
+        "RedirectUri"
+      ],
+      "path": "FoodDiary.Web.Api/Options/AdminMcpOptions.cs"
     },
     {
       "type": "ApiBuildInfoOptions",

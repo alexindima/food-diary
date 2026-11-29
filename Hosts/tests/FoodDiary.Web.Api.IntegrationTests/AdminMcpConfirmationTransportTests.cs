@@ -1,0 +1,148 @@
+using System.Net;
+using System.Security.Claims;
+using FoodDiary.Mediator;
+using FoodDiary.Modules.Admin.Contracts.Commands.ConfirmAdminMcpOperation;
+using FoodDiary.Modules.Admin.Contracts.Models;
+using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpOperation;
+using FoodDiary.Modules.Admin.Presentation.Extensions;
+using FoodDiary.Modules.Identity.Presentation.Security;
+using FoodDiary.Presentation.Api.Authorization;
+using FoodDiary.Results;
+using FoodDiary.Web.Api.Extensions;
+using FoodDiary.Web.Api.Options;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using CorsOptionsFactory = Microsoft.Extensions.Options.Options;
+
+namespace FoodDiary.Web.Api.IntegrationTests;
+
+[ExcludeFromCodeCoverage]
+public sealed class AdminMcpConfirmationTransportTests {
+    private static readonly Uri AdminOrigin = new("https://admin.fooddiary.example");
+    private const string TokenField = "__RequestVerificationToken";
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReviewRequiresAdminAndMutationRequiresTheBrowserForm(bool concurrentChange) {
+        var actorId = Guid.NewGuid();
+        var operationId = Guid.NewGuid();
+        var get = new GetAdminMcpOperationQuery(actorId, operationId);
+        var confirm = new ConfirmAdminMcpOperationCommand(actorId, operationId);
+        var operation = new AdminMcpOperationModel(operationId, AdminMcpOperationKind.ExtendManualPremium,
+            AdminMcpOperationStatus.Pending, new AdminMcpUserModel(Guid.NewGuid(), "member@example.test", IsActive: true, ManualPremiumEndsAtUtc: null),
+            "<script>review</script>", DateTimeOffset.UtcNow.AddDays(7), DateTimeOffset.UtcNow.AddMinutes(15), AppliedAtUtc: null) {
+            AssignedPremiumAlreadyCoversRequestedEnd = true,
+        };
+        ISender sender = Substitute.For<ISender>();
+        sender.Send(get, Arg.Any<CancellationToken>()).Returns(Result.Success(operation));
+        sender.Send(confirm, Arg.Any<CancellationToken>()).Returns(_ => concurrentChange
+            ? Task.FromException<Result<AdminMcpOperationModel>>(new DbUpdateConcurrencyException())
+            : Task.FromResult(Result.Success(operation with { Status = AdminMcpOperationStatus.Applied })));
+        WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Production" });
+        builder.Configuration["AllowedHosts"] = "*";
+        builder.WebHost.UseTestServer();
+        builder.Services.AddSingleton(sender);
+        builder.Services.AddAntiforgery();
+        builder.Services.AddAuthorization();
+        builder.Services.AddProblemDetails();
+        builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+        builder.Services.AddSingleton(CorsOptionsFactory.Create(new ApiCorsOptions { Origins = ["https://fooddiary.example"] }));
+        await using WebApplication app = builder.Build();
+        app.UseExceptionHandler();
+        app.UseRequestLocalization(options => options.SetDefaultCulture("en").AddSupportedCultures("ru", "en").AddSupportedUICultures("ru", "en"));
+        app.Use((context, next) => {
+            string scheme = context.Request.Headers["X-Test-Authentication"].ToString();
+            if (scheme.Length > 0) {
+                Guid authenticatedActor = context.Request.Headers["X-Test-Other-Admin"] == "1" ? operation.Target.UserId : actorId;
+                context.User = new ClaimsPrincipal(new ClaimsIdentity([
+                    new Claim(ClaimTypes.NameIdentifier, authenticatedActor.ToString("D")),
+                    new Claim(ClaimTypes.Role, PresentationRoleNames.Admin),
+                ], scheme));
+            }
+            return next(context);
+        });
+        app.UseMiddleware<BrowserRequestProtectionMiddleware>();
+        app.MapAdminMcpConfirmation(AdminOrigin, BrowserSessionCookieService.Scheme, actorId);
+        await app.StartAsync(CancellationToken.None);
+        using HttpClient client = app.GetTestClient();
+        client.BaseAddress = AdminOrigin;
+        string path = $"/api/admin/mcp/operations/{operationId:D}";
+
+        client.DefaultRequestHeaders.Add("X-Test-Authentication", "Bearer");
+        using HttpResponseMessage denied = await client.GetAsync(path, CancellationToken.None);
+        Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+        client.DefaultRequestHeaders.Remove("X-Test-Authentication");
+        client.DefaultRequestHeaders.Add("X-Test-Authentication", BrowserSessionCookieService.Scheme);
+        using HttpResponseMessage wrongHost = await client.GetAsync(new Uri($"https://fooddiary.example{path}"), CancellationToken.None);
+        Assert.Equal(HttpStatusCode.NotFound, wrongHost.StatusCode);
+        client.DefaultRequestHeaders.Add("X-Test-Other-Admin", "1");
+        using HttpResponseMessage otherAdmin = await client.GetAsync(path, CancellationToken.None);
+        Assert.Equal(HttpStatusCode.Forbidden, otherAdmin.StatusCode);
+        client.DefaultRequestHeaders.Remove("X-Test-Other-Admin");
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("ru");
+        using HttpResponseMessage preview = await client.GetAsync(path, CancellationToken.None);
+        string html = await preview.Content.ReadAsStringAsync(CancellationToken.None);
+        Assert.Multiple(
+            () => Assert.Equal(HttpStatusCode.OK, preview.StatusCode),
+            () => Assert.True(preview.Headers.CacheControl?.NoStore),
+            () => Assert.Contains("Продление ручного Premium", html, StringComparison.Ordinal),
+            () => Assert.Contains("У пользователя уже есть Premium как минимум до указанной даты.", html, StringComparison.Ordinal),
+            () => Assert.Contains("member@example.test", html, StringComparison.Ordinal),
+            () => Assert.Contains("&lt;script&gt;review&lt;/script&gt;", html, StringComparison.Ordinal));
+        await sender.DidNotReceive().Send(confirm, Arg.Any<CancellationToken>());
+        string cookie = Assert.Single(preview.Headers.GetValues("Set-Cookie")).Split(';', 2)[0];
+        string token = ReadFormToken(html);
+
+        using HttpResponseMessage crossOrigin = await PostAsync(client, path, cookie, "https://fooddiary.example", token);
+        using HttpResponseMessage noToken = await PostAsync(client, path, cookie, AdminOrigin.GetLeftPart(UriPartial.Authority), string.Empty);
+        Assert.Multiple(
+            () => Assert.Equal(HttpStatusCode.Forbidden, crossOrigin.StatusCode),
+            () => Assert.Equal(HttpStatusCode.BadRequest, noToken.StatusCode));
+        await sender.DidNotReceive().Send(confirm, Arg.Any<CancellationToken>());
+
+        using HttpResponseMessage approved = await PostAsync(client, path, cookie, AdminOrigin.GetLeftPart(UriPartial.Authority), token);
+        await sender.Received(1).Send(confirm, Arg.Any<CancellationToken>());
+        if (!concurrentChange) {
+            Assert.Multiple(
+                () => Assert.Equal(HttpStatusCode.SeeOther, approved.StatusCode),
+                () => Assert.Equal(path, approved.Headers.Location?.OriginalString));
+            return;
+        }
+
+        string conflict = await approved.Content.ReadAsStringAsync(CancellationToken.None);
+        Assert.Multiple(
+            () => Assert.Equal(HttpStatusCode.Conflict, approved.StatusCode),
+            () => Assert.Equal("text/html", approved.Content.Headers.ContentType?.MediaType),
+            () => Assert.True(approved.Headers.CacheControl?.NoStore),
+            () => Assert.Contains("Данные изменились во время подтверждения.", conflict, StringComparison.Ordinal),
+            () => Assert.Contains($"href=\"{path}\"", conflict, StringComparison.Ordinal));
+
+        sender.Send(get, Arg.Any<CancellationToken>()).Returns(Result.Success(operation with { Status = AdminMcpOperationStatus.Stale }));
+        using HttpResponseMessage refreshed = await client.GetAsync(path, CancellationToken.None);
+        string refreshedHtml = await refreshed.Content.ReadAsStringAsync(CancellationToken.None);
+        Assert.Multiple(
+            () => Assert.Equal(HttpStatusCode.OK, refreshed.StatusCode),
+            () => Assert.Contains("Данные изменились. Подготовь операцию заново в Codex.", refreshedHtml, StringComparison.Ordinal),
+            () => Assert.DoesNotContain("<form", refreshedHtml, StringComparison.Ordinal));
+    }
+
+    private static string ReadFormToken(string html) {
+        string marker = $"name=\"{TokenField}\" value=\"";
+        int index = html.IndexOf(marker, StringComparison.Ordinal);
+        Assert.True(index >= 0, "The pending confirmation must include an antiforgery token.");
+        string tail = html[(index + marker.Length)..];
+        return tail[..tail.IndexOf('"', StringComparison.Ordinal)];
+    }
+
+    private static async Task<HttpResponseMessage> PostAsync(HttpClient client, string path, string cookie, string origin, string token) {
+        using var request = new HttpRequestMessage(HttpMethod.Post, path) {
+            Content = new FormUrlEncodedContent([new(TokenField, token), new("decision", "approve")]),
+        };
+        request.Headers.Add("Cookie", cookie);
+        request.Headers.Add("Origin", origin);
+        return await client.SendAsync(request, CancellationToken.None);
+    }
+}

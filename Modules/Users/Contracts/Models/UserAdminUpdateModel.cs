@@ -11,4 +11,5 @@ public sealed record UserAdminUpdateModel(
     long? AiInputTokenLimit,
     long? AiOutputTokenLimit,
     UserId? ActorUserId,
-    DateTime UpdatedAtUtc);
+    DateTime UpdatedAtUtc,
+    long? ExpectedSecurityVersion = null);

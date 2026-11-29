@@ -1,5 +1,6 @@
 using FoodDiary.Modules.Identity.Presentation.Security;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
+using FoodDiary.Modules.Admin.Presentation.Extensions;
 using FoodDiary.Presentation.Api.Responses;
 using FoodDiary.Web.Api.Options;
 using Microsoft.Extensions.Options;
@@ -16,8 +17,10 @@ public sealed class BrowserRequestProtectionMiddleware(RequestDelegate next) {
         bool browser = context.User.Identity?.IsAuthenticated == true &&
             (string.Equals(context.User.Identity.AuthenticationType, BrowserSessionCookieService.Scheme, StringComparison.Ordinal) || ImpersonationCookieService.HasContext(context));
         bool unsafeMethod = !HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method) && !HttpMethods.IsOptions(context.Request.Method);
-        bool oauthConsentForm = context.GetEndpoint()?.Metadata.GetMetadata<RecipePluginOAuthEndpoints.ConsentEndpoint>() is not null;
-        if (!bearer && (browser || authEntry) && unsafeMethod && !oauthConsentForm &&
+        EndpointMetadataCollection? metadata = context.GetEndpoint()?.Metadata;
+        bool antiforgeryForm = metadata?.GetMetadata<RecipePluginOAuthEndpoints.ConsentEndpoint>() is not null ||
+            metadata?.GetMetadata<AdminMcpConfirmationEndpoints.ConfirmationForm>() is not null;
+        if (!bearer && (browser || authEntry) && unsafeMethod && !antiforgeryForm &&
             context.Request.Headers.XRequestedWith != "XMLHttpRequest") {
             await RejectAsync(context, context.RequestAborted);
             return;

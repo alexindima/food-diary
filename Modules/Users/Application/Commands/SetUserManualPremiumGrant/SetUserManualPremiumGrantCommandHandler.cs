@@ -31,6 +31,9 @@ public sealed class SetUserManualPremiumGrantCommandHandler(
         if (user is null || user.DeletedAt is not null) {
             return Result.Failure<UserManualPremiumGrantModel>(UserErrors.NotFound(request.UserId));
         }
+        if (request.ExpectedSecurityVersion is { } expectedVersion && user.SecurityVersion != expectedVersion) {
+            return Result.Failure<UserManualPremiumGrantModel>(UserErrors.AdministrationStateChanged);
+        }
         user.SetManualPremiumGrant(end, reason);
         await userWriteRepository.UpdateAsync(user, cancellationToken);
         return Result.Success(new UserManualPremiumGrantModel(user.ManualPremiumEndsAtUtc, user.ManualPremiumReason));

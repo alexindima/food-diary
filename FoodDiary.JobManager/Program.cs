@@ -71,6 +71,7 @@ builder.Services.AddInfrastructure(builder.Configuration)
     .AddRecipesPersistence()
     .AddRecipePublicationWorker(builder.Configuration)
     .AddAdminPersistence()
+    .AddAdminMcpDraftCleanup()
     .AddIdentityPersistence()
     .AddIdentityAuthenticationInfrastructure()
     .AddProductsPersistence();
