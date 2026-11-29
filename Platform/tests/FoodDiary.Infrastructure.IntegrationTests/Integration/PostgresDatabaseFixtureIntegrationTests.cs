@@ -4,7 +4,7 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
-public sealed class PostgresDatabaseFixtureIntegrationTests(PostgresContainerFixture postgres, PostgresDatabaseFixture databaseFixture) {
+public sealed class PostgresDatabaseFixtureIntegrationTests(PostgresDatabaseCollection.ContainerFixture postgres, PostgresDatabaseFixture databaseFixture) {
     [RequiresDockerFact]
     public async Task DisposeAsync_DropsOnlyDatabasesCreatedByTheDisposedFixture() {
         string retained = await databaseFixture.CreateIsolatedDatabaseAsync();

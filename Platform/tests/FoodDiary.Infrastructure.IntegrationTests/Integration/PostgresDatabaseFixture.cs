@@ -7,7 +7,7 @@ using Npgsql;
 namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 [ExcludeFromCodeCoverage]
-public sealed class PostgresDatabaseFixture(PostgresContainerFixture postgres) : IAsyncLifetime {
+public sealed class PostgresDatabaseFixture(PostgresDatabaseCollection.ContainerFixture postgres) : IAsyncLifetime {
     private readonly ConcurrentQueue<string> _databases = new();
 
     public Task InitializeAsync() => Task.CompletedTask;
