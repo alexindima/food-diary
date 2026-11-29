@@ -28,13 +28,12 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 [ExcludeFromCodeCoverage]
 public sealed class SharedAdminContextCompositionIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     [RequiresDockerFact]
-    public async Task SharedSaveAndPurgePreserveSessionOwnershipAsync() {
+    public async Task SharedSaveAndPurgePreserveAdminOwnershipAsync() {
         await using FoodDiaryDbContext central = await databaseFixture.CreateDbContextAsync();
         await using ServiceProvider provider = CreateProvider(central);
         AdminDbContext owned = provider.GetRequiredService<AdminDbContext>();
-        Assert.Equal(2, owned.Model.GetEntityTypes().Count());
-        Assert.NotNull(owned.Model.FindEntityType(typeof(AdminImpersonationSession)));
-        Assert.NotNull(owned.Model.FindEntityType(typeof(BugAcknowledgementReceipt)));
+        Type[] expectedOwnedTypes = [typeof(AdminImpersonationSession), typeof(AdminMcpOperation), typeof(BugAcknowledgementReceipt)];
+        Assert.Equal(expectedOwnedTypes, owned.Model.GetEntityTypes().Select(entity => entity.ClrType).OrderBy(type => type.Name, StringComparer.Ordinal));
         Assert.Same(central.Database.GetDbConnection(), owned.Database.GetDbConnection());
         var actor = User.Create($"admin-context-{Guid.NewGuid():N}@example.com", "hash");
         var target = User.Create($"admin-target-{Guid.NewGuid():N}@example.com", "hash");
@@ -42,9 +41,16 @@ public sealed class SharedAdminContextCompositionIntegrationTests(PostgresDataba
         IAdminImpersonationSessionWriteRepository repository = provider.GetRequiredService<IAdminImpersonationSessionWriteRepository>();
         await repository.AddAsync(AdminImpersonationSession.Start(actor.Id, target.Id, "Investigating support ticket",
             actorIpAddress: null, actorUserAgent: null, DateTime.UtcNow));
+        IAdminMcpOperationRepository operations = provider.GetRequiredService<IAdminMcpOperationRepository>();
+        var draft = AdminMcpOperation.Prepare(actor.Id, target.Id, target.Email, target.IsActive, target.SecurityVersion,
+            targetManualPremiumEndsAtUtc: null, "Investigating support ticket", premiumEndsAtUtc: null, DateTimeOffset.UtcNow.AddMinutes(10));
+        await operations.AddAsync(draft, CancellationToken.None);
         Assert.Empty(central.ChangeTracker.Entries<AdminImpersonationSession>());
+        Assert.Empty(central.ChangeTracker.Entries<AdminMcpOperation>());
+        Assert.Same(draft, Assert.Single(owned.ChangeTracker.Entries<AdminMcpOperation>()).Entity);
         await provider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
         Assert.Equal(1, (await provider.GetRequiredService<IAdminImpersonationSessionQuery>().GetPagedAsync(1, 10, search: null)).TotalItems);
+        Assert.NotNull(await operations.FindAsync(actor.Id, draft.Id, CancellationToken.None));
         await using (IDbContextTransaction transaction = await central.Database.BeginTransactionAsync()) {
             foreach (IUserDataPurgeParticipant participant in provider.GetServices<IUserDataPurgeParticipant>()) {
                 await participant.PurgeAsync(target.Id, reassignTarget: null, CancellationToken.None);
@@ -55,6 +61,7 @@ public sealed class SharedAdminContextCompositionIntegrationTests(PostgresDataba
         }
         await using FoodDiaryDbContext read = databaseFixture.CreateDbContext(central.Database.GetConnectionString()!);
         Assert.False(await read.AdminImpersonationSessions.AnyAsync());
+        Assert.False(await read.Set<AdminMcpOperation>().AnyAsync(item => item.Id == draft.Id));
         Assert.False(await read.Users.AnyAsync(user => user.Id == target.Id));
     }
 
