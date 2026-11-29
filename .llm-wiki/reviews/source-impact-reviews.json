@@ -1545,14 +1545,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "d51efe6c9045a6fb591799a716f7446c88935ad08c6487278e38a7094c4624fa",
-          "reviewReason": "The runtime topology fingerprint changes for main API OAuth configuration and composition. The registered service, worker and client inventory and the documented topology query workflow are unchanged."
+          "sha256": "d875a1aa6de35bfbf7c3c196b7971b39d85f3487fe5825dc403618ddab4b45b7",
+          "reviewReason": "The OAuth metadata formatting pass changes the runtime source fingerprint only. Verified the standalone main API scope and unchanged Compose service and integration inventory."
         }
       ],
-      "reason": "The runtime topology fingerprint changes for main API OAuth configuration and composition. The registered service, worker and client inventory and the documented topology query workflow are unchanged.",
+      "reason": "The OAuth metadata formatting pass changes the runtime source fingerprint only. Verified the standalone main API scope and unchanged Compose service and integration inventory.",
       "baseRef": "HEAD",
-      "gitHead": "f391f9f9771341d85684a7350bae1a1cfa4bfee4",
-      "reviewedAtUtc": "2026-11-29T04:59:59.1412104Z"
+      "gitHead": "a381aac6a78a186f068babe894dcbf315b8a9178",
+      "reviewedAtUtc": "2026-11-29T05:10:33.8816955Z"
     },
     {
       "pageId": "workflow-security-review",

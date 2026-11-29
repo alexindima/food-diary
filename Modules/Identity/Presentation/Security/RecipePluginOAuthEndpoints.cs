@@ -57,10 +57,10 @@ public static class RecipePluginOAuthEndpoints {
     private static void MapResourceMetadata(
         IEndpointRouteBuilder endpoints, Uri issuer, string path, Uri resource, IReadOnlyList<string> scopes) =>
         endpoints.MapGet(path, () => HttpResults.Json(new {
-                resource = resource.AbsoluteUri,
-                authorization_servers = new[] { issuer.AbsoluteUri },
-                scopes_supported = scopes,
-            }))
+            resource = resource.AbsoluteUri,
+            authorization_servers = new[] { issuer.AbsoluteUri },
+            scopes_supported = scopes,
+        }))
             .RequireHost(issuer.Authority)
             .ExcludeFromDescription()
             .AllowAnonymous();
