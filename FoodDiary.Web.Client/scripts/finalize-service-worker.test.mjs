@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { Generator } from '@angular/service-worker/config';
 
 import { assertDeferredPublicStartup, collectStartupJavascript, splitServiceWorkerJavascript } from './finalize-service-worker.mjs';
 
@@ -51,6 +53,33 @@ const createManifest = () => ({
             `hash:${name}`,
         ]),
     ),
+});
+
+test('keeps API navigations out of the deployed app shell fallback', async () => {
+    const config = JSON.parse(await readFile(new URL('../ngsw-config.json', import.meta.url), 'utf8'));
+    const { hashTable } = createManifest();
+    const generator = new Generator(
+        {
+            list: async () => Object.keys(hashTable),
+            hash: async file => hashTable[file],
+        },
+        '/',
+    );
+    const manifest = splitServiceWorkerJavascript(await generator.process(config), stats);
+    const usesAppShell = url => {
+        const { pathname } = new URL(url, 'https://fooddiary.example');
+        const matches = entry => new RegExp(entry.regex).test(pathname);
+        return (
+            manifest.navigationUrls.some(entry => entry.positive && matches(entry)) &&
+            !manifest.navigationUrls.some(entry => !entry.positive && matches(entry))
+        );
+    };
+
+    for (const url of ['/api/oauth/authorize?response_type=code', '/api', '/api/v1/users/info']) {
+        assert.equal(usesAppShell(url), false, `${url} must reach the server during a browser navigation.`);
+    }
+    assert.equal(usesAppShell('/meals'), true, 'Client routes must retain the offline app shell.');
+    assert.equal(usesAppShell('/api-reference'), true, 'The exclusion applies to the API path segment.');
 });
 
 test('keeps recursive startup imports and the offline landing, while deferring dynamic routes', () => {
