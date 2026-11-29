@@ -1,52 +1,30 @@
-using System.Net;
-using System.Security.Cryptography;
-using Docker.DotNet.Models;
+using System.Collections.Concurrent;
 using FoodDiary.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Npgsql;
-using Testcontainers.PostgreSql;
 
 namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 [ExcludeFromCodeCoverage]
-public sealed class PostgresDatabaseFixture : IAsyncLifetime {
-    private PostgreSqlContainer? _container;
-    private string? _skipReason;
+public sealed class PostgresDatabaseFixture(PostgresContainerFixture postgres) : IAsyncLifetime {
+    private readonly ConcurrentQueue<string> _databases = new();
 
-    public async Task InitializeAsync() {
-        if (!DockerAvailability.IsAvailable(out string? reason)) {
-            _skipReason = reason;
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    public async Task DisposeAsync() {
+        if (_databases.IsEmpty) {
             return;
         }
 
-        try {
-            string password = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-            _container = new PostgreSqlBuilder("postgres:17-alpine")
-                .WithDatabase("fooddiary_tests")
-                .WithUsername("postgres")
-                .WithPassword(password)
-                .WithCreateParameterModifier(parameters => {
-                    parameters.HostConfig ??= new HostConfig();
-                    parameters.HostConfig.PortBindings ??= new Dictionary<string, IList<PortBinding>>(StringComparer.Ordinal);
-                    parameters.HostConfig.PortBindings["5432/tcp"] = [
-                        new PortBinding {
-                            HostIP = IPAddress.Loopback.ToString(),
-                            HostPort = "0",
-                        },
-                    ];
-                })
-                .Build();
-
-            await _container.StartAsync().ConfigureAwait(false);
-        } catch (Exception ex) {
-            _skipReason = $"Docker/PostgreSQL test container is unavailable: {ex.Message}";
-        }
-    }
-
-    public async Task DisposeAsync() {
-        if (_container is not null) {
-            await _container.DisposeAsync().AsTask().ConfigureAwait(false);
+        // The container is shared, but each class owns only the databases it created.
+        await using var connection = new NpgsqlConnection(postgres.GetConnectionString());
+        await connection.OpenAsync().ConfigureAwait(false);
+        await using NpgsqlCommand command = connection.CreateCommand();
+        while (_databases.TryPeek(out string? databaseName)) {
+            command.CommandText = $"DROP DATABASE IF EXISTS \"{databaseName}\" WITH (FORCE)";
+            await command.ExecuteNonQueryAsync().ConfigureAwait(false);
+            _databases.TryDequeue(out _);
         }
     }
 
@@ -71,12 +49,11 @@ public sealed class PostgresDatabaseFixture : IAsyncLifetime {
     }
 
     public async Task<string> CreateIsolatedDatabaseAsync() {
-        EnsureAvailable();
-
+        string containerConnectionString = postgres.GetConnectionString();
         string databaseName = $"fooddiary_test_{Guid.NewGuid():N}";
-        await CreateDatabaseAsync(databaseName).ConfigureAwait(false);
+        await CreateDatabaseAsync(containerConnectionString, databaseName).ConfigureAwait(false);
 
-        var connectionStringBuilder = new NpgsqlConnectionStringBuilder(_container!.GetConnectionString()) {
+        var connectionStringBuilder = new NpgsqlConnectionStringBuilder(containerConnectionString) {
             Database = databaseName,
             Pooling = false,
         };
@@ -98,26 +75,17 @@ public sealed class PostgresDatabaseFixture : IAsyncLifetime {
         return new FoodDiaryDbContext(options);
     }
 
-    private async Task CreateDatabaseAsync(string databaseName) {
-        var connection = new NpgsqlConnection(_container!.GetConnectionString());
+    private async Task CreateDatabaseAsync(string connectionString, string databaseName) {
+        var connection = new NpgsqlConnection(connectionString);
         await using (connection.ConfigureAwait(false)) {
             await connection.OpenAsync().ConfigureAwait(false);
 
             NpgsqlCommand command = connection.CreateCommand();
             await using (command.ConfigureAwait(false)) {
                 command.CommandText = $"CREATE DATABASE \"{databaseName}\"";
+                _databases.Enqueue(databaseName);
                 await command.ExecuteNonQueryAsync().ConfigureAwait(false);
             }
-        }
-    }
-
-    private void EnsureAvailable() {
-        if (!string.IsNullOrWhiteSpace(_skipReason)) {
-            throw new InvalidOperationException(_skipReason);
-        }
-
-        if (_container is null) {
-            throw new InvalidOperationException("Docker/PostgreSQL test container was not initialized.");
         }
     }
 }
