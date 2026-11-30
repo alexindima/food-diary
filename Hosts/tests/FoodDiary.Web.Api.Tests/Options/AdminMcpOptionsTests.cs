@@ -42,6 +42,35 @@ public sealed class AdminMcpOptionsTests {
         Assert.Empty(services);
     }
 
+    [Fact]
+    public void StandaloneOAuthRejectsStartingBothIntegrationsInOneHost() {
+        IConfiguration config = Configuration();
+        config["RecipePlugin:Enabled"] = "true";
+        config["RecipePlugin:Issuer"] = "https://recipes.example.test/";
+        config["RecipePlugin:WebOrigin"] = "https://web.example.test/";
+        config["RecipePlugin:RedirectUri"] = "https://client.example.test/callback";
+        config["RecipePlugin:SigningCertificatePath"] = "fixture-signing.pfx";
+        config["RecipePlugin:EncryptionCertificatePath"] = "fixture-encryption.pfx";
+        var services = new ServiceCollection();
+
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => services.AddAdminMcpOAuth(config, environment: null));
+
+        Assert.Contains("requires RecipePlugin to be disabled", error.Message, StringComparison.Ordinal);
+        Assert.Empty(services);
+    }
+
+    [Fact]
+    public void ProductionAcceptsCompleteStandaloneOptions() {
+        var options = AdminMcpOptions.ReadEnabled(Configuration(), development: false);
+
+        Assert.NotNull(options);
+        Assert.Multiple(
+            () => Assert.Equal(new Uri("https://mcp.example.test/"), options.Issuer),
+            () => Assert.Equal(new Uri("http://127.0.0.1:15473/callback"), options.RedirectUri),
+            () => Assert.Equal("signing.pfx", options.SigningCertificatePath),
+            () => Assert.Equal("encryption.pfx", options.EncryptionCertificatePath));
+    }
+
     private static IConfiguration Configuration() => new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal) {
         ["AdminMcp:Enabled"] = "true",
         ["AdminMcp:OperatorUserId"] = "a21d6457-faf7-4635-bd7a-737069d0725a",

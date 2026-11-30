@@ -35,6 +35,14 @@ public sealed class AdminDashboardSmokeOptionsTests {
     }
 
     [Fact]
+    public void ReadCredentials_AcceptsOnlyTheConfiguredEmailAndPasswordFromAPrivateFile() {
+        using var file = new CredentialsFile("{\"email\":\"fixture@example.test\",\"password\":\"sample\"}");
+        var options = new AdminDashboardSmokeOptions { CredentialsPath = file.FilePath };
+
+        Assert.Equal(("fixture@example.test", "sample"), options.ReadCredentials());
+    }
+
+    [Fact]
     public void ReadCredentials_RejectsMissingFileWithASanitizedError() {
         var options = new AdminDashboardSmokeOptions { CredentialsPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()) };
 

@@ -233,6 +233,18 @@ public sealed class AdminMcpOperationTests {
         Assert.Equal(ErrorKind.NotFound, result.Error.Kind);
     }
 
+    [Fact]
+    public async Task Status_RequiresAnActorBeforeReadingTheOperation() {
+        var handler = new GetAdminMcpOperationQueryHandler(_operations, _users, new FixedClock(Now));
+        var query = new GetAdminMcpOperationQuery(Guid.Empty, Guid.NewGuid());
+
+        Result<AdminMcpOperationModel> result = await handler.Handle(query, CancellationToken.None);
+
+        ResultAssert.Failure(result, AdminMcpOperationErrors.InvalidActor.Code);
+        Assert.Empty(_operations.ReceivedCalls());
+        Assert.Empty(_users.ReceivedCalls());
+    }
+
     [Theory]
     [InlineData(true, false, AdminMcpOperationStatus.Expired)]
     [InlineData(false, false, AdminMcpOperationStatus.Pending)]

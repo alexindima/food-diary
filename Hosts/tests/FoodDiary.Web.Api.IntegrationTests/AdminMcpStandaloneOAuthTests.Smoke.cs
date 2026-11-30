@@ -23,6 +23,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
     [InlineData(HttpStatusCode.OK, "html", false, AdminDashboardSmokeOutcome.InvalidResponse)]
     [InlineData(HttpStatusCode.OK, "malformed", false, AdminDashboardSmokeOutcome.InvalidResponse)]
     [InlineData(HttpStatusCode.OK, "oversized", false, AdminDashboardSmokeOutcome.InvalidResponse)]
+    [InlineData(HttpStatusCode.OK, "wrong-date", false, AdminDashboardSmokeOutcome.InvalidResponse)]
     [InlineData(HttpStatusCode.OK, "abort", false, AdminDashboardSmokeOutcome.TransportFailure)]
     [InlineData(HttpStatusCode.OK, "timeout", false, AdminDashboardSmokeOutcome.TimedOut)]
     [InlineData(HttpStatusCode.OK, "no-cookie", false, AdminDashboardSmokeOutcome.NotRun)]
@@ -61,7 +62,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
             string date = context.Request.Query["date"].ToString();
             if (context.Request.Cookies[cookieName] is not session || context.Request.Query["trendDays"] != "30" ||
                 context.Request.Query["timeZoneOffsetMinutes"] != "0" ||
-                !DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) {
+                !DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly requestedDate)) {
                 return HttpResults.Unauthorized();
             }
             dashboardStarted.TrySetResult();
@@ -79,6 +80,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
                 "html" => HttpResults.Content("html", "text/html"),
                 "malformed" => HttpResults.Content("{", "application/json"),
                 "oversized" => HttpResults.Json(new { payload = new string('x', 4 * 1024 * 1024) }),
+                "wrong-date" => HttpResults.Json(new { date = requestedDate.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), statistics = new { } }),
                 _ => HttpResults.Json(new { date = date + "T00:00:00Z", statistics = new { } }),
             };
         });

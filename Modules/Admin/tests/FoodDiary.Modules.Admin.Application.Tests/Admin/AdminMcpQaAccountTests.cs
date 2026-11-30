@@ -12,9 +12,11 @@ using FoodDiary.Modules.Admin.Contracts.Errors;
 using FoodDiary.Modules.Admin.Contracts.Models;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpQaAccount;
 using FoodDiary.Modules.Admin.Domain.Entities;
+using FoodDiary.Modules.Users.Application.Mappings;
 using FoodDiary.Modules.Users.Contracts.Commands.CreateUserByAdministrator;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Admin.Application.Tests.Admin;
@@ -54,6 +56,23 @@ public sealed class AdminMcpQaAccountTests {
             () => Assert.Equal(Now.AddMinutes(15), pending.ExpiresAtUtc),
             () => Assert.Null(pending.UserId));
         await _accounts.DidNotReceive().AddAsync(Arg.Any<AdminMcpQaAccount>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Prepare_ReservesFirstUnusedSlotWhenOtherOperatorsHavePendingDrafts() {
+        var otherOperator = UserId.New();
+        IReadOnlyList<AdminMcpQaAccount> slots = [AdminMcpQaAccount.Reserve(slot: 1, otherOperator, Now), AdminMcpQaAccount.Reserve(slot: 3, otherOperator, Now)];
+        using var cancellation = new CancellationTokenSource();
+        _accounts.LockProvisioningSlotsAsync(cancellation.Token).Returns(slots);
+        var handler = new PrepareAdminMcpQaAccountCommandHandler(_accounts, new FixedClock());
+
+        AdminMcpQaAccountModel result = ResultAssert.Success(await handler.Handle(new PrepareAdminMcpQaAccountCommand(_actor.Value), cancellation.Token));
+
+        Assert.Equal(AdminMcpOperationStatus.Pending, result.Status);
+        await _accounts.Received(1).AddAsync(Arg.Is<AdminMcpQaAccount>(account =>
+            account.Slot == 2 && account.ActorUserId == _actor && account.OperationId == result.OperationId &&
+            string.Equals(account.Email, result.Email, StringComparison.Ordinal)),
+            cancellation.Token);
     }
 
     [Fact]
@@ -131,6 +150,50 @@ public sealed class AdminMcpQaAccountTests {
         Assert.True(slot.IsPending(Now));
         Assert.Empty(postCommit.ReceivedCalls());
         await users.Received(1).Send(Arg.Any<CreateUserByAdministratorCommand>(), cancellation.Token);
+    }
+
+    [Fact]
+    public async Task Confirm_CreatesOneOrdinaryAccountAndAuditsOnlyAfterCommit() {
+        var slot = AdminMcpQaAccount.Reserve(1, _actor, Now);
+        var user = User.Create(slot.Email, "fixture-hash");
+        ISender users = Substitute.For<ISender>();
+        IPostCommitActionQueue postCommit = Substitute.For<IPostCommitActionQueue>();
+        IAuditLogger audit = Substitute.For<IAuditLogger>();
+        using var cancellation = new CancellationTokenSource();
+        _accounts.FindForConfirmationAsync(_actor, slot.OperationId, cancellation.Token).Returns(slot);
+        UserAdminCreateModel? sent = null;
+        users.Send(Arg.Do<CreateUserByAdministratorCommand>(command => sent = command.Request), cancellation.Token)
+            .Returns(Result.Success(user.ToAdminReadModel()));
+        const string action = "admin.mcp.user.qa.create";
+        Func<CancellationToken, Task>? auditCallback = null;
+        postCommit.When(queue => queue.Enqueue(action, Arg.Any<Func<CancellationToken, Task>>()))
+            .Do(call => auditCallback = call.Arg<Func<CancellationToken, Task>>());
+        var handler = new ConfirmAdminMcpQaAccountCommandHandler(_accounts, users, audit, postCommit, new FixedClock());
+        var command = new ConfirmAdminMcpQaAccountCommand(_actor.Value, slot.OperationId);
+
+        AdminMcpQaAccountModel result = ResultAssert.Success(await handler.Handle(command, cancellation.Token));
+        AdminMcpQaAccountModel replay = ResultAssert.Success(await handler.Handle(command, cancellation.Token));
+
+        Assert.NotNull(sent);
+        Assert.Multiple(
+            () => Assert.Equal(AdminMcpOperationStatus.Applied, result.Status),
+            () => Assert.Equal(user.Id.Value, result.UserId),
+            () => Assert.Equal(Now, result.AppliedAtUtc),
+            () => Assert.Equal(result, replay),
+            () => Assert.Equal(slot.Email, sent.Email),
+            () => Assert.Empty(sent.Roles),
+            () => Assert.True(sent.IsEmailConfirmed),
+            () => Assert.True(sent.RequirePasswordChange),
+            () => Assert.False(string.IsNullOrWhiteSpace(sent.TemporaryPassword)),
+            () => Assert.Equal(_actor, sent.ActorUserId));
+        await users.Received(1).Send(Arg.Any<CreateUserByAdministratorCommand>(), cancellation.Token);
+        postCommit.Received(1).Enqueue(action, Arg.Any<Func<CancellationToken, Task>>());
+        Assert.Empty(audit.ReceivedCalls());
+        Assert.NotNull(auditCallback);
+
+        await auditCallback(cancellation.Token);
+
+        audit.Received(1).Log(action, _actor, "User", user.Id.Value.ToString("D"), $"operationId={slot.OperationId:D}");
     }
 
     [ExcludeFromCodeCoverage]

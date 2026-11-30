@@ -151,6 +151,35 @@ public sealed class DmarcReportSourceVerifierTests {
         Assert.Equal($"{Selector}._domainkey.{GoogleDomain}", Assert.Single(resolver.Queries));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task IsVerifiedAsync_StopsWaitingForDnsOnBudgetOrCallerCancellation(bool cancelCaller) {
+        (byte[] rawMime, StaticDnsResolver resolver) = CreateSignedReport(GoogleSender, GoogleDomain,
+            ["From", "Content-Type", "Content-Transfer-Encoding"]);
+        var started = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var unansweredLookup = new TaskCompletionSource<DnsTxtResponse>(TaskCreationOptions.RunContinuationsAsynchronously);
+        resolver.Resolve = token => {
+            started.SetResult(token);
+            return unansweredLookup.Task.WaitAsync(token);
+        };
+        var verifier = new DmarcReportSourceVerifier(resolver);
+        using var caller = new CancellationTokenSource();
+        var timeout = TimeSpan.FromSeconds(10);
+
+        Task<bool> verification = verifier.IsVerifiedAsync(rawMime, Report, caller.Token);
+        CancellationToken resolverToken = await started.Task.WaitAsync(timeout, caller.Token);
+        if (cancelCaller) {
+            await caller.CancelAsync();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => verification.WaitAsync(timeout, CancellationToken.None));
+        } else {
+            Assert.False(await verification.WaitAsync(timeout, caller.Token));
+        }
+
+        Assert.True(resolverToken.IsCancellationRequested);
+        Assert.Equal($"{Selector}._domainkey.{GoogleDomain}", Assert.Single(resolver.Queries));
+    }
+
     private static (byte[] RawMime, StaticDnsResolver Resolver) CreateSignedReport(
         string from,
         string domain,
@@ -183,6 +212,7 @@ public sealed class DmarcReportSourceVerifierTests {
     private sealed class StaticDnsResolver(string record) : IDnsResolver {
         public List<string> Queries { get; } = [];
         public Exception? Failure { get; set; }
+        public Func<CancellationToken, Task<DnsTxtResponse>>? Resolve { get; set; }
 
         public DnsTxtResponse QueryTxt(string domain, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
@@ -190,6 +220,9 @@ public sealed class DmarcReportSourceVerifierTests {
         public Task<DnsTxtResponse> QueryTxtAsync(string domain, CancellationToken cancellationToken = default) {
             cancellationToken.ThrowIfCancellationRequested();
             Queries.Add(domain.TrimEnd('.'));
+            if (Resolve is { } resolve) {
+                return resolve(cancellationToken);
+            }
             return Failure is { } exception ? Task.FromException<DnsTxtResponse>(exception) : Task.FromResult(new DnsTxtResponse([record]));
         }
     }
