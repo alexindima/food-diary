@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
 using System.Text.Json;
 using MsOptions = Microsoft.Extensions.Options.Options;
 using FoodDiary.MailInbox.Application.Messages.Models;
@@ -9,6 +10,8 @@ using FoodDiary.MailInbox.IntegrationTests.TestInfrastructure;
 using Npgsql;
 using System.IO.Compression;
 using System.Text;
+using MimeKit;
+using MimeKit.Cryptography;
 
 namespace FoodDiary.MailInbox.IntegrationTests;
 
@@ -147,6 +150,54 @@ public sealed class NpgsqlInboundMailStoreIntegrationTests(MailInboxPostgresFixt
         Assert.NotNull(details);
         Assert.NotNull(details.DmarcReport);
         Assert.Equal("fooddiary.club", details.DmarcReport.Domain);
+        Assert.False(details.DmarcReport.IsSourceVerified);
+    }
+
+    [RequiresDockerFact]
+    public async Task GetMessageDetailsAsync_WhenStoredDmarcReportHasAnApprovedSignature_MarksItsSourceVerified() {
+        const string sender = "noreply-dmarc-support@google.com";
+        const string recipient = "dmarc@fooddiary.club";
+        const string selector = "mail-inbox-fixture";
+        const string reportXml = "<feedback><report_metadata><org_name>google.com</org_name></report_metadata>" +
+            "<policy_published><domain>fooddiary.club</domain></policy_published></feedback>";
+        using var key = RSA.Create();
+        await using var privateKey = new MemoryStream(Encoding.ASCII.GetBytes(key.ExportRSAPrivateKeyPem()));
+        var signer = new DkimSigner(privateKey, "google.com", selector) {
+            HeaderCanonicalizationAlgorithm = DkimCanonicalizationAlgorithm.Relaxed,
+            BodyCanonicalizationAlgorithm = DkimCanonicalizationAlgorithm.Relaxed,
+            SignatureAlgorithm = DkimSignatureAlgorithm.RsaSha256,
+        };
+        using var message = new MimeMessage {
+            Body = new MimePart("application", "xml") {
+                Content = new MimeContent(new MemoryStream(Encoding.UTF8.GetBytes(reportXml))),
+                ContentTransferEncoding = ContentEncoding.Base64,
+                FileName = "report.xml",
+            },
+        };
+        message.From.Add(MailboxAddress.Parse(sender));
+        message.To.Add(MailboxAddress.Parse(recipient));
+        FormatOptions format = FormatOptions.Default.Clone();
+        format.NewLineFormat = NewLineFormat.Dos;
+        signer.Sign(format, message, ["From", "Content-Type", "Content-Transfer-Encoding"]);
+        await using var raw = new MemoryStream();
+        await message.WriteToAsync(format, raw, CancellationToken.None);
+        var dns = new ReportKeyResolver(Convert.ToBase64String(key.ExportSubjectPublicKeyInfo()));
+        var verifier = new DmarcReportSourceVerifier(dns);
+        await using NpgsqlDataSource dataSource = await CreateDataSourceAsync();
+        using var store = new NpgsqlInboundMailStore(dataSource, new DmarcReportParser(),
+            MsOptions.Create(new MailInboxStorageOptions()), FixedTime, verifier);
+        var inbound = InboundMailMessage.Receive(messageId: null, sender, [recipient], "Report", textBody: null, htmlBody: null,
+            raw.ToArray(), FixedTime.GetUtcNow());
+        InboundMailSaveResult saved = await store.SaveAsync(inbound, CancellationToken.None);
+
+        InboundMailMessageDetails? details = await store.GetMessageDetailsAsync(saved.Id, CancellationToken.None);
+
+        Assert.NotNull(details);
+        Assert.NotNull(details.DmarcReport);
+        Assert.Multiple(
+            () => Assert.True(details.DmarcReport.IsSourceVerified),
+            () => Assert.Equal("fooddiary.club", details.DmarcReport.Domain),
+            () => Assert.Equal($"{selector}._domainkey.google.com", Assert.Single(dns.Queries)));
     }
 
     [RequiresDockerFact]
@@ -1071,6 +1122,19 @@ public sealed class NpgsqlInboundMailStoreIntegrationTests(MailInboxPostgresFixt
     [ExcludeFromCodeCoverage]
     private sealed class FixedTimeProvider : TimeProvider {
         public override DateTimeOffset GetUtcNow() => new(2026, 6, 18, 12, 0, 0, TimeSpan.Zero);
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class ReportKeyResolver(string publicKey) : IDnsResolver {
+        public List<string> Queries { get; } = [];
+
+        public DnsTxtResponse QueryTxt(string domain, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<DnsTxtResponse> QueryTxtAsync(string domain, CancellationToken cancellationToken = default) {
+            cancellationToken.ThrowIfCancellationRequested();
+            Queries.Add(domain.TrimEnd('.'));
+            return Task.FromResult(new DnsTxtResponse([$"v=DKIM1; k=rsa; p={publicKey}"]));
+        }
     }
 
     [ExcludeFromCodeCoverage]

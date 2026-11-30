@@ -135,6 +135,9 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
         using HttpResponseMessage smokeResponse = await SendMcpAsync(oauth, access, "run_dashboard_smoke_check",
             new { }, AdminMcpAccess.ResourcePath);
         JsonElement smoke = (await ReadMcpResultAsync(smokeResponse)).GetProperty("structuredContent");
+        using HttpResponseMessage auditResponse = await SendMcpAsync(oauth, access, "get_production_audit_status",
+            new { }, AdminMcpAccess.ResourcePath);
+        JsonElement audit = (await ReadMcpResultAsync(auditResponse)).GetProperty("structuredContent");
         Assert.Multiple(
             () => Assert.Equal(target.Id, support.GetProperty("userId").GetGuid()),
             () => Assert.True(support.GetProperty("isActive").GetBoolean()),
@@ -143,7 +146,24 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
             () => Assert.Equal("Asia/Tbilisi", stats.GetProperty("timeZoneId").GetString()),
             () => Assert.Equal(new DateTimeOffset(2024, 12, 31, 20, 0, 0, TimeSpan.Zero), stats.GetProperty("fromUtc").GetDateTimeOffset()),
             () => Assert.Equal(new DateTimeOffset(2025, 1, 1, 20, 0, 0, TimeSpan.Zero), stats.GetProperty("toUtcExclusive").GetDateTimeOffset()),
-            () => Assert.False(smoke.GetProperty("enabled").GetBoolean()));
+            () => Assert.False(smoke.GetProperty("enabled").GetBoolean()),
+            () => Assert.False(audit.GetProperty("isConfigured").GetBoolean()),
+            () => Assert.Equal(JsonValueKind.Null, audit.GetProperty("status").ValueKind));
+
+        await AssertMissingToolResultAsync(oauth, access, "get_account_support_summary",
+            new { email = "missing-support-account@example.test" }, "User was not found.");
+        var missing = new { operationId = Guid.NewGuid() };
+        await AssertMissingToolResultAsync(oauth, access, "get_admin_operation_status", missing, "The operation was not found.");
+        await AssertMissingToolResultAsync(oauth, access, "get_qa_account_operation_status", missing, "The operation was not found.");
+    }
+
+    private static async Task AssertMissingToolResultAsync(HttpClient oauth, string access, string tool, object arguments, string message) {
+        using HttpResponseMessage response = await SendMcpAsync(oauth, access, tool, arguments, AdminMcpAccess.ResourcePath);
+        JsonElement result = await ReadMcpResultAsync(response);
+        JsonElement content = Assert.Single(result.GetProperty("content").EnumerateArray());
+        Assert.Multiple(
+            () => Assert.True(result.GetProperty("isError").GetBoolean()),
+            () => Assert.Equal(message, content.GetProperty("text").GetString()));
     }
 
     private HttpClient CreateClient(Uri origin, bool cookies) => factory.CreateClient(new WebApplicationFactoryClientOptions {
@@ -175,6 +195,8 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
             builder.UseSetting("AdminMcp:AdminOrigin", AdminOrigin.AbsoluteUri);
             builder.UseSetting("AdminMcp:OperatorUserId", Operator.Id.Value.ToString("D"));
             builder.UseSetting("AdminMcp:RedirectUri", Callback);
+            builder.UseSetting("AdminBugTriage:BaseUrl", string.Empty);
+            builder.UseSetting("AdminBugTriage:ReadApiKey", string.Empty);
         }
     }
 }

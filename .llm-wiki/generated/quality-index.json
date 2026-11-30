@@ -9,8 +9,8 @@
     "wikiToolFiles": 227,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1077,
-    "criticalSymbolsWithTestReferences": 1030,
-    "criticalSymbolsWithoutTestReferences": 47,
+    "criticalSymbolsWithTestReferences": 1031,
+    "criticalSymbolsWithoutTestReferences": 46,
     "debtMarkers": 12
   },
   "hotspots": [
@@ -23629,8 +23629,8 @@
       "nonBlankLines": 27,
       "decisionPoints": 1,
       "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 1,
-      "structuralRiskScore": 9.04
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 4.04
     },
     {
       "path": "Modules/Admin/Application/Queries/GetAdminMcpAuditStatus/GetAdminMcpAuditStatusQueryHandler.cs",
@@ -64074,9 +64074,11 @@
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminMcpAccountSupport/GetAdminMcpAccountSupportQueryHandler.cs",
       "line": 11,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpReadTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
     },
     {

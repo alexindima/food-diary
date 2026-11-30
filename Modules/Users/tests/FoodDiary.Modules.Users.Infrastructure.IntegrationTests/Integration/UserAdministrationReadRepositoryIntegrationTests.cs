@@ -16,6 +16,34 @@ namespace FoodDiary.Modules.Users.Infrastructure.IntegrationTests.Integration;
 [ExcludeFromCodeCoverage]
 public sealed class UserAdministrationReadRepositoryIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     [RequiresDockerFact]
+    public async Task AdministrationStateSynchronizesReadsAndRequiresAnExistingAccountSelector() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var active = User.Create("administration-state@example.test", "hash");
+        var deleted = User.Create("deleted-administration-state@example.test", "hash");
+        deleted.MarkDeleted(DateTime.UtcNow);
+        context.Users.AddRange(active, deleted);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        using var cancellation = new CancellationTokenSource();
+        var synchronizationTokens = new List<CancellationToken>();
+        var reader = new UserAdministrationReadRepository(context.Users, context.UserRoles, token => {
+            synchronizationTokens.Add(token);
+            return Task.CompletedTask;
+        });
+
+        UserAdministrationStateModel? unspecified = await reader.GetAdministrationStateAsync(id: null, "  ", cancellation.Token);
+        UserAdministrationStateModel? removed = await reader.GetAdministrationStateAsync(deleted.Id, email: null, cancellation.Token);
+        UserAdministrationStateModel? found = await reader.GetAdministrationStateAsync(id: null, " ADMINISTRATION-STATE@example.test ", cancellation.Token);
+
+        Assert.Multiple(
+            () => Assert.Null(unspecified),
+            () => Assert.Null(removed),
+            () => Assert.Equal(active.Id, found?.UserId),
+            () => Assert.Equal([cancellation.Token, cancellation.Token, cancellation.Token], synchronizationTokens),
+            () => Assert.Empty(context.ChangeTracker.Entries()));
+    }
+
+    [RequiresDockerFact]
     public async Task FilteredPage_UsesInclusiveLastLoginBoundsAndExcludesAccountsWithoutLogin() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var start = new DateTime(2030, 1, 2, 0, 0, 0, DateTimeKind.Utc);

@@ -63,6 +63,26 @@ public sealed class AdminDashboardSmokeOptionsTests {
         Assert.Throws<InvalidOperationException>(() => new AdminDashboardSmokeOptions { CredentialsPath = file.FilePath }.ReadCredentials());
     }
 
+    [Fact]
+    public void ReadCredentials_RejectsSymbolicLinksToValidPrivateFilesOnUnix() {
+        if (OperatingSystem.IsWindows()) {
+            return;
+        }
+
+        using var file = new CredentialsFile("{\"email\":\"fixture@example.test\",\"password\":\"sample\"}");
+        string link = file.FilePath + ".link";
+        try {
+            File.CreateSymbolicLink(link, file.FilePath);
+            var options = new AdminDashboardSmokeOptions { CredentialsPath = link };
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => options.ReadCredentials());
+
+            Assert.Equal("AdminMcp dashboard smoke requires a private credentials file with email and password.", error.Message);
+        } finally {
+            File.Delete(link);
+        }
+    }
+
     [Theory]
     [InlineData(true, "https://web.example.test/", "dedicated account")]
     [InlineData(false, "https://web.example.test/extra", "valid main web origin")]

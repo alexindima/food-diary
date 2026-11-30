@@ -151,6 +151,29 @@ public sealed class DmarcReportSourceVerifierTests {
         Assert.Equal($"{Selector}._domainkey.{GoogleDomain}", Assert.Single(resolver.Queries));
     }
 
+    [Fact]
+    public async Task IsVerifiedAsync_WhenMimeCannotBeParsed_LeavesReportUnverifiedWithoutDns() {
+        var resolver = new StaticDnsResolver("unused fixture key");
+        var verifier = new DmarcReportSourceVerifier(resolver);
+
+        Assert.False(await verifier.IsVerifiedAsync([], Report, CancellationToken.None));
+        Assert.Empty(resolver.Queries);
+    }
+
+    [Fact]
+    public async Task IsVerifiedAsync_PropagatesAnAlreadyCanceledRequestBeforeCheckingTheReport() {
+        var resolver = new StaticDnsResolver("unused fixture key");
+        var verifier = new DmarcReportSourceVerifier(resolver);
+        using var cancellation = new CancellationTokenSource();
+        await cancellation.CancelAsync();
+
+        OperationCanceledException error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            verifier.IsVerifiedAsync([], Report with { Domain = "other.example" }, cancellation.Token));
+
+        Assert.Equal(cancellation.Token, error.CancellationToken);
+        Assert.Empty(resolver.Queries);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

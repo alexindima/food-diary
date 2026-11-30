@@ -1,9 +1,11 @@
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
 using FoodDiary.Modules.Admin.Application.Abstractions.Models;
+using FoodDiary.Modules.Admin.Application.Queries.GetAdminMcpAccountSupport;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminMcpAuditStatus;
 using FoodDiary.Modules.Admin.Application.Queries.LookupAdminMcpUser;
 using FoodDiary.Modules.Admin.Contracts.Models;
+using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpAccountSupport;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpAuditStatus;
 using FoodDiary.Modules.Admin.Contracts.Queries.LookupAdminMcpUser;
 using FoodDiary.Modules.Users.Contracts.Common;
@@ -52,6 +54,25 @@ public sealed class AdminMcpReadTests {
             ResultAssert.Failure(result, UserErrors.NotFound().Code);
         }
         await users.Received(1).Send(lookup, cancellation.Token);
+    }
+
+    [Fact]
+    public async Task AccountSupport_ReturnsNotFoundWhenTheAccountDisappearsAfterLookup() {
+        const string email = "fixture@example.test";
+        var actorId = Guid.NewGuid();
+        var lookup = new LookupAdminMcpUserQuery(actorId, email);
+        var account = new AdminMcpUserModel(Guid.NewGuid(), email, IsActive: true, ManualPremiumEndsAtUtc: null);
+        using var cancellation = new CancellationTokenSource();
+        ISender sender = Substitute.For<ISender>();
+        // The lookup succeeds, but the follow-up read has no snapshot to return.
+        sender.Send(lookup, cancellation.Token).Returns(Result.Success(account));
+        var handler = new GetAdminMcpAccountSupportQueryHandler(sender);
+
+        Result<AdminMcpAccountSupportModel> result = await handler.Handle(new GetAdminMcpAccountSupportQuery(actorId, email), cancellation.Token);
+
+        ResultAssert.Failure(result, UserErrors.NotFound().Code);
+        Assert.Equal(2, sender.ReceivedCalls().Count());
+        await sender.Received(1).Send(lookup, cancellation.Token);
     }
 
     [Theory]
