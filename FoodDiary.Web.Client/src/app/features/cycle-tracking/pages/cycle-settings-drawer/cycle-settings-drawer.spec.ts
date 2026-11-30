@@ -103,6 +103,7 @@ describe('CycleSettingsDrawerComponent pending actions', () => {
         expect(closed).not.toHaveBeenCalled();
 
         fixture.detectChanges();
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- CDK Dialog uses keyCode to handle Escape.
         element.querySelector('.cycle-drawer')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
         expect(closed).not.toHaveBeenCalled();
         const buttons = Array.from(element.querySelectorAll('button'));
@@ -111,6 +112,7 @@ describe('CycleSettingsDrawerComponent pending actions', () => {
         expect(element.querySelector('form')?.getAttribute('aria-busy')).toBe('true');
         fixture.componentRef.setInput(operation, false);
         fixture.detectChanges();
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- CDK Dialog uses keyCode to handle Escape.
         element.querySelector('.cycle-drawer')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
         expect(closed).toHaveBeenCalledOnce();
     });

@@ -146,6 +146,7 @@ it('keeps the password dialog open when Escape is pressed during the update', as
         expect(host.querySelector('form')?.getAttribute('aria-busy')).toBe('true');
         firstField.focus();
         expect(document.activeElement).toBe(firstField);
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- CDK Dialog uses keyCode to handle Escape.
         firstField.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
         TestBed.tick();
         expect(host.isConnected).toBe(true);

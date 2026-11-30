@@ -89,6 +89,7 @@ describe('SidebarMobileComponent modal navigation', () => {
         expect(document.querySelectorAll('.sidebar-mobile')).toHaveLength(1);
         expect(document.activeElement).toBe(bodyButton);
 
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- CDK Dialog uses keyCode to handle Escape.
         bodyButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
         await renderSidebarAsync(fixture);
 

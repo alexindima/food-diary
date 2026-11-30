@@ -90,6 +90,7 @@ describe('Telegram disconnect with a password', () => {
             TestBed.tick();
             expect(cancel.disabled).toBe(true);
         });
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- CDK Dialog uses keyCode to handle Escape.
         input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
         TestBed.tick();
         expect(root.isConnected).toBe(true);

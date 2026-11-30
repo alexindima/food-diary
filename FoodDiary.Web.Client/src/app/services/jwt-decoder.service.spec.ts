@@ -190,7 +190,7 @@ describe('JwtDecoderService expiration', () => {
     });
 });
 
-function encodePayload(payload: Record<string, unknown> | readonly unknown[] | string | null): string {
+function encodePayload(payload: unknown): string {
     const json = JSON.stringify(payload);
     const bytes = new TextEncoder().encode(json);
     const binary = Array.from(bytes, byte => String.fromCodePoint(byte)).join('');

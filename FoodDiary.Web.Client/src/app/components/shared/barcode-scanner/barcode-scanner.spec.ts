@@ -336,6 +336,7 @@ it('restores focus on Escape and keeps the reopened scanner independent of late 
     const close = scannerCloseButton(firstScanner);
     close.focus();
     expect(document.activeElement).toBe(close);
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- CDK Dialog uses keyCode to handle Escape.
     close.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: ESCAPE_KEY_CODE, bubbles: true, cancelable: true }));
     expect(firstScanner.isConnected).toBe(false);
     expect(document.activeElement).toBe(launcher);
