@@ -1,0 +1,19 @@
+name: Setup FoodDiary .NET SDK
+description: Install the exact SDK declared in global.json.
+runs:
+  using: composite
+  steps:
+    - name: Read the SDK version
+      id: sdk
+      shell: pwsh
+      run: |
+        $globalJsonPath = Join-Path $env:GITHUB_WORKSPACE 'global.json'
+        $version = (Get-Content -LiteralPath $globalJsonPath -Raw | ConvertFrom-Json).sdk.version
+        if ($version -notmatch '^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?\z') {
+          throw 'global.json must specify an exact .NET SDK version.'
+        }
+        "version=$version" >> $env:GITHUB_OUTPUT
+    - name: Install the SDK
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+      with:
+        dotnet-version: ${{ steps.sdk.outputs.version }}

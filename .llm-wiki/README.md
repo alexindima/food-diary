@@ -358,8 +358,8 @@ eval regressions, failure records, change policy, and impact review.
 `verify-full` adds the portable and complete stateful smoke suites. Its default
 `Focused` profile runs the independently maintained regression groups; `Core`
 and the exhaustive monolithic `Full` profile are explicit audit modes. Pull
-requests use `Focused`, while pushes, the weekly schedule, and manual CI runs use
-`Full`. The Wiki gate is a separate job, so it does not block backend restore,
+requests use `Focused`. Pushes and manual CI runs use `Full` as well.
+The Wiki gate is a separate job, so it does not block backend restore,
 build, and tests. Each verification group records its phase, profile, duration,
 run id, and failure category in local workflow telemetry.
 The monolithic `Full` audit also prints elapsed times for ten governed blocks,

@@ -284,7 +284,7 @@ Upstream publication is never automatically treated as an approved policy.
 ## Automatic CI
 
 `CI Tests` calls `.github/workflows/web-quality.yml` for pull requests,
-master/main pushes, manual runs and the existing weekly schedule. Policy/tool
+pushes to `master` and `main`, and manual runs. Policy/tool
 contracts, controlled browser verifiers, source/owner audits, production build,
 Chromium/Firefox/WebKit public checks, client/admin journeys and repeated
 Lighthouse all execute automatically. There are no opt-in booleans for these

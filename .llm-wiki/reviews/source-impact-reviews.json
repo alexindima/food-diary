@@ -59,8 +59,8 @@
         },
         {
           "path": "docs/frontend/WEB_QUALITY.md",
-          "sha256": "8b262be8fc2ccf970a2c141284c9b33ededa60dcdf5f329c1f32611629e5efa9",
-          "reviewReason": "WEB_QUALITY installation instructions now use one locked npm ci. The retired post-install patch has no consumers after the Stylelint upgrade. The documented web quality commands and Angular SDK behavior remain current."
+          "sha256": "2d5c05d606a44aa8ef6d8d095abe70720e03a80772906e0d3a2d13b577e70c3a",
+          "reviewReason": "The Web Quality guide now lists the three triggers configured in CI Tests. Each trigger runs the web-quality workflow with its source and browser checks."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -68,10 +68,10 @@
           "reviewReason": "ProductService continues to use the generated Angular SDK and the existing HTTP pipeline. The owner adapter now sets Accept-Language per call and preserves caller context. The existing API SDK guidance covers that behavior."
         }
       ],
-      "reason": "WEB_QUALITY installation instructions now use one locked npm ci. The retired post-install patch has no consumers after the Stylelint upgrade. The documented web quality commands and Angular SDK behavior remain current.",
+      "reason": "The Web Quality guide now lists the three triggers configured in CI Tests. Each trigger runs the web-quality workflow with its source and browser checks.",
       "baseRef": "HEAD",
-      "gitHead": "e96871851cad615e2c578d3e9c1578dacc851342",
-      "reviewedAtUtc": "2026-11-16T14:27:09.0498709Z"
+      "gitHead": "0b6dd36d519a85622bde166e8b762ef4170af3ca",
+      "reviewedAtUtc": "2026-11-30T14:16:02.0753947Z"
     },
     {
       "pageId": "module.mail-services",
@@ -400,8 +400,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "24709aa38d4da979b53b6b0c04bfa4fd19f4fb5683430a871ec358449d6d5473",
-          "reviewReason": "The Nginx container lane now also runs disclosure and Admin MCP route coverage. Reviewed the existing API snapshot export, compatibility comparison base and deployment gates, which do not change."
+          "sha256": "534453202cab5cb2c895f60419fc166b75b31de8c87a1b0f6d42eb6bbae996ea",
+          "reviewReason": "The CI job compares push snapshots against a successful ancestor and pull request snapshots against the target branch. The shared setup action supplies the SDK for those checks."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiApiCompatibility.ps1",
@@ -429,10 +429,10 @@
           "reviewReason": "Reviewed the regenerated full and auth/admin Swagger snapshots. The only runtime changes are an optional false-default admin users query parameter and an optional diary activity response property with a new component schema. The real-host snapshot and admin SDK checks passed, and compatibility against abec48300ad36bbc525e97ac51c5f6b0e00de94f reported five additive changes, zero breaking changes and zero behavioral restrictions. Existing compatibility guidance still applies."
         }
       ],
-      "reason": "The Nginx container lane now also runs disclosure and Admin MCP route coverage. Reviewed the existing API snapshot export, compatibility comparison base and deployment gates, which do not change.",
+      "reason": "The CI job compares push snapshots against a successful ancestor and pull request snapshots against the target branch. The shared setup action supplies the SDK for those checks.",
       "baseRef": "HEAD",
-      "gitHead": "f391f9f9771341d85684a7350bae1a1cfa4bfee4",
-      "reviewedAtUtc": "2026-11-29T04:59:24.984345Z"
+      "gitHead": "0b6dd36d519a85622bde166e8b762ef4170af3ca",
+      "reviewedAtUtc": "2026-11-30T14:16:02.7911534Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
