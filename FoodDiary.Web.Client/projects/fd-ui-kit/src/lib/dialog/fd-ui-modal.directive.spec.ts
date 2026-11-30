@@ -66,6 +66,7 @@ function escape(element: Element | null): void {
     if (element === null) {
         throw new Error('Expected open modal');
     }
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- CDK Dialog uses keyCode to handle Escape.
     element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
 }
 

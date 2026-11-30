@@ -1689,6 +1689,7 @@ describe('AI input photo overlay keyboard dismissal', () => {
         const escapeKeyCode = 27;
         const cancel = photoPreviewButton('button[aria-label="COMMON.CANCEL"]');
         cancel.focus();
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- CDK Dialog uses keyCode to handle Escape.
         cancel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: escapeKeyCode, bubbles: true, cancelable: true }));
         await vi.waitFor(() => {
             TestBed.tick();
