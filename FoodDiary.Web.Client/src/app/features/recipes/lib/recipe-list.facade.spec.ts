@@ -1,10 +1,11 @@
 import { HttpContext, HttpStatusCode } from '@angular/common/http';
+import { createEnvironmentInjector, EnvironmentInjector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { NavigationService } from '../../../services/navigation.service';
 import { DEVELOPMENT_REQUEST_SCOPE } from '../../../shared/development/development-request-context';
@@ -15,6 +16,8 @@ import { QuickMealService } from '../../meals/contracts/quick-meal';
 import { FavoriteRecipeService } from '../api/favorite-recipe.service';
 import { RecipeService } from '../api/recipe.service';
 import { RecipeDetailActionResult } from '../components/detail/recipe-detail-lib/recipe-detail.types';
+import { createRecipeListQuery, type RecipeListQuery, recipeListQueryKey } from './list/recipe-list-query';
+import { RECIPE_LIST_QUERY_STATE, type RecipeListQueryState } from './list/recipe-list-query-state';
 import { RecipeListFacade } from './recipe-list.facade';
 
 const PAGE_LIMIT = 10;
@@ -479,6 +482,63 @@ describe('RecipeListFacade favorite picker', () => {
         expect(facade.recipeData.items()).toEqual([restoredRecipe, anotherRecipe]);
         expect(facade.recentRecipes()).toEqual([anotherRecipe, restoredRecipe]);
         expect(facade.favoriteTotalCount()).toBe(1);
+    });
+});
+
+describe('RecipeListFacade deletion and favorite reconciliation', () => {
+    it('lets the route reset pagination after deleting on an older page', () => {
+        const current = signal(createRecipeListQuery(2, { search: 'soup' }, true));
+        const changes = new Subject<RecipeListQuery>();
+        const writeAsync = vi.fn<RecipeListQueryState['writeAsync']>().mockResolvedValue(true);
+        const queryState: RecipeListQueryState = {
+            initial: current(),
+            current,
+            changes,
+            isCurrent: query => recipeListQueryKey(query) === recipeListQueryKey(current()),
+            writeAsync,
+        };
+        const routeScope = createEnvironmentInjector(
+            [RecipeListFacade, { provide: RECIPE_LIST_QUERY_STATE, useValue: queryState }],
+            TestBed.inject(EnvironmentInjector),
+        );
+        onTestFinished(() => {
+            routeScope.destroy();
+        });
+        const routedFacade = routeScope.get(RecipeListFacade);
+        const complete = vi.fn();
+
+        routedFacade.deleteRecipe(recipe, 'soup', true).subscribe({ complete });
+
+        const firstPage = { ...current(), page: 1 };
+        expect(complete).toHaveBeenCalledOnce();
+        expect(writeAsync).toHaveBeenCalledExactlyOnceWith(firstPage, { replaceUrl: false });
+        expect(recipeService.queryOverview).not.toHaveBeenCalled();
+        current.set(firstPage);
+        changes.next(firstPage);
+        TestBed.tick();
+        expect(recipeService.queryOverview).toHaveBeenCalledOnce();
+        expect(recipeService.queryOverview.mock.lastCall?.[0]).toMatchObject({
+            page: 1,
+            filters: { search: 'soup' },
+            includePublic: false,
+        });
+    });
+
+    it('reconciles a picker mutation while the latest catalog read is still pending', () => {
+        const stale = new Subject<RecipeOverview>();
+        const current = new Subject<RecipeOverview>();
+        recipeService.queryOverview.mockReturnValueOnce(stale).mockReturnValueOnce(current);
+        const olderRead = facade.loadInitialOverview(1, PAGE_LIMIT, {}, false);
+        facade.loadRecipes(1, PAGE_LIMIT, { search: 'soup' }, false).subscribe();
+        olderRead.subscribe();
+
+        stale.complete();
+        facade.removePickerFavorite(createFavoriteRecipe()).subscribe();
+
+        expect(favoriteRecipeService.getPage).toHaveBeenCalledOnce();
+        expect(facade.recipeData.isLoading()).toBe(true);
+        current.complete();
+        expect(facade.recipeData.isLoading()).toBe(false);
     });
 });
 

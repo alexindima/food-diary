@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { type Observable, tap } from 'rxjs';
 
 import type { GoalHistoryPage } from '../models/user.data';
+import { acceptCurrentResourceResult } from '../state/resource-result';
 
 export class GoalHistoryPager<T extends { id: string }> {
     public readonly items = signal<T[]>([]);
@@ -13,11 +14,11 @@ export class GoalHistoryPager<T extends { id: string }> {
         params: this.requestedPage,
         stream: ({ params, abortSignal }) =>
             this.fetchPage(params.cursor).pipe(
-                tap(page => {
-                    if (!abortSignal.aborted && this.requestedPage() === params) {
+                tap(
+                    acceptCurrentResourceResult({ params, abortSignal }, this.requestedPage, page => {
                         this.appendPage(page);
-                    }
-                }),
+                    }),
+                ),
             ),
     });
     public readonly loading = this.pageResource.isLoading;

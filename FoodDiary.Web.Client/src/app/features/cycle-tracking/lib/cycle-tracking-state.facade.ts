@@ -18,6 +18,7 @@ import {
 } from '../../../shared/models/cycle.data';
 import { type CalendarDate, calendarDate } from '../../../shared/models/semantics/date-value';
 import type { CycleFactorId, MenstrualEpisodeId } from '../../../shared/models/semantics/entity-id';
+import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 import { CyclesService } from '../api/cycles.service';
 import { cycleNutritionRange } from './cycle-nutrition-range';
 import { toCycleDateKey } from './cycle-tracking.mapper';
@@ -37,21 +38,21 @@ export class CycleTrackingStateFacade {
     private readonly requestedCycle = signal<{ id: number; onLoaded: (cycle: CycleResponse | null) => void } | undefined>(undefined);
     private readonly cycleResource = rxResource({
         params: this.requestedCycle,
-        stream: ({ params }) =>
+        stream: resource =>
             this.readCurrentCycle().pipe(
                 tap({
-                    next: ({ cycle, revision }) => {
-                        if (this.cycleLoad.succeed(params.id, true)) {
-                            this.latestFullReadRevision = revision;
-                            this.refreshError.set(null);
-                            this.publishProfileSnapshot(cycle);
-                            params.onLoaded(cycle);
-                            this.refreshNutritionSummary();
-                        }
-                    },
-                    error: () => {
-                        this.cycleLoad.fail(params.id, 'CYCLE_TRACKING.LOAD_FAILED');
-                    },
+                    next: acceptCurrentResourceResult(resource, this.requestedCycle, ({ cycle, revision }) => {
+                        const { id, onLoaded } = resource.params;
+                        this.cycleLoad.succeed(id, true);
+                        this.latestFullReadRevision = revision;
+                        this.refreshError.set(null);
+                        this.publishProfileSnapshot(cycle);
+                        onLoaded(cycle);
+                        this.refreshNutritionSummary();
+                    }),
+                    error: acceptCurrentResourceResult(resource, this.requestedCycle, () => {
+                        this.cycleLoad.fail(resource.params.id, 'CYCLE_TRACKING.LOAD_FAILED');
+                    }),
                 }),
             ),
     });

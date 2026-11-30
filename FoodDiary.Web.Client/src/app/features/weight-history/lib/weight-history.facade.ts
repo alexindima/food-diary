@@ -1,4 +1,4 @@
-import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, type ResourceLoaderParams, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, form, required, validate } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
@@ -22,6 +22,7 @@ import type {
     WeightEntrySummaryPoint,
 } from '../../../shared/models/weight-entry.data';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
+import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 import { WeightEntriesService } from '../api/weight-entries.service';
 import { MAX_WEIGHT_KG, MIN_WEIGHT_KG, WEIGHT_INPUT_FRACTION_DIGITS } from './weight-history.constants';
 import type { WeightHistoryCustomRange, WeightHistoryDateRange, WeightHistoryRange } from './weight-history.types';
@@ -80,24 +81,20 @@ export class WeightHistoryFacade {
     private readonly requestedSummary = signal<SummaryRead | undefined>(undefined);
     private readonly selectedSummary = rxResource({
         params: this.requestedSummary,
-        stream: ({ params }) => this.readSummary(params),
+        stream: resource => this.readSummary(resource),
     });
     private readonly requestedRollingMonth = signal<RollingMonthRead | undefined>(undefined);
     private readonly rollingMonthSummary = rxResource({
         params: this.requestedRollingMonth,
-        stream: ({ params }) =>
+        stream: ({ params, abortSignal }) =>
             this.weightEntriesService.getSummary(params.filters).pipe(
                 tap({
-                    next: points => {
-                        if (this.requestedRollingMonth() === params) {
-                            this.applyRollingMonth(params.version, points);
-                        }
-                    },
-                    error: () => {
-                        if (this.requestedRollingMonth() === params) {
-                            this.pageLoadError.set(true);
-                        }
-                    },
+                    next: acceptCurrentResourceResult({ params, abortSignal }, this.requestedRollingMonth, points => {
+                        this.applyRollingMonth(params.version, points);
+                    }),
+                    error: acceptCurrentResourceResult({ params, abortSignal }, this.requestedRollingMonth, () => {
+                        this.pageLoadError.set(true);
+                    }),
                 }),
             ),
     });
@@ -530,30 +527,21 @@ export class WeightHistoryFacade {
         this.requestedSummary.set({ filters, summaryVersion: summaryRequestVersion, rollingMonthVersion });
     }
 
-    private readSummary({
-        filters,
-        summaryVersion: summaryRequestVersion,
-        rollingMonthVersion,
-    }: SummaryRead): ReturnType<WeightEntriesService['getSummary']> {
+    private readSummary(resource: ResourceLoaderParams<SummaryRead | undefined>): ReturnType<WeightEntriesService['getSummary']> {
+        const { filters, summaryVersion, rollingMonthVersion } = resource.params;
         return this.weightEntriesService.getSummary(filters).pipe(
             tap({
-                next: points => {
-                    if (summaryRequestVersion !== this.summaryRequestVersion) {
-                        return;
-                    }
+                next: acceptCurrentResourceResult(resource, this.requestedSummary, points => {
                     this.summaryPoints.set(points);
                     this.applyRollingMonth(rollingMonthVersion, points);
-                },
-                error: () => {
-                    if (summaryRequestVersion !== this.summaryRequestVersion) {
-                        return;
-                    }
+                }),
+                error: acceptCurrentResourceResult(resource, this.requestedSummary, () => {
                     this.summaryPoints.set([]);
                     this.summaryLoadError.set(true);
-                },
+                }),
             }),
             finalize(() => {
-                if (summaryRequestVersion === this.summaryRequestVersion) {
+                if (summaryVersion === this.summaryRequestVersion) {
                     this.isSummaryLoading.set(false);
                 }
             }),

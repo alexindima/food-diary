@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 
+import { environment } from '../../../../../../environments/environment';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { PremiumSupportCardComponent } from './premium-support-card';
 
@@ -35,6 +36,18 @@ describe('Subscription terms disclosure', () => {
         expect(requireElement(host, 'button').getAttribute('aria-expanded')).toBe('true');
         expect(host.querySelector<HTMLElement>('#premium-subscription-terms')?.hidden).toBe(false);
         expect(document.activeElement).toBe(host.querySelector('button'));
+    });
+
+    it('links to the default support address when this environment has no override', async () => {
+        const previous = environment.supportEmail;
+        onTestFinished(() => {
+            environment.supportEmail = previous;
+        });
+        environment.supportEmail = undefined;
+        const fixture = await renderAsync();
+        const host = fixture.nativeElement as HTMLElement;
+
+        expect(requireElement(host, '#premium-subscription-terms a').getAttribute('href')).toBe('mailto:admin@fooddiary.club');
     });
 });
 

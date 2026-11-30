@@ -214,7 +214,8 @@ export class ClientDashboardComponent {
             ? { clientId: client.userId, period: this.selectedPeriod() }
             : undefined;
     });
-    private readonly dashboardResource = rxResource({
+    private readonly dashboardResource = rxResource<DietologistDashboardSnapshot | null, DashboardRequest | undefined>({
+        defaultValue: null,
         params: this.dashboardRequest,
         stream: ({ params }) => this.loadDietologistDashboardSnapshot(params),
     });
@@ -224,7 +225,7 @@ export class ClientDashboardComponent {
             if (snapshot.status === 'loading' || snapshot.status === 'reloading') {
                 return previous?.value ?? null;
             }
-            return snapshot.status === 'resolved' || snapshot.status === 'local' ? (snapshot.value ?? null) : null;
+            return snapshot.status === 'resolved' || snapshot.status === 'local' ? snapshot.value : null;
         },
     });
     protected readonly detailsLoading = this.dashboardResource.isLoading;

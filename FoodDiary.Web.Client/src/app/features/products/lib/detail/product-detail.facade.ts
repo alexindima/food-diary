@@ -11,6 +11,7 @@ import {
 } from '../../../../components/shared/confirm-delete-dialog/confirm-delete-dialog';
 import type { Product } from '../../../../shared/models/product.data';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { acceptCurrentResourceResult } from '../../../../shared/state/resource-result';
 import { FavoriteProductService } from '../../api/favorite-product.service';
 import { ProductService } from '../../api/product.service';
 import { ProductDetailActionResult } from '../../components/detail/product-detail-lib/product-detail.types';
@@ -36,12 +37,12 @@ export class ProductDetailFacade {
         stream: ({ params, abortSignal }) =>
             this.favoriteProductService.isFavorite(params.id).pipe(
                 catchError(() => of(params.fallback)),
-                map(isFavorite => {
-                    if (!abortSignal.aborted && this.requestedFavorite() === params) {
+                map(
+                    acceptCurrentResourceResult({ params, abortSignal }, this.requestedFavorite, isFavorite => {
                         this.initialFavoriteState = isFavorite;
                         this.isFavorite.set(isFavorite);
-                    }
-                }),
+                    }),
+                ),
             ),
     });
 

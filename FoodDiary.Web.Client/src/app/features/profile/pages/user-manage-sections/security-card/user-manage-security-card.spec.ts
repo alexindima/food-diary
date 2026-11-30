@@ -4,7 +4,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, of, Subject } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../../../../environments/environment';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
@@ -109,6 +109,22 @@ describe('UserManageSecurityCardComponent', () => {
     it('keeps known sessions after a failed revoke and recovers through a scoped retry', async () => {
         await verifySessionRecoveryUiAsync();
     });
+});
+
+it.each([undefined, 'https://example.com'])('keeps Telegram unlink available without a valid bot username (%s)', async username => {
+    const previous = environment.telegramBotUsername;
+    onTestFinished(() => {
+        environment.telegramBotUsername = previous;
+    });
+    environment.telegramBotUsername = username;
+    const fixture = await createFixtureAsync(true);
+    fixture.componentRef.setInput('hasTelegramIdentity', true);
+    fixture.componentRef.setInput('canUnlinkTelegram', true);
+    fixture.detectChanges();
+
+    const card = (fixture.nativeElement as HTMLElement).querySelector('fd-user-manage-telegram-connection');
+    expect(card?.querySelector('a')).toBeNull();
+    expect(card?.querySelector('button')?.disabled).toBe(false);
 });
 
 describe('Profile Google connection startup', () => {

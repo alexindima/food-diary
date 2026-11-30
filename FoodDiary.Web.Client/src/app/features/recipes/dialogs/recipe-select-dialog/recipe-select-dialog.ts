@@ -26,6 +26,7 @@ import { APP_SEARCH_DEBOUNCE_MS } from '../../../../config/runtime-ui.tokens';
 import { PagedData } from '../../../../shared/lib/paged-data.data';
 import { resolveRecipeImageUrl } from '../../../../shared/lib/recipe-image.util';
 import type { Recipe, RecipeFilters } from '../../../../shared/models/recipe.data';
+import { acceptCurrentResourceResult } from '../../../../shared/state/resource-result';
 import { scrollElementIntoView } from '../../../../shared/ui/scroll/scroll-element-into-view';
 import { RecipeSelectFacade, type RecipeSelectFilterValues } from '../../lib/recipe-select.facade';
 import { RecipeSelectDialogContentComponent } from './recipe-select-dialog-content/recipe-select-dialog-content';
@@ -110,19 +111,16 @@ export class RecipeSelectDialogComponent {
         params: this.requestedPage,
         stream: ({ params, abortSignal }) =>
             this.recipeSelectFacade.query(params.page, this.pageSize, params.filters, params.includePublic).pipe(
-                map(page => {
-                    if (abortSignal.aborted || this.requestedPage() !== params) {
-                        return;
-                    }
-                    this.recipeData.setData(page);
-                    this.currentPageIndex = page.page - 1;
-                }),
+                map(
+                    acceptCurrentResourceResult({ params, abortSignal }, this.requestedPage, page => {
+                        this.recipeData.setData(page);
+                        this.currentPageIndex = page.page - 1;
+                    }),
+                ),
                 tap({
-                    error: () => {
-                        if (!abortSignal.aborted && this.requestedPage() === params) {
-                            this.recipeData.clearData();
-                        }
-                    },
+                    error: acceptCurrentResourceResult({ params, abortSignal }, this.requestedPage, () => {
+                        this.recipeData.clearData();
+                    }),
                 }),
             ),
     });

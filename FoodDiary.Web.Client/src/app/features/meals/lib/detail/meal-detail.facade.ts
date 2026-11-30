@@ -13,6 +13,7 @@ import {
 } from '../../../../components/shared/confirm-delete-dialog/confirm-delete-dialog';
 import type { Meal } from '../../../../shared/models/meal.data';
 import { entityId, type MealId } from '../../../../shared/models/semantics/entity-id';
+import { acceptCurrentResourceResult } from '../../../../shared/state/resource-result';
 import { FavoriteMealService } from '../../api/favorite-meal.service';
 import { MealDetailActionResult } from '../../components/detail/meal-detail-lib/meal-detail.types';
 
@@ -38,12 +39,12 @@ export class MealDetailFacade {
         stream: ({ params, abortSignal }) =>
             this.favoriteMealService.isFavorite(params.id).pipe(
                 catchError(() => of(params.fallback)),
-                map(isFavorite => {
-                    if (!abortSignal.aborted && this.requestedFavorite() === params) {
+                map(
+                    acceptCurrentResourceResult({ params, abortSignal }, this.requestedFavorite, isFavorite => {
                         this.initialFavoriteState = isFavorite;
                         this.isFavorite.set(isFavorite);
-                    }
-                }),
+                    }),
+                ),
             ),
     });
 

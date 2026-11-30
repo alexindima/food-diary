@@ -2,8 +2,9 @@ import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { Meta, Title } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { environment } from '../../environments/environment';
 import { isRecord } from '../shared/lib/unknown-value.utils';
 import { SeoService } from './seo.service';
 
@@ -92,6 +93,19 @@ describe('SeoService social tags', () => {
 });
 
 describe('SeoService canonical urls', () => {
+    it('uses the public canonical origin without a site URL override', () => {
+        const previous = environment.siteUrls;
+        onTestFinished(() => {
+            environment.siteUrls = previous;
+        });
+        environment.siteUrls = undefined;
+        const defaultSeo = TestBed.runInInjectionContext(() => new SeoService());
+
+        defaultSeo.update({ path: '/ru/calorie-counter' });
+
+        expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://fooddiary.club/ru/calorie-counter');
+    });
+
     it('uses the active origin for a Russian public canonical', () => {
         translateService.getCurrentLang.mockReturnValue('ru');
         service.update({ path: '/ru/calorie-counter' });

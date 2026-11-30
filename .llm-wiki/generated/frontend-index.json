@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 2968,
+    "typescriptFiles": 2971,
     "symbols": 891,
     "routes": 117,
     "features": 46,
-    "specs": 977,
+    "specs": 979,
     "localeFiles": 5,
     "roles": {
       "Component": 512,
@@ -767,6 +767,7 @@
         "FoodDiary.Web.Client/src/app/features/explore/dialogs/report-dialog/report-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/dialogs/report-dialog/report-dialog.tokens.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/explore.routes.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/explore/lib/explore-interactions.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page-lib/explore-page.constants.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.spec.ts"
       ]
@@ -3621,7 +3622,7 @@
       "role": "Component",
       "selector": "fd-food-recognition-history",
       "path": "FoodDiary.Web.Client/src/app/components/shared/food-recognition-history/food-recognition-history.ts",
-      "line": 29
+      "line": 30
     },
     {
       "name": "HeaderActionsOverflowComponent",
@@ -4132,7 +4133,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-tracking-state.facade.ts",
-      "line": 26
+      "line": 27
     },
     {
       "name": "CycleTrackingFacade",
@@ -4426,7 +4427,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.ts",
-      "line": 57
+      "line": 58
     },
     {
       "name": "NutritionDetailsFacade",
@@ -4846,7 +4847,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting.facade.ts",
-      "line": 68
+      "line": 69
     },
     {
       "name": "FastingDailyWindow",
@@ -5210,7 +5211,7 @@
       "role": "Component",
       "selector": "fd-meal-manual-item-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manual-item-dialog/meal-manual-item-dialog.ts",
-      "line": 53
+      "line": 54
     },
     {
       "name": "MealNutritionSidebarComponent",
@@ -5301,7 +5302,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/detail/meal-detail.facade.ts",
-      "line": 20
+      "line": 21
     },
     {
       "name": "MealFavoritesPickerFacade",
@@ -5623,7 +5624,7 @@
       "role": "Component",
       "selector": "fd-product-nutrition-editor",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-nutrition-editor/product-nutrition-editor.ts",
-      "line": 43
+      "line": 42
     },
     {
       "name": "PublicProductGalleryComponent",
@@ -5651,7 +5652,7 @@
       "role": "Component",
       "selector": "fd-product-ai-recognition-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-dialog.ts",
-      "line": 57
+      "line": 58
     },
     {
       "name": "ProductAiRecognitionResultComponent",
@@ -5693,7 +5694,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/products/lib/detail/product-detail.facade.ts",
-      "line": 19
+      "line": 20
     },
     {
       "name": "ProductFavoritesPickerFacade",
@@ -5868,7 +5869,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-dietologist.facade.ts",
-      "line": 21
+      "line": 22
     },
     {
       "name": "ProfileManageFacade",
@@ -6232,7 +6233,7 @@
       "role": "Component",
       "selector": "fd-recipe-nutrition-editor",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-editor.ts",
-      "line": 38
+      "line": 37
     },
     {
       "name": "RecipeRecognitionComponent",
@@ -6358,14 +6359,14 @@
       "role": "Component",
       "selector": "fd-recipe-select-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog.ts",
-      "line": 55
+      "line": 56
     },
     {
       "name": "RecipeDetailFacade",
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/detail/recipe-detail.facade.ts",
-      "line": 19
+      "line": 20
     },
     {
       "name": "RecipeFavoritesPickerFacade",
@@ -6561,21 +6562,21 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list-add.facade.ts",
-      "line": 19
+      "line": 30
     },
     {
       "name": "ShoppingListBrowserFacade",
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list-browser.facade.ts",
-      "line": 10
+      "line": 11
     },
     {
       "name": "ShoppingListFacade",
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list.facade.ts",
-      "line": 39
+      "line": 40
     },
     {
       "name": "ShoppingListItemsPanelComponent",
@@ -6764,7 +6765,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/waist-history/lib/waist-history.facade.ts",
-      "line": 61
+      "line": 62
     },
     {
       "name": "WaistHistoryPageComponent",
@@ -6932,7 +6933,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history.facade.ts",
-      "line": 61
+      "line": 62
     },
     {
       "name": "WeightHistoryPageComponent",
@@ -7660,7 +7661,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/measurements/goal-history-pager.ts",
-      "line": 6
+      "line": 7
     },
     {
       "name": "MeasurementValuePipe",
@@ -7681,7 +7682,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/measurements/measurement-history-pager.ts",
-      "line": 20
+      "line": 21
     },
     {
       "name": "MeasurementSystemService",
@@ -7898,7 +7899,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/ui/favorites/favorites-page-state.ts",
-      "line": 8
+      "line": 9
     },
     {
       "name": "FavoritesPickerActions",

@@ -591,6 +591,26 @@ function prepareRecipeStepEdits(component: RecipeManageComponent): void {
 }
 
 describe('RecipeManageComponent duplicate submit guard', () => {
+    it('ignores a publication check failure after the editor has been destroyed', async () => {
+        const { component, facade, fixture } = await setupComponentAsync();
+        patchValidManualRecipe(component);
+        let reject = (_reason: Error): void => {};
+        const checking = new Promise<RecipeDto | null>((_resolve, rejectPending) => {
+            reject = rejectPending;
+        });
+        facade.preparePublicationAsync.mockReturnValueOnce(checking);
+        component['onSubmit']();
+        expect(facade.preparePublicationAsync).toHaveBeenCalledOnce();
+
+        fixture.destroy();
+        reject(new Error('Publication unavailable'));
+        await expect(checking).rejects.toThrow('Publication unavailable');
+
+        expect(facade.setGlobalError).not.toHaveBeenCalled();
+        expect(facade.addRecipe).not.toHaveBeenCalled();
+        expect(facade.updateRecipe).not.toHaveBeenCalled();
+    });
+
     it('should ignore repeated submit while recipe is submitting', async () => {
         const { component, facade } = await setupComponentAsync();
         patchValidManualRecipe(component);

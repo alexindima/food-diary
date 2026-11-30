@@ -156,6 +156,24 @@ beforeEach(() => {
 });
 
 describe('ProductListFacade overview', () => {
+    it('applies catalog results without replacing the newer favorite total', () => {
+        const overview = new Subject<ProductOverview>();
+        productService.queryOverview.mockReturnValueOnce(overview);
+        facade.retryLoad();
+        TestBed.tick();
+
+        const favorite = createFavoriteProduct();
+        favoriteProductService.getPage.mockReturnValueOnce(of({ totalItems: 2 }));
+        facade.loadFavorites();
+        const product = createProduct({ name: 'Updated product' });
+        overview.next({ recentItems: [product], favoriteItems: [favorite], favoriteTotalCount: 1, allProducts: createPage([product]) });
+        overview.complete();
+
+        expect(facade.productData.items()).toEqual([product]);
+        expect(facade.favorites()).toEqual([favorite]);
+        expect(facade.favoriteTotalCount()).toBe(2);
+    });
+
     it('keeps the updated favorite total if an in-flight overview fails after a favorite is added', () => {
         const overview = new Subject<ProductOverview>();
         productService.queryOverview.mockReturnValueOnce(overview);

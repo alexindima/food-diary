@@ -18,6 +18,7 @@ import { MealSourceType } from '../../../../../shared/models/meal.data';
 import type { Product } from '../../../../../shared/models/product.data';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
 import { MAXIMUM_CONSUMED_QUANTITY, recipeServings } from '../../../../../shared/models/semantics/meal-quantity';
+import { acceptCurrentResourceResult } from '../../../../../shared/state/resource-result';
 import { displayRecipeServings, type ServingMassResult, UNKNOWN_SERVING_MASS } from '../../../lib/recipe-serving/recipe-display-amount';
 import { RecipeServingWeightService } from '../../../lib/recipe-serving/recipe-serving-weight.service';
 import type { MealItemFormValues } from '../meal-manage-lib/meal-manage.types';
@@ -67,15 +68,14 @@ export class MealManualItemDialogComponent {
         params: this.requestedRecipe,
         stream: ({ params, abortSignal }) =>
             this.recipeWeight.loadServingMass(params.recipe).pipe(
-                map(mass => {
-                    if (abortSignal.aborted || this.requestedRecipe() !== params) {
-                        return;
-                    }
-                    this.recipeMass.set(mass);
-                    if (mass.kind === 'known' && this.amountModel() === 1) {
-                        this.amount().value.set(mass.gramsPerServing);
-                    }
-                }),
+                map(
+                    acceptCurrentResourceResult({ params, abortSignal }, this.requestedRecipe, mass => {
+                        this.recipeMass.set(mass);
+                        if (mass.kind === 'known' && this.amountModel() === 1) {
+                            this.amount().value.set(mass.gramsPerServing);
+                        }
+                    }),
+                ),
             ),
     });
     protected readonly isLoadingRecipeAmount = this.servingWeight.isLoading;

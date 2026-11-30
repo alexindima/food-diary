@@ -132,13 +132,14 @@ export class ProfileManageFacade {
     });
     private readonly webPushRequest = signal<number | undefined>(undefined);
     private readonly webPushResource = rxResource({
+        defaultValue: [],
         params: this.webPushRequest,
         stream: () => this.notificationService.getWebPushSubscriptions(),
     });
     private readonly webPushSubscriptionList = linkedSignal({
         source: this.webPushResource.snapshot,
         computation: (snapshot, previous): WebPushSubscriptionItem[] =>
-            snapshot.status === 'resolved' ? (snapshot.value ?? []) : (previous?.value ?? []),
+            snapshot.status === 'resolved' ? snapshot.value : (previous?.value ?? []),
     });
     public readonly webPushSubscriptions = this.webPushSubscriptionList.asReadonly();
     public readonly isLoadingWebPushSubscriptions = this.webPushResource.isLoading;
@@ -363,7 +364,7 @@ export class ProfileManageFacade {
         this.user.set(overview.user);
         this.applyNotificationPreferences(overview.notificationPreferences);
         if (this.hasWebPushSubscriptionsLoadError()) {
-            this.webPushResource.set(undefined);
+            this.webPushResource.set([]);
         }
         this.webPushSubscriptionList.set(overview.webPushSubscriptions);
         this.applyOverviewDietologistRelationship(overview.dietologistRelationship, relationshipVersion);

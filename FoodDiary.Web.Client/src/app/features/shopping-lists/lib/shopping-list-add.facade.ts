@@ -1,4 +1,4 @@
-import { DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
+import { DestroyRef, effect, inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -11,14 +11,26 @@ import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { ShoppingList, ShoppingListItemDto } from '../../../shared/models/shopping-list.data';
 import { PublicAuthDialogService } from '../../public/contracts/auth-dialog';
 import { ShoppingListService } from '../api/shopping-list.service';
-import type { ShoppingListPickerData, ShoppingListTarget } from '../dialogs/shopping-list-picker/shopping-list-picker';
+import type {
+    ShoppingListPickerComponent,
+    ShoppingListPickerData,
+    ShoppingListTarget,
+} from '../dialogs/shopping-list-picker/shopping-list-picker';
 import { mapShoppingListItemToDto } from './shopping-list-item.mapper';
 import { appendShoppingItems } from './shopping-list-merge';
+
+type ShoppingListPickerLoader = () => Promise<{ ShoppingListPickerComponent: typeof ShoppingListPickerComponent }>;
+
+export const SHOPPING_LIST_PICKER_LOADER = new InjectionToken<ShoppingListPickerLoader>('ShoppingListPickerLoader', {
+    factory: (): ShoppingListPickerLoader => async (): ReturnType<ShoppingListPickerLoader> =>
+        import('../dialogs/shopping-list-picker/shopping-list-picker'),
+});
 
 @Injectable()
 export class ShoppingListAddFacade {
     private readonly api = inject(ShoppingListService);
     private readonly dialogs = inject(FdUiDialogService);
+    private readonly loadPicker = inject(SHOPPING_LIST_PICKER_LOADER);
     private readonly auth = inject(AuthService);
     private readonly authDialog = inject(PublicAuthDialogService);
     private readonly router = inject(Router);
@@ -160,18 +172,15 @@ export class ShoppingListAddFacade {
         if (!this.isCurrent(scopeRevision)) {
             return null;
         }
-        const { ShoppingListPickerComponent } = await import('../dialogs/shopping-list-picker/shopping-list-picker');
+        const { ShoppingListPickerComponent: picker } = await this.loadPicker();
         if (!this.isCurrent(scopeRevision)) {
             return null;
         }
-        const ref = this.dialogs.open<InstanceType<typeof ShoppingListPickerComponent>, ShoppingListPickerData, ShoppingListTarget>(
-            ShoppingListPickerComponent,
-            {
-                preset: 'form',
-                autoFocus: (this.target()?.id ?? null) === null ? 'fd-ui-input input' : 'first-tabbable',
-                data: { lists, name: this.name, selected: this.target(), item, count },
-            },
-        );
+        const ref = this.dialogs.open<ShoppingListPickerComponent, ShoppingListPickerData, ShoppingListTarget>(picker, {
+            preset: 'form',
+            autoFocus: (this.target()?.id ?? null) === null ? 'fd-ui-input input' : 'first-tabbable',
+            data: { lists, name: this.name, selected: this.target(), item, count },
+        });
         this.closePicker = (): void => {
             this.closePicker = undefined;
             ref.close();

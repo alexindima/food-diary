@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 
 import type { ShoppingListPage, ShoppingListSummary } from '../../../shared/models/shopping-list.data';
+import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 import { ShoppingListService } from '../api/shopping-list.service';
 
 const PAGE_SIZE = 20;
@@ -15,11 +16,11 @@ export class ShoppingListBrowserFacade {
         params: this.requestedPage,
         stream: ({ params, abortSignal }) =>
             this.service.getPage(params.page, params.query).pipe(
-                map(rows => {
-                    if (!abortSignal.aborted && this.requestedPage() === params) {
+                map(
+                    acceptCurrentResourceResult({ params, abortSignal }, this.requestedPage, rows => {
                         this.appendRows(rows);
-                    }
-                }),
+                    }),
+                ),
             ),
     });
 

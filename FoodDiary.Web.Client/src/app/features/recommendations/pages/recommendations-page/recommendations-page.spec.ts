@@ -189,6 +189,7 @@ describe('RecommendationsPageComponent retry recovery', () => {
         component['retryTasks']();
         TestBed.tick();
         await waitForAsyncTasksAsync();
+        expect(component['tasks']()).toEqual([]);
         expect(component['taskErrorKey']()).toBe('CLIENT_TASKS.LOAD_ERROR');
 
         component['retryTasks']();

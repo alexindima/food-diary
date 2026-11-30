@@ -544,14 +544,12 @@ retain it outside these limits. Rotation applies to completed runs created by
 this wrapper. An interrupted run without a completion record stays available for
 inspection. `--plan` lists current rotation candidates without deleting files.
 
-The main app has minimum coverage thresholds in its Angular configuration
-(80% lines, 81% statements, 75% branches, 78% functions). Key dashboard, fasting,
-weekly check-in, and user API files also have individual thresholds in
-`vitest.config.mjs`, so their coverage cannot be hidden by unrelated tests. Raise
-these as important gaps close; do not lower them or exclude runtime files to make
-a build pass. A passing percentage does not replace assertions about outcomes,
-request payloads, failure recovery, cancellation, or stale responses. Component
-tests using facade mocks protect presentation but do not test facade behavior.
+The Angular `coverage` configuration enforces 100% of lines, statements,
+branches, and functions for each of the five projects. Focused reports from
+`test:coverage:meals` and `test:coverage:body-metrics` use their own test and
+source filters for diagnosis. Keep assertions on outcomes, request payloads,
+failure recovery, cancellation, and stale responses. Test facade behavior with
+the real facade as well as component presentation with facade mocks.
 
 The main app enables test-file isolation, with four workers configured in
 `vitest.config.mjs` to bound resource usage in local runs and CI.
@@ -560,18 +558,10 @@ the jsdom window before and after every test. Seed storage in each test or its
 `beforeEach`, never rely on another test's persisted state. Keep time-dependent
 facade tests deterministic and restore fake timers after each test.
 
-The retry interceptor, product-list URL adapter, Premium checkout page, and Admin
-audit/moderation API adapters have file-specific floors too. Their regressions
-cover retry timing/exhaustion/cancellation, real-router query ownership, delayed
-entitlement activation and Paddle return failures, and exact administrative HTTP
-contracts including invalid responses and rejected mutations.
-
-Admin and all three libraries also enforce project-wide minimums in their Angular
-coverage configurations. These floors preserve the measured baseline; they do
-not imply that every important scenario has a test. In lines/statements/branches/
-functions order, the minimums are Admin 100/100/100/100, UI kit 100/100/100/100, tour
-100/100/100/100, and WebMCP 96/96/96/95. Raise the relevant floor after closing a
-meaningful gap rather than compensating for a regression in another project.
+Coverage includes regressions for retry timing, exhaustion, and cancellation,
+real-router product query ownership, delayed Premium entitlement activation and
+Paddle return failures, and administrative HTTP contracts for invalid responses
+and rejected mutations.
 
 Dashboard facade regressions include meal mutations/favorites, initial and silent
 load failures, language/day changes, stale responses, and destruction. Water tests

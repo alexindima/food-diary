@@ -19,6 +19,7 @@ import type { FoodRecognitionJob } from '../../../../shared/models/food-recognit
 import type { ImageSelection } from '../../../../shared/models/image-upload.data';
 import { imageSelection } from '../../../../shared/models/image-upload.data';
 import type { FoodRecognitionId, ImageAssetId } from '../../../../shared/models/semantics/entity-id';
+import { acceptCurrentResourceResult } from '../../../../shared/state/resource-result';
 import { ProductAiRecognitionFacade } from '../../lib/product-ai-recognition.facade';
 import type { ProductAiDialogData, ProductAiRecognitionResult } from './product-ai-recognition-dialog.types';
 import {
@@ -352,16 +353,17 @@ export class ProductAiRecognitionDialogComponent {
     }
 
     public constructor() {
+        const countRequest = computed(() => (this.historyOpen() || this.isBusy() ? undefined : true));
         rxResource({
-            params: () => (this.historyOpen() || this.isBusy() ? undefined : true),
-            stream: ({ abortSignal }) =>
+            params: countRequest,
+            stream: resource =>
                 this.productAiRecognitionFacade.recognitionCount().pipe(
                     catchError(() => of(0)),
-                    map(count => {
-                        if (!abortSignal.aborted && !this.historyOpen() && !this.isBusy()) {
+                    map(
+                        acceptCurrentResourceResult(resource, countRequest, count => {
                             this.recognitionCount.set(count);
-                        }
-                    }),
+                        }),
+                    ),
                 ),
         });
         this.destroyRef.onDestroy(() => {

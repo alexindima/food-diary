@@ -11,13 +11,13 @@ export class ActiveSessionsFacade {
     private readonly api = inject(ActiveSessionsService);
     private readonly loadRequested = signal(false);
     private readonly sessionsResource = rxResource({
+        defaultValue: [],
         params: () => this.loadRequested() || undefined,
         stream: () => this.api.getAll(),
     });
     private readonly sessionList = linkedSignal({
         source: this.sessionsResource.snapshot,
-        computation: (snapshot, previous): ActiveSession[] =>
-            snapshot.status === 'resolved' ? (snapshot.value ?? []) : (previous?.value ?? []),
+        computation: (snapshot, previous): ActiveSession[] => (snapshot.status === 'resolved' ? snapshot.value : (previous?.value ?? [])),
     });
     private readonly revokeFailed = signal(false);
     public readonly sessions = this.sessionList.asReadonly();
@@ -98,7 +98,7 @@ export class ActiveSessionsFacade {
     private startRevocation(revocation: Exclude<SessionRevocation, { kind: 'idle' }>): void {
         this.revokeFailed.set(false);
         if (this.sessionsResource.error() !== undefined) {
-            this.sessionsResource.set(undefined);
+            this.sessionsResource.set([]);
         }
         this.revocation.set(revocation);
     }

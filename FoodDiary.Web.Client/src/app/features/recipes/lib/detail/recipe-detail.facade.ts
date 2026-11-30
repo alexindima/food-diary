@@ -11,6 +11,7 @@ import {
 } from '../../../../components/shared/confirm-delete-dialog/confirm-delete-dialog';
 import { type Recipe, type RecipePublicationStatus, RecipeVisibility } from '../../../../shared/models/recipe.data';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { acceptCurrentResourceResult } from '../../../../shared/state/resource-result';
 import { FavoriteRecipeService } from '../../api/favorite-recipe.service';
 import { RecipeService } from '../../api/recipe.service';
 import { RecipeDetailActionResult } from '../../components/detail/recipe-detail-lib/recipe-detail.types';
@@ -62,12 +63,12 @@ export class RecipeDetailFacade {
         stream: ({ params, abortSignal }) =>
             this.favoriteRecipeService.isFavorite(params.id).pipe(
                 catchError(() => of(params.fallback)),
-                map(isFavorite => {
-                    if (!abortSignal.aborted && this.requestedFavorite() === params) {
+                map(
+                    acceptCurrentResourceResult({ params, abortSignal }, this.requestedFavorite, isFavorite => {
                         this.initialFavoriteState = isFavorite;
                         this.isFavorite.set(isFavorite);
-                    }
-                }),
+                    }),
+                ),
             ),
     });
 

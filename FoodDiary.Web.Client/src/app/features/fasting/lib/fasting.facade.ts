@@ -34,6 +34,7 @@ import {
     type FastingSession,
     type FastingStats,
 } from '../../../shared/models/fasting.data';
+import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 import { FastingService } from '../api/fasting.service';
 import {
     cyclicFastingStart,
@@ -77,38 +78,35 @@ export class FastingFacade {
     private readonly initialOverviewRequest = signal<number | undefined>(undefined);
     private readonly initialOverview = rxResource({
         params: this.initialOverviewRequest,
-        stream: ({ params }) =>
+        stream: ({ params, abortSignal }) =>
             this.fastingService.getOverview().pipe(
-                tap(overview => {
-                    if (this.initialOverviewRequest() === params) {
+                tap(
+                    acceptCurrentResourceResult({ params, abortSignal }, this.initialOverviewRequest, overview => {
                         this.applyOverview(overview);
-                    }
-                }),
+                    }),
+                ),
             ),
     });
     private readonly overviewRefreshRequest = signal<symbol | undefined>(undefined);
     private readonly overviewRefresh = rxResource({
         params: this.overviewRefreshRequest,
-        stream: ({ params }) =>
+        stream: ({ params, abortSignal }) =>
             this.fastingService.getOverviewStrict().pipe(
-                tap(overview => {
-                    if (this.overviewRefreshRequest() === params) {
+                tap(
+                    acceptCurrentResourceResult({ params, abortSignal }, this.overviewRefreshRequest, overview => {
                         this.applyOverview(overview);
-                    }
-                }),
+                    }),
+                ),
             ),
     });
     private readonly requestedHistory = signal<FastingHistoryQuery | undefined>(undefined);
     private historyFirstPage: FastingOverview['history'] | undefined;
     private readonly historyResource = rxResource({
         params: this.requestedHistory,
-        stream: ({ params }) =>
+        stream: ({ params, abortSignal }) =>
             this.fastingService.getHistory(params).pipe(
                 tap({
-                    next: history => {
-                        if (this.requestedHistory() !== params) {
-                            return;
-                        }
+                    next: acceptCurrentResourceResult({ params, abortSignal }, this.requestedHistory, history => {
                         this.history.update(current => {
                             const sessionsById = new Map(current.map(session => [session.id, session]));
                             for (const session of history.data) {
@@ -118,12 +116,10 @@ export class FastingFacade {
                         });
                         this.historyPage.set(history.page);
                         this.historyTotalPages.set(history.totalPages);
-                    },
-                    error: () => {
-                        if (this.requestedHistory() === params) {
-                            this.historyError.set('FASTING.REQUEST_ERROR');
-                        }
-                    },
+                    }),
+                    error: acceptCurrentResourceResult({ params, abortSignal }, this.requestedHistory, () => {
+                        this.historyError.set('FASTING.REQUEST_ERROR');
+                    }),
                 }),
             ),
     });

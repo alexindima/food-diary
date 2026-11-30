@@ -199,14 +199,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
-          "sha256": "ab06f5f3c26d0c9675c42e8482f31f6fcaeca4eee4edeadc9c4b0182392c93e5",
-          "reviewReason": "Reviewed the Angular app and Admin coverage targets and their shared metadata adapter. The strict index check confirmed 46 features, 885 symbols and 115 routed entries."
+          "sha256": "0249b65515a6ea80cd90a21778bc94769e360537a3e16adcba6bd847559acde3",
+          "reviewReason": "Coverage threshold values changed for the client and WebMCP. Angular project identities, test targets, and the indexed source inventory are unchanged."
         }
       ],
-      "reason": "Reviewed the Angular app and Admin coverage targets and their shared metadata adapter. The strict index check confirmed 46 features, 885 symbols and 115 routed entries.",
+      "reason": "Coverage threshold values changed for the client and WebMCP. Angular project identities, test targets, and the indexed source inventory are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "25ea593d55f40a1e509cf920e0db8f61bae5ca27",
-      "reviewedAtUtc": "2026-11-22T23:32:34.181162Z"
+      "gitHead": "5846349db3e8a54e8f20ae2d35d27e7d6b957c9d",
+      "reviewedAtUtc": "2026-11-30T16:39:39.3244507Z"
     },
     {
       "pageId": "system.knowledge-model",
@@ -281,14 +281,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
-          "sha256": "ab06f5f3c26d0c9675c42e8482f31f6fcaeca4eee4edeadc9c4b0182392c93e5",
-          "reviewReason": "Reviewed the Angular project build targets and coverage test entries after sharing the adapter. The strict catalog check confirmed 459 .NET projects and 393 HTTP endpoints."
+          "sha256": "0249b65515a6ea80cd90a21778bc94769e360537a3e16adcba6bd847559acde3",
+          "reviewReason": "Coverage threshold values changed for the client and WebMCP. Angular project identities, test targets, and the indexed source inventory are unchanged."
         }
       ],
-      "reason": "Verified the refreshed central NuGet versions and the regenerated catalog against the project files. The catalog still inventories declared references, and the direct XML removal and MimeKit.Cryptography additions are reflected.",
+      "reason": "Coverage threshold values changed for the client and WebMCP. Angular project identities, test targets, and the indexed source inventory are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "025404de7d43d238dc438231fd1cb31e1bf40f75",
-      "reviewedAtUtc": "2026-11-29T19:48:28.1111575Z"
+      "gitHead": "5846349db3e8a54e8f20ae2d35d27e7d6b957c9d",
+      "reviewedAtUtc": "2026-11-30T16:39:39.8903226Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -1744,14 +1744,14 @@
       "sources": [
         {
           "path": "docs/TESTING_STRATEGY.md",
-          "sha256": "3830d7ffc0374577a2d3946cce739fc53bafd623e1224a5fbfa4c7baea634447",
-          "reviewReason": "Testing strategy now documents the local coverage wrapper, summary and full modes, and run retention. The same Angular coverage targets and thresholds continue to apply, and the documented project test-plan selection remains valid."
+          "sha256": "93c3a949dfeba9cf98da11ce79ef1f85f29a3733329f81a4db97902dbf0c6737",
+          "reviewReason": "The testing strategy documents the project-wide 100 percent gate and retains focused report commands. Existing Angular spec ownership and coverage-plan command selection remain valid."
         }
       ],
-      "reason": "Testing strategy now documents the local coverage wrapper, summary and full modes, and run retention. The same Angular coverage targets and thresholds continue to apply, and the documented project test-plan selection remains valid.",
+      "reason": "The testing strategy documents the project-wide 100 percent gate and retains focused report commands. Existing Angular spec ownership and coverage-plan command selection remain valid.",
       "baseRef": "HEAD",
-      "gitHead": "ae4ce53ce4f396a93ca20fab940c84521028b0ff",
-      "reviewedAtUtc": "2026-11-23T12:02:52.9388381Z"
+      "gitHead": "5846349db3e8a54e8f20ae2d35d27e7d6b957c9d",
+      "reviewedAtUtc": "2026-11-30T16:39:40.8282027Z"
     },
     {
       "pageId": "workflow-trace-feature",

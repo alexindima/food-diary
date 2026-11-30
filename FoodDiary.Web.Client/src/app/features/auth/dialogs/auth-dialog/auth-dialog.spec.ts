@@ -22,6 +22,23 @@ class AuthDialogAuthStubComponent {
 }
 
 describe('AuthDialogComponent', () => {
+    it('opens login with no redirect or contextual prompt when launched without dialog data', () => {
+        TestBed.configureTestingModule({ providers: [provideTranslateTesting()] });
+        TestBed.overrideComponent(AuthDialogComponent, {
+            remove: { imports: [AuthComponent] },
+            add: { imports: [AuthDialogAuthStubComponent] },
+        });
+
+        const fixture = TestBed.createComponent(AuthDialogComponent);
+        fixture.detectChanges();
+
+        const auth = fixture.debugElement.query(By.directive(AuthDialogAuthStubComponent)).injector.get(AuthDialogAuthStubComponent);
+        expect(auth.initialMode()).toBe('login');
+        expect(auth.initialReturnUrl()).toBeNull();
+        expect(auth.initialAdminReturnUrl()).toBeNull();
+        expect((fixture.nativeElement as HTMLElement).querySelector('.auth-dialog__context')).toBeNull();
+    });
+
     it('should render auth component with dialog data and close from custom close button', () => {
         const dialogRefSpy = { close: vi.fn() };
 

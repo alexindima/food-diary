@@ -106,6 +106,21 @@ describe('NotificationService push read synchronization', () => {
         httpMock.expectOne(`${baseUrl}/unread-count`).flush({ count: 1 });
         expect(changed).toHaveBeenCalledTimes(expectedRefreshes);
     });
+
+    it('ignores an old account count that arrives before the session change event', () => {
+        service.fetchUnreadCount();
+        TestBed.tick();
+        const previous = httpMock.expectOne(`${baseUrl}/unread-count`);
+        authService.getUserId.mockReturnValue('user-b');
+        previous.flush({ count: UNREAD_COUNT_INITIAL });
+
+        expect(service.unreadCount()).toBe(0);
+        sessionEvents.notifyAuthenticated();
+        service.fetchUnreadCount();
+        TestBed.tick();
+        httpMock.expectOne(`${baseUrl}/unread-count`).flush({ count: UNREAD_COUNT_FORCED });
+        expect(service.unreadCount()).toBe(UNREAD_COUNT_FORCED);
+    });
 });
 
 describe('NotificationService loading', () => {

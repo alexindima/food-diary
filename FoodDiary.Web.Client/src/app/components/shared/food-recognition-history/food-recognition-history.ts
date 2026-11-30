@@ -4,11 +4,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiEmptyStateComponent, FdUiHintDirective, FdUiPaginationComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiStatusBadgeComponent, type FdUiStatusBadgeTone } from 'fd-ui-kit/status-badge/fd-ui-status-badge';
-import { catchError, finalize, of, switchMap, tap, throwError, timer } from 'rxjs';
+import { finalize, of, switchMap, tap, timer } from 'rxjs';
 
 import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
 import { AiFoodFacade } from '../../../shared/lib/ai-food.facade';
 import { type FoodRecognitionJob, RECOGNITION_PAGE_SIZE } from '../../../shared/models/food-recognition.data';
+import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 
 const HISTORY_POLL_MS = 5000;
 
@@ -47,20 +48,17 @@ export class FoodRecognitionHistoryComponent {
                     const lastPage = Math.max(1, page.totalPages);
                     return page.page > lastPage ? this.facade.listRecognitions(lastPage, this.pageSize, params.productLabel) : of(page);
                 }),
-                tap(page => {
-                    if (!abortSignal.aborted && this.requestedPage() === params) {
+                tap({
+                    next: acceptCurrentResourceResult({ params, abortSignal }, this.requestedPage, page => {
                         this.jobs.set(page.data);
                         this.pageIndex.set(page.page - 1);
                         this.totalItems.set(page.totalItems);
                         this.countChanged.emit(page.totalItems);
                         this.loaded.set(true);
-                    }
-                }),
-                catchError((error: unknown) => {
-                    if (!abortSignal.aborted && this.requestedPage() === params) {
+                    }),
+                    error: acceptCurrentResourceResult({ params, abortSignal }, this.requestedPage, () => {
                         this.pageIndex.set(params.previousPage);
-                    }
-                    return throwError(() => error);
+                    }),
                 }),
             ),
     });

@@ -388,6 +388,32 @@ describe('Public recipe QR code', () => {
 });
 
 describe('Public recipe QR dialog ownership', () => {
+    it('ignores sharing controls left in the DOM until an unavailable recipe view repaints', async () => {
+        const open = vi.fn();
+        TestBed.overrideProvider(FdUiDialogService, { useValue: { open } });
+        const fixture = TestBed.createComponent(PublicRecipeDetailComponent);
+        fixture.componentRef.setInput('seo', { recipe: publicRecipeFixture(), error: null } satisfies PublicRecipePageData);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const host = fixture.nativeElement as HTMLElement;
+        const actions = [...host.querySelectorAll<HTMLButtonElement>('.recipe-share-actions button')];
+        expect(actions.map(button => button.querySelector('.fd-ui-button__label')?.textContent.trim())).toEqual([
+            'PUBLIC_RECIPES.SHARE',
+            'PUBLIC_RECIPES.SHOW_QR',
+        ]);
+
+        fixture.componentRef.setInput('seo', { recipe: null, error: 'not-found' } satisfies PublicRecipePageData);
+        for (const action of actions) {
+            action.click();
+        }
+        await vi.dynamicImportSettled();
+        fixture.detectChanges();
+
+        expect(open).not.toHaveBeenCalled();
+        expect(browser.copyTextAsync).not.toHaveBeenCalled();
+        expect(host.querySelector('.recipe-share-actions')).toBeNull();
+    });
+
     it('does not open the lazy QR dialog after the recipe view is destroyed', async () => {
         const open = vi.fn();
         TestBed.overrideProvider(FdUiDialogService, { useValue: { open } });

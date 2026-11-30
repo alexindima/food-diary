@@ -27,6 +27,21 @@ import { ProductAiRecognitionFacade } from '../../lib/product-ai-recognition.fac
 import { ProductAiRecognitionDialogComponent } from './product-ai-recognition-dialog';
 import type { ProductAiDialogData, ProductAiRecognitionResult } from './product-ai-recognition-dialog.types';
 
+it('opens with a blank description and waits for a photo when no draft was supplied', () => {
+    const recognitionCount = vi.fn<ProductAiRecognitionFacade['recognitionCount']>().mockReturnValue(of(0));
+    TestBed.configureTestingModule({
+        imports: [ProductAiRecognitionDialogComponent],
+        providers: [provideRouter([]), provideTranslateTesting(), { provide: ProductAiRecognitionFacade, useValue: { recognitionCount } }],
+    });
+    const fixture = TestBed.createComponent(ProductAiRecognitionDialogComponent);
+    fixture.detectChanges();
+    const dialog = fixture.nativeElement as HTMLElement;
+
+    expect(dialog.querySelector('textarea')?.value).toBe('');
+    expect(action(dialog, 'PRODUCT_AI_DIALOG.ANALYZE').disabled).toBe(true);
+    expect(recognitionCount).toHaveBeenCalledOnce();
+});
+
 it('shows label recognition progress and requires confirmation before applying edits and a cover', () => {
     const response = new Subject<FoodVisionResponse>();
     const analyzeFoodImage = vi.fn<ProductAiRecognitionFacade['analyzeFoodImage']>().mockReturnValue(response);

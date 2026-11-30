@@ -54,7 +54,7 @@ export class StatisticsFacade {
 
     private dateLabelFormatterCache: {
         locale: string;
-        range: StatisticsRange;
+        annual: boolean;
         local: Intl.DateTimeFormat;
         calendar: Intl.DateTimeFormat;
     } | null = null;
@@ -87,6 +87,7 @@ export class StatisticsFacade {
         const matched = this.lastMatchedMeasurements();
         return matched !== null && matched.id === this.statisticsRequest.data()?.id ? matched.values : null;
     });
+    private readonly bodyReport = computed(() => (this.bodyMeasurements() === null ? null : this.statisticsRequest.data()));
     private readonly initialized = signal(false);
     private readonly currentLocale = signal(this.resolveCurrentLocale());
 
@@ -105,12 +106,8 @@ export class StatisticsFacade {
     public readonly exportingFormat = signal<ExportFormat | null>(null);
     public readonly exportError = signal(false);
     public readonly chartStatisticsData = computed(() => this.statisticsRequest.data()?.statistics ?? null);
-    public readonly weightSummaryPoints = computed(() =>
-        this.bodyMeasurements() === null ? [] : (this.statisticsRequest.data()?.weight ?? []),
-    );
-    public readonly waistSummaryPoints = computed(() =>
-        this.bodyMeasurements() === null ? [] : (this.statisticsRequest.data()?.waist ?? []),
-    );
+    public readonly weightSummaryPoints = computed(() => this.bodyReport()?.weight ?? []);
+    public readonly waistSummaryPoints = computed(() => this.bodyReport()?.waist ?? []);
     public readonly userProfile = this.userService.user;
 
     public readonly currentRange = computed<DateRange>(() => {
@@ -122,7 +119,7 @@ export class StatisticsFacade {
         getDateRangeDayCount(this.currentRange()) > MAX_STATISTICS_PERIOD_DAYS ? 'STATISTICS.PERIOD_TOO_LONG' : null,
     );
     private readonly displayedRange = computed(() => this.appliedRange() ?? this.currentRange());
-    private readonly displayedRangeMode = computed(() => this.statisticsRequest.data()?.mode ?? this.selectedRange());
+    private readonly usesAnnualLabels = computed(() => this.statisticsRequest.data()?.mode === 'year');
     public readonly hasReportError = computed(() => this.hasLoadError() || this.periodValidationError() !== null);
     public readonly hasStatisticsData = computed(() => (this.chartStatisticsData()?.calories.length ?? 0) > 0);
     public readonly hasBodyData = computed(() => {
@@ -307,17 +304,17 @@ export class StatisticsFacade {
     private formatDateLabel(date: Date, basis: 'local' | 'calendar' = 'local'): string {
         const label = this.getDateLabelFormatter(basis).format(date);
 
-        return this.displayedRangeMode() === 'year' ? capitalizeFirstLetter(label) : label;
+        return this.usesAnnualLabels() ? capitalizeFirstLetter(label) : label;
     }
 
     private getDateLabelFormatter(basis: 'local' | 'calendar'): Intl.DateTimeFormat {
         const locale = this.currentLocale();
-        const range = this.displayedRangeMode();
-        if (this.dateLabelFormatterCache?.locale !== locale || this.dateLabelFormatterCache.range !== range) {
-            const options: Intl.DateTimeFormatOptions = range === 'year' ? { month: 'short' } : { month: 'short', day: 'numeric' };
+        const annual = this.usesAnnualLabels();
+        if (this.dateLabelFormatterCache?.locale !== locale || this.dateLabelFormatterCache.annual !== annual) {
+            const options: Intl.DateTimeFormatOptions = annual ? { month: 'short' } : { month: 'short', day: 'numeric' };
             this.dateLabelFormatterCache = {
                 locale,
-                range,
+                annual,
                 local: new Intl.DateTimeFormat(locale, options),
                 calendar: new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }),
             };

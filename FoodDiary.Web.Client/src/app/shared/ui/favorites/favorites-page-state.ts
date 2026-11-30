@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { type Observable, tap } from 'rxjs';
 
 import type { PageOf } from '../../models/page-of.data';
+import { acceptCurrentResourceResult } from '../../state/resource-result';
 
 /** Each picker owns its instance; feature adapters retain API and ID ownership. */
 export class FavoritesPageState<T extends { id: string }> {
@@ -19,12 +20,12 @@ export class FavoritesPageState<T extends { id: string }> {
         params: this.requestedPage,
         stream: ({ params, abortSignal }) =>
             this.getPage(params.page, this.pageSize, params.search).pipe(
-                tap(result => {
-                    if (!abortSignal.aborted && this.requestedPage() === params) {
+                tap(
+                    acceptCurrentResourceResult({ params, abortSignal }, this.requestedPage, result => {
                         this.items.set(result.data);
                         this.total.set(result.totalItems);
-                    }
-                }),
+                    }),
+                ),
             ),
     });
     public readonly loading = this.pageResource.isLoading;

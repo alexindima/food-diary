@@ -102,6 +102,7 @@ describe('RecommendationThreadComponent thread ownership', () => {
         facade.getComments.mockReturnValueOnce(loading);
         fixture.componentRef.setInput('recommendationId', 'recommendation-2');
         fixture.detectChanges();
+        expect(fixture.componentInstance['comments']()).toEqual([]);
         expect(host.textContent).not.toContain('Please clarify');
         if (outcome === 'success') {
             sending.next(createComment({ text: 'Late reply' }));

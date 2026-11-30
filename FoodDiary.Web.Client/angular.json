@@ -244,10 +244,10 @@
                             "coverageInclude": ["src/app/**/*.ts"],
                             "coverageExclude": ["**/*.spec.ts", "**/*.stories.ts", "**/*.d.ts", "src/app/shared/api/sdk/generated/**"],
                             "coverageThresholds": {
-                                "statements": 81,
-                                "lines": 80,
-                                "branches": 75,
-                                "functions": 78
+                                "statements": 100,
+                                "lines": 100,
+                                "branches": 100,
+                                "functions": 100
                             }
                         }
                     }
@@ -537,10 +537,10 @@
                             "coverageExclude": ["**/*.spec.ts", "**/*.stories.ts", "**/*.d.ts"],
                             "runnerConfig": "vitest.config.mjs",
                             "coverageThresholds": {
-                                "statements": 96,
-                                "lines": 96,
-                                "branches": 96,
-                                "functions": 95
+                                "statements": 100,
+                                "lines": 100,
+                                "branches": 100,
+                                "functions": 100
                             }
                         }
                     }

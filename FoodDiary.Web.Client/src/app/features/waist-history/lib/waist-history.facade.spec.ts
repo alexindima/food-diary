@@ -853,6 +853,27 @@ describe('Waist goal pending draft', () => {
 });
 
 describe('WaistHistoryFacade page request ownership', () => {
+    it('keeps an in-progress entry edit when a refreshed page arrives', () => {
+        const original = createWaistPageSummary();
+        facade.initialize();
+        TestBed.tick();
+        const refreshed = new Subject<ReturnType<typeof createWaistPageSummary>>();
+        waistEntriesService.getPageSummary.mockReturnValueOnce(refreshed);
+        facade.retryPageLoad();
+        TestBed.tick();
+        facade.startEdit(original.entries[0]);
+        facade.formModel.update(form => ({ ...form, circumference: '76.25' }));
+        const draft = facade.formModel();
+
+        refreshed.next(original);
+        refreshed.complete();
+
+        expect(facade.isEditing()).toBe(true);
+        expect(facade.formModel()).toEqual(draft);
+        expect(facade.entries()).toEqual(original.entries);
+        expect(facade.isLoading()).toBe(false);
+    });
+
     it.each(['success', 'error'] as const)('discards a page %s superseded by a measurement deletion', outcome => {
         const earlier = new Subject<ReturnType<typeof createWaistPageSummary>>();
         const refreshed = new Subject<ReturnType<typeof createWaistPageSummary>>();

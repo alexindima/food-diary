@@ -7,7 +7,6 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FD_VALIDATION_ERRORS, type FdValidationErrors, resolveSignalFormFieldError } from 'fd-ui-kit/form-error/fd-ui-form-error';
 import { FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from 'fd-ui-kit/segmented-toggle/fd-ui-segmented-toggle';
-import { EMPTY, type Observable } from 'rxjs';
 
 import {
     NutritionEditorComponent,
@@ -42,7 +41,7 @@ import type { NutritionMode, ProductFormValues } from '../product-manage-lib/pro
 })
 export class ProductNutritionEditorComponent {
     private readonly translateService = inject(TranslateService);
-    private readonly language = toSignal((this.translateService as { onLangChange?: Observable<unknown> }).onLangChange ?? EMPTY, {
+    private readonly language = toSignal(this.translateService.onLangChange, {
         initialValue: null,
     });
     private readonly validationErrors = inject<FdValidationErrors>(FD_VALIDATION_ERRORS, { optional: true });

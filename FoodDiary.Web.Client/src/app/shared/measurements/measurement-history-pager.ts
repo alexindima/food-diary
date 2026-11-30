@@ -5,6 +5,7 @@ import { type Observable, tap } from 'rxjs';
 import { measurementDateInputValue } from '../lib/measurement-date.utils';
 import type { CalendarDate } from '../models/semantics/date-value';
 import { calendarDate } from '../models/semantics/date-value';
+import { acceptCurrentResourceResult } from '../state/resource-result';
 import { MEASUREMENT_HISTORY_PAGE_SIZE } from './measurement-history.constants';
 
 type DatedMeasurement = { id: string; date: CalendarDate };
@@ -24,11 +25,11 @@ export class MeasurementHistoryPager<T extends DatedMeasurement> {
         params: this.requestedPage,
         stream: ({ params, abortSignal }) =>
             this.fetchPage(params.dateTo).pipe(
-                tap(page => {
-                    if (!abortSignal.aborted && this.requestedPage() === params) {
+                tap(
+                    acceptCurrentResourceResult({ params, abortSignal }, this.requestedPage, page => {
                         this.appendPage(page);
-                    }
-                }),
+                    }),
+                ),
             ),
     });
     public readonly loading = this.pageResource.isLoading;

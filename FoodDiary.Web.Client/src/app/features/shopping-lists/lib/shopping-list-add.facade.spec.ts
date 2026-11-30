@@ -1,10 +1,10 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import { signal } from '@angular/core';
+import { createEnvironmentInjector, EnvironmentInjector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { of, Subject, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { AuthService } from '../../../services/auth.service';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
@@ -13,7 +13,7 @@ import type { ShoppingList, ShoppingListSummary } from '../../../shared/models/s
 import { PublicAuthDialogService } from '../../public/contracts/auth-dialog';
 import { ShoppingListService } from '../api/shopping-list.service';
 import type { ShoppingListPickerData, ShoppingListTarget } from '../dialogs/shopping-list-picker/shopping-list-picker';
-import { ShoppingListAddFacade } from './shopping-list-add.facade';
+import { SHOPPING_LIST_PICKER_LOADER, ShoppingListAddFacade } from './shopping-list-add.facade';
 
 const REVISION_LENGTH = 64;
 const authenticated = signal(true);
@@ -345,6 +345,40 @@ describe('shopping list writes across recipe changes', () => {
         expect(facade.target()).toBeNull();
         expect(facade.isAdded(0)).toBe(false);
         expect(facade.message()).toBeNull();
+    });
+
+    it('does not open the picker if the recipe changes while its dialog is loading', async () => {
+        let release = (): void => {};
+        const loading = new Promise<void>(resolve => {
+            release = resolve;
+        });
+        const loadPicker = vi.fn(async () => {
+            await loading;
+            return import('../dialogs/shopping-list-picker/shopping-list-picker');
+        });
+        const scope = createEnvironmentInjector(
+            [ShoppingListAddFacade, { provide: SHOPPING_LIST_PICKER_LOADER, useValue: loadPicker }],
+            TestBed.inject(EnvironmentInjector),
+        );
+        onTestFinished(() => {
+            scope.destroy();
+        });
+        const shopping = scope.get(ShoppingListAddFacade);
+        shopping.setScope('recipe-1', 'Soup');
+        const choosing = shopping.chooseAsync();
+        try {
+            await vi.waitFor(() => {
+                expect(loadPicker).toHaveBeenCalledOnce();
+            });
+            shopping.setScope('recipe-2', 'Salad');
+        } finally {
+            release();
+            await choosing;
+        }
+
+        expect(dialogs.open).not.toHaveBeenCalled();
+        expect(shopping.target()).toBeNull();
+        expect(shopping.busy()).toBe(false);
     });
 });
 

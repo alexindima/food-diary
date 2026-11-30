@@ -20,6 +20,7 @@ import type {
     ShoppingListPage,
     ShoppingListSummary,
 } from '../../../shared/models/shopping-list.data';
+import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 import { ShoppingListService } from '../api/shopping-list.service';
 import { mapShoppingListItemToDto, normalizeShoppingListAmount, rebuildShoppingListSortOrder } from './shopping-list-item.mapper';
 
@@ -47,11 +48,11 @@ export class ShoppingListFacade {
         stream: ({ params, abortSignal }) =>
             this.shoppingListService.getOverview().pipe(
                 catchError(() => of(null)),
-                map(overview => {
-                    if (!abortSignal.aborted && this.requestedOverview() === params) {
+                map(
+                    acceptCurrentResourceResult({ params, abortSignal }, this.requestedOverview, overview => {
                         this.acceptOverview(overview);
-                    }
-                }),
+                    }),
+                ),
             ),
     });
     private readonly requestedDirectory = signal<number | undefined>(undefined);
@@ -60,11 +61,11 @@ export class ShoppingListFacade {
         stream: ({ params, abortSignal }) =>
             this.shoppingListService.getPage().pipe(
                 catchError(() => of(null)),
-                map(lists => {
-                    if (!abortSignal.aborted && this.requestedDirectory() === params) {
+                map(
+                    acceptCurrentResourceResult({ params, abortSignal }, this.requestedDirectory, lists => {
                         this.acceptDirectory(lists);
-                    }
-                }),
+                    }),
+                ),
             ),
     });
     private readonly requestedList = signal<SelectedListRead | undefined>(undefined);
@@ -73,11 +74,11 @@ export class ShoppingListFacade {
         stream: ({ params, abortSignal }) =>
             this.shoppingListService.getById(params.id).pipe(
                 catchError(() => of(null)),
-                map(list => {
-                    if (!abortSignal.aborted && this.requestedList() === params) {
+                map(
+                    acceptCurrentResourceResult({ params, abortSignal }, this.requestedList, list => {
                         this.acceptSelectedList(params, list);
-                    }
-                }),
+                    }),
+                ),
             ),
     });
     private readonly saveQueue = createAutosaveQueue<void>({

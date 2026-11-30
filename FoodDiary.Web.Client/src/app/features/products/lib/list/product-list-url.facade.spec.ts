@@ -12,6 +12,7 @@ import { APP_SEARCH_DEBOUNCE_MS } from '../../../../config/runtime-ui.tokens';
 import { NavigationService } from '../../../../services/navigation.service';
 import type { PageOf } from '../../../../shared/models/page-of.data';
 import type { Product, ProductOverview } from '../../../../shared/models/product.data';
+import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { QuickMealService } from '../../../meals/contracts/quick-meal';
 import { FavoriteProductService } from '../../api/favorite-product.service';
@@ -105,6 +106,25 @@ describe('Product list page recovery', () => {
         expect(writeAsync).not.toHaveBeenCalled();
         expect(facade.searchValue()).toBe('new draft');
         expect(facade.productData.items()).toEqual([]);
+    });
+});
+
+describe('Product deletion URL ownership', () => {
+    it('waits for the router before reloading a deleted product with newly entered search', () => {
+        const { facade, products, changes, writeAsync } = setup({ search: 'tea' });
+        const complete = vi.fn();
+        const productId = entityId<'product'>('deleted-product');
+        facade.searchForm.search().value.set('coffee');
+
+        facade.deleteProductAndReload(productId).subscribe({ complete });
+
+        expect(products.deleteById).toHaveBeenCalledExactlyOnceWith(productId);
+        expect(complete).toHaveBeenCalledOnce();
+        expect(writeAsync).toHaveBeenCalledWith(expect.objectContaining({ search: 'coffee' }));
+        expect(products.query).not.toHaveBeenCalled();
+        changes.next({ ...changes.value, search: 'coffee' });
+        TestBed.tick();
+        expect(products.query).toHaveBeenCalledOnce();
     });
 });
 
@@ -203,6 +223,7 @@ function setup(
     products: {
         query: ReturnType<typeof vi.fn<ProductService['query']>>;
         queryOverview: ReturnType<typeof vi.fn<ProductService['queryOverview']>>;
+        deleteById: ReturnType<typeof vi.fn<ProductService['deleteById']>>;
     };
     changes: BehaviorSubject<ProductListQuery>;
     writeAsync: ReturnType<typeof vi.fn>;
@@ -212,6 +233,7 @@ function setup(
     const writeAsync = vi.fn().mockResolvedValue(true);
     const totalPages = options.totalPages ?? DEFAULT_TOTAL_PAGES;
     const products = {
+        deleteById: vi.fn<ProductService['deleteById']>(() => of(void 0)),
         query: vi.fn<ProductService['query']>((number: number) =>
             of({ data: [], page: number, limit: PRODUCT_LIST_PAGE_SIZE, totalPages, totalItems: totalPages * PRODUCT_LIST_PAGE_SIZE }),
         ),

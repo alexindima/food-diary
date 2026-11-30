@@ -1,4 +1,4 @@
-import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, type ResourceLoaderParams, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, form, required, validate } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
@@ -22,6 +22,7 @@ import type {
     WaistEntrySummaryPoint,
 } from '../../../shared/models/waist-entry.data';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
+import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 import { WaistEntriesService } from '../api/waist-entries.service';
 import { MAX_DESIRED_WAIST_CM, MAX_WAIST_CM, MIN_WAIST_CM, WAIST_INPUT_FRACTION_DIGITS } from './waist-history.constants';
 import type { WaistHistoryCustomRange, WaistHistoryDateRange, WaistHistoryRange } from './waist-history.types';
@@ -80,24 +81,20 @@ export class WaistHistoryFacade {
     private readonly requestedSummary = signal<SummaryRead | undefined>(undefined);
     private readonly selectedSummary = rxResource({
         params: this.requestedSummary,
-        stream: ({ params }) => this.readSummary(params),
+        stream: resource => this.readSummary(resource),
     });
     private readonly requestedRollingMonth = signal<RollingMonthRead | undefined>(undefined);
     private readonly rollingMonthSummary = rxResource({
         params: this.requestedRollingMonth,
-        stream: ({ params }) =>
+        stream: ({ params, abortSignal }) =>
             this.waistEntriesService.getSummary(params.filters).pipe(
                 tap({
-                    next: points => {
-                        if (this.requestedRollingMonth() === params) {
-                            this.applyRollingMonth(params.version, points);
-                        }
-                    },
-                    error: () => {
-                        if (this.requestedRollingMonth() === params) {
-                            this.pageLoadError.set(true);
-                        }
-                    },
+                    next: acceptCurrentResourceResult({ params, abortSignal }, this.requestedRollingMonth, points => {
+                        this.applyRollingMonth(params.version, points);
+                    }),
+                    error: acceptCurrentResourceResult({ params, abortSignal }, this.requestedRollingMonth, () => {
+                        this.pageLoadError.set(true);
+                    }),
                 }),
             ),
     });
@@ -529,30 +526,21 @@ export class WaistHistoryFacade {
         this.requestedSummary.set({ filters, summaryVersion: summaryRequestVersion, rollingMonthVersion });
     }
 
-    private readSummary({
-        filters,
-        summaryVersion: summaryRequestVersion,
-        rollingMonthVersion,
-    }: SummaryRead): ReturnType<WaistEntriesService['getSummary']> {
+    private readSummary(resource: ResourceLoaderParams<SummaryRead | undefined>): ReturnType<WaistEntriesService['getSummary']> {
+        const { filters, summaryVersion, rollingMonthVersion } = resource.params;
         return this.waistEntriesService.getSummary(filters).pipe(
             tap({
-                next: points => {
-                    if (summaryRequestVersion !== this.summaryRequestVersion) {
-                        return;
-                    }
+                next: acceptCurrentResourceResult(resource, this.requestedSummary, points => {
                     this.summaryPoints.set(points);
                     this.applyRollingMonth(rollingMonthVersion, points);
-                },
-                error: () => {
-                    if (summaryRequestVersion !== this.summaryRequestVersion) {
-                        return;
-                    }
+                }),
+                error: acceptCurrentResourceResult(resource, this.requestedSummary, () => {
                     this.summaryPoints.set([]);
                     this.summaryLoadError.set(true);
-                },
+                }),
             }),
             finalize(() => {
-                if (summaryRequestVersion === this.summaryRequestVersion) {
+                if (summaryVersion === this.summaryRequestVersion) {
                     this.isSummaryLoading.set(false);
                 }
             }),

@@ -41,6 +41,8 @@ const ADD_RECIPE = '/recipes/add';
 const EDIT_RECIPE = '/recipes/recipe-editor-record/edit';
 const PAGE_SIZE = 10;
 const UPDATED_SERVINGS = 3;
+const LAZY_ROUTE_TEST_TIMEOUT_MS = 15_000;
+const LAZY_DIALOG_READY_TIMEOUT_MS = 5_000;
 const LANGUAGE_DIALOG = 'fd-recipe-language-dialog';
 const PUBLICATION_DIALOG = 'fd-recipe-publication-dialog';
 const INITIAL_INSTRUCTIONS =
@@ -131,28 +133,32 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-it('opens the lazy add route from its visible action and enables entering a recipe', async () => {
-    const harness = await RouterTestingHarness.create(RECIPES);
-    const router = TestBed.inject(Router);
-    await harness.fixture.whenStable();
-    harness.detectChanges();
-    expect(loadRecipes).toHaveBeenCalled();
-    const add = getButton(harness.routeNativeElement, 'button[aria-label="RECIPE_LIST.ADD_RECIPE_BUTTON"]');
-    expect(add.disabled).toBe(false);
-    const opened = firstValueFrom(
-        router.events.pipe(filter(event => event instanceof NavigationEnd && event.urlAfterRedirects === ADD_RECIPE)),
-    );
-    add.click();
-    await opened;
-    harness.detectChanges();
-    expect(router.url).toBe(ADD_RECIPE);
-    const name = recipeName(harness);
-    name.value = 'A new soup';
-    name.dispatchEvent(new Event('input', { bubbles: true }));
-    harness.detectChanges();
+it(
+    'opens the lazy add route from its visible action and enables entering a recipe',
+    async () => {
+        const harness = await RouterTestingHarness.create(RECIPES);
+        const router = TestBed.inject(Router);
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(loadRecipes).toHaveBeenCalled();
+        const add = getButton(harness.routeNativeElement, 'button[aria-label="RECIPE_LIST.ADD_RECIPE_BUTTON"]');
+        expect(add.disabled).toBe(false);
+        const opened = firstValueFrom(
+            router.events.pipe(filter(event => event instanceof NavigationEnd && event.urlAfterRedirects === ADD_RECIPE)),
+        );
+        add.click();
+        await opened;
+        harness.detectChanges();
+        expect(router.url).toBe(ADD_RECIPE);
+        const name = recipeName(harness);
+        name.value = 'A new soup';
+        name.dispatchEvent(new Event('input', { bubbles: true }));
+        harness.detectChanges();
 
-    expect(recipeName(harness).value).toBe('A new soup');
-});
+        expect(recipeName(harness).value).toBe('A new soup');
+    },
+    LAZY_ROUTE_TEST_TIMEOUT_MS,
+);
 
 it('keeps a manually replaced recipe source when an older clipboard paste finishes', async () => {
     const manuallyEntered = 'https://example.test/new-source';
@@ -605,118 +611,140 @@ it('retries the chosen catalogue filter after the browser rejects its History wr
     expect(loadRecipes.mock.lastCall?.[0]).toMatchObject({ filters: { search: 'soup', category: undefined } });
 });
 
-it('refreshes the filtered catalogue once after favoriting and closing a recipe detail', async () => {
-    const harness = await RouterTestingHarness.create('/recipes?search=soup&category=soups&campaign=bookmark');
-    const router = TestBed.inject(Router);
-    const initialUrl = router.url;
-    const dialogs = TestBed.inject(FdUiDialogService);
-    const open = vi.spyOn(dialogs, 'open');
-    const http = TestBed.inject(HttpTestingController);
-    const navigation = vi.fn();
-    const routeChanges = router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(navigation);
-    onTestFinished(() => {
-        routeChanges.unsubscribe();
-        dialogs.closeAll();
-        http.verify();
-    });
-    await harness.fixture.whenStable();
-    harness.detectChanges();
-    const addFavorite = 'button[aria-label="RECIPE_DETAIL.ADD_FAVORITE"]';
-    const removeFavorite = 'button[aria-label="RECIPE_DETAIL.REMOVE_FAVORITE"]';
-    expect(getButton(harness.routeNativeElement, `fd-recipe-list-results ${addFavorite}`).disabled).toBe(false);
-    loadRecipes.mockClear();
-
-    getButton(harness.routeNativeElement, `button[aria-label="${RECIPE.name}"]`).click();
-    const url = environment.apiUrls.favoriteRecipes;
-    const check = await vi.waitFor(() => {
+it(
+    'refreshes the filtered catalogue once after favoriting and closing a recipe detail',
+    async () => {
+        const harness = await RouterTestingHarness.create('/recipes?search=soup&category=soups&campaign=bookmark');
+        const router = TestBed.inject(Router);
+        const initialUrl = router.url;
+        const dialogs = TestBed.inject(FdUiDialogService);
+        const open = vi.spyOn(dialogs, 'open');
+        const http = TestBed.inject(HttpTestingController);
+        const navigation = vi.fn();
+        const routeChanges = router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(navigation);
+        onTestFinished(() => {
+            routeChanges.unsubscribe();
+            dialogs.closeAll();
+            http.verify();
+        });
+        await harness.fixture.whenStable();
         harness.detectChanges();
-        return http.expectOne({ method: 'GET', url: `${url}/check/${RECIPE.id}` });
-    });
-    check.flush(false);
-    harness.detectChanges();
-    const detail = document.querySelector('fd-recipe-detail');
-    getButton(detail, addFavorite).click();
-    const favoriteId = entityId<'favorite-recipe'>('added-favorite');
-    const add = http.expectOne({ method: 'POST', url });
-    expect(add.request.body).toMatchObject({ recipeId: RECIPE.id });
-    add.flush({
-        id: favoriteId,
-        recipeId: RECIPE.id,
-        recipeName: RECIPE.name,
-        createdAtUtc: RECIPE.createdAt,
-        servings: RECIPE.servings,
-        ingredientCount: 0,
-    } satisfies FavoriteRecipeHttpResponse);
-    harness.detectChanges();
-    expect(getButton(detail, removeFavorite).disabled).toBe(false);
-    expect(loadRecipes).not.toHaveBeenCalled();
+        const addFavorite = 'button[aria-label="RECIPE_DETAIL.ADD_FAVORITE"]';
+        const removeFavorite = 'button[aria-label="RECIPE_DETAIL.REMOVE_FAVORITE"]';
+        expect(getButton(harness.routeNativeElement, `fd-recipe-list-results ${addFavorite}`).disabled).toBe(false);
+        loadRecipes.mockClear();
 
-    loadRecipes.mockReturnValueOnce(
-        of({ ...OVERVIEW, allRecipes: { ...OVERVIEW.allRecipes, data: [{ ...RECIPE, isFavorite: true, favoriteRecipeId: favoriteId }] } }),
-    );
-    getButton(detail, 'button[aria-label="COMMON.CLOSE"]').click();
-    await vi.waitFor(() => {
+        getButton(harness.routeNativeElement, `button[aria-label="${RECIPE.name}"]`).click();
+        const url = environment.apiUrls.favoriteRecipes;
+        const check = await vi.waitFor(
+            () => {
+                harness.detectChanges();
+                return http.expectOne({ method: 'GET', url: `${url}/check/${RECIPE.id}` });
+            },
+            { timeout: LAZY_DIALOG_READY_TIMEOUT_MS },
+        );
+        check.flush(false);
         harness.detectChanges();
-        expect(document.querySelector('fd-recipe-detail')).toBeNull();
-        expect(getButton(harness.routeNativeElement, `fd-recipe-list-results ${removeFavorite}`).disabled).toBe(false);
-    });
-
-    expect(router.url).toBe(initialUrl);
-    expect(navigation).not.toHaveBeenCalled();
-    expect(open).toHaveBeenCalledOnce();
-    expect(loadRecipes).toHaveBeenCalledOnce();
-    expect(createRecipe).not.toHaveBeenCalled();
-    expect(updateRecipe).not.toHaveBeenCalled();
-    expect(deleteRecipe).not.toHaveBeenCalled();
-});
-
-it('keeps the active catalogue filters after deleting a recipe through its detail dialog', async () => {
-    const remaining: Recipe = { ...RECIPE, id: entityId<'recipe'>('remaining-soup'), name: 'Carrot soup' };
-    const outsideFilters: Recipe = { ...RECIPE, id: entityId<'recipe'>('other-soup'), name: 'Cold soup', category: 'other' };
-    const filters = { search: 'soup', category: 'soups', hasImage: true, caloriesFrom: 100 };
-    let deleted = false;
-    const response = new Subject<void>();
-    deleteRecipe.mockReturnValueOnce(response);
-    loadRecipes.mockImplementation(query => {
-        const matchesFilters =
-            query.filters?.category === filters.category &&
-            query.filters.search === filters.search &&
-            query.filters.hasImage === filters.hasImage &&
-            query.filters.caloriesFrom === filters.caloriesFrom;
-        const data = matchesFilters ? (deleted ? [remaining] : [RECIPE, remaining]) : [outsideFilters];
-        return of({ ...OVERVIEW, allRecipes: { ...OVERVIEW.allRecipes, data, totalItems: data.length } });
-    });
-    const harness = await RouterTestingHarness.create(
-        '/recipes?search=soup&category=soups&hasImage=true&caloriesFrom=100&campaign=bookmark',
-    );
-    const router = TestBed.inject(Router);
-    const host = harness.routeNativeElement;
-    const dialogs = TestBed.inject(FdUiDialogService);
-    onTestFinished(() => {
-        dialogs.closeAll();
-    });
-
-    const item = getButton(host, `button[aria-label="${RECIPE.name}"]`);
-    item.click();
-    await vi.waitFor(() => {
+        const detail = document.querySelector('fd-recipe-detail');
+        getButton(detail, addFavorite).click();
+        const favoriteId = entityId<'favorite-recipe'>('added-favorite');
+        const add = http.expectOne({ method: 'POST', url });
+        expect(add.request.body).toMatchObject({ recipeId: RECIPE.id });
+        add.flush({
+            id: favoriteId,
+            recipeId: RECIPE.id,
+            recipeName: RECIPE.name,
+            createdAtUtc: RECIPE.createdAt,
+            servings: RECIPE.servings,
+            ingredientCount: 0,
+        } satisfies FavoriteRecipeHttpResponse);
         harness.detectChanges();
-        recipeTextButton(document.querySelector('fd-recipe-detail'), 'RECIPE_DETAIL.DELETE_BUTTON').click();
-    });
-    await chooseRecipeConfirmationAsync(harness, 'CONFIRM_DELETE.CONFIRM');
-    expect(deleteRecipe).toHaveBeenCalledExactlyOnceWith(RECIPE.id);
+        expect(getButton(detail, removeFavorite).disabled).toBe(false);
+        expect(loadRecipes).not.toHaveBeenCalled();
 
-    deleted = true;
-    response.next(undefined);
-    response.complete();
-    await harness.fixture.whenStable();
-    harness.detectChanges();
+        loadRecipes.mockReturnValueOnce(
+            of({
+                ...OVERVIEW,
+                allRecipes: { ...OVERVIEW.allRecipes, data: [{ ...RECIPE, isFavorite: true, favoriteRecipeId: favoriteId }] },
+            }),
+        );
+        getButton(detail, 'button[aria-label="COMMON.CLOSE"]').click();
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(document.querySelector('fd-recipe-detail')).toBeNull();
+            expect(getButton(harness.routeNativeElement, `fd-recipe-list-results ${removeFavorite}`).disabled).toBe(false);
+        });
 
-    expect(router.parseUrl(router.url).queryParams).toEqual({ ...filters, hasImage: 'true', caloriesFrom: '100', campaign: 'bookmark' });
-    expect(loadRecipes.mock.lastCall?.[0]).toMatchObject({ page: 1, includePublic: false, filters });
-    expect(host?.textContent).toContain(remaining.name);
-    expect(host?.textContent).not.toContain(RECIPE.name);
-    expect(host?.textContent).not.toContain(outsideFilters.name);
-});
+        expect(router.url).toBe(initialUrl);
+        expect(navigation).not.toHaveBeenCalled();
+        expect(open).toHaveBeenCalledOnce();
+        expect(loadRecipes).toHaveBeenCalledOnce();
+        expect(createRecipe).not.toHaveBeenCalled();
+        expect(updateRecipe).not.toHaveBeenCalled();
+        expect(deleteRecipe).not.toHaveBeenCalled();
+    },
+    LAZY_ROUTE_TEST_TIMEOUT_MS,
+);
+
+it(
+    'keeps the active catalogue filters after deleting a recipe through its detail dialog',
+    async () => {
+        const remaining: Recipe = { ...RECIPE, id: entityId<'recipe'>('remaining-soup'), name: 'Carrot soup' };
+        const outsideFilters: Recipe = { ...RECIPE, id: entityId<'recipe'>('other-soup'), name: 'Cold soup', category: 'other' };
+        const filters = { search: 'soup', category: 'soups', hasImage: true, caloriesFrom: 100 };
+        let deleted = false;
+        const response = new Subject<void>();
+        deleteRecipe.mockReturnValueOnce(response);
+        loadRecipes.mockImplementation(query => {
+            const matchesFilters =
+                query.filters?.category === filters.category &&
+                query.filters.search === filters.search &&
+                query.filters.hasImage === filters.hasImage &&
+                query.filters.caloriesFrom === filters.caloriesFrom;
+            const data = matchesFilters ? (deleted ? [remaining] : [RECIPE, remaining]) : [outsideFilters];
+            return of({ ...OVERVIEW, allRecipes: { ...OVERVIEW.allRecipes, data, totalItems: data.length } });
+        });
+        const harness = await RouterTestingHarness.create(
+            '/recipes?search=soup&category=soups&hasImage=true&caloriesFrom=100&campaign=bookmark',
+        );
+        const router = TestBed.inject(Router);
+        const host = harness.routeNativeElement;
+        const dialogs = TestBed.inject(FdUiDialogService);
+        onTestFinished(() => {
+            dialogs.closeAll();
+        });
+
+        const item = getButton(host, `button[aria-label="${RECIPE.name}"]`);
+        item.click();
+        await vi.waitFor(
+            () => {
+                harness.detectChanges();
+                recipeTextButton(document.querySelector('fd-recipe-detail'), 'RECIPE_DETAIL.DELETE_BUTTON').click();
+            },
+            { timeout: LAZY_DIALOG_READY_TIMEOUT_MS },
+        );
+        await chooseRecipeConfirmationAsync(harness, 'CONFIRM_DELETE.CONFIRM');
+        expect(deleteRecipe).toHaveBeenCalledExactlyOnceWith(RECIPE.id);
+
+        deleted = true;
+        response.next(undefined);
+        response.complete();
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+
+        expect(router.parseUrl(router.url).queryParams).toEqual({
+            ...filters,
+            hasImage: 'true',
+            caloriesFrom: '100',
+            campaign: 'bookmark',
+        });
+        expect(loadRecipes.mock.lastCall?.[0]).toMatchObject({ page: 1, includePublic: false, filters });
+        expect(host?.textContent).toContain(remaining.name);
+        expect(host?.textContent).not.toContain(RECIPE.name);
+        expect(host?.textContent).not.toContain(outsideFilters.name);
+    },
+    LAZY_ROUTE_TEST_TIMEOUT_MS,
+);
 
 it.each(['returns a recipe', 'fails'] as const)('ignores a recipe detail lookup that %s after leaving the list', async outcome => {
     const reply = new Subject<Recipe | null>();

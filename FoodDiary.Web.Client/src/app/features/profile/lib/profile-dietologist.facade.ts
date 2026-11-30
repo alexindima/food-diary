@@ -10,6 +10,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { finalize, tap } from 'rxjs';
 
 import type { DietologistPermissions, DietologistRelationship } from '../../../shared/models/dietologist.data';
+import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../../dietologist/contracts/relationship-actions';
 import { ProfileManageFacade } from './profile-manage.facade';
 import { DEFAULT_DIETOLOGIST_PERMISSIONS } from './user-manage.config';
@@ -44,22 +45,18 @@ export class ProfileDietologistFacade {
     private readonly relationshipRequest = signal<symbol | undefined>(undefined);
     private readonly relationshipResource = rxResource({
         params: this.relationshipRequest,
-        stream: ({ params }) =>
+        stream: ({ params, abortSignal }) =>
             this.dietologistFacade.getRelationship().pipe(
                 tap({
-                    next: relationship => {
-                        if (this.relationshipRequest() === params) {
-                            this.relationshipLoading.set(false);
-                            this.facade.setDietologistRelationship(relationship);
-                            this.dietologistError.set(null);
-                        }
-                    },
-                    error: () => {
-                        if (this.relationshipRequest() === params) {
-                            this.relationshipLoading.set(false);
-                            this.setDietologistError('USER_MANAGE.DIETOLOGIST_LOAD_ERROR');
-                        }
-                    },
+                    next: acceptCurrentResourceResult({ params, abortSignal }, this.relationshipRequest, relationship => {
+                        this.relationshipLoading.set(false);
+                        this.facade.setDietologistRelationship(relationship);
+                        this.dietologistError.set(null);
+                    }),
+                    error: acceptCurrentResourceResult({ params, abortSignal }, this.relationshipRequest, () => {
+                        this.relationshipLoading.set(false);
+                        this.setDietologistError('USER_MANAGE.DIETOLOGIST_LOAD_ERROR');
+                    }),
                 }),
             ),
     });

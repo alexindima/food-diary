@@ -236,6 +236,7 @@ function registerLoadingTests(context: TestContext): void {
             const content = fixture.debugElement.query(By.directive(MealListContentComponent));
             const retry = content.injector.get(MealListContentComponent).retry;
             retry.emit();
+            TestBed.tick();
             retry.emit();
             TestBed.tick();
 
@@ -856,9 +857,10 @@ async function openRenderedMealDetailsAsync(overrides: Partial<Meal> = {}): Prom
     }
     requireButton(route, 'fd-meal-card .entity-card__open-button').click();
     await vi.dynamicImportSettled();
-    await harness.fixture.whenStable();
-    harness.detectChanges();
-    expect(document.querySelector('fd-meal-detail .meal-detail__title')?.textContent).toBe('MEAL_DETAIL.TITLE');
+    await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(document.querySelector('fd-meal-detail .meal-detail__title')?.textContent).toBe('MEAL_DETAIL.TITLE');
+    });
     return diary;
 }
 

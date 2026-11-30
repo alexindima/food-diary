@@ -1,4 +1,4 @@
-import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, type ResourceLoaderParams, signal, untracked } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -21,6 +21,7 @@ import type { Meal } from '../../../shared/models/meal.data';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import type { FavoriteMealId, MealId } from '../../../shared/models/semantics/entity-id';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
+import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 import { CALORIE_GOAL_ACTIONS } from '../../goals/contracts/calorie-goal-actions';
 import { HYDRATION_ACTIONS } from '../../hydration/contracts/hydration-actions';
 import { FAVORITE_MEAL_ACTIONS, MEAL_ACTIONS } from '../../meals/contracts/meal-actions';
@@ -171,12 +172,12 @@ export class DashboardFacade {
     private readonly requestedSnapshot = signal<DashboardSnapshotLoad | undefined>(undefined);
     private readonly snapshotResource = rxResource({
         params: this.requestedSnapshot,
-        stream: ({ params, abortSignal }) => this.readDashboardSnapshot(params, abortSignal),
+        stream: resource => this.readDashboardSnapshot(resource, this.requestedSnapshot),
     });
     private readonly requestedHydrationSnapshot = signal<DashboardSnapshotLoad | undefined>(undefined);
     private readonly hydrationSnapshotResource = rxResource({
         params: this.requestedHydrationSnapshot,
-        stream: ({ params, abortSignal }) => this.readDashboardSnapshot(params, abortSignal),
+        stream: resource => this.readDashboardSnapshot(resource, this.requestedHydrationSnapshot),
     });
 
     public readonly selectedDate = signal<Date>(normalizeDate(new Date()));
@@ -453,25 +454,28 @@ export class DashboardFacade {
         }
     }
 
-    private readDashboardSnapshot(request: DashboardSnapshotLoad, abortSignal: AbortSignal): Observable<void> {
+    private readDashboardSnapshot(
+        resource: ResourceLoaderParams<DashboardSnapshotLoad | undefined>,
+        current: () => DashboardSnapshotLoad | undefined,
+    ): Observable<void> {
+        const request = resource.params;
         const context = developmentRequestContext(this.snapshotRequest.bindRequest(request.requestId));
         const response = request.showLoader
             ? this.dashboardService.getSnapshot(request.query, context)
             : this.dashboardService.getSnapshotSilentlyStrict(request.query, context);
         return response.pipe(
             catchError(() => of(null)),
-            map(snapshot => {
-                if (abortSignal.aborted) {
-                    return;
-                }
-                if (snapshot === null) {
-                    this.snapshotRequest.fail(request.requestId, 'DASHBOARD.LOAD_ERROR', { preserveData: !request.showLoader });
-                    return;
-                }
-                if (this.snapshotRequest.succeed(request.requestId, snapshot)) {
-                    this.layout.initializeLayout(snapshot.dashboardLayout ?? null);
-                }
-            }),
+            map(
+                acceptCurrentResourceResult(resource, current, snapshot => {
+                    if (snapshot === null) {
+                        this.snapshotRequest.fail(request.requestId, 'DASHBOARD.LOAD_ERROR', { preserveData: !request.showLoader });
+                        return;
+                    }
+                    if (this.snapshotRequest.succeed(request.requestId, snapshot)) {
+                        this.layout.initializeLayout(snapshot.dashboardLayout ?? null);
+                    }
+                }),
+            ),
             finalize(() => {
                 if (request.refreshHydration) {
                     this.isHydrationRefreshing.set(false);

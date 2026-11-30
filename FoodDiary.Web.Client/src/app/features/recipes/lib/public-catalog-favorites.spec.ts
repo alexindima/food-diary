@@ -87,6 +87,35 @@ describe('PublicCatalogFavorites discovery recovery', () => {
 });
 
 describe('PublicCatalogFavorites lookup ownership', () => {
+    it('keeps a refreshed lookup after a second mutation from the old lookup fails', async () => {
+        const first = new Subject<FavoriteRecipe>();
+        const second = new Subject<FavoriteRecipe>();
+        const recipe = publicRecipeFixture();
+        const otherRecipe = { ...recipe, id: entityId<'recipe'>('other-recipe') };
+        api.add.mockReturnValueOnce(first).mockReturnValueOnce(second);
+        authenticated.set(true);
+        TestBed.tick();
+
+        const firstSave = favorites.toggleAsync(recipe);
+        const secondSave = favorites.toggleAsync(otherRecipe);
+        await vi.waitFor(() => {
+            expect(first.observed).toBe(true);
+            expect(second.observed).toBe(true);
+        });
+        first.error(new Error('First save failed'));
+        await firstSave;
+        await favorites.toggleAsync(recipe);
+        expect(favorites.savedIds().has(recipe.id)).toBe(true);
+        expect(api.getLookupPage).toHaveBeenCalledTimes(2);
+
+        second.error(new Error('Second save failed'));
+        await secondSave;
+        await favorites.toggleAsync(otherRecipe);
+
+        expect(favorites.savedIds().has('other-recipe')).toBe(true);
+        expect(api.getLookupPage).toHaveBeenCalledTimes(2);
+    });
+
     it.each(['success', 'error'] as const)('ignores a lookup %s after the account changes and before its effect runs', async outcome => {
         const previous = new Subject<FavoriteRecipe[]>();
         api.getLookupPage.mockReturnValueOnce(previous).mockReturnValueOnce(of([{ id: 'new', recipeId: 'new-recipe' }]));
