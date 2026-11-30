@@ -79,7 +79,7 @@ public sealed class UsdaHttpMappingsTests {
     public void UsdaFoodModelList_ToHttpResponse_MapsAll() {
         var models = new List<UsdaFoodModel> {
             new(1, "Apple", "Fruit"),
-            new(2, "Banana", null),
+            new(2, "Banana", FoodCategory: null),
         };
 
         IReadOnlyList<UsdaFoodHttpResponse> responses = models.ToHttpResponse();
@@ -96,7 +96,7 @@ public sealed class UsdaHttpMappingsTests {
             new(1, "Vitamin C", "mg", 50, 90, 55.5),
         };
         var portions = new List<UsdaFoodPortionModel> {
-            new(1, 1.0, "cup", 150, "1 cup chopped", null),
+            new(1, 1.0, "cup", 150, "1 cup chopped", Modifier: null),
         };
         var scores = new HealthAreaScoresModel(
             new HealthAreaScoreModel(85, "A"),

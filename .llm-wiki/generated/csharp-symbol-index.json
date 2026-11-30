@@ -31953,7 +31953,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Services/DmarcReportDnsKeyLocator.cs",
-      "line": 7
+      "line": 6
     },
     {
       "name": "DmarcReportParser",
@@ -33003,7 +33003,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Extensions/MailRelayServiceCollectionExtensions.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "MailRelayTelemetryPrivacyProcessor",
@@ -33101,7 +33101,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/DirectMxSmtpClientAdapter.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "DirectMxSmtpClientFactory",
@@ -33304,7 +33304,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/SmtpRelayDeliveryTransport.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "InitializerCommand",
@@ -36983,21 +36983,21 @@
       "implementation": "NpgsqlInboundMailExportStore",
       "lifetime": "Singleton",
       "path": "Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Extensions/MailInboxServiceCollectionExtensions.cs",
-      "line": 43
+      "line": 45
     },
     {
-      "service": "IDkimPublicKeyLocator",
+      "service": "IDnsResolver",
       "implementation": "DmarcReportDnsKeyLocator",
       "lifetime": "Singleton",
       "path": "Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Extensions/MailInboxServiceCollectionExtensions.cs",
-      "line": 49
+      "line": 51
     },
     {
       "service": "IMailInboxReadinessChecker",
       "implementation": "NpgsqlMailInboxReadinessChecker",
       "lifetime": "Singleton",
       "path": "Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Extensions/MailInboxServiceCollectionExtensions.cs",
-      "line": 53
+      "line": 55
     },
     {
       "service": "IMailInboxReadinessChecker",
@@ -37018,42 +37018,42 @@
       "implementation": "MailRelayJournalReader",
       "lifetime": "Singleton",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Extensions/MailRelayServiceCollectionExtensions.cs",
-      "line": 64
+      "line": 67
     },
     {
       "service": "IMailRelayReadinessChecker",
       "implementation": "MailRelayReadinessChecker",
       "lifetime": "Singleton",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Extensions/MailRelayServiceCollectionExtensions.cs",
-      "line": 69
+      "line": 72
     },
     {
       "service": "IMailRelayDeliveryPolicy",
       "implementation": "ConfiguredMailRelayDeliveryPolicy",
       "lifetime": "Singleton",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Extensions/MailRelayServiceCollectionExtensions.cs",
-      "line": 73
+      "line": 76
     },
     {
       "service": "IMxResolver",
       "implementation": "DnsClientMxResolver",
       "lifetime": "Singleton",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Extensions/MailRelayServiceCollectionExtensions.cs",
-      "line": 74
+      "line": 77
     },
     {
       "service": "IRelayDeliveryTransport",
       "implementation": "ConfigurableRelayDeliveryTransport",
       "lifetime": "Singleton",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Extensions/MailRelayServiceCollectionExtensions.cs",
-      "line": 75
+      "line": 78
     },
     {
       "service": "IMailRelayDispatchNotifier",
       "implementation": "RabbitMqMailRelayDispatchNotifier",
       "lifetime": "Singleton",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Extensions/MailRelayServiceCollectionExtensions.cs",
-      "line": 77
+      "line": 80
     },
     {
       "service": "IPostCommitActionQueue",

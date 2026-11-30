@@ -10,7 +10,7 @@ internal static class InitialBaselineUserFixture {
         var userId = UserId.New();
         DateTime createdAt = new(2026, 10, 17, 12, 0, 0, DateTimeKind.Utc);
         // Freeze the baseline shape: current User.Create also inserts newer goal-history state.
-        await context.Database.ExecuteSqlInterpolatedAsync($"""
+        await context.Database.ExecuteSqlAsync($"""
             INSERT INTO "Users" ("Id", "Email", "Password", "TelegramLinkVerifiedForRecovery", "CreatedOnUtc")
             VALUES ({userId.Value}, {email}, 'test-hash', FALSE, {createdAt});
             INSERT INTO "UserPreferences" ("Id", "Language", "CreatedOnUtc")

@@ -42,7 +42,7 @@ public sealed class MealHttpMappingsTests {
         var request = new CreateMealHttpRequest(
             date, "Breakfast", "Tasty", ImageUrl: null, ImageAssetId: null,
             new List<MealItemHttpRequest> {
-                new(productId, null, 150),
+                new(productId, RecipeId: null, 150),
             },
             PreMealSatietyLevel: 3,
             PostMealSatietyLevel: 4);
@@ -153,7 +153,7 @@ public sealed class MealHttpMappingsTests {
             Comment: null,
             ImageUrl: null,
             ImageAssetId: null,
-            new List<MealItemHttpRequest> { new(null, Guid.NewGuid(), 2) },
+            new List<MealItemHttpRequest> { new(ProductId: null, Guid.NewGuid(), 2) },
             IsNutritionAutoCalculated: false,
             ManualCalories: 500,
             ManualProteins: 30,
@@ -341,16 +341,16 @@ public sealed class MealHttpMappingsTests {
                 0,
                 0,
                 0,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
+                RecipeId: null,
+                RecipeName: null,
+                RecipeImageUrl: null,
+                RecipeServings: null,
+                RecipeTotalCalories: null,
+                RecipeTotalProteins: null,
+                RecipeTotalFats: null,
+                RecipeTotalCarbs: null,
+                RecipeTotalFiber: null,
+                RecipeTotalAlcohol: null,
                 85,
                 "A",
                 SourceAiItemId: aiItemId,
@@ -360,7 +360,7 @@ public sealed class MealHttpMappingsTests {
             new(aiItemId, sessionId, "Rice", "Ð Ð¸Ñ", 200, "g", 260, 5, 0.6, 56, 0.4, 0),
         };
         var sessions = new List<MealAiSessionModel> {
-            new(sessionId, mealId, null, null, "Text", DateTime.UtcNow, "Notes", aiItems),
+            new(sessionId, mealId, imageAssetId: null, imageUrl: null, "Text", DateTime.UtcNow, "Notes", aiItems),
         };
 
         var model = new MealModel(

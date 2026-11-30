@@ -3546,11 +3546,11 @@
     },
     {
       "path": "FoodDiary.Initializer/InitialAdminBootstrapper.cs",
-      "nonBlankLines": 45,
+      "nonBlankLines": 46,
       "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.4
+      "structuralRiskScore": 5.42
     },
     {
       "path": "FoodDiary.Initializer/InitializerCommand.cs",
@@ -28114,11 +28114,11 @@
     },
     {
       "path": "Modules/Billing/Infrastructure/Providers/Billing/StripeBillingGateway.cs",
-      "nonBlankLines": 300,
-      "decisionPoints": 44,
+      "nonBlankLines": 309,
+      "decisionPoints": 47,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 72
+      "structuralRiskScore": 76.68
     },
     {
       "path": "Modules/Billing/Infrastructure/Providers/Billing/TelegramBillingMessageSender.cs",
@@ -55178,11 +55178,11 @@
     },
     {
       "path": "Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Extensions/MailInboxServiceCollectionExtensions.cs",
-      "nonBlankLines": 93,
+      "nonBlankLines": 94,
       "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.86
+      "structuralRiskScore": 7.88
     },
     {
       "path": "Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Extensions/MailInboxTelemetryPrivacyProcessor.cs",
@@ -55234,11 +55234,11 @@
     },
     {
       "path": "Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Services/DmarcReportDnsKeyLocator.cs",
-      "nonBlankLines": 41,
-      "decisionPoints": 10,
+      "nonBlankLines": 38,
+      "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.82
+      "structuralRiskScore": 14.26
     },
     {
       "path": "Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Services/DmarcReportParser.cs",
@@ -55250,11 +55250,11 @@
     },
     {
       "path": "Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Services/DmarcReportSourceVerifier.cs",
-      "nonBlankLines": 120,
-      "decisionPoints": 31,
+      "nonBlankLines": 117,
+      "decisionPoints": 30,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 48.9
+      "structuralRiskScore": 47.34
     },
     {
       "path": "Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Services/IMailInboxDmarcReportParser.cs",
@@ -55386,11 +55386,11 @@
     },
     {
       "path": "Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Services/SmtpInboundMessageStore.cs",
-      "nonBlankLines": 186,
+      "nonBlankLines": 187,
       "decisionPoints": 23,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 38.22
+      "structuralRiskScore": 38.24
     },
     {
       "path": "Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Services/SmtpMessageStoreAdapter.cs",
@@ -56418,11 +56418,11 @@
     },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Extensions/MailRelayServiceCollectionExtensions.cs",
-      "nonBlankLines": 122,
+      "nonBlankLines": 124,
       "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.44
+      "structuralRiskScore": 8.48
     },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Extensions/MailRelayTelemetryPrivacyProcessor.cs",
@@ -56530,11 +56530,11 @@
     },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/DirectMxSmtpClientAdapter.cs",
-      "nonBlankLines": 26,
+      "nonBlankLines": 27,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.02
+      "structuralRiskScore": 2.04
     },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/DirectMxSmtpClientFactory.cs",
@@ -56762,11 +56762,11 @@
     },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/SmtpRelayDeliveryTransport.cs",
-      "nonBlankLines": 52,
+      "nonBlankLines": 53,
       "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.54
+      "structuralRiskScore": 8.56
     },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Initializer/InitializerCommand.cs",
@@ -57682,11 +57682,11 @@
     },
     {
       "path": "Shared/FoodDiary.Domain.Primitives/EmailAddress.cs",
-      "nonBlankLines": 24,
+      "nonBlankLines": 20,
       "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.98
+      "structuralRiskScore": 4.9
     },
     {
       "path": "Shared/FoodDiary.Domain.Primitives/Entity.cs",
@@ -58370,11 +58370,11 @@
     },
     {
       "path": "Shared/FoodDiary.Persistence.Runtime/Persistence/Locking/PostgresAdvisoryLockLease.cs",
-      "nonBlankLines": 78,
+      "nonBlankLines": 77,
       "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.56
+      "structuralRiskScore": 7.54
     },
     {
       "path": "Shared/FoodDiary.Persistence.Runtime/Persistence/Outbox/OutboxDeadLetterReplayService.cs",

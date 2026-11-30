@@ -27,7 +27,7 @@ internal sealed class EfAtomicCommandExecutor(IModuleTransactionCoordinator coor
         }
         return coordinator.ExecuteAsync(async (_, token) => {
             long lockKey = BinaryPrimitives.ReadInt64BigEndian(SHA256.HashData(Encoding.UTF8.GetBytes(identity.Key)));
-            await context.Database.ExecuteSqlInterpolatedAsync($"select pg_advisory_xact_lock({lockKey})", token);
+            await context.Database.ExecuteSqlAsync($"select pg_advisory_xact_lock({lockKey})", token);
             DateTime now = timeProvider.GetUtcNow().UtcDateTime;
             AtomicCommandReceipt? receipt = await context.Set<AtomicCommandReceipt>().AsNoTracking()
                 .SingleOrDefaultAsync(receipt => receipt.Key == identity.Key, token);

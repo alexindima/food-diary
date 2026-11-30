@@ -94,9 +94,8 @@ public sealed class ImageAssetRepositoryIntegrationTests(PostgresDatabaseFixture
         Assert.True(await runner.ExecuteSerializedAsync(asset.Id, async token => {
             await using IDbContextTransaction deleteTransaction = await deleting.Database.BeginTransactionAsync(token);
             await deleting.Database.ExecuteSqlRawAsync("SET LOCAL lock_timeout = '200ms'", token);
-            InvalidOperationException failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            PostgresException lockFailure = await Assert.ThrowsAsync<PostgresException>(() =>
                 deleting.ImageAssets.Where(item => item.Id == asset.Id).ExecuteDeleteAsync(token));
-            PostgresException lockFailure = Assert.IsType<PostgresException>(failure.InnerException);
             Assert.Equal(PostgresErrorCodes.LockNotAvailable, lockFailure.SqlState);
             return true;
         }));

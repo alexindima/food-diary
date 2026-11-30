@@ -188,10 +188,6 @@
           {
             "name": "Npgsql.EntityFrameworkCore.PostgreSQL",
             "version": null
-          },
-          {
-            "name": "System.Security.Cryptography.Xml",
-            "version": null
           }
         ]
       },
@@ -6262,10 +6258,6 @@
           {
             "name": "System.IdentityModel.Tokens.Jwt",
             "version": null
-          },
-          {
-            "name": "System.Security.Cryptography.Xml",
-            "version": null
           }
         ]
       },
@@ -11567,10 +11559,6 @@
           {
             "name": "System.IdentityModel.Tokens.Jwt",
             "version": null
-          },
-          {
-            "name": "System.Security.Cryptography.Xml",
-            "version": null
           }
         ]
       },
@@ -12982,6 +12970,10 @@
             "version": null
           },
           {
+            "name": "MimeKit.Cryptography",
+            "version": null
+          },
+          {
             "name": "Npgsql",
             "version": null
           },
@@ -13408,6 +13400,10 @@
           },
           {
             "name": "MailKit",
+            "version": null
+          },
+          {
+            "name": "MimeKit.Cryptography",
             "version": null
           },
           {

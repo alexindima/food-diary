@@ -23,10 +23,10 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
     private static async Task<Result<FoodRecognitionJobModel>> CreateCoreAsync(
         AiDbContext context, FoodRecognitionJobModel job, CancellationToken cancellationToken) {
         // Lock task id before owner admission: concurrent conflicting owners cannot race the unique key.
-        await context.Database.ExecuteSqlInterpolatedAsync(
+        await context.Database.ExecuteSqlAsync(
             $"SELECT pg_advisory_xact_lock(hashtextextended({job.Id.ToString()}, 732))", cancellationToken);
         // Serialize admissions per user, including the outstanding-job limit and idempotency check.
-        await context.Database.ExecuteSqlInterpolatedAsync(
+        await context.Database.ExecuteSqlAsync(
             $"SELECT pg_advisory_xact_lock(hashtextextended({job.UserId.ToString()}, 731))", cancellationToken);
         FoodRecognitionJob? existing = await context.Set<FoodRecognitionJob>().AsNoTracking().Include(x => x.AdditionalImages)
             .SingleOrDefaultAsync(x => x.Id == job.Id, cancellationToken);

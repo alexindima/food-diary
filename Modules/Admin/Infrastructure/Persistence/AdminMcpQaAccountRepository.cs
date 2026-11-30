@@ -14,7 +14,7 @@ internal sealed class AdminMcpQaAccountRepository(AdminDbContext context) : IAdm
         if (context.Database.CurrentTransaction is null) {
             throw new InvalidOperationException("QA account provisioning requires an active transaction.");
         }
-        await context.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({ProvisioningLockKey})", cancellationToken);
+        await context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({ProvisioningLockKey})", cancellationToken);
         return await context.AdminMcpQaAccounts.FromSqlRaw("""
             SELECT * FROM "AdminMcpQaAccounts" ORDER BY "Slot" FOR UPDATE
             """).AsTracking().ToListAsync(cancellationToken);
@@ -31,7 +31,7 @@ internal sealed class AdminMcpQaAccountRepository(AdminDbContext context) : IAdm
             .SingleOrDefaultAsync(cancellationToken);
 
     public Task<AdminMcpQaAccount?> FindForConfirmationAsync(UserId actorUserId, Guid operationId, CancellationToken cancellationToken) =>
-        context.AdminMcpQaAccounts.FromSqlInterpolated($"""
+        context.AdminMcpQaAccounts.FromSql($"""
             SELECT * FROM "AdminMcpQaAccounts" WHERE "OperationId" = {operationId} AND "ActorUserId" = {actorUserId.Value} FOR UPDATE
             """).AsTracking().SingleOrDefaultAsync(cancellationToken);
 }

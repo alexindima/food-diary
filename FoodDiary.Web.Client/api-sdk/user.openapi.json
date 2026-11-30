@@ -787,9 +787,7 @@
                     "category": {
                         "type": "string"
                     },
-                    "details": {
-                        "nullable": true
-                    },
+                    "details": {},
                     "durationMs": {
                         "format": "double",
                         "nullable": true,

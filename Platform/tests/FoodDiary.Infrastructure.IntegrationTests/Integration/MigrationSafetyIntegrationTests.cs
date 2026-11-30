@@ -89,7 +89,7 @@ public sealed class MigrationSafetyIntegrationTests(PostgresDatabaseFixture data
         const long usedTelegramId = 1012345L;
         const long unusedTelegramId = 1012346L;
         const long emailTrialTelegramId = 1012347L;
-        await context.Database.ExecuteSqlInterpolatedAsync($"""
+        await context.Database.ExecuteSqlAsync($"""
             UPDATE "Users" SET "TelegramUserId" = {usedTelegramId}, "TelegramLinkVerifiedForRecovery" = TRUE, "Email" = NULL,
                 "HasPassword" = FALSE, "PremiumTrialStartedAtUtc" = CURRENT_TIMESTAMP - INTERVAL '8 days',
                 "PremiumTrialEndsAtUtc" = CURRENT_TIMESTAMP - INTERVAL '1 day' WHERE "Id" = {used.Value};

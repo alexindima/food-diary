@@ -184,8 +184,8 @@ public sealed class RecommendationCommentHandlerTests {
         var clientId = UserId.New();
         var recommendation = Recommendation.Create(UserId.New(), clientId, "Recommendation");
         var expected = new List<RecommendationCommentReadModel> {
-            new(Guid.NewGuid(), recommendation.Id.Value, clientId.Value, "Client", null, "client@example.com", "First", DateTime.UtcNow.AddMinutes(-1)),
-            new(Guid.NewGuid(), recommendation.Id.Value, recommendation.DietologistUserId.Value, "Dietologist", null, "dietologist@example.com", "Second", DateTime.UtcNow),
+            new(Guid.NewGuid(), recommendation.Id.Value, clientId.Value, "Client", AuthorLastName: null, "client@example.com", "First", DateTime.UtcNow.AddMinutes(-1)),
+            new(Guid.NewGuid(), recommendation.Id.Value, recommendation.DietologistUserId.Value, "Dietologist", AuthorLastName: null, "dietologist@example.com", "Second", DateTime.UtcNow),
         };
         IRecommendationCommentRepository comments = Substitute.For<IRecommendationCommentRepository>();
         comments.GetParticipantsAsync(recommendation.Id, Arg.Any<CancellationToken>())

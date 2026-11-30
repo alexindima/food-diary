@@ -26,7 +26,7 @@ public sealed class MealRecognitionReceiptRepository(MealsDbContext context, Fun
             throw new InvalidOperationException("Undo requires an open meal recognition transaction.");
         }
         Meal? meal = await context.Set<Meal>()
-            .FromSqlInterpolated($"SELECT m.*, m.xmin FROM \"Meals\" AS m WHERE m.\"Id\" = {mealId.Value} AND m.\"UserId\" = {userId.Value} FOR UPDATE")
+            .FromSql($"SELECT m.*, m.xmin FROM \"Meals\" AS m WHERE m.\"Id\" = {mealId.Value} AND m.\"UserId\" = {userId.Value} FOR UPDATE")
             .SingleOrDefaultAsync(cancellationToken);
         return meal is null ? null : (meal, context.Entry(meal).Property<uint>("xmin").CurrentValue);
     }

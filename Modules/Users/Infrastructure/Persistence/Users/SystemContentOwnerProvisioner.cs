@@ -11,7 +11,7 @@ public sealed class SystemContentOwnerProvisioner(UsersDbContext dbContext, IMod
     public async Task EnsureAsync(CancellationToken cancellationToken) {
         await transactionCoordinator.ExecuteItemAsync(async (transaction, token) => {
             await dbContext.Database.UseTransactionAsync(transaction, token);
-            await dbContext.Database.ExecuteSqlInterpolatedAsync(
+            await dbContext.Database.ExecuteSqlAsync(
                 $"SELECT pg_advisory_xact_lock({SystemContentOwnerProvisioningLock})", token);
             User? existing = await dbContext.Users.AsNoTracking().Include(user => user.UserRoles)
                 .SingleOrDefaultAsync(user => user.Id == SystemContentOwner.Id, token);

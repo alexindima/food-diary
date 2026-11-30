@@ -312,7 +312,7 @@ public sealed class DatabaseNormalizationGuardrailTests {
             .Any(index => index.IsUnique && PropertyNamesMatch(index.Properties, expected));
     }
 
-    private static bool PropertyNamesMatch(IReadOnlyList<IProperty> properties, string[] expected) {
+    private static bool PropertyNamesMatch(IReadOnlyList<IPropertyBase> properties, string[] expected) {
         string[] actual = [.. properties
             .Select(static property => property.Name)
             .Order(StringComparer.Ordinal)];

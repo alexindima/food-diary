@@ -43,7 +43,7 @@ internal sealed class ProductsUserContentRetentionParticipant(
 
         IQueryable<Product> products = context.Products.Where(product => product.UserId == sourceUserId && productIds.Contains(product.Id));
         Guid[] retainedIds = [.. productIds.Select(id => id.Value)];
-        await context.Database.ExecuteSqlInterpolatedAsync($"""
+        await context.Database.ExecuteSqlAsync($"""
             DELETE FROM "ProductImages" WHERE "ProductId" IN
             (SELECT "Id" FROM "Products" WHERE "UserId" = {sourceUserId.Value} AND "Id" = ANY({retainedIds}))
             """, cancellationToken);

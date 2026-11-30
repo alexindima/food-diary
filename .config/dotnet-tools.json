@@ -3,12 +3,12 @@
   "isRoot": true,
   "tools": {
     "dotnet-stryker": {
-      "version": "5.0.0",
+      "version": "5.2.0",
       "commands": ["dotnet-stryker"],
       "rollForward": true
     },
     "dotnet-ef": {
-      "version": "10.0.11",
+      "version": "11.0.0",
       "commands": ["dotnet-ef"],
       "rollForward": true
     }

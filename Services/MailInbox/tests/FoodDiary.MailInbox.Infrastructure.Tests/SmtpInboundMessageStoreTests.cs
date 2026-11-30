@@ -527,7 +527,7 @@ public sealed class SmtpInboundMessageStoreTests {
 
     private static byte[] CreateBinaryRawMime() {
         var body = new MimePart("application", "octet-stream") {
-            Content = new MimeContent(new MemoryStream([0, 1, 127, 128, 255]), ContentEncoding.Default),
+            Content = new MimeContent(new MemoryStream([0, 1, 127, 128, 255]), ContentEncoding.Unspecified),
             ContentTransferEncoding = ContentEncoding.Binary,
         };
         return CreateRawMimeBytes(body);

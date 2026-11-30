@@ -74,9 +74,9 @@ public sealed class CookieHttpsProxyFixture : IAsyncLifetime {
             }
             """);
         _proxy = new ContainerBuilder("nginx:alpine@sha256:892bb2152464f0c5d8972593a5f5afaf8054552580b699d95f8ff4af08c2d33d")
-            .WithResourceMapping(Encoding.UTF8.GetBytes(configuration), "/etc/nginx/nginx.conf")
-            .WithResourceMapping(Encoding.UTF8.GetBytes(_certificate.ExportCertificatePem()), "/test/cert.pem")
-            .WithResourceMapping(Encoding.UTF8.GetBytes(key.ExportPkcs8PrivateKeyPem()), "/test/key.pem")
+            .WithResourceMapping(Encoding.UTF8.GetBytes(configuration), FilePath.Of("/etc/nginx/nginx.conf"))
+            .WithResourceMapping(Encoding.UTF8.GetBytes(_certificate.ExportCertificatePem()), FilePath.Of("/test/cert.pem"))
+            .WithResourceMapping(Encoding.UTF8.GetBytes(key.ExportPkcs8PrivateKeyPem()), FilePath.Of("/test/key.pem"))
             .WithPortBinding(443, assignRandomHostPort: true)
             .WithCreateParameterModifier(parameters => {
                 parameters.HostConfig ??= new HostConfig();

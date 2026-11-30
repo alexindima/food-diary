@@ -91,6 +91,7 @@ public sealed class MailInboxArchitectureTests {
             ["Services/MailInbox/FoodDiary.MailInbox.Infrastructure/FoodDiary.MailInbox.Infrastructure.csproj"] = [
                 "DnsClient", // Resolves DKIM TXT records for DMARC report verification.
                 "MailKit",
+                "MimeKit.Cryptography",
                 "Npgsql",
                 "Npgsql.OpenTelemetry",
                 "OpenTelemetry.Exporter.OpenTelemetryProtocol",

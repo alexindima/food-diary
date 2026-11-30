@@ -53,8 +53,8 @@ public sealed class LessonHttpMappingsTests {
     [Fact]
     public void LessonSummaryModelList_ToHttpResponse_MapsAllItems() {
         var models = new List<LessonSummaryModel> {
-            new(Guid.NewGuid(), "Basics of Nutrition", "Learn the basics", "nutrition", "beginner", 5, false),
-            new(Guid.NewGuid(), "Advanced Macros", null, "macros", "advanced", 10, true),
+            new(Guid.NewGuid(), "Basics of Nutrition", "Learn the basics", "nutrition", "beginner", 5, IsRead: false),
+            new(Guid.NewGuid(), "Advanced Macros", Summary: null, "macros", "advanced", 10, IsRead: true),
         };
 
         var model = new LessonPageModel(models, 1, 20, 2, 1, 31, 6, ["nutrition", "macros"]);

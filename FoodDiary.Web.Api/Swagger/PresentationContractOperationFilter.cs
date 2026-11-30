@@ -81,7 +81,7 @@ public sealed class PresentationContractOperationFilter : IOperationFilter {
 
         concreteResponse.Content = fileResponse.ContentTypes.ToDictionary(
             static contentType => contentType,
-            static _ => new OpenApiMediaType {
+            static IOpenApiMediaType (_) => new OpenApiMediaType {
                 Schema = new OpenApiSchema {
                     Type = JsonSchemaType.String,
                     Format = "binary",

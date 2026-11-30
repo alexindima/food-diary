@@ -22,7 +22,7 @@ internal sealed class UserPremiumTrialStore(UsersDbContext context, IModuleTrans
 
     public async Task<bool> TryRedeemTelegramAsync(long telegramUserId, CancellationToken cancellationToken) {
         await JoinGrantTransactionAsync(cancellationToken);
-        int inserted = await context.Database.ExecuteSqlInterpolatedAsync($"""
+        int inserted = await context.Database.ExecuteSqlAsync($"""
             INSERT INTO "TelegramPremiumTrialRedemptions" ("TelegramUserId") VALUES ({telegramUserId})
             ON CONFLICT ("TelegramUserId") DO NOTHING
             """, cancellationToken);

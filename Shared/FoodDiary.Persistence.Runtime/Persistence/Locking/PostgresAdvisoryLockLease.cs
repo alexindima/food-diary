@@ -57,7 +57,6 @@ internal sealed class PostgresAdvisoryLockLease : IAsyncDisposable {
         CancellationToken cancellationToken) {
         var connectionStringBuilder = new NpgsqlConnectionStringBuilder(connectionString) {
             Pooling = true,
-            Multiplexing = false,
         };
 
         while (true) {

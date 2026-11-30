@@ -51,7 +51,7 @@ internal sealed class AchievementEvaluationOutboxProcessor(
         }
 
 #pragma warning disable MA0076
-        int released = await context.Database.ExecuteSqlInterpolatedAsync(
+        int released = await context.Database.ExecuteSqlAsync(
             $"""
             UPDATE "AchievementEvaluationOutbox"
             SET "LockedUntilUtc" = NULL, "LockedBy" = NULL

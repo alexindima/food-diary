@@ -12,7 +12,7 @@ internal sealed class ImageDeletionOutboxReplayStream(ImagesDbContext context) :
 
     public async Task<OutboxReplayEntry?> FindAsync(Guid messageId, bool forUpdate, CancellationToken cancellationToken = default) {
         ImageObjectDeletionOutboxMessage? message = await (forUpdate
-            ? context.ImageObjectDeletionOutbox.FromSqlInterpolated($"SELECT * FROM \"ImageObjectDeletionOutbox\" WHERE \"Id\" = {messageId} FOR UPDATE")
+            ? context.ImageObjectDeletionOutbox.FromSql($"SELECT * FROM \"ImageObjectDeletionOutbox\" WHERE \"Id\" = {messageId} FOR UPDATE")
             : context.ImageObjectDeletionOutbox.Where(message => message.Id == messageId))
             .SingleOrDefaultAsync(cancellationToken);
         return message is null ? null : new OutboxReplayEntry(message, message.LastError, message.ObjectKey);

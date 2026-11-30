@@ -4,7 +4,7 @@
     "domainTypes": 299,
     "entities": 101,
     "valueObjects": 143,
-    "invariants": 664,
+    "invariants": 663,
     "persistenceMappings": 108,
     "indexes": 198,
     "relationships": 44
@@ -6660,14 +6660,7 @@
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Email format is invalid.\", nameof(value))",
       "path": "Shared/FoodDiary.Domain.Primitives/EmailAddress.cs",
-      "line": 21
-    },
-    {
-      "area": "FoodDiary",
-      "type": "ArgumentException",
-      "message": "throw new ArgumentException(\"Email format is invalid.\", nameof(value))",
-      "path": "Shared/FoodDiary.Domain.Primitives/EmailAddress.cs",
-      "line": 24
+      "line": 20
     },
     {
       "area": "FoodDiary",

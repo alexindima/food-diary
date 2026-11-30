@@ -56,7 +56,7 @@ public partial class DietologistFeatureTests {
             .Returns(new RecommendationParticipantsReadModel(recommendation.ClientUserId, recommendation.DietologistUserId));
         comments.GetPageByRecommendationAsync(recommendation.Id, Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns((new List<RecommendationCommentReadModel> {
-                new(Guid.NewGuid(), recommendation.Id.Value, client.Id.Value, "Current client", null,
+                new(Guid.NewGuid(), recommendation.Id.Value, client.Id.Value, "Current client", AuthorLastName: null,
                     client.Email, "New private comment after relationship change", DateTime.UtcNow),
             }, 1));
         var handler = new GetRecommendationCommentsQueryHandler(comments, invitations, users);

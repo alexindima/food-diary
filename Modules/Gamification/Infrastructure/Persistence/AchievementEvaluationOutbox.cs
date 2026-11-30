@@ -26,7 +26,7 @@ internal sealed class AchievementEvaluationOutbox(
 
         await SynchronizeTransactionAsync(cancellationToken);
         var message = AchievementEvaluationOutboxMessage.Create(userId, requestedOnUtc);
-        await context.Database.ExecuteSqlInterpolatedAsync(
+        await context.Database.ExecuteSqlAsync(
             $"""
             INSERT INTO "AchievementEvaluationOutbox"
                 ("Id", "UserId", "CreatedOnUtc", "NextAttemptOnUtc", "AttemptCount", "Revision")

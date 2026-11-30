@@ -180,7 +180,7 @@ public sealed class RecentItemRepository(RecentItemsDbContext context, Func<DbTr
         Guid[] recentItemIds = [.. ids.Select(_ => RecentItemId.New().Value)];
         string itemTypeValue = itemType.ToString();
 
-        await context.Database.ExecuteSqlInterpolatedAsync($$"""
+        await context.Database.ExecuteSqlAsync($$"""
             INSERT INTO "RecentItems" (
                 "Id", "UserId", "ItemType", "ItemId", "LastUsedAtUtc", "UsageCount", "CreatedOnUtc", "ModifiedOnUtc")
             SELECT input."Id", {{userId.Value}}, {{itemTypeValue}}, input."ItemId", {{usedAtUtc}}, 1, {{usedAtUtc}}, NULL
@@ -199,7 +199,7 @@ public sealed class RecentItemRepository(RecentItemsDbContext context, Func<DbTr
         RecentItemType itemType,
         CancellationToken cancellationToken) {
         string itemTypeValue = itemType.ToString();
-        await context.Database.ExecuteSqlInterpolatedAsync($$"""
+        await context.Database.ExecuteSqlAsync($$"""
             DELETE FROM "RecentItems"
             WHERE "Id" IN (
                 SELECT "Id"

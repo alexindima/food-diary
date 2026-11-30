@@ -32,7 +32,7 @@ public sealed class UserAchievementStore(DbContext context, DbSet<UserAchievemen
                 grant.EarnedValue,
                 grant.DefinitionVersion);
 
-            await context.Database.ExecuteSqlInterpolatedAsync($$"""
+            await context.Database.ExecuteSqlAsync($$"""
                 INSERT INTO "UserAchievements"
                     ("Id", "UserId", "AchievementKey", "EarnedAtUtc", "EarnedValue", "DefinitionVersion", "CreatedOnUtc")
                 VALUES

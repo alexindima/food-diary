@@ -62,8 +62,8 @@ public sealed class MealPlanHttpMappingsTests {
     [Fact]
     public void MealPlanSummaryModelList_ToHttpResponse_MapsAllItems() {
         var models = new List<MealPlanSummaryModel> {
-            new(Guid.NewGuid(), "Balanced", "Description", "Balanced", 7, 2200, true, 12),
-            new(Guid.NewGuid(), "Low carb", null, "LowCarb", 5, null, false, 8),
+            new(Guid.NewGuid(), "Balanced", "Description", "Balanced", 7, 2200, IsCurated: true, 12),
+            new(Guid.NewGuid(), "Low carb", Description: null, "LowCarb", 5, TargetCaloriesPerDay: null, IsCurated: false, 8),
         };
 
         IReadOnlyList<MealPlanSummaryHttpResponse> responses = models.ToHttpResponse();

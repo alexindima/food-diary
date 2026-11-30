@@ -283,7 +283,7 @@
         "write:MealRecognitionReceipt"
       ],
       "reason": "Meals-owned receipts and owner-filtered row lock for undo. Parameterized SQL locks only the selected owned Meal. No foreign aggregate access; caller transaction owns SaveChanges and commit.",
-      "technicalSourceSha256": "76fef76bb3850b89feb9ffad7ab532081542f9db0bd1fa7786a2e87102ef1b76"
+      "technicalSourceSha256": "bf42ee47ca9e6a3254569097f767eb2f28ea6238c15c32f2d12bbbd49859db09"
     },
     "Modules/Meals/Infrastructure/Persistence/Meals/EfMealRecognitionTransactionRunner.cs": {
       "module": "Meals",
@@ -305,7 +305,7 @@
         "write:TelegramOperation"
       ],
       "reason": "Identity-owned Telegram operation journal. Parameterized insert deduplicates bot/update pairs. Conditional updates enforce leases and cancellation. Resumption compares the protected checkpoint within the current bot, user and security version and invalidates the previous lease. Pending payloads and checkpoints are protected per operation. Terminal content is erased immediately; bounded bot-scoped cleanup removes legacy completed content while retaining deduplication identities. User cancellation clears terminal content too. No foreign aggregate access or shared SaveChanges. Diary transfer checks for pending operations using the exact source owner.",
-      "technicalSourceSha256": "bc8bcef360fa6d658a28579cc411ec7e9a6d623f40be4c6058379f3e06f521d3"
+      "technicalSourceSha256": "8727a012ac5fd8cc752103ff35a38b3ca4957711f050aeca0c58c663e9da75e7"
     },
     "Modules/Identity/Infrastructure/Persistence/Authentication/TelegramLoginTicketStore.cs": {
       "module": "Identity",
@@ -315,7 +315,7 @@
         "write:TelegramLoginTicket"
       ],
       "reason": "Identity-owned single-use login tickets only. Parameterized SQL inserts encrypted payloads and deletes expired tickets; conditional owner-table deletion gates one consumer by fingerprint, browser binding, purpose and expiry. No foreign table access or shared SaveChanges. Diary preview reads an unexpired purpose- and browser-bound proof without consuming it.",
-      "technicalSourceSha256": "4b8d98891222e2a41871275c1804ce30eab73d10bccaa321d4390e567fcd9dd4"
+      "technicalSourceSha256": "7fd3ef9bbf710abd0583be00be658beb80aa798f9821ef9a1948977582844dbb"
     },
     "Modules/Admin/Infrastructure/AdminModuleRegistration.cs": {
       "module": "Admin",
@@ -356,7 +356,7 @@
         "write:AdminMcpQaAccount"
       ],
       "reason": "The adapter locks the bounded QA account slot pool within the caller's transaction and stages changes in the Admin context for the shared unit of work. The owning operator reads status through a no-tracking scalar projection.",
-      "technicalSourceSha256": "91a9a79995fb71430cc87d6dce5f2cd62bf24212212a9caffe46bff232f1ef61"
+      "technicalSourceSha256": "ed6e47069d487f3da0810a68003f063a0cf8e7b45908b5ebabe4112364caa870"
     },
     "Modules/Admin/Infrastructure/Persistence/AdminUserDataPurgeParticipant.cs": {
       "module": "Admin",
@@ -414,7 +414,7 @@
         "write:AiUsage"
       ],
       "reason": "AI owns per-operation quota contexts, retry strategy, row locks and independent transactions. The provider-only verified COMMIT helper preserves the original Reserve result on confirmed commit and forbids replay on unknown outcome. Period seed SQL remains scoped to one user and excludes trial usage from monthly totals. Trial initialization counts legacy usage in the trial window and reconciliation tags usage from the reservation period. Reservation validation, lock order, transaction, orphan and compensation boundaries are preserved. ADR 0054.",
-      "technicalSourceSha256": "a2ece1b621f9ac1b2232acc976e29041541d0061c462326ab766cd7fbd0abe4d"
+      "technicalSourceSha256": "6efe50ee8755d149a385956a075c708468a81cb8a18e0e27da9016c8e3456d01"
     },
     "Modules/Ai/Infrastructure/Persistence/AiUserDataPurgeParticipant.cs": {
       "module": "Ai",
@@ -793,7 +793,7 @@
         "write:AchievementDefinition"
       ],
       "reason": "Gamification owns achievement definitions; conflict-safe SQL insertion and owner updates preserve key uniqueness. Added owner-only no-tracking aggregate of distinct award recipients by achievement key. Reviewed existing SQL insert, tracking lookup and update remain unchanged.",
-      "technicalSourceSha256": "3a70adceab6a5ea48ea0940d2a3535fbd74b0b7362997c3f3b40e896c8ac0d40"
+      "technicalSourceSha256": "3cc4712fda8460ba94660594a5cad5f8ea187027685782d800ee808c0d4f85d1"
     },
     "Modules/Gamification/Infrastructure/Persistence/AchievementEvaluationOutbox.cs": {
       "module": "Gamification",
@@ -806,7 +806,7 @@
         "write:AchievementEvaluationOutboxMessage"
       ],
       "reason": "Gamification owns evaluation outbox rows; conflict upsert coalesces requests and preserves revisions.",
-      "technicalSourceSha256": "49cf59d1123e3b82f7ad5e8578c9081503fd849f35c128ff3bead3f0a0d1d7fb"
+      "technicalSourceSha256": "dc37da4b08de500cadd280c32331fe083be8094f9b3567e9cb20ea03456d0566"
     },
     "Modules/Gamification/Infrastructure/Persistence/AchievementEvaluationOutboxProcessor.cs": {
       "module": "Gamification",
@@ -819,7 +819,7 @@
         "tracked:AchievementEvaluationOutboxMessage"
       ],
       "reason": "Shared EF finalization fences success and failure by Revision and LockedBy. On conflict Gamification discards stale tracking and releases only a changed revision held by the original owner, preserving new request state.",
-      "technicalSourceSha256": "3d64e3cd202f20fffb492f4ddb6558769b68d7175d539610b9a0639fbc1a681f"
+      "technicalSourceSha256": "cb13f1699115c657cbccb97304ca06ac2c5da7a378cee647926454d511355fc7"
     },
     "Modules/Gamification/Infrastructure/Persistence/AchievementEvaluationOutboxReplayStream.cs": {
       "module": "Gamification",
@@ -837,7 +837,7 @@
         "entity:UserAchievement"
       ],
       "reason": "Gamification grants user achievements with conflict-safe SQL; no Users aggregate access.",
-      "technicalSourceSha256": "f8da3b8e351640fd3de8c1f32be44f239128c0836f434883003e5ae08fa44463"
+      "technicalSourceSha256": "070dd45caa12946684f7062108b00370b1a428a1b001f06e72842a9880f64814"
     },
     "Modules/Hydration/Infrastructure/ModuleRegistration.cs": {
       "module": "Hydration",
@@ -907,7 +907,7 @@
         "context:TelegramAssertionPolicies"
       ],
       "reason": "Identity reads the migration-established assertion cutover, rejects pre-cutover proofs, then atomically cleans expired markers and inserts versioned canonical fingerprints. SQL writes remain limited to its own ConsumedTelegramAssertions table; shared caller transaction remains authoritative.",
-      "technicalSourceSha256": "270de021c9d46776b5cd83decaf3fa88b62da09904b7b338c1b1cb1a6019071e"
+      "technicalSourceSha256": "c60b1b913b4c9a496239eb002216c7562fdbcabeb883548145b9bd793e45525f"
     },
     "Modules/Identity/Infrastructure/Persistence/Email/EmailTemplateProvider.cs": {
       "module": "Identity",
@@ -927,7 +927,7 @@
         "write:UserRefreshTokenSession"
       ],
       "reason": "Identity owns session rotation/revocation, atomic browser revalidation, explicitly eligible browser renewal and bounded retention deletes. Admin SSO locks the exact owner session for the duration of the exchange transaction and reuses the active expiry predicate. Retention deletes only terminal records before the validated past UTC cutoff. Revalidation updates security version and monotonic activity. Separate renewal compares owner, credential hash, exact security version, previous expiry and revocation, requires persisted eligibility and compares remembered state and changes only expiry plus modification time. Proved persistence promotion requires the same owner, hash, version, active expiry and eligibility, and only sets remember-me plus modification time. Application policy supplies the renewal deadline and absolute cap. No proof rotation or User aggregate writes; transaction synchronization remains; ADR 0058.",
-      "technicalSourceSha256": "3b20dfe6bec200ae04d73e776bd3ba87e5ed90aadb964c8b4d010d7514063b0e"
+      "technicalSourceSha256": "e1fc8762c3f56761a4cb7120ac23d8a1a710bf59e6d2047df8d4f55e2838b863"
     },
     "Modules/Identity/Infrastructure/Persistence/Users/UserLoginEventRepository.cs": {
       "module": "Identity",
@@ -1189,7 +1189,7 @@
         "write:Product"
       ],
       "reason": "Owner product persistence and parameterized row locking. Cross-module usage count is delegated to the host-composed query in the same scoped transaction.",
-      "technicalSourceSha256": "db8ceb245b4c034ac161c2ea05f5ac172ba8c6d1f91772332316b08aeebc371a"
+      "technicalSourceSha256": "46b4dd173095c40bb2eec2d391778d94410c0ff44e38d7e87548c06496689a77"
     },
     "Modules/Products/Infrastructure/Persistence/ProductsUserDataPurgeParticipant.cs": {
       "module": "Products",
@@ -1217,7 +1217,7 @@
         "write:RecentItem"
       ],
       "reason": "RecentItems owns recency upsert/pruning. Typed owner references feed the existing tracked creation path. Reviewed: SQL, transaction synchronization, tracker inspection, conflict-safe usage and bounded retention remain unchanged; no foreign writes or new technical capabilities.",
-      "technicalSourceSha256": "09beb78232a9fb999e698e6cf4bd9743dbc17b63675fdf1d41e298a3826a8f1e"
+      "technicalSourceSha256": "0148a2ad91b12ff9399fa7a0a321b8a1f043492c34ddecd1886d0b4cd281425d"
     },
     "Modules/RecentItems/Infrastructure/Persistence/RecentItemsUserDataPurgeParticipant.cs": {
       "module": "RecentItems",
@@ -1269,7 +1269,7 @@
         "write:Recipe"
       ],
       "reason": "Recipes owns recipe writes, row locks and tracked-instance reconciliation. DetectChanges registers replacement owned steps/ingredients before nested recipe hydration and nutrition calculation. Usage counts delegate to IRecipeUsageQuery in host composition. Product snapshots remain transient immutable projections; no foreign aggregate tracking or writes.",
-      "technicalSourceSha256": "48b9c18aeddf227bf32c9601d5119d06bd19a8a1f4482782a5f857fb8a558baa"
+      "technicalSourceSha256": "de19f76daca429561e656add1c4c92ea1e959990a379a7caf0eef06b0aef8f9f"
     },
     "Modules/Recipes/Infrastructure/Persistence/RecipesUserDataPurgeParticipant.cs": {
       "module": "Recipes",
@@ -1425,7 +1425,7 @@
         "write:UserRole"
       ],
       "reason": "Users owns atomic role changes, a nullable paid Premium expiration, and security-version updates. Expiration SQL updates only the selected undeleted Users row; shortening access invalidates prior tokens, while extension preserves sessions. SQL remains restricted to UserRoles/Roles/Users; no commit or foreign aggregate write is introduced.",
-      "technicalSourceSha256": "120af3930ffa0a21ae0320c4dacae9ae88f114f09eccb1571bf90a564f5d7314"
+      "technicalSourceSha256": "03ef93dcfb058978ee0191ffa246ad69a9fa74ea899f64c5f06e91d614b1dd87"
     },
     "Modules/Wearables/Infrastructure/Persistence/EfWearableTransactionRunner.cs": {
       "module": "Wearables",
@@ -1502,7 +1502,7 @@
         "write:FoodRecognitionJob"
       ],
       "reason": "Ai-owned durable recognition queue. Fresh contexts and retry strategy wrap short admission and SKIP LOCKED claim transactions; user-scoped admission lock bounds outstanding tasks. Provider-only verified COMMIT preserves the original claimed job on confirmed commit and forbids replay on unknown outcome. External AI calls occur after committed claim. Running-state fences protect checkpoints and completion; maintenance expires ambiguous work without replay and removes retained results after seven days. Explicit collection loading reads only Ai-owned job images after the row lock, avoiding nullable joins in FOR UPDATE. History pagination counts and reads the same owner-scoped, seven-day no-tracking query with optional label filtering and deterministic CreatedOnUtc/Id ordering. No foreign aggregate writes.",
-      "technicalSourceSha256": "1c6418f058a98267a0730660622b73ece2fcdb98ae0efcaaad4d74a61242f51a"
+      "technicalSourceSha256": "ff26db02d3af7956808dbe2e707b1465fbe5533019226f6123ecc0222b51dad1"
     },
     "FoodDiary.ReadModel.Composition/Admin/AdminBillingRepository.cs": {
       "module": "ReadModelComposition",
@@ -1950,7 +1950,7 @@
         "write:RecipeStep"
       ],
       "reason": "Reviewed GDPR erasure: same per-account coordinator transaction and lock order; owner-scoped parameterized deletion of owned gallery rows, redaction of captions/identifying text and unlinking images before retained numeric composition is reassigned. No external effects or early saves.",
-      "technicalSourceSha256": "72d2da1e858541a8b2b573ba37954f9ee9cd06c43686175674f57470d4de3b41"
+      "technicalSourceSha256": "da09165c738a2ecc03381602523a12625997307314921b86e719f08f1f3322ea"
     },
     "Modules/Products/Infrastructure/Persistence/ProductsUserContentRetentionParticipant.cs": {
       "module": "Products",
@@ -1962,7 +1962,7 @@
         "write:Product"
       ],
       "reason": "Reviewed GDPR erasure: same per-account coordinator transaction and lock order; owner-scoped parameterized deletion of owned gallery rows, redaction of captions/identifying text and unlinking images before retained numeric composition is reassigned. No external effects or early saves.",
-      "technicalSourceSha256": "72cfe590b57a4934c68c67bd8c1eca49c4026fddfc3e93a246dae15ae671c3b3"
+      "technicalSourceSha256": "ae3552231116d19e4a668654c74aa8ba7dda78bd536c3489c9f3e49d0ec17cf5"
     },
     "Modules/Users/Infrastructure/Persistence/Users/SystemContentOwnerProvisioner.cs": {
       "module": "Users",
@@ -1975,7 +1975,7 @@
         "write:User"
       ],
       "reason": "Separate coordinated provisioning for retained content and public USDA catalog import serializes the fixed infrastructure principal by advisory lock, validates non-auth state and stages the Users factory result. The coordinator saves and verifies COMMIT. The permanent empty principal can survive a later content transaction rollback. ADR 0054.",
-      "technicalSourceSha256": "70bd39a7a9e39976a5c07694e08c7335850587fbc167b7f2d64788f17d998987"
+      "technicalSourceSha256": "2a914f013731e2ba20ab54e454014c2759425ae9226b1e17ec4a1332871f5afc"
     },
     "Modules/Billing/Infrastructure/Persistence/BillingCancellationRepository.cs": {
       "module": "Billing",
@@ -2068,7 +2068,7 @@
       "module": "Users",
       "capabilities": [],
       "reason": "Reviewed owner-only parameterized atomic upsert of UserActivities, selected from an active non-deleted Users row. Uses server UTC time with a five-minute monotonic cutoff. No account, credential, audit or security-version writes; joins the caller transaction through the owner synchronizer.",
-      "technicalSourceSha256": "d8a1035b1e07ea369615af5692af3e61b1a5b48eb354abbdf91da7839efe5128"
+      "technicalSourceSha256": "45cafc5aa4b14349b07e2ff8ff577cb3fac912638d22c2f71af9e81f68c91c0e"
     },
     "FoodDiary.ReadModel.Composition/Users/TelegramDiaryTransferReader.cs": {
       "module": "Users",
@@ -2113,7 +2113,7 @@
         "context:Database"
       ],
       "reason": "Uses the caller transaction to lock the account before reading grant state and atomically insert the owner-local Telegram redemption key. The eligibility probe reads the same key with a parameterized EXISTS. Retains no link to a diary or account row and performs no independent commit.",
-      "technicalSourceSha256": "74a83e6079ba335dbd3ce1105260b8a1baadfdcc3e3afd792443b08eb45f55ee"
+      "technicalSourceSha256": "625d807ea0b201b959e0a519bf0743f7b7bba0e96771235ecc83d8556bed2c30"
     },
     "Modules/Users/Infrastructure/Persistence/Users/UserTelegramDiaryTransfer.cs": {
       "module": "Users",
@@ -2155,7 +2155,7 @@
         "write:RecipePublicationRevision"
       ],
       "reason": "Claims due publication rows using PostgreSQL row locks and expiring leases. Provider counters update atomically by time window. Moderation requests run outside database transactions. After approval commits, the worker checks the exact active lease before each Images-owned photo promotion. Promotion retries preserve approval, and Recipes verifies the same lease while applying the version.",
-      "technicalSourceSha256": "b6ba638fe0562a7f7037a8522d8b73767e8115d0fce3c29286a812b99803d8ac"
+      "technicalSourceSha256": "68364daea9317e89cbb0341f8c45ad58b8c349de73190ca8d224c0b290d8f058"
     },
     "Modules/Recipes/Infrastructure/Moderation/RecipeModerationAdministration.cs": {
       "module": "Recipes",

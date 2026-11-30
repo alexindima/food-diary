@@ -31,9 +31,9 @@ public sealed class TelegramLoginTicketStore(
         if (synchronizeTransactionAsync is not null) {
             await synchronizeTransactionAsync(cancellationToken);
         }
-        await context.Database.ExecuteSqlInterpolatedAsync(
+        await context.Database.ExecuteSqlAsync(
             $"DELETE FROM \"TelegramLoginTickets\" WHERE \"ExpiresAtUtc\" <= {now}", cancellationToken);
-        await context.Database.ExecuteSqlInterpolatedAsync(
+        await context.Database.ExecuteSqlAsync(
             $"INSERT INTO \"TelegramLoginTickets\" (\"Fingerprint\", \"Purpose\", \"BrowserBindingHash\", \"ProtectedPayload\", \"ExpiresAtUtc\") VALUES ({fingerprint}, {purpose}, {bindingHash}, {protectedPayload}, {expiresAtUtc})",
             cancellationToken);
         return ticket;

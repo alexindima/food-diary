@@ -21,11 +21,12 @@ internal static class InitialAdminBootstrapper {
         try {
             result = await bootstrapService
                 .Send(new BootstrapInitialAdminCommand(options.Email, options.Password), timeoutSource.Token);
-        } catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) {
+        } catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested) {
             throw new TimeoutException(
                 string.Create(
                     CultureInfo.InvariantCulture,
-                    $"Initial admin bootstrap exceeded the {options.Timeout.TotalSeconds:0}-second timeout."));
+                    $"Initial admin bootstrap exceeded the {options.Timeout.TotalSeconds:0}-second timeout."),
+                exception);
         }
 
         TimeSpan elapsed = Stopwatch.GetElapsedTime(startedTimestamp);

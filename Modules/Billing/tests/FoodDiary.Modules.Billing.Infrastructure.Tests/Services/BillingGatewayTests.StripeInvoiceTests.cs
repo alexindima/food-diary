@@ -4,6 +4,7 @@ using FoodDiary.Modules.Billing.Application.Abstractions.Models;
 using FoodDiary.Modules.Billing.Infrastructure.Providers.Billing;
 using FoodDiary.Modules.Billing.Infrastructure.Providers.Options;
 using FoodDiary.Results;
+using FoodDiary.Testing.Assertions;
 using MsOptions = Microsoft.Extensions.Options.Options;
 
 namespace FoodDiary.Modules.Billing.Infrastructure.Tests.Services;
@@ -94,12 +95,51 @@ public sealed partial class BillingGatewayTests {
         Assert.Equal("Billing.WebhookValidationFailed", result.Error.Code);
     }
 
+    [Fact]
+    public async Task StripePaidInvoice_CurrentApiVersion_MapsFinancialHistory() {
+        var userId = Guid.NewGuid();
+        string payload = CreateStripeInvoicePayload(
+            userId, "invoice.paid", "usd", 799, "price_monthly", apiVersion: StripeConfiguration.ApiVersion);
+        var gateway = new StripeBillingGateway(MsOptions.Create(new StripeOptions {
+            SecretKey = "sk_test",
+            WebhookSecret = "whsec_test",
+            PremiumMonthlyPriceId = "price_monthly",
+        }));
+
+        Result<BillingWebhookEventModel?> result = await gateway.ParseWebhookEventAsync(
+            payload, CreateStripeSignature(payload, "whsec_test"), CancellationToken.None);
+
+        BillingWebhookEventModel model = Assert.IsType<BillingWebhookEventModel>(ResultAssert.Success(result));
+        Assert.Multiple(
+            () => Assert.Equal("in_paid", model.ExternalPaymentId),
+            () => Assert.Equal(userId, model.UserId),
+            () => Assert.Equal(7.99m, model.Amount));
+    }
+
+    [Theory]
+    [InlineData("2026-04-22.dahlia", "wrong_secret")]
+    [InlineData("2026-03-25.clover", "whsec_test")]
+    public async Task StripePaidInvoice_InvalidSignatureOrUnsupportedApiVersion_IsRejected(string apiVersion, string signingSecret) {
+        string payload = CreateStripeInvoicePayload(
+            Guid.NewGuid(), "invoice.paid", "usd", 799, "price_monthly", apiVersion: apiVersion);
+        var gateway = new StripeBillingGateway(MsOptions.Create(new StripeOptions {
+            SecretKey = "sk_test",
+            WebhookSecret = "whsec_test",
+            PremiumMonthlyPriceId = "price_monthly",
+        }));
+
+        Result<BillingWebhookEventModel?> result = await gateway.ParseWebhookEventAsync(
+            payload, CreateStripeSignature(payload, signingSecret), CancellationToken.None);
+
+        Assert.Equal("Billing.WebhookValidationFailed", ResultAssert.Failure(result).Code);
+    }
+
     private static string CreateStripeInvoicePayload(Guid userId, string eventType, string currency, long amount,
-        string priceId, string status = "paid", string? subscriptionId = "sub_123") =>
+        string priceId, string status = "paid", string? subscriptionId = "sub_123", string apiVersion = "2026-04-22.dahlia") =>
         JsonSerializer.Serialize(new {
             id = "evt_invoice",
             @object = "event",
-            api_version = "2026-04-22.dahlia",
+            api_version = apiVersion,
             type = eventType,
             created = 1700000020,
             data = new {

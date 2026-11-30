@@ -1,40 +1,37 @@
 using DnsClient;
 using DnsClient.Protocol;
 using MimeKit.Cryptography;
-using Org.BouncyCastle.Crypto;
 
 namespace FoodDiary.MailInbox.Infrastructure.Services;
 
-public sealed class DmarcReportDnsKeyLocator(ILookupClient dns) : DkimPublicKeyLocatorBase {
+public sealed class DmarcReportDnsKeyLocator(ILookupClient dns) : IDnsResolver {
+    private const string DomainKeySeparator = "._domainkey.";
     private const int MaxSelectorLength = 192;
     private const int MaxLabelLength = 63;
 
-    public override AsymmetricKeyParameter LocatePublicKey(
-        string methods,
-        string domain,
-        string selector,
-        CancellationToken cancellationToken = default) =>
+    public DnsTxtResponse QueryTxt(string domain, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException("DMARC signing keys are resolved asynchronously.");
 
-    public override async Task<AsymmetricKeyParameter> LocatePublicKeyAsync(
-        string methods,
-        string domain,
-        string selector,
-        CancellationToken cancellationToken = default) {
-        if (!DmarcReportSourceVerifier.IsAllowedSigner(domain) ||
-            !IsValidSelector(selector) ||
-            !methods.Split(':', StringSplitOptions.TrimEntries).Contains("dns/txt", StringComparer.OrdinalIgnoreCase)) {
-            throw new NotSupportedException("The DMARC signing key lookup is not supported.");
+    public async Task<DnsTxtResponse> QueryTxtAsync(string domain, CancellationToken cancellationToken = default) {
+        string name = domain.TrimEnd('.');
+        int separator = name.IndexOf(DomainKeySeparator, StringComparison.OrdinalIgnoreCase);
+        if (separator < 0 ||
+            !IsValidSelector(name[..separator]) ||
+            !DmarcReportSourceVerifier.IsAllowedSigner(name[(separator + DomainKeySeparator.Length)..])) {
+            return new DnsTxtResponse(DnsQueryStatus.NonExistentDomain);
         }
 
-        string name = $"{selector}._domainkey.{domain}.";
-        IDnsQueryResponse answer = await dns.QueryAsync(name, QueryType.TXT, cancellationToken: cancellationToken);
+        IDnsQueryResponse answer = await dns.QueryAsync($"{name}.", QueryType.TXT, cancellationToken: cancellationToken);
+        if (answer.HasError) {
+            return new DnsTxtResponse(answer.Header.ResponseCode == DnsHeaderResponseCode.NotExistentDomain
+                ? DnsQueryStatus.NonExistentDomain
+                : DnsQueryStatus.TemporaryFailure);
+        }
+
         TxtRecord[] records = [.. answer.Answers.TxtRecords().Take(2)];
-        if (answer.HasError || records.Length != 1) {
-            throw new FormatException("The DMARC signing key lookup did not return a single key record.");
-        }
-
-        return GetPublicKey(string.Concat(records[0].Text));
+        return records.Length == 1
+            ? new DnsTxtResponse([string.Concat(records[0].Text)])
+            : new DnsTxtResponse(DnsQueryStatus.Success);
     }
 
     private static bool IsValidSelector(string selector) =>

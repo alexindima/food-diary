@@ -266,8 +266,8 @@
         },
         {
           "path": "Directory.Packages.props",
-          "sha256": "d1c43b2f2e0b223a5c87a05fa58f399fa5df498d4293c524af8a992ebe7ca9d8",
-          "reviewReason": "The central package list adds OpenIddict server and validation packages and the MCP ASP.NET transport. The catalog already inventories central package versions and project references. Regenerated the affected indexes and verified locked restore, the API OAuth and Swagger tests, and the project dependency matrix."
+          "sha256": "00e4346d32006cde104ff132947ebf3e0a97c7159d5e7e18fd3debb8be294e1b",
+          "reviewReason": "Verified the refreshed central NuGet versions and the regenerated catalog against the project files. The catalog still inventories declared references, and the direct XML removal and MimeKit.Cryptography additions are reflected."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -285,10 +285,10 @@
           "reviewReason": "Reviewed the Angular project build targets and coverage test entries after sharing the adapter. The strict catalog check confirmed 459 .NET projects and 393 HTTP endpoints."
         }
       ],
-      "reason": "Reviewed private Admin MCP tool registration, dedicated OAuth scopes, QA account confirmation and additive persistence, aggregate reports, and how the deployment composes the smoke probe. The API contract snapshots passed. The private confirmation routes use the existing Admin browser checks and antiforgery.",
-      "baseRef": "8e0ede0a792acb83e4c2e892534ae99272d211c4",
-      "gitHead": "8e0ede0a792acb83e4c2e892534ae99272d211c4",
-      "reviewedAtUtc": "2026-11-29T07:12:44.9797418Z"
+      "reason": "Verified the refreshed central NuGet versions and the regenerated catalog against the project files. The catalog still inventories declared references, and the direct XML removal and MimeKit.Cryptography additions are reflected.",
+      "baseRef": "HEAD",
+      "gitHead": "025404de7d43d238dc438231fd1cb31e1bf40f75",
+      "reviewedAtUtc": "2026-11-29T19:48:28.1111575Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -743,8 +743,8 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/learning-promotions.json",
-          "sha256": "8fd5e73fe50917b9dde24d5efa412aa2bd634b000423a7caa372b98508a1134c",
-          "reviewReason": "Task completion appended observed verification-cost records for the Codex OAuth handoff. The observations require a separate review and do not apply calibration or change promotion rules."
+          "sha256": "7cf9a429c97d0517ecc8993daeda54fc0f8e6969667f9cdf8a113be70a158995",
+          "reviewReason": "Verified the append-only registry and the new observation from the sealed NuGet update retrospective. It adds evidence to the existing architecture-health verification-cost candidate, which remains pending and unapplied. The documented promotion steps and controls still match the source."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -782,10 +782,10 @@
           "reviewReason": "Reviewed the empty-check telemetry and orphan cost-estimate guards against the learning contracts. No observations are invented or silently promoted; original sealing, receipt hashes and candidate review remain required. Pure calibration and real empty-check retrospective regressions retain their assertions."
         }
       ],
-      "reason": "Task completion appended observed verification-cost records for the Codex OAuth handoff. The observations require a separate review and do not apply calibration or change promotion rules.",
-      "baseRef": "HEAD",
-      "gitHead": "69f6952a42427a95294ca42f63e595bf0faef5d3",
-      "reviewedAtUtc": "2026-11-29T16:55:32.2687318Z"
+      "reason": "Verified the append-only registry and the new observation from the sealed NuGet update retrospective. It adds evidence to the existing architecture-health verification-cost candidate, which remains pending and unapplied. The documented promotion steps and controls still match the source.",
+      "baseRef": "origin/master",
+      "gitHead": "854cae7cbe5f6c3a8713f058b60947ac54f758b8",
+      "reviewedAtUtc": "2026-11-30T04:43:00.1006281Z"
     },
     {
       "pageId": "workflow-controlled-repair-loop",
@@ -914,8 +914,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "fb1029d065fa39ff96d33d71fe0cffc2b2ee9117ff93b0bb20993a691643cc74",
-          "reviewReason": "Reviewed the additive QA reservation table, foreign keys, slot constraint, indexes and read projection against the generated domain data index and PostgreSQL tests."
+          "sha256": "4b317d24d88873a39cdc2d5968f53e6bbe1e6a27cdf2ea9187a9db8ccd24234d",
+          "reviewReason": "Reviewed the domain-data diff against EmailAddress.Create. One shared invalid-format throw now covers failed parsing and mismatched canonical addresses, preserving validation and the public exception. No persistence mapping, index or relationship changed."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -923,10 +923,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "Reviewed the additive QA reservation table, foreign keys, slot constraint, indexes and read projection against the generated domain data index and PostgreSQL tests.",
-      "baseRef": "origin/master",
-      "gitHead": "78e9910f81e933249e505b94bd4bd8db3a33d1c1",
-      "reviewedAtUtc": "2026-11-29T12:59:32.1372601Z"
+      "reason": "Reviewed the domain-data diff against EmailAddress.Create. One shared invalid-format throw now covers failed parsing and mismatched canonical addresses, preserving validation and the public exception. No persistence mapping, index or relationship changed.",
+      "baseRef": "HEAD",
+      "gitHead": "025404de7d43d238dc438231fd1cb31e1bf40f75",
+      "reviewedAtUtc": "2026-11-29T19:48:30.6027808Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1159,14 +1159,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "2b4f78506a89ce1de1d986fd1c8a03c033ce39bebc033e92bce0a137e614e679",
-          "reviewReason": "The current task contributed one instruction-outcome observation with its exact AGENTS fingerprints. The append-only metrics workflow and revision decision rules remain accurate."
+          "sha256": "36d81029c258401899bd46cfbefb5271ae112d0a172a45db7d5649416d9e49cf",
+          "reviewReason": "Verified the registry chain and the single appended outcome for the dependency refresh. It records the sealed outcome, scoped instruction fingerprints and task signals. Instruction guidance, policy and experiment behavior are unchanged."
         }
       ],
-      "reason": "The current task contributed one instruction-outcome observation with its exact AGENTS fingerprints. The append-only metrics workflow and revision decision rules remain accurate.",
-      "baseRef": "HEAD",
-      "gitHead": "69f6952a42427a95294ca42f63e595bf0faef5d3",
-      "reviewedAtUtc": "2026-11-29T16:55:32.6080696Z"
+      "reason": "Verified the registry chain and the single appended outcome for the dependency refresh. It records the sealed outcome, scoped instruction fingerprints and task signals. Instruction guidance, policy and experiment behavior are unchanged.",
+      "baseRef": "origin/master",
+      "gitHead": "a16a413901f589960ff33dc3c756bae002e66b94",
+      "reviewedAtUtc": "2026-11-30T04:42:28.2874836Z"
     },
     {
       "pageId": "workflow-integration-scan",
@@ -1196,8 +1196,8 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/eval-promotions.json",
-          "sha256": "b8176ee5031b1db90cb58336ea949c8bea278177e2c6fe417687e96f2ddbbc93",
-          "reviewReason": "The seal recorded one observed candidate for the Codex OAuth handoff. The pending candidate has no approval or application event and the active eval lifecycle remains accurately described."
+          "sha256": "dd018fb94161d9061273b05679be6d99e86dc3f8d6a8ac17fb5fdc52f3895ff9",
+          "reviewReason": "Verified the registry chain and the new retrospective cost-forecast candidate. Its observed event records the changed paths and cost signal. The candidate is pending and unapplied, so the documented approval and activation workflow remains accurate."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -1220,10 +1220,10 @@
           "reviewReason": "Reviewed changed evidence, review, CLI and test contracts. Canonicalization preserves real requirement/source/check drift detection and original payload integrity. Recovery validates original logs/command/checkout/fingerprints under an exclusive lease and preserves actual failure codes. UTF-8 and additive progress diagnostics do not promote silence or wrapper success into passing evidence; focused behavior, lease, canonical mapping and execution-result regressions passed."
         }
       ],
-      "reason": "The seal recorded one observed candidate for the Codex OAuth handoff. The pending candidate has no approval or application event and the active eval lifecycle remains accurately described.",
-      "baseRef": "HEAD",
-      "gitHead": "69f6952a42427a95294ca42f63e595bf0faef5d3",
-      "reviewedAtUtc": "2026-11-29T16:55:32.9544419Z"
+      "reason": "Verified the registry chain and the new retrospective cost-forecast candidate. Its observed event records the changed paths and cost signal. The candidate is pending and unapplied, so the documented approval and activation workflow remains accurate.",
+      "baseRef": "origin/master",
+      "gitHead": "a16a413901f589960ff33dc3c756bae002e66b94",
+      "reviewedAtUtc": "2026-11-30T04:42:28.8824960Z"
     },
     {
       "pageId": "workflow-model-routing",
@@ -1550,14 +1550,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "c108c308a82e45562fc4be6f352a179e2fd08c7d1272506fd2c99fa3ea61a9f9",
-          "reviewReason": "The generated runtime topology changed only its source fingerprint after the Admin OAuth HTML presentation update. The indexed hosts, workers, clients, recurring jobs, and the runtime-impact guide remain accurate."
+          "sha256": "6998a1ace2ddac91f4ce93b48e2ef038123070115f69f75f3b15829b8c75659f",
+          "reviewReason": "Reviewed the regenerated topology. The source fingerprint reflects the dependency and compatibility changes, and the topology records, source count and freshness procedure are unchanged."
         }
       ],
-      "reason": "The generated runtime topology changed only its source fingerprint after the Admin OAuth HTML presentation update. The indexed hosts, workers, clients, recurring jobs, and the runtime-impact guide remain accurate.",
+      "reason": "Reviewed the regenerated topology. The source fingerprint reflects the dependency and compatibility changes, and the topology records, source count and freshness procedure are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "69f6952a42427a95294ca42f63e595bf0faef5d3",
-      "reviewedAtUtc": "2026-11-29T14:36:12.7043739Z"
+      "gitHead": "025404de7d43d238dc438231fd1cb31e1bf40f75",
+      "reviewedAtUtc": "2026-11-29T19:48:34.2531584Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1912,8 +1912,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "038b5a6acaa967b3c64893a7c0a778eb3ec3673ccac2a12b6fee60f27b70f339",
-          "reviewReason": "Reviewed the new migration pair and project inventory in the regenerated catalog. Existing query commands and source precedence remain applicable."
+          "sha256": "340c37bfba42d7cc088b2522ce4892fc94b68411bebef3def533de36b727290b",
+          "reviewReason": "Reviewed the regenerated catalog. It reflects the three removed direct XML references and the added MimeKit.Cryptography references for MailInbox and MailRelay. Project and route inventories and the context-ranking workflow are unchanged."
         },
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
@@ -1926,10 +1926,10 @@
           "reviewReason": "Context queries keep the existing response shape and bound. Focused diff results favor the module tests and the shared creation aliases recognize both word forms, verified through complete SQLite DiffContext and matching Node and .NET holdout results."
         }
       ],
-      "reason": "Reproduced the two owner retrieval misses and verified their corrected rank against unchanged expectations. The full 22-corpus evaluation and the existing normalization budget passed.",
-      "baseRef": "a0de25eacc403a611331f4d9df53e6a1b895bddc",
-      "gitHead": "a0de25eacc403a611331f4d9df53e6a1b895bddc",
-      "reviewedAtUtc": "2026-11-29T13:15:16.0348751Z"
+      "reason": "Reviewed the regenerated catalog. It reflects the three removed direct XML references and the added MimeKit.Cryptography references for MailInbox and MailRelay. Project and route inventories and the context-ranking workflow are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "025404de7d43d238dc438231fd1cb31e1bf40f75",
+      "reviewedAtUtc": "2026-11-29T19:48:32.7949771Z"
     },
     {
       "pageId": "workflow.review-diff",

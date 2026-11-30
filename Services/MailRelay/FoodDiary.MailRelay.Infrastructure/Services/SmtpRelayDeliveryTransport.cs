@@ -1,3 +1,4 @@
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Options;
@@ -33,7 +34,7 @@ public sealed class SmtpRelayDeliveryTransport(
             dkimSigningService.Sign(message);
         }
 
-        using var client = new SmtpClient();
+        await using var client = new SmtpClient();
         SecureSocketOptions secureSocketOptions = _options.UseSsl ? SecureSocketOptions.StartTls : SecureSocketOptions.None;
         await client.ConnectAsync(_options.Host, _options.Port, secureSocketOptions, cancellationToken);
 

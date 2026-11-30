@@ -145,12 +145,11 @@ public sealed class SharedRecipesContextIntegrationTests(PostgresDatabaseFixture
         (User user, Recipe recipe) = await SeedAsync(first);
         await first.GetRequiredService<IRecipeMutationTransactionRunner>().ExecuteAsync(async token => {
             Assert.NotNull(await first.GetRequiredService<IRecipeRepository>().GetByIdForUpdateAsync(recipe.Id, user.Id, includePublic: false, cancellationToken: token));
-            InvalidOperationException failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            PostgresException exception = await Assert.ThrowsAsync<PostgresException>(() =>
                 second.GetRequiredService<IRecipeMutationTransactionRunner>().ExecuteAsync(async secondToken => {
                     await second.GetRequiredService<FoodDiaryDbContext>().Database.ExecuteSqlRawAsync("SET LOCAL lock_timeout = '200ms'", secondToken);
                     return await second.GetRequiredService<IRecipeRepository>().GetByIdForUpdateAsync(recipe.Id, user.Id, includePublic: false, cancellationToken: secondToken);
                 }, token));
-            PostgresException exception = Assert.IsType<PostgresException>(failure.InnerException);
             Assert.Equal(PostgresErrorCodes.LockNotAvailable, exception.SqlState);
             return Result.Success();
         });

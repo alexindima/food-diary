@@ -19,7 +19,7 @@ internal sealed class AdminMcpOperationRepository(DbSet<AdminMcpOperation> opera
             .SingleOrDefaultAsync(cancellationToken);
 
     public Task<AdminMcpOperation?> FindForConfirmationAsync(UserId actorUserId, Guid id, CancellationToken cancellationToken) =>
-        operations.FromSqlInterpolated($"""
+        operations.FromSql($"""
             SELECT * FROM "AdminMcpOperations" WHERE "Id" = {id} AND "ActorUserId" = {actorUserId.Value} FOR UPDATE
             """).AsTracking().SingleOrDefaultAsync(cancellationToken);
 

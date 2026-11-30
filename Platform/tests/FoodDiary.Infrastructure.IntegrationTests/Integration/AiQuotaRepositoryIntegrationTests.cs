@@ -155,7 +155,7 @@ public sealed class AiQuotaRepositoryIntegrationTests(PostgresDatabaseFixture da
             outputLimit: 1_000);
         await repository.ReserveAsync(request);
         await using (var context = new AiDbContext(options)) {
-            await context.Database.ExecuteSqlInterpolatedAsync(
+            await context.Database.ExecuteSqlAsync(
                 $"UPDATE \"AiQuotaReservations\" SET \"State\" = {int.MaxValue} WHERE \"RequestId\" = {request.RequestId}");
         }
 

@@ -93,6 +93,7 @@ public sealed class MailRelayArchitectureTests {
             ["Services/MailRelay/FoodDiary.MailRelay.Infrastructure/FoodDiary.MailRelay.Infrastructure.csproj"] = [
                 "DnsClient",
                 "MailKit",
+                "MimeKit.Cryptography",
                 "Npgsql",
                 "Npgsql.OpenTelemetry",
                 "OpenTelemetry.Exporter.OpenTelemetryProtocol",

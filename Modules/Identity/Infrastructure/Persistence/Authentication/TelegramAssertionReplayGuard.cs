@@ -22,11 +22,11 @@ public sealed class TelegramAssertionReplayGuard(IdentityDbContext context, Time
         if (authDateUtc < notBeforeUtc) {
             return false;
         }
-        await context.Database.ExecuteSqlInterpolatedAsync(
+        await context.Database.ExecuteSqlAsync(
                 $"DELETE FROM \"ConsumedTelegramAssertions\" WHERE \"ExpiresAtUtc\" <= {nowUtc}",
                 cancellationToken);
         string fingerprint = "v2:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(signedAssertion)));
-        int inserted = await context.Database.ExecuteSqlInterpolatedAsync(
+        int inserted = await context.Database.ExecuteSqlAsync(
                 $"INSERT INTO \"ConsumedTelegramAssertions\" (\"Fingerprint\", \"ExpiresAtUtc\") VALUES ({fingerprint}, {expiresAtUtc}) ON CONFLICT (\"Fingerprint\") DO NOTHING",
                 cancellationToken);
         return inserted == 1;

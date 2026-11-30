@@ -31,7 +31,7 @@ public sealed class OutboxReplayOwnershipTests {
         string code = File.ReadAllText(ArchitectureTestPaths.FromRoot(path));
         string[] identifiers = Identifiers(code);
         Assert.Contains("IOutboxReplayStream", identifiers, StringComparer.Ordinal);
-        Assert.Contains("FromSqlInterpolated", identifiers, StringComparer.Ordinal);
+        Assert.Contains("FromSql", identifiers, StringComparer.Ordinal);
         foreach (string operation in new[] { "SaveChanges", "SaveChangesAsync", "BeginTransaction", "BeginTransactionAsync", "CommitAsync", "MarkReplayed" }) {
             Assert.DoesNotContain(operation, identifiers, StringComparer.Ordinal);
         }

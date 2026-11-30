@@ -94,22 +94,21 @@ leave the web workspace with no `braces` installations in the lockfile.
 The local patch for [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm)
 and its npm, CI and Docker installation steps were retired with that graph change.
 
-## NuGet cryptography packages
+## Removed NuGet cryptography pins
 
-`Directory.Packages.props` pins `System.Security.Cryptography.Xml` to `10.0.13`.
-Full persistence composition, Identity infrastructure, and Wearables infrastructure
-reference it explicitly because they use ASP.NET Core DataProtection `10.0.11`.
-The patched version covers [GHSA-7hqp-7c5m-4vq6](https://github.com/advisories/GHSA-7hqp-7c5m-4vq6),
+The update to ASP.NET Core DataProtection `11.0.0` removed the
+`System.Security.Cryptography.Xml` `10.0.13` pin from full persistence
+composition, Identity infrastructure, and Wearables infrastructure. DataProtection
+requires XML `11.0.0` or later when resolved as a NuGet package. The ASP.NET Core
+11 shared framework also supplies the XML and Pkcs assemblies.
+The former XML pin addressed
+[GHSA-7hqp-7c5m-4vq6](https://github.com/advisories/GHSA-7hqp-7c5m-4vq6),
 [GHSA-c399-9853-6jmj](https://github.com/advisories/GHSA-c399-9853-6jmj), and
 [GHSA-r955-8q5j-3h83](https://github.com/advisories/GHSA-r955-8q5j-3h83).
 
-MailKit `4.18.2` brings in MimeKit `4.18.2`, which requires
-`System.Security.Cryptography.Pkcs` `10.0.13` or later. This covers
+The earlier MailKit `4.18.2` update removed the Pkcs pin by bringing in
+MimeKit `4.18.2`, which required Pkcs `10.0.13` or later. That constraint addressed
 [GHSA-2fmv-rv2c-59x7](https://github.com/advisories/GHSA-2fmv-rv2c-59x7) and
-[GHSA-846f-f764-76mx](https://github.com/advisories/GHSA-846f-f764-76mx)
-for consumers that resolve Pkcs as a package. The .NET 11 ASP.NET Core shared
-framework supplies Pkcs for consumers that reference it.
-
-Remove the XML pin and its exact architecture guard entry once the parent
-packages select a patched version on every target framework. Verify the
-regenerated lockfiles, transitive NuGet audit, and consumer tests.
+[GHSA-846f-f764-76mx](https://github.com/advisories/GHSA-846f-f764-76mx).
+MailKit `5.0.0` depends on `MimeKit.Core` for MIME handling. XML `11.0.0`
+requires Pkcs `11.0.0` or later when it is resolved as a NuGet package.

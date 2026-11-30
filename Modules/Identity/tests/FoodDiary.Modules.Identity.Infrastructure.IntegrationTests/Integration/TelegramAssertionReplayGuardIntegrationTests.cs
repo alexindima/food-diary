@@ -31,7 +31,7 @@ public sealed class TelegramAssertionReplayGuardIntegrationTests(PostgresDatabas
         Assert.False(await guard.TryConsumeAsync("canonical-old-proof", UtcNow.AddDays(1), UtcNow.AddSeconds(-1)));
         Assert.Empty(await context.ConsumedTelegramAssertions.ToArrayAsync());
         string legacyFingerprint = new('d', 64);
-        await Assert.ThrowsAsync<PostgresException>(() => context.Database.ExecuteSqlInterpolatedAsync(
+        await Assert.ThrowsAsync<PostgresException>(() => context.Database.ExecuteSqlAsync(
             $"INSERT INTO \"ConsumedTelegramAssertions\" (\"Fingerprint\", \"ExpiresAtUtc\") VALUES ({legacyFingerprint}, {UtcNow.AddDays(1)})"));
         Assert.True(await guard.TryConsumeAsync("fresh-proof", UtcNow.AddDays(1), UtcNow));
     }

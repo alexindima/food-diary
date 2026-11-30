@@ -60,7 +60,7 @@ public sealed class AchievementDefinitionStore(DbContext context, DbSet<Achievem
         AchievementDefinition definition,
         CancellationToken cancellationToken = default) {
         await SynchronizeTransactionAsync(cancellationToken);
-        int inserted = await context.Database.ExecuteSqlInterpolatedAsync($$"""
+        int inserted = await context.Database.ExecuteSqlAsync($$"""
             INSERT INTO "AchievementDefinitions"
                 ("Id", "Key", "Category", "Metric", "Threshold", "TitleRu", "TitleEn", "DescriptionRu", "DescriptionEn", "Icon", "SortOrder", "IsActive", "Version", "CreatedOnUtc", "ModifiedOnUtc")
             VALUES

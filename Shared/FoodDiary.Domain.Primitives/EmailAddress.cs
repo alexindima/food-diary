@@ -15,12 +15,8 @@ public readonly record struct EmailAddress {
         }
 
         string normalized = value.Trim().ToLowerInvariant();
-        try {
-            var parsed = new MailAddress(normalized);
-            if (!string.Equals(parsed.Address, normalized, StringComparison.Ordinal)) {
-                throw new ArgumentException("Email format is invalid.", nameof(value));
-            }
-        } catch (FormatException) {
+        if (!MailAddress.TryCreate(normalized, out MailAddress? parsed)
+            || !string.Equals(parsed.Address, normalized, StringComparison.Ordinal)) {
             throw new ArgumentException("Email format is invalid.", nameof(value));
         }
 

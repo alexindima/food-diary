@@ -21,7 +21,7 @@ public sealed class RecipePhotoPublicationMigrationIntegrationTests(PostgresData
         await database.SaveChangesAsync();
 
         var legacy = ImageAsset.Create(author.Id, "legacy/cover.jpg", "https://cdn.example.com/legacy/cover.jpg");
-        await database.Database.ExecuteSqlInterpolatedAsync($"""
+        await database.Database.ExecuteSqlAsync($"""
             INSERT INTO "ImageAssets" ("Id", "UserId", "ObjectKey", "Url", "IsConfirmed", "CreatedOnUtc")
             VALUES ({legacy.Id.Value}, {author.Id.Value}, {legacy.ObjectKey}, {legacy.Url}, TRUE, {legacy.CreatedOnUtc})
             """, CancellationToken.None);

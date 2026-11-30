@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using MimeKit.Cryptography;
 using Npgsql;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -55,6 +56,8 @@ public static class MailRelayServiceCollectionExtensions {
             return services;
         }
         public IServiceCollection AddMailRelayServices(IConfiguration configuration) {
+            CryptographyModule.Initialize();
+
             services.AddSingleton(_ => {
                 string connectionString = configuration.GetConnectionString("DefaultConnection")
                                           ?? throw new InvalidOperationException("DefaultConnection is not configured.");

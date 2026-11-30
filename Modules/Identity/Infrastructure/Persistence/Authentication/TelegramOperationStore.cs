@@ -27,7 +27,7 @@ public sealed class TelegramOperationStore(IdentityDbContext context, IDataProte
         if (synchronizeTransactionAsync is not null) {
             await synchronizeTransactionAsync(cancellationToken);
         }
-        await context.Database.ExecuteSqlInterpolatedAsync($"""
+        await context.Database.ExecuteSqlAsync($"""
             INSERT INTO "TelegramOperations" ("Id", "BotId", "UpdateId", "UserId", "SecurityVersion", "PayloadHash", "ProtectedPayload", "CreatedAtUtc", "NextAttemptAtUtc", "Completed")
             VALUES ({id}, {botId}, {updateId}, {storedUserId}, {securityVersion}, {hash}, {encrypted}, {now}, {now}, FALSE)
             ON CONFLICT ("BotId", "UpdateId") DO NOTHING

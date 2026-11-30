@@ -106,8 +106,8 @@ public sealed class WearableHttpMappingsTests {
     [Fact]
     public void WearableConnectionModelList_ToHttpResponse_MapsAllItems() {
         var models = new List<WearableConnectionModel> {
-            new("fitbit", "ext-1", true, null, DateTime.UtcNow),
-            new("garmin", "ext-2", false, null, DateTime.UtcNow),
+            new("fitbit", "ext-1", IsActive: true, LastSyncedAtUtc: null, DateTime.UtcNow),
+            new("garmin", "ext-2", IsActive: false, LastSyncedAtUtc: null, DateTime.UtcNow),
         };
 
         IReadOnlyList<WearableConnectionHttpResponse> responses = models.ToHttpResponse();

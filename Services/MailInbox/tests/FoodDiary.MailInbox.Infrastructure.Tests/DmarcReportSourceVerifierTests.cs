@@ -4,7 +4,6 @@ using FoodDiary.MailInbox.Application.Messages.Models;
 using FoodDiary.MailInbox.Infrastructure.Services;
 using MimeKit;
 using MimeKit.Cryptography;
-using Org.BouncyCastle.Crypto;
 
 namespace FoodDiary.MailInbox.Infrastructure.Tests;
 
@@ -24,11 +23,11 @@ public sealed class DmarcReportSourceVerifierTests {
         string source,
         string signerDomain,
         string organization) {
-        (byte[] rawMime, StaticKeyLocator locator) = CreateSignedReport(
+        (byte[] rawMime, StaticDnsResolver resolver) = CreateSignedReport(
             source,
             signerDomain,
             ["From", "Content-Type", "Content-Transfer-Encoding"]);
-        var verifier = new DmarcReportSourceVerifier(locator);
+        var verifier = new DmarcReportSourceVerifier(resolver);
 
         bool verified = await verifier.IsVerifiedAsync(
             rawMime,
@@ -36,7 +35,7 @@ public sealed class DmarcReportSourceVerifierTests {
             CancellationToken.None);
 
         Assert.True(verified);
-        Assert.Equal(1, locator.LookupCount);
+        Assert.Equal($"{Selector}._domainkey.{signerDomain}", Assert.Single(resolver.Queries));
     }
 
     [Theory]
@@ -49,11 +48,11 @@ public sealed class DmarcReportSourceVerifierTests {
         string signerDomain,
         string organization,
         string reportDomain) {
-        (byte[] rawMime, StaticKeyLocator locator) = CreateSignedReport(
+        (byte[] rawMime, StaticDnsResolver resolver) = CreateSignedReport(
             source,
             signerDomain,
             ["From", "Content-Type", "Content-Transfer-Encoding"]);
-        var verifier = new DmarcReportSourceVerifier(locator);
+        var verifier = new DmarcReportSourceVerifier(resolver);
 
         bool verified = await verifier.IsVerifiedAsync(
             rawMime,
@@ -61,7 +60,7 @@ public sealed class DmarcReportSourceVerifierTests {
             CancellationToken.None);
 
         Assert.False(verified);
-        Assert.Equal(0, locator.LookupCount);
+        Assert.Empty(resolver.Queries);
     }
 
     [Theory]
@@ -70,23 +69,23 @@ public sealed class DmarcReportSourceVerifierTests {
     public async Task IsVerifiedAsync_WhenTheSignatureOmitsABodyHeader_DoesNotResolveAKey(string omittedHeader) {
         string[] signedHeaders = [.. new[] { "From", "Content-Type", "Content-Transfer-Encoding" }
             .Where(header => !string.Equals(header, omittedHeader, StringComparison.Ordinal))];
-        (byte[] rawMime, StaticKeyLocator locator) = CreateSignedReport(GoogleSender, GoogleDomain, signedHeaders);
-        var verifier = new DmarcReportSourceVerifier(locator);
+        (byte[] rawMime, StaticDnsResolver resolver) = CreateSignedReport(GoogleSender, GoogleDomain, signedHeaders);
+        var verifier = new DmarcReportSourceVerifier(resolver);
 
         bool verified = await verifier.IsVerifiedAsync(rawMime, Report, CancellationToken.None);
 
         Assert.False(verified);
-        Assert.Equal(0, locator.LookupCount);
+        Assert.Empty(resolver.Queries);
     }
 
     [Fact]
     public async Task IsVerifiedAsync_WhenBodyChangesAfterSigning_ReturnsFalse() {
-        (byte[] rawMime, StaticKeyLocator locator) = CreateSignedReport(
+        (byte[] rawMime, StaticDnsResolver resolver) = CreateSignedReport(
             GoogleSender,
             GoogleDomain,
             ["From", "Content-Type", "Content-Transfer-Encoding"],
             static message => ((TextPart)message.Body!).Text = "Changed report.");
-        var verifier = new DmarcReportSourceVerifier(locator);
+        var verifier = new DmarcReportSourceVerifier(resolver);
 
         bool verified = await verifier.IsVerifiedAsync(rawMime, Report, CancellationToken.None);
 
@@ -98,20 +97,20 @@ public sealed class DmarcReportSourceVerifierTests {
     [InlineData("Content-Type", "text/plain; charset=utf-8")]
     [InlineData("Content-Transfer-Encoding", "base64")]
     public async Task IsVerifiedAsync_WhenTopLevelHeaderIsAmbiguous_DoesNotResolveAKey(string name, string value) {
-        (byte[] rawMime, StaticKeyLocator locator) = CreateSignedReport(
+        (byte[] rawMime, StaticDnsResolver resolver) = CreateSignedReport(
             GoogleSender,
             GoogleDomain,
             ["From", "Content-Type", "Content-Transfer-Encoding"]);
         byte[] ambiguousMime = [.. Encoding.ASCII.GetBytes($"{name}: {value}\r\n"), .. rawMime];
-        var verifier = new DmarcReportSourceVerifier(locator);
+        var verifier = new DmarcReportSourceVerifier(resolver);
 
         bool verified = await verifier.IsVerifiedAsync(ambiguousMime, Report, CancellationToken.None);
 
         Assert.False(verified);
-        Assert.Equal(0, locator.LookupCount);
+        Assert.Empty(resolver.Queries);
     }
 
-    private static (byte[] RawMime, StaticKeyLocator Locator) CreateSignedReport(
+    private static (byte[] RawMime, StaticDnsResolver Resolver) CreateSignedReport(
         string from,
         string domain,
         string[] signedHeaders,
@@ -136,31 +135,20 @@ public sealed class DmarcReportSourceVerifierTests {
 
         using var output = new MemoryStream();
         message.WriteTo(format, output);
-        return (output.ToArray(), new StaticKeyLocator($"v=DKIM1; k=rsa; p={publicKey}"));
+        return (output.ToArray(), new StaticDnsResolver($"v=DKIM1; k=rsa; p={publicKey}"));
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class StaticKeyLocator(string record) : DkimPublicKeyLocatorBase {
-        public int LookupCount { get; private set; }
+    private sealed class StaticDnsResolver(string record) : IDnsResolver {
+        public List<string> Queries { get; } = [];
 
-        public override AsymmetricKeyParameter LocatePublicKey(
-            string methods,
-            string domain,
-            string selector,
-            CancellationToken cancellationToken = default) =>
-            ReadKey(cancellationToken);
+        public DnsTxtResponse QueryTxt(string domain, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
 
-        private AsymmetricKeyParameter ReadKey(CancellationToken cancellationToken) {
+        public Task<DnsTxtResponse> QueryTxtAsync(string domain, CancellationToken cancellationToken = default) {
             cancellationToken.ThrowIfCancellationRequested();
-            LookupCount += 1;
-            return GetPublicKey(record);
+            Queries.Add(domain.TrimEnd('.'));
+            return Task.FromResult(new DnsTxtResponse([record]));
         }
-
-        public override Task<AsymmetricKeyParameter> LocatePublicKeyAsync(
-            string methods,
-            string domain,
-            string selector,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult(ReadKey(cancellationToken));
     }
 }

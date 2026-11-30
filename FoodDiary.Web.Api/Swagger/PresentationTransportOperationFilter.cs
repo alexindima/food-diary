@@ -86,8 +86,8 @@ public sealed class PresentationTransportOperationFilter : IOperationFilter {
                 StatusCodes.Status503ServiceUnavailable => "Service Unavailable",
                 _ => "Error",
             },
-            Content = new Dictionary<string, OpenApiMediaType>(StringComparer.Ordinal) {
-                ["application/json"] = new() {
+            Content = new Dictionary<string, IOpenApiMediaType>(StringComparer.Ordinal) {
+                ["application/json"] = new OpenApiMediaType {
                     Schema = context.SchemaGenerator.GenerateSchema(typeof(ApiErrorHttpResponse), context.SchemaRepository),
                 },
             },

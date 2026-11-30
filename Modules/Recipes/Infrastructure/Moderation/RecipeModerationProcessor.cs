@@ -210,7 +210,7 @@ internal sealed class RecipeModerationProcessor(
                 WHERE "IsCurrent" AND "NextAttemptAt" <= {now} AND ("LeaseUntil" IS NULL OR "LeaseUntil" <= {now})
                 ORDER BY "NextAttemptAt", "CreatedAt", "Id" LIMIT 1 FOR UPDATE SKIP LOCKED
                 """;
-        List<RecipePublicationRevision> rows = await store.Revisions.FromSqlInterpolated(sql).ToListAsync(cancellationToken);
+        List<RecipePublicationRevision> rows = await store.Revisions.FromSql(sql).ToListAsync(cancellationToken);
         RecipePublicationRevision? revision = rows.SingleOrDefault();
         if (revision is null) {
             return null;
@@ -279,14 +279,14 @@ internal sealed class RecipeModerationProcessor(
             }
 
             if (!await TryReserveAsync(provider, minute, 60, cost, perMinute, token)) {
-                await store.Context.Database.ExecuteSqlInterpolatedAsync($"""
+                await store.Context.Database.ExecuteSqlAsync($"""
                     UPDATE "RecipeModerationBudgets" SET "Requests" = "Requests" - {cost}
                     WHERE "Provider" = {provider} AND "WindowStart" = {day} AND "WindowSeconds" = 86400
                     """, token);
                 return minute.AddMinutes(1);
             }
 
-            await store.Context.Database.ExecuteSqlInterpolatedAsync($"""
+            await store.Context.Database.ExecuteSqlAsync($"""
                 DELETE FROM "RecipeModerationBudgets" WHERE "Provider" = {provider} AND "WindowStart" < {day.AddDays(-1)}
                 """, token);
             return null;
@@ -294,7 +294,7 @@ internal sealed class RecipeModerationProcessor(
 
     private async Task<bool> TryReserveAsync(
         string provider, DateTimeOffset start, int windowSeconds, int cost, int limit, CancellationToken cancellationToken) =>
-        cost <= limit && await store.Context.Database.ExecuteSqlInterpolatedAsync($"""
+        cost <= limit && await store.Context.Database.ExecuteSqlAsync($"""
             INSERT INTO "RecipeModerationBudgets" ("Provider", "WindowStart", "WindowSeconds", "Requests")
             VALUES ({provider}, {start}, {windowSeconds}, {cost})
             ON CONFLICT ("Provider", "WindowStart", "WindowSeconds")

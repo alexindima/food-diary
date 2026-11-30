@@ -46,12 +46,12 @@ internal sealed class RecipesUserContentRetentionParticipant(
         Guid[] retainedIds = [.. recipeIds.Select(id => id.Value)];
         // Keep only the numeric composition needed by surviving references. Personal
         // captions and images remain owned by the erased account and are purged later.
-        await context.Database.ExecuteSqlInterpolatedAsync($"""
+        await context.Database.ExecuteSqlAsync($"""
             DELETE FROM "RecipeStepImages" WHERE "RecipeStepId" IN
             (SELECT s."Id" FROM "RecipeSteps" s JOIN "Recipes" r ON r."Id" = s."RecipeId"
              WHERE r."UserId" = {sourceUserId.Value} AND r."Id" = ANY({retainedIds}))
             """, cancellationToken);
-        await context.Database.ExecuteSqlInterpolatedAsync($"""
+        await context.Database.ExecuteSqlAsync($"""
             DELETE FROM "RecipeImages" WHERE "RecipeId" IN
             (SELECT "Id" FROM "Recipes" WHERE "UserId" = {sourceUserId.Value} AND "Id" = ANY({retainedIds}))
             """, cancellationToken);

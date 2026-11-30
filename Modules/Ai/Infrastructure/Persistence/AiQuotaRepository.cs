@@ -200,7 +200,7 @@ public sealed class AiQuotaRepository(
         bool isTrial = request.TrialStartedAtUtc is not null;
         DateTime usageStartUtc = request.TrialStartedAtUtc ?? request.PeriodStartUtc;
         DateTime usageEndUtc = isTrial ? nowUtc : request.PeriodStartUtc.AddMonths(1);
-        await context.Database.ExecuteSqlInterpolatedAsync($"""
+        await context.Database.ExecuteSqlAsync($"""
             INSERT INTO "AiQuotaPeriods"
                 ("UserId", "PeriodStartUtc", "ConsumedInputTokens", "ConsumedOutputTokens", "ReservedInputTokens", "ReservedOutputTokens", "UpdatedOnUtc")
             SELECT
@@ -226,7 +226,7 @@ public sealed class AiQuotaRepository(
         DateTime periodStartUtc,
         CancellationToken cancellationToken) =>
         context.AiQuotaPeriods
-            .FromSqlInterpolated($"SELECT * FROM \"AiQuotaPeriods\" WHERE \"UserId\" = {userId} AND \"PeriodStartUtc\" = {periodStartUtc} FOR UPDATE")
+            .FromSql($"SELECT * FROM \"AiQuotaPeriods\" WHERE \"UserId\" = {userId} AND \"PeriodStartUtc\" = {periodStartUtc} FOR UPDATE")
             .SingleAsync(cancellationToken);
 
     private static Task<AiQuotaReservation> GetReservationForUpdateAsync(
@@ -234,7 +234,7 @@ public sealed class AiQuotaRepository(
         string requestId,
         CancellationToken cancellationToken) =>
         context.AiQuotaReservations
-            .FromSqlInterpolated($"SELECT * FROM \"AiQuotaReservations\" WHERE \"RequestId\" = {requestId} FOR UPDATE")
+            .FromSql($"SELECT * FROM \"AiQuotaReservations\" WHERE \"RequestId\" = {requestId} FOR UPDATE")
             .SingleAsync(cancellationToken);
 
     private static async Task ExpirePendingReservationsAsync(

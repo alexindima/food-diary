@@ -227,7 +227,7 @@ public sealed class RecipeVideoDownloadTests {
 
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) {
             IEnumerable<KeyValuePair<string, object?>> fields = Assert.IsAssignableFrom<IEnumerable<KeyValuePair<string, object?>>>(state);
-            Entries.Add((logLevel, fields.ToDictionary(), formatter(state, exception), exception));
+            Entries.Add((logLevel, fields.ToDictionary(StringComparer.Ordinal), formatter(state, exception), exception));
         }
     }
 

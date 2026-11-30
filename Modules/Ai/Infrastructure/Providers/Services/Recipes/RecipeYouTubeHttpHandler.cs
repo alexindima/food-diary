@@ -64,9 +64,9 @@ internal sealed class RecipeYouTubeHttpHandler : DelegatingHandler {
             response.Content = buffered;
             original.Dispose();
             return response;
-        } catch (InvalidDataException) {
+        } catch (InvalidDataException exception) {
             response.Dispose();
-            throw new HttpRequestException("YouTube response exceeded the supported limit.");
+            throw new HttpRequestException("YouTube response exceeded the supported limit.", exception);
         } catch {
             response.Dispose();
             throw;

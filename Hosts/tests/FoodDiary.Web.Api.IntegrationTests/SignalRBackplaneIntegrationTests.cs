@@ -111,8 +111,8 @@ public sealed class SignalRBackplaneIntegrationTests {
                     return;
                 }
             }
-        } catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) {
-            throw new XunitException("A SignalR message did not reach the user connected to the other API instance.");
+        } catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested) {
+            throw new XunitException("A SignalR message did not reach the user connected to the other API instance.", exception);
         }
     }
 

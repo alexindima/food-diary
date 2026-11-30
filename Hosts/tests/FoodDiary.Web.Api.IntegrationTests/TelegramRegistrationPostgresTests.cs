@@ -316,7 +316,7 @@ public sealed class TelegramRegistrationPostgresTests(PostgresApiWebApplicationF
         await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
         FoodDiaryDbContext context = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
         int offsetSeconds = completed ? -1 : 300;
-        int updated = await context.Database.ExecuteSqlInterpolatedAsync($"""
+        int updated = await context.Database.ExecuteSqlAsync($"""
             UPDATE "TelegramAssertionPolicies"
             SET "NotBeforeUtc" = date_trunc('second', clock_timestamp()) + {offsetSeconds} * INTERVAL '1 second'
             WHERE "Id" = 1

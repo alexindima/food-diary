@@ -181,7 +181,8 @@ public sealed class SmtpInboundMessageStore(
         await using (stream) {
             ParserOptions parserOptions = ParserOptions.Default.Clone();
             parserOptions.MaxMimeDepth = maxMimeDepth;
-            var parser = new MimeParser(parserOptions, stream, MimeFormat.Entity);
+            // The entity-start event keeps the part limit enforced during parsing.
+            var parser = new LegacyMimeParser(parserOptions, stream, MimeFormat.Entity);
             int mimePartCount = 0;
             parser.MimeEntityBegin += (_, _) => {
                 if (Interlocked.Increment(ref mimePartCount) > maxMimeParts) {

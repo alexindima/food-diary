@@ -13,7 +13,7 @@ internal sealed class EmailOutboxReplayStream(SharedPersistenceDbContext context
 
     public async Task<OutboxReplayEntry?> FindAsync(Guid messageId, bool forUpdate, CancellationToken cancellationToken = default) {
         EmailOutboxMessage? message = await (forUpdate
-            ? context.EmailOutbox.FromSqlInterpolated($"SELECT * FROM \"EmailOutbox\" WHERE \"Id\" = {messageId} FOR UPDATE")
+            ? context.EmailOutbox.FromSql($"SELECT * FROM \"EmailOutbox\" WHERE \"Id\" = {messageId} FOR UPDATE")
             : context.EmailOutbox.Where(message => message.Id == messageId))
             .SingleOrDefaultAsync(cancellationToken);
         return message is null ? null : new OutboxReplayEntry(message, message.LastError, message.Subject);

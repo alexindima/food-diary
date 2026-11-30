@@ -159,7 +159,7 @@ public sealed class RefreshTokenSessionRepository(
             throw new InvalidOperationException("Admin SSO exchange requires an active transaction.");
         }
 
-        IQueryable<UserRefreshTokenSession> locked = sessions.FromSqlInterpolated(
+        IQueryable<UserRefreshTokenSession> locked = sessions.FromSql(
             $"""SELECT *, xmin FROM "UserRefreshTokenSessions" WHERE "Id" = {sessionId.Value} AND "UserId" = {userId.Value} FOR UPDATE""");
         return await GetUnexpiredSessions(userId, locked).AsNoTracking().AnyAsync(cancellationToken);
     }

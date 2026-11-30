@@ -20,7 +20,7 @@ internal sealed class UserRoleMembershipService(DatabaseFacade database, DbSet<U
             user?.SetPremiumAccessEnd(endsAtUtc);
             return;
         }
-        await database.ExecuteSqlInterpolatedAsync($"""
+        await database.ExecuteSqlAsync($"""
             UPDATE "Users"
             SET "PremiumAccessEndsAtUtc" = {endsAtUtc},
                 "SecurityVersion" = "SecurityVersion" + CASE
@@ -55,7 +55,7 @@ internal sealed class UserRoleMembershipService(DatabaseFacade database, DbSet<U
             WHERE "Id" = {userId.Value}
               AND EXISTS (SELECT 1 FROM inserted_role)
             """;
-        await database.ExecuteSqlInterpolatedAsync(sql, cancellationToken);
+        await database.ExecuteSqlAsync(sql, cancellationToken);
     }
 
     public async Task RemoveRoleAsync(UserId userId, string roleName, CancellationToken cancellationToken = default) {
@@ -86,7 +86,7 @@ internal sealed class UserRoleMembershipService(DatabaseFacade database, DbSet<U
             WHERE "Id" = {userId.Value}
               AND EXISTS (SELECT 1 FROM deleted_role)
             """;
-        await database.ExecuteSqlInterpolatedAsync(sql, cancellationToken);
+        await database.ExecuteSqlAsync(sql, cancellationToken);
     }
 
     private async Task EnsureRoleWithTrackedEntitiesAsync(UserId userId, string roleName, CancellationToken cancellationToken) {

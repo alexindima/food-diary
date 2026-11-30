@@ -20,8 +20,8 @@ public sealed class GamificationHttpMappingsTests {
     [Fact]
     public void GamificationModel_ToHttpResponse_MapsAllFields() {
         var badges = new List<BadgeModel> {
-            new("streak_7", "Streaks", 7, true),
-            new("meals_100", "Meals", 100, false),
+            new("streak_7", "Streaks", 7, IsEarned: true),
+            new("meals_100", "Meals", 100, IsEarned: false),
         };
         var model = new GamificationModel(5, 12, 85, 72, 0.85, badges);
 

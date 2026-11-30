@@ -18,6 +18,8 @@ public static class MailInboxServiceCollectionExtensions {
     public static IServiceCollection AddMailInboxInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration) {
+        CryptographyModule.Initialize();
+
         services.AddOptions<MailInboxSmtpOptions>()
             .Bind(configuration.GetSection(MailInboxSmtpOptions.SectionName))
             .Validate(MailInboxSmtpOptions.HasValidConfiguration, "MailInboxSmtp configuration is invalid.")
@@ -46,7 +48,7 @@ public static class MailInboxServiceCollectionExtensions {
         services.AddSingleton<DmarcReportParser>();
         services.AddSingleton<IMailInboxDmarcReportParser>(static sp => sp.GetRequiredService<DmarcReportParser>());
         services.AddSingleton<ILookupClient>(static _ => new LookupClient());
-        services.AddSingleton<IDkimPublicKeyLocator, DmarcReportDnsKeyLocator>();
+        services.AddSingleton<IDnsResolver, DmarcReportDnsKeyLocator>();
         services.AddSingleton<DmarcReportSourceVerifier>();
         services.AddSingleton<IInboundMailStore>(static sp => sp.GetRequiredService<NpgsqlInboundMailStore>());
         services.AddSingleton<IMailInboxSchemaInitializer>(static sp => sp.GetRequiredService<NpgsqlInboundMailStore>());

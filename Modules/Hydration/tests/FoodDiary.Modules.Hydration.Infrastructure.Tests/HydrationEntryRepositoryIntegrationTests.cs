@@ -68,7 +68,7 @@ public sealed class HydrationEntryRepositoryIntegrationTests(PostgresDatabaseFix
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        await Assert.ThrowsAsync<PostgresException>(() => context.Database.ExecuteSqlInterpolatedAsync(
+        await Assert.ThrowsAsync<PostgresException>(() => context.Database.ExecuteSqlAsync(
             $"""
             INSERT INTO "HydrationEntries" ("Id", "UserId", "Timestamp", "AmountMl", "CreatedOnUtc")
             VALUES ({Guid.NewGuid()}, {user.Id.Value}, {DateTime.UtcNow}, {0}, {DateTime.UtcNow})

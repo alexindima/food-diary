@@ -8,7 +8,7 @@ using Org.BouncyCastle.Crypto;
 
 namespace FoodDiary.MailInbox.Infrastructure.Services;
 
-public sealed class DmarcReportSourceVerifier(IDkimPublicKeyLocator publicKeyLocator) {
+public sealed class DmarcReportSourceVerifier(IDnsResolver dnsResolver) {
     private const int MaxSignatures = 8;
     private const int MaxSignatureBytes = 32 * 1024;
     private static readonly TimeSpan VerificationTimeout = TimeSpan.FromSeconds(2);
@@ -64,18 +64,15 @@ public sealed class DmarcReportSourceVerifier(IDkimPublicKeyLocator publicKeyLoc
             return false;
         }
 
-        var verifier = new DkimVerifier(publicKeyLocator);
+        var verifier = new DkimVerifier(dnsResolver);
         foreach (Header signature in signatures) {
             if (!IsAllowedSignature(signature, source, encodingHeaders == 1)) {
                 continue;
             }
 
-            try {
-                if (await verifier.VerifyAsync(message, signature, cancellationToken)) {
-                    return true;
-                }
-            } catch (Exception error) when (IsInvalidSignatureError(error)) {
-                // A malformed signature does not invalidate another authorized signature.
+            DkimSignatureValidationResult result = await verifier.VerifyAsync(message, signature, cancellationToken);
+            if (result.Status == DkimSignatureStatus.Pass) {
+                return true;
             }
         }
 

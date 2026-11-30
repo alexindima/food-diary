@@ -52,9 +52,9 @@ public sealed class ProductRepository(ProductsDbContext context, IProductUsageQu
         }
 
         IQueryable<Product> lockedProducts = includePublic
-            ? context.Products.FromSqlInterpolated(
+            ? context.Products.FromSql(
                 $"""SELECT *, xmin FROM "Products" WHERE "Id" = {id.Value} AND ("UserId" = {userId.Value} OR "Visibility" = {(int)Visibility.Public}) FOR UPDATE""")
-            : context.Products.FromSqlInterpolated(
+            : context.Products.FromSql(
                 $"""SELECT *, xmin FROM "Products" WHERE "Id" = {id.Value} AND "UserId" = {userId.Value} FOR UPDATE""");
         return await lockedProducts.AsSplitQuery().SingleOrDefaultAsync(cancellationToken);
     }

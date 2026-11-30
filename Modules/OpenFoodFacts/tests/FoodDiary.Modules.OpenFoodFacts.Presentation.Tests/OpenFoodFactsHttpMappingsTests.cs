@@ -65,8 +65,9 @@ public sealed class OpenFoodFactsHttpMappingsTests {
     [Fact]
     public void ToListHttpResponse_MapsAllItems() {
         var models = new List<OpenFoodFactsProductModel> {
-            new("111", "Product A", "Brand A", null, null, 100, 5, 3, 15, 1),
-            new("222", "Product B", null, "Cat B", null, null, null, null, null, null),
+            new("111", "Product A", "Brand A", Category: null, ImageUrl: null, 100, 5, 3, 15, 1),
+            new("222", "Product B", Brand: null, "Cat B", ImageUrl: null,
+                CaloriesPer100G: null, ProteinsPer100G: null, FatsPer100G: null, CarbsPer100G: null, FiberPer100G: null),
         };
 
         IReadOnlyList<OpenFoodFactsProductHttpResponse> responses = models.ToListHttpResponse();

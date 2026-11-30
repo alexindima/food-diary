@@ -61,14 +61,14 @@ public sealed class BillingWebhookEventProcessor(
             }, cancellationToken);
         } catch (BillingWebhookEventAlreadyProcessedException) {
             return Result.Success();
-        } catch (BillingPaymentAlreadyExistsException) {
+        } catch (BillingPaymentAlreadyExistsException exception) {
             if (inboxEvent is null) {
                 return Result.Success();
             }
 
             await billingTransactionRunner.ExecuteAsync(async ct => {
                 inboxEvent = await billingWebhookEventRepository.GetByIdAsync(inboxEvent.TypedId, ct)
-                    ?? throw new InvalidOperationException("The webhook inbox event no longer exists.");
+                    ?? throw new InvalidOperationException("The webhook inbox event no longer exists.", exception);
                 inboxEvent.MarkProcessed(timeProvider.GetUtcNow().UtcDateTime);
                 await billingWebhookEventRepository.UpdateAsync(inboxEvent, ct);
             },

@@ -19,7 +19,7 @@ public sealed class BrowserSessionRenewalMigrationTests(PostgresDatabaseFixture 
         var userId = UserId.New();
         string email = $"renewal-upgrade-{userId.Value:N}@example.com";
         // Seed the historical schema without involving the evolving current EF model.
-        await context.Database.ExecuteSqlInterpolatedAsync($"""
+        await context.Database.ExecuteSqlAsync($"""
             INSERT INTO "Users" ("Id", "Email", "Password", "TelegramLinkVerifiedForRecovery", "CreatedOnUtc")
             VALUES ({userId.Value}, {email}, 'hash', FALSE, {now});
             """);
@@ -27,7 +27,7 @@ public sealed class BrowserSessionRenewalMigrationTests(PostgresDatabaseFixture 
         foreach ((string provider, long? version) in new (string, long?)[] { ("password", 7), ("admin-sso", 7), ("unknown", 7), ("telegram", null), ("password-reset", 7) }) {
             var id = Guid.NewGuid();
             DateTime? revoked = string.Equals(provider, "password-reset", StringComparison.Ordinal) ? now : null;
-            await context.Database.ExecuteSqlInterpolatedAsync($"""
+            await context.Database.ExecuteSqlAsync($"""
                 INSERT INTO "UserRefreshTokenSessions"
                     ("Id", "UserId", "RefreshTokenHash", "RememberMe", "AuthProvider", "CreatedAtUtc", "LastRotatedAtUtc", "ExpiresAtUtc", "CreatedOnUtc", "BrowserSecurityVersion", "RevokedAtUtc")
                 VALUES ({id}, {userId.Value}, 'proof', FALSE, {provider}, {now}, {now}, {expiry}, {now}, {version}, {revoked});

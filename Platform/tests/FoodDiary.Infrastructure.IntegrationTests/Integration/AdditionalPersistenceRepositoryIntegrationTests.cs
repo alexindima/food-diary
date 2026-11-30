@@ -236,7 +236,7 @@ public sealed class AdditionalPersistenceRepositoryIntegrationTests(PostgresData
             CarbsPer100G: null,
             FiberPer100G: null);
         await repository.UpsertAsync([product]);
-        await context.Database.ExecuteSqlInterpolatedAsync(
+        await context.Database.ExecuteSqlAsync(
             $"UPDATE \"OpenFoodFactsProducts\" SET \"SearchHitCount\" = {int.MaxValue} WHERE \"Barcode\" = {barcode}");
 
         await repository.UpsertAsync([product with { Name = "Saturated product updated" }]);

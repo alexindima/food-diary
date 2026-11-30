@@ -78,8 +78,8 @@ public sealed class StandardErrorResponsesOperationFilter : IOperationFilter {
 
         operation.Responses[statusCodeText] = new OpenApiResponse {
             Description = GetDescription(statusCode),
-            Content = new Dictionary<string, OpenApiMediaType>(StringComparer.Ordinal) {
-                ["application/json"] = new() {
+            Content = new Dictionary<string, IOpenApiMediaType>(StringComparer.Ordinal) {
+                ["application/json"] = new OpenApiMediaType {
                     Schema = context.SchemaGenerator.GenerateSchema(typeof(ApiErrorHttpResponse), context.SchemaRepository),
                 },
             },

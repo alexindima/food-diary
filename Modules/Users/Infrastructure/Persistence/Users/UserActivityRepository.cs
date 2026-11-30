@@ -18,7 +18,7 @@ public sealed class UserActivityRepository(DatabaseFacade database, Func<Cancell
             await synchronizeTransactionAsync(cancellationToken);
         }
         DateTime cutoff = occurredAtUtc.AddMinutes(-5);
-        await database.ExecuteSqlInterpolatedAsync($"""
+        await database.ExecuteSqlAsync($"""
             INSERT INTO "UserActivities" ("UserId", "LastActiveAtUtc")
             SELECT "Id", {occurredAtUtc} FROM "Users"
             WHERE "Id" = {userId.Value} AND "IsActive" AND "DeletedAt" IS NULL

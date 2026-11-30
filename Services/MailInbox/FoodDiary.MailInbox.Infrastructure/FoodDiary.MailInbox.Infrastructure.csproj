@@ -7,6 +7,7 @@
   <ItemGroup>
     <PackageReference Include="DnsClient" />
     <PackageReference Include="MailKit" />
+    <PackageReference Include="MimeKit.Cryptography" />
     <PackageReference Include="Npgsql" />
     <PackageReference Include="Npgsql.OpenTelemetry" />
     <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />

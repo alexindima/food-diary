@@ -21,6 +21,7 @@ namespace FoodDiary.Modules.Billing.Infrastructure.Providers.Billing;
 public sealed class StripeBillingGateway(
     IOptions<StripeOptions> options,
     IStripeClient stripeClient) : IBillingProviderGateway {
+    private const string PreviousWebhookApiVersion = "2026-04-22.dahlia";
     private readonly StripeOptions _options = options.Value;
 
     internal StripeBillingGateway(IOptions<StripeOptions> options)
@@ -159,10 +160,19 @@ public sealed class StripeBillingGateway(
 
         Event stripeEvent;
         try {
-            stripeEvent = EventUtility.ConstructEvent(payload, signatureHeader, _options.WebhookSecret);
+            stripeEvent = EventUtility.ConstructEvent(
+                payload, signatureHeader, _options.WebhookSecret, throwOnApiVersionMismatch: false);
         } catch (Exception exception) when (exception is StripeException or JsonException or ArgumentException or FormatException or InvalidOperationException or NullReferenceException) {
             return Result.Failure<BillingWebhookEventModel?>(
                 BillingErrors.WebhookValidationFailed("Stripe webhook payload or signature is invalid."));
+        }
+
+        // Endpoints configured on the previous release train still send signed events in that format.
+        if (string.IsNullOrEmpty(stripeEvent.ApiVersion) ||
+            (!EventUtility.IsCompatibleApiVersion(stripeEvent.ApiVersion) &&
+                !EventUtility.IsCompatibleApiVersion(PreviousWebhookApiVersion, stripeEvent.ApiVersion))) {
+            return Result.Failure<BillingWebhookEventModel?>(
+                BillingErrors.WebhookValidationFailed("Stripe webhook API version is unsupported."));
         }
 
         try {

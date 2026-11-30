@@ -75,7 +75,7 @@ public sealed class DashboardQueryBudgetIntegrationTests(PostgresApiWebApplicati
             await db.SaveChangesAsync();
             if (string.Equals(locale, "ru", StringComparison.Ordinal)) {
                 // Force the supported-locale fallback, independently of seeded advice translations.
-                await db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM \"DailyAdvices\" WHERE \"Locale\" = {locale}");
+                await db.Database.ExecuteSqlAsync($"DELETE FROM \"DailyAdvices\" WHERE \"Locale\" = {locale}");
             }
         }
 

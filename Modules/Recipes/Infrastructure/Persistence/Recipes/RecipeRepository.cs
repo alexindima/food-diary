@@ -88,7 +88,7 @@ public sealed class RecipeRepository(RecipesDbContext context, IProductSnapshotR
                 cancellationToken);
         }
 
-        IQueryable<Recipe> query = context.Recipes.FromSqlInterpolated(
+        IQueryable<Recipe> query = context.Recipes.FromSql(
             $"SELECT *, xmin FROM \"Recipes\" WHERE \"Id\" = {id.Value} FOR UPDATE");
         if (includeSteps) {
             query = IncludeStepsAndIngredients(query);

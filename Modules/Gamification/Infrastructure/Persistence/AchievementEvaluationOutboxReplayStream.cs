@@ -11,7 +11,7 @@ internal sealed class AchievementEvaluationOutboxReplayStream(GamificationDbCont
 
     public async Task<OutboxReplayEntry?> FindAsync(Guid messageId, bool forUpdate, CancellationToken cancellationToken = default) {
         AchievementEvaluationOutboxMessage? message = await (forUpdate
-            ? context.AchievementEvaluationOutbox.FromSqlInterpolated($"SELECT * FROM \"AchievementEvaluationOutbox\" WHERE \"Id\" = {messageId} FOR UPDATE")
+            ? context.AchievementEvaluationOutbox.FromSql($"SELECT * FROM \"AchievementEvaluationOutbox\" WHERE \"Id\" = {messageId} FOR UPDATE")
             : context.AchievementEvaluationOutbox.Where(message => message.Id == messageId))
             .SingleOrDefaultAsync(cancellationToken);
         return message is null ? null : new OutboxReplayEntry(message, message.LastError, message.UserId.Value.ToString());

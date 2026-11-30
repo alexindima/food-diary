@@ -65,7 +65,7 @@ public sealed class ImportDailyAdvicesTests {
     [Fact]
     public async Task ReimportDoesNotStageWrites() {
         IDailyAdviceReadModelRepository reader = Substitute.For<IDailyAdviceReadModelRepository>();
-        reader.GetAllReadModelsAsync(Arg.Any<CancellationToken>()).Returns(new DailyAdviceReadModel[] { new(Guid.NewGuid(), "en", "Advice", null, 1) });
+        reader.GetAllReadModelsAsync(Arg.Any<CancellationToken>()).Returns(new DailyAdviceReadModel[] { new(Guid.NewGuid(), "en", "Advice", Tag: null, 1) });
         IDailyAdviceWriteRepository writer = Substitute.For<IDailyAdviceWriteRepository>();
         Result<DailyAdviceImportModel> result = await new ImportDailyAdvicesCommandHandler(reader, writer)
             .Handle(new ImportDailyAdvicesCommand([new("Advice", "en")]), CancellationToken.None);

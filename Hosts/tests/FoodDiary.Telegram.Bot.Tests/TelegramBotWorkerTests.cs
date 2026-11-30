@@ -163,7 +163,7 @@ public sealed class TelegramBotWorkerTests {
     [Fact]
     public async Task ExecuteAsync_WhenBotUsernameIsMissing_UsesBotIdForStartupLog() {
         var botClient = new RecordingTelegramBotClient {
-            MeResponse = new User {
+            MeResponse = new BotFullInfo {
                 Id = 456,
                 IsBot = true,
                 FirstName = "FoodDiary",
@@ -840,7 +840,7 @@ public sealed class TelegramBotWorkerTests {
         public List<object> Requests { get; } = [];
         public Queue<Exception> GetMeExceptions { get; } = [];
 
-        public User MeResponse { get; init; } = new() {
+        public BotFullInfo MeResponse { get; init; } = new() {
             Id = 123,
             IsBot = true,
             FirstName = "FoodDiary",

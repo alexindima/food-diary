@@ -1,7 +1,7 @@
 {
   "technologies": {
     "dotnet": {
-      "version": "10.0.11",
+      "version": "11.0.0",
       "source": "Directory.Packages.props"
     },
     "angular": {
@@ -13,11 +13,11 @@
       "source": "FoodDiary.Web.Client/package.json"
     },
     "postgresql": {
-      "version": "10.0.3",
+      "version": "11.0.0",
       "source": "Directory.Packages.props"
     },
     "opentelemetry": {
-      "version": "1.17.0",
+      "version": "1.21.0",
       "source": "Directory.Packages.props"
     },
     "playwright": {
