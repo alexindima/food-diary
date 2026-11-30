@@ -164,6 +164,18 @@ describe('ClientDashboardComponent rendered period controls', () => {
 });
 
 describe('ClientDashboardComponent rendered recommendation actions', () => {
+    it('keeps the dashboard visible when the recommendations section fails to load', async () => {
+        dietologistService.getRecommendationsForClient.mockReturnValueOnce(throwError(() => new Error('Recommendations unavailable')));
+        createComponent('client-1');
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.textContent).toContain('DIETOLOGIST.CLIENT_DASHBOARD.PARTIAL_LOAD_ERROR');
+        expect(host.querySelector('.client-dashboard__recommendation-form')).not.toBeNull();
+    });
+
     it('uses template text and keeps it editable after an archive failure and retry', () => {
         const template: RecommendationTemplate = {
             id: entityId<'recommendation-template'>('protein-guide'),

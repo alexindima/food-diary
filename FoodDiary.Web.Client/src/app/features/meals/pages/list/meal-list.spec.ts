@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, signal } from '@angular/core';
 import { type ComponentFixture, DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -23,6 +24,7 @@ import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { FavoriteMealService } from '../../api/favorite-meal.service';
 import { MealService } from '../../api/meal.service';
 import { MealListComponent } from './meal-list';
+import { MealListContentComponent } from './meal-list-sections/meal-list-content/meal-list-content';
 
 const PAGE_LIMIT = 10;
 const NEXT_PAGE_INDEX = 1;
@@ -224,6 +226,27 @@ describe('MealListComponent', () => {
 
 function registerLoadingTests(context: TestContext): void {
     describe('loading', () => {
+        it('accepts one retry while a meal overview is pending', () => {
+            context.mockMealService.queryOverview.mockReturnValueOnce(throwError(() => new Error('Unavailable')));
+            const pending = new Subject<MealOverview>();
+            context.mockMealService.queryOverview.mockReturnValueOnce(pending);
+            const fixture = context.fixture();
+            fixture.detectChanges();
+
+            const content = fixture.debugElement.query(By.directive(MealListContentComponent));
+            const retry = content.injector.get(MealListContentComponent).retry;
+            retry.emit();
+            retry.emit();
+            TestBed.tick();
+
+            expect(context.mockMealService.queryOverview).toHaveBeenCalledTimes(NEXT_PAGE_NUMBER);
+            expect(pending.observed).toBe(true);
+            const meal = createMockMeal();
+            pending.next(createOverview([meal]));
+            pending.complete();
+            expect(context.component()['mealData'].items()).toEqual([meal]);
+        });
+
         it('should load overview on init', () => {
             const meals = [createMockMeal()];
             context.mockMealService.queryOverview.mockReturnValue(of(createOverview(meals)));

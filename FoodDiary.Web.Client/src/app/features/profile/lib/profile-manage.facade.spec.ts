@@ -837,6 +837,70 @@ describe('ProfileManageFacade pending notification changes', () => {
     });
 });
 
+describe('ProfileManageFacade measurement recovery', () => {
+    it('retries a failed weight request independently of the waist request', async () => {
+        const api = TestBed.inject(ProfileMeasurementsService);
+        const weight = vi.spyOn(api, 'getLatestWeight');
+        const waist = vi.spyOn(api, 'getLatestWaist');
+        const recoveredWeightKg = 72.5;
+        weight.mockReturnValueOnce(throwError(() => new Error('Weight unavailable'))).mockReturnValueOnce(of(recoveredWeightKg));
+        initializeFacade();
+
+        await vi.waitFor(() => {
+            expect(facade.hasWeightLoadError()).toBe(true);
+        });
+        expect(facade.currentWeight()).toBeNull();
+
+        facade.retryWeight();
+        TestBed.tick();
+        await vi.waitFor(() => {
+            expect(facade.currentWeight()).toBe(recoveredWeightKg);
+        });
+        expect(facade.hasWeightLoadError()).toBe(false);
+        expect(waist).toHaveBeenCalledOnce();
+    });
+});
+
+describe('ProfileManageFacade overview request ownership', () => {
+    it.each(['success', 'error'] as const)('ignores an outdated overview %s before the new request starts', async outcome => {
+        const earlier = new Subject<UserProfileOverview>();
+        userService.getOverview.mockReturnValueOnce(earlier);
+        initializeFacade();
+        facade.initialize();
+
+        if (outcome === 'success') {
+            earlier.next({ ...overview, user: { ...user, firstName: 'Old result' } });
+            earlier.complete();
+        } else {
+            earlier.error(new Error('Old request failed'));
+        }
+        expect(facade.user()).toBeNull();
+        expect(facade.globalError()).toBeNull();
+
+        TestBed.tick();
+        await vi.waitFor(() => {
+            expect(facade.user()).toEqual(user);
+        });
+    });
+
+    it('recovers the device list from the profile overview after a separate device refresh fails', async () => {
+        initializeFacade();
+        notificationService.getWebPushSubscriptions.mockReturnValueOnce(throwError(() => new Error('Devices unavailable')));
+        facade.refreshWebPushSubscriptions();
+        TestBed.tick();
+        await vi.waitFor(() => {
+            expect(facade.hasWebPushSubscriptionsLoadError()).toBe(true);
+        });
+
+        initializeFacade();
+
+        await vi.waitFor(() => {
+            expect(facade.hasWebPushSubscriptionsLoadError()).toBe(false);
+        });
+        expect(facade.webPushSubscriptions()).toEqual(overview.webPushSubscriptions);
+    });
+});
+
 function initializeFacade(): void {
     facade.initialize();
     TestBed.tick();

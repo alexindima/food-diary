@@ -102,6 +102,29 @@ beforeEach(() => {
     sessionEvents = TestBed.inject(SessionEventsService);
 });
 
+describe('QuickMealService date validation', () => {
+    it('keeps the draft editable and blocks saving a date that normalizes to another day', () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        try {
+            vi.setSystemTime(new Date('2026-03-01T08:00:00'));
+            service.addProduct(product);
+            service.updateDetails({ date: '2026-02-30', time: '13:00' });
+
+            expect(service.details().mealType).toBe('BREAKFAST');
+            service.saveDraft();
+            expect(toastService.error).toHaveBeenCalledWith('MEAL_MANAGE.NONEXISTENT_TIME');
+            expect(mealService.create).not.toHaveBeenCalled();
+            expect(service.items()).toHaveLength(1);
+
+            service.updateDetails({ date: '2026-03-01' });
+            service.saveDraft();
+            expect(mealService.create).toHaveBeenCalledOnce();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+});
+
 describe('QuickMealService draft items', () => {
     it('uses product default portion amount for quick add', () => {
         service.addProduct(product);

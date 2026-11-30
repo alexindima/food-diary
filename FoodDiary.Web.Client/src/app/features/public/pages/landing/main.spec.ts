@@ -173,7 +173,7 @@ describe('MainComponent', () => {
         );
     });
 
-    it('does not reopen auth dialog for duplicate auth query param emissions', async () => {
+    it('does not reopen auth dialog when a different query value resolves to the same login request', async () => {
         const authParams = { auth: 'login', returnUrl: '/dashboard' };
         await createComponentAsync(authParams);
 
@@ -182,7 +182,7 @@ describe('MainComponent', () => {
             expect(authDialogServiceMock.openAsync).toHaveBeenCalledTimes(1);
         });
 
-        setAuthInputs(authParams);
+        setAuthInputs({ ...authParams, auth: 'sign-in' });
         fixture.detectChanges();
 
         expect(authDialogServiceMock.openAsync).toHaveBeenCalledTimes(1);

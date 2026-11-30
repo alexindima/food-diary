@@ -152,6 +152,20 @@ describe('RecipeListFacade favorites', () => {
 });
 
 describe('RecipeListFacade favorite count freshness', () => {
+    it('keeps the refreshed favorite total when the older catalog request fails', () => {
+        const overview = new Subject<RecipeOverview>();
+        recipeService.queryOverview.mockReturnValueOnce(overview);
+        facade.loadInitialOverview(1, PAGE_LIMIT, {}, true).subscribe();
+        favoriteRecipeService.getPage.mockReturnValueOnce(of({ totalItems: 2 }));
+        facade.toggleRecipeFavorite(recipe).subscribe();
+        expect(facade.favoriteTotalCount()).toBe(2);
+
+        overview.error(new Error('Catalog unavailable'));
+
+        expect(facade.errorKey()).toBe('ERRORS.LOAD_FAILED_TITLE');
+        expect(facade.favoriteTotalCount()).toBe(2);
+    });
+
     it('keeps the latest total when counts for different recipe toggles finish in reverse order', () => {
         const earlier = new Subject<{ totalItems: number }>();
         const later = new Subject<{ totalItems: number }>();

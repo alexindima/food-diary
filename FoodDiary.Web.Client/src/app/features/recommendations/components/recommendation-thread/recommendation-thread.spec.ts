@@ -81,6 +81,45 @@ describe('RecommendationThreadComponent', () => {
     });
 });
 
+describe('RecommendationThreadComponent thread ownership', () => {
+    it.each(['success', 'error'] as const)('keeps a late post %s out of the newly selected thread', async outcome => {
+        const sending = new Subject<RecommendationComment>();
+        facade.createComment.mockReturnValueOnce(sending);
+        const fixture = createComponent();
+        const host = fixture.nativeElement as HTMLElement;
+        const textarea = host.querySelector('textarea');
+        const send = [...host.querySelectorAll('button')].find(button => button.textContent.trim() === 'RECOMMENDATIONS.DISCUSSION.SEND');
+        if (textarea === null || send === undefined) {
+            throw new Error('Expected the recommendation comment form.');
+        }
+        textarea.value = 'Reply to the first thread';
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+        send.click();
+        expect(facade.createComment).toHaveBeenCalledWith('recommendation-1', { text: 'Reply to the first thread' });
+
+        const loading = new Subject<RecommendationComment[]>();
+        facade.getComments.mockReturnValueOnce(loading);
+        fixture.componentRef.setInput('recommendationId', 'recommendation-2');
+        fixture.detectChanges();
+        expect(host.textContent).not.toContain('Please clarify');
+        if (outcome === 'success') {
+            sending.next(createComment({ text: 'Late reply' }));
+            sending.complete();
+        } else {
+            sending.error(new Error('Previous thread unavailable'));
+        }
+        loading.next([createComment({ text: 'New thread' })]);
+        loading.complete();
+        await waitForAsyncTasksAsync();
+        fixture.detectChanges();
+
+        expect(host.textContent).toContain('New thread');
+        expect(host.textContent).not.toContain('Late reply');
+        expect(host.textContent).not.toContain('RECOMMENDATIONS.DISCUSSION.SAVE_ERROR');
+    });
+});
+
 describe('RecommendationThreadComponent composer lifecycle', () => {
     it('locks the composer until the initial discussion loads so its response cannot overwrite a new post', async () => {
         const pending = new Subject<RecommendationComment[]>();

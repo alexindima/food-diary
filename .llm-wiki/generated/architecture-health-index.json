@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 111,
     "routedStandaloneComponents": 76,
-    "componentsWithoutDirectSpecs": 129,
+    "componentsWithoutDirectSpecs": 127,
     "criticalSymbolsWithoutTestReferences": 50,
     "explicitDebtMarkers": 12
   },
@@ -1434,7 +1434,7 @@
       "feature": "recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/public-recipe-qr-dialog/public-recipe-qr-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/public-recipe-qr-dialog/public-recipe-qr-dialog.html",
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/public-recipe-qr-dialog/public-recipe-qr-dialog.spec.ts"
     },
     {
       "class": "RecipeDetailComponent",
@@ -5507,25 +5507,6 @@
       "specPath": null
     },
     {
-      "class": "SeoLandingPageComponent",
-      "selector": "fd-seo-landing-page",
-      "feature": "public",
-      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-page/seo-landing-page.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-page/seo-landing-page.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-page/seo-landing-page.scss"
-      ],
-      "inputs": [
-        {
-          "name": "seoPage",
-          "type": "",
-          "required": true
-        }
-      ],
-      "outputs": [],
-      "specPath": null
-    },
-    {
       "class": "TermsOfServiceComponent",
       "selector": "fd-terms-of-service",
       "feature": "public",
@@ -5534,19 +5515,6 @@
       "stylePaths": [
         "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.scss",
         "FoodDiary.Web.Client/src/app/features/public/pages/terms-of-service/terms-of-service.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
-      "specPath": null
-    },
-    {
-      "class": "PublicRecipeQrDialogComponent",
-      "selector": "fd-public-recipe-qr-dialog",
-      "feature": "recipes",
-      "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/public-recipe-qr-dialog/public-recipe-qr-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/public-recipe-qr-dialog/public-recipe-qr-dialog.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/recipes/dialogs/public-recipe-qr-dialog/public-recipe-qr-dialog.scss"
       ],
       "inputs": [],
       "outputs": [],

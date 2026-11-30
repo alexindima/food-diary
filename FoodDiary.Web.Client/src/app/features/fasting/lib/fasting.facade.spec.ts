@@ -108,6 +108,47 @@ describe('FastingFacade request failures', () => {
     });
 });
 
+describe('FastingFacade bootstrap request ownership', () => {
+    beforeEach(setupFacade);
+    afterEach(teardownFacade);
+
+    it('ignores the previous bootstrap response before starting its replacement', () => {
+        const previous = new Subject<FastingOverview>();
+        fastingService.getOverview.mockReturnValueOnce(previous);
+        facade.initialize();
+        TestBed.tick();
+        expect(previous.observed).toBe(true);
+
+        facade.initialize();
+        previous.next({ ...baseOverview, currentSession: activeSession });
+        expect(facade.currentSession()).toBeNull();
+
+        TestBed.tick();
+        expect(previous.observed).toBe(false);
+        expect(facade.currentSession()).toBe(baseOverview.currentSession);
+    });
+
+    it('keeps the latest cyclic update when the previous overview arrives before cancellation runs', () => {
+        const previous = new Subject<FastingOverview>();
+        const current = { ...activeSession, id: entityId<'fasting-session'>('latest-cycle-session') };
+        fastingService.skipCyclicDay.mockReturnValueOnce(of(activeSession)).mockReturnValueOnce(of(current));
+        fastingService.getOverviewStrict
+            .mockReturnValueOnce(previous)
+            .mockReturnValueOnce(of({ ...baseOverview, currentSession: current }));
+
+        facade.skipCyclicDay();
+        TestBed.tick();
+        expect(previous.observed).toBe(true);
+        facade.skipCyclicDay();
+        previous.next({ ...baseOverview, currentSession: activeSession });
+        expect(facade.currentSession()).toEqual(current);
+
+        TestBed.tick();
+        expect(previous.observed).toBe(false);
+        expect(facade.currentSession()).toEqual(current);
+    });
+});
+
 describe('FastingFacade overview history', () => {
     beforeEach(setupFacade);
     afterEach(teardownFacade);

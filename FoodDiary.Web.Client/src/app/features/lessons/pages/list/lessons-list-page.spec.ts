@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { type Signal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
@@ -7,11 +7,30 @@ import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { LessonListFacade } from '../../lib/list/lesson-list.facade';
+import type { LessonListQuery } from '../../lib/list/lesson-list-query';
 import { LessonListRouteStateFacade } from '../../lib/list/lesson-list-route-state.facade';
 import type { LessonSummary } from '../../models/lesson.data';
 import { LessonsListPageComponent } from './lessons-list-page';
 
 describe('LessonsListPageComponent', () => {
+    it('uses the first value from a repeated search parameter in the bound list query', () => {
+        const bind = vi.fn<(query: Signal<LessonListQuery>) => void>();
+        TestBed.configureTestingModule({ providers: [provideTranslateTesting(), { provide: Router, useValue: createRouterStub() }] });
+        TestBed.overrideComponent(LessonsListPageComponent, {
+            set: {
+                providers: [
+                    { provide: LessonListFacade, useValue: createFacadeStub() },
+                    { provide: LessonListRouteStateFacade, useValue: { bind } },
+                ],
+            },
+        });
+        const fixture = TestBed.createComponent(LessonsListPageComponent);
+        fixture.componentRef.setInput('search', ['iron', 'water']);
+
+        expect(bind).toHaveBeenCalledOnce();
+        expect(bind.mock.calls[0][0]()).toMatchObject({ search: 'iron' });
+    });
+
     it('maps authoritative list progress and lesson metadata', () => {
         const facade = createFacadeStub([createSummary({ isRead: true })]);
         const component = createComponent(facade);

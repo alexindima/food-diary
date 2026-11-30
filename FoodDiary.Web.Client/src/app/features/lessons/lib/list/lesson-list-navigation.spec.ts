@@ -115,6 +115,22 @@ it('keeps the catalogue usable when restoring or updating the browser URL fails'
 });
 
 describe('LessonListFacade result identity', () => {
+    it('discards an old-language response even before the replacement request starts', async () => {
+        const pending = new Subject<LessonPage>();
+        getAll.mockReturnValueOnce(pending);
+        const facade = TestBed.inject(LessonListFacade);
+        await settleAsync();
+
+        locale.set('en');
+        pending.next(cachedPage());
+        pending.complete();
+        await settleAsync();
+
+        expect(facade.lessons()).toEqual([]);
+        expect(getAll).toHaveBeenLastCalledWith(expect.objectContaining({ locale: 'en' }));
+        expect(facade.hasLoadError()).toBe(false);
+    });
+
     it('never reuses a previous category while the new category loads or fails', async () => {
         getAll.mockReturnValueOnce(of(cachedPage()));
         const facade = TestBed.inject(LessonListFacade);

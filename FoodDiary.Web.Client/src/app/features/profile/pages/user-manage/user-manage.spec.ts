@@ -49,6 +49,22 @@ const VALID_PROFILE_BIRTH_DATE = '2000-10-02';
 const ORIGINAL_SAVE_HEIGHT = 170;
 const SUBMITTED_SAVE_HEIGHT = 170.2;
 
+describe('UserManageComponent measurement recovery', () => {
+    it('retries the weight load from the failed measurement card', async () => {
+        await createComponentAsync(null);
+        facade.hasWeightLoadError.set(true);
+        fixture.detectChanges();
+
+        const card = fixture.debugElement.query(By.directive(UserManageComparisonWidgetsComponent));
+        const retry = (card.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('fd-ui-inline-alert button');
+        expect(retry?.textContent).toContain('ERRORS.RETRY');
+        retry?.click();
+
+        expect(facade.retryWeight).toHaveBeenCalledOnce();
+        expect(facade.retryWaist).not.toHaveBeenCalled();
+    });
+});
+
 describe('UserManageComponent guided tour', () => {
     it('reveals security feedback after a Telegram callback and keeps the section open for retry', async () => {
         await createComponentAsync(null);
@@ -1461,7 +1477,7 @@ describe('UserManageComponent profile normalization and intents', () => {
                 isActive: true,
                 isEmailConfirmed: true,
             },
-            { intent: 'set-password' },
+            { intent: ['set-password', 'ignored'] },
         );
 
         expect(facade.openChangePasswordDialog).toHaveBeenCalledTimes(1);

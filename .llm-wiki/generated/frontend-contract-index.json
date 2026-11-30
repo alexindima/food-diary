@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "summary": {
     "components": 522,
-    "componentsWithoutDirectSpecs": 129,
+    "componentsWithoutDirectSpecs": 127,
     "inputs": 1903,
     "outputs": 576,
     "apiCalls": 343,
@@ -13361,7 +13361,7 @@
         }
       ],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-page/seo-landing-page.spec.ts"
     },
     {
       "class": "TermsOfServiceComponent",
@@ -13705,7 +13705,7 @@
       ],
       "inputs": [],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/public-recipe-qr-dialog/public-recipe-qr-dialog.spec.ts"
     },
     {
       "class": "PublicStepsComponent",

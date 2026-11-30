@@ -453,6 +453,8 @@ describe('recognition count lifecycle', () => {
         fixture.detectChanges();
         expect(pending.observed).toBe(true);
         component['isLoading'].set(true);
+        pending.next(STALE_COUNT);
+        expect(component['recognitionCount']()).not.toBe(STALE_COUNT);
         fixture.detectChanges();
         expect(pending.observed).toBe(false);
         productAiRecognitionFacade.recognitionCount.mockReturnValue(of(COMPLETED_COUNT));

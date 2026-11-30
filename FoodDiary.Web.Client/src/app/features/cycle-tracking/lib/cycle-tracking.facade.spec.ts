@@ -275,6 +275,19 @@ describe('CycleTrackingFacade fertility validation', () => {
 });
 
 describe('CycleTrackingFacade loading recovery', () => {
+    it('keeps the current nutrition summary when retry is requested while healthy', () => {
+        initializeFacade();
+        const summary = facade.nutritionSummary();
+        expect(summary).not.toBeNull();
+        const previousReads = cyclesService.getNutritionSummary.mock.calls.length;
+
+        facade.retryNutritionSummary();
+        TestBed.tick();
+
+        expect(cyclesService.getNutritionSummary).toHaveBeenCalledTimes(previousReads);
+        expect(facade.nutritionSummary()).toEqual(summary);
+    });
+
     it('exposes failed initial loading and recovers on a new request', () => {
         cyclesService.getCurrent.mockReturnValueOnce(throwError(() => new Error('unavailable')));
         initializeFacade();

@@ -305,6 +305,64 @@ function recipeAction(harness: RouterTestingHarness, label: string): HTMLButtonE
     return selected;
 }
 describe('Public recipe QR code', () => {
+    it('keeps a single QR dialog open and closes it when the route changes', async () => {
+        const closed = new Subject<void>();
+        const close = vi.fn(() => {
+            closed.complete();
+        });
+        const open = vi.fn().mockReturnValue({ afterClosed: () => closed, close });
+        TestBed.overrideProvider(FdUiDialogService, { useValue: { open } });
+        const harness = await RouterTestingHarness.create('/explore/recipe');
+        const showQr = recipeAction(harness, 'PUBLIC_RECIPES.SHOW_QR');
+
+        showQr.click();
+        showQr.click();
+        await vi.dynamicImportSettled();
+        expect(open).toHaveBeenCalledOnce();
+
+        await harness.navigateByUrl('/explore/other-recipe');
+        expect(close).toHaveBeenCalledOnce();
+        recipeAction(harness, 'PUBLIC_RECIPES.SHOW_QR').click();
+        await vi.dynamicImportSettled();
+        expect(open).toHaveBeenLastCalledWith(expect.any(Function), {
+            size: 'sm',
+            data: { url: 'https://fooddiary.test/explore/other-recipe' },
+        });
+    });
+
+    it('reports a QR dialog failure and lets the user try again', async () => {
+        const open = vi.fn().mockReturnValue({ afterClosed: () => of(undefined), close: vi.fn() });
+        open.mockImplementationOnce(() => {
+            throw new Error('Dialog unavailable');
+        });
+        TestBed.overrideProvider(FdUiDialogService, { useValue: { open } });
+        const harness = await RouterTestingHarness.create('/explore/recipe');
+        const showQr = recipeAction(harness, 'PUBLIC_RECIPES.SHOW_QR');
+
+        showQr.click();
+        await vi.dynamicImportSettled();
+        harness.detectChanges();
+        expect(harness.routeNativeElement?.querySelector('.recipe-summary [role="status"]')?.textContent).toContain(
+            'PUBLIC_RECIPES.ACTION_ERROR',
+        );
+
+        showQr.click();
+        await vi.dynamicImportSettled();
+        expect(open).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not open a QR dialog when no public origin is available', async () => {
+        const open = vi.fn();
+        TestBed.overrideProvider(FdUiDialogService, { useValue: { open } });
+        browser.getOrigin.mockReturnValue(undefined);
+        const harness = await RouterTestingHarness.create('/explore/recipe');
+
+        recipeAction(harness, 'PUBLIC_RECIPES.SHOW_QR').click();
+        await vi.dynamicImportSettled();
+
+        expect(open).not.toHaveBeenCalled();
+    });
+
     it('opens a QR code for the current public recipe without clipboard or sign-in access', async () => {
         const open = vi.fn().mockReturnValue({ afterClosed: vi.fn().mockReturnValue(of(undefined)), close: vi.fn() });
         TestBed.overrideProvider(FdUiDialogService, { useValue: { open } });
@@ -326,6 +384,42 @@ describe('Public recipe QR code', () => {
         });
         expect(browser.copyTextAsync).not.toHaveBeenCalled();
         expect(dialog.openAsync).not.toHaveBeenCalled();
+    });
+});
+
+describe('Public recipe QR dialog ownership', () => {
+    it('does not open the lazy QR dialog after the recipe view is destroyed', async () => {
+        const open = vi.fn();
+        TestBed.overrideProvider(FdUiDialogService, { useValue: { open } });
+        const harness = await RouterTestingHarness.create('/explore/recipe');
+
+        recipeAction(harness, 'PUBLIC_RECIPES.SHOW_QR').click();
+        harness.fixture.destroy();
+        await vi.dynamicImportSettled();
+
+        expect(open).not.toHaveBeenCalled();
+    });
+
+    it('keeps a previous QR dialog error out of the newly selected recipe', async () => {
+        const closed = new Subject<void>();
+        const close = vi.fn();
+        const open = vi.fn().mockReturnValueOnce({ afterClosed: () => closed, close });
+        TestBed.overrideProvider(FdUiDialogService, { useValue: { open } });
+        const harness = await RouterTestingHarness.create('/explore/recipe');
+        recipeAction(harness, 'PUBLIC_RECIPES.SHOW_QR').click();
+        await vi.dynamicImportSettled();
+
+        await harness.navigateByUrl('/explore/other-recipe');
+        expect(close).toHaveBeenCalledOnce();
+        closed.error(new Error('Previous dialog failed'));
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+
+        expect(harness.routeNativeElement?.querySelector('.recipe-summary [role="status"]:not([hidden])')).toBeNull();
+        open.mockReturnValueOnce({ afterClosed: () => of(undefined), close: vi.fn() });
+        recipeAction(harness, 'PUBLIC_RECIPES.SHOW_QR').click();
+        await vi.dynamicImportSettled();
+        expect(open).toHaveBeenCalledTimes(2);
     });
 });
 

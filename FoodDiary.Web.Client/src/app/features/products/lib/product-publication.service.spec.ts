@@ -15,6 +15,15 @@ describe('ProductPublicationService', () => {
         service = TestBed.inject(ProductPublicationService);
     });
 
+    it('does not read or publish products when the recipe has no products to publish', async () => {
+        const products = await service.loadAsync([]);
+        await service.publishAsync(products);
+
+        expect(products).toEqual([]);
+        expect(api.getById).not.toHaveBeenCalled();
+        expect(api.update).not.toHaveBeenCalled();
+    });
+
     it('reads each product once and rejects missing products', async () => {
         api.getById.mockReturnValue(of(null));
         await expect(service.loadAsync(['one', 'one'])).rejects.toThrow('Cannot verify');

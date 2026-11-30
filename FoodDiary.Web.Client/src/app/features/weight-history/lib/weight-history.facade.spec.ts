@@ -902,6 +902,36 @@ describe('Weight goal pending draft', () => {
     });
 });
 
+describe('WeightHistoryFacade page request ownership', () => {
+    it.each(['success', 'error'] as const)('discards a page %s superseded by a measurement deletion', outcome => {
+        const earlier = new Subject<ReturnType<typeof createWeightPageSummary>>();
+        const refreshed = new Subject<ReturnType<typeof createWeightPageSummary>>();
+        const original = createWeightPageSummary();
+        weightEntriesService.getPageSummary.mockReturnValueOnce(earlier).mockReturnValueOnce(refreshed);
+        facade.initialize();
+        TestBed.tick();
+        expect(earlier.observed).toBe(true);
+
+        facade.deleteEntry(original.entries[0]);
+        expect(weightEntriesService.remove).toHaveBeenCalledWith(original.entries[0].id);
+        if (outcome === 'success') {
+            earlier.next(original);
+            earlier.complete();
+        } else {
+            earlier.error(new Error('Outdated history request'));
+        }
+        expect(facade.entries()).toEqual([]);
+        expect(facade.pageLoadError()).toBe(false);
+        expect(facade.isLoading()).toBe(true);
+
+        TestBed.tick();
+        refreshed.next({ ...original, entries: [] });
+        refreshed.complete();
+        expect(facade.latestEntry()).toBeNull();
+        expect(facade.isLoading()).toBe(false);
+    });
+});
+
 describe('WeightHistoryFacade stale chart responses', () => {
     it('keeps the latest period after an older success arrives', () => {
         facade.initialize();
@@ -914,6 +944,7 @@ describe('WeightHistoryFacade stale chart responses', () => {
         TestBed.tick();
         facade.changeRange('week');
         TestBed.tick();
+        expect(older.observed).toBe(false);
         newer.next(points);
         newer.complete();
         older.next([]);
@@ -923,7 +954,43 @@ describe('WeightHistoryFacade stale chart responses', () => {
         expect(facade.isSummaryLoading()).toBe(false);
         expect(facade.summaryLoadError()).toBe(false);
     });
+});
 
+describe('WeightHistoryFacade summary request replacement', () => {
+    it.each(['success', 'error'] as const)('ignores an obsolete summary %s before the previous subscription is torn down', outcome => {
+        facade.initialize();
+        TestBed.tick();
+        const previous = facade.summaryPoints();
+        const older = new Subject<typeof previous>();
+        weightEntriesService.getSummary.mockReturnValueOnce(older);
+        facade.changeRange('year');
+        TestBed.tick();
+        expect(older.observed).toBe(true);
+
+        const page = new Subject<ReturnType<typeof createWeightPageSummary>>();
+        weightEntriesService.getPageSummary.mockReturnValueOnce(page);
+        facade.retryPageLoad();
+
+        if (outcome === 'error') {
+            older.error(new Error('Outdated summary request'));
+        } else {
+            older.next([]);
+            older.complete();
+        }
+        expect(facade.summaryPoints()).toEqual(previous);
+        expect(facade.summaryLoadError()).toBe(false);
+        expect(facade.isSummaryLoading()).toBe(true);
+
+        TestBed.tick();
+        const current = createWeightPageSummary();
+        page.next(current);
+        page.complete();
+        expect(facade.summaryPoints()).toEqual(current.summary);
+        expect(facade.isSummaryLoading()).toBe(false);
+    });
+});
+
+describe('WeightHistoryFacade summary recovery during period changes', () => {
     it('ignores an older error and completion while the latest period is loading', () => {
         facade.initialize();
         TestBed.tick();

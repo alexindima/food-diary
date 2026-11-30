@@ -1016,6 +1016,9 @@ describe('MealManageForm recipe amount loading', () => {
             fixture.destroy();
         } else {
             fixture.componentRef.setInput('meal', action === 'reset' ? null : createMeal({ comment: 'Newer meal' }));
+            const beforeRender = component['mealFormModel']().items;
+            prepared.next([createMealItemValue(null, createEmptyRecipeSnapshot(), STALE_RECIPE_AMOUNT, MealSourceType.Recipe)]);
+            expect(component['mealFormModel']().items).toEqual(beforeRender);
             fixture.detectChanges();
         }
         const currentItems = component['mealFormModel']().items;
@@ -1391,13 +1394,15 @@ describe('Meal form local date and time validation', () => {
     });
 
     it('blocks an unavailable local date/time and revalidates when only the date changes', async () => {
-        const { component, mealManageFacade } = await setupComponentAsync();
+        const { component, fixture, mealManageFacade } = await setupComponentAsync();
         setValidManualMeal(component);
         component['mealFormModel'].update(model => ({ ...model, date: '2026-02-30', time: '12:30' }));
 
         expect(component['mealSignalForm'].time().errors()).toEqual([expect.objectContaining({ kind: 'nonexistentLocalTime' })]);
         await component['onSubmitAsync']();
         expect(mealManageFacade.submitMealAsync).not.toHaveBeenCalled();
+        fixture.detectChanges();
+        expect((fixture.nativeElement as HTMLElement).textContent).toContain('MEAL_MANAGE.NONEXISTENT_TIME');
 
         component['mealFormModel'].update(model => ({ ...model, date: '2026-03-01' }));
         expect(component['mealSignalForm'].time().valid()).toBe(true);

@@ -1312,7 +1312,9 @@ describe('Product editor USDA details and manual entry', () => {
         enterProductValue(calories, String(BASE_CALORIES));
         editor.fixture.detectChanges();
 
-        requiredFormButton(editor.el, 'fd-error-state button').click();
+        const retry = requiredFormButton(editor.el, 'fd-error-state button');
+        retry.click();
+        retry.click();
         editor.fixture.detectChanges();
 
         expect(editor.externalFoodFacade.getUsdaFoodDetail.mock.calls).toEqual([[USDA_FDC_ID], [USDA_FDC_ID]]);

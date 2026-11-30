@@ -210,6 +210,31 @@ describe('ShoppingListItemsPanelComponent focus after moving an item', () => {
     });
 });
 
+describe('ShoppingListItemsPanelComponent focus with a changing list', () => {
+    it.each([true, false])('moves focus to the add field only if the original item is removed (%s)', async removed => {
+        const pending = { ...CHECKED_ITEM, isChecked: false };
+        const { fixture } = await setupItemsPanelAsync([pending]);
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        onTestFinished(() => {
+            vi.useRealTimers();
+        });
+        const host = fixture.nativeElement as HTMLElement;
+        const source = checkboxIn('.shopping-list__items', host);
+        source.focus();
+        source.click();
+        fixture.detectChanges();
+        vi.advanceTimersByTime(CHECKED_SETTLE_MS);
+        if (removed) {
+            fixture.componentRef.setInput('items', []);
+        }
+        fixture.detectChanges();
+
+        const addInput = host.querySelector<HTMLInputElement>('.shopping-list__quick-add-input input');
+        expect(source.isConnected).toBe(!removed);
+        expect(document.activeElement).toBe(removed ? addInput : source);
+    });
+});
+
 it('focuses the purchased toggle when the moved checkbox is in a collapsed group', async () => {
     const pending = { ...CHECKED_ITEM, id: entityId<'shopping-list-item'>('pending'), isChecked: false };
     const { fixture, component } = await setupItemsPanelAsync([pending, CHECKED_ITEM]);

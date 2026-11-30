@@ -302,6 +302,9 @@ describe('MealManualItemDialogComponent asynchronous serving weight', () => {
         fixture.detectChanges();
         if (action === 'product') {
             reopenEmbeddedPicker(fixture).productSelected.emit(createProduct());
+            weight.next(servingMassFromObservation(RECIPE_SERVING_WEIGHT));
+            expect(component['amountModel']()).toBe(PRODUCT_DEFAULT_PORTION_AMOUNT);
+            expect(component['recipe']()).toBeNull();
             fixture.detectChanges();
         } else if (action === 'amount') {
             component['amount']().value.set(PRODUCT_DEFAULT_PORTION_AMOUNT);

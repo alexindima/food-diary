@@ -420,6 +420,34 @@ describe('PremiumAccessPageComponent overview and portal', () => {
     });
 });
 
+describe('PremiumAccessPageComponent trial pricing on checkout return', () => {
+    beforeEach(resetMocks);
+
+    it('loads plan prices when the confirmed account still has trial entitlement', async () => {
+        queryParams = { checkout: 'success' };
+        billingService.getOverview.mockReturnValue(
+            of({
+                ...createOverview(),
+                isPremium: true,
+                premiumTrialActive: true,
+                manageBillingAvailable: false,
+                subscriptionStatus: null,
+                paddleClientToken: 'test_token',
+                paddleMonthlyPriceId: 'pri_month',
+                paddleYearlyPriceId: 'pri_year',
+            }),
+        );
+        const { component } = setupComponent();
+        await settleAsync();
+        TestBed.tick();
+        await TestBed.inject(ApplicationRef).whenStable();
+
+        expect(billingService.getOverview).toHaveBeenCalledOnce();
+        expect(paddlePreview).toHaveBeenCalledOnce();
+        expect(component['pricing'].prices().monthly?.formattedTotal).toBe('$8.00');
+    });
+});
+
 describe('PremiumAccessPageComponent checkout return', () => {
     beforeEach(resetMocks);
 

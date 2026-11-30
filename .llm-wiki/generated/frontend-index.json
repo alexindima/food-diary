@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 2964,
+    "typescriptFiles": 2968,
     "symbols": 891,
     "routes": 117,
     "features": 46,
-    "specs": 973,
+    "specs": 977,
     "localeFiles": 5,
     "roles": {
       "Component": 512,
@@ -1269,6 +1269,7 @@
       ],
       "tests": [
         "FoodDiary.Web.Client/src/app/features/profile/api/active-sessions.service.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/profile/api/profile-measurements.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/dialogs/change-password-dialog/change-password-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/dialogs/change-password-dialog/profile-password-http.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/dialogs/password-success-dialog/password-success-dialog.spec.ts",
@@ -1334,7 +1335,8 @@
         "FoodDiary.Web.Client/src/app/features/public/lib/public-auth-dialog.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/public/lib/public-auth-navigation.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/public/pages/landing/main.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/lib/seo-landing.mapper.spec.ts"
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/lib/seo-landing.mapper.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-page/seo-landing-page.spec.ts"
       ]
     },
     {
@@ -1440,6 +1442,7 @@
         "FoodDiary.Web.Client/src/app/features/recipes/components/public-navigation/public-navigation.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/components/public-nutrition/public-nutrition.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/components/public-steps/public-steps.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/recipes/dialogs/public-recipe-qr-dialog/public-recipe-qr-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-favorites-picker/recipe-favorites-picker.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-favorites-picker/recipe-favorites-search-mutation.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog-content/recipe-select-dialog-content.spec.ts",

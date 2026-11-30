@@ -139,6 +139,15 @@ describe('RecommendationsPageComponent mark read', () => {
 });
 
 describe('RecommendationsPageComponent route and tour', () => {
+    it('does not mark a different recommendation read when a deep link points to a missing item', () => {
+        const recommendation = createRecommendation({ isRead: false });
+        const { component, facade } = createComponent({ recommendations: [recommendation], recommendationId: 'missing' });
+
+        expect(facade.markAsRead).not.toHaveBeenCalled();
+        expect(component['recommendationItems']()).toMatchObject([{ id: recommendation.id, isSelected: false, isRead: false }]);
+        expect(component['readErrorKey']()).toBeNull();
+    });
+
     it('marks a recommendation when query params select it after initial load', () => {
         const recommendation = createRecommendation({ id: entityId<'recommendation'>('recommendation-1'), isRead: false });
         const { facade, fixture } = createComponent({ recommendations: [recommendation] });

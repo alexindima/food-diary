@@ -73,6 +73,21 @@ describe('GoalsFacade', () => {
     });
 
     registerLoadTests();
+    it('skips an obsolete goal response delivered before the replacement read starts', async () => {
+        const old = new Subject<GoalsResponse>();
+        goalsService.getGoalsStrict.mockReturnValueOnce(old);
+        facade.initialize();
+        TestBed.tick();
+        expect(old.observed).toBe(true);
+
+        facade.initialize();
+        old.next({ waterGoal: FAILED_MANUAL_WATER, calorieCyclingEnabled: false });
+        old.complete();
+        expect(facade.waterValue()).toBe(0);
+
+        await settleReadAsync();
+        expect(facade.waterValue()).toBe(SAVED_WATER);
+    });
     registerMacroProjectionTests();
     registerManualSaveTests();
 });

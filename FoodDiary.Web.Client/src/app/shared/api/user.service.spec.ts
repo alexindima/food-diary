@@ -163,6 +163,20 @@ describe('UserService info', () => {
 describe('UserService session ownership', () => {
     const reads = ['getInfo', 'getInfoSilently', 'getOverview'] as const;
 
+    it('does not let a deferred silent read from an old session join or replace the current session cache', () => {
+        const oldRead = service.getInfoSilently();
+        sessionEvents.notifyAuthenticated();
+        const newUser: User = { ...MOCK_USER, username: 'current-account' };
+        setCurrentUser(newUser);
+
+        const received = vi.fn();
+        oldRead.subscribe(received);
+        httpMock.expectOne(`${BASE_URL}/info`).flush(MOCK_USER);
+
+        expect(received).toHaveBeenCalledExactlyOnceWith(MOCK_USER);
+        expect(service.user()).toEqual(newUser);
+    });
+
     it.each(reads)('does not repopulate cleared user state from a late %s success', method => {
         const next = vi.fn();
         const request: Observable<unknown> = service[method]();
@@ -498,6 +512,15 @@ describe('UserService password', () => {
         req.flush(null);
 
         expect(service.user()?.hasPassword).toBe(true);
+    });
+
+    it('acknowledges password setup before profile bootstrap without synthesizing a cached user', () => {
+        const result = vi.fn();
+        service.setPassword({ newPassword: 'test-only-password' }).subscribe(result);
+        httpMock.expectOne(`${BASE_URL}/password/set`).flush(null);
+
+        expect(result).toHaveBeenCalledExactlyOnceWith(true);
+        expect(service.user()).toBeNull();
     });
 });
 

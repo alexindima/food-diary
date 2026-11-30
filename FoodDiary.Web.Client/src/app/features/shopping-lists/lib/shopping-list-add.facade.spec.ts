@@ -324,6 +324,30 @@ describe('shopping list add recovery', () => {
     });
 });
 
+describe('shopping list writes across recipe changes', () => {
+    it('does not append to the selected list if the recipe changes during the destination read', async () => {
+        dialogs.open.mockReturnValueOnce({ afterClosed: () => of({ id: list.id, name: list.name }) });
+        await facade.chooseAsync();
+        const reading = new Subject<ShoppingList>();
+        api.getById.mockReturnValueOnce(reading);
+        const adding = facade.addAsync(0, { name: 'Rice' });
+        await vi.waitFor(() => {
+            expect(reading.observed).toBe(true);
+        });
+
+        reading.next(list);
+        reading.complete();
+        facade.setScope('recipe-2', 'Salad');
+        await adding;
+
+        expect(reading.observed).toBe(false);
+        expect(api.update).not.toHaveBeenCalled();
+        expect(facade.target()).toBeNull();
+        expect(facade.isAdded(0)).toBe(false);
+        expect(facade.message()).toBeNull();
+    });
+});
+
 describe('shopping list additions across recipe changes', () => {
     it.each(['choose a list', 'add an ingredient'])('does not resume an obsolete request to %s after signing in', async action => {
         authenticated.set(false);
@@ -371,9 +395,9 @@ describe('shopping list additions across recipe changes', () => {
         await facade.chooseAsync();
         expect(api.getSelectionPage).toHaveBeenCalledOnce();
 
-        facade.setScope('recipe-2', 'Salad');
         response.next([]);
         response.complete();
+        facade.setScope('recipe-2', 'Salad');
         await choosing;
 
         expect(dialogs.open).not.toHaveBeenCalled();

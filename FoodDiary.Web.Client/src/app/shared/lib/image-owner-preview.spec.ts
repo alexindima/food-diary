@@ -33,6 +33,8 @@ describe('recipe owner photo previews', () => {
         const previews = TestBed.runInInjectionContext(() => injectImagePreviews(sources));
 
         expect(previews.urls()).toEqual([null, null]);
+        expect(previews.loading()).toBe(true);
+        expect(getOwnerPreview).not.toHaveBeenCalled();
         TestBed.tick();
         expect(getOwnerPreview).toHaveBeenCalledExactlyOnceWith('photo');
         remote.next(DATA_URL);

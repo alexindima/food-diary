@@ -156,6 +156,23 @@ beforeEach(() => {
 });
 
 describe('ProductListFacade overview', () => {
+    it('keeps the updated favorite total if an in-flight overview fails after a favorite is added', () => {
+        const overview = new Subject<ProductOverview>();
+        productService.queryOverview.mockReturnValueOnce(overview);
+        facade.retryLoad();
+        TestBed.tick();
+        expect(overview.observed).toBe(true);
+
+        const previous = facade.favoriteTotalCount();
+        favoriteProductService.getPage.mockReturnValueOnce(of({ totalItems: previous + 1 }));
+        facade.onProductFavoriteToggle(createProduct({ isFavorite: false, favoriteProductId: null }));
+        expect(facade.favoriteTotalCount()).toBe(previous + 1);
+        overview.error(new Error('Catalog unavailable'));
+
+        expect(facade.errorKey()).toBe('ERRORS.LOAD_FAILED_TITLE');
+        expect(facade.favoriteTotalCount()).toBe(previous + 1);
+    });
+
     it('loads recent shortcuts without removing products from the catalog page', () => {
         expect(productService.queryOverview).toHaveBeenCalledWith(
             {

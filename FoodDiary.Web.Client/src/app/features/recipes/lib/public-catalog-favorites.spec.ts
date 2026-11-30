@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { type Observable, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
 import { AuthService } from '../../../services/auth.service';
 import type { FavoriteRecipe } from '../../../shared/models/recipe.data';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
@@ -14,7 +15,7 @@ import { PublicCatalogFavorites } from './public-catalog-favorites.facade';
 import { publicRecipeFixture } from './public-recipe.test-helper';
 
 const authenticated = signal(false);
-const account = signal('alice');
+const account = signal<string | null>('alice');
 const api = { getLookupPage: vi.fn(), add: vi.fn(), remove: vi.fn() };
 const dialog = { openAsync: vi.fn() };
 let favorites: PublicCatalogFavorites;
@@ -41,6 +42,34 @@ beforeEach(() => {
     TestBed.tick();
 });
 describe('PublicCatalogFavorites discovery recovery', () => {
+    it('does not load or write favorites until the authenticated account has an owner ID', async () => {
+        account.set(null);
+        authenticated.set(true);
+        TestBed.tick();
+
+        await favorites.toggleAsync(publicRecipeFixture());
+
+        expect(api.getLookupPage).not.toHaveBeenCalled();
+        expect(api.add).not.toHaveBeenCalled();
+        expect(favorites.savedIds().size).toBe(0);
+        expect(favorites.busyIds().size).toBe(0);
+        expect(favorites.message()).toBeNull();
+    });
+
+    it('reports an unavailable sign-in dialog and lets the next attempt succeed', async () => {
+        dialog.openAsync.mockRejectedValueOnce(new Error('Sign-in dialog unavailable'));
+
+        await favorites.toggleAsync(publicRecipeFixture());
+        expect(favorites.message()).toBe('PUBLIC_RECIPES.ACTION_ERROR');
+        expect(api.add).not.toHaveBeenCalled();
+        expect(favorites.busyIds().size).toBe(0);
+
+        authenticated.set(true);
+        TestBed.tick();
+        await favorites.toggleAsync(publicRecipeFixture());
+        expect(favorites.savedIds().has('recipe')).toBe(true);
+    });
+
     it('reports failed discovery and retries it before deciding whether to add or remove', async () => {
         api.getLookupPage.mockReturnValueOnce(throwError(() => new Error('offline')));
         authenticated.set(true);
@@ -54,6 +83,40 @@ describe('PublicCatalogFavorites discovery recovery', () => {
         expect(api.add).not.toHaveBeenCalled();
         expect(api.remove).toHaveBeenCalledExactlyOnceWith('existing');
         expect(favorites.savedIds().size).toBe(0);
+    });
+});
+
+describe('PublicCatalogFavorites lookup ownership', () => {
+    it.each(['success', 'error'] as const)('ignores a lookup %s after the account changes and before its effect runs', async outcome => {
+        const previous = new Subject<FavoriteRecipe[]>();
+        api.getLookupPage.mockReturnValueOnce(previous).mockReturnValueOnce(of([{ id: 'new', recipeId: 'new-recipe' }]));
+        authenticated.set(true);
+        TestBed.tick();
+
+        account.set('bob');
+        if (outcome === 'success') {
+            previous.next([
+                {
+                    id: entityId<'favorite-recipe'>('old'),
+                    recipeId: entityId<'recipe'>('old-recipe'),
+                    createdAtUtc: utcInstant('2026-11-30T07:00:00Z'),
+                    recipeName: 'Soup',
+                    servings: 1,
+                    ingredientCount: 0,
+                },
+            ]);
+            previous.complete();
+        } else {
+            previous.error(new Error('Previous account unavailable'));
+        }
+        await waitForAsyncTasksAsync();
+        expect(favorites.savedIds().size).toBe(0);
+        expect(favorites.message()).toBeNull();
+
+        TestBed.tick();
+        await vi.waitFor(() => {
+            expect([...favorites.savedIds()]).toEqual(['new-recipe']);
+        });
     });
 });
 
