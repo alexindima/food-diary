@@ -7,6 +7,7 @@ using FoodDiary.Modules.Users.Contracts.Commands.UpdateUserByAdministrator;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Users.Application.Tests;
@@ -30,6 +31,29 @@ public sealed class SystemContentOwnerAdministrationTests {
         Assert.Empty(lookup.ReceivedCalls());
         Assert.Empty(writer.ReceivedCalls());
         Assert.Empty(roles.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task Update_RejectsAnOutdatedSecurityVersionWithoutDeactivatingTheAccount() {
+        IUserLookupRepository lookup = Substitute.For<IUserLookupRepository>();
+        IUserWriteRepository writer = Substitute.For<IUserWriteRepository>();
+        IUserRoleCatalogService roles = Substitute.For<IUserRoleCatalogService>();
+        IUserSessionRevocationService sessions = Substitute.For<IUserSessionRevocationService>();
+        var handler = new UpdateUserByAdministratorCommandHandler(lookup, writer, roles, sessions);
+        var user = User.Create("fixture@example.test", "hash");
+        lookup.GetByIdIncludingDeletedAsync(user.Id, CancellationToken.None).Returns(user);
+        var update = new UserAdminUpdateModel(user.Id, IsActive: false, IsEmailConfirmed: null,
+            Roles: null, Language: null, AiInputTokenLimit: null, AiOutputTokenLimit: null,
+            ActorUserId: UserId.New(), UpdatedAtUtc: DateTime.UtcNow, ExpectedSecurityVersion: user.SecurityVersion + 1);
+
+        Result<UserAdminReadModel> result = await handler.Handle(new UpdateUserByAdministratorCommand(update), CancellationToken.None);
+
+        ResultAssert.Failure(result, UserErrors.AdministrationStateChanged.Code);
+        Assert.Multiple(
+            () => Assert.True(user.IsActive),
+            () => Assert.Empty(writer.ReceivedCalls()),
+            () => Assert.Empty(roles.ReceivedCalls()),
+            () => Assert.Empty(sessions.ReceivedCalls()));
     }
 
     [Fact]

@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
 using FoodDiary.Modules.Users.Application.Commands.SetUserManualPremiumGrant;
 using FoodDiary.Modules.Users.Contracts.Commands.SetUserManualPremiumGrant;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -10,6 +11,26 @@ namespace FoodDiary.Modules.Users.Application.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class ManualPremiumGrantTests {
+    [Fact]
+    public async Task Grant_RejectsAnOutdatedSecurityVersionWithoutChangingExistingPremium() {
+        IUserLookupRepository users = Substitute.For<IUserLookupRepository>();
+        IUserWriteRepository writes = Substitute.For<IUserWriteRepository>();
+        var handler = new SetUserManualPremiumGrantCommandHandler(users, writes, TimeProvider.System);
+        var user = User.Create("premium@example.test", "hash");
+        DateTimeOffset previousEnd = DateTimeOffset.UtcNow.AddDays(5);
+        user.SetManualPremiumGrant(previousEnd.UtcDateTime, "Existing grant");
+        users.GetByIdIncludingDeletedAsync(user.Id, CancellationToken.None).Returns(user);
+        var request = new SetUserManualPremiumGrantCommand(user.Id, previousEnd.AddDays(1), "New grant", user.SecurityVersion + 1);
+
+        Result<UserManualPremiumGrantModel> result = await handler.Handle(request, CancellationToken.None);
+
+        ResultAssert.Failure(result, UserErrors.AdministrationStateChanged.Code);
+        Assert.Multiple(
+            () => Assert.Equal(previousEnd.UtcDateTime, user.ManualPremiumEndsAtUtc),
+            () => Assert.Equal("Existing grant", user.ManualPremiumReason),
+            () => Assert.Empty(writes.ReceivedCalls()));
+    }
+
     [Theory]
     [InlineData("past")]
     [InlineData("blank-reason")]

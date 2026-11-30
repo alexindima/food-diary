@@ -9,8 +9,8 @@
     "wikiToolFiles": 227,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1077,
-    "criticalSymbolsWithTestReferences": 1027,
-    "criticalSymbolsWithoutTestReferences": 50,
+    "criticalSymbolsWithTestReferences": 1030,
+    "criticalSymbolsWithoutTestReferences": 47,
     "debtMarkers": 12
   },
   "hotspots": [
@@ -22349,8 +22349,8 @@
       "nonBlankLines": 51,
       "decisionPoints": 4,
       "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 1,
-      "structuralRiskScore": 14.02
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 9.02
     },
     {
       "path": "Modules/Admin/Application/Commands/CreateAdminAchievementDefinition/CreateAdminAchievementDefinitionCommand.cs",
@@ -23629,8 +23629,8 @@
       "nonBlankLines": 18,
       "decisionPoints": 0,
       "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 1,
-      "structuralRiskScore": 7.36
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.36
     },
     {
       "path": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
@@ -23853,8 +23853,8 @@
       "nonBlankLines": 24,
       "decisionPoints": 2,
       "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 1,
-      "structuralRiskScore": 10.48
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 5.48
     },
     {
       "path": "Modules/Admin/Application/Queries/PreviewAdminAiPrompt/PreviewAdminAiPromptQuery.cs",
@@ -59107,9 +59107,11 @@
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
       "line": 19,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
     },
     {
@@ -64074,9 +64076,11 @@
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminMcpAuditStatus/GetAdminMcpAuditStatusQueryHandler.cs",
       "line": 8,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpReadTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
     },
     {
@@ -66072,9 +66076,11 @@
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/LookupAdminMcpUser/LookupAdminMcpUserQueryHandler.cs",
       "line": 13,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpReadTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
     },
     {

@@ -4,6 +4,7 @@ using System.Text.Json;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Admin.Contracts.Models;
 using FoodDiary.Modules.Admin.Contracts.Queries.RunAdminDashboardSmoke;
+using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -17,14 +18,20 @@ namespace FoodDiary.Web.Api.IntegrationTests;
 
 public sealed partial class AdminMcpStandaloneOAuthTests {
     [RequiresDockerTheory]
-    [InlineData(HttpStatusCode.OK, true, false, AdminDashboardSmokeOutcome.Succeeded)]
-    [InlineData(HttpStatusCode.ServiceUnavailable, true, false, AdminDashboardSmokeOutcome.HttpFailure)]
-    [InlineData(HttpStatusCode.OK, false, false, AdminDashboardSmokeOutcome.InvalidResponse)]
-    [InlineData(HttpStatusCode.OK, true, true, AdminDashboardSmokeOutcome.NotRun)]
-    public async Task ConfiguredDashboardProbeUsesASeparateSessionAndLogsOut(HttpStatusCode dashboardStatus, bool dashboardJson,
+    [InlineData(HttpStatusCode.OK, "valid", false, AdminDashboardSmokeOutcome.Succeeded)]
+    [InlineData(HttpStatusCode.ServiceUnavailable, "valid", false, AdminDashboardSmokeOutcome.HttpFailure)]
+    [InlineData(HttpStatusCode.OK, "html", false, AdminDashboardSmokeOutcome.InvalidResponse)]
+    [InlineData(HttpStatusCode.OK, "malformed", false, AdminDashboardSmokeOutcome.InvalidResponse)]
+    [InlineData(HttpStatusCode.OK, "oversized", false, AdminDashboardSmokeOutcome.InvalidResponse)]
+    [InlineData(HttpStatusCode.OK, "abort", false, AdminDashboardSmokeOutcome.TransportFailure)]
+    [InlineData(HttpStatusCode.OK, "timeout", false, AdminDashboardSmokeOutcome.TimedOut)]
+    [InlineData(HttpStatusCode.OK, "no-cookie", false, AdminDashboardSmokeOutcome.NotRun)]
+    [InlineData(HttpStatusCode.OK, "valid", true, AdminDashboardSmokeOutcome.NotRun)]
+    public async Task ConfiguredDashboardProbeUsesASeparateSessionAndLogsOutWhenItAcquiresACookie(HttpStatusCode dashboardStatus, string dashboardBody,
         bool cancel, AdminDashboardSmokeOutcome dashboardOutcome) {
         const string cookieName = "fooddiary.browser";
         const string session = "isolated-session";
+        bool issuesCookie = !string.Equals(dashboardBody, "no-cookie", StringComparison.Ordinal);
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(65));
         using HttpClient browser = CreateClient(WebOrigin, cookies: true);
         CookieIdentity user = await CookieAuthenticationScenario.RegisterAsync(factory, browser);
@@ -44,8 +51,11 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
                 !string.Equals(CookieAuthenticationScenario.Password, credentials.GetProperty("password").GetString(), StringComparison.Ordinal)) {
                 return HttpResults.Unauthorized();
             }
-            context.Response.Cookies.Append(cookieName, session, new CookieOptions { Path = "/" });
-            return HttpResults.Json(new { user = new { id = user.Id, mustChangePassword = false }, roles = Array.Empty<string>() });
+            if (issuesCookie) {
+                context.Response.Cookies.Append(cookieName, session, new CookieOptions { Path = "/" });
+            }
+            string[] roles = string.Equals(dashboardBody, "valid", StringComparison.Ordinal) ? [] : [RoleNames.Premium];
+            return HttpResults.Json(new { user = new { id = user.Id, mustChangePassword = false }, roles });
         });
         upstream.MapGet("/api/v1/dashboard", async (HttpContext context) => {
             string date = context.Request.Query["date"].ToString();
@@ -54,14 +64,23 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
                 !DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) {
                 return HttpResults.Unauthorized();
             }
-            dashboardStarted.SetResult();
-            if (cancel) {
+            dashboardStarted.TrySetResult();
+            if (cancel || string.Equals(dashboardBody, "timeout", StringComparison.Ordinal)) {
                 await Task.Delay(Timeout.InfiniteTimeSpan, context.RequestAborted);
             }
             if (dashboardStatus != HttpStatusCode.OK) {
                 return HttpResults.StatusCode((int)dashboardStatus);
             }
-            return dashboardJson ? HttpResults.Json(new { date = date + "T00:00:00Z", statistics = new { } }) : HttpResults.Content("html", "text/html");
+            if (string.Equals(dashboardBody, "abort", StringComparison.Ordinal)) {
+                context.Abort();
+                return HttpResults.Empty;
+            }
+            return dashboardBody switch {
+                "html" => HttpResults.Content("html", "text/html"),
+                "malformed" => HttpResults.Content("{", "application/json"),
+                "oversized" => HttpResults.Json(new { payload = new string('x', 4 * 1024 * 1024) }),
+                _ => HttpResults.Json(new { date = date + "T00:00:00Z", statistics = new { } }),
+            };
         });
         upstream.MapPost("/api/v1/auth/logout", (HttpContext context) => {
             if (context.Request.Cookies[cookieName] is not session) {
@@ -90,16 +109,29 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
             Task<AdminDashboardSmokeResult> probe = sender.Send(new RunAdminDashboardSmokeQuery(), requestCancellation.Token);
             if (cancel) {
                 await dashboardStarted.Task.WaitAsync(deadline.Token);
+                AdminDashboardSmokeResult concurrent = await sender.Send(new RunAdminDashboardSmokeQuery(), deadline.Token);
+                Assert.Equal(AdminDashboardSmokeOutcome.InProgress, concurrent.Login.Outcome);
                 await requestCancellation.CancelAsync();
                 await Assert.ThrowsAnyAsync<OperationCanceledException>(() => probe);
             } else {
                 AdminDashboardSmokeResult result = await probe;
+                if (!issuesCookie) {
+                    Assert.Multiple(
+                        () => Assert.True(result.Enabled),
+                        () => Assert.False(result.Ready),
+                        () => Assert.Equal(AdminDashboardSmokeOutcome.InvalidResponse, result.Login.Outcome),
+                        () => Assert.Equal(200, result.Login.HttpStatus),
+                        () => Assert.Equal(AdminDashboardSmokeOutcome.NotRun, result.Dashboard.Outcome),
+                        () => Assert.Equal(AdminDashboardSmokeOutcome.NotRun, result.Logout.Outcome));
+                    return;
+                }
                 Assert.Multiple(
                     () => Assert.True(result.Enabled),
                     () => Assert.Equal(dashboardOutcome == AdminDashboardSmokeOutcome.Succeeded, result.Ready),
                     () => Assert.Equal(AdminDashboardSmokeOutcome.Succeeded, result.Login.Outcome),
                     () => Assert.Equal(dashboardOutcome, result.Dashboard.Outcome),
-                    () => Assert.Equal((int)dashboardStatus, result.Dashboard.HttpStatus),
+                    () => Assert.Equal(dashboardOutcome is AdminDashboardSmokeOutcome.TransportFailure or AdminDashboardSmokeOutcome.TimedOut
+                        ? (int?)null : (int)dashboardStatus, result.Dashboard.HttpStatus),
                     () => Assert.Equal(AdminDashboardSmokeOutcome.Succeeded, result.Logout.Outcome),
                     () => Assert.Equal(204, result.Logout.HttpStatus));
             }

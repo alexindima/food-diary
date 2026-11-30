@@ -11,6 +11,19 @@ namespace FoodDiary.Modules.Admin.Infrastructure.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class AdminPersistenceRegistrationTests {
     [Fact]
+    public async Task QaProvisioningRequiresATransactionBeforeTakingLocks() {
+        await using var context = new AdminDbContext(new DbContextOptionsBuilder<AdminDbContext>()
+            .UseNpgsql("Host=localhost;Database=unused")
+            .Options);
+        var repository = new AdminMcpQaAccountRepository(context);
+
+        InvalidOperationException error = await Assert.ThrowsAsync<InvalidOperationException>(() => repository.LockProvisioningSlotsAsync(CancellationToken.None));
+
+        Assert.Equal("QA account provisioning requires an active transaction.", error.Message);
+        Assert.Empty(context.ChangeTracker.Entries());
+    }
+
+    [Fact]
     public void WorkerRegistration_ResolvesOnlyTheAdminCleanupHandler() {
         var services = new ServiceCollection();
         services.AddAdminPersistence().AddAdminMcpDraftCleanup().AddAdminMcpDraftCleanup();

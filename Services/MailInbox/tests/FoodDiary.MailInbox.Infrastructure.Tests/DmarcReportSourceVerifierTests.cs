@@ -110,6 +110,47 @@ public sealed class DmarcReportSourceVerifierTests {
         Assert.Empty(resolver.Queries);
     }
 
+    [Theory]
+    [InlineData("d=google.com; d=google.com; a=rsa-sha256; h=from:content-type")]
+    [InlineData("d=google.com; malformed; a=rsa-sha256; h=from:content-type")]
+    [InlineData("d=google.com; a=rsa-sha256; l=1; h=from:content-type")]
+    public async Task IsVerifiedAsync_WhenSignatureTagsCannotDescribeTheFullReport_DoesNotResolveAKey(string tags) {
+        (byte[] rawMime, StaticDnsResolver resolver) = CreateSignedReport(GoogleSender, GoogleDomain,
+            ["From", "Content-Type", "Content-Transfer-Encoding"], message => {
+                message.Headers.RemoveAll(HeaderId.DkimSignature);
+                message.Headers.Add(HeaderId.DkimSignature, tags);
+            });
+        var verifier = new DmarcReportSourceVerifier(resolver);
+
+        Assert.False(await verifier.IsVerifiedAsync(rawMime, Report, CancellationToken.None));
+        Assert.Empty(resolver.Queries);
+    }
+
+    [Fact]
+    public async Task IsVerifiedAsync_WhenTooManySignaturesArePresent_DoesNotResolveAKey() {
+        (byte[] rawMime, StaticDnsResolver resolver) = CreateSignedReport(GoogleSender, GoogleDomain,
+            ["From", "Content-Type", "Content-Transfer-Encoding"], static message => {
+                for (int index = 0; index < 8; index++) {
+                    message.Headers.Add(HeaderId.DkimSignature, "d=google.com; a=rsa-sha256; h=from:content-type");
+                }
+            });
+        var verifier = new DmarcReportSourceVerifier(resolver);
+
+        Assert.False(await verifier.IsVerifiedAsync(rawMime, Report, CancellationToken.None));
+        Assert.Empty(resolver.Queries);
+    }
+
+    [Fact]
+    public async Task IsVerifiedAsync_WhenResolverFails_LeavesReportUnverified() {
+        (byte[] rawMime, StaticDnsResolver resolver) = CreateSignedReport(GoogleSender, GoogleDomain,
+            ["From", "Content-Type", "Content-Transfer-Encoding"]);
+        resolver.Failure = new IOException("Synthetic resolver failure");
+        var verifier = new DmarcReportSourceVerifier(resolver);
+
+        Assert.False(await verifier.IsVerifiedAsync(rawMime, Report, CancellationToken.None));
+        Assert.Equal($"{Selector}._domainkey.{GoogleDomain}", Assert.Single(resolver.Queries));
+    }
+
     private static (byte[] RawMime, StaticDnsResolver Resolver) CreateSignedReport(
         string from,
         string domain,
@@ -141,6 +182,7 @@ public sealed class DmarcReportSourceVerifierTests {
     [ExcludeFromCodeCoverage]
     private sealed class StaticDnsResolver(string record) : IDnsResolver {
         public List<string> Queries { get; } = [];
+        public Exception? Failure { get; set; }
 
         public DnsTxtResponse QueryTxt(string domain, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
@@ -148,7 +190,7 @@ public sealed class DmarcReportSourceVerifierTests {
         public Task<DnsTxtResponse> QueryTxtAsync(string domain, CancellationToken cancellationToken = default) {
             cancellationToken.ThrowIfCancellationRequested();
             Queries.Add(domain.TrimEnd('.'));
-            return Task.FromResult(new DnsTxtResponse([record]));
+            return Failure is { } exception ? Task.FromException<DnsTxtResponse>(exception) : Task.FromResult(new DnsTxtResponse([record]));
         }
     }
 }

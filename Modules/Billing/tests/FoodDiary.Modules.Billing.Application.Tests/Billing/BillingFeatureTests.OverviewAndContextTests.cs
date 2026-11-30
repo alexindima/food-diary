@@ -1,7 +1,9 @@
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Mediator;
+using FoodDiary.Modules.Billing.Application.Abstractions.Common;
 using FoodDiary.Modules.Users.Contracts.Queries.CheckUserAccess;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfile;
+using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfileIncludingDeleted;
 using FoodDiary.Results;
 using FoodDiary.Modules.Billing.Application.Queries.GetBillingOverview;
 using FoodDiary.Modules.Billing.Application.Queries.GetUserPremiumForSupport;
@@ -19,6 +21,30 @@ using System.Globalization;
 namespace FoodDiary.Modules.Billing.Application.Tests.Billing;
 
 public partial class BillingFeatureTests {
+
+    [Theory]
+    [InlineData("invalid")]
+    [InlineData("missing")]
+    [InlineData("deleted")]
+    public async Task GetUserPremiumForSupport_DoesNotReadSubscriptionsForUnavailableAccounts(string accountState) {
+        var userId = UserId.New();
+        using var cancellation = new CancellationTokenSource();
+        ISender users = Substitute.For<ISender>();
+        IBillingSubscriptionReadModelRepository subscriptions = Substitute.For<IBillingSubscriptionReadModelRepository>();
+        var profile = new GetUserBillingProfileIncludingDeletedQuery(userId);
+        users.Send(profile, cancellation.Token).Returns(accountState is "deleted"
+            ? new UserBillingProfileModel(userId, "deleted@example.test", IsActive: false, IsDeleted: true, HasPaidPremium: true,
+                PremiumTrialStartedAtUtc: null, PremiumTrialEndsAtUtc: null)
+            : null);
+        var handler = new GetUserPremiumForSupportQueryHandler(users, subscriptions, new FixedDateTimeProvider(Now));
+
+        UserPremiumSupportModel? result = await handler.Handle(
+            new GetUserPremiumForSupportQuery(accountState is "invalid" ? Guid.Empty : userId.Value), cancellation.Token);
+
+        Assert.Null(result);
+        await users.Received(accountState is "invalid" ? 0 : 1).Send(profile, cancellation.Token);
+        Assert.Empty(subscriptions.ReceivedCalls());
+    }
 
     [Theory]
     [InlineData(0, false)]

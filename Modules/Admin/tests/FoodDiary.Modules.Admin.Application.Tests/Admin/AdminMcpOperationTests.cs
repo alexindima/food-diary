@@ -2,16 +2,19 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
+using FoodDiary.Modules.Admin.Application.Abstractions.Models;
 using FoodDiary.Modules.Admin.Application.Commands.ConfirmAdminMcpOperation;
 using FoodDiary.Modules.Admin.Application.Commands.PrepareAdminMcpOperation;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminMcpOperation;
 using FoodDiary.Modules.Admin.Contracts.Commands.ConfirmAdminMcpOperation;
 using FoodDiary.Modules.Admin.Contracts.Commands.PrepareAdminMcpOperation;
+using FoodDiary.Modules.Admin.Contracts.Errors;
 using FoodDiary.Modules.Admin.Contracts.Models;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpOperation;
 using FoodDiary.Modules.Admin.Domain.Entities;
 using FoodDiary.Modules.Users.Contracts.Commands.SetUserManualPremiumGrant;
 using FoodDiary.Modules.Users.Contracts.Commands.UpdateUserByAdministrator;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserAdministrationState;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -19,6 +22,7 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Admin.Application.Tests.Admin;
 
+[ExcludeFromCodeCoverage]
 public sealed class AdminMcpOperationTests {
     private static readonly DateTimeOffset Now = new(2026, 11, 29, 12, 0, 0, TimeSpan.Zero);
     private readonly UserId _actor = UserId.New();
@@ -26,6 +30,56 @@ public sealed class AdminMcpOperationTests {
     private readonly ISender _users = Substitute.For<ISender>();
     private readonly IAdminMcpOperationRepository _operations = Substitute.For<IAdminMcpOperationRepository>();
     private readonly IPostCommitActionQueue _postCommit = Substitute.For<IPostCommitActionQueue>();
+
+    [Theory]
+    [InlineData(true, false, AdminMcpOperationKind.DeactivateAccount, "Support", null, "AdminMcp.InvalidActor", null)]
+    [InlineData(false, true, AdminMcpOperationKind.DeactivateAccount, "Support", null, "Validation.Invalid", "userId")]
+    [InlineData(false, false, AdminMcpOperationKind.DeactivateAccount, "  ", null, "Validation.Invalid", "reason")]
+    [InlineData(false, false, AdminMcpOperationKind.DeactivateAccount, "Support", 1, "Validation.Invalid", "premiumEndsAtUtc")]
+    [InlineData(false, false, AdminMcpOperationKind.ExtendManualPremium, "Support", 0, "Validation.Invalid", "premiumEndsAtUtc")]
+    [InlineData(false, false, (AdminMcpOperationKind)(-1), "Support", null, "Validation.Invalid", "kind")]
+    public async Task Prepare_RejectsInvalidRequestsBeforeLookingUpTheAccount(bool emptyActor, bool emptyTarget,
+        AdminMcpOperationKind kind, string reason, int? minutes, string code, string? field) {
+        var handler = new PrepareAdminMcpOperationCommandHandler(_users, _operations, new FixedClock(Now));
+        var request = new PrepareAdminMcpOperationCommand(emptyActor ? Guid.Empty : _actor.Value,
+            emptyTarget ? Guid.Empty : _target.Value, kind, reason, minutes is { } value ? Now.AddMinutes(value) : null);
+
+        Error error = ResultAssert.Failure(await handler.Handle(request, CancellationToken.None), code);
+
+        Assert.Equal(field, error.Details?.Keys.Single());
+        Assert.Empty(_users.ReceivedCalls());
+        Assert.Empty(_operations.ReceivedCalls());
+    }
+
+    [Theory]
+    [InlineData(false, false, false, true)]
+    [InlineData(true, true, false, true)]
+    [InlineData(true, false, true, true)]
+    [InlineData(true, false, false, false)]
+    public async Task Prepare_RejectsMissingOrIneligibleDeactivationTargets(bool exists, bool owner, bool self, bool active) {
+        UserId targetId = self ? _actor : _target;
+        _users.Send(new GetUserAdministrationStateQuery(targetId), CancellationToken.None)
+            .Returns(exists ? Target() with { UserId = targetId, IsOwner = owner, IsActive = active } : null);
+        var handler = new PrepareAdminMcpOperationCommandHandler(_users, _operations, new FixedClock(Now));
+
+        Result<AdminMcpOperationModel> result = await handler.Handle(new PrepareAdminMcpOperationCommand(
+            _actor.Value, targetId.Value, AdminMcpOperationKind.DeactivateAccount, "Support", PremiumEndsAtUtc: null), CancellationToken.None);
+
+        Error error = ResultAssert.Failure(result, exists ? "Validation.Invalid" : UserErrors.NotFound(targetId).Code);
+        Assert.Equal(exists ? ErrorKind.Validation : ErrorKind.NotFound, error.Kind);
+        Assert.Empty(_operations.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task Prepare_ShortPremiumGrantSetsTheApprovalDeadline() {
+        DateTimeOffset end = Now.AddMinutes(2).ToOffset(TimeSpan.FromHours(4));
+        AdminMcpOperation operation = await PrepareAsync(Target(), AdminMcpOperationKind.ExtendManualPremium, end);
+
+        Assert.Multiple(
+            () => Assert.Equal(end.ToUniversalTime(), operation.ExpiresAtUtc),
+            () => Assert.Equal(TimeSpan.Zero, operation.ExpiresAtUtc.Offset),
+            () => Assert.Equal(end.ToUniversalTime(), operation.PremiumEndsAtUtc));
+    }
 
     [Fact]
     public async Task Prepare_RejectsReducingManualPremium() {
@@ -109,6 +163,65 @@ public sealed class AdminMcpOperationTests {
         await _users.DidNotReceive().Send(Arg.Any<UpdateUserByAdministratorCommand>(), Arg.Any<CancellationToken>());
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Confirm_RequiresAnActorAndAnOwnedOperation(bool missingActor) {
+        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, Substitute.For<IAuditLogger>(), _postCommit, new FixedClock(Now));
+        var request = new ConfirmAdminMcpOperationCommand(missingActor ? Guid.Empty : _actor.Value, Guid.NewGuid());
+
+        ResultAssert.Failure(await handler.Handle(request, CancellationToken.None),
+            missingActor ? AdminMcpOperationErrors.InvalidActor.Code : AdminMcpOperationErrors.NotFound.Code);
+        Assert.Empty(_users.ReceivedCalls());
+        Assert.Empty(_postCommit.ReceivedCalls());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Confirm_HandlesOwnerCommandFailureWithoutApplyingOrAuditing(bool missingUser) {
+        UserAdministrationStateModel before = Target();
+        AdminMcpOperation operation = await PrepareAsync(before, AdminMcpOperationKind.DeactivateAccount);
+        var expectedUpdate = new UserAdminUpdateModel(_target, IsActive: false, IsEmailConfirmed: null, Roles: null,
+            Language: null, AiInputTokenLimit: null, AiOutputTokenLimit: null, _actor, Now.UtcDateTime, before.SecurityVersion);
+        Error error = missingUser ? UserErrors.NotFound(_target) : new Error("Users.UpdateRejected", "Update rejected.");
+        _users.Send(new UpdateUserByAdministratorCommand(expectedUpdate), CancellationToken.None).Returns(Result.Failure<UserAdminReadModel>(error));
+        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, Substitute.For<IAuditLogger>(), _postCommit, new FixedClock(Now));
+
+        Result<AdminMcpOperationModel> result = await handler.Handle(new ConfirmAdminMcpOperationCommand(_actor.Value, operation.Id), CancellationToken.None);
+
+        if (missingUser) {
+            Assert.Equal(AdminMcpOperationStatus.Stale, ResultAssert.Success(result).Status);
+        } else {
+            Assert.Equal(error, ResultAssert.Failure(result, error.Code));
+        }
+        Assert.Multiple(
+            () => Assert.Equal(missingUser, operation.IsStale),
+            () => Assert.Null(operation.AppliedAtUtc),
+            () => Assert.Empty(_postCommit.ReceivedCalls()));
+        await _users.Received(1).Send(new UpdateUserByAdministratorCommand(expectedUpdate), CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task Confirm_RechecksExpiryAfterReadingTarget() {
+        UserAdministrationStateModel target = Target();
+        AdminMcpOperation operation = await PrepareAsync(target, AdminMcpOperationKind.DeactivateAccount);
+        var clock = new FixedClock(Now);
+        _users.Send(new GetUserAdministrationStateQuery(_target), CancellationToken.None).Returns(_ => {
+            clock.UtcNow = operation.ExpiresAtUtc;
+            return target;
+        });
+        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, Substitute.For<IAuditLogger>(), _postCommit, clock);
+
+        AdminMcpOperationModel result = ResultAssert.Success(await handler.Handle(
+            new ConfirmAdminMcpOperationCommand(_actor.Value, operation.Id), CancellationToken.None));
+
+        Assert.Equal(AdminMcpOperationStatus.Expired, result.Status);
+        Assert.Null(operation.AppliedAtUtc);
+        Assert.Empty(_postCommit.ReceivedCalls());
+        await _users.DidNotReceive().Send(Arg.Any<UpdateUserByAdministratorCommand>(), Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task Status_OnlyPreparingOperatorCanReadOperation() {
         AdminMcpOperation operation = await PrepareAsync(Target(), AdminMcpOperationKind.DeactivateAccount);
@@ -118,6 +231,28 @@ public sealed class AdminMcpOperationTests {
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorKind.NotFound, result.Error.Kind);
+    }
+
+    [Theory]
+    [InlineData(true, false, AdminMcpOperationStatus.Expired)]
+    [InlineData(false, false, AdminMcpOperationStatus.Pending)]
+    [InlineData(false, true, AdminMcpOperationStatus.Stale)]
+    public async Task Status_RefreshesPendingApprovalsAndOnlyPendingApprovals(bool expired, bool targetChanged, AdminMcpOperationStatus expected) {
+        UserAdministrationStateModel target = Target();
+        AdminMcpOperation operation = await PrepareAsync(target, AdminMcpOperationKind.DeactivateAccount);
+        _users.ClearReceivedCalls();
+        _users.Send(new GetUserAdministrationStateQuery(_target), CancellationToken.None)
+            .Returns(targetChanged ? target with { SecurityVersion = target.SecurityVersion + 1 } : target);
+        _operations.FindAsync(_actor, operation.Id, CancellationToken.None).Returns(new AdminMcpOperationReadModel(operation.Id,
+            _target, target.Email, target.IsActive, target.SecurityVersion, TargetManualPremiumEndsAtUtc: null, operation.Reason,
+            PremiumEndsAtUtc: null, operation.ExpiresAtUtc, AppliedAtUtc: null, IsStale: false));
+        var handler = new GetAdminMcpOperationQueryHandler(_operations, _users, new FixedClock(expired ? operation.ExpiresAtUtc : Now));
+
+        AdminMcpOperationModel result = ResultAssert.Success(await handler.Handle(new GetAdminMcpOperationQuery(_actor.Value, operation.Id), CancellationToken.None));
+
+        Assert.Equal(expected, result.Status);
+        Assert.False(operation.IsStale);
+        await _users.Received(expired ? 0 : 1).Send(new GetUserAdministrationStateQuery(_target), CancellationToken.None);
     }
 
     private async Task<AdminMcpOperation> PrepareAsync(UserAdministrationStateModel snapshot, AdminMcpOperationKind kind, DateTimeOffset? end = null) {
@@ -138,7 +273,10 @@ public sealed class AdminMcpOperationTests {
     private UserAdministrationStateModel Target(DateTimeOffset? premiumEndsAtUtc = null) =>
         new(_target, "account@example.com", IsActive: true, IsOwner: false, SecurityVersion: 5, premiumEndsAtUtc);
 
+    [ExcludeFromCodeCoverage]
     private sealed class FixedClock(DateTimeOffset now) : TimeProvider {
-        public override DateTimeOffset GetUtcNow() => now;
+        public DateTimeOffset UtcNow { get; set; } = now;
+
+        public override DateTimeOffset GetUtcNow() => UtcNow;
     }
 }

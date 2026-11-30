@@ -6,6 +6,32 @@ namespace FoodDiary.Modules.Admin.Domain.Tests.Domain;
 [ExcludeFromCodeCoverage]
 public class AdminInvariantTests {
     [Fact]
+    public void QaAccount_RejectsASecondReservationWhilePending() {
+        DateTimeOffset now = new(2026, 11, 30, 0, 0, 0, TimeSpan.Zero);
+        var actor = UserId.New();
+        var account = AdminMcpQaAccount.Reserve(1, actor, now);
+        Guid operationId = account.OperationId;
+
+        Assert.Throws<InvalidOperationException>(() => account.Prepare(UserId.New(), now.AddMinutes(14)));
+
+        Assert.Multiple(
+            () => Assert.Equal(actor, account.ActorUserId),
+            () => Assert.Equal(operationId, account.OperationId),
+            () => Assert.Equal(now.AddMinutes(15), account.ExpiresAtUtc));
+    }
+
+    [Fact]
+    public void QaAccount_RejectsApplyingAtTheExpirationBoundary() {
+        DateTimeOffset now = new(2026, 11, 30, 0, 0, 0, TimeSpan.Zero);
+        var account = AdminMcpQaAccount.Reserve(1, UserId.New(), now);
+
+        Assert.Throws<InvalidOperationException>(() => account.Apply(UserId.New(), account.ExpiresAtUtc));
+
+        Assert.Null(account.UserId);
+        Assert.Null(account.AppliedAtUtc);
+    }
+
+    [Fact]
     public void AdminImpersonationSession_Start_WithValidValues_NormalizesFieldsAndTimestamp() {
         var actorUserId = UserId.New();
         var targetUserId = UserId.New();
