@@ -8,11 +8,12 @@ const require = createRequire(new URL('../../../FoodDiary.Web.Client/package.jso
 const { parse } = require('yaml');
 const workflow = file => parse(readFileSync(new URL(`../../../.github/workflows/${file}`, import.meta.url), 'utf8'));
 
-test('PR, mainline and scheduled CI automatically run every web quality engine', () => {
+test('PR, mainline and manual CI run every web quality engine', () => {
     const caller = workflow('ci-tests.yml');
     assert.ok(Object.hasOwn(caller.on, 'pull_request'));
     assert.ok(caller.on.push.branches.includes('master'));
-    assert.ok(caller.on.schedule.length);
+    assert.ok(Object.hasOwn(caller.on, 'workflow_dispatch'));
+    assert.equal(Object.hasOwn(caller.on, 'schedule'), false);
     assert.equal(caller.jobs['web-guidance'].uses, './.github/workflows/web-quality.yml');
     const called = workflow('web-quality.yml');
     assert.ok(Object.hasOwn(called.on, 'workflow_call'));
