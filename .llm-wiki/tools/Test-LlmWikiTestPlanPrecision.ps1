@@ -58,9 +58,28 @@ try {
     $ownerImport = "import './generator.mjs';"
     [IO.File]::WriteAllText((Join-Path $historyFixture $oldSource), 'export const version = 1;')
     [IO.File]::WriteAllLines((Join-Path $historyFixture $oldTest), [string[]]@($testHeader, $ownerImport))
+    $oldAngularTest = 'FoodDiary.Web.Client/src/app/history.spec.ts'
+    $newAngularTest = 'FoodDiary.Web.Client/src/app/current-only.spec.ts'
+    $oldBrowserTest = 'FoodDiary.Web.Client/e2e/client-smoke/history.spec.ts'
+    $unsupportedAngularTest = 'FoodDiary.Web.Client/projects/fd-webmcp/src/lib/unsupported.spec.ts'
+    $oldBackendTest = 'Tooling/tests/History.Tests/Nested/HistoryTests.cs'
+    $oldBackendProject = 'Tooling/tests/History.Tests/History.Tests.csproj'
+    $newBackendProject = 'Tooling/tests/History.Tests/Replacement.Tests.csproj'
+    $oldFrontendPackage = '{"scripts":{"test:ci":"ng test --watch=false","test:e2e:client:smoke":"playwright test -c playwright.client.smoke.config.ts"}}'
+    $oldFrontendWorkspace = '{"projects":{"food-diary-web-client":{"architect":{"test":{"builder":"@angular/build:unit-test"}}}}}'
+    $frontendPackagePath = 'FoodDiary.Web.Client/package.json'
+    $frontendWorkspacePath = 'FoodDiary.Web.Client/angular.json'
+    [IO.File]::WriteAllText((Join-Path $historyFixture $frontendPackagePath), $oldFrontendPackage)
+    [IO.File]::WriteAllText((Join-Path $historyFixture $frontendWorkspacePath), $oldFrontendWorkspace)
+    $historicalTests = @($oldAngularTest, $oldBrowserTest, $unsupportedAngularTest, $oldBackendTest, $oldBackendProject)
+    foreach ($testPath in $historicalTests) {
+        $absolute = Join-Path $historyFixture $testPath
+        $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($absolute))
+        [IO.File]::WriteAllText($absolute, '')
+    }
     git -C $historyFixture init --quiet
     if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the Node history fixture.' }
-    git -C $historyFixture add -- $oldSource $oldTest
+    git -C $historyFixture add -- $oldSource $oldTest $frontendPackagePath $frontendWorkspacePath @historicalTests
     if ($LASTEXITCODE -ne 0) { throw 'Could not stage the Node history fixture.' }
     git -C $historyFixture -c user.name='LLM Wiki' -c user.email='llm-wiki@example.invalid' -c commit.gpgsign=false commit --quiet -m baseline
     if ($LASTEXITCODE -ne 0) { throw 'Could not record the Node history fixture baseline.' }
@@ -68,6 +87,11 @@ try {
     if ($LASTEXITCODE -ne 0 -or $historyHead -notmatch '^[a-f0-9]{40}$') { throw 'Could not resolve the Node history fixture baseline.' }
     [IO.File]::WriteAllLines((Join-Path $historyFixture $oldTest), [string[]]@($testHeader, "import './unrelated.mjs';"))
     [IO.File]::WriteAllLines((Join-Path $historyFixture $newTest), [string[]]@($testHeader, $ownerImport))
+    [IO.File]::WriteAllText((Join-Path $historyFixture $frontendPackagePath), '{"scripts":{"test:ci:app":"ng test food-diary-web-client --watch=false"}}')
+    [IO.File]::WriteAllText((Join-Path $historyFixture $frontendWorkspacePath), $oldFrontendWorkspace.Replace('@angular/build:unit-test', 'current:test-builder'))
+    foreach ($testPath in $historicalTests) { [IO.File]::Delete((Join-Path $historyFixture $testPath)) }
+    [IO.File]::WriteAllText((Join-Path $historyFixture $newAngularTest), '')
+    [IO.File]::WriteAllText((Join-Path $historyFixture $newBackendProject), '')
     $historyTool = Join-Path $historyTools 'Get-LlmWikiTestPlan.ps1'
     & {
         . (Join-Path $historyTools 'LlmWikiVerificationReceipts.ps1')
@@ -107,6 +131,41 @@ try {
     if (($liveNodePlan.focusedTestFiles -join ',') -ne $newTest) { throw 'Live Node discovery stopped using worktree files.' }
     if ($liveNodePlan.commands[0].status -ne 'satisfied' -or $liveNodePlan.commands[0].receipt.source -ne 'executedChecks') {
         throw 'Live test plan stopped accepting request-scoped executed checks.'
+    }
+    $historicalAngularPlan = & $historyTool @toolingArguments -HeadRef $historyHead -ChangedPath @($oldAngularTest, $newAngularTest) -Format Json | ConvertFrom-Json
+    if (($historicalAngularPlan.focusedTestFiles -join ',') -ne $oldAngularTest -or
+        ($historicalAngularPlan.commands.command -join ',') -ne 'cd FoodDiary.Web.Client && npm run test:ci -- food-diary-web-client --include=src/app/history.spec.ts') {
+        throw 'Historical Angular planning used live test files or an npm script or builder from the worktree.'
+    }
+    $historicalBackendPlan = & $historyTool @toolingArguments -HeadRef $historyHead -ChangedPath $oldBackendTest -Format Json | ConvertFrom-Json
+    if (($historicalBackendPlan.commands.command -join ',') -ne "dotnet test $oldBackendProject --no-restore") {
+        throw 'Historical .NET planning did not use the owning project in the selected revision.'
+    }
+    $historicalBrowserPlan = & $historyTool @toolingArguments -HeadRef $historyHead -ChangedPath $oldBrowserTest -Format Json | ConvertFrom-Json
+    if (($historicalBrowserPlan.commands.command -join ',') -ne 'cd FoodDiary.Web.Client && npm run test:e2e:client:smoke -- e2e/client-smoke/history.spec.ts') {
+        throw 'Historical Playwright planning did not verify its spec and npm script in the selected revision.'
+    }
+    $unsupportedPlan = & $historyTool @toolingArguments -HeadRef $historyHead -ChangedPath $unsupportedAngularTest -Format Json | ConvertFrom-Json
+    if (@($unsupportedPlan.commands).Count -gt 0 -or ($unsupportedPlan.warnings -join ' ') -notmatch 'No verified Angular test runner') {
+        throw 'A historical Angular spec with no verified runner did not produce an explicit warning.'
+    }
+    $liveIdentityPath = Join-Path $historyFixture 'FoodDiary.Web.Client/src/app/interceptor/auth.interceptor.ts'
+    $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($liveIdentityPath))
+    [IO.File]::WriteAllText($liveIdentityPath, 'export const currentOnly = true;')
+    $historicalIntentArguments = @{} + $toolingArguments
+    $historicalIntentArguments.DiffInput = [pscustomobject]@{
+        scopes = @('Tooling', 'Frontend', 'Tests')
+        modules = @()
+        focusedTests = @()
+        recommendedChecks = @()
+        changedPaths = @($oldTest, $oldAngularTest, $oldBackendTest)
+    }
+    foreach ($intent in @('Fix active sessions', 'Audit the whole repository for reliability, security, and architecture')) {
+        $pinnedScopePlan = & $historyTool @historicalIntentArguments -HeadRef $historyHead -Intent $intent -Format Json | ConvertFrom-Json
+        $changedTests = @($pinnedScopePlan.focusedTestDetails | Where-Object reason -eq 'changed-test' | ForEach-Object path)
+        if (@($historicalIntentArguments.DiffInput.changedPaths | Where-Object { $_ -notin $changedTests }).Count -gt 0) {
+            throw "Intent '$intent' suppressed the selected revision's changed tests."
+        }
     }
 } finally {
     if (Test-Path -LiteralPath $historyFixture -PathType Container) { Remove-Item -LiteralPath $historyFixture -Recurse -Force }

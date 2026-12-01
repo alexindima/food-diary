@@ -60,10 +60,24 @@ param($Action,$Query,$ChangeType,$Limit,$Format,[switch]$SkipRefresh,[string[]]$
                 $probe = Join-Path $fixture 'probe.ps1'
                 @'
 param($Wiki)
-$ErrorActionPreference='Stop'
-$env:GIT_CONFIG_COUNT='1';$env:GIT_CONFIG_KEY_0='fixture.key';$env:GIT_CONFIG_VALUE_0='original'
+$ErrorActionPreference = 'Stop'
+$env:GIT_CONFIG_COUNT = '1'
+$env:GIT_CONFIG_KEY_0 = 'fixture.key'
+$env:GIT_CONFIG_VALUE_0 = 'original'
+# This child can inherit indexed Git configuration from its launcher.
+Remove-Item -LiteralPath Env:GIT_CONFIG_KEY_1,Env:GIT_CONFIG_VALUE_1 -ErrorAction SilentlyContinue
 & $Wiki help *> $null
-if ($env:GIT_CONFIG_COUNT -cne '1' -or $env:GIT_CONFIG_KEY_0 -cne 'fixture.key' -or $env:GIT_CONFIG_VALUE_0 -cne 'original' -or (Test-Path Env:GIT_CONFIG_KEY_1)) { throw 'Wiki reliability: facade must restore the caller Git environment.' }
+if ($env:GIT_CONFIG_COUNT -cne '1' -or $env:GIT_CONFIG_KEY_0 -cne 'fixture.key' -or $env:GIT_CONFIG_VALUE_0 -cne 'original' -or
+    (Test-Path Env:GIT_CONFIG_KEY_1) -or (Test-Path Env:GIT_CONFIG_VALUE_1)) {
+    throw 'Wiki reliability: facade must restore the caller Git environment with an unused slot.'
+}
+$env:GIT_CONFIG_KEY_1 = 'fixture.reserved'
+$env:GIT_CONFIG_VALUE_1 = 'preserved'
+& $Wiki help *> $null
+if ($env:GIT_CONFIG_COUNT -cne '1' -or $env:GIT_CONFIG_KEY_0 -cne 'fixture.key' -or $env:GIT_CONFIG_VALUE_0 -cne 'original' -or
+    $env:GIT_CONFIG_KEY_1 -cne 'fixture.reserved' -or $env:GIT_CONFIG_VALUE_1 -cne 'preserved') {
+    throw 'Wiki reliability: facade must restore the caller Git environment with a reserved slot.'
+}
 '@ | Set-Content $probe
                 $child = Start-Fixture $probe @('-Wiki', (Join-Path $repositoryRoot '.llm-wiki/wiki.ps1')); $children.Add($child)
                 $result = Finish-Fixture $child

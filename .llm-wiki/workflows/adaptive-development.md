@@ -248,14 +248,19 @@ The router selects one FoodDiary-specific profile:
 | `bug` | corrective behavior in one bounded flow | research, implementation, focused tests, diff, `verify-fast`; strict publication verification stays in hooks and CI |
 | `pattern-extension` | grounded extension of a current, tested repository precedent, including an analogous additive API or migration | precedent brief, compatibility delta, implementation, focused parity tests, `verify-strict-affected` |
 | `test-only` | grounded additions or strengthening inside test sources/fixtures only | coverage brief, test implementation, focused test execution, affected refresh plus `verify-fast` |
-
-For a test-only route with an exact test path, the coverage brief also emits
-`coverage-plan`. This provides focused XPlat and dotCover commands and keeps
-production security/privacy context as behavior-under-test evidence rather than
-escalating the unchanged production boundary.
 | `feature` | new behavior or a cross-cutting product slice | research, design, implementation phases, conformance-aware review, full verify |
 | `critical` | auth, credentials, identity/private data, payments, migrations, providers, email/invitations, configuration, or delivery boundaries | research, decision checkpoint, design, governed workspace, full verify, independent critique |
 | `architectural` | project references, DI/ownership boundaries, module topology, or durable architecture constraints | research, decision checkpoint, design, governed workspace, conformance, independent critique |
+
+Test-only routing includes Node test sources. Their coverage brief uses
+`test-plan` for the runnable checks. For other test-only paths, the brief also
+calls `coverage-plan`, which provides focused XPlat and dotCover commands for
+.NET projects and uses the configured runner for frontend paths.
+
+A grounded developer-tooling bug stays on the compact route across PowerShell
+and Development MCP C# files. A requested boundary change, an ADR trigger, or a
+dependency violation escalates it to architectural review. Module ownership
+mentioned as the subject of a diagnostic follows the tooling bug route.
 
 The profile is a routing decision, not a waiver. Actual diff evidence may elevate it.
 Run `develop` again with changed paths, or use `diff` and `task-refresh`, when the

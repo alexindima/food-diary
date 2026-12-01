@@ -41,6 +41,9 @@ $testSourceContents = [Collections.Generic.Dictionary[string,string]]::new([Stri
 $nativeScanner = $null
 $moduleTestRoots = @(Get-LlmWikiModuleTestRoots -RepositoryRoot $repositoryRoot)
 $useWorktreeEvidence = Test-LlmWikiWorkspaceHeadRef -HeadRef $HeadRef
+$historicalHead = if (-not $useWorktreeEvidence) {
+    Resolve-LlmWikiCommitRef -RepositoryRoot $repositoryRoot -Ref $HeadRef
+}
 $verificationReceipts = @(if ($useWorktreeEvidence) { Get-LlmWikiVerificationReceipts $repositoryRoot })
 $worktreeExecutedChecks = @(if ($useWorktreeEvidence) { $ExecutedCheck })
 Write-TestPlanTiming 'initialization-and-receipts'
@@ -53,7 +56,7 @@ $queryCacheEntry = $null
 $cacheEligible = $Format -eq 'Json' -and $null -eq $DiffInput -and $null -eq $PolicyInput -and $null -eq $FrontendContractsInput
 if ($cacheEligible) {
     $queryCacheEntry = Get-LlmWikiQueryCacheEntry -RepositoryRoot $repositoryRoot -Namespace 'test-plan' -Arguments @{
-        BaseRef = $BaseRef; HeadRef = $HeadRef; ChangedPath = @($ChangedPath)
+        BaseRef = $BaseRef; HeadRef = $(if ($historicalHead) { $historicalHead } else { $HeadRef }); ChangedPath = @($ChangedPath)
         ProposedPath = @($ProposedPath); Intent = $Intent; Compact = [bool]$Compact; Limit = $Limit
         VerificationReceipts = $validReceiptFingerprint; ExecutedCheck = $worktreeExecutedChecks; NoBaseline = [bool]$NoBaseline
         CompiledIndexSource = $CompiledIndexSource
@@ -61,10 +64,48 @@ if ($cacheEligible) {
     $cachedTestPlan = Read-LlmWikiQueryCache -Entry $queryCacheEntry
     if ($null -ne $cachedTestPlan) { Write-Output $cachedTestPlan; exit 0 }
 }
-$frontendPackage = Get-Content -LiteralPath (Join-Path $repositoryRoot 'FoodDiary.Web.Client/package.json') -Raw | ConvertFrom-Json
-$frontendWorkspace = Get-Content -LiteralPath (Join-Path $repositoryRoot 'FoodDiary.Web.Client/angular.json') -Raw | ConvertFrom-Json
+$historicalFiles = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+$historicalWarnings = [Collections.Generic.List[string]]::new()
+if ($historicalHead) {
+    foreach ($file in Invoke-LlmWikiGitPathList -RepositoryRoot $repositoryRoot -Arguments @('ls-tree', '--full-tree', '-r', '--name-only', $historicalHead, '--')) {
+        $null = $historicalFiles.Add($file)
+    }
+}
+function Test-LlmWikiPlanFile([string]$Path) {
+    $relativePath = ConvertTo-LlmWikiRepositoryPath $Path
+    if ($historicalHead) { return $historicalFiles.Contains($relativePath) }
+    return Test-Path -LiteralPath (Join-Path $repositoryRoot $relativePath) -PathType Leaf
+}
+function Get-LlmWikiPlanSource([string]$Path) {
+    $relativePath = ConvertTo-LlmWikiRepositoryPath $Path
+    if (-not (Test-LlmWikiPlanFile $relativePath)) { return }
+    if ($historicalHead) {
+        return (Invoke-LlmWikiGitCommand -RepositoryRoot $repositoryRoot -Arguments @('cat-file', 'blob', ($historicalHead + ':' + $relativePath))).StandardOutput
+    }
+    [IO.File]::ReadAllText((Join-Path $repositoryRoot $relativePath))
+}
+function Get-LlmWikiHistoricalDirectoryFiles([string]$Directory, [switch]$Recurse) {
+    $directoryPath = (ConvertTo-LlmWikiRepositoryPath $Directory).TrimEnd('/')
+    $prefix = if ($directoryPath) { "$directoryPath/" } else { '' }
+    foreach ($path in $historicalFiles) {
+        if ($path.StartsWith($prefix, [StringComparison]::Ordinal) -and
+            ($Recurse -or -not $path.Substring($prefix.Length).Contains('/'))) { $path }
+    }
+}
+function Get-LlmWikiRunnerProperty([object]$Manifest, [string[]]$Names) {
+    foreach ($name in $Names) {
+        if ($null -eq $Manifest -or -not $Manifest.PSObject.Properties[$name]) { return }
+        $Manifest = $Manifest.PSObject.Properties[$name].Value
+    }
+    $Manifest
+}
+$frontendPackage = Get-LlmWikiPlanSource 'FoodDiary.Web.Client/package.json' | ConvertFrom-Json
+$frontendWorkspace = Get-LlmWikiPlanSource 'FoodDiary.Web.Client/angular.json' | ConvertFrom-Json
+$frontendScripts = Get-LlmWikiRunnerProperty $frontendPackage 'scripts'
 $common = @{ BaseRef = $BaseRef; Format = 'Json' }
-if ($PSBoundParameters.ContainsKey('HeadRef')) { $common.HeadRef = $HeadRef }
+if ($PSBoundParameters.ContainsKey('HeadRef')) {
+    $common.HeadRef = if ($historicalHead) { $historicalHead } else { $HeadRef }
+}
 $effectivePaths = @(
     @($ChangedPath) + @($ProposedPath) |
         Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
@@ -87,7 +128,7 @@ $assessmentDimensionCount = @(
 $explicitRepositoryWideIntent = $normalizedIntent -match '\b(entire|whole)\s+(project|repository|codebase)\b|\brepository-wide\b|всего\s+проекта|всей\s+кодовой\s+базы'
 $repositoryAssessment = $normalizedIntent -match '\b(audit|assessment|evaluate|review)\b|аудит|оцен' -and
     ($assessmentDimensionCount -ge 3 -or ($explicitRepositoryWideIntent -and $assessmentDimensionCount -ge 2))
-if ($identitySessionIntent) {
+if ($identitySessionIntent -and -not $historicalHead) {
     $identitySessionGroundingPaths = @(
         'Modules/Identity/Domain/Entities/Users/UserRefreshTokenSession.cs'
         'Modules/Identity/Application/Authentication/Services/AuthenticationTokenService.cs'
@@ -105,7 +146,7 @@ if ($identitySessionIntent) {
 }
 if ($effectivePaths.Count -gt 0) {
     $common.ChangedPath = $effectivePaths
-} elseif ($repositoryAssessment) {
+} elseif ($repositoryAssessment -and -not $historicalHead) {
     # A repository assessment is intentionally broader than the current diff.
     # Keep an unrelated dirty worktree out of its evidence selection.
     $common.ChangedPath = @()
@@ -119,6 +160,9 @@ $diff = if ($null -ne $DiffInput) { $DiffInput } else {
 }
 $policy = if ($null -ne $PolicyInput) { $PolicyInput } else {
     & (Join-Path $toolsRoot 'Test-LlmWikiChangePolicy.ps1') @common | ConvertFrom-Json
+}
+if ($historicalHead -and $effectivePaths.Count -eq 0) {
+    $effectivePaths = @($diff.changedPaths)
 }
 $ruleIds = @($policy.matchedRules | ForEach-Object { if ($_.PSObject.Properties['id']) { $_.id } } | Where-Object { $_ })
 $scopes = @($diff.scopes)
@@ -146,19 +190,12 @@ $nodeTestPathPattern = '\.(?:spec|test)\.[cm]?js$'
 $nodeCommandPathPattern = '^(?:[A-Za-z0-9_.][A-Za-z0-9_.-]*/)*[A-Za-z0-9_.][A-Za-z0-9_.-]*\.[cm]?js$'
 $nodeDirectoryPathPattern = '^(?:[A-Za-z0-9_.][A-Za-z0-9_.-]*/)*[A-Za-z0-9_.][A-Za-z0-9_.-]*$'
 $nodeExcludedPathPattern = '(^|/)(?:\.\.?|node_modules|\.artifacts|bin|obj|dist|coverage)(/|$)'
-$historicalHead = if (-not $useWorktreeEvidence) {
-    Resolve-LlmWikiCommitRef -RepositoryRoot $repositoryRoot -Ref $HeadRef
-}
 $nodeImportsByTest = [Collections.Generic.Dictionary[string,string[]]]::new([StringComparer]::Ordinal)
 function Get-LlmWikiNodeTestPaths([string]$Directory, [switch]$Recurse) {
     $directoryPath = (ConvertTo-LlmWikiRepositoryPath $Directory).TrimEnd('/')
     if ($directoryPath -and ($directoryPath -notmatch $nodeDirectoryPathPattern -or $directoryPath -match $nodeExcludedPathPattern)) { return }
     if ($historicalHead) {
-        $arguments = @('ls-tree', '--full-tree', '--name-only')
-        if ($Recurse) { $arguments += '-r' }
-        $arguments += @($historicalHead, '--')
-        if ($directoryPath) { $arguments += "$directoryPath/" }
-        Invoke-LlmWikiGitPathList -RepositoryRoot $repositoryRoot -Arguments $arguments |
+        Get-LlmWikiHistoricalDirectoryFiles $directoryPath -Recurse:$Recurse |
             Where-Object { $_ -match $nodeTestPathPattern -and $_ -notmatch $nodeExcludedPathPattern }
     } else {
         $absolutePath = if ($directoryPath) { Join-Path $repositoryRoot $directoryPath } else { $repositoryRoot }
@@ -171,22 +208,15 @@ function Get-LlmWikiNodeTestPaths([string]$Directory, [switch]$Recurse) {
 function Get-LlmWikiNodeTestImports([string]$Path) {
     if ($Path -notmatch $nodeCommandPathPattern -or $Path -match $nodeExcludedPathPattern) { return }
     if (-not $nodeImportsByTest.ContainsKey($Path)) {
-        $source = if ($historicalHead) {
-            $blob = Invoke-LlmWikiGitCommand -RepositoryRoot $repositoryRoot -Arguments @('cat-file', 'blob', ($historicalHead + ':' + $Path)) -AllowedExitCode @(0, 128)
-            if ($blob.ExitCode -ne 0) { return }
-            $blob.StandardOutput
-        } else {
-            $absolutePath = Join-Path $repositoryRoot $Path
-            if (-not (Test-Path -LiteralPath $absolutePath -PathType Leaf)) { return }
-            [IO.File]::ReadAllText($absolutePath)
-        }
+        $source = Get-LlmWikiPlanSource $Path
+        if (-not $source) { return }
         $pattern = '(?m)^[ \t]*(?:import[ \t]+(?:[^''";]*?\bfrom\s*)?[''"](?<module>[^''"\r\n]+)[''"]|(?:(?:const|let|var)\s+[^;=]+=\s*)?require\s*\(\s*[''"](?<module>[^''"\r\n]+)[''"]\s*\))'
         $nodeImportsByTest[$Path] = @([regex]::Matches($source, $pattern) | ForEach-Object { $_.Groups['module'].Value })
     }
     $nodeImportsByTest[$Path]
 }
 
-$nodeScope = if ($callerPathCount -gt 0) { $effectivePaths } elseif (-not ($repositoryAssessment -or $databaseIntent -or $identitySessionIntent)) { $diff.changedPaths }
+$nodeScope = if ($historicalHead -or $callerPathCount -gt 0) { $effectivePaths } elseif (-not ($repositoryAssessment -or $databaseIntent -or $identitySessionIntent)) { $diff.changedPaths }
 $nodePaths = @($nodeScope | ForEach-Object { ConvertTo-LlmWikiRepositoryPath ([string]$_) } | Where-Object {
     $_ -match $nodeCommandPathPattern -and $_ -notmatch $nodeExcludedPathPattern
 } | Sort-Object -Unique)
@@ -234,7 +264,7 @@ if ($identitySessionIntent) {
         'FoodDiary.Web.Client/src/app/features/profile/lib/active-sessions.facade.spec.ts'
         'FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.spec.ts'
     )) {
-        if (Test-Path -LiteralPath (Join-Path $repositoryRoot $sessionTest) -PathType Leaf) {
+        if (Test-LlmWikiPlanFile $sessionTest) {
             $null = $behavioralIntentTests.Add($sessionTest)
         }
     }
@@ -242,35 +272,36 @@ if ($identitySessionIntent) {
 
 foreach ($proposedDirectory in @($ProposedPath)) {
     if ([string]::IsNullOrWhiteSpace([string]$proposedDirectory)) { continue }
-    $normalizedDirectory = ([string]$proposedDirectory).Replace('\', '/').TrimEnd('/')
+    $normalizedDirectory = (ConvertTo-LlmWikiRepositoryPath ([string]$proposedDirectory)).TrimEnd('/')
     $absoluteDirectory = Join-Path $repositoryRoot $normalizedDirectory
-    if (Test-Path -LiteralPath $absoluteDirectory -PathType Leaf) {
+    if (Test-LlmWikiPlanFile $normalizedDirectory) {
         if ($normalizedDirectory -match '(?i)\.csproj$' -and $normalizedDirectory -match '(?i)(^|/)(tests?|__tests__)(/|$)|Tests?\.csproj$') {
             $null = $plannedTestProjects.Add($normalizedDirectory)
         }
         continue
     }
-    $liveDirectory = Test-Path -LiteralPath $absoluteDirectory -PathType Container
-    if (-not $liveDirectory -and -not $historicalHead) { continue }
-
     $isBackendTestDirectory = $normalizedDirectory -match '(?i)(^|/)(tests?|__tests__)(/|$)|(^|/)[^/]*Tests?$'
-    if ($isBackendTestDirectory -and $liveDirectory) {
-        foreach ($project in Get-ChildItem -LiteralPath $absoluteDirectory -Filter '*.csproj' -File -ErrorAction SilentlyContinue) {
-            $relativeProject = $project.FullName.Substring($repositoryRoot.Length + 1).Replace('\', '/')
-            $null = $plannedTestProjects.Add($relativeProject)
-        }
-    }
     $directoryTests = @(& {
-        if ($liveDirectory) {
+        if ($historicalHead) {
+            if ($isBackendTestDirectory) {
+                foreach ($project in Get-LlmWikiHistoricalDirectoryFiles $normalizedDirectory | Where-Object { $_ -match '\.csproj$' }) {
+                    $null = $plannedTestProjects.Add($project)
+                }
+            }
+            Get-LlmWikiHistoricalDirectoryFiles $normalizedDirectory -Recurse
+        } elseif (Test-Path -LiteralPath $absoluteDirectory -PathType Container) {
+            if ($isBackendTestDirectory) {
+                foreach ($project in Get-ChildItem -LiteralPath $absoluteDirectory -Filter '*.csproj' -File -ErrorAction SilentlyContinue) {
+                    $null = $plannedTestProjects.Add($project.FullName.Substring($repositoryRoot.Length + 1).Replace('\', '/'))
+                }
+            }
             Get-ChildItem -LiteralPath $absoluteDirectory -Recurse -File -ErrorAction SilentlyContinue |
-                Where-Object {
-                    $_.FullName -notmatch '[\\/](?:bin|obj)[\\/]' -and
-                    ($_.Name -match '\.(?:spec|test)\.ts$' -or
-                        (-not $historicalHead -and $_.Name -match $nodeTestPathPattern) -or
-                        ($isBackendTestDirectory -and $_.Extension -eq '.cs'))
-                } | ForEach-Object { $_.FullName.Substring($repositoryRoot.Length + 1).Replace('\', '/') }
+                ForEach-Object { $_.FullName.Substring($repositoryRoot.Length + 1).Replace('\', '/') }
         }
-        if ($historicalHead) { Get-LlmWikiNodeTestPaths $normalizedDirectory -Recurse }
+    } | Where-Object {
+        $_ -notmatch '(^|/)(?:bin|obj|node_modules|\.artifacts)(/|$)' -and
+            ($_ -match '\.(?:spec|test)\.ts$' -or $_ -match $nodeTestPathPattern -or
+                ($isBackendTestDirectory -and $_ -match '\.cs$'))
     } | Select-Object -First (($Limit * 2) + 1))
     if ($directoryTests.Count -gt ($Limit * 2)) { continue }
     foreach ($testPath in $directoryTests) {
@@ -284,8 +315,7 @@ foreach ($changedPath in @($effectivePaths | Where-Object {
     $_ -notmatch '\.(spec|test)\.ts$'
 })) {
     [string]$siblingTestPath = $changedPath -replace '\.(ts|html|scss)$', '.spec.ts'
-    $absoluteSiblingTestPath = [System.IO.Path]::Combine($repositoryRoot, $siblingTestPath.Replace('/', '\'))
-    if (Test-Path -LiteralPath $absoluteSiblingTestPath) {
+    if (Test-LlmWikiPlanFile $siblingTestPath) {
         $null = $siblingTests.Add($siblingTestPath)
     }
 }
@@ -312,7 +342,7 @@ if (Test-Path -LiteralPath $frontendContractPath) {
 }
 
 $changedDeclaredTypeNames = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-$changedTypeNames = @($effectivePaths | Where-Object { $_ -match '\.(cs|ts)$' } | ForEach-Object {
+$changedTypeNames = @($effectivePaths | Where-Object { -not $historicalHead -and $_ -match '\.(cs|ts)$' } | ForEach-Object {
     $changedSourcePath = Join-Path $repositoryRoot $_
     if (Test-Path -LiteralPath $changedSourcePath -PathType Leaf) {
         $sourceText = [IO.File]::ReadAllText($changedSourcePath)
@@ -485,7 +515,7 @@ if ($repositoryAssessment) {
         'FoodDiary.Web.Client/src/app/services/auth.service.spec.ts'
         'FoodDiary.Web.Client/src/app/features/dashboard/api/dashboard.service.spec.ts'
     )) {
-        if (Test-Path -LiteralPath (Join-Path $repositoryRoot $assessmentTest) -PathType Leaf) {
+        if (Test-LlmWikiPlanFile $assessmentTest) {
             $null = $repositoryAssessmentTests.Add($assessmentTest)
         }
     }
@@ -513,6 +543,7 @@ function Add-RankedTests {
     param([string[]]$Paths, [int]$Rank, [string]$Reason)
     foreach ($path in @($Paths)) {
         if ($frontendOnlyChange -and $path -match '\.cs$') { continue }
+        if ($historicalHead -and -not (Test-LlmWikiPlanFile $path)) { continue }
         if ([string]::IsNullOrWhiteSpace($path) -or -not $rankedSeen.Add($path)) { continue }
         $rankedFocusedTests.Add([pscustomobject]@{
             path = $path
@@ -542,15 +573,16 @@ $affineDirectTests = @($directTests | Where-Object {
         @($changedFrontendFeatureRoots | Where-Object { $testPath.StartsWith("$_/", [StringComparison]::OrdinalIgnoreCase) }).Count -gt 0
 } | Sort-Object)
 Add-RankedTests $affineDirectTests 90 'references-changed-symbol-in-feature-boundary'
-Add-RankedTests @($behavioralIntentTests | Sort-Object) 85 'behavioral-intent-and-scope-affinity'
+$intentTestRank = if ($historicalHead) { 65 } else { 85 }
+Add-RankedTests @($behavioralIntentTests | Sort-Object) $intentTestRank 'behavioral-intent-and-scope-affinity'
 if ($repositoryAssessment) {
     Add-RankedTests @(
         'Tooling/tests/FoodDiary.ArchitectureTests/SideEffectReliabilityGuardrailTests.cs'
         'Hosts/tests/FoodDiary.Web.Api.IntegrationTests/RedisIdempotencyConcurrencyIntegrationTests.cs'
         'FoodDiary.Web.Client/src/app/services/auth.service.spec.ts'
-    ) 90 'repository-assessment-core-representative'
+    ) $(if ($historicalHead) { $intentTestRank } else { 90 }) 'repository-assessment-core-representative'
 }
-Add-RankedTests @($repositoryAssessmentTests | Sort-Object) 85 'repository-assessment-risk-lane'
+Add-RankedTests @($repositoryAssessmentTests | Sort-Object) $intentTestRank 'repository-assessment-risk-lane'
 Add-RankedTests @($neighborTests | Sort-Object) 70 'neighboring-test-class'
 $scopeAffinityTokens = @($effectivePaths | ForEach-Object {
     [regex]::Matches(([string]$_).ToLowerInvariant(), '[a-z0-9]+') | ForEach-Object Value
@@ -561,7 +593,7 @@ $affineDownstreamTests = @($diff.focusedTests | Where-Object {
     $scopeAffinityTokens.Count -eq 0 -or @($scopeAffinityTokens | Where-Object { $normalizedTestPath.Contains($_) }).Count -gt 0
 } | ForEach-Object { if ($_ -is [string]) { [string]$_ } else { [string]$_.path } })
 Add-RankedTests $affineDownstreamTests 40 'downstream-context-with-path-affinity'
-$selectedFocusedTests = if (($identitySessionIntent -or $databaseIntent) -and $callerPathCount -eq 0) {
+$selectedFocusedTests = if (-not $historicalHead -and ($identitySessionIntent -or $databaseIntent) -and $callerPathCount -eq 0) {
     # Intent-only database/session planning uses the reviewed regression set.
     # Unrelated dirty-worktree component consumers and generic symbol references
     # must not displace provider-backed or authentication tests.
@@ -581,22 +613,30 @@ $fixedParentPattern = 'Join-Path\s+\$PSScriptRoot\s+[''\"](?:\.\.[\\/])+\.\.'
 $fixedParentTriggered = -not [string]::IsNullOrWhiteSpace($Intent) -and $Intent -match '(?i)repository root|repo root|parent traversal|fixed.*\.\.'
 if (-not $fixedParentTriggered) {
     foreach ($path in @($effectivePaths | Where-Object { $_ -match '\.ps1$' })) {
-        $absolute = Join-Path $repositoryRoot $path
-        if ((Test-Path -LiteralPath $absolute -PathType Leaf) -and [IO.File]::ReadAllText($absolute) -match $fixedParentPattern) {
+        if ((Get-LlmWikiPlanSource $path) -match $fixedParentPattern) {
             $fixedParentTriggered = $true
             break
         }
     }
 }
 if ($fixedParentTriggered) {
-    foreach ($candidate in Get-ChildItem -LiteralPath (Join-Path $repositoryRoot '.llm-wiki/tools') -File -Filter '*.ps1') {
+    $tools = if ($historicalHead) {
+        $pattern = 'Join-Path[[:space:]]+\$PSScriptRoot[[:space:]]+[''"](\.\.[\\/])+\.\.'
+        Invoke-LlmWikiGitPathList -RepositoryRoot $repositoryRoot -AllowedExitCode @(0, 1) -Arguments @(
+            'grep', '-i', '-l', '-I', '-E', '-e', $pattern, $historicalHead, '--', ':(glob).llm-wiki/tools/*.ps1'
+        ) | ForEach-Object { $_ -replace '^[a-f0-9]{40}:', '' }
+    } else {
+        Get-ChildItem -LiteralPath (Join-Path $repositoryRoot '.llm-wiki/tools') -File -Filter '*.ps1' |
+            ForEach-Object { $_.FullName.Substring($repositoryRoot.Length + 1).Replace('\', '/') }
+    }
+    foreach ($tool in $tools) {
         $lineNumber = 0
-        foreach ($line in Get-Content -LiteralPath $candidate.FullName) {
+        foreach ($line in (Get-LlmWikiPlanSource $tool) -split '\r?\n') {
             $lineNumber++
             if ($line -notmatch $fixedParentPattern) { continue }
             $repositoryAntipatterns.Add([pscustomobject]@{
                 id = 'fixed-parent-repository-root'
-                path = $candidate.FullName.Substring($repositoryRoot.Length + 1).Replace('\', '/')
+                path = $tool
                 line = $lineNumber
                 evidence = $line.Trim()
             })
@@ -802,7 +842,25 @@ $frontendFocusedTests = @(
         Select-Object -First 5
 )
 foreach ($browserTest in @($selectedFocusedTests | Where-Object { $_.path -match '^FoodDiary\.Web\.Client/e2e/.+\.spec\.ts$' })) {
-    $commands += Get-LlmWikiFrontendBrowserCheck -RepositoryRoot $repositoryRoot -Path $browserTest.path -Package $frontendPackage
+    if (-not $historicalHead) {
+        $commands += Get-LlmWikiFrontendBrowserCheck -RepositoryRoot $repositoryRoot -Path $browserTest.path -Package $frontendPackage
+        continue
+    }
+    if ($null -eq $frontendScripts) {
+        $historicalWarnings.Add("No verified Playwright test runner for '$($browserTest.path)' at $historicalHead. The frontend script manifest is unavailable.")
+        continue
+    }
+    try {
+        $check = Get-LlmWikiFrontendBrowserCheck -RepositoryRoot $repositoryRoot -Path $browserTest.path -Package $frontendPackage -KnownTestExists
+        if ($null -eq $check) {
+            $historicalWarnings.Add("No verified Playwright test runner for '$($browserTest.path)' at $historicalHead.")
+            continue
+        }
+        $check.commandEvidence += " at $historicalHead"
+        $commands += $check
+    } catch {
+        $historicalWarnings.Add("Historical Playwright plan at $historicalHead. $($_.Exception.Message)")
+    }
 }
 foreach ($frontendProjectGroup in @($frontendFocusedTests | Group-Object {
     if ($_ -match '^FoodDiary\.Web\.Client/projects/fooddiary-admin/') { 'admin' }
@@ -827,30 +885,69 @@ foreach ($frontendProjectGroup in @($frontendFocusedTests | Group-Object {
     }
     $script = $scriptAndProject[0]
     $project = $scriptAndProject[1]
-    $scriptExists = $null -ne $frontendPackage.scripts.PSObject.Properties[$script]
-    if (-not $scriptExists) { continue }
-    $builder = $frontendWorkspace.projects.PSObject.Properties[$project].Value.architect.test.builder
+    $scriptDefinition = Get-LlmWikiRunnerProperty $frontendScripts $script
+    $builder = Get-LlmWikiRunnerProperty $frontendWorkspace @('projects', $project, 'architect', 'test', 'builder')
+    $usesLegacyRunner = $false
+    if ($historicalHead) {
+        $legacyScript = Get-LlmWikiRunnerProperty $frontendScripts 'test:ci'
+        if (-not $scriptDefinition -and $legacyScript -match '^ng\s+test\s+--watch=false\s*$') {
+            $script = 'test:ci'
+            $scriptDefinition = $legacyScript
+            $usesLegacyRunner = $true
+        }
+        if (-not $builder -or (-not $usesLegacyRunner -and $scriptDefinition -notmatch "^ng\s+test\s+$([regex]::Escape($project))(?:\s|$)")) {
+            $historicalWarnings.Add("No verified Angular test runner for '$project' at $historicalHead. Inspect the committed package.json and angular.json.")
+            continue
+        }
+    }
+    if (-not $scriptDefinition) { continue }
     $supportsInclude = $builder -eq '@angular/build:unit-test'
-    $includeArguments = @($testPaths | ForEach-Object { "--include=$($_.Substring('FoodDiary.Web.Client/'.Length))" }) -join ' '
+    $runnerArguments = @(
+        $(if ($usesLegacyRunner) { $project })
+        $(if ($supportsInclude) { $testPaths | ForEach-Object { "--include=$($_.Substring('FoodDiary.Web.Client/'.Length))" } })
+    )
+    $runnerEvidence = if ($supportsInclude) {
+        "package.json:$script; angular.json:$project=$builder"
+    } else {
+        "package.json:$script; focused include unsupported by angular.json builder '$builder'"
+    }
+    if ($historicalHead) { $runnerEvidence += " at $historicalHead" }
     $commands += [pscustomobject]@{
         id = 'focused-frontend'
-        command = if ($supportsInclude) {
-            "cd FoodDiary.Web.Client && npm run $script -- $includeArguments"
+        command = if ($runnerArguments.Count -gt 0) {
+            "cd FoodDiary.Web.Client && npm run $script -- $($runnerArguments -join ' ')"
         } else {
             "cd FoodDiary.Web.Client && npm run $script"
         }
         source = 'focused-test'
         priority = [string](($selectedFocusedTests | Where-Object { $_.path -in $testPaths } | Sort-Object @{ Expression = { switch ($_.priority) { 'required' { 0 } 'recommended' { 1 } default { 2 } } } } | Select-Object -First 1).priority)
         reason = "grouped-focused-tests:$($testPaths.Count)"
-        commandEvidence = if ($supportsInclude) {
-            "package.json:$script; angular.json:$project=$builder"
-        } else {
-            "package.json:$script; focused include unsupported by angular.json builder '$builder'"
-        }
+        commandEvidence = $runnerEvidence
     }
 }
 $backendFocusedProjects = [Collections.Generic.Dictionary[string, object]]::new([StringComparer]::OrdinalIgnoreCase)
-foreach ($focusedTest in @($selectedFocusedTests | Where-Object { $_.path -match '\.cs$' })) {
+$backendFocusedTests = @($selectedFocusedTests | Where-Object { $_.path -match '\.cs$' })
+$historicalProjects = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+if ($historicalHead -and $backendFocusedTests.Count -gt 0) {
+    foreach ($projectGroup in @($historicalFiles | Where-Object { $_ -match '\.csproj$' } |
+        Group-Object -CaseSensitive { ConvertTo-LlmWikiRepositoryPath (Split-Path -Parent $_) })) {
+        $historicalProjects.Add($projectGroup.Name, $projectGroup.Group)
+    }
+}
+foreach ($focusedTest in $backendFocusedTests) {
+    if ($historicalHead) {
+        $directory = ConvertTo-LlmWikiRepositoryPath (Split-Path -Parent $focusedTest.path)
+        while (-not $historicalProjects.ContainsKey($directory) -and $directory) {
+            $directory = ConvertTo-LlmWikiRepositoryPath (Split-Path -Parent $directory)
+        }
+        if (-not $historicalProjects.ContainsKey($directory) -or $historicalProjects[$directory].Count -ne 1) {
+            $historicalWarnings.Add("No verified .NET test project for '$($focusedTest.path)' at $historicalHead. Resolve the owning project in that checkout.")
+            continue
+        }
+        $projectPath = [string]$historicalProjects[$directory][0]
+        if (-not $backendFocusedProjects.ContainsKey($projectPath)) { $backendFocusedProjects[$projectPath] = $focusedTest }
+        continue
+    }
     $directory = Split-Path -Parent (Join-Path $repositoryRoot ([string]$focusedTest.path))
     while ($directory.StartsWith($repositoryRoot, [StringComparison]::OrdinalIgnoreCase)) {
         $project = Get-ChildItem -LiteralPath $directory -Filter '*.csproj' -File -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -870,7 +967,7 @@ foreach ($focusedProject in $backendFocusedProjects.GetEnumerator()) {
         source = 'focused-test'
         priority = [string]$focusedProject.Value.priority
         reason = 'grouped-focused-test-project'
-        commandEvidence = [string]$focusedProject.Value.path
+        commandEvidence = ([string]$focusedProject.Value.path) + $(if ($historicalHead) { " at $historicalHead" })
     }
 }
 if ($directConsumerProjects.Count -gt 3) {
@@ -927,11 +1024,32 @@ if ($ciWorkflowChange) {
         source = 'ci-workflow'; priority = 'required'; reason = 'workflow-file-contract'; commandEvidence = '.github/workflows/ci-tests.yml'
     }
 }
+if ($historicalHead) {
+    foreach ($check in $commands) {
+        if ($check.source -in @('database-intent', 'identity-session-intent', 'repository-assessment')) { $check.priority = 'contextual' }
+    }
+}
 $commands = @($commands | Group-Object { ([string]$_.command) -replace '\s+--no-restore\s*$', '' } | ForEach-Object {
     @($_.Group | Sort-Object @{ Expression = { switch ($_.priority) { 'required' { 0 } 'recommended' { 1 } 'contextual' { 2 } default { 3 } } } }, command | Select-Object -First 1)
 } | Sort-Object command)
 if ($NoBaseline) {
     $commands = @($commands | Where-Object { [string]$_.command -notmatch '(?i)\bapi-compat\b' })
+}
+if ($historicalHead) {
+    $commands = @($commands | Where-Object {
+        $command = [string]$_.command
+        if ($command -match '^cd FoodDiary\.Web\.Client && npm run (?<script>[A-Za-z0-9_:-]+)(?:\s|$)' -and
+            -not (Get-LlmWikiRunnerProperty $frontendScripts $Matches['script'])) {
+            $historicalWarnings.Add("Skipped unavailable check '$command' at $historicalHead. The committed frontend script is missing.")
+            return $false
+        }
+        if ($command -match '^dotnet\s+(?:test|build)\s+(?<target>[^\s]+\.(?:csproj|slnx?))(?:\s|$)' -and
+            -not (Test-LlmWikiPlanFile $Matches['target'])) {
+            $historicalWarnings.Add("Skipped unavailable check '$command' at $historicalHead. The committed project or solution is missing.")
+            return $false
+        }
+        return $true
+    })
 }
 $commandIdCounts = @{}
 $commands = @($commands | ForEach-Object {
@@ -1034,6 +1152,7 @@ $result = [pscustomobject]@{
         $(if ($NoBaseline) { 'API compatibility baseline unavailable; provide baseRevision to enable compatibility checks.' })
         $(if ($historicalHead -and $commands.Count -gt 0) { "Run historical checks in a checkout of $historicalHead." })
         $(if ($repositoryAntipatterns.Count -gt 1) { "Repeated repository antipattern found in $($repositoryAntipatterns.Count) locations; review all matches, not only the changed file." })
+        $historicalWarnings | Sort-Object -Unique
     )
 }
 

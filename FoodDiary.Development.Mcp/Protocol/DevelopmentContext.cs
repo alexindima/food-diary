@@ -20,10 +20,11 @@ public sealed record DevelopmentContext(
     WikiContextSearchResult? SqlContextSearch = null,
     string ContextRetrievalSource = "sqlite",
     string? ContextFallbackReason = null,
-    DevelopmentFlowScope? FlowScope = null) {
+    DevelopmentFlowScope? FlowScope = null,
+    IReadOnlyList<string>? PlanningScopePaths = null) {
     public IReadOnlyList<string> SuggestedStartingPaths => ExpandedScopePaths.Take(3).ToArray();
     public IReadOnlyList<string> AdditionalCandidatePaths => ExpandedScopePaths.Skip(3).ToArray();
-    public string ScopeInterpretation => "Ranked navigation candidates, not a confirmed edit scope or complete dependency chain. Read suggested starting paths first; additional candidates remain available for discovery and test planning.";
+    public string ScopeInterpretation => "Read suggested starting paths first and verify the edit scope in source. The planning scope lists the paths supplied to the brief and test planner.";
 
     public string RetrievalAssessment => SqlContextSearch switch {
         not { Ready: true, Fresh: true, Candidates.Count: > 0 } => "unavailable",
@@ -64,6 +65,7 @@ public sealed record DevelopmentContext(
         BackendTrace = BackendTrace?.ToCompactTrace(includeRawOutput: includeRawOutput),
         TestPlan = TestPlan?.ToCompactTestPlan(includeRawOutput: includeRawOutput),
         ExpandedScopePaths = ExpandedScopePaths.Take(20).ToArray(),
+        PlanningScopePaths = PlanningScopePaths?.Take(20).ToArray(),
         SqlContextSearch = SqlContextSearch?.ToCompact(),
         FlowScope = FlowScope is null ? null : FlowScope with {
             Paths = FlowScope.Paths.Take(20).ToArray(),

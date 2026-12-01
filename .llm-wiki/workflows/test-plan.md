@@ -53,8 +53,14 @@ The ordinary test plan selects existing JavaScript tests that import `node:test`
 and emits a focused `node --test` command. This covers explicit test files and
 tests in the changed module's directory that match its filename or directly
 import it. A historical diff supplies paths when the caller has not provided
-an explicit scope. When a historical head is selected, Node test paths and
-imports come from that revision. Historical checks remain pending. Run the
+an explicit scope.
+
+A historical plan verifies focused test paths, Node imports, Angular and
+Playwright manifests, and .NET test projects against the selected Git commit.
+When the committed Angular manifest supplies the legacy non-watch `test:ci`
+script and a project test builder, the command passes that project explicitly.
+Missing or ambiguous runner evidence appears as a warning. Historical checks
+remain pending. Run the
 generated commands in a checkout of the selected revision. Verification
 receipts and request-scoped executed checks apply to worktree plans. Runtime
 prerequisites follow the commands in the plan.

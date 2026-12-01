@@ -165,6 +165,10 @@ public sealed class WikiQueryService(
             : refreshFailureReason ?? sqlContext?.UnavailableReason ??
                 (contextSearch is null ? "sqlite-reader-not-configured" : "sqlite-no-candidates");
         string[] initialRelevantPaths = NormalizePaths([plannedPath]);
+        string? plannedFile = initialRelevantPaths is [string explicitFilePath] && IsPlannedFile(explicitFilePath, sqlContext)
+            ? explicitFilePath
+            : null;
+        bool requestsFlow = SqliteFlowScopeReader.RequestsFlow(query);
         List<DevelopmentContextComponentError> errors = [];
         DevelopmentFlowScope? flowScope = null;
         string[] expandedScopePaths;
@@ -176,10 +180,11 @@ public sealed class WikiQueryService(
                 .Distinct(StringComparer.OrdinalIgnoreCase)];
             if (contextSearch is IWikiFlowScopeSearch flowSearch &&
                 !HasTestIntent(query) &&
-                (SqliteFlowScopeReader.RequestsFlow(query) ||
+                (requestsFlow ||
                     (SqliteFlowScopeReader.RequestsTests(query) &&
                         !query.Contains("wiki", StringComparison.OrdinalIgnoreCase) && !query.Contains("вики", StringComparison.OrdinalIgnoreCase)))) {
-                flowScope = await flowSearch.ExpandFlowScopeAsync(query, expandedScopePaths, sqlContext.QueryTerms,
+                string[] flowSeeds = plannedFile is null ? expandedScopePaths : [plannedFile];
+                flowScope = await flowSearch.ExpandFlowScopeAsync(query, flowSeeds, sqlContext.QueryTerms,
                     SqliteFlowScopeReader.RequestsTests(query), fullSnapshot.Fingerprint, cancellationToken);
                 if (flowScope.Ready) {
                     expandedScopePaths = [.. NormalizePaths(new[] { plannedPath }.Concat(flowScope.Paths)).Take(20)];
@@ -202,25 +207,38 @@ public sealed class WikiQueryService(
             routingStopwatch.Elapsed,
             refreshAttempted,
             refreshSucceeded);
+        string[] planningScopePaths = plannedFile is null
+            ? expandedScopePaths
+            : GetAnchoredPlanningPaths(plannedFile, requestsFlow ? flowScope : null);
         ChangeSetSnapshot snapshot = await snapshots
-            .GetAsync(expandedScopePaths, cancellationToken);
+            .GetAsync(planningScopePaths, cancellationToken);
+        bool pinnedFilePlan = plannedFile is not null &&
+            !string.IsNullOrWhiteSpace(baseRevision) && !string.IsNullOrWhiteSpace(headRevision);
+        if (pinnedFilePlan) {
+            baseRevision = PinHeadAlias(baseRevision, snapshot.GitHead);
+            headRevision = PinHeadAlias(headRevision, snapshot.GitHead);
+        }
 
         List<string> briefArguments = [
             "-Format", "Json", "-Compact", "-SkipTestPlan", "-Objective", intent,
         ];
-        AddRevisionRange(briefArguments, snapshot, baseRevision, headRevision);
-        AddPaths(briefArguments, "-ProposedPath", expandedScopePaths);
-        AddChangeSet(briefArguments, snapshot, expandedScopePaths);
+        AddRevisionRange(briefArguments, snapshot, baseRevision, headRevision, planningScopePaths);
+        AddPaths(briefArguments, "-ProposedPath", planningScopePaths);
 
-        List<string> testArguments = ["-Format", "Json", "-Fast", "-Objective", intent];
+        List<string> testArguments = plannedFile is null
+            ? ["-Format", "Json", "-Fast", "-Objective", intent]
+            : ["-Format", "Json", "-Objective", intent];
         bool baselineAvailable = AddRevisionRange(
             testArguments,
             snapshot,
             baseRevision,
             headRevision,
-            expandedScopePaths);
-        AddChangeSet(testArguments, snapshot, expandedScopePaths);
-        AddPaths(testArguments, "-ProposedPath", expandedScopePaths);
+            planningScopePaths);
+        if (!pinnedFilePlan) {
+            AddChangeSet(briefArguments, snapshot, planningScopePaths);
+            AddChangeSet(testArguments, snapshot, planningScopePaths);
+        }
+        AddPaths(testArguments, "-ProposedPath", planningScopePaths);
 
         Task<WikiCommandResult?> briefTask = ExecuteComponentAsync(
             "brief", briefArguments, snapshot, errors, cancellationToken);
@@ -234,7 +252,7 @@ public sealed class WikiQueryService(
                 "No changed, planned, or traced repository paths were available for test planning."));
         }
         await Task.WhenAll(briefTask, testPlanTask);
-        await EnsureSnapshotUnchangedAsync(snapshot, expandedScopePaths, cancellationToken);
+        await EnsureSnapshotUnchangedAsync(snapshot, planningScopePaths, cancellationToken);
         if (useSqlContext) {
             await EnsureSnapshotUnchangedAsync(
                 fullSnapshot,
@@ -242,7 +260,7 @@ public sealed class WikiQueryService(
                 cancellationToken);
         }
 
-        string[] effectiveLayers = InferLayers(snapshot.ChangedPaths.Concat(expandedScopePaths));
+        string[] effectiveLayers = InferLayers(GetRelevantChangedPaths(snapshot, planningScopePaths).Concat(planningScopePaths));
         return new DevelopmentContext(
             snapshot.Fingerprint,
             snapshot.GitHead,
@@ -261,7 +279,32 @@ public sealed class WikiQueryService(
             SqlContextSearch: sqlContext,
             ContextRetrievalSource: useSqlContext ? "sqlite" : "unavailable",
             ContextFallbackReason: contextUnavailableReason,
-            FlowScope: flowScope);
+            FlowScope: flowScope,
+            PlanningScopePaths: planningScopePaths);
+    }
+
+    private static bool IsPlannedFile(string path, WikiContextSearchResult? searchResult) =>
+        Path.GetExtension(path).ToLowerInvariant() is ".cs" or ".csproj" or ".ps1" or ".mjs" or ".cjs" or ".js" or ".jsx" or
+            ".ts" or ".tsx" or ".json" or ".md" or ".html" or ".scss" or ".css" or ".yml" or ".yaml" or ".toml" or
+            ".props" or ".targets" or ".sql" ||
+        (searchResult is { Ready: true, Fresh: true } && searchResult.Candidates.Any(candidate =>
+            string.Equals(candidate.Path, path, StringComparison.OrdinalIgnoreCase)));
+
+    private static string[] GetAnchoredPlanningPaths(string source, DevelopmentFlowScope? flowScope) {
+        if (flowScope is not { Ready: true }) {
+            return [source];
+        }
+        const int limit = 20;
+        List<string> scope = [source];
+        HashSet<string> seen = [with(StringComparer.OrdinalIgnoreCase), source];
+        ILookup<string, string> targets = flowScope.Links.ToLookup(
+            link => link.SourcePath, link => link.TargetPath, StringComparer.OrdinalIgnoreCase);
+        for (int index = 0; index < scope.Count && scope.Count < limit; index++) {
+            foreach (string target in targets[scope[index]].Where(seen.Add).Take(limit - scope.Count)) {
+                scope.Add(target);
+            }
+        }
+        return [.. scope];
     }
 
     private static DevelopmentContextComponentError CreateContextSearchError(string unavailableReason) {

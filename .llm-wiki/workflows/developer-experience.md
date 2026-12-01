@@ -243,11 +243,13 @@ cancellations are not retained. `get_server_status` exposes cache hit/miss count
 queue depth, active commands, failure categories, and bounded per-command p50/p95
 timings for operational diagnosis.
 
-The MCP command bridge sends compact `brief` and fast `test-plan` requests
-directly to their implementation scripts while keeping the public `wiki.ps1`
+The MCP command bridge sends compact `brief` and `test-plan` requests directly
+to their implementation scripts while keeping the public `wiki.ps1`
 facade as the fallback for every other command. It strips facade-only arguments
 before splatting, so direct execution preserves the same contract without paying
-for repeated facade initialization. The 12-case development-context gate now
+for repeated facade initialization. In `get_development_context`, an exact source
+file uses the ordinary planner for runnable checks. Directory and discovery
+requests use fast planning. The 12-case development-context gate
 caps cold p95 at 20 seconds and warm p95 at 10 seconds; it continues to require
 complete bundles, focused checks, bounded scope, and explainable SQL ranking.
 

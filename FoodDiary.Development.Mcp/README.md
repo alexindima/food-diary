@@ -59,8 +59,12 @@ calls can succeed without `pwsh`. Codex and an IDE can also inherit different
   `plannedPaths` can scope a plan before any files change and are combined with
   `changedPaths` when both lists are supplied.
   A clean plan without `baseRevision` reports that compatibility is unavailable.
-- `get_development_context` selects scope through the in-process SQLite FTS
-  projection, then runs a compact brief and fast test plan concurrently. It
+- `get_development_context` ranks navigation candidates through the in-process
+  SQLite FTS projection, then runs a compact brief and test plan concurrently.
+  An explicit indexed or recognized source file bounds `planningScopePaths` and
+  selects the ordinary planner with executable commands. A flow query may extend
+  that scope along indexed links reachable from the file. Directory and
+  free-text exploration retain the fast graph plan. The tool
   accepts the projection only for the exact Git/worktree fingerprint, attempts
   one graph refresh when the projection is missing or stale, and returns an
   explicit partial result with a recovery action if SQL remains unavailable or

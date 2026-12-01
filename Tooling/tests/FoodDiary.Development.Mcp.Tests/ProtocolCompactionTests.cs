@@ -116,7 +116,8 @@ public sealed class ProtocolCompactionTests {
             SqlContextSearch: search,
             FlowScope: new DevelopmentFlowScope(Ready: true, [],
                 [.. Enumerable.Range(1, 50).Select(_ => new DevelopmentFlowLink("source.cs", "target.cs", "type-reference", "Name"))],
-                ["worker"], Truncated: false, DurationMilliseconds: 1));
+                ["worker"], Truncated: false, DurationMilliseconds: 1),
+            PlanningScopePaths: [.. Enumerable.Range(1, 25).Select(index => $"planned-{index.ToString(CultureInfo.InvariantCulture)}.cs")]);
 
         DevelopmentContext compact = context.ToCompact(includeRawOutput: true);
         DevelopmentContext withoutRaw = context.WithoutRawOutput();
@@ -127,7 +128,8 @@ public sealed class ProtocolCompactionTests {
             () => Assert.Equal(context.ExpandedScopePaths.Take(3), compact.SuggestedStartingPaths, StringComparer.Ordinal),
             () => Assert.Equal(compact.ExpandedScopePaths, compact.SuggestedStartingPaths.Concat(compact.AdditionalCandidatePaths), StringComparer.Ordinal),
             () => Assert.Equal(17, compact.AdditionalCandidatePaths.Count),
-            () => Assert.Contains("not a confirmed edit scope", compact.ScopeInterpretation, StringComparison.Ordinal),
+            () => Assert.Equal(context.PlanningScopePaths!.Take(20), compact.PlanningScopePaths!, StringComparer.Ordinal),
+            () => Assert.Contains("verify the edit scope in source", compact.ScopeInterpretation, StringComparison.Ordinal),
             () => Assert.Equal(24, compactSearch.QueryTerms.Count),
             () => Assert.Equal(20, compactSearch.Candidates.Count),
             () => Assert.Equal(40, compact.FlowScope!.Links.Count),
@@ -137,7 +139,8 @@ public sealed class ProtocolCompactionTests {
             () => Assert.Equal("raw", compact.ChangeContext!.RawOutput),
             () => Assert.Null(withoutRaw.ChangeContext!.RawOutput),
             () => Assert.Null(withoutRaw.BackendTrace!.RawOutput),
-            () => Assert.Null(withoutRaw.TestPlan!.RawOutput));
+            () => Assert.Null(withoutRaw.TestPlan!.RawOutput),
+            () => Assert.Equal(context.PlanningScopePaths, withoutRaw.PlanningScopePaths));
     }
 
     private static WikiCommandResult CreateResult(string command, object structured) =>

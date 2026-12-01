@@ -23,6 +23,45 @@ $visualPaths = @(
     'FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.scss'
 )
 if ($Group -in @('All', 'Routing')) {
+$adaptiveTool = Join-Path $PSScriptRoot 'Get-LlmWikiAdaptiveWorkflow.ps1'
+$toolingBugPath = '.llm-wiki/tools/Get-LlmWikiDiffContext.ps1'
+$toolingBugObjectives = @(
+    'Fix the Wiki path classifier for tooling scripts'
+    'Fix the Wiki module ownership classifier for tooling scripts'
+    'Fix the Wiki classifier for tooling scripts without changing module ownership'
+)
+foreach ($objective in $toolingBugObjectives) {
+    $toolingBug = & $adaptiveTool -Objective $objective -ProposedPath $toolingBugPath -Format Json | ConvertFrom-Json
+    Assert-Adaptive ($toolingBug.profile -eq 'bug' -and -not $toolingBug.requiresDesign -and -not $toolingBug.requiresWorkspace -and
+        -not $toolingBug.requiresDecisionCheckpoint) "A grounded tooling fix received architecture ceremony: $objective"
+    Assert-Adaptive ((@(Get-AdaptiveIds @($toolingBug.stages | Where-Object required)) -join ',') -eq 'bug-brief,implementation,focused-verification,completion' -and
+        $toolingBug.nextAction.command -notmatch 'wiki\.ps1 trace') "A grounded tooling fix did not receive the compact bug route: $objective"
+}
+
+$mixedToolingPaths = @($toolingBugPath, 'FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs')
+$combinedToolingBug = & $adaptiveTool -Objective 'Fix Wiki classification and development MCP test planning' -ProposedPath $mixedToolingPaths -Format Json | ConvertFrom-Json
+Assert-Adaptive ($combinedToolingBug.profile -eq 'bug' -and -not $combinedToolingBug.requiresWorkspace -and
+    -not $combinedToolingBug.requiresDesign -and $combinedToolingBug.nextAction.id -eq 'bug-brief') 'PowerShell and C# tooling paths lost their bounded bug route.'
+$explicitToolingBoundary = & $adaptiveTool -Objective 'Fix the Wiki pipeline by moving module ownership to a new project' -ProposedPath $mixedToolingPaths -Format Json | ConvertFrom-Json
+Assert-Adaptive ($explicitToolingBoundary.profile -eq 'architectural' -and $explicitToolingBoundary.requiresWorkspace) 'An explicit tooling ownership move lost architectural routing.'
+$compositionRootChange = & $adaptiveTool -Objective 'Fix MCP startup and remove dependency injection' -ProposedPath @($toolingBugPath, 'FoodDiary.Development.Mcp/Program.cs') -Format Json | ConvertFrom-Json
+Assert-Adaptive ($compositionRootChange.profile -eq 'architectural' -and $compositionRootChange.requiresWorkspace) 'An explicit removal of dependency injection lost architectural routing.'
+$graphPolicy = & $adaptiveTool -Objective 'Fix an incorrect edge' -ProposedPath 'docs/architecture/module-dependencies.json' -Format Json | ConvertFrom-Json
+Assert-Adaptive ($graphPolicy.profile -eq 'architectural' -and $graphPolicy.requiresDecisionCheckpoint) 'A real module graph change lost its path-grounded architectural policy.'
+$mixedProductChange = & $adaptiveTool -Objective 'Fix the Wiki module ownership classifier for tooling scripts' -ProposedPath @(
+    $toolingBugPath, 'Modules/Ai/Application/Services/OpenAiFoodService.cs'
+) -Format Json | ConvertFrom-Json
+Assert-Adaptive ($mixedProductChange.profile -eq 'architectural' -and $mixedProductChange.requiresWorkspace) 'A mixed product and tooling change used the tooling-only exception.'
+
+$nodeTestPath = 'scripts/ai/task-runtime.test.mjs'
+$nodeTestOnly = & $adaptiveTool -Objective 'Add focused regression coverage for local runtime prerequisites' -ProposedPath $nodeTestPath -Format Json | ConvertFrom-Json
+Assert-Adaptive ($nodeTestOnly.profile -eq 'test-only' -and -not $nodeTestOnly.requiresWorkspace -and -not $nodeTestOnly.requiresDesign) 'A native Node test-only change required product feature ceremony.'
+Assert-Adaptive ($nodeTestOnly.nextAction.command -match 'wiki\.ps1 test-plan' -and $nodeTestOnly.nextAction.command -notmatch 'wiki\.ps1 coverage-plan') 'Native Node tests did not use their supported test-plan runner.'
+$nodeWithProducer = & $adaptiveTool -Objective 'Fix local runtime prerequisites and add focused regression coverage' -ProposedPath @(
+    $nodeTestPath, 'scripts/ai/task-runtime.mjs'
+) -Format Json | ConvertFrom-Json
+Assert-Adaptive ($nodeWithProducer.profile -ne 'test-only') 'A native Node test with a runtime producer change used the test-only route.'
+
 $developmentDependency = & (Join-Path $PSScriptRoot 'Get-LlmWikiAdaptiveWorkflow.ps1') -Objective 'Fix a minimatch development dependency vulnerability by updating the lockfile; application behavior is unchanged' -ProposedPath 'FoodDiary.Web.Client/package.json','FoodDiary.Web.Client/package-lock.json' -Format Json | ConvertFrom-Json
 Assert-Adaptive ($developmentDependency.profile -eq 'maintenance' -and -not $developmentDependency.requiresWorkspace -and -not $developmentDependency.requiresDesign) 'A development dependency lockfile fix received architectural/UI ceremony.'
 $styleOnly = & (Join-Path $PSScriptRoot 'Get-LlmWikiAdaptiveWorkflow.ps1') -Objective 'Fix spacing in the existing statistics card' -ProposedPath 'FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-nutrition-trend-card.scss' -Format Json | ConvertFrom-Json
