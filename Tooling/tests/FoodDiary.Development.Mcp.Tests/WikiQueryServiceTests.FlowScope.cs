@@ -186,6 +186,78 @@ public sealed partial class WikiQueryServiceTests {
     }
 
     [Fact]
+    public async Task GetDevelopmentContextAsync_UsesRepositoryRelativeIdentityForAnAbsoluteSource() {
+        const string source = "scripts/ai/task-frontend-workspace.mjs";
+        string repositoryRoot = RepositoryRootResolver.Resolve();
+        string absolutePath = Path.Combine(repositoryRoot, source);
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(CreateSqlContext(ready: true, fresh: true));
+        WikiQueryService service = new(_executor, _snapshots, contextSearch: search, repositoryRoot: repositoryRoot);
+
+        DevelopmentContext result = await service.GetDevelopmentContextAsync("Fix the admin workspace",
+            "Where does prepareTaskFrontendWorkspace generate environment.admin.ts?", absolutePath, CancellationToken.None);
+
+        Assert.Equal([source], result.PlanningScopePaths);
+        foreach (string command in new[] { "brief", "test-plan" }) {
+            await _executor.Received(1).ExecuteAsync(command, Arg.Is<IReadOnlyList<string>>(args =>
+                args.Contains(source, StringComparer.Ordinal) && !args.Contains(absolutePath, StringComparer.OrdinalIgnoreCase) &&
+                !args.Contains("-Fast", StringComparer.Ordinal)), CancellationToken.None);
+        }
+    }
+
+    [Fact]
+    public async Task DirectWikiPlanning_CanonicalizesBothAbsolutePathLists() {
+        const string planned = "scripts/ai/task-frontend-workspace.mjs";
+        const string changed = "scripts/ai/task-runtime.test.mjs";
+        string repositoryRoot = RepositoryRootResolver.Resolve();
+        string absolutePlanned = Path.Combine(repositoryRoot, planned);
+        string absoluteChanged = Path.Combine(repositoryRoot, changed);
+        WikiQueryService service = new(_executor, _snapshots, repositoryRoot: repositoryRoot);
+
+        await service.GetChangeContextAsync("Fix workspace setup", absolutePlanned, compact: false, CancellationToken.None);
+        await service.GetTestPlanAsync("Fix workspace setup", [absolutePlanned], [absoluteChanged], executedChecks: null, CancellationToken.None);
+
+        await _executor.Received(1).ExecuteAsync("brief", Arg.Is<IReadOnlyList<string>>(args =>
+            args.Contains(planned, StringComparer.Ordinal) && !args.Contains(absolutePlanned, StringComparer.OrdinalIgnoreCase)), CancellationToken.None);
+        await _executor.Received(1).ExecuteAsync("test-plan", Arg.Is<IReadOnlyList<string>>(args =>
+            args.Contains(planned, StringComparer.Ordinal) && args.Contains(changed, StringComparer.Ordinal) &&
+            !args.Contains(absolutePlanned, StringComparer.OrdinalIgnoreCase) && !args.Contains(absoluteChanged, StringComparer.OrdinalIgnoreCase)), CancellationToken.None);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task GetTestPlanAsync_RejectsAnOutOfCheckoutPath(bool useAbsolutePath) {
+        string repositoryRoot = RepositoryRootResolver.Resolve();
+        string outside = useAbsolutePath ? Path.GetFullPath("../wiki-audit-scope.mjs", repositoryRoot) : "../wiki-audit-scope.mjs";
+        WikiQueryService service = new(_executor, _snapshots, repositoryRoot: repositoryRoot);
+
+        DevelopmentMcpException error = await Assert.ThrowsAsync<DevelopmentMcpException>(() => service.GetTestPlanAsync(
+            "Check checkout scope", [outside], changedPaths: null, executedChecks: null, CancellationToken.None));
+
+        Assert.Equal("invalid_repository_path", error.ErrorCode);
+        await _executor.DidNotReceive().ExecuteAsync(Arg.Any<string>(), Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task GetDevelopmentContextAsync_LabelsModulePresentationAsApi() {
+        const string source = "Modules/Products/Presentation/Controllers/ProductsController.cs";
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(CreateSqlContext(ready: true, fresh: true));
+        WikiQueryService service = new(_executor, _snapshots, contextSearch: search, repositoryRoot: RepositoryRootResolver.Resolve());
+
+        DevelopmentContext result = await service.GetDevelopmentContextAsync("Review Products REST endpoint mapping",
+            "Where is the ProductsController HTTP route mapped?", source, CancellationToken.None);
+
+        Assert.Equal([source], result.PlanningScopePaths);
+        Assert.Equal(["Api"], result.EffectiveLayers);
+    }
+
+    [Fact]
     public async Task GetDevelopmentContextAsync_TestOnlyFlowQueryDoesNotExpandProductionScope() {
         IWikiContextSearch search = Substitute.For<IWikiContextSearch, IWikiFlowScopeSearch>();
         search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),

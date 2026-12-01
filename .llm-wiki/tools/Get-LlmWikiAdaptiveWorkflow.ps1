@@ -104,6 +104,7 @@ $testSourcePaths = @($routingPaths | Where-Object {
 })
 $testInfrastructurePaths = @($routingPaths | Where-Object {
     $_ -match '(?i)(?:\.csproj|\.fsproj|\.props|\.targets|\.runsettings|package(?:-lock)?\.json|playwright\.config|vitest\.config|jest\.config|Directory\.Build)' -or
+    $_ -match '(?:^|/)stryker-config\.json$' -or
     $_ -match '(?i)(?:^|/)FoodDiary\.Web\.Api\.IntegrationTests/Snapshots/'
 })
 $testOnlyChange = $scopeKnown -and $routingPaths.Count -gt 0 -and $testSourcePaths.Count -eq $routingPaths.Count -and $testInfrastructurePaths.Count -eq 0
@@ -118,7 +119,7 @@ $explicitCriticalBehaviorChangeIntent = $affirmativeObjective -match (
     '(?:(?:the|current|existing|default)\s+)*(?:auth(?:entication|orization)?|login|sign[- ]in|oauth|password|credentials?|tokens?|secrets?|billing|payments?|subscriptions?|privacy|security|webhooks?)\b'
 ) -or $affirmativeObjective -match '\b(?:изменить|заменить|добавить|убрать|удалить|отключить|включить)\s+(?:(?:поведение|механизм|проверку|процесс)\s+)?(?:вход|авторизац|аутентификац|парол|плат[её]ж|оплат|подписк|доступ|токен|секрет)'
 $explicitCriticalIncidentIntent = $normalized -match '\b(bypass|unauthori[sz]ed|privilege escalation|credential leak|token leak|secret leak|data leak|exfiltrat|account takeover)\b'
-$explicitCriticalMutationIntent = $normalized -match '\b(migrate|send|store|persist|expose|delete|rotate|revoke)\w*\b.{0,48}\b(auth|password|credential|token|secret|payment|billing|subscription|database|provider|webhook|privacy|security|data)\b'
+$explicitCriticalMutationIntent = $affirmativeObjective -match '\b(migrat(?:e|ing)|send(?:ing)?|stor(?:e|ing)|persist(?:ing)?|expos(?:e|ing)|delet(?:e|ing)|rotat(?:e|ing)|revok(?:e|ing))\b.{0,48}\b(auth(?:entication|orization)?|passwords?|credentials?|tokens?|secrets?|payments?|billing|subscriptions?|database|providers?|webhooks?|privacy|security|data)\b'
 $boundedDataQueryBugIntent = $bugIntent -and
     $normalized -match '\b(split[- ]query|n\+1|duplicate (related )?rows?|query performance|slow query|read model query)\b' -and
     $normalized -notmatch '\b(auth|authentication|password|credential|token|secret|oauth|payment|billing|subscription|webhook|privacy|security)\b'
@@ -130,16 +131,17 @@ $deploymentBuildMaintenanceIntent = $normalized -match '\b(docker|dockerfile|con
 $ruPatternTerms = @(ConvertFrom-UnicodeEscape '\u043f\u043e\u0020\u0430\u043d\u0430\u043b\u043e\u0433\u0438\u0438'; ConvertFrom-UnicodeEscape '\u043a\u0430\u043a\u0020\u0443\u0436\u0435'; ConvertFrom-UnicodeEscape '\u043f\u0435\u0440\u0435\u043d\u0435\u0441\u0442\u0438\u0020\u043f\u0430\u0442\u0442\u0435\u0440\u043d'; ConvertFrom-UnicodeEscape '\u043f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u044c\u0020\u0434\u043b\u044f')
 $patternExtensionIntent = $normalized -match '\b(follow|reuse|mirror|port|replicate|same as|existing pattern|analogous to)\b' -or (Test-IntentTerm $ruPatternTerms)
 $backendDomainIntent = $normalized -match '\b(domain|backend|application|infrastructure|aggregate|command|handler|repository|persistence|migration|api|endpoint|cycle tracking|menstrual|period boundary|prediction)\b'
-$uiDiscovery = $visualIntent -and -not $backendDomainIntent -and -not $scopeKnown -and -not $explicitCriticalBoundaryIntent
+$uiDiscovery = $visualIntent -and -not $backendDomainIntent -and -not $scopeKnown -and
+    -not $explicitCriticalBoundaryIntent -and -not $explicitCriticalMutationIntent
 $ungroundedBugDiscovery = $bugIntent -and -not $scopeKnown -and -not $explicitCriticalIncidentIntent -and -not $explicitCriticalMutationIntent
 $scopeDiscovery = -not $visualIntent -and -not $scopeKnown -and (($featureIntent -and -not $explicitCriticalBoundaryIntent) -or $ungroundedBugDiscovery)
 $frontendOnly = $productionScopes.Count -gt 0 -and @($productionScopes | Where-Object { $_ -ne 'Frontend' }).Count -eq 0
-$visualUiChange = $visualIntent -and $scopeKnown -and $frontendOnly -and -not $boundaryChangeIntent -and
+$visualUiChange = $visualIntent -and $scopeKnown -and $frontendOnly -and -not $boundaryChangeIntent -and -not $explicitCriticalMutationIntent -and
     -not $flags.databaseMigration -and -not $flags.externalIntegrations -and -not $flags.configuration -and
     -not $hasDependencyViolations
 $visualTiny = $visualUiChange -and $paths.Count -gt 0 -and
     @($paths | Where-Object { $_ -notmatch '\.(?:scss|css)$' }).Count -eq 0
-$criticalIntentForRouting = ($criticalIntent -or $explicitCriticalBehaviorChangeIntent) -and -not $boundedDataQueryBugIntent
+$criticalIntentForRouting = ($criticalIntent -or $explicitCriticalBehaviorChangeIntent -or $explicitCriticalMutationIntent) -and -not $boundedDataQueryBugIntent
 $sensitiveBoundaryChange = $privacyCount -gt 0 -and ($criticalIntentForRouting -or $boundaryChangeIntent)
 $hasCriticalEvidence = -not $visualUiChange -and -not $uiDiscovery -and -not $scopeDiscovery -and ($criticalIntentForRouting -or $sensitiveBoundaryChange -or $databaseMigrationForRouting -or $flags.externalIntegrations -or $flags.configuration)
 # A tooling bug may name the architecture it reports. Require a requested
@@ -168,12 +170,14 @@ $boundedCrossLayerBug = $bugIntent -and $scopeKnown -and -not $hasCriticalEviden
     -not $databaseMigrationForRouting -and -not $flags.externalIntegrations -and -not $flags.configuration
 $boundedToolingBug = $groundedToolingBug -and -not $hasCriticalEvidence -and -not $hasArchitecturalEvidence
 $boundedBug = $boundedCrossLayerBug -or $boundedToolingBug
-$maintenanceChange = $scopeKnown -and ($ciMaintenanceIntent -or $dependencyMaintenanceIntent -or $deploymentBuildMaintenanceIntent) -and
+$nutritionMutationConfig = 'Modules/Recipes/tests/FoodDiary.Modules.Recipes.Domain.Tests/stryker-config.json'
+$mutationTestMaintenance = $routingPaths.Count -eq 1 -and $routingPaths[0] -eq $nutritionMutationConfig
+$maintenanceChange = $scopeKnown -and ($ciMaintenanceIntent -or $dependencyMaintenanceIntent -or $deploymentBuildMaintenanceIntent -or $mutationTestMaintenance) -and
     -not $explicitCriticalIncidentIntent -and -not $explicitCriticalMutationIntent -and -not $explicitCriticalBehaviorChangeIntent -and
     -not $boundaryChangeIntent -and -not $explicitArchitectureChangeIntent -and -not $hasStructuralArchitectureEvidence -and
     -not $flags.databaseMigration -and -not $flags.externalIntegrations
-$maintenanceKind = if ($dependencyMaintenanceIntent) { 'dependency-compatibility' } elseif ($deploymentBuildMaintenanceIntent) { 'deployment-build-fix' } else { 'ci-fix' }
-$boundedPatternExtension = $patternExtensionIntent -and $scopeKnown -and -not $explicitCriticalIncidentIntent -and
+$maintenanceKind = if ($mutationTestMaintenance) { 'mutation-test-configuration' } elseif ($dependencyMaintenanceIntent) { 'dependency-compatibility' } elseif ($deploymentBuildMaintenanceIntent) { 'deployment-build-fix' } else { 'ci-fix' }
+$boundedPatternExtension = $patternExtensionIntent -and $scopeKnown -and -not $explicitCriticalIncidentIntent -and -not $explicitCriticalMutationIntent -and
     -not $flags.externalIntegrations -and -not $flags.configuration -and -not $sensitiveBoundaryChange -and -not $hasArchitecturalEvidence
 $wikiInternal = @($paths | Where-Object { $_ -match '^\.llm-wiki/' }).Count -gt 0
 $documentationCopyedit = $scopeKnown -and $routingPaths.Count -gt 0 -and
@@ -209,7 +213,7 @@ if (-not $scopeKnown) { $confidenceReasons.Add("Discovery is low because analysi
 if ($blockerCountConfidence -ne 'high') { $confidenceReasons.Add('Blocker-count confidence remains provisional until source-grounded research examines the selected boundary.') }
 if ($implementationScopeConfidence -eq 'low') { $confidenceReasons.Add('Implementation-scope confidence is low because no Git diff or caller-confirmed planned path defines the edit boundary.') }
 $requiresPathDiscovery = -not $scopeKnown
-$requiresDecisionCheckpoint = $profile -in @('critical', 'architectural') -or ($profile -notin @('ui-discovery', 'scope-discovery', 'test-only', 'repository-assessment') -and $requiresDecisionReview)
+$requiresDecisionCheckpoint = $profile -in @('critical', 'architectural') -or ($profile -notin @('ui-discovery', 'scope-discovery', 'test-only', 'maintenance', 'repository-assessment') -and $requiresDecisionReview)
 $requiresDesign = $profile -in @('feature', 'critical', 'architectural')
 $boundedFeatureScopes = $profile -eq 'feature' -and $scopeKnown -and $directModuleCount -le 1 -and
     @($productionScopes | Where-Object { $_ -notin @('Backend', 'Api', 'Frontend', 'Contracts') }).Count -eq 0 -and
@@ -297,8 +301,12 @@ if ($profile -eq 'repository-assessment') {
         "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$planningArgument -Compact"
     }
     Add-Stage 'evidence-brief' 'Use supplied diagnostics and concrete paths as primary evidence; load only scoped instructions and maintenance obligations.' $maintenanceEvidenceCommand $true 'The diagnostic, exact maintenance boundary, and targeted validation command are explicit without heuristic flow expansion.'
-    Add-Stage 'implementation' 'Apply the smallest compatibility or build fix inside the confirmed maintenance boundary.' '# edit only the confirmed CI, dependency, build, or diagnostic paths' $true 'The external failure is addressed without changing runtime product behavior or architecture boundaries.'
-    Add-Stage 'targeted-verification' 'Re-run the failing analyzer, dependency install/build, container build, or equivalent focused check.' '# run the exact failing command from CI, package metadata, or build evidence' $true 'The original external diagnostic is reproduced as passing.'
+    Add-Stage 'implementation' 'Make the scoped maintenance change.' '# edit only the confirmed maintenance paths' $true 'The maintenance goal is met and the runtime and architecture boundaries are preserved.'
+    if ($mutationTestMaintenance) {
+        Add-Stage 'targeted-verification' 'Run the pinned Recipes Domain mutation runner with the changed configuration.' 'dotnet tool restore && node scripts/ai/verify-nutrition-mutation.mjs' $true 'Stryker accepts the selected targets and the mutation thresholds pass.'
+    } else {
+        Add-Stage 'targeted-verification' 'Re-run the failing analyzer, dependency install/build, container build, or equivalent focused check.' '# run the exact failing command from CI, package metadata, or build evidence' $true 'The original external diagnostic is reproduced as passing.'
+    }
     Add-Stage 'completion' 'Confirm the diff remains maintenance-only and run the fast local gate.' './.llm-wiki/wiki.ps1 diff; ./.llm-wiki/wiki.ps1 verify-fast' $true 'The maintenance boundary is unchanged and fast verification passes; CI remains the full publication gate.'
 } elseif ($profile -eq 'pattern-extension') {
     Add-Stage 'precedent-brief' 'Ground the target in one current, tested repository precedent and describe only the intentional delta.' "./.llm-wiki/wiki.ps1 precedents -Intent '$escapedObjective'$pathArgument; ./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$planningArgument -Compact" $true 'A current source-and-test precedent, target paths, and the deliberate behavioral or schema delta are explicit.'

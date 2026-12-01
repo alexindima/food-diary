@@ -53,6 +53,17 @@ if ($powershellPlan.Count -ne 1 -or $nodePlan.Count -ne 1 -or
 $browserPlan = $null
 try { $browserPlan = & (Join-Path $PSScriptRoot 'Get-LlmWikiCoveragePlan.ps1') -ProposedPath 'FoodDiary.Web.Client/e2e/client-smoke/auth-recovery.spec.ts' -Format Json | ConvertFrom-Json } catch { Write-Host "Browser coverage diagnosis: $($_.Exception.Message)" }
 if ($null -eq $browserPlan -or $browserPlan.scope.framework -ne 'playwright' -or $null -ne $browserPlan.commands.coverage -or $browserPlan.commands.focusedTest -notmatch 'test:e2e:client:smoke') { throw 'Playwright scenarios were sent to the Angular coverage planner.' }
+$loadingSpec = 'FoodDiary.Web.Client/e2e/web-guidance/loading.spec.ts'
+$networkSpec = 'FoodDiary.Web.Client/e2e/client-smoke/client-smoke.spec.ts'
+$browserSplit = & (Join-Path $PSScriptRoot 'Get-LlmWikiCoveragePlan.ps1') -ProposedPath @($loadingSpec, $networkSpec) -Format Json | ConvertFrom-Json
+if (@($browserSplit.plans | Where-Object {
+        $_.scope.granularity -eq 'spec' -and $_.commands.focusedTest -match 'test:guidance:platform -- e2e/web-guidance/loading\.spec\.ts'
+    }).Count -ne 1 -or
+    @($browserSplit.plans | Where-Object {
+        $_.scope.granularity -eq 'spec-subset' -and $_.commands.focusedTest -match 'test:e2e:client:(smoke|network-audit) -- e2e/client-smoke/client-smoke\.spec\.ts'
+    }).Count -ne 2 -or @($browserSplit.plans | Where-Object { $null -ne $_.commands.coverage }).Count -gt 0) {
+    throw 'Playwright coverage planning misrepresented the unfiltered and complementary subset runners.'
+}
 $liveBrowser = & (Join-Path $PSScriptRoot 'Get-LlmWikiCoveragePlan.ps1') -ProposedPath 'FoodDiary.Web.Client/e2e/client-live/persistence.spec.ts' -Format Json | ConvertFrom-Json
 if ($liveBrowser.scope.framework -ne 'playwright' -or $liveBrowser.plans[0].scope.granularity -ne 'suite' -or
     -not $liveBrowser.plans[0].scope.optIn -or $null -ne $liveBrowser.commands.focusedTest -or $null -ne $liveBrowser.commands.coverage -or

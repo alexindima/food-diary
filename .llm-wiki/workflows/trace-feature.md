@@ -94,10 +94,20 @@ explicit C# contracts. Presentation links are marked `direct` when the request t
 is referenced and `heuristic` when the controller uses an HTTP mapping extension.
 Confirm heuristic links before editing.
 
-Frontend trace starts from an indexed symbol or selector and walks component
-consumers plus AI-related facade/service dependencies. It reports consuming
-routes, selector bindings, HTTP calls, and nearby tests. Treat route-to-feature
-matching as navigational evidence and confirm the selected runtime path in source.
+Frontend trace starts from an indexed symbol or selector and attaches component
+contracts and selector bindings by exact class and source file. It walks component
+consumers and source-resolved relative value imports within the selected app
+feature, plus existing app-local AI dependencies. Dependency edges include their
+importing file. HTTP calls and nearby tests are indexed evidence from the linked
+files. Type-only imports, barrel or alias resolution, and runtime DI choices
+require separate inspection.
+
+Direct literal Angular routes include the component binding and source chain from
+the app route through supported `loadChildren` and `loadComponent` imports.
+`route-component-local` marks a direct declaration with no resolved app route.
+When there is no precise component binding, `feature-scope` identifies route hints
+from the same app and feature. Computed routes and route guards still require
+source inspection. Source-resolved relationships require the frontend npm dependencies.
 
 SQLite is the only compiled-index query provider. Generated JSON snapshots remain
 inputs for the sole Node projection writer and reviewable Git artifacts. Queries

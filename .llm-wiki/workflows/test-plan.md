@@ -49,20 +49,29 @@ Production C# declarations drive the C# consumer build heuristic. For a
 stylesheet-only iteration the complete frontend verify command is marked as a
 publication regression check; focused local checks do not replace that gate.
 HTML/SCSS/CSS paths also resolve their colocated component specs in the fast plan.
-Playwright specs under `e2e/` use their owning browser runner. An explicit
-`e2e/client-live` spec yields the opt-in suite command and a warning that the
-runner accepts no spec argument.
+Playwright specs under `e2e/` use their owning browser configuration. An exact
+web-guidance spec uses the unfiltered platform command when its narrower
+npm alias uses the same configuration with a title filter. If a client smoke
+spec contains network-audit cases excluded by the smoke configuration, the
+plan lists the smoke and network-audit commands as separate subsets of the
+same file. An explicit `e2e/client-live` spec yields the opt-in suite command
+and a warning that the runner accepts no spec argument.
 The ordinary test plan selects existing JavaScript tests that import `node:test`
 and emits a focused `node --test` command. This covers explicit test files and
 tests in the changed module's directory that match its filename. It also
 checks relative imports in tracked Node tests, including tests in other
-directories. A historical diff supplies paths when the caller has not
-provided an explicit scope.
+directories. Explicit paths define the change scope. Otherwise the selected
+Git diff supplies paths, including changed tests when only a working-tree
+base revision is supplied. Intent-only assessments keep their reviewed scope.
 Existing standalone `Test-*.ps1` checks under `.llm-wiki/tools` or `scripts`
 use `pwsh -NoProfile -File`. The planner also selects existing same-directory
 companions for the implementation verbs supported by the fast graph plan.
 An existing test project explicitly changed or planned in scope gets its own
 required `dotnet test` command.
+The Recipes Domain Tests Stryker configuration selects
+`node scripts/ai/verify-nutrition-mutation.mjs`. The wrapper runs the
+repository-pinned Stryker tool against the configured recipe mutation patterns
+and test filter. Restore the local .NET tool if needed before execution.
 
 A historical plan verifies focused test paths, Node imports, Angular and
 Playwright manifests, and .NET test projects against the selected Git commit.
@@ -75,6 +84,9 @@ receipts and request-scoped executed checks apply to worktree plans. Runtime
 prerequisites follow the commands in the plan.
 A passing unfiltered `dotnet test <project.csproj>` satisfies the plan's
 type-filtered commands for that same project.
+Passing execution of a plain npm script such as `test:fixtures` also satisfies
+`node --test` when the script runs exactly the same explicit test files and
+defines no npm pre- or post-script.
 Text output includes warnings about missing focused verification or baselines.
 Ranking-policy changes select the .NET reader rejection tests alongside the
 existing retrieval corpus and parity checks.

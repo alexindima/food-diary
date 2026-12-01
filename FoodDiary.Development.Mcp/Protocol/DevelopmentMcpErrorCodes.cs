@@ -7,6 +7,7 @@ public static class DevelopmentMcpErrorCodes {
     public const string IndexStale = "index_stale";
     public const string ContextSearchUnavailable = "context_search_unavailable";
     public const string TestPlanScopeRequired = "test_plan_scope_required";
+    public const string InvalidRepositoryPath = "invalid_repository_path";
     public const string SnapshotChanged = "snapshot_changed";
     public const string InvalidRevisionRange = "invalid_revision_range";
     public const string Timeout = "timeout";

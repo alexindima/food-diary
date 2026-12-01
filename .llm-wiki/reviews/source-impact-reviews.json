@@ -487,14 +487,14 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "43fc5b403de5ebae3fd5d2babf3bcb8823f6303d15f14656181fed8046074d46",
-          "reviewReason": "Reviewed the shared code graph implementation. The edit is confined to result selection for frontend-runtime-owner, so the backend contract and impact simulation routes, sensitive data queries, schema and graph freshness checks described by these pages are preserved."
+          "sha256": "b58dfa4fb2d0c2238e4b615a564d13f363293231c3dbc3fe44c86b092a0f11cc",
+          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
         }
       ],
-      "reason": "Reviewed the shared code graph implementation. The edit is confined to result selection for frontend-runtime-owner, so the backend contract and impact simulation routes, sensitive data queries, schema and graph freshness checks described by these pages are preserved.",
-      "baseRef": "f8be0c29dc00915b4be338268407c3240d9d2007",
-      "gitHead": "f8be0c29dc00915b4be338268407c3240d9d2007",
-      "reviewedAtUtc": "2026-11-23T09:27:12.0691946Z"
+      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
+      "baseRef": "HEAD",
+      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
+      "reviewedAtUtc": "2026-12-01T22:10:51.8425137Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -570,8 +570,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "43fc5b403de5ebae3fd5d2babf3bcb8823f6303d15f14656181fed8046074d46",
-          "reviewReason": "The frontend runtime-owner query retains all directly requested owners within its configured limit, ordering them by relevance. Exact component or template matches take precedence over adjacent directory fallback. The same SQLite source, live projection checks, consumer graph and query-only ranking apply."
+          "sha256": "b58dfa4fb2d0c2238e4b615a564d13f363293231c3dbc3fe44c86b092a0f11cc",
+          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -609,10 +609,10 @@
           "reviewReason": "Reviewed the ten HashSet collection expressions. SDK IL calls the same enumerable/comparer constructor; the linked SQLite reader preserves graph lookup and ranking. The 242 SQLite reader tests passed."
         }
       ],
-      "reason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint.",
+      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
       "baseRef": "HEAD",
-      "gitHead": "a3d642dc28950544b0cd350d5441574e946cede2",
-      "reviewedAtUtc": "2026-12-01T21:21:48.6899809Z"
+      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
+      "reviewedAtUtc": "2026-12-01T22:10:52.0157956Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -912,9 +912,19 @@
       "pageSha256": "3a2d493952af72661559f0865b955ce17755fc798d1e7782ad80da4c2e4d1dce",
       "sources": [
         {
+          "path": ".llm-wiki/tools/code-graph.mjs",
+          "sha256": "b58dfa4fb2d0c2238e4b615a564d13f363293231c3dbc3fe44c86b092a0f11cc",
+          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
+        },
+        {
           "path": ".llm-wiki/tools/Get-LlmWikiExperience.ps1",
-          "sha256": "2690bc5456cd1b41335394e9a71a3ee7a324fffbd87e77ca1d67fd728cb81976",
-          "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
+          "sha256": "8035df6afeca7dc3c573ec2c43543a5fa5471dfce4537534dca17a8fe99e3685",
+          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
+        },
+        {
+          "path": ".llm-wiki/tools/LlmWikiFrontendTestRunner.ps1",
+          "sha256": "b7ad2dd4667c573a4a3bf2b6bae44d24412ba8d5539cff516e7b294e39cae63e",
+          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -922,10 +932,10 @@
           "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
         }
       ],
-      "reason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint.",
+      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
       "baseRef": "HEAD",
-      "gitHead": "a3d642dc28950544b0cd350d5441574e946cede2",
-      "reviewedAtUtc": "2026-12-01T21:21:48.8533482Z"
+      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
+      "reviewedAtUtc": "2026-12-01T22:10:52.1707669Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1060,8 +1070,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "43fc5b403de5ebae3fd5d2babf3bcb8823f6303d15f14656181fed8046074d46",
-          "reviewReason": "Reviewed the shared code graph implementation. The edit is confined to result selection for frontend-runtime-owner, so the backend contract and impact simulation routes, sensitive data queries, schema and graph freshness checks described by these pages are preserved."
+          "sha256": "b58dfa4fb2d0c2238e4b615a564d13f363293231c3dbc3fe44c86b092a0f11cc",
+          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -1089,10 +1099,10 @@
           "reviewReason": "Reviewed the declared changed owners for .llm-wiki/workflows/impact-simulation.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Wiki-only index vocabulary no longer adds product EF paths/checks. Explicit database intent and mixed product/Wiki paths retain required database planning; actual public planner fixtures exercise all three scopes. All other task packet/manifest/plan evidence remains derived from declared sources. Node read commands validate metadata and select rows/counts in one read transaction, except batch search which already owns its transaction. Direct .NET domain/runtime readers now share the same snapshot across all commands. A real scheduled WAL writer proves Node generation A remains A after B publishes; independent .NET writer stress rejects stale metadata and never returns B under A. Existing index shape, ranking, consumer and privacy semantics are unchanged; full144Node tests passed. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment."
         }
       ],
-      "reason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control.",
+      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
       "baseRef": "HEAD",
-      "gitHead": "4d22864e96bf882e94969ce7054cbbd020563a80",
-      "reviewedAtUtc": "2026-12-01T19:54:19.7425525Z"
+      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
+      "reviewedAtUtc": "2026-12-01T22:10:52.5138724Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1168,8 +1178,8 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "22d6534cbd3a649f28b9baf2b43ae0ac280c41be0587af23367a54e22eac9212",
-          "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
+          "sha256": "5606593f6dfcfc3b016d6fb8a825cf77452e653a41d33d106187bea8aa62b803",
+          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
         },
         {
           "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
@@ -1182,10 +1192,10 @@
           "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
         }
       ],
-      "reason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint.",
+      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
       "baseRef": "HEAD",
-      "gitHead": "a3d642dc28950544b0cd350d5441574e946cede2",
-      "reviewedAtUtc": "2026-12-01T21:21:49.0966262Z"
+      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
+      "reviewedAtUtc": "2026-12-01T22:10:52.6845952Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1387,8 +1397,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "43fc5b403de5ebae3fd5d2babf3bcb8823f6303d15f14656181fed8046074d46",
-          "reviewReason": "Reviewed the shared code graph implementation. The edit is confined to result selection for frontend-runtime-owner, so the backend contract and impact simulation routes, sensitive data queries, schema and graph freshness checks described by these pages are preserved."
+          "sha256": "b58dfa4fb2d0c2238e4b615a564d13f363293231c3dbc3fe44c86b092a0f11cc",
+          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1396,10 +1406,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "The sensitive-data index relocates the existing HasSubscriptionAccess boolean from the positional declaration to its explicit readonly property. The classification and data lifecycle remain the same.",
+      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
       "baseRef": "HEAD",
-      "gitHead": "849a9608dd7f079b63bebaf210bb31ba504a9f45",
-      "reviewedAtUtc": "2026-12-01T04:31:27.9198813Z"
+      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
+      "reviewedAtUtc": "2026-12-01T22:10:52.9841497Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1638,19 +1648,19 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "22d6534cbd3a649f28b9baf2b43ae0ac280c41be0587af23367a54e22eac9212",
-          "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
+          "sha256": "5606593f6dfcfc3b016d6fb8a825cf77452e653a41d33d106187bea8aa62b803",
+          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
-          "sha256": "9e4218cf3b805fe8a838db4e7ccf86bc7a704f4bfabc7e3c991c066d7b237964",
-          "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
+          "sha256": "cb119f2422f4c4929517812f267a651678a558004caf79d38f33481e9c246f2c",
+          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
         }
       ],
-      "reason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint.",
+      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
       "baseRef": "HEAD",
-      "gitHead": "a3d642dc28950544b0cd350d5441574e946cede2",
-      "reviewedAtUtc": "2026-12-01T21:21:50.0751240Z"
+      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
+      "reviewedAtUtc": "2026-12-01T22:10:53.4879409Z"
     },
     {
       "pageId": "workflow-task-contract",
@@ -1871,33 +1881,18 @@
     {
       "pageId": "workflow.evidence-bundle",
       "pagePath": ".llm-wiki/workflows/evidence-bundle.md",
-      "pageSha256": "33fbf8c660ea2dcbc80c6b30b494d6345e367a4b2e6c59e039b8e7f6b7247278",
+      "pageSha256": "4bb5cf7a9634c528004992e598a84bd7815c75b66079f29e5c1467e59f1cf95a",
       "sources": [
         {
           "path": ".llm-wiki/tools/LlmWikiEvidenceCommands.ps1",
-          "sha256": "43fa2bad9767c6312390429fad956bc7eefb19c4d78c76ef2d6e3b3f9a7ef202",
-          "reviewReason": "Reviewed execution, recovery and required-check proof claims. Added bounded focused Angular/Playwright forms, repository Test scripts and skill unittest discovery; shell suffixes, foreign prefixes and lifecycle overrides are rejected. Real npm/Python fixture execution retained logs, exits and runtime identity; canonical required checks and execution seals are unchanged."
-        },
-        {
-          "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
-          "sha256": "2625b2a11de6c98cd2bfa3dc283ddac8151d85196375d4c438755d536943f774",
-          "reviewReason": "Reviewed execution, recovery and required-check proof claims. Added bounded focused Angular/Playwright forms, repository Test scripts and skill unittest discovery; shell suffixes, foreign prefixes and lifecycle overrides are rejected. Real npm/Python fixture execution retained logs, exits and runtime identity; canonical required checks and execution seals are unchanged."
-        },
-        {
-          "path": ".llm-wiki/tools/New-LlmWikiEvidenceLineage.ps1",
-          "sha256": "88bddf549e86685cd5b33521982d59492ddfa418aa0e10c5d3208c01146e91af",
-          "reviewReason": "Reviewed execution, recovery and required-check proof claims. Added bounded focused Angular/Playwright forms, repository Test scripts and skill unittest discovery; shell suffixes, foreign prefixes and lifecycle overrides are rejected. Real npm/Python fixture execution retained logs, exits and runtime identity; canonical required checks and execution seals are unchanged."
-        },
-        {
-          "path": "docs/ai/AI_WORKFLOW.md",
-          "sha256": "7f2de430cf50d5b4578d422169f98a4dd6a768c2a91be8a425559a172a64873b",
-          "reviewReason": "Reviewed execution, recovery and required-check proof claims. Added bounded focused Angular/Playwright forms, repository Test scripts and skill unittest discovery; shell suffixes, foreign prefixes and lifecycle overrides are rejected. Real npm/Python fixture execution retained logs, exits and runtime identity; canonical required checks and execution seals are unchanged."
+          "sha256": "c32220d1dfb8416edb8191a229efb8c698f14c819611fd6efaac7bfc56e87041",
+          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
         }
       ],
-      "reason": "Reviewed execution, recovery and required-check proof claims. Added bounded focused Angular/Playwright forms, repository Test scripts and skill unittest discovery; shell suffixes, foreign prefixes and lifecycle overrides are rejected. Real npm/Python fixture execution retained logs, exits and runtime identity; canonical required checks and execution seals are unchanged.",
+      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
       "baseRef": "HEAD",
-      "gitHead": "6d1463956c6680a070d6b3447aa58a18a4c4178f",
-      "reviewedAtUtc": "2026-11-06T10:11:16.2949388Z"
+      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
+      "reviewedAtUtc": "2026-12-01T22:10:52.3539480Z"
     },
     {
       "pageId": "workflow.frontend-contract-review",
@@ -1994,8 +1989,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "43fc5b403de5ebae3fd5d2babf3bcb8823f6303d15f14656181fed8046074d46",
-          "reviewReason": "Reviewed the shared code graph implementation. The edit is confined to result selection for frontend-runtime-owner, so the backend contract and impact simulation routes, sensitive data queries, schema and graph freshness checks described by these pages are preserved."
+          "sha256": "b58dfa4fb2d0c2238e4b615a564d13f363293231c3dbc3fe44c86b092a0f11cc",
+          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -2003,10 +1998,10 @@
           "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
         }
       ],
-      "reason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint.",
+      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
       "baseRef": "HEAD",
-      "gitHead": "a3d642dc28950544b0cd350d5441574e946cede2",
-      "reviewedAtUtc": "2026-12-01T21:21:49.8747074Z"
+      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
+      "reviewedAtUtc": "2026-12-01T22:10:53.2314702Z"
     }
   ]
 }

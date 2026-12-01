@@ -59,12 +59,8 @@ public sealed class WikiQueryService(
         if (compact) {
             arguments.Add("-Compact");
         }
-        if (!string.IsNullOrWhiteSpace(plannedPath)) {
-            arguments.Add("-ProposedPath");
-            arguments.Add(plannedPath);
-        }
-
-        string[] relevantPaths = NormalizePaths([plannedPath]);
+        string[] relevantPaths = NormalizePaths([plannedPath], repositoryRoot);
+        AddPaths(arguments, "-ProposedPath", relevantPaths);
         ChangeSetSnapshot snapshot = await snapshots.GetAsync(relevantPaths, cancellationToken);
         AddChangeSet(arguments, snapshot, relevantPaths);
 
@@ -94,7 +90,9 @@ public sealed class WikiQueryService(
         List<string> arguments = string.IsNullOrWhiteSpace(intent)
             ? ["-Format", "Json"]
             : ["-Format", "Json", "-Objective", intent];
-        string[] relevantPaths = NormalizePaths((changedPaths ?? []).Concat(plannedPaths ?? []));
+        string[] normalizedChangedPaths = NormalizePaths(changedPaths ?? [], repositoryRoot);
+        string[] normalizedPlannedPaths = NormalizePaths(plannedPaths ?? [], repositoryRoot);
+        string[] relevantPaths = [.. normalizedChangedPaths.Concat(normalizedPlannedPaths).Distinct(StringComparer.OrdinalIgnoreCase)];
         ChangeSetSnapshot snapshot = await snapshots.GetAsync(relevantPaths, cancellationToken);
         bool hasRevisionRange = !string.IsNullOrWhiteSpace(baseRevision) && !string.IsNullOrWhiteSpace(headRevision);
         if (hasRevisionRange) {
@@ -102,10 +100,10 @@ public sealed class WikiQueryService(
             headRevision = PinHeadAlias(headRevision, snapshot.GitHead);
         }
         AddRevisionRange(arguments, snapshot, baseRevision, headRevision, relevantPaths);
-        if (!AddPaths(arguments, "-ChangedPath", changedPaths) && !hasRevisionRange) {
+        if (!AddPaths(arguments, "-ChangedPath", normalizedChangedPaths) && !hasRevisionRange) {
             AddChangeSet(arguments, snapshot, relevantPaths);
         }
-        AddPaths(arguments, "-ProposedPath", plannedPaths);
+        AddPaths(arguments, "-ProposedPath", normalizedPlannedPaths);
         AddPaths(arguments, "-ExecutedCheck", executedChecks);
 
         if (!hasRevisionRange && !HasScope(arguments)) {
@@ -127,7 +125,7 @@ public sealed class WikiQueryService(
         ArgumentException.ThrowIfNullOrWhiteSpace(intent);
         ArgumentException.ThrowIfNullOrWhiteSpace(query);
 
-        string[] initialRelevantPaths = NormalizePaths([plannedPath]);
+        string[] initialRelevantPaths = NormalizePaths([plannedPath], repositoryRoot);
         string? explicitPath = initialRelevantPaths.FirstOrDefault();
         bool hasRevisionRange = !string.IsNullOrWhiteSpace(baseRevision) && !string.IsNullOrWhiteSpace(headRevision);
         var routingStopwatch = Stopwatch.StartNew();
@@ -169,8 +167,7 @@ public sealed class WikiQueryService(
             ? null
             : refreshFailureReason ?? sqlContext?.UnavailableReason ??
                 (contextSearch is null ? "sqlite-reader-not-configured" : "sqlite-no-candidates");
-        string? workspacePath = repositoryRoot is not null && explicitPath is not null &&
-            !Path.IsPathRooted(explicitPath) && !explicitPath.Split('/').Contains("..", StringComparer.Ordinal)
+        string? workspacePath = repositoryRoot is not null && explicitPath is not null
             ? Path.Combine(repositoryRoot, explicitPath)
             : null;
         bool plannedFile = File.Exists(workspacePath) || (explicitPath is not null &&
@@ -458,14 +455,30 @@ public sealed class WikiQueryService(
         return true;
     }
 
-    private static string[] NormalizePaths(IEnumerable<string?> paths) => [.. paths
+    private static string[] NormalizePaths(IEnumerable<string?> paths, string? repositoryRoot = null) => [.. paths
         .Where(path => !string.IsNullOrWhiteSpace(path))
         .Cast<string>()
-        .Select(NormalizePath)
+        .Select(path => NormalizePath(path, repositoryRoot))
         .Distinct(StringComparer.OrdinalIgnoreCase)];
 
-    private static string NormalizePath(string path) {
-        string normalized = path.Replace('\\', '/').TrimEnd('/');
+    private static string NormalizePath(string path, string? repositoryRoot) {
+        string normalized = path.Replace('\\', '/');
+        if (repositoryRoot is not null) {
+            string relativePath;
+            try {
+                string absolutePath = Path.GetFullPath(normalized, repositoryRoot);
+                relativePath = Path.GetRelativePath(repositoryRoot, absolutePath).Replace('\\', '/').TrimEnd('/');
+            } catch (Exception exception) when (exception is ArgumentException or NotSupportedException or IOException) {
+                throw new DevelopmentMcpException(DevelopmentMcpErrorCodes.InvalidRepositoryPath,
+                    "Provide a valid path inside the configured repository checkout.", exception);
+            }
+            if (relativePath is ".." || relativePath.StartsWith("../", StringComparison.Ordinal) || Path.IsPathRooted(relativePath)) {
+                throw new DevelopmentMcpException(DevelopmentMcpErrorCodes.InvalidRepositoryPath,
+                    "The requested path is outside the configured repository checkout.");
+            }
+            return relativePath;
+        }
+        normalized = normalized.TrimEnd('/');
         while (normalized.StartsWith("./", StringComparison.Ordinal)) {
             normalized = normalized[2..];
         }
@@ -542,6 +555,9 @@ public sealed class WikiQueryService(
         if (segments.Length >= 3 &&
             string.Equals(segments[0], "Modules", StringComparison.OrdinalIgnoreCase) &&
             !string.IsNullOrWhiteSpace(segments[1])) {
+            if (string.Equals(segments[2], "Presentation", StringComparison.OrdinalIgnoreCase)) {
+                return "Api";
+            }
             foreach (string layer in new[] { "Application", "Domain", "Infrastructure" }) {
                 if (string.Equals(segments[2], layer, StringComparison.OrdinalIgnoreCase)) {
                     return layer;

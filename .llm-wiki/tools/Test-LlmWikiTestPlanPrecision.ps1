@@ -51,6 +51,31 @@ foreach ($fixtureTest in $fixtureTests) {
         throw "The cross-directory Node import did not select $fixtureTest."
     }
 }
+$fixtureReceiptPlan = & $tool @toolingArguments -ProposedPath $fixtureSource `
+    -ExecutedCheck 'cd FoodDiary.Web.Client && npm run test:fixtures' -Format Json | ConvertFrom-Json
+$filteredFixturePlan = & $tool @toolingArguments -ProposedPath $fixtureSource `
+    -ExecutedCheck 'cd FoodDiary.Web.Client && npm run test:fixtures -- --test-name-pattern=skips-others' -Format Json | ConvertFrom-Json
+$receiptCheck = $fixtureReceiptPlan.commands | Where-Object id -eq 'focused-node'
+$filteredCheck = $filteredFixturePlan.commands | Where-Object id -eq 'focused-node'
+if ($receiptCheck.status -ne 'satisfied' -or $receiptCheck.receipt.source -ne 'executedChecksCoverage' -or $filteredCheck.status -ne 'pending') {
+    throw 'The exact equivalent Node suite evidence was lost, or execution with extra npm arguments covered unrelated tests.'
+}
+
+$changedFlowTest = 'Tooling/tests/FoodDiary.Development.Mcp.Tests/WikiQueryServiceTests.FlowScope.cs'
+$flowArguments = @{} + $toolingArguments
+$flowArguments.Remove('NoBaseline')
+$flowArguments.DiffInput = [pscustomobject]@{ scopes = @('Tests'); modules = @(); focusedTests = @(); recommendedChecks = @(); changedPaths = @($changedFlowTest) }
+foreach ($flowIntent in @('', 'Fix active sessions')) {
+    $rangePlan = & $tool @flowArguments -BaseRef HEAD^ -Intent $flowIntent -Format Json | ConvertFrom-Json
+    if (@($rangePlan.focusedTestDetails | Where-Object { $_.path -eq $changedFlowTest -and $_.reason -eq 'changed-test' -and $_.priority -eq 'required' }).Count -ne 1) {
+        throw "Explicit working-tree base lost the exact changed file with intent '$flowIntent'."
+    }
+}
+$explicitFlowPlan = & $tool @flowArguments -ChangedPath $nodeSource -Intent 'Fix active sessions' -Format Json | ConvertFrom-Json
+if ($changedFlowTest -in $explicitFlowPlan.focusedTestFiles -or $nodeTest -notin $explicitFlowPlan.focusedTestFiles) {
+    throw 'An explicit path lost precedence to injected diff paths or live intent grounding.'
+}
+
 $emptyPlanText = & $tool @toolingArguments -ChangedPath 'README.md' -Format Text 6>&1 | Out-String
 if ($emptyPlanText -notmatch 'No focused verification was discovered' -or $emptyPlanText -notmatch 'API compatibility baseline unavailable') {
     throw 'Text test-plan hid actionable warnings from the JSON result.'
@@ -137,6 +162,23 @@ if ($liveBrowserChecks.Count -ne 1 -or
     $liveBrowserChecks[0].browserGranularity -ne 'suite' -or $liveBrowserChecks[0].priority -ne 'contextual' -or
     ($liveBrowserPlan.warnings -join ' ') -notmatch 'runner accepts no spec argument') {
     throw 'The explicit live browser path did not produce a clearly scoped, opt-in browser suite.'
+}
+$loadingSpec = 'FoodDiary.Web.Client/e2e/web-guidance/loading.spec.ts'
+$networkSpec = 'FoodDiary.Web.Client/e2e/client-smoke/client-smoke.spec.ts'
+$browserScopePlan = & $tool @toolingArguments -ChangedPath @($loadingSpec, $networkSpec) -Format Json | ConvertFrom-Json
+$browserChecks = @($browserScopePlan.commands | Where-Object source -eq 'focused-browser-test')
+if ($browserChecks.Count -ne 3 -or
+    @($browserChecks | Where-Object { $_.command -match 'test:guidance:platform -- e2e/web-guidance/loading\.spec\.ts' -and $_.browserGranularity -eq 'spec' }).Count -ne 1 -or
+    @($browserChecks | Where-Object { $_.command -match 'test:e2e:client:(smoke|network-audit) -- e2e/client-smoke/client-smoke\.spec\.ts' -and $_.browserGranularity -eq 'spec-subset' }).Count -ne 2) {
+    throw 'Test planning lost the full loading spec or one of the two complementary client Playwright configurations.'
+}
+
+$recipeMutationConfig = 'Modules/Recipes/tests/FoodDiary.Modules.Recipes.Domain.Tests/stryker-config.json'
+$mutationPlan = & $tool @toolingArguments -ProposedPath $recipeMutationConfig `
+    -Intent 'Change which recipe mutations are covered by Stryker' -Format Json | ConvertFrom-Json
+if (@($mutationPlan.commands | Where-Object { $_.command -eq 'node scripts/ai/verify-nutrition-mutation.mjs' -and $_.priority -eq 'required' }).Count -ne 1 -or
+    -not $mutationPlan.prerequisites.dotnetSdk.required -or -not $mutationPlan.prerequisites.nodeRuntime.required) {
+    throw 'The selected recipe Stryker configuration lacks its focused mutation verification.'
 }
 
 $historyFixtureBase = [IO.Path]::GetTempPath()

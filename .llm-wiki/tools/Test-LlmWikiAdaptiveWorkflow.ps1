@@ -71,6 +71,22 @@ if ($Group -in @('All', 'Routing', 'RouteGuidance')) {
             ($route.stages | Where-Object id -eq 'focused-verification').command -match 'stylelint' -and
             ($route.stages | Where-Object id -eq 'completion').command -match 'verify-strict-affected') "The visual route did not preserve focused browser and stylesheet verification: $objective"
     }
+    $loginSources = @(
+        'FoodDiary.Web.Client/src/app/interceptor/auth.interceptor.ts'
+        'FoodDiary.Web.Client/src/app/features/auth/pages/mobile-login/mobile-login.ts'
+    )
+    foreach ($case in @(
+        @{ objective = 'Fix the login button and revoke the refresh token when the session expires'; profile = 'critical' }
+        @{ objective = 'Revoke the refresh token when the session expires'; profile = 'critical' }
+        @{ objective = 'Fix the login button spacing'; profile = 'visual-ui-change' }
+        @{ objective = 'Fix the login button spacing without revoking refresh tokens'; profile = 'visual-ui-change' }
+    )) {
+        $route = & $adaptiveTool -Objective $case.objective -ProposedPath $loginSources -Format Json | ConvertFrom-Json
+        $expectCritical = $case.profile -eq 'critical'
+        Assert-Adaptive ($route.profile -eq $case.profile -and $route.requiresWorkspace -eq $expectCritical -and
+            $route.requiresDecisionCheckpoint -eq $expectCritical -and
+            ('independent-review' -in @(Get-AdaptiveIds $route.stages)) -eq $expectCritical) "The login route did not preserve the requested visual or authentication boundary: $($case.objective)"
+    }
 
     $photoStyle = 'FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.scss'
     foreach ($scenario in @(
@@ -104,6 +120,7 @@ if ($Group -in @('All', 'Routing', 'RouteGuidance')) {
     $analyzerChange = & $adaptiveTool -Objective 'Fix analyzer MA0004 diagnostic in one project' -ProposedPath 'Directory.Build.props' -Format Json | ConvertFrom-Json
     Assert-Adaptive ($analyzerChange.profile -eq 'maintenance' -and -not $analyzerChange.requiresWorkspace -and
         -not $analyzerChange.requiresDesign) 'Routine analyzer configuration lost the focused maintenance route.'
+    Assert-Adaptive (-not $analyzerChange.requiresDecisionCheckpoint) 'A routine maintenance route advertises a design checkpoint it does not contain.'
     $authAnalyzerChange = & $adaptiveTool -Objective 'Fix the analyzer warning in authentication code by adding StringComparer.Ordinal' -ProposedPath $loginController -Format Json | ConvertFrom-Json
     Assert-Adaptive ($authAnalyzerChange.profile -eq 'maintenance' -and -not $authAnalyzerChange.requiresWorkspace) 'Referring to the existing auth code escalated an ordinary analyzer fix.'
 
@@ -120,6 +137,13 @@ if ($Group -in @('All', 'Routing', 'RouteGuidance')) {
     $apiSnapshot = 'Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-auth-admin-contract.json'
     $snapshotRoute = & $adaptiveTool -Objective 'Add assertions to the auth OpenAPI contract snapshot' -ProposedPath $apiSnapshot -Format Json | ConvertFrom-Json
     Assert-Adaptive ($snapshotRoute.profile -ne 'test-only' -and $snapshotRoute.nextAction.id -ne 'coverage-brief') 'An API contract snapshot was treated as a test-only assertion.'
+
+    $strykerConfig = 'Modules/Recipes/tests/FoodDiary.Modules.Recipes.Domain.Tests/stryker-config.json'
+    $mutationRoute = & $adaptiveTool -Objective 'Change which recipe mutations are covered by Stryker' -ProposedPath $strykerConfig -Format Json | ConvertFrom-Json
+    $mutationVerification = $mutationRoute.stages | Where-Object id -eq 'targeted-verification'
+    Assert-Adaptive ($mutationRoute.profile -eq 'maintenance' -and -not $mutationRoute.requiresDecisionCheckpoint -and
+        $mutationVerification.required -and $mutationVerification.command -match 'node scripts/ai/verify-nutrition-mutation\.mjs' -and
+        $mutationVerification.completionEvidence -match 'mutation thresholds') 'A Stryker configuration change did not require its owning mutation runner.'
 
     $powerShellTest = '.llm-wiki/tools/Test-LlmWikiAdaptiveWorkflow.ps1'
     $nativeRoute = & $adaptiveTool -Objective 'Add regression assertions for Wiki workflow routing' -ProposedPath $powerShellTest -Format Json | ConvertFrom-Json
@@ -148,6 +172,41 @@ if ($Group -in @('All', 'Routing', 'RouteGuidance')) {
         $route = & $adaptiveTool -Objective $entry.objective -ProposedPath $entry.path -Format Json | ConvertFrom-Json
         Assert-Adaptive ($route.profile -eq 'tiny' -and $route.nextAction.id -eq 'documentation-brief' -and -not $route.requiresDesign -and
             -not $route.requiresWorkspace) "Prose copyediting inherited product design or critical workflow: $($entry.objective)"
+    }
+
+    $experienceFixture = New-LlmWikiSmokeFixtureDirectory -RepositoryRoot $repositoryRoot -Name 'experience-workspace-paths'
+    $experienceTools = Join-Path $experienceFixture '.llm-wiki/tools'
+    $relativeWorkspace = '.artifacts/llm-wiki/tasks/relative-or-absolute'
+    $absoluteWorkspace = Join-Path $experienceFixture $relativeWorkspace
+    try {
+        $null = [IO.Directory]::CreateDirectory($experienceTools)
+        $null = [IO.Directory]::CreateDirectory($absoluteWorkspace)
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Get-LlmWikiExperience.ps1') -Destination $experienceTools
+        '{"objective":"Exercise workspace path normalization."}' | Set-Content -LiteralPath (Join-Path $absoluteWorkspace 'workspace.json')
+        @'
+param($Action, $WorkspacePath, $Format)
+if ($Action -ne 'status' -or $WorkspacePath -cne '.artifacts/llm-wiki/tasks/relative-or-absolute') { throw 'Delivery did not receive the canonical relative workspace.' }
+'{"valid":false,"assessment":{"objective":"Exercise workspace path normalization.","gates":[],"nextActions":["Run the focused tests."]}}'
+'@ | Set-Content -LiteralPath (Join-Path $experienceTools 'Invoke-LlmWikiDeliveryWorkflow.ps1')
+        $experience = Join-Path $experienceTools 'Get-LlmWikiExperience.ps1'
+        foreach ($action in @('next', 'status')) {
+            $relativeRoute = & $experience -Action $action -WorkspacePath $relativeWorkspace -Format Json | ConvertFrom-Json
+            $absoluteRoute = & $experience -Action $action -WorkspacePath $absoluteWorkspace -Format Json | ConvertFrom-Json
+            Assert-Adaptive ($relativeRoute.mode -eq 'governed-workspace' -and $absoluteRoute.mode -eq $relativeRoute.mode -and
+                $absoluteRoute.nextAction -eq $relativeRoute.nextAction -and $absoluteRoute.sourceOfTruth -eq $relativeWorkspace) "Workspace $action changed when the working path was absolute."
+        }
+        $outsideWorkspace = Join-Path (Split-Path $experienceFixture -Parent) 'external-workspace'
+        foreach ($outside in @($outsideWorkspace, '../external-workspace')) {
+            $message = ''
+            try { $null = & $experience -Action next -WorkspacePath $outside -Format Json } catch { $message = $_.Exception.Message }
+            Assert-Adaptive ($message -match 'WorkspacePath must stay inside the repository') "Workspace next did not reject a path outside its repository: $outside"
+        }
+    } finally {
+        if (Test-Path -LiteralPath $experienceFixture) {
+            $ownedPath = (Resolve-Path -LiteralPath $experienceFixture).Path
+            if ([IO.Path]::GetDirectoryName($ownedPath) -cne $smokeSandboxRoot) { throw 'Workspace path fixture escaped its owned sandbox.' }
+            Remove-Item -LiteralPath $ownedPath -Recurse -Force
+        }
     }
 }
 

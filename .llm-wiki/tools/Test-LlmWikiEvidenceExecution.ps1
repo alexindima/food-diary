@@ -112,6 +112,7 @@ console.log('focused npm arguments executed');
         'python -m unittest discover -s .agents/skills/fixture/scripts -p test_*.py',
         'cd FoodDiary.Web.Client && npm run test:ci:webmcp -- --include=projects/fd-webmcp/src/lib/webmcp-browser.spec.ts',
         'npm --prefix FoodDiary.Web.Client run test:e2e:client:smoke -- e2e/client-smoke/diary.spec.ts --project=chromium --workers=1',
+        'cd FoodDiary.Web.Client && npm run test:e2e:client:network-audit -- e2e/client-smoke/client-smoke.spec.ts',
         'pwsh -NoProfile -File scripts/Test-ExcludeFromWindowsCoverage.ps1'
     )) {
         if (-not (Test-LlmWikiSupplementalExecutionCommand $command)) { throw "A supported focused check was rejected: $command" }

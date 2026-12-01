@@ -23,7 +23,7 @@ function Get-LlmWikiEvidenceExecutionLocation {
 }
 
 function Test-LlmWikiFrontendExecutionCommand([string]$Command) {
-    if ($Command -notmatch '^(?:npm --prefix FoodDiary\.Web\.Client run |cd FoodDiary\.Web\.Client && npm run )(?<script>test:ci:(?:app|admin|ui-kit|tour|webmcp)|test:e2e:(?:client|admin):smoke|test:guidance:[a-z0-9:-]+)(?<arguments>(?: -- [A-Za-z0-9_./\\:=,* -]+)?)$') { return $false }
+    if ($Command -notmatch '^(?:npm --prefix FoodDiary\.Web\.Client run |cd FoodDiary\.Web\.Client && npm run )(?<script>test:ci:(?:app|admin|ui-kit|tour|webmcp)|test:e2e:(?:client:(?:smoke|network-audit)|admin:smoke)|test:guidance:[a-z0-9:-]+)(?<arguments>(?: -- [A-Za-z0-9_./\\:=,* -]+)?)$') { return $false }
     $scriptName = $Matches['script']
     $arguments = $Matches['arguments']
     if ($arguments -match '(?:^|[=,/\\ ])\.\.(?:[/\\]|$)') { return $false }

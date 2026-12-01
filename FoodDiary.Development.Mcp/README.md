@@ -48,6 +48,10 @@ calls can succeed without `pwsh`. Codex and an IDE can also inherit different
 
 ## Tools
 
+Wiki path arguments accept repository-relative paths and absolute paths inside
+the configured checkout. Results use repository-relative paths. A path outside
+the checkout produces `invalid_repository_path`.
+
 - `get_change_context` wraps `wiki.ps1 brief`. It returns runnable test selections
   in `focusedChecks` alongside test paths and planner warnings. `requiredChecks`
   contains policy-mandated checks. Compact output can limit the focused commands

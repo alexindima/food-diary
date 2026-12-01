@@ -15,6 +15,7 @@ import { ensureDotnetToolRuntime } from './code-graph-dotnet-runtime.mjs';
 import { collectGraphInputs } from './code-graph-inputs.mjs';
 import { discoverProjectOwnership, createProjectOwnershipResolver, inspectProjectionOwnership, inspectProjectionCompleteness } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
+import { createFrontendTraceSourceReader } from './code-graph-frontend-trace.mjs';
 import { applicationRoleIdentity, completeFileIdentityMatches, compoundModuleMention, contextPathOwnership, exactFileIdentity, directIdentifierTermMatchesMinimum, hyphenatedIdentifierTerms, implicitImplementationIntent, isModuleEntryPointQuery, rankingModuleIdentity, rankingPathIdentities, testIdentityWeights } from './code-graph-path-layout.mjs';
 
 const repositoryRoot = resolve(import.meta.dirname, '../..');
@@ -1866,6 +1867,13 @@ function frontendTraceContext(database, query, limit) {
     }
     return documentCache.get(path);
   };
+  let ts;
+  try {
+    ts = createRequire(resolve(dependencyRoot, 'FoodDiary.Web.Client/package.json'))('typescript');
+  } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND') throw error;
+  }
+  const sourceReader = createFrontendTraceSourceReader(ts, getDocument, symbols, routes);
   const compareText = (left, right) => String(left ?? '').toLowerCase().localeCompare(String(right ?? '').toLowerCase())
     || String(left ?? '').localeCompare(String(right ?? ''));
   const uniqueSorted = (items, compare, key) => {
@@ -1879,25 +1887,29 @@ function frontendTraceContext(database, query, limit) {
     });
   };
   const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const findConsumers = (symbolName, excludePath) => {
-    const pattern = new RegExp(`\\b${escapeRegex(symbolName)}\\b`, 'iu');
+  const symbolNameCounts = new Map();
+  for (const { value: symbol } of symbols) symbolNameCounts.set(symbol.name, (symbolNameCounts.get(symbol.name) ?? 0) + 1);
+  const findConsumers = (symbol) => {
+    const pattern = new RegExp(`\\b${escapeRegex(symbol.name)}\\b`, 'iu');
     const found = [];
     for (const { value: candidate } of symbols) {
-      if (String(candidate.path ?? '').toLowerCase() === String(excludePath ?? '').toLowerCase()) continue;
+      if (candidate.path === symbol.path) continue;
       const source = getDocument(String(candidate.path ?? ''));
-      if (source !== null && pattern.test(source)) {
-        found.push({ name: candidate.name, role: candidate.role, path: candidate.path, line: candidate.line });
-      }
+      if (source === null || !pattern.test(source)) continue;
+      if (symbolNameCounts.get(symbol.name) > 1 && ![...sourceReader.namedImports(candidate.path).values()]
+        .some((binding) => binding.path === symbol.path && binding.name === symbol.name)) continue;
+      found.push(candidate);
     }
     return uniqueSorted(found,
       (left, right) => compareText(left.path, right.path) || compareText(left.name, right.name),
       (item) => `${item.path}\0${item.name}`);
   };
-  const componentByClass = database.prepare(`
+  const componentBySource = database.prepare(`
     SELECT record_key recordKey, payload_json payloadJson
     FROM query_documents
     WHERE category = 'frontend-contracts' AND record_kind = 'component'
       AND json_extract(payload_json, '$.class') = ? COLLATE NOCASE
+      AND path = ? COLLATE NOCASE
     ORDER BY source_ordinal LIMIT 1
   `);
   const consumersByComponent = database.prepare(`
@@ -1905,6 +1917,7 @@ function frontendTraceContext(database, query, limit) {
     FROM query_documents
     WHERE category = 'frontend-contracts' AND record_kind = 'consumer'
       AND json_extract(payload_json, '$.component') = ? COLLATE NOCASE
+      AND json_extract(payload_json, '$.componentPath') = ? COLLATE NOCASE
     ORDER BY source_ordinal
   `);
   const usedRecords = new Set();
@@ -1917,8 +1930,9 @@ function frontendTraceContext(database, query, limit) {
     const visited = new Set();
     while (queue.length > 0 && related.length < 40) {
       const current = queue.shift();
-      if (visited.has(String(current.symbol.name ?? ''))) continue;
-      visited.add(String(current.symbol.name ?? ''));
+      const identity = `${current.symbol.path}\0${current.symbol.name}`;
+      if (visited.has(identity)) continue;
+      visited.add(identity);
       if (current.depth > 0) {
         related.push({
           name: current.symbol.name,
@@ -1927,29 +1941,22 @@ function frontendTraceContext(database, query, limit) {
           line: current.symbol.line,
           relation: current.relation,
           depth: current.depth,
+          ...(current.fromPath ? { fromPath: current.fromPath, evidence: 'relative-value-import' } : {}),
         });
       }
       if (current.depth >= 6) continue;
-      for (const consumer of findConsumers(String(current.symbol.name ?? ''), String(current.symbol.path ?? ''))) {
+      for (const consumer of findConsumers(current.symbol)) {
         queue.push({ symbol: consumer, depth: current.depth + 1, relation: 'consumer' });
       }
-      const source = getDocument(String(current.symbol.path ?? ''));
-      if (source !== null) {
-        for (const { value: dependency } of symbols) {
-          if (String(dependency.name ?? '').toLowerCase() === String(current.symbol.name ?? '').toLowerCase()
-            || !['Component', 'Facade', 'Service', 'ApiClient'].includes(String(dependency.role ?? ''))
-            || !/^Ai/i.test(String(dependency.name ?? ''))) continue;
-          if (new RegExp(`\\b${escapeRegex(dependency.name)}\\b`, 'iu').test(source)) {
-            queue.push({ symbol: dependency, depth: current.depth + 1, relation: 'dependency' });
-          }
-        }
+      for (const dependency of sourceReader.dependencies(current.symbol, current.relation !== 'consumer')) {
+        queue.push({ symbol: dependency, depth: current.depth + 1, relation: 'dependency', fromPath: current.symbol.path });
       }
     }
     const upstream = related.filter((item) => item.relation === 'consumer');
-    const componentRow = componentByClass.get(String(target.name ?? ''));
+    const componentRow = componentBySource.get(target.name, target.path);
     if (componentRow) usedRecords.add(`contract:${componentRow.recordKey}`);
     const componentContract = componentRow ? JSON.parse(componentRow.payloadJson) : null;
-    const selectorRows = componentContract ? consumersByComponent.all(String(target.name ?? '')) : [];
+    const selectorRows = componentContract ? consumersByComponent.all(target.name, target.path) : [];
     for (const row of selectorRows) usedRecords.add(`contract:${row.recordKey}`);
     const selectorValues = selectorRows.map((row) => JSON.parse(row.payloadJson));
     const selectorConsumers = selectorValues.length === 0 ? null : selectorValues.length === 1 ? selectorValues[0] : selectorValues;
@@ -1972,18 +1979,12 @@ function frontendTraceContext(database, query, limit) {
     const apiCalls = uniqueSorted(apiRows.map((row) => JSON.parse(row.payloadJson)),
       (left, right) => compareText(left.path, right.path) || Number(left.line ?? 0) - Number(right.line ?? 0),
       (item) => `${item.path}\0${item.line}`);
-    const relatedFeatures = uniqueSorted(related.map((item) => {
-      const featureMatch = String(item.path ?? '').match(/\/features\/(?<feature>[^/]+)\//i);
-      return featureMatch?.groups?.feature ?? '';
-    }).filter(Boolean), compareText, (item) => item);
-    const selectedRoutes = uniqueSorted(routes.filter(({ value: route }) => relatedFeatures.some((feature) =>
-      String(route.path ?? '').toLowerCase() === feature.toLowerCase()
-      || new RegExp(`/features/${escapeRegex(feature)}/`, 'iu').test(String(route.source ?? '')))).map(({ row, value }) => {
-        usedRecords.add(`frontend:${row.recordKey}`);
-        return value;
-      }),
+    const selectedRoutes = uniqueSorted(sourceReader.routesForSymbol(target, relatedPaths).map(({ rows, value }) => {
+      for (const row of rows) usedRecords.add(`frontend:${row.recordKey}`);
+      return value;
+    }),
     (left, right) => compareText(left.source, right.source) || Number(left.line ?? 0) - Number(right.line ?? 0),
-    (item) => `${item.source}\0${item.line}`);
+    (item) => `${item.source}\0${item.line}\0${item.path}`);
     const sortedRelated = uniqueSorted(related,
       (left, right) => left.depth - right.depth || compareText(left.relation, right.relation) || compareText(left.path, right.path) || compareText(left.name, right.name),
       (item) => `${item.depth}\0${item.relation}\0${item.path}\0${item.name}`);

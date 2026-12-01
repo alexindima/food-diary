@@ -17,16 +17,20 @@ if ($browserPaths.Count -gt 0) {
     if ($browserPaths.Count -ne $paths.Count) { throw 'Request separate browser-scenario and unit-coverage plans.' }
     $package = Get-Content -LiteralPath (Join-Path $repositoryRoot 'FoodDiary.Web.Client/package.json') -Raw | ConvertFrom-Json
     $checks = @(foreach ($path in $browserPaths) {
-        [pscustomobject]@{ path = $path; check = Get-LlmWikiFrontendBrowserCheck -RepositoryRoot $repositoryRoot -Path $path -Package $package -AllowLiveSuite }
+        foreach ($check in (Get-LlmWikiFrontendBrowserCheck -RepositoryRoot $repositoryRoot -Path $path -Package $package -AllowLiveSuite)) {
+            [pscustomobject]@{ path = $path; check = $check }
+        }
     })
     $plans = @(foreach ($group in @($checks | Group-Object { $_.check.command })) {
         $check = $group.Group[0].check
         $isSuite = $check.browserGranularity -eq 'suite'
         $commands = if ($isSuite) { @{ focusedTest = $null; suiteTest = $check.command; coverage = $null } } else { @{ focusedTest = $check.command; coverage = $null } }
-        [pscustomobject]@{ scope = @{ paths = @($group.Group.path); framework = 'playwright'; granularity = $check.browserGranularity; optIn = $isSuite }; commands = $commands; commandEvidence = $check.commandEvidence }
+        [pscustomobject]@{ scope = @{ paths = @($group.Group.path); framework = 'playwright'; granularity = $check.browserGranularity; selection = $check.reason; optIn = $isSuite }; commands = $commands; commandEvidence = $check.commandEvidence }
     })
     $notes = @('These browser scenarios have a verified Playwright runner but no configured code-coverage collector. Use an Angular unit-test coverage plan for source coverage; browser execution alone does not prove it.')
     if (@($plans | Where-Object { $_.scope.optIn }).Count -gt 0) { $notes += 'The owned client-live launcher is opt-in, prepares a synthetic runtime by default, and runs its whole suite without a spec filter.' }
+    if (@($plans | Where-Object { $_.scope.granularity -eq 'spec-subset' }).Count -gt 0) { $notes += 'Some Playwright runners select a subset of their spec. Use all applicable plans to run the listed scenarios.' }
+    $notes += @($checks | ForEach-Object { if ($_.check.PSObject.Properties['browserWarning']) { $_.check.browserWarning } } | Where-Object { $_ } | Sort-Object -Unique)
     $result = @{ schemaVersion = 1; scope = @{ paths = $paths; query = $Query; framework = 'playwright' }; plans = $plans; commands = $(if ($plans.Count -eq 1) { $plans[0].commands } else { $null }); notes = $notes }
     if ($Format -eq 'Json') { $result | ConvertTo-Json -Depth 10; return }
     foreach ($plan in $plans) {

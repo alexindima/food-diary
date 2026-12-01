@@ -16,13 +16,26 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$absoluteWorkspace = Join-Path $repositoryRoot $WorkspacePath
+$absoluteWorkspace = [IO.Path]::GetFullPath($WorkspacePath.Replace('\', '/'), $repositoryRoot)
+$WorkspacePath = [IO.Path]::GetRelativePath($repositoryRoot, $absoluteWorkspace).Replace('\', '/').TrimEnd('/')
+if ([IO.Path]::IsPathRooted($WorkspacePath) -or $WorkspacePath -eq '..' -or $WorkspacePath.StartsWith('../', [StringComparison]::Ordinal)) {
+    throw 'WorkspacePath must stay inside the repository.'
+}
+$descriptorPath = Join-Path $absoluteWorkspace 'workspace.json'
 $scopeParameters = @('BaseRef', 'HeadRef', 'ChangedPath', 'ProposedPath')
 $hasExplicitScope = @($PSBoundParameters.Keys | Where-Object { $_ -in $scopeParameters }).Count -gt 0
 $hasWorkspace = ($PSBoundParameters.ContainsKey('WorkspacePath') -or -not $hasExplicitScope) -and
-    (Test-Path -LiteralPath (Join-Path $absoluteWorkspace 'workspace.json') -PathType Leaf)
+    (Test-Path -LiteralPath $descriptorPath -PathType Leaf)
+if ($hasWorkspace) {
+    # Linked paths could make the delivery commands read or update an external workspace.
+    for ($entry = $descriptorPath; $entry -ne $repositoryRoot; $entry = [IO.Path]::GetDirectoryName($entry)) {
+        if ([IO.File]::GetAttributes($entry) -band [IO.FileAttributes]::ReparsePoint) {
+            throw 'WorkspacePath must stay inside the repository without following filesystem links.'
+        }
+    }
+}
 if ($hasWorkspace -and -not [string]::IsNullOrWhiteSpace($Objective)) {
-    $descriptor = Get-Content -LiteralPath (Join-Path $absoluteWorkspace 'workspace.json') -Raw | ConvertFrom-Json
+    $descriptor = Get-Content -LiteralPath $descriptorPath -Raw | ConvertFrom-Json
     $hasWorkspace = [string]$descriptor.objective -ceq $Objective
 }
 

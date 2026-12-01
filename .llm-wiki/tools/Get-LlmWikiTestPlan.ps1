@@ -112,6 +112,8 @@ $effectivePaths = @(
         Sort-Object -Unique
 )
 $callerPathCount = $effectivePaths.Count
+$intentOnlyScope = $callerPathCount -eq 0 -and -not $historicalHead -and $BaseRef -eq 'HEAD' -and
+    -not $PSBoundParameters.ContainsKey('HeadRef')
 $normalizedIntent = ([string]$Intent).ToLowerInvariant()
 $databaseIntent = $normalizedIntent -match '\b(database|migration|index|indexes|indices|postgres|postgresql|sql|schema|query plan)\b|\u0431\u0430\u0437(?:\u0430|\u044b|\u0435|\u0443|\u043e\u0439)\s+\u0434\u0430\u043d\u043d|\u043c\u0438\u0433\u0440\u0430\u0446|\u0438\u043d\u0434\u0435\u043a\u0441|\u0441\u0445\u0435\u043c(?:\u0430|\u044b)|\u043f\u043b\u0430\u043d\s+\u0437\u0430\u043f\u0440\u043e\u0441'
 $dashboardIntent = $normalizedIntent -match '\bdashboard\b|\u0434\u0430\u0448\u0431\u043e\u0440\u0434'
@@ -128,7 +130,8 @@ $assessmentDimensionCount = @(
 $explicitRepositoryWideIntent = $normalizedIntent -match '\b(entire|whole)\s+(project|repository|codebase)\b|\brepository-wide\b|всего\s+проекта|всей\s+кодовой\s+базы'
 $repositoryAssessment = $normalizedIntent -match '\b(audit|assessment|evaluate|review)\b|аудит|оцен' -and
     ($assessmentDimensionCount -ge 3 -or ($explicitRepositoryWideIntent -and $assessmentDimensionCount -ge 2))
-if ($identitySessionIntent -and -not $historicalHead) {
+$preserveIntentFocus = $intentOnlyScope -and ($identitySessionIntent -or $databaseIntent -or $repositoryAssessment)
+if ($identitySessionIntent -and $intentOnlyScope) {
     $identitySessionGroundingPaths = @(
         'Modules/Identity/Domain/Entities/Users/UserRefreshTokenSession.cs'
         'Modules/Identity/Application/Authentication/Services/AuthenticationTokenService.cs'
@@ -146,7 +149,7 @@ if ($identitySessionIntent -and -not $historicalHead) {
 }
 if ($effectivePaths.Count -gt 0) {
     $common.ChangedPath = $effectivePaths
-} elseif ($repositoryAssessment -and -not $historicalHead) {
+} elseif ($repositoryAssessment -and $intentOnlyScope) {
     # A repository assessment is intentionally broader than the current diff.
     # Keep an unrelated dirty worktree out of its evidence selection.
     $common.ChangedPath = @()
@@ -161,7 +164,7 @@ $diff = if ($null -ne $DiffInput) { $DiffInput } else {
 $policy = if ($null -ne $PolicyInput) { $PolicyInput } else {
     & (Join-Path $toolsRoot 'Test-LlmWikiChangePolicy.ps1') @common | ConvertFrom-Json
 }
-if ($historicalHead -and $effectivePaths.Count -eq 0) {
+if (-not $preserveIntentFocus -and $effectivePaths.Count -eq 0) {
     $effectivePaths = @($diff.changedPaths)
 }
 $selectorPaths = @(
@@ -233,7 +236,7 @@ function Get-LlmWikiNodeTestImports([string]$Path) {
     $nodeImportsByTest[$Path]
 }
 
-$nodeScope = if ($historicalHead -or $callerPathCount -gt 0) { $effectivePaths } elseif (-not ($repositoryAssessment -or $databaseIntent -or $identitySessionIntent)) { $diff.changedPaths }
+$nodeScope = if (-not $preserveIntentFocus) { $effectivePaths }
 $nodePaths = @($nodeScope | ForEach-Object { ConvertTo-LlmWikiRepositoryPath ([string]$_) } | Where-Object {
     $_ -match $nodeCommandPathPattern -and $_ -notmatch $nodeExcludedPathPattern
 } | Sort-Object -Unique)
@@ -650,7 +653,7 @@ $affineDownstreamTests = @($diff.focusedTests | Where-Object {
     $scopeAffinityTokens.Count -eq 0 -or @($scopeAffinityTokens | Where-Object { $normalizedTestPath.Contains($_) }).Count -gt 0
 } | ForEach-Object { if ($_ -is [string]) { [string]$_ } else { [string]$_.path } })
 Add-RankedTests $affineDownstreamTests 40 'downstream-context-with-path-affinity'
-$selectedFocusedTests = if (-not $historicalHead -and ($identitySessionIntent -or $databaseIntent) -and $callerPathCount -eq 0) {
+$selectedFocusedTests = if ($intentOnlyScope -and ($identitySessionIntent -or $databaseIntent)) {
     # Intent-only database/session planning uses the reviewed regression set.
     # Unrelated dirty-worktree component consumers and generic symbol references
     # must not displace provider-backed or authentication tests.
@@ -877,6 +880,24 @@ foreach ($plannedTestProject in @($plannedTestProjects | Sort-Object)) {
     }
 }
 
+$recipeMutationConfig = 'Modules/Recipes/tests/FoodDiary.Modules.Recipes.Domain.Tests/stryker-config.json'
+if ($recipeMutationConfig -in $selectorPaths) {
+    $mutationRunner = 'scripts/ai/verify-nutrition-mutation.mjs'
+    $toolManifest = Get-LlmWikiPlanSource '.config/dotnet-tools.json' | ConvertFrom-Json
+    if ((Test-LlmWikiPlanFile $recipeMutationConfig) -and (Test-LlmWikiPlanFile $mutationRunner) -and
+        (Get-LlmWikiRunnerProperty $toolManifest @('tools', 'dotnet-stryker', 'version'))) {
+        $commands += [pscustomobject]@{
+            id = 'recipe-mutation-tests'
+            command = "node $mutationRunner"
+            source = 'focused-test'; priority = 'required'; reason = 'owned-stryker-configuration'
+            commandEvidence = "$recipeMutationConfig; $mutationRunner; .config/dotnet-tools.json"
+        }
+        $planWarnings.Add('Restore the repository-pinned Stryker tool with dotnet tool restore if it is missing before running the configured recipe mutation tests.')
+    } else {
+        $planWarnings.Add("No verified Stryker runner for '$recipeMutationConfig'. Resolve the Recipes test configuration and pinned local tool.")
+    }
+}
+
 $nodeFocusedTests = @($selectedFocusedTests | Where-Object {
     $_.path -match $nodeTestPathPattern -and
         'node:test' -cin @(Get-LlmWikiNodeTestImports $_.path)
@@ -914,17 +935,22 @@ foreach ($browserTest in @($selectedFocusedTests | Where-Object { $_.path -match
         continue
     }
     try {
-        $check = Get-LlmWikiFrontendBrowserCheck -RepositoryRoot $repositoryRoot -Path $browserTest.path -Package $frontendPackage `
-            -KnownTestExists:([bool]$historicalHead) -AllowLiveSuite:($browserTest.path -in $selectorPaths)
-        if ($null -eq $check) {
+        $checks = @(Get-LlmWikiFrontendBrowserCheck -RepositoryRoot $repositoryRoot -Path $browserTest.path -Package $frontendPackage `
+            -KnownTestExists:([bool]$historicalHead) -AllowLiveSuite:($browserTest.path -in $selectorPaths) -ReadSource ${function:Get-LlmWikiPlanSource})
+        if ($checks.Count -eq 0) {
             $planWarnings.Add("No verified Playwright test runner for '$($browserTest.path)'$revisionContext.")
             continue
         }
-        $check.commandEvidence += $revisionContext
-        if ($check.browserGranularity -eq 'suite') {
-            $planWarnings.Add("'$($browserTest.path)'$revisionContext uses an opt-in full browser suite. Its runner accepts no spec argument.")
+        foreach ($check in $checks) {
+            $check.commandEvidence += $revisionContext
+            if ($check.browserGranularity -eq 'suite') {
+                $planWarnings.Add("'$($browserTest.path)'$revisionContext uses an opt-in full browser suite. Its runner accepts no spec argument.")
+            }
+            if ($check.PSObject.Properties['browserWarning'] -and $check.browserWarning) {
+                $planWarnings.Add("'$($browserTest.path)'$revisionContext. $($check.browserWarning)")
+            }
+            $commands += $check
         }
-        $commands += $check
     } catch {
         $planWarnings.Add("No verified Playwright test runner for '$($browserTest.path)'$revisionContext. $($_.Exception.Message)")
     }
@@ -1149,6 +1175,18 @@ $frontendVerifyCommand = Normalize-LlmWikiVerificationCommand 'cd FoodDiary.Web.
 $frontendVerifySteps = @(
     ([string](Get-LlmWikiRunnerProperty $frontendScripts 'verify')) -split '&&' | ForEach-Object { $_.Trim() }
 )
+function Get-LlmWikiExplicitNodeTestFiles([string]$Command, [string]$WorkingDirectory) {
+    if ($Command -cnotmatch '\Anode --test(?<files>(?: [A-Za-z0-9_./-]+\.(?:spec|test)\.[cm]?js)+)\z') { return }
+    $rootPrefix = $repositoryRoot.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
+    $testFiles = @($Matches['files'].Trim() -split ' ')
+    $resolved = foreach ($file in $testFiles) {
+        if ($file.StartsWith('-') -or [IO.Path]::IsPathRooted($file)) { return }
+        $path = [IO.Path]::GetFullPath((Join-Path $WorkingDirectory $file))
+        if (-not $path.StartsWith($rootPrefix, [StringComparison]::Ordinal)) { return }
+        $path
+    }
+    $resolved | Sort-Object -CaseSensitive -Unique
+}
 function Test-LlmWikiCommandCoverage([string]$CoveringCommand, [string]$RequiredCommand) {
     if ($CoveringCommand -ceq $RequiredCommand) { return $true }
     if ($CoveringCommand.StartsWith('dotnet test ') -and $RequiredCommand.StartsWith('dotnet test ')) {
@@ -1156,6 +1194,15 @@ function Test-LlmWikiCommandCoverage([string]$CoveringCommand, [string]$Required
         $requiredTest = Get-LlmWikiDotNetTestSelection $RequiredCommand
         return $null -ne $coveringTest -and $null -ne $requiredTest -and -not $coveringTest.filter -and
             $requiredTest.filter -and $coveringTest.project -ceq $requiredTest.project
+    }
+    if ($RequiredCommand.StartsWith('node --test ') -and
+        $CoveringCommand -cmatch '\A(?:cd FoodDiary\.Web\.Client && npm run |npm --prefix FoodDiary\.Web\.Client run )(?<script>[a-z0-9:_-]+)\z') {
+        $script = $Matches['script']
+        if ((Get-LlmWikiRunnerProperty $frontendScripts "pre$script") -or (Get-LlmWikiRunnerProperty $frontendScripts "post$script")) { return $false }
+        $definition = [string](Get-LlmWikiRunnerProperty $frontendScripts $script)
+        $coveredFiles = @(Get-LlmWikiExplicitNodeTestFiles $definition (Join-Path $repositoryRoot 'FoodDiary.Web.Client'))
+        $requiredFiles = @(Get-LlmWikiExplicitNodeTestFiles $RequiredCommand $repositoryRoot)
+        return $requiredFiles.Count -gt 0 -and ($coveredFiles -join "`n") -ceq ($requiredFiles -join "`n")
     }
     return $CoveringCommand -ceq $frontendVerifyCommand -and
         $RequiredCommand -match '^cd FoodDiary\.Web\.Client && npm run (?<script>test:ci:[a-z0-9_-]+)(?:\s|$)' -and
@@ -1220,7 +1267,7 @@ $result = [pscustomobject]@{
     focusedTestDetails = $selectedFocusedTests
     commands = @($commands)
     prerequisites = [pscustomobject][ordered]@{
-        dotnetSdk = [pscustomobject]@{ required = @($commands | Where-Object { $_.command -match '^dotnet\s' }).Count -gt 0; detected = [bool](Get-Command dotnet -ErrorAction SilentlyContinue); recovery = 'Install the repository-supported .NET SDK, then rerun commands without --no-restore on a cold checkout.' }
+        dotnetSdk = [pscustomobject]@{ required = @($commands | Where-Object { $_.command -match '^dotnet\s' -or $_.id -eq 'recipe-mutation-tests' }).Count -gt 0; detected = [bool](Get-Command dotnet -ErrorAction SilentlyContinue); recovery = 'Install the repository-supported .NET SDK, then rerun commands without --no-restore on a cold checkout.' }
         nodeRuntime = [pscustomobject]@{ required = @($commands | Where-Object { $_.command -match '^(?:node|npm)\s|^cd FoodDiary\.Web\.Client && npm\s' }).Count -gt 0; detected = [bool](Get-Command node -ErrorAction SilentlyContinue); recovery = 'Install the repository-supported Node.js runtime before running Node or npm checks.' }
         nodeDependencies = [pscustomobject]@{ required = $repositoryAssessment; detected = [bool](Test-Path -LiteralPath (Join-Path $repositoryRoot 'FoodDiary.Web.Client/node_modules') -PathType Container); recovery = 'Run npm ci in FoodDiary.Web.Client before frontend verification.' }
         dockerCompose = [pscustomobject]@{ required = $false; detected = [bool](Get-Command docker -ErrorAction SilentlyContinue); recovery = 'Install/start Docker when Compose declaration validation is part of the assessment.' }

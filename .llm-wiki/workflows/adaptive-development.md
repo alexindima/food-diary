@@ -12,6 +12,7 @@ tags:
   - handoff
 sources:
   - docs/ai/AI_WORKFLOW.md
+  - docs/ai/AI_DEVELOPMENT.md
   - .llm-wiki/tools/LlmWikiGitHistory.ps1
   - .llm-wiki/tools/LlmWikiGitHistoryScanner.cs
   - .llm-wiki/tools/LlmWikiNativeCompilation.ps1
@@ -20,7 +21,9 @@ sources:
   - .llm-wiki/tools/Start-LlmWikiDevelopment.ps1
   - .llm-wiki/tools/LlmWikiNavigationSemantics.ps1
   - scripts/ai/task-runtime.mjs
+  - scripts/ai/verify-nutrition-mutation.mjs
   - .llm-wiki/tools/Get-LlmWikiAdaptiveWorkflow.ps1
+  - .llm-wiki/tools/Get-LlmWikiExperience.ps1
   - .llm-wiki/tools/Get-LlmWikiResearchPacket.ps1
   - .llm-wiki/tools/Get-LlmWikiNextResearchQuestion.ps1
   - .llm-wiki/tools/Get-LlmWikiExtractionReadiness.ps1
@@ -281,6 +284,8 @@ billing page stays in `ui-discovery` until `ui-trace` confirms the runtime owner
 and the caller supplies `-PlannedPath`. A concrete request to change an auth,
 credential, token, privacy, payment, migration, or provider boundary remains
 `critical`; naming a UI surface alone does not create backend/auth scope.
+A mixed login UI and refresh-token revocation request uses the critical route
+even when all planned files are frontend files.
 
 Ungrounded feature and bug intent uses `scope-discovery` when it does not
 explicitly request an auth, credential, migration, persistence, provider,
@@ -303,7 +308,10 @@ maintenance runs `rollout`; both finish by rerunning the original failing
 command and `verify-fast`.
 Explicit authentication behavior changes, architectural mutations, and structural
 module graph evidence take precedence over maintenance wording. Routine analyzer
-fixes keep the maintenance route even when the affected code handles authentication.
+fixes keep the focused maintenance route even when the affected code handles
+authentication. A change confined to the Recipes Domain Stryker configuration
+uses maintenance and verifies the selected mutation targets and thresholds with
+`node scripts/ai/verify-nutrition-mutation.mjs` after `dotnet tool restore`.
 
 An explicit request to port, mirror, or repeat an existing repository pattern
 uses `pattern-extension` when target paths are grounded and no provider,
@@ -566,6 +574,8 @@ Use `next -Intent '<task>'` for discovery before paths are known. `next` and
 `status` accept changed paths and Git revisions for an explicit route. If both
 changed and planned paths are supplied, the route uses the changed paths. With
 an explicit head revision, `test-plan -Fast` uses the revision-aware planner.
+An absolute workspace path inside the repository is normalized to the relative
+workspace path used for delivery. A path outside the repository gets a scope error.
 
 When multiple durable approaches remain, run `solutions` before `design`. During
 governed implementation, use `phase-next`; phase state is derived from the change

@@ -308,6 +308,10 @@ remain available for navigation. An explicit flow request can add paths reachabl
 from the starting scope through indexed links. Run the listed test commands to
 establish execution evidence.
 
+Absolute paths inside the configured checkout use the same scope as their
+repository-relative spelling. Module `Presentation` paths contribute the `Api`
+layer to the MCP context.
+
 For a committed change, provide both `baseRevision` and `headRevision` to
 `get_development_context`. The `git-range` route uses the committed diff and
 runner manifests. An explicit `plannedPath` narrows that plan. Without a path,

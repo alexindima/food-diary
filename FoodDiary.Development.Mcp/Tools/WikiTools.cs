@@ -15,7 +15,7 @@ public sealed class WikiTools(WikiQueryService queries, IServerStatusService sta
     [Description("Builds a source-linked FoodDiary change brief from the repository wiki. The wiki is navigation; verify conclusions in its declared authoritative sources.")]
     public Task<CallToolResult> GetChangeContextAsync(
         [Description("The intended code or architecture change.")] string intent,
-        [Description("Optional likely repository path used to focus the result.")] string? plannedPath = null,
+        [Description("Optional planned path inside the checkout. Accepts a repository-relative or absolute path.")] string? plannedPath = null,
         [Description("Return the complete Wiki brief instead of the compact default summary.")] bool includeDetailedContext = false,
         [Description("Include verbose raw Wiki output for diagnostics. Defaults to false.")] bool includeRawOutput = false,
         CancellationToken cancellationToken = default) =>
@@ -52,8 +52,8 @@ public sealed class WikiTools(WikiQueryService queries, IServerStatusService sta
     [Description("Builds the focused FoodDiary verification plan for the current change set or an explicit range of Git revisions, optionally narrowed by an intent.")]
     public Task<CallToolResult> GetTestPlanAsync(
         [Description("Optional change intent used to focus the test plan.")] string? intent = null,
-        [Description("Optional planned repository paths for scoping the plan, combined with explicit changed paths when both are supplied.")] string[]? plannedPaths = null,
-        [Description("Optional explicit changed repository paths. When supplied, they take precedence over automatic diff selection.")] string[]? changedPaths = null,
+        [Description("Optional planned paths inside the checkout, combined with explicit changed paths when both are supplied. Accepts repository-relative or absolute paths.")] string[]? plannedPaths = null,
+        [Description("Optional explicit changed paths inside the checkout, relative or absolute. They take precedence over automatic diff selection.")] string[]? changedPaths = null,
         [Description("Optional commands already executed successfully for this worktree. Matching plan items are request-scoped satisfied evidence and are not persisted.")] string[]? executedChecks = null,
         [Description("Optional immutable base revision for compatibility and diff analysis. Required for compatibility analysis on a clean worktree.")] string? baseRevision = null,
         [Description("Optional head revision. Supply it with baseRevision to plan from a committed diff without adding workspace changes.")] string? headRevision = null,
@@ -76,7 +76,7 @@ public sealed class WikiTools(WikiQueryService queries, IServerStatusService sta
     public Task<CallToolResult> GetDevelopmentContextAsync(
         [Description("The intended code or architecture change.")] string intent,
         [Description("The behavior, bug symptoms, symbol, or feature to find in backend, frontend, or tooling sources.")] string query,
-        [Description("Optional likely repository path used to focus the result.")] string? plannedPath = null,
+        [Description("Optional planned path inside the checkout. Accepts a repository-relative or absolute path.")] string? plannedPath = null,
         [Description("Optional immutable base revision for compatibility and diff analysis. Required for compatibility analysis on a clean worktree.")] string? baseRevision = null,
         [Description("Optional head revision. Defaults to the current worktree HEAD.")] string? headRevision = null,
         [Description("Return complete search, brief, and test-plan payloads instead of compact summaries.")] bool includeDetailedContext = false,
