@@ -1,4 +1,4 @@
-import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
     type ApplicationConfig,
     ErrorHandler,
@@ -18,10 +18,10 @@ import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { FEATURE_ACTION_PROVIDERS } from './composition/feature-action.providers';
 import { LOCAL_WEBMCP_PROVIDERS } from './composition/webmcp/local-webmcp.providers';
-import { AuthInterceptor } from './interceptor/auth.interceptor';
-import { FrontendObservabilityInterceptor } from './interceptor/frontend-observability.interceptor';
-import { GlobalLoadingInterceptor } from './interceptor/global-loading.interceptor';
-import { RetryInterceptor } from './interceptor/retry.interceptor';
+import { authInterceptor } from './interceptor/auth.interceptor';
+import { frontendObservabilityInterceptor } from './interceptor/frontend-observability.interceptor';
+import { globalLoadingInterceptor } from './interceptor/global-loading.interceptor';
+import { retryInterceptor } from './interceptor/retry.interceptor';
 import { GlobalErrorHandler } from './services/error-handler.service';
 import { FrontendObservabilityService } from './services/frontend-observability.service';
 import { IdleSelectivePreloadingStrategy } from './services/idle-selective-preloading.strategy';
@@ -55,26 +55,6 @@ export const appConfig: ApplicationConfig = {
                   GlobalErrorHandler,
               ]
             : []),
-        {
-            provide: HTTP_INTERCEPTORS,
-            useClass: GlobalLoadingInterceptor,
-            multi: true,
-        },
-        {
-            provide: HTTP_INTERCEPTORS,
-            useClass: FrontendObservabilityInterceptor,
-            multi: true,
-        },
-        {
-            provide: HTTP_INTERCEPTORS,
-            useClass: RetryInterceptor,
-            multi: true,
-        },
-        {
-            provide: HTTP_INTERCEPTORS,
-            useClass: AuthInterceptor,
-            multi: true,
-        },
         provideAppInitializer(() => {
             inject(AppBootstrapService).initializeTheme();
         }),
@@ -101,7 +81,9 @@ export const appConfig: ApplicationConfig = {
             }),
             withPreloading(IdleSelectivePreloadingStrategy),
         ),
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(
+            withInterceptors([globalLoadingInterceptor, frontendObservabilityInterceptor, retryInterceptor, authInterceptor]),
+        ),
         FoodDiaryTranslationLoader,
         provideTranslateService({
             loader: { provide: TranslateLoader, useExisting: FoodDiaryTranslationLoader },

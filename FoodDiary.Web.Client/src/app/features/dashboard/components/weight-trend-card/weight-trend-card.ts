@@ -1,14 +1,12 @@
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiLineChartComponent, type FdUiLineChartPoint, type FdUiLineChartReferenceLine } from 'fd-ui-kit';
-import { map } from 'rxjs';
 
 import { DashboardWidgetFrameComponent } from '../../../../components/shared/dashboard-widget-frame/dashboard-widget-frame';
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
-import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-language.utils';
 import { formatDateValue, parseCalendarDateUtc, parseDateValue } from '../../../../shared/lib/local-date.utils';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import {
@@ -28,12 +26,12 @@ export type WeightTrendPoint = {
     selector: 'fd-weight-trend-card',
     imports: [
         LocalizedNumberPipe,
-        CommonModule,
         TranslatePipe,
         RouterLink,
         FdUiButtonComponent,
         FdUiLineChartComponent,
         DashboardWidgetFrameComponent,
+        NgTemplateOutlet,
     ],
     templateUrl: './weight-trend-card.html',
     styleUrl: './weight-trend-card.scss',
@@ -41,9 +39,7 @@ export type WeightTrendPoint = {
 })
 export class WeightTrendCardComponent {
     private readonly translateService = inject(TranslateService);
-    protected readonly locale = toSignal(this.translateService.onLangChange.pipe(map(event => event.lang)), {
-        initialValue: resolveTranslateLanguage(this.translateService),
-    });
+    protected readonly locale = injectCurrentLanguage();
     private readonly measurements = inject(MeasurementSystemService);
     private readonly router = inject(Router);
     public readonly title = input<string>('WEIGHT_CARD.TITLE');

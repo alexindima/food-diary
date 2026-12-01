@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
@@ -18,14 +17,7 @@ import type { AdminEmailTemplate } from '../models/admin-email-template.data';
 
 @Component({
     selector: 'fd-admin-email-templates',
-    imports: [
-        AdminCatalogFilterComponent,
-        AdminLoadErrorComponent,
-        FdUiPaginationComponent,
-        TranslatePipe,
-        CommonModule,
-        FdUiButtonComponent,
-    ],
+    imports: [AdminCatalogFilterComponent, AdminLoadErrorComponent, FdUiPaginationComponent, TranslatePipe, FdUiButtonComponent],
     templateUrl: './admin-email-templates.html',
     styleUrl: './admin-email-templates.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

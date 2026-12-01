@@ -1,4 +1,4 @@
-import { CommonModule, formatDate } from '@angular/common';
+import { formatDate } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -43,7 +43,7 @@ const COLLAGE_IMAGE_LIMIT = 4;
 
 @Component({
     selector: 'fd-meal-card',
-    imports: [CommonModule, TranslatePipe, EntityCardComponent],
+    imports: [TranslatePipe, EntityCardComponent],
     templateUrl: './meal-card.html',
     styleUrls: ['./meal-card.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,11 +1,4 @@
-import {
-    HTTP_INTERCEPTORS,
-    HttpClient,
-    HttpContext,
-    HttpStatusCode,
-    provideHttpClient,
-    withInterceptorsFromDi,
-} from '@angular/common/http';
+import { HttpClient, HttpContext, HttpStatusCode, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -23,7 +16,7 @@ import { BrowserSessionStateService } from '../shared/auth/browser-session-state
 import { SessionEventsService } from '../shared/auth/session-events.service';
 import { PrivacyConsentFacade } from '../shared/privacy/privacy-consent.facade';
 import { PRIVACY_NOTICE_VERSION } from '../shared/privacy/privacy-notice-version';
-import { AuthInterceptor } from './auth.interceptor';
+import { authInterceptor } from './auth.interceptor';
 
 const root = environment.apiUrls.auth.replace(/\/auth$/, '');
 const privacy = {
@@ -50,9 +43,8 @@ beforeEach(() => {
     };
     TestBed.configureTestingModule({
         providers: [
-            provideHttpClient(withInterceptorsFromDi()),
+            provideHttpClient(withInterceptors([authInterceptor])),
             provideHttpClientTesting(),
-            { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
             { provide: AuthService, useValue: auth },
             { provide: PrivacyConsentFacade, useValue: privacy },
         ],

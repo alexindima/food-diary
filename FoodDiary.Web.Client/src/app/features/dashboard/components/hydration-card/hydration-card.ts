@@ -1,15 +1,14 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { finalize, map, timer } from 'rxjs';
+import { finalize, timer } from 'rxjs';
 
 import { DashboardWidgetFrameComponent } from '../../../../components/shared/dashboard-widget-frame/dashboard-widget-frame';
 import { NoticeBannerComponent } from '../../../../components/shared/notice-banner/notice-banner';
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
-import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-language.utils';
 import { PERCENT_MULTIPLIER } from '../../../../shared/lib/nutrition.constants';
 import type { DashboardHydrationHistory } from '../../../../shared/models/dashboard.data';
 import { HydrationDetailsDialogComponent } from '../../dialogs/hydration-details-dialog/hydration-details-dialog';
@@ -19,7 +18,6 @@ import { HydrationCardActionsComponent } from './hydration-card-actions/hydratio
 @Component({
     selector: 'fd-hydration-card',
     imports: [
-        CommonModule,
         LocalizedNumberPipe,
         FdUiButtonComponent,
         HydrationCardActionsComponent,
@@ -32,13 +30,10 @@ import { HydrationCardActionsComponent } from './hydration-card-actions/hydratio
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HydrationCardComponent {
-    private readonly translateService = inject(TranslateService);
     private readonly dialogService = inject(FdUiDialogService);
     private readonly destroyRef = inject(DestroyRef);
     private pendingAdd: { amount: number; previousId: string | null } | null = null;
-    protected readonly language = toSignal(this.translateService.onLangChange.pipe(map(event => event.lang)), {
-        initialValue: resolveTranslateLanguage(this.translateService),
-    });
+    protected readonly language = injectCurrentLanguage();
     public readonly total = input.required<number>();
     public readonly goal = input.required<number | null>();
     public readonly history = input<DashboardHydrationHistory | null>(null);

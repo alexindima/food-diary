@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { convertToParamMap, RouterLink } from '@angular/router';
@@ -13,13 +13,13 @@ import { AdminAiUsageFacade } from '../lib/admin-ai-usage.facade';
 @Component({
     selector: 'fd-admin-ai-usage',
     imports: [
-        CommonModule,
         FdUiCardComponent,
         FdUiButtonComponent,
         FdUiLineChartComponent,
         AdminPeriodControlComponent,
         TranslatePipe,
         RouterLink,
+        DecimalPipe,
     ],
     templateUrl: './admin-ai-usage.html',
     styleUrl: './admin-ai-usage.scss',

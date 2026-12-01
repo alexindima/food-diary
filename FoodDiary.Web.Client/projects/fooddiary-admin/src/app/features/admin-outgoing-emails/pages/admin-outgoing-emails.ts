@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router, RouterLink } from '@angular/router';
@@ -32,7 +32,6 @@ type OutgoingListFilters = Pick<OutgoingPageRequest, 'page' | 'purpose' | 'statu
     selector: 'fd-admin-outgoing-emails',
     imports: [
         OutgoingStatusCountsComponent,
-        CommonModule,
         AdminPeriodControlComponent,
         RouterLink,
         TranslatePipe,
@@ -41,6 +40,7 @@ type OutgoingListFilters = Pick<OutgoingPageRequest, 'page' | 'purpose' | 'statu
         FdUiSelectComponent,
         FdUiPaginationComponent,
         OutgoingEmailDetailsComponent,
+        DatePipe,
     ],
     templateUrl: './admin-outgoing-emails.html',
     styleUrl: './admin-outgoing-emails.scss',

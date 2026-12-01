@@ -9,13 +9,14 @@ const clientRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const declarationCache = new Map();
 const roots = ['src/app', 'projects/fooddiary-admin/src/app'];
 const generatedRoots = roots.map(root => `${root}/shared/api/sdk/generated/`);
-const httpMethods = new Set(['get', 'post', 'put', 'patch', 'delete', 'request', 'head', 'options', 'jsonp']);
+const httpMethods = new Set(['get', 'post', 'put', 'patch', 'delete', 'request', 'head', 'options', 'query', 'jsonp']);
 const forbiddenLibraries = /^(?:axios|ky|superagent|node:https?)(?:\/|$)/u;
 const interceptors = new Map([
-    ['src/app/interceptor/auth.interceptor.ts', new Set(['AuthInterceptor.intercept', 'AuthInterceptor.refreshRequest'])],
-    ['src/app/interceptor/frontend-observability.interceptor.ts', new Set(['FrontendObservabilityInterceptor.intercept'])],
-    ['src/app/interceptor/global-loading.interceptor.ts', new Set(['GlobalLoadingInterceptor.intercept'])],
-    ['src/app/interceptor/retry.interceptor.ts', new Set(['RetryInterceptor.intercept'])],
+    ['src/app/interceptor/auth.interceptor.ts', new Set(['AuthRequestHandler.intercept', 'AuthRequestHandler.refreshRequest'])],
+    ['src/app/interceptor/frontend-observability.interceptor.ts', new Set(['frontendObservabilityInterceptor'])],
+    ['src/app/interceptor/global-loading.interceptor.ts', new Set(['globalLoadingInterceptor'])],
+    ['src/app/interceptor/retry.interceptor.ts', new Set(['retryInterceptor'])],
+    ['projects/fooddiary-admin/src/app/features/admin-auth/lib/admin-auth.interceptor.ts', new Set(['adminAuthInterceptor'])],
 ]);
 
 export function findApiClientUsageViolations(files) {
@@ -53,6 +54,13 @@ export function findApiClientUsageViolations(files) {
         if (source === undefined) throw new Error(`Source was not loaded: ${path}`);
         const report = (node, reason) =>
             violations.push(`${path}:${source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1}: ${reason}`);
+        function checkAngularHttpReference(node, symbol) {
+            const name = angularHttpSymbolName(symbol, checker);
+            if (name === 'httpResource') report(node, 'httpResource must not replace a generated API method.');
+            if (name === 'HTTP_INTERCEPTORS' || name === 'withInterceptorsFromDi') {
+                report(node, 'Register functional HTTP interceptors with withInterceptors.');
+            }
+        }
         function visit(node) {
             if (
                 (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
@@ -75,37 +83,33 @@ export function findApiClientUsageViolations(files) {
                         report(node, 'Use a generated API method instead of a direct HttpClient request.');
                 } else if (owner === 'HttpBackend' && method === 'handle') {
                     report(node, 'HttpBackend must not bypass the generated API client.');
-                } else if (owner === 'HttpHandler' && method === 'handle' && !allowedInterceptor(path, node)) {
-                    report(node, 'Raw HttpHandler dispatch is only allowed in existing interceptor forwarding.');
+                } else if (owner === 'HttpHandler' && method === 'handle') {
+                    report(node, 'Use a functional interceptor for HTTP forwarding.');
                 }
                 const symbol = ts.isPropertyAccessExpression(node)
                     ? checker.getSymbolAtLocation(node.name)
                     : checker.getTypeAtLocation(node.expression).getProperty(method ?? '');
                 if (isBrowserTransport(symbol)) report(node, 'Use a generated API method instead of native browser HTTP.');
-                if (isAngularResource(symbol, checker)) report(node, 'httpResource must not replace a generated API method.');
-            } else if (ts.isIdentifier(node) && isReference(node) && isBrowserTransport(checker.getSymbolAtLocation(node))) {
-                report(node, 'Use a generated API method instead of native browser HTTP.');
+                checkAngularHttpReference(node, symbol);
+            } else if (ts.isIdentifier(node) && isReference(node)) {
+                const symbol = checker.getSymbolAtLocation(node);
+                if (isBrowserTransport(symbol)) report(node, 'Use a generated API method instead of native browser HTTP.');
+                checkAngularHttpReference(node, symbol);
             }
             if (ts.isBindingElement(node) && ts.isObjectBindingPattern(node.parent) && ts.isVariableDeclaration(node.parent.parent)) {
                 const initializer = node.parent.parent.initializer;
                 if (initializer !== undefined) {
                     const type = checker.getNonNullableType(checker.getTypeAtLocation(initializer));
                     const method = (node.propertyName ?? node.name).getText(source).replaceAll(/['"]/gu, '');
-                    if (
-                        (type.getSymbol()?.getName() === 'HttpClient' && httpMethods.has(method)) ||
-                        isBrowserTransport(type.getProperty(method))
-                    ) {
+                    const symbol = type.getProperty(method);
+                    if ((type.getSymbol()?.getName() === 'HttpClient' && httpMethods.has(method)) || isBrowserTransport(symbol)) {
                         report(node, 'HTTP method aliases must not bypass the generated API client.');
                     }
+                    checkAngularHttpReference(node, symbol);
                 }
             }
             if (ts.isNewExpression(node) && checker.getTypeAtLocation(node).getSymbol()?.getName() === 'HttpRequest') {
                 report(node, 'Handwritten HttpRequest construction must not bypass generated API methods.');
-            }
-            if (ts.isIdentifier(node) && isReference(node)) {
-                if (isAngularResource(checker.getSymbolAtLocation(node), checker)) {
-                    report(node, 'httpResource must not replace a generated API method.');
-                }
             }
             if (
                 ts.isCallExpression(node) &&
@@ -117,9 +121,18 @@ export function findApiClientUsageViolations(files) {
             ) {
                 report(node, 'HTTP libraries must not bypass the generated FoodDiary API client.');
             }
-            if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+            if (ts.isCallExpression(node)) {
+                const handler = checker.getNonNullableType(checker.getTypeAtLocation(node.expression)).aliasSymbol;
+                if (angularHttpSymbolName(handler, checker) === 'HttpHandlerFn' && !allowedInterceptor(path, node)) {
+                    report(node, 'Raw HttpHandlerFn dispatch is only allowed in existing interceptor forwarding.');
+                }
                 const parent = checker.getResolvedSignature(node)?.getDeclaration()?.parent;
-                if (parent !== undefined && ts.isClassDeclaration(parent) && parent.name?.text === 'HttpClient') {
+                if (
+                    ts.isIdentifier(node.expression) &&
+                    parent !== undefined &&
+                    ts.isClassDeclaration(parent) &&
+                    parent.name?.text === 'HttpClient'
+                ) {
                     report(node, 'HTTP method aliases must not bypass the generated API client.');
                 }
             }
@@ -162,12 +175,11 @@ function isBrowserTransport(symbol) {
     );
 }
 
-function isAngularResource(symbol, checker) {
+function angularHttpSymbolName(symbol, checker) {
     const target = symbol !== undefined && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
-    return (
-        target?.getName() === 'httpResource' &&
-        target.declarations?.some(declaration => normalize(declaration.getSourceFile().fileName).includes('/@angular/common/'))
-    );
+    return target?.declarations?.some(declaration => normalize(declaration.getSourceFile().fileName).includes('/@angular/common/'))
+        ? target.getName()
+        : undefined;
 }
 
 function owner(node) {
@@ -178,18 +190,31 @@ function owner(node) {
         if (method === undefined && ts.isMethodDeclaration(current)) method = current.name.getText();
         if (ts.isClassDeclaration(current)) type ??= current.name?.text;
         if (ts.isFunctionDeclaration(current)) functionName ??= current.name?.text;
+        if (ts.isArrowFunction(current) && ts.isVariableDeclaration(current.parent)) functionName ??= current.parent.name.getText();
     }
     return { method, type, functionName };
 }
 
 function allowedInterceptor(path, node) {
     const context = owner(node);
+    const name = context.type === undefined ? context.functionName : `${context.type}.${context.method}`;
+    if (interceptors.get(path)?.has(name) !== true || node.expression.getText() !== 'next' || node.arguments.length !== 1) {
+        return false;
+    }
+    const [request] = node.arguments;
+    if (ts.isIdentifier(request)) {
+        return (
+            request.text === 'req' ||
+            (name === 'AuthRequestHandler.intercept' && request.text === 'request') ||
+            (name === 'AuthRequestHandler.refreshRequest' && request.text === 'newRequest')
+        );
+    }
     return (
-        interceptors.get(path)?.has(`${context.type}.${context.method}`) === true &&
-        node.expression.getText() === 'next' &&
-        ts.isCallExpression(node.parent) &&
-        node.parent.arguments.length === 1 &&
-        ts.isIdentifier(node.parent.arguments[0])
+        name === 'adminAuthInterceptor' &&
+        ts.isCallExpression(request) &&
+        ts.isPropertyAccessExpression(request.expression) &&
+        request.expression.expression.getText() === 'req' &&
+        request.expression.name.text === 'clone'
     );
 }
 

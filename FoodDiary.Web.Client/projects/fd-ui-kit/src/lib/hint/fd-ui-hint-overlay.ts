@@ -1,9 +1,9 @@
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, type TemplateRef } from '@angular/core';
 
 @Component({
     selector: 'fd-ui-hint-overlay',
-    imports: [CommonModule],
+    imports: [NgTemplateOutlet],
     templateUrl: './fd-ui-hint-overlay.html',
     styleUrls: ['./fd-ui-hint-overlay.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

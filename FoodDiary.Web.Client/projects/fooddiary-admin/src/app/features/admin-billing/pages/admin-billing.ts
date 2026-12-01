@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { convertToParamMap } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -20,7 +19,6 @@ import { AdminBillingRecordsComponent } from './admin-billing-records';
     imports: [
         FdUiTabsComponent,
         AdminBillingRecordsComponent,
-        CommonModule,
         AdminPeriodControlComponent,
         TranslatePipe,
         FdUiButtonComponent,

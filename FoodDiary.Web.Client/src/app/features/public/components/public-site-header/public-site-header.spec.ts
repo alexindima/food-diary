@@ -2,11 +2,13 @@ import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit';
+import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { PwaInstallService } from '../../../../shared/service-worker/pwa-install.service';
 import { PwaInstallPromotionService } from '../../../../shared/service-worker/pwa-install-promotion.service';
+import { PublicInstallInstructionsComponent } from './public-install-instructions';
 import { PublicSiteHeaderComponent } from './public-site-header';
 
 const pwa = {
@@ -72,21 +74,21 @@ describe('Public site header installation', () => {
         await fixture.whenStable();
     });
 
-    it('offers Android installation instructions before the browser provides a native prompt', () => {
-        pwa.canShowAndroidInstallInstructions.set(true);
+    it.each(['android', 'ios'] as const)('opens %s instructions once and sets the return focus target', async platform => {
+        pwa.canShowAndroidInstallInstructions.set(platform === 'android');
+        pwa.installMode.set(platform === 'ios' ? 'ios' : null);
         fixture.detectChanges();
-        expect(installButton()?.getAttribute('aria-haspopup'), 'Android install action opens instructions').toBe('dialog');
-        installButton()?.click();
-        expect(open).toHaveBeenCalledWith(expect.anything(), { size: 'sm', data: 'android' });
-        expect(installAsync).not.toHaveBeenCalled();
-    });
-
-    it('opens iOS instructions as a dialog instead of requesting a native prompt', () => {
-        pwa.installMode.set('ios');
-        fixture.detectChanges();
-        expect(installButton()?.getAttribute('aria-haspopup')).toBe('dialog');
-        installButton()?.click();
-        expect(open).toHaveBeenCalledWith(expect.anything(), { size: 'sm', data: 'ios' });
+        const trigger = installButton();
+        expect(trigger?.getAttribute('aria-haspopup')).toBe('dialog');
+        trigger?.click();
+        trigger?.click();
+        await vi.waitFor(() => {
+            expect(open).toHaveBeenCalledExactlyOnceWith(PublicInstallInstructionsComponent, {
+                size: 'sm',
+                data: platform,
+                restoreFocus: trigger,
+            });
+        });
         expect(installAsync).not.toHaveBeenCalled();
     });
 
@@ -99,5 +101,21 @@ describe('Public site header installation', () => {
         fixture.detectChanges();
         expect(installButton()).toBeNull();
         expect(root.textContent).toContain('PWA.INSTALL.ERROR');
+    });
+});
+
+describe('Public install instructions', () => {
+    it.each([
+        { platform: 'android', steps: ['PWA.INSTALL.ANDROID_ADD', 'PWA.INSTALL.ANDROID_CHROME'] },
+        { platform: 'ios', steps: ['PWA.INSTALL.IOS_SAFARI', 'PWA.INSTALL.IOS_SHARE', 'PWA.INSTALL.IOS_ADD'] },
+    ])('renders the $platform instructions in their order', async ({ platform, steps }) => {
+        await TestBed.configureTestingModule({
+            providers: [provideTranslateTesting(), { provide: FD_UI_DIALOG_DATA, useValue: platform }],
+        }).compileComponents();
+        const fixture = TestBed.createComponent(PublicInstallInstructionsComponent);
+        fixture.detectChanges();
+
+        const root = fixture.nativeElement as HTMLElement;
+        expect(Array.from(root.querySelectorAll('ol li'), step => step.textContent.trim())).toEqual(steps);
     });
 });

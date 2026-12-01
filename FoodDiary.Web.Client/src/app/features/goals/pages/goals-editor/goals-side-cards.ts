@@ -9,13 +9,11 @@ import {
     output,
     viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
-import { map } from 'rxjs';
 
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
-import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-language.utils';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import type { BodyTargetKey } from '../../lib/goals.facade';
 import { BODY_TARGET_MAXIMUMS, isBodyTargetValid, isGoalNumberValid } from './goals-editor.models';
@@ -31,7 +29,6 @@ const BODY_TARGET_FRACTION_DIGITS = 2;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GoalsSideCardsComponent {
-    private readonly translateService = inject(TranslateService);
     protected readonly measurements = inject(MeasurementSystemService);
     public readonly water = input.required<number>();
     public readonly waterIncomplete = input.required<boolean>();
@@ -42,9 +39,7 @@ export class GoalsSideCardsComponent {
     public readonly bodyTargetChange = output<{ key: BodyTargetKey; value: number | null }>();
     private readonly weightField = viewChild.required<ElementRef<HTMLInputElement>>('weightField');
     private readonly waistField = viewChild.required<ElementRef<HTMLInputElement>>('waistField');
-    protected readonly language = toSignal(this.translateService.onLangChange.pipe(map(event => event.lang)), {
-        initialValue: resolveTranslateLanguage(this.translateService),
-    });
+    protected readonly language = injectCurrentLanguage();
     protected readonly displayBodyTargets = computed(() => ({
         weight: this.measurements.displayWeight(this.bodyTargets().weight, BODY_TARGET_FRACTION_DIGITS),
         waist: this.measurements.displayLength(this.bodyTargets().waist, BODY_TARGET_FRACTION_DIGITS),

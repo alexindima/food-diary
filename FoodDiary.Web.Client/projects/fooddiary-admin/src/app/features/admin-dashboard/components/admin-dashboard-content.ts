@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -12,7 +12,7 @@ const MONTH_LENGTH = 7;
 const DATE_MONTH_START = 5;
 @Component({
     selector: 'fd-admin-dashboard-content',
-    imports: [CommonModule, RouterLink, TranslatePipe, FdUiCardComponent, FdUiLineChartComponent, FdUiSelectComponent],
+    imports: [RouterLink, TranslatePipe, FdUiCardComponent, FdUiLineChartComponent, FdUiSelectComponent, DatePipe, DecimalPipe],
     templateUrl: './admin-dashboard-content.html',
     styleUrl: '../pages/admin-dashboard.scss',
     host: { class: 'fd-grid fd-gap-md' },

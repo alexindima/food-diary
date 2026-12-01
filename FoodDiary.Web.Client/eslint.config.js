@@ -2303,6 +2303,28 @@ export default [
                     message: 'Use styleUrls with dedicated .scss files instead of inline component styles. Specs may keep inline styles.',
                 },
             ],
+            ...restrictImports('angular-standalone', [
+                'error',
+                {
+                    paths: [
+                        {
+                            name: '@angular/common',
+                            importNames: ['CommonModule'],
+                            message: 'Import the standalone directives and pipes used by the template instead of CommonModule.',
+                        },
+                        {
+                            name: '@angular/platform-browser-dynamic',
+                            message: 'Use bootstrapApplication() or platformBrowser() from @angular/platform-browser.',
+                        },
+                    ],
+                    patterns: [
+                        {
+                            group: ['@angular/platform-browser-dynamic/*'],
+                            message: 'Use the corresponding standalone browser APIs from @angular/platform-browser.',
+                        },
+                    ],
+                },
+            ]),
             ...restrictImports('angular-lifecycle', [
                 'error',
                 {

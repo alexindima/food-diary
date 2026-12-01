@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
     afterNextRender,
     ChangeDetectionStrategy,
@@ -70,7 +69,7 @@ type FdUiCalendarCell = {
 
 @Component({
     selector: 'fd-ui-calendar',
-    imports: [CommonModule, FdUiButtonComponent, FdUiSelectComponent, TranslatePipe],
+    imports: [FdUiButtonComponent, FdUiSelectComponent, TranslatePipe],
     templateUrl: './fd-ui-calendar.html',
     styleUrl: './fd-ui-calendar.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

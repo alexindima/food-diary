@@ -1,6 +1,5 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
-import { CommonModule } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -33,7 +32,7 @@ let uniqueId = 0;
 
 @Component({
     selector: 'fd-ui-time-input',
-    imports: [CommonModule, CdkOverlayOrigin, CdkConnectedOverlay, CdkTrapFocus, FdUiIconComponent],
+    imports: [CdkOverlayOrigin, CdkConnectedOverlay, CdkTrapFocus, FdUiIconComponent],
     templateUrl: './fd-ui-time-input.html',
     styleUrls: ['./fd-ui-time-input.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

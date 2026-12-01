@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router, RouterLink } from '@angular/router';
@@ -47,13 +47,13 @@ const DEFAULT_MAIL_INBOX_LIMIT = 50;
         FdUiActivateDirective,
         AdminPeriodControlComponent,
         RouterLink,
-        CommonModule,
         FdUiButtonComponent,
         AdminMailboxViewsComponent,
         FdUiInputComponent,
         FdUiSelectComponent,
         TranslatePipe,
         FdUiPaginationComponent,
+        DatePipe,
     ],
     providers: [AdminMailInboxPreferences],
     templateUrl: './admin-mail-inbox.html',

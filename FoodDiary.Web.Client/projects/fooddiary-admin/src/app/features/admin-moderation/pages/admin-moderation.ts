@@ -1,4 +1,4 @@
-import { CommonModule, formatDate } from '@angular/common';
+import { formatDate, LowerCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, linkedSignal, LOCALE_ID } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
@@ -46,9 +46,9 @@ type ReportRequest = { page: number; status: string | null; filters: Record<stri
         FdUiInputComponent,
         FdUiSelectComponent,
         AdminLoadErrorComponent,
-        CommonModule,
         FdUiButtonComponent,
         FdUiPaginationComponent,
+        LowerCasePipe,
     ],
     templateUrl: './admin-moderation.html',
     styleUrl: './admin-moderation.scss',

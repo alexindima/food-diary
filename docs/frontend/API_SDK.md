@@ -178,6 +178,8 @@ frontend guard uses TypeScript types to reject direct HttpClient method referenc
 fetch/XMLHttpRequest/beacon entrypoints, httpResource and alternate HTTP-library
 imports in both application roots. It runs through `lint`, `verify` and CI.
 Generated output is exempt only at its two exact owned paths.
+Register HTTP interceptors using `withInterceptors`. The guard rejects
+`HTTP_INTERCEPTORS` and `withInterceptorsFromDi` in application code.
 
 Exceptions match the concrete file, owning method, HTTP verb and target shape:
 generated transport forwarding, existing interceptor forwarding, signed storage

@@ -1,4 +1,4 @@
-import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { userFixture } from '../../../testing/api-fixtures';
-import { AuthInterceptor } from '../../interceptor/auth.interceptor';
+import { authInterceptor } from '../../interceptor/auth.interceptor';
 import { AuthService } from '../../services/auth.service';
 import { NavigationService } from '../../services/navigation.service';
 import { LocalizationService } from '../i18n/localization.service';
@@ -27,9 +27,8 @@ function response(userId: string, sessionId = `session-${userId}`): object {
 function context(): { auth: AuthService; http: HttpClient; requests: HttpTestingController; sessions: SessionEventsService } {
     TestBed.configureTestingModule({
         providers: [
-            provideHttpClient(withInterceptorsFromDi()),
+            provideHttpClient(withInterceptors([authInterceptor])),
             provideHttpClientTesting(),
-            { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
             { provide: NavigationService, useValue: navigation },
             {
                 provide: LocalizationService,

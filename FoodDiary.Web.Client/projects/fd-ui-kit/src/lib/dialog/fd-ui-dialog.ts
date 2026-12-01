@@ -1,4 +1,4 @@
-import { CommonModule, DOCUMENT } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import {
     afterNextRender,
     afterRenderEffect,
@@ -43,7 +43,7 @@ export type FdUiDialogData = {
 
 @Component({
     selector: 'fd-ui-dialog',
-    imports: [CommonModule, TranslatePipe, FdUiIconComponent, FdUiDialogSwipeDirective],
+    imports: [TranslatePipe, FdUiIconComponent, FdUiDialogSwipeDirective],
     templateUrl: './fd-ui-dialog.html',
     styleUrls: ['./fd-ui-dialog.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

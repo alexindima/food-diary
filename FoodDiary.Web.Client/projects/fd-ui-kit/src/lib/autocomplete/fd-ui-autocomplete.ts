@@ -1,5 +1,4 @@
 import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
-import { CommonModule } from '@angular/common';
 import {
     afterNextRender,
     afterRenderEffect,
@@ -43,7 +42,7 @@ type AutocompleteDraft<T> = { selection: T | null; text: string };
 
 @Component({
     selector: 'fd-ui-autocomplete',
-    imports: [CommonModule, CdkOverlayOrigin, CdkConnectedOverlay, FdUiIconComponent, FdUiAutocompleteMenuComponent],
+    imports: [CdkOverlayOrigin, CdkConnectedOverlay, FdUiIconComponent, FdUiAutocompleteMenuComponent],
     templateUrl: './fd-ui-autocomplete.html',
     styleUrls: ['./fd-ui-autocomplete.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

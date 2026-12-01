@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 34,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 111,
+    "selectorUnreferencedComponents": 112,
     "routedStandaloneComponents": 76,
-    "componentsWithoutDirectSpecs": 127,
+    "componentsWithoutDirectSpecs": 128,
     "criticalSymbolsWithoutTestReferences": 46,
     "explicitDebtMarkers": 12
   },
@@ -1427,6 +1427,14 @@
       "path": "FoodDiary.Web.Client/src/app/features/profile/dialogs/update-success-dialog/update-success-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/update-success-dialog/update-success-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/update-success-dialog/update-success-dialog.spec.ts"
+    },
+    {
+      "class": "PublicInstallInstructionsComponent",
+      "selector": "fd-public-install-instructions",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-install-instructions.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-install-instructions.html",
+      "specPath": null
     },
     {
       "class": "PublicRecipeQrDialogComponent",
@@ -5426,6 +5434,17 @@
           "required": true
         }
       ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PublicInstallInstructionsComponent",
+      "selector": "fd-public-install-instructions",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-install-instructions.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-install-instructions.html",
+      "stylePaths": [],
+      "inputs": [],
       "outputs": [],
       "specPath": null
     },

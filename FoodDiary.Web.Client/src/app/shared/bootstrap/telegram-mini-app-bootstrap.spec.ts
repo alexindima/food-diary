@@ -1,4 +1,4 @@
-import { HTTP_INTERCEPTORS, HttpStatusCode, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HttpStatusCode, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { DefaultUrlSerializer, provideRouter } from '@angular/router';
@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } fr
 import { environment } from '../../../environments/environment';
 import { SKIP_GLOBAL_LOADING } from '../../constants/global-loading-context.tokens';
 import { TelegramAuthFacade } from '../../features/auth/lib/telegram-auth.facade';
-import { AuthInterceptor } from '../../interceptor/auth.interceptor';
+import { authInterceptor } from '../../interceptor/auth.interceptor';
 import { AuthService } from '../../services/auth.service';
 import { FrontendObservabilityService } from '../../services/frontend-observability.service';
 import { NavigationService } from '../../services/navigation.service';
@@ -61,11 +61,10 @@ beforeEach(() => {
     TestBed.configureTestingModule({
         providers: [
             TelegramAuthFacade,
-            provideHttpClient(withInterceptorsFromDi()),
+            provideHttpClient(withInterceptors([authInterceptor])),
             provideHttpClientTesting(),
             provideRouter([]),
             provideTranslateService(),
-            { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
             { provide: FrontendObservabilityService, useValue: { initialize: vi.fn() } },
             { provide: NavigationService, useValue: { navigateToAuthAsync: vi.fn(), navigateToLandingAsync: vi.fn() } },
             {

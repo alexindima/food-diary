@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { isActive, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiSelectComponent, FdUiSidebarComponent, type FdUiSidebarSection, FdUiTabsComponent } from 'fd-ui-kit';
 
@@ -67,7 +67,11 @@ export class AppComponent {
     private readonly injector = inject(Injector);
     private readonly destroyRef = inject(DestroyRef);
     protected readonly isUsersSectionExpanded = signal(true);
-    protected readonly currentUrl = signal(this.router.url);
+    private readonly isUsersRoute = isActive('/users', this.router, { paths: 'subset', queryParams: 'ignored' });
+    protected readonly currentUrl = computed(() => {
+        const url = this.router.lastSuccessfulNavigation()?.finalUrl;
+        return url === undefined ? this.router.url : this.router.serializeUrl(url);
+    });
     protected readonly currentPath = computed(() => this.currentUrl().split(/[?#]/u, 1)[0]);
     protected readonly isSignIn = computed(() => this.currentPath() === '/sign-in');
     protected readonly skipToMainHref = computed(() => `${this.currentUrl().split('#', 1)[0]}#admin-main-content`);
@@ -149,7 +153,6 @@ export class AppComponent {
     public constructor() {
         this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
             if (event instanceof NavigationEnd) {
-                this.currentUrl.set(event.urlAfterRedirects);
                 afterNextRender(
                     () => {
                         this.document.documentElement.setAttribute('data-app-ready', 'true');
@@ -178,9 +181,5 @@ export class AppComponent {
         }
 
         void this.router.navigateByUrl(route);
-    }
-
-    private isUsersRoute(): boolean {
-        return this.currentUrl().startsWith('/users');
     }
 }

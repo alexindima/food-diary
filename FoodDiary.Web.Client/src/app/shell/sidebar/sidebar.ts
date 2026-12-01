@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationCancel, NavigationEnd, NavigationError, Router } from '@angular/router';
+import { isActive, NavigationCancel, NavigationEnd, NavigationError, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiConfirmDialogComponent } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
 import { type FdUiDialogConfig, FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -28,12 +28,7 @@ import type {
     SidebarRouteItem,
 } from './sidebar-lib/sidebar.models';
 import { BODY_TRACKING_ITEMS, DESKTOP_BOTTOM_ITEMS, FOOD_TRACKING_ITEMS } from './sidebar-lib/sidebar-navigation.config';
-import {
-    buildPrimarySidebarNavItems,
-    isSidebarActionItem,
-    isSidebarRouteActive,
-    isSidebarRouteItem,
-} from './sidebar-lib/sidebar-view.utils';
+import { buildPrimarySidebarNavItems, isSidebarActionItem, isSidebarRouteItem } from './sidebar-lib/sidebar-view.utils';
 import { SidebarMobileComponent } from './sidebar-mobile/sidebar-mobile';
 
 const MOBILE_USER_TRIGGER = 'fd-sidebar-mobile nav button[data-mobile-sheet="user"]';
@@ -331,7 +326,12 @@ export class SidebarComponent {
     }
 
     private isRouteActive(route: string, exact: boolean): boolean {
-        return isSidebarRouteActive(this.router.url, route, exact);
+        return isActive(route, this.router, {
+            paths: exact ? 'exact' : 'subset',
+            queryParams: 'ignored',
+            matrixParams: 'ignored',
+            fragment: 'ignored',
+        })();
     }
 
     private readonly handleDocumentKeydown = (event: KeyboardEvent): void => {

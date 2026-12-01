@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, type ElementRef, inject, input, model, viewChildren } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
@@ -14,7 +13,7 @@ export type FdUiSegmentedToggleSize = 'compact' | 'sm' | 'md';
 
 @Component({
     selector: 'fd-ui-segmented-toggle',
-    imports: [CommonModule],
+    imports: [],
     templateUrl: './fd-ui-segmented-toggle.html',
     styleUrls: ['./fd-ui-segmented-toggle.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

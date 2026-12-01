@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiHintDirective } from 'fd-ui-kit';
@@ -12,7 +12,7 @@ import { calculateDailyProgressPercent, calculateRemainingCalories, resolveDaily
 @Component({
     selector: 'fd-daily-progress-card',
     imports: [
-        CommonModule,
+        DecimalPipe,
         TranslatePipe,
         FdUiHintDirective,
         FdUiCardComponent,

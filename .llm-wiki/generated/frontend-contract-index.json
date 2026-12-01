@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 522,
-    "componentsWithoutDirectSpecs": 127,
-    "inputs": 1903,
+    "components": 523,
+    "componentsWithoutDirectSpecs": 128,
+    "inputs": 1901,
     "outputs": 576,
-    "apiCalls": 343,
-    "templatesWithTranslations": 381,
+    "apiCalls": 335,
+    "templatesWithTranslations": 382,
     "translationKeys": 2365,
     "consumerEdges": 1383,
     "consumedComponents": 334,
-    "unconsumedComponents": 187
+    "unconsumedComponents": 188
   },
   "components": [
     {
@@ -6999,11 +6999,6 @@
       ],
       "inputs": [
         {
-          "name": "control",
-          "type": "FdUiFormErrorControlState | null",
-          "required": false
-        },
-        {
           "name": "error",
           "type": "string | null",
           "required": false
@@ -7011,11 +7006,6 @@
         {
           "name": "context",
           "type": "Record<string, unknown>",
-          "required": false
-        },
-        {
-          "name": "showOnDirty",
-          "type": "",
           "required": false
         }
       ],
@@ -13221,6 +13211,17 @@
           "required": true
         }
       ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PublicInstallInstructionsComponent",
+      "selector": "fd-public-install-instructions",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-install-instructions.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-install-instructions.html",
+      "stylePaths": [],
+      "inputs": [],
       "outputs": [],
       "specPath": null
     },
@@ -21812,7 +21813,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/login",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 204,
+      "line": 208,
       "publicMethod": "requestLogin",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -21824,7 +21825,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/register",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 223,
+      "line": 227,
       "publicMethod": "register",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -21836,7 +21837,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/verify-email",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 248,
+      "line": 252,
       "publicMethod": "verifyEmail",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -21848,7 +21849,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/verify-email/resend",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 267,
+      "line": 271,
       "publicMethod": "resendEmailVerification",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -21860,7 +21861,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/restore",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 284,
+      "line": 288,
       "publicMethod": "restoreAccount",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -21872,7 +21873,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/google",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 305,
+      "line": 309,
       "publicMethod": "loginWithGoogle",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -21884,7 +21885,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/google/link",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 316,
+      "line": 320,
       "publicMethod": "linkGoogle",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -21894,105 +21895,9 @@
       "feature": "shell",
       "method": "POST",
       "responseType": null,
-      "urlExpression": "/api/v{version}/auth/telegram/unlink",
-      "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 323,
-      "publicMethod": "unlinkTelegram",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "environment.apiUrls.auth",
-      "resolvedUrlExpression": "/api/v{version}/auth/telegram/unlink"
-    },
-    {
-      "feature": "shell",
-      "method": "POST",
-      "responseType": null,
-      "urlExpression": "/api/v{version}/auth/telegram/disconnect/confirm",
-      "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 334,
-      "publicMethod": "disconnectTelegram",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "environment.apiUrls.auth",
-      "resolvedUrlExpression": "/api/v{version}/auth/telegram/disconnect/confirm"
-    },
-    {
-      "feature": "shell",
-      "method": "POST",
-      "responseType": null,
-      "urlExpression": "/api/v{version}/auth/telegram/unlink/oidc/complete",
-      "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 354,
-      "publicMethod": "completeTelegramUnlink",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "environment.apiUrls.auth",
-      "resolvedUrlExpression": "/api/v{version}/auth/telegram/unlink/oidc/complete"
-    },
-    {
-      "feature": "shell",
-      "method": "POST",
-      "responseType": null,
-      "urlExpression": "/api/v{version}/auth/telegram/backup-email",
-      "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 361,
-      "publicMethod": "requestTelegramBackupEmail",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "environment.apiUrls.auth",
-      "resolvedUrlExpression": "/api/v{version}/auth/telegram/backup-email"
-    },
-    {
-      "feature": "shell",
-      "method": "POST",
-      "responseType": null,
-      "urlExpression": "/api/v{version}/auth/telegram/backup-email/verify",
-      "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 368,
-      "publicMethod": "verifyTelegramBackupEmail",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "environment.apiUrls.auth",
-      "resolvedUrlExpression": "/api/v{version}/auth/telegram/backup-email/verify"
-    },
-    {
-      "feature": "shell",
-      "method": "POST",
-      "responseType": null,
-      "urlExpression": "/api/v{version}/auth/telegram/diary-transfer",
-      "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 374,
-      "publicMethod": "transferTelegramDiary",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "environment.apiUrls.auth",
-      "resolvedUrlExpression": "/api/v{version}/auth/telegram/diary-transfer"
-    },
-    {
-      "feature": "shell",
-      "method": "POST",
-      "responseType": null,
-      "urlExpression": "/api/v{version}/auth/telegram/backup-email/oidc/start",
-      "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 383,
-      "publicMethod": "startTelegramBackupEmail",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "environment.apiUrls.auth",
-      "resolvedUrlExpression": "/api/v{version}/auth/telegram/backup-email/oidc/start"
-    },
-    {
-      "feature": "shell",
-      "method": "POST",
-      "responseType": null,
-      "urlExpression": "/api/v{version}/auth/telegram/backup-email/oidc/complete",
-      "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 389,
-      "publicMethod": "completeTelegramBackupEmail",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "environment.apiUrls.auth",
-      "resolvedUrlExpression": "/api/v{version}/auth/telegram/backup-email/oidc/complete"
-    },
-    {
-      "feature": "shell",
-      "method": "POST",
-      "responseType": null,
       "urlExpression": "/api/v{version}/auth/password-reset/request",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 396,
+      "line": 424,
       "publicMethod": "requestPasswordReset",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22004,7 +21909,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/password-reset/confirm",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 409,
+      "line": 437,
       "publicMethod": "confirmPasswordReset",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22016,7 +21921,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/admin-sso/start",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 420,
+      "line": 448,
       "publicMethod": "startAdminSso",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22028,7 +21933,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/refresh",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 438,
+      "line": 466,
       "publicMethod": "refreshSession",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22040,7 +21945,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/session",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 439,
+      "line": 467,
       "publicMethod": "refreshSession",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22052,7 +21957,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/logout",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 582,
+      "line": 610,
       "publicMethod": "retryPendingLogoutAsync",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22064,7 +21969,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/impersonation/exchange",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 727,
+      "line": 755,
       "publicMethod": "restoreSessionInternalAsync",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -26613,19 +26518,25 @@
     },
     {
       "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-install-instructions.html",
+      "keys": [
+        "PWA.INSTALL.ANDROID_ADD",
+        "PWA.INSTALL.ANDROID_CHROME",
+        "PWA.INSTALL.DESCRIPTION",
+        "PWA.INSTALL.IOS_ADD",
+        "PWA.INSTALL.IOS_SAFARI",
+        "PWA.INSTALL.IOS_SHARE"
+      ]
+    },
+    {
+      "feature": "public",
       "path": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-site-header.html",
       "keys": [
         "PUBLIC_SITE.INSTALL",
         "PUBLIC_SITE.LANGUAGE",
         "PUBLIC_SITE.LOGIN",
         "PUBLIC_SITE.NAV.LABEL",
-        "PWA.INSTALL.ANDROID_ADD",
-        "PWA.INSTALL.ANDROID_CHROME",
-        "PWA.INSTALL.DESCRIPTION",
-        "PWA.INSTALL.ERROR",
-        "PWA.INSTALL.IOS_ADD",
-        "PWA.INSTALL.IOS_SAFARI",
-        "PWA.INSTALL.IOS_SHARE"
+        "PWA.INSTALL.ERROR"
       ]
     },
     {
@@ -38076,7 +37987,7 @@
       "selector": "fd-ui-dialog",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
       "consumerFeature": "public",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-site-header.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-install-instructions.html",
       "occurrences": 1,
       "inputsUsed": [
         "size",

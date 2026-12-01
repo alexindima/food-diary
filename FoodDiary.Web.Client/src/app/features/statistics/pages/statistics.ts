@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
@@ -38,7 +38,6 @@ import { STATISTICS_TOUR } from './statistics-tour';
     selector: 'fd-statistics',
     providers: [StatisticsFacade],
     imports: [
-        CommonModule,
         TranslatePipe,
         FdUiHintDirective,
         FdUiIconComponent,
@@ -59,6 +58,7 @@ import { STATISTICS_TOUR } from './statistics-tour';
         StatisticsMealStructureCardComponent,
         StatisticsBodyTrendCardComponent,
         StatisticsDietStabilityCardComponent,
+        NgTemplateOutlet,
     ],
     templateUrl: './statistics.html',
     styleUrls: ['./statistics.scss'],

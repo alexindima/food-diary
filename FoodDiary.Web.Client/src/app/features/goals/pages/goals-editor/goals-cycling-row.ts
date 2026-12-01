@@ -1,13 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, model, output } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
 import { FdUiSwitchComponent } from 'fd-ui-kit/switch/fd-ui-switch';
-import { map } from 'rxjs';
 
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
-import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-language.utils';
 import { PERCENT_MULTIPLIER } from '../../../../shared/lib/nutrition.constants';
 import { type DayCalorieKey, DAYS_OF_WEEK } from '../../../../shared/models/goals.data';
 import { GoalsCyclingDayComponent } from './goals-cycling-day';
@@ -33,16 +31,13 @@ const AVERAGE_SCALE_MULTIPLIER = 2;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GoalsCyclingRowComponent {
-    private readonly translateService = inject(TranslateService);
     public readonly enabled = model.required<boolean>();
     public readonly baseCalories = input.required<number>();
     public readonly dayCalories = input.required<Record<DayCalorieKey, number>>();
     public readonly incompleteNumbers = input.required<ReadonlySet<GoalNumberKey>>();
 
     public readonly dayCaloriesChange = output<{ key: DayCalorieKey; value: number | null }>();
-    protected readonly language = toSignal(this.translateService.onLangChange.pipe(map(event => event.lang)), {
-        initialValue: resolveTranslateLanguage(this.translateService),
-    });
+    protected readonly language = injectCurrentLanguage();
     protected readonly total = computed(() => DAYS_OF_WEEK.reduce((sum, day) => sum + this.dayCalories()[day.key], 0));
     protected readonly average = computed(() => Math.round(this.total() / DAYS_PER_WEEK));
     protected readonly hasIncompleteDay = computed(() => DAYS_OF_WEEK.some(day => this.incompleteNumbers().has(day.key)));

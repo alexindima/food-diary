@@ -1120,11 +1120,36 @@ describe('Telegram recovery SDK contracts', () => {
     it('starts the backup email provider flow with the requested address', async () => {
         const email = response.user.email;
         const started = firstValueFrom(service.startTelegramBackupEmail(email));
-        const start = requests.expectOne({ method: 'POST', url: `${base}/telegram/backup-email/oidc/start` });
+        const start = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/telegram/backup-email/oidc/start` }));
         expect(start.request.body).toEqual({ email });
         const authorizationUrl = 'https://oauth.telegram.org/auth?state=fixture';
         start.flush({ authorizationUrl });
         await expect(started).resolves.toEqual({ authorizationUrl });
+    });
+
+    it('does not send a canceled action while the Telegram SDK loads', async () => {
+        const url = `${base}/telegram/backup-email/oidc/start`;
+        const canceled = service.startTelegramBackupEmail('canceled@example.test').subscribe();
+        canceled.unsubscribe();
+
+        const started = firstValueFrom(service.startTelegramBackupEmail(response.user.email));
+        const current = await vi.waitFor(() => requests.expectOne({ method: 'POST', url }));
+        expect(current.request.body).toEqual({ email: response.user.email });
+        const authorizationUrl = 'https://oauth.telegram.org/auth?state=fixture';
+        current.flush({ authorizationUrl });
+        await expect(started).resolves.toEqual({ authorizationUrl });
+        requests.expectNone(url);
+    });
+
+    it('does not send a previous account’s action after loading the Telegram SDK', async () => {
+        service.acceptExternalAuthentication(authResponseFromSdk(response));
+        const requested = firstValueFrom(service.startTelegramBackupEmail(response.user.email));
+        const replacement = telegramDisconnectReplacement();
+        service.acceptExternalAuthentication(authResponseFromSdk(replacement));
+
+        await expect(requested).rejects.toThrow('Account changed');
+        requests.expectNone(`${base}/telegram/backup-email/oidc/start`);
+        expect(service.getUserId()).toBe(replacement.user.id);
     });
 
     it.each(['backup-email', 'unlink'] as const)(
@@ -1135,7 +1160,7 @@ describe('Telegram recovery SDK contracts', () => {
             const completed = firstValueFrom(
                 kind === 'backup-email' ? service.completeTelegramBackupEmail(code, state) : service.completeTelegramUnlink(code, state),
             );
-            const finish = requests.expectOne({ method: 'POST', url: `${base}/telegram/${kind}/oidc/complete` });
+            const finish = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/telegram/${kind}/oidc/complete` }));
             expect(finish.request.body).toEqual({ code, state });
             finish.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
             await expect(completed).resolves.toBeNull();
@@ -1146,13 +1171,13 @@ describe('Telegram recovery SDK contracts', () => {
         const email = response.user.email;
         const initData = 'fixture-mini-app-launch';
         const backup = firstValueFrom(service.requestTelegramBackupEmail(email, initData));
-        const emailRequest = requests.expectOne({ method: 'POST', url: `${base}/telegram/backup-email` });
+        const emailRequest = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/telegram/backup-email` }));
         expect(emailRequest.request.body).toEqual({ email, initData });
         emailRequest.flush(null);
         await backup;
 
         const unlink = firstValueFrom(service.unlinkTelegram(initData));
-        const unlinkRequest = requests.expectOne({ method: 'POST', url: `${base}/telegram/unlink` });
+        const unlinkRequest = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/telegram/unlink` }));
         expect(unlinkRequest.request.body).toEqual({ initData });
         unlinkRequest.flush(null);
         await unlink;
@@ -1161,7 +1186,7 @@ describe('Telegram recovery SDK contracts', () => {
     it.each([undefined, 'diary-review-fixture'])('verifies a backup email and returns the optional transfer ticket %s', async ticket => {
         const token = 'verification-fixture';
         const verified = firstValueFrom(service.verifyTelegramBackupEmail(response.user.id, token));
-        const request = requests.expectOne({ method: 'POST', url: `${base}/telegram/backup-email/verify` });
+        const request = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/telegram/backup-email/verify` }));
         expect(request.request.body).toEqual({ userId: response.user.id, token });
         request.flush(ticket === undefined ? {} : { transferTicket: ticket });
         await expect(verified).resolves.toBe(ticket ?? null);
@@ -1178,7 +1203,7 @@ describe('Telegram diary transfer SDK contracts', () => {
             canUseTelegramGoals: true,
         };
         const loaded = firstValueFrom(service.transferTelegramDiary(ticket));
-        const request = requests.expectOne({ method: 'POST', url: `${base}/telegram/diary-transfer` });
+        const request = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/telegram/diary-transfer` }));
         expect(request.request.serializeBody()).toBe(JSON.stringify({ ticket }));
         request.flush(preview);
         await expect(loaded).resolves.toMatchObject({
@@ -1189,7 +1214,7 @@ describe('Telegram diary transfer SDK contracts', () => {
         });
 
         const confirmed = firstValueFrom(service.transferTelegramDiary(ticket, false));
-        const confirm = requests.expectOne({ method: 'POST', url: `${base}/telegram/diary-transfer` });
+        const confirm = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/telegram/diary-transfer` }));
         expect(confirm.request.body).toEqual({ ticket, useTelegramGoals: false });
         confirm.flush(preview);
         await expect(confirmed).resolves.toMatchObject({ counts: preview.counts });
@@ -1206,7 +1231,7 @@ describe('Telegram disconnect account ownership', () => {
     ] as const)('installs the same owner’s replacement session after %s confirmation', async (_method, confirmation, rememberMe) => {
         service.acceptExternalAuthentication(authResponseFromSdk(response));
         const result = firstValueFrom(service.disconnectTelegram(owner, confirmation));
-        const request = requests.expectOne({ method: 'POST', url: path });
+        const request = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: path }));
         expect(request.request.body).toEqual({ ...confirmation, rememberMe });
 
         const replacementSession = 'telegram-disconnected-session';
@@ -1231,7 +1256,7 @@ describe('Telegram disconnect account ownership', () => {
     it('does not replace a newer account when the old confirmation returns late', async () => {
         service.acceptExternalAuthentication(authResponseFromSdk(response));
         const disconnect = firstValueFrom(service.disconnectTelegram(owner, { password: 'previous-account-fixture' }));
-        const pending = requests.expectOne({ method: 'POST', url: path });
+        const pending = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: path }));
         const replacement = telegramDisconnectReplacement();
         service.acceptExternalAuthentication(authResponseFromSdk(replacement));
 

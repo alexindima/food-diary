@@ -25,14 +25,22 @@ const stats = {
     },
 };
 
-test('public startup excludes the authenticated tour while retaining lazy feature code', () => {
+test('public startup retains lazy feature code outside its static graph', () => {
     const fixture = structuredClone(stats);
-    fixture.outputs['private-C.js'].inputs = { 'projects/fd-tour/src/lib/fd-tour-host.ts': { bytesInOutput: 100 } };
-    assert.doesNotThrow(() => assertDeferredPublicStartup(fixture));
-    fixture.outputs['shared-B.js'].inputs = fixture.outputs['private-C.js'].inputs;
-    assert.throws(() => assertDeferredPublicStartup(fixture), /Deferred feature in public startup/u);
-    fixture.outputs['shared-B.js'].inputs = { 'src/app/components/shared/app-update-notice/app-update-notice.ts': { bytesInOutput: 100 } };
-    assert.throws(() => assertDeferredPublicStartup(fixture), /Deferred feature in public startup/u);
+    for (const input of [
+        'projects/fd-tour/src/lib/fd-tour-host.ts',
+        'src/app/components/shared/app-update-notice/app-update-notice.ts',
+        'src/app/components/shared/unsaved-changes-dialog/unsaved-changes-dialog.ts',
+        'src/app/features/public/components/public-site-header/public-install-instructions.ts',
+        'src/app/shared/api/export.service.ts',
+        'src/app/shared/api/sdk/generated/api/telegram-auth.service.ts',
+    ]) {
+        fixture.outputs['private-C.js'].inputs = { [input]: { bytesInOutput: 100 } };
+        assert.doesNotThrow(() => assertDeferredPublicStartup(fixture));
+        fixture.outputs['shared-B.js'].inputs = fixture.outputs['private-C.js'].inputs;
+        assert.throws(() => assertDeferredPublicStartup(fixture), /Deferred feature in public startup/u);
+        delete fixture.outputs['shared-B.js'].inputs;
+    }
 });
 
 const createManifest = () => ({

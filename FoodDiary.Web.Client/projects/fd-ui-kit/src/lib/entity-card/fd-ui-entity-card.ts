@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, contentChild, input } from '@angular/core';
 
 import { type FdUiCardAppearance, FdUiCardComponent } from '../card/fd-ui-card';
@@ -7,7 +7,7 @@ import { FdUiEntityCardHeaderDirective } from './fd-ui-entity-card-header.direct
 
 @Component({
     selector: 'fd-ui-entity-card',
-    imports: [CommonModule, FdUiCardComponent],
+    imports: [FdUiCardComponent, NgTemplateOutlet],
     templateUrl: './fd-ui-entity-card.html',
     styleUrls: ['./fd-ui-entity-card.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

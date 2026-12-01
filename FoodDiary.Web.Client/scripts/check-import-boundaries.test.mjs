@@ -21,6 +21,30 @@ test('flat config keeps lifecycle and feature restrictions active together', asy
     assert.equal(config.rules['scope-imports/feature-routes'][0], 2);
 });
 
+test('standalone scopes reject broad CommonModule and legacy dynamic platform imports', async () => {
+    const cases = [
+        ['src/app/shell/sidebar/sidebar.ts', "import { CommonModule as Common } from '@angular/common'; export const dependency = Common;"],
+        [
+            'projects/fooddiary-admin/src/app/app.ts',
+            "import { platformBrowserDynamic } from '@angular/platform-browser-dynamic'; export const dependency = platformBrowserDynamic;",
+        ],
+        [
+            'projects/fd-ui-kit/src/lib/select/fd-ui-select.ts',
+            "import { BrowserDynamicTestingModule } from '@angular/platform-browser-dynamic/testing'; export const dependency = BrowserDynamicTestingModule;",
+        ],
+    ];
+    for (const [filePath, source] of cases) {
+        const rules = await lint(source, filePath);
+        assert.ok(rules.has('scope-imports/angular-standalone'), filePath);
+    }
+
+    const allowed = await lint(
+        "import { DecimalPipe } from '@angular/common'; import { ActivatedRoute } from '@angular/router'; export const dependencies = [DecimalPipe, ActivatedRoute];",
+        'src/app/shell/sidebar/sidebar.ts',
+    );
+    assert.ok(!allowed.has('scope-imports/angular-standalone'));
+});
+
 test('shared API restrictions survive other app scopes', async () => {
     const rules = await lint(
         "import { ProductService } from '../../features/products/api/product.service';\nexport const forbidden = ProductService;\n",

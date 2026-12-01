@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, InjectionToken, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, InjectionToken, input } from '@angular/core';
 import type { ValidationError } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
-import { merge, type Observable } from 'rxjs';
 
 export type FdValidationErrorConfig = {
     key: string;
@@ -9,16 +8,6 @@ export type FdValidationErrorConfig = {
 };
 
 export type FdValidationErrors = Record<string, (error?: unknown) => FdValidationErrorConfig | string>;
-
-export type FdUiFormErrorControlState = {
-    dirty: boolean;
-    errors: Record<string, unknown> | null;
-    events: Observable<unknown>;
-    invalid: boolean;
-    statusChanges: Observable<unknown>;
-    touched: boolean;
-    valueChanges: Observable<unknown>;
-};
 
 export const FD_VALIDATION_ERRORS = new InjectionToken<FdValidationErrors>('FD_VALIDATION_ERRORS', {
     providedIn: 'root',
@@ -122,16 +111,14 @@ function translateValidationResult(
     result: FdValidationErrorConfig | string,
     controlParams: Record<string, unknown>,
     translateService: TranslateService,
-    context: Record<string, unknown> = {},
 ): string {
     if (typeof result === 'string') {
-        return translateMessage(result, translateService, { ...controlParams, ...context });
+        return translateMessage(result, translateService, controlParams);
     }
 
     return translateMessage(result.key, translateService, {
         ...controlParams,
         ...result.params,
-        ...context,
     });
 }
 
@@ -152,82 +139,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 })
 export class FdUiFormErrorComponent {
     private readonly translate = inject(TranslateService);
-    private readonly validationErrors = inject<FdValidationErrors>(FD_VALIDATION_ERRORS, { optional: true });
-    private readonly controlVersion = signal(0);
 
-    public readonly control = input<FdUiFormErrorControlState | null>();
     public readonly error = input<string | null>();
     public readonly context = input<Record<string, unknown>>();
-    public readonly showOnDirty = input(false);
-
-    public constructor() {
-        effect((onCleanup): void => {
-            const control = this.control();
-            if (control === null || control === undefined) {
-                return;
-            }
-
-            const subscription = merge(control.statusChanges, control.valueChanges, control.events).subscribe(() => {
-                this.controlVersion.update(version => version + 1);
-            });
-
-            onCleanup((): void => {
-                subscription.unsubscribe();
-            });
-        });
-    }
 
     protected readonly message = computed((): string | null => {
-        this.controlVersion();
-
         const error = this.error();
-        if (error !== null && error !== undefined && error.length > 0) {
-            return this.translateMessage(error, this.context());
-        }
-
-        const control = this.control();
-        if (control === null || control === undefined) {
-            return null;
-        }
-
-        return this.resolveControlMessage(control);
+        return error === null || error === undefined || error.length === 0 ? null : translateMessage(error, this.translate, this.context());
     });
-
-    private resolveControlMessage(control: FdUiFormErrorControlState): string | null {
-        const shouldShow = control.touched || (this.showOnDirty() && control.dirty);
-        if (!shouldShow || !control.invalid) {
-            return null;
-        }
-
-        const errors = control.errors;
-        if (errors === null) {
-            return null;
-        }
-
-        const controlErrors = errors;
-
-        for (const key of Object.keys(controlErrors)) {
-            const resolver = this.validationErrors?.[key];
-            if (resolver === undefined) {
-                continue;
-            }
-
-            const controlError: unknown = controlErrors[key];
-            const controlParams = isRecord(controlError) ? controlError : {};
-            const result = resolver(controlError);
-
-            return this.translateValidationResult(result, controlParams);
-        }
-
-        return this.translateMessage('FORM_ERRORS.UNKNOWN');
-    }
-
-    private translateValidationResult(result: FdValidationErrorConfig | string, controlParams: Record<string, unknown>): string {
-        return translateValidationResult(result, controlParams, this.translate, this.context() ?? {});
-    }
-
-    private translateMessage(key: string, params?: Record<string, unknown>): string {
-        const translated: unknown = this.translate.instant(key, params);
-        return typeof translated === 'string' ? translated : key;
-    }
 }

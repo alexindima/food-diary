@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { disabled, form, FormField } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -24,7 +23,6 @@ type AdminUserFormModel = {
     imports: [
         FdUiSelectComponent,
         FdUiCheckboxComponent,
-        CommonModule,
         FormField,
         TranslatePipe,
         FdUiButtonComponent,

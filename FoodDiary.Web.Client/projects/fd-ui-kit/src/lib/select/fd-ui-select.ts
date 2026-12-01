@@ -1,12 +1,11 @@
+import { Listbox, Option } from '@angular/aria/listbox';
 import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
-import { CommonModule } from '@angular/common';
 import {
     afterNextRender,
     afterRenderEffect,
     ChangeDetectionStrategy,
     Component,
     computed,
-    effect,
     type ElementRef,
     inject,
     Injector,
@@ -14,8 +13,8 @@ import {
     model,
     output,
     signal,
-    untracked,
     viewChild,
+    viewChildren,
 } from '@angular/core';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 
@@ -25,9 +24,6 @@ import { FdUiIconComponent } from '../icon/fd-ui-icon';
 import type { FdUiFieldSize } from '../types/field-size.type';
 
 const NO_ACTIVE_OPTION_INDEX = -1;
-const FIRST_OPTION_INDEX = 0;
-const NEXT_OPTION_OFFSET = 1;
-const PREVIOUS_OPTION_OFFSET = -1;
 
 let uniqueId = 0;
 
@@ -39,7 +35,7 @@ export type FdUiSelectOption<T = unknown> = {
 
 @Component({
     selector: 'fd-ui-select',
-    imports: [CommonModule, FdUiIconComponent, CdkOverlayOrigin, CdkConnectedOverlay],
+    imports: [FdUiIconComponent, CdkOverlayOrigin, CdkConnectedOverlay, Listbox, Option],
     templateUrl: './fd-ui-select.html',
     styleUrls: ['./fd-ui-select.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,8 +44,9 @@ export class FdUiSelectComponent<T = unknown> implements FormValueControl<T | nu
     private readonly injector = inject(Injector);
     protected readonly isEqual = Object.is;
     private readonly controlWrapRef = viewChild.required<ElementRef<HTMLDivElement>>('controlWrap');
-    protected readonly listboxRef = viewChild<ElementRef<HTMLDivElement>>('listbox');
-    private renderedOptions: ReadonlyArray<FdUiSelectOption<T>> = [];
+    private readonly listbox = viewChild<Listbox<FdUiSelectOption<T>>>(Listbox);
+    private readonly listboxOptions = viewChildren<Option<FdUiSelectOption<T>>>(Option);
+    private lastActiveIndex = NO_ACTIVE_OPTION_INDEX;
 
     public readonly id = input(`fd-ui-select-${uniqueId++}`);
     public readonly appearance = input<'field' | 'text'>('field');
@@ -72,7 +69,6 @@ export class FdUiSelectComponent<T = unknown> implements FormValueControl<T | nu
     protected readonly internalValue = computed(() => this.value());
     protected readonly isFocused = signal(false);
     protected readonly isOpen = signal(false);
-    protected readonly activeIndex = signal(NO_ACTIVE_OPTION_INDEX);
     protected readonly overlayMinWidth = signal(0);
 
     // eslint-disable-next-line local/prefer-protected-template-members -- Public Signal Forms focus contract.
@@ -80,18 +76,20 @@ export class FdUiSelectComponent<T = unknown> implements FormValueControl<T | nu
 
     public constructor() {
         afterRenderEffect({
-            read: () => {
-                this.renderedOptions = this.options();
+            write: () => {
+                const listbox = this.listbox();
+                const options = this.listboxOptions();
+                if (listbox === undefined || options.length === 0) {
+                    this.lastActiveIndex = NO_ACTIVE_OPTION_INDEX;
+                    return;
+                }
+                // Keep the active position when a live update removes it or the first options arrive late.
+                if (this.lastActiveIndex >= options.length || !options.some(option => option.active())) {
+                    listbox.gotoIndex(this.lastActiveIndex);
+                }
+                this.lastActiveIndex = options.findIndex(option => option.active());
+                listbox.scrollActiveItemIntoView({ block: 'nearest', inline: 'nearest' });
             },
-        });
-        effect(() => {
-            const options = this.options();
-            if (this.isOpen()) {
-                const index = untracked(this.activeIndex);
-                this.activeIndex.set(
-                    options.length === 0 ? NO_ACTIVE_OPTION_INDEX : Math.min(Math.max(index, FIRST_OPTION_INDEX), options.length - 1),
-                );
-            }
         });
     }
 
@@ -108,7 +106,7 @@ export class FdUiSelectComponent<T = unknown> implements FormValueControl<T | nu
     private readonly selection = computed(() => {
         const options = this.options();
         const index = options.findIndex(option => this.isEqual(option.value, this.internalValue()));
-        return { index, label: index === NO_ACTIVE_OPTION_INDEX ? null : options[index].label };
+        return { index, option: index === NO_ACTIVE_OPTION_INDEX ? undefined : options[index] };
     });
 
     protected readonly shouldFloatLabel = computed(() => {
@@ -118,19 +116,15 @@ export class FdUiSelectComponent<T = unknown> implements FormValueControl<T | nu
     });
 
     protected readonly selectedLabel = computed(() => {
-        const label = this.selection().label;
+        const label = this.selection().option?.label;
         return label ?? (this.isFocused() ? (this.placeholder() ?? '') : '');
     });
 
     protected readonly hasValue = computed(() => this.selection().index >= 0);
 
-    protected readonly activeOptionId = computed(() => {
-        const activeIndex = this.activeIndex();
-        if (!this.isOpen() || activeIndex < FIRST_OPTION_INDEX || activeIndex >= this.options().length) {
-            return null;
-        }
-
-        return this.getOptionId(activeIndex);
+    protected readonly selectedOptions = computed(() => {
+        const option = this.selection().option;
+        return option === undefined ? [] : [option];
     });
 
     protected onOptionSelect(option: FdUiSelectOption<T>): void {
@@ -168,9 +162,9 @@ export class FdUiSelectComponent<T = unknown> implements FormValueControl<T | nu
         }
 
         this.overlayMinWidth.set(this.controlWrapRef().nativeElement.getBoundingClientRect().width);
+        this.lastActiveIndex = this.selection().index;
         this.isOpen.set(true);
         this.isFocused.set(true);
-        this.activeIndex.set(this.options().length === 0 ? NO_ACTIVE_OPTION_INDEX : Math.max(this.selection().index, FIRST_OPTION_INDEX));
     }
 
     protected closeMenu(): void {
@@ -217,83 +211,31 @@ export class FdUiSelectComponent<T = unknown> implements FormValueControl<T | nu
     }
 
     protected onListboxKeydown(event: KeyboardEvent): void {
-        if (event.key === 'Tab') {
+        if (event.key === 'Tab' || event.key === 'Escape') {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+            }
             this.closeMenu();
             this.focus();
             return;
         }
 
-        const options = this.renderedOptions;
-        if (options.length === 0 && event.key !== 'Escape') {
-            return;
-        }
-
-        const handled = this.handleListboxNavigationKey(event, options);
-        if (handled) {
-            event.preventDefault();
-        }
-    }
-
-    private handleListboxNavigationKey(event: KeyboardEvent, options: ReadonlyArray<FdUiSelectOption<T>>): boolean {
-        const actions: Partial<Record<string, () => void>> = {
-            ArrowDown: () => {
-                this.activeIndex.update(activeIndex => (activeIndex + NEXT_OPTION_OFFSET + options.length) % options.length);
-            },
-            ArrowUp: () => {
-                this.activeIndex.update(activeIndex => (activeIndex + PREVIOUS_OPTION_OFFSET + options.length) % options.length);
-            },
-            Home: () => {
-                this.activeIndex.set(FIRST_OPTION_INDEX);
-            },
-            End: () => {
-                this.activeIndex.set(options.length + PREVIOUS_OPTION_OFFSET);
-            },
-            Escape: () => {
-                this.closeMenu();
-                this.focus();
-            },
-        };
-
         if (event.key === 'Enter' || event.key === ' ') {
-            this.selectActiveOption(options);
-            return true;
-        }
-
-        const action = actions[event.key];
-        if (action === undefined) {
-            return false;
-        }
-
-        action();
-        if (this.isOpen()) {
-            this.scrollActiveOptionIntoView();
-        }
-        return true;
-    }
-
-    private selectActiveOption(options: ReadonlyArray<FdUiSelectOption<T>>): void {
-        const index = this.activeIndex();
-        const option = index === NO_ACTIVE_OPTION_INDEX ? undefined : options.at(index);
-        if (option !== undefined && this.options().some(current => this.isEqual(option.value, current.value))) {
-            this.onOptionSelect(option);
+            event.preventDefault();
+            const option = this.listboxOptions()
+                .find(item => item.active())
+                ?.value();
+            if (option !== undefined && this.options().some(current => this.isEqual(option.value, current.value))) {
+                this.onOptionSelect(option);
+            }
         }
     }
 
     protected onMenuAttached(): void {
-        afterNextRender(
-            () => {
-                this.listboxRef()?.nativeElement.focus();
-                this.scrollActiveOptionIntoView();
-            },
-            { injector: this.injector },
-        );
+        afterNextRender(() => this.listbox()?.element.focus(), { injector: this.injector });
     }
 
     protected getOptionId(index: number): string {
         return `${this.id()}-option-${index}`;
-    }
-
-    private scrollActiveOptionIntoView(): void {
-        this.listboxRef()?.nativeElement.children.item(this.activeIndex())?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
 }

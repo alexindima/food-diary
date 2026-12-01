@@ -1,6 +1,6 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
-import { CommonModule, DOCUMENT } from '@angular/common';
+import { DatePipe, DOCUMENT } from '@angular/common';
 import {
     afterNextRender,
     ChangeDetectionStrategy,
@@ -35,7 +35,7 @@ let uniqueId = 0;
 
 @Component({
     selector: 'fd-ui-date-input',
-    imports: [CommonModule, CdkOverlayOrigin, CdkConnectedOverlay, CdkTrapFocus, FdUiCalendarComponent, FdUiIconComponent],
+    imports: [CdkOverlayOrigin, CdkConnectedOverlay, CdkTrapFocus, FdUiCalendarComponent, FdUiIconComponent, DatePipe],
     templateUrl: './fd-ui-date-input.html',
     styleUrls: ['./fd-ui-date-input.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

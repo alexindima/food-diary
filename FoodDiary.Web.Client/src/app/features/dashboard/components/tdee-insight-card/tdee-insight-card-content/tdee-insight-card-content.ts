@@ -1,11 +1,9 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { map } from 'rxjs';
 
-import { resolveTranslateLanguage } from '../../../../../shared/i18n/translate-language.utils';
+import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import type { TdeeInsight } from '../../../../../shared/models/tdee-insight.data';
 import { buildTdeeHintKey, getTdeeWeightTrendKg, hasMeaningfulTdeeSuggestion } from '../../../lib/tdee-insight-view.mapper';
 import { TdeeInsightCardDetailsComponent } from '../tdee-insight-card-details/tdee-insight-card-details';
@@ -18,10 +16,7 @@ import { TdeeInsightCardDetailsComponent } from '../tdee-insight-card-details/td
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TdeeInsightCardContentComponent {
-    private readonly translate = inject(TranslateService);
-    protected readonly locale = toSignal(this.translate.onLangChange.pipe(map(event => event.lang)), {
-        initialValue: resolveTranslateLanguage(this.translate),
-    });
+    protected readonly locale = injectCurrentLanguage();
 
     public readonly insight = input.required<TdeeInsight | null>();
     public readonly effectiveTdee = input.required<number>();

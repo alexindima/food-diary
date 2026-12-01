@@ -41,19 +41,49 @@ const fixtures = [
     [
         'approved auth retry forwarding',
         'src/app/interceptor/auth.interceptor.ts',
-        `${http} import { HttpHandler } from '@angular/common/http'; class AuthInterceptor { refreshRequest(req: HttpRequest<unknown>, next: HttpHandler) { return next.handle(req); } }`,
+        `${http} import { HttpHandlerFn } from '@angular/common/http'; class AuthRequestHandler { refreshRequest(req: HttpRequest<unknown>, next: HttpHandlerFn) { const newRequest = req.clone(); return next(newRequest); } }`,
+        false,
+    ],
+    [
+        'approved functional forwarding',
+        'src/app/interceptor/retry.interceptor.ts',
+        `import { HttpInterceptorFn } from '@angular/common/http'; export const retryInterceptor: HttpInterceptorFn = (req, next) => next(req);`,
         false,
     ],
     [
         'new dispatch in interceptor file',
         'src/app/interceptor/auth.interceptor.ts',
-        `${http} import { HttpHandler } from '@angular/common/http'; class AuthInterceptor { legacy(req: HttpRequest<unknown>, next: HttpHandler) { return next.handle(req); } }`,
+        `${http} import { HttpHandlerFn } from '@angular/common/http'; class AuthRequestHandler { legacy(req: HttpRequest<unknown>, next: HttpHandlerFn) { return next(req); } }`,
         true,
     ],
     [
         'copied interceptor name',
         'src/app/interceptor/legacy.interceptor.ts',
-        `${http} import { HttpHandler } from '@angular/common/http'; class AuthInterceptor { intercept(req: HttpRequest<unknown>, next: HttpHandler) { return next.handle(req); } }`,
+        `import { HttpInterceptorFn } from '@angular/common/http'; export const retryInterceptor: HttpInterceptorFn = (req, next) => next(req);`,
+        true,
+    ],
+    [
+        'legacy HTTP handler dispatch',
+        'src/app/interceptor/auth.interceptor.ts',
+        `${http} import { HttpHandler } from '@angular/common/http'; class AuthRequestHandler { intercept(req: HttpRequest<unknown>, next: HttpHandler) { return next.handle(req); } }`,
+        true,
+    ],
+    [
+        'DI-provided interceptor token alias',
+        'src/app/app.config.ts',
+        `import { HTTP_INTERCEPTORS as interceptors } from '@angular/common/http'; const providers = [{ provide: interceptors, useValue: {}, multi: true }];`,
+        true,
+    ],
+    [
+        'DI-provided interceptor configuration',
+        'projects/fooddiary-admin/src/app/app.config.ts',
+        `import * as http from '@angular/common/http'; http.provideHttpClient(http.withInterceptorsFromDi());`,
+        true,
+    ],
+    [
+        'destructured DI-provided interceptor configuration',
+        'src/app/app.config.ts',
+        `import * as http from '@angular/common/http'; const { withInterceptorsFromDi: configure } = http; http.provideHttpClient(configure());`,
         true,
     ],
     [
@@ -70,6 +100,8 @@ const fixtures = [
     ],
     ['bracket HTTP method', 'src/app/features/products/api/bracket.ts', `${http} client['patch']('/api/v1/products');`, true],
     ['destructured HTTP method', 'src/app/features/products/api/destructure.ts', `${http} const { get: query } = client;`, true],
+    ['direct HTTP QUERY', 'src/app/features/products/api/query.ts', `${http} client.query('/api/v1/products', { search: 'rice' });`, true],
+    ['destructured HTTP QUERY', 'projects/fooddiary-admin/src/app/shared/api/query.ts', `${http} const { query: send } = client;`, true],
     ['raw request object', 'src/app/features/products/api/request.ts', `${http} new HttpRequest('GET', '/api/v1/products');`, true],
     [
         'backend bypass',
@@ -92,6 +124,12 @@ const fixtures = [
         'Angular httpResource',
         'src/app/shared/api/resource.ts',
         `import { httpResource as resource } from '@angular/common/http'; resource('/api/v1/users');`,
+        true,
+    ],
+    [
+        'destructured Angular httpResource',
+        'src/app/shared/api/resource.ts',
+        `import * as http from '@angular/common/http'; const { httpResource: resource } = http; resource('/api/v1/users');`,
         true,
     ],
     [

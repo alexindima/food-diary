@@ -282,7 +282,7 @@ async function openBackupEmailCallbackAsync(): Promise<{
 
     const flow = TestBed.inject(TelegramBackupEmailFlowService);
     const starting = flow.startAsync(BACKUP_EMAIL);
-    const start = http.expectOne({ method: 'POST', url: `${BACKUP_EMAIL_URL}/start` });
+    const start = await vi.waitFor(() => http.expectOne({ method: 'POST', url: `${BACKUP_EMAIL_URL}/start` }));
     expect(start.request.body).toEqual({ email: BACKUP_EMAIL });
     const authorizationUrl = `https://oauth.telegram.org/auth?state=${CALLBACK_STATE}`;
     start.flush({ authorizationUrl });

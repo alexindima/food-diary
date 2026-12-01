@@ -1,4 +1,4 @@
-import { CommonModule, DOCUMENT } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import { HttpStatusCode } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -34,7 +34,6 @@ type FieldErrors = Record<ErrorField, string | null>;
 @Component({
     selector: 'fd-password-reset',
     imports: [
-        CommonModule,
         FormField,
         FdUiFormDirective,
         TranslatePipe,

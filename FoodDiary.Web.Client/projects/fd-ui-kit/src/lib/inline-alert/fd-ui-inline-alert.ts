@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { FdUiIconComponent } from '../icon/fd-ui-icon';
@@ -9,7 +8,7 @@ export type FdUiInlineAlertAppearance = 'alert' | 'notice';
 
 @Component({
     selector: 'fd-ui-inline-alert',
-    imports: [CommonModule, FdUiIconComponent, FdUiInlineAlertActionsComponent],
+    imports: [FdUiIconComponent, FdUiInlineAlertActionsComponent],
     templateUrl: './fd-ui-inline-alert.html',
     styleUrls: ['./fd-ui-inline-alert.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

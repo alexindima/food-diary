@@ -54,8 +54,13 @@
       "sources": [
         {
           "path": "docs/frontend/API_SDK.md",
-          "sha256": "9bc12786ab87ffb1c9059bfdb2ec3f28245b7ddeb40fe911f456060a85a55c35",
-          "reviewReason": "The SDK guide now documents the exact credential operations excluded from the diary Auth manifest. Admin keeps both operations and the diary keeps its existing SSO operation. Selector tests verify overlap and exclusion drift fail closed. The frontend boundaries and API compatibility workflow remain applicable."
+          "sha256": "9a51a1e1d0921aef780eaa31fc05bcb4c32e10dae0798e39a988585f627c0156",
+          "reviewReason": "Reviewed the standalone import restriction, Signal Forms guidance and functional interceptor chain. The user and admin OpenAPI SDK boundaries, feature ownership and bootstrap strategy still match the module guide."
+        },
+        {
+          "path": "docs/frontend/FRONTEND_ARCHITECTURE.md",
+          "sha256": "0eb04904e0edac5b8147fd8100a7e956a01d337d7f2808afc2ca90180e5a2e40",
+          "reviewReason": "Reviewed the standalone import restriction, Signal Forms guidance and functional interceptor chain. The user and admin OpenAPI SDK boundaries, feature ownership and bootstrap strategy still match the module guide."
         },
         {
           "path": "docs/frontend/WEB_QUALITY.md",
@@ -63,15 +68,20 @@
           "reviewReason": "The Web Quality guide now lists the three triggers configured in CI Tests. Each trigger runs the web-quality workflow with its source and browser checks."
         },
         {
+          "path": "FoodDiary.Web.Client/AGENTS.md",
+          "sha256": "380c0a12a7f55327d89f9dcef5077ad6d762380fab33e7b08a6ead67ff240268",
+          "reviewReason": "Reviewed the standalone import restriction, Signal Forms guidance and functional interceptor chain. The user and admin OpenAPI SDK boundaries, feature ownership and bootstrap strategy still match the module guide."
+        },
+        {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
           "sha256": "8aab288a77906755cffdc238b433827885b6ee5a8c950a3b9e61190c13e5d427",
           "reviewReason": "ProductService continues to use the generated Angular SDK and the existing HTTP pipeline. The owner adapter now sets Accept-Language per call and preserves caller context. The existing API SDK guidance covers that behavior."
         }
       ],
-      "reason": "The Web Quality guide now lists the three triggers configured in CI Tests. Each trigger runs the web-quality workflow with its source and browser checks.",
+      "reason": "Reviewed the standalone import restriction, Signal Forms guidance and functional interceptor chain. The user and admin OpenAPI SDK boundaries, feature ownership and bootstrap strategy still match the module guide.",
       "baseRef": "HEAD",
-      "gitHead": "0b6dd36d519a85622bde166e8b762ef4170af3ca",
-      "reviewedAtUtc": "2026-11-30T14:16:02.0753947Z"
+      "gitHead": "7764bb1ecf9810960ebfccbca287a8dfddf14559",
+      "reviewedAtUtc": "2026-12-01T18:16:20.0217419Z"
     },
     {
       "pageId": "module.mail-services",
@@ -194,19 +204,19 @@
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "7e06a4d1f85eb498a9c94f4a11a4b7bdeec035ea477e419b104a608ba95712f8",
-          "reviewReason": "Reviewed the frontend guide hook-section changes against these pages. The new Git gate checks committed Wiki metadata and review receipts without application builds. Angular ownership/import rules, component-contract discovery, SDK boundaries and rendered QA requirements remain unchanged and current."
+          "sha256": "380c0a12a7f55327d89f9dcef5077ad6d762380fab33e7b08a6ead67ff240268",
+          "reviewReason": "The three new library builder targets retain their project identities and TypeScript entry points. The inventory walks project source files by Git path, so the new library sourceRoot and the standalone import guidance preserve the discovery contract."
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
-          "sha256": "0249b65515a6ea80cd90a21778bc94769e360537a3e16adcba6bd847559acde3",
-          "reviewReason": "Coverage threshold values changed for the client and WebMCP. Angular project identities, test targets, and the indexed source inventory are unchanged."
+          "sha256": "636f3df6287d33bf954667b9d4c1c12ea671b4167eeada0603c3ac6bd0a021f3",
+          "reviewReason": "Reviewed the production client build budget. The workspace still uses the same frontend projects and entry points. Production now rejects raw initial bundles above 1 MB, which does not alter the index project and routing facts."
         }
       ],
-      "reason": "Coverage threshold values changed for the client and WebMCP. Angular project identities, test targets, and the indexed source inventory are unchanged.",
+      "reason": "Reviewed the production client build budget. The workspace still uses the same frontend projects and entry points. Production now rejects raw initial bundles above 1 MB, which does not alter the index project and routing facts.",
       "baseRef": "HEAD",
-      "gitHead": "5846349db3e8a54e8f20ae2d35d27e7d6b957c9d",
-      "reviewedAtUtc": "2026-11-30T16:39:39.3244507Z"
+      "gitHead": "7764bb1ecf9810960ebfccbca287a8dfddf14559",
+      "reviewedAtUtc": "2026-12-01T18:53:11.8247249Z"
     },
     {
       "pageId": "system.knowledge-model",
@@ -281,14 +291,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
-          "sha256": "0249b65515a6ea80cd90a21778bc94769e360537a3e16adcba6bd847559acde3",
-          "reviewReason": "Coverage threshold values changed for the client and WebMCP. Angular project identities, test targets, and the indexed source inventory are unchanged."
+          "sha256": "636f3df6287d33bf954667b9d4c1c12ea671b4167eeada0603c3ac6bd0a021f3",
+          "reviewReason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace."
         }
       ],
-      "reason": "Coverage threshold values changed for the client and WebMCP. Angular project identities, test targets, and the indexed source inventory are unchanged.",
+      "reason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace.",
       "baseRef": "HEAD",
-      "gitHead": "5846349db3e8a54e8f20ae2d35d27e7d6b957c9d",
-      "reviewedAtUtc": "2026-11-30T16:39:39.8903226Z"
+      "gitHead": "7764bb1ecf9810960ebfccbca287a8dfddf14559",
+      "reviewedAtUtc": "2026-12-01T18:53:12.1766792Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -415,8 +425,8 @@
         },
         {
           "path": "docs/frontend/API_SDK.md",
-          "sha256": "9bc12786ab87ffb1c9059bfdb2ec3f28245b7ddeb40fe911f456060a85a55c35",
-          "reviewReason": "The SDK guide now documents the exact credential operations excluded from the diary Auth manifest. Admin keeps both operations and the diary keeps its existing SSO operation. Selector tests verify overlap and exclusion drift fail closed. The frontend boundaries and API compatibility workflow remain applicable."
+          "sha256": "9a51a1e1d0921aef780eaa31fc05bcb4c32e10dae0798e39a988585f627c0156",
+          "reviewReason": "The new HTTP transport checks cover functional interceptor registration and direct Angular QUERY entry points. The selected OpenAPI scopes and contract snapshots retain the same paths, operations, request bodies and responses."
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.cs",
@@ -429,10 +439,10 @@
           "reviewReason": "Reviewed the regenerated full and auth/admin Swagger snapshots. The only runtime changes are an optional false-default admin users query parameter and an optional diary activity response property with a new component schema. The real-host snapshot and admin SDK checks passed, and compatibility against abec48300ad36bbc525e97ac51c5f6b0e00de94f reported five additive changes, zero breaking changes and zero behavioral restrictions. Existing compatibility guidance still applies."
         }
       ],
-      "reason": "The pinned setup-java upgrade retains Temurin 21, the OpenAPI generator pin, and all SDK validation commands. Java is used to run the generator, so Java compiler diagnostic annotations are not part of this contract.",
+      "reason": "The new HTTP transport checks cover functional interceptor registration and direct Angular QUERY entry points. The selected OpenAPI scopes and contract snapshots retain the same paths, operations, request bodies and responses.",
       "baseRef": "HEAD",
-      "gitHead": "54991796a95ae8e7a25cbb177e24b6df2353d811",
-      "reviewedAtUtc": "2026-12-01T04:33:46.7608463Z"
+      "gitHead": "7764bb1ecf9810960ebfccbca287a8dfddf14559",
+      "reviewedAtUtc": "2026-12-01T18:16:21.1678246Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -1003,19 +1013,19 @@
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "7e06a4d1f85eb498a9c94f4a11a4b7bdeec035ea477e419b104a608ba95712f8",
-          "reviewReason": "Reviewed the frontend guide hook-section changes against these pages. The new Git gate checks committed Wiki metadata and review receipts without application builds. Angular ownership/import rules, component-contract discovery, SDK boundaries and rendered QA requirements remain unchanged and current."
+          "sha256": "380c0a12a7f55327d89f9dcef5077ad6d762380fab33e7b08a6ead67ff240268",
+          "reviewReason": "Reviewed the test script inventory and current UI guidance. Chrome Storybook verifies Select keyboard choice, typeahead and focus return at 1440 and 390 pixels using the existing component evidence workflow."
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "f48517b735b63ac4a2109dfcabe2f860ab760352988f11bf01f25c271b2b1818",
-          "reviewReason": "The package.json change updates the minimatch development override to satisfy glob 14.0.7 and preserve the remediation for GHSA-g3hv-75wg-m249. The browser commands, verification scripts, and UI evidence requirements described by this page are unchanged."
+          "sha256": "77820f030118e0c77b0f40facfbcc0b920590f39ca5c558e3aa35815757c15d5",
+          "reviewReason": "Reviewed the test script inventory and current UI guidance. Chrome Storybook verifies Select keyboard choice, typeahead and focus return at 1440 and 390 pixels using the existing component evidence workflow."
         }
       ],
-      "reason": "The package.json change updates the minimatch development override to satisfy glob 14.0.7 and preserve the remediation for GHSA-g3hv-75wg-m249. The browser commands, verification scripts, and UI evidence requirements described by this page are unchanged.",
+      "reason": "Reviewed the test script inventory and current UI guidance. Chrome Storybook verifies Select keyboard choice, typeahead and focus return at 1440 and 390 pixels using the existing component evidence workflow.",
       "baseRef": "HEAD",
-      "gitHead": "5edd369245fd0b41314794d9e5b07614fb148c48",
-      "reviewedAtUtc": "2026-12-01T09:43:13.6792696Z"
+      "gitHead": "7764bb1ecf9810960ebfccbca287a8dfddf14559",
+      "reviewedAtUtc": "2026-12-01T18:16:21.9718491Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -1896,14 +1906,19 @@
       "sources": [
         {
           "path": "docs/frontend/API_SDK.md",
-          "sha256": "9bc12786ab87ffb1c9059bfdb2ec3f28245b7ddeb40fe911f456060a85a55c35",
-          "reviewReason": "The SDK guide now documents the exact credential operations excluded from the diary Auth manifest. Admin keeps both operations and the diary keeps its existing SSO operation. Selector tests verify overlap and exclusion drift fail closed. The frontend boundaries and API compatibility workflow remain applicable."
+          "sha256": "9a51a1e1d0921aef780eaa31fc05bcb4c32e10dae0798e39a988585f627c0156",
+          "reviewReason": "The frontend SDK guard records functional forwarding exceptions and continues to reject feature-level HTTP entry points. The component contract index is rebuilt for the retired classic form error input, and the Select keeps its inputs, outputs and rendered accessibility contract."
+        },
+        {
+          "path": "FoodDiary.Web.Client/AGENTS.md",
+          "sha256": "380c0a12a7f55327d89f9dcef5077ad6d762380fab33e7b08a6ead67ff240268",
+          "reviewReason": "The frontend SDK guard records functional forwarding exceptions and continues to reject feature-level HTTP entry points. The component contract index is rebuilt for the retired classic form error input, and the Select keeps its inputs, outputs and rendered accessibility contract."
         }
       ],
-      "reason": "The SDK guide now documents the exact credential operations excluded from the diary Auth manifest. Admin keeps both operations and the diary keeps its existing SSO operation. Selector tests verify overlap and exclusion drift fail closed. The frontend boundaries and API compatibility workflow remain applicable.",
+      "reason": "The frontend SDK guard records functional forwarding exceptions and continues to reject feature-level HTTP entry points. The component contract index is rebuilt for the retired classic form error input, and the Select keeps its inputs, outputs and rendered accessibility contract.",
       "baseRef": "HEAD",
-      "gitHead": "43b78663c380cc8c95efd642bf4e501ac75e3b65",
-      "reviewedAtUtc": "2026-11-15T13:54:21.6407561Z"
+      "gitHead": "7764bb1ecf9810960ebfccbca287a8dfddf14559",
+      "reviewedAtUtc": "2026-12-01T18:16:21.5952514Z"
     },
     {
       "pageId": "workflow.query-context",

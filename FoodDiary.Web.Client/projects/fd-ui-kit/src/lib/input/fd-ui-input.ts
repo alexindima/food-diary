@@ -1,5 +1,4 @@
 import { AutofillMonitor } from '@angular/cdk/text-field';
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, model, output, signal } from '@angular/core';
 import { afterNextRender, afterRenderEffect, DestroyRef, ElementRef, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -40,7 +39,7 @@ export function fdUiCoerceInputNumberValue(value: FdUiInputValue): string | numb
 
 @Component({
     selector: 'fd-ui-input',
-    imports: [CommonModule, FdUiIconComponent],
+    imports: [FdUiIconComponent],
     templateUrl: './fd-ui-input.html',
     styleUrls: ['./fd-ui-input.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

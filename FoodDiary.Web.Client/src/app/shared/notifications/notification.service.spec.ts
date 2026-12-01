@@ -1,4 +1,4 @@
-import { HTTP_INTERCEPTORS, HttpStatusCode, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HttpStatusCode, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, of } from 'rxjs';
@@ -8,7 +8,7 @@ import { environment } from '../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
 import { SKIP_GLOBAL_LOADING } from '../../constants/global-loading-context.tokens';
 import { SKIP_AUTH } from '../../constants/http-context.tokens';
-import { AuthInterceptor } from '../../interceptor/auth.interceptor';
+import { authInterceptor } from '../../interceptor/auth.interceptor';
 import { AuthService } from '../../services/auth.service';
 import { BrowserSessionStateService } from '../auth/browser-session-state.service';
 import { SessionEventsService } from '../auth/session-events.service';
@@ -708,9 +708,8 @@ describe('NotificationService push token refresh', () => {
         TestBed.configureTestingModule({
             providers: [
                 NotificationService,
-                provideHttpClient(withInterceptorsFromDi()),
+                provideHttpClient(withInterceptors([authInterceptor])),
                 provideHttpClientTesting(),
-                { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
                 { provide: AuthService, useValue: authService },
             ],
         });

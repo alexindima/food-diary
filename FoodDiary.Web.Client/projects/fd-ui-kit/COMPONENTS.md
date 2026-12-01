@@ -336,6 +336,7 @@ Multi-line input.
 Dropdown select based on the design-system menu/overlay primitives.
 The open listbox receives keyboard focus, uses `ariaLabel` or `label` as its accessible name, and exposes the active option through `aria-activedescendant` as keyboard navigation moves it.
 Selecting an option with Enter, Space, or a pointer closes the menu and returns focus to the trigger so keyboard navigation can continue.
+When the listbox is open, arrow keys, Home, End, and typing the first letter of an option move the active option without changing the value.
 If options update before they render, keyboard activation applies to the displayed option while it remains available.
 Tab and Shift+Tab dismiss the open menu without changing the value and continue to the next or previous control in the normal tab order.
 
@@ -700,16 +701,12 @@ Standard confirm dialog (uses dialog service).
 
 #### `fd-ui-form-error`
 
-Displays validation errors.
+Displays a form-level message as an alert. Pass a translation key or localized text through `error` and optional interpolation values through `context`.
 
 Signal Forms controls resolve interaction state from their bound `FormField`.
 After a form reset, a local blur flag must not keep required-field errors visible,
 including when blur and reset occur before the next render. Standalone controls
 retain their own interaction state. Explicit `error` messages retain precedence.
-
-**Inputs**
-
-- `showOnDirty?: boolean`
 
 ### Selection
 

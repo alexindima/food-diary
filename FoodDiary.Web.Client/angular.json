@@ -106,8 +106,7 @@
                             "budgets": [
                                 {
                                     "type": "initial",
-                                    "maximumWarning": "1MB",
-                                    "maximumError": "1.5MB"
+                                    "maximumError": "1MB"
                                 },
                                 {
                                     "type": "anyComponentStyle",
@@ -257,20 +256,27 @@
         "fd-ui-kit": {
             "projectType": "library",
             "root": "projects/fd-ui-kit",
-            "sourceRoot": "projects/fd-ui-kit/src",
+            "sourceRoot": "projects/fd-ui-kit",
             "prefix": "fd",
             "architect": {
                 "build": {
-                    "builder": "@angular/build:ng-packagr",
+                    "builder": "@angular/build:library",
                     "configurations": {
                         "production": {
                             "tsConfig": "projects/fd-ui-kit/tsconfig.lib.prod.json"
                         },
                         "development": {
-                            "tsConfig": "projects/fd-ui-kit/tsconfig.lib.json"
+                            "compilationMode": "full"
                         }
                     },
-                    "defaultConfiguration": "production"
+                    "defaultConfiguration": "production",
+                    "options": {
+                        "tsConfig": "projects/fd-ui-kit/tsconfig.lib.json",
+                        "outputPath": "dist/fd-ui-kit",
+                        "stylePreprocessorOptions": {
+                            "includePaths": ["src/styles", "projects/fd-ui-kit/src/lib"]
+                        }
+                    }
                 },
                 "test": {
                     "builder": "@angular/build:unit-test",
@@ -470,20 +476,24 @@
         "fd-tour": {
             "projectType": "library",
             "root": "projects/fd-tour",
-            "sourceRoot": "projects/fd-tour/src",
+            "sourceRoot": "projects/fd-tour",
             "prefix": "fd",
             "architect": {
                 "build": {
-                    "builder": "@angular/build:ng-packagr",
+                    "builder": "@angular/build:library",
                     "configurations": {
                         "production": {
                             "tsConfig": "projects/fd-tour/tsconfig.lib.prod.json"
                         },
                         "development": {
-                            "tsConfig": "projects/fd-tour/tsconfig.lib.json"
+                            "compilationMode": "full"
                         }
                     },
-                    "defaultConfiguration": "production"
+                    "defaultConfiguration": "production",
+                    "options": {
+                        "tsConfig": "projects/fd-tour/tsconfig.lib.json",
+                        "outputPath": "dist/fd-tour"
+                    }
                 },
                 "test": {
                     "builder": "@angular/build:unit-test",
@@ -510,20 +520,24 @@
         "fd-webmcp": {
             "projectType": "library",
             "root": "projects/fd-webmcp",
-            "sourceRoot": "projects/fd-webmcp/src",
+            "sourceRoot": "projects/fd-webmcp",
             "prefix": "fd",
             "architect": {
                 "build": {
-                    "builder": "@angular/build:ng-packagr",
+                    "builder": "@angular/build:library",
                     "configurations": {
                         "production": {
                             "tsConfig": "projects/fd-webmcp/tsconfig.lib.prod.json"
                         },
                         "development": {
-                            "tsConfig": "projects/fd-webmcp/tsconfig.lib.json"
+                            "compilationMode": "full"
                         }
                     },
-                    "defaultConfiguration": "production"
+                    "defaultConfiguration": "production",
+                    "options": {
+                        "tsConfig": "projects/fd-webmcp/tsconfig.lib.json",
+                        "outputPath": "dist/fd-webmcp"
+                    }
                 },
                 "test": {
                     "builder": "@angular/build:unit-test",

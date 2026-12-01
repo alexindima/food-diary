@@ -639,6 +639,41 @@ describe('PremiumAccessPageComponent Paddle transaction return', () => {
         expect(router.navigate).toHaveBeenCalledOnce();
     });
 
+    it('opens the returned transaction with the configured token after an initial overview failure', async () => {
+        environment.paddleClientToken = 'test_environment_fallback';
+        billingService.getOverview.mockReturnValue(throwError(() => new Error('Overview unavailable')));
+        setupComponent();
+        await settleAsync();
+
+        expect(paddleOpen).toHaveBeenCalledExactlyOnceWith(
+            'txn_returned',
+            { token: 'test_environment_fallback', environment: 'sandbox', locale: 'en' },
+            expect.objectContaining({ destroyed: false }),
+        );
+        expect(router.navigate).toHaveBeenCalledOnce();
+    });
+
+    it('leaves the returned transaction pending during price retry and opens it after successful error recovery', async () => {
+        environment.paddleClientToken = '';
+        const { component } = setupComponent();
+        await settleAsync();
+        const overviewWithToken = { ...createOverview(), paddleClientToken: 'test_checkout' };
+
+        billingService.getOverview.mockReturnValue(of(overviewWithToken));
+        await component['retryPricesAsync']();
+        expect(billingService.getOverview).toHaveBeenCalledTimes(2);
+        expect(paddleOpen).not.toHaveBeenCalled();
+
+        billingService.getOverview.mockReturnValueOnce(throwError(() => new Error('Overview unavailable')));
+        await component['retryAfterErrorAsync']();
+        expect(paddleOpen).not.toHaveBeenCalled();
+        expect(router.navigate).not.toHaveBeenCalled();
+
+        await component['retryAfterErrorAsync']();
+        expect(paddleOpen).toHaveBeenCalledOnce();
+        expect(router.navigate).toHaveBeenCalledOnce();
+    });
+
     it('shows a recoverable error without opening checkout or clearing the transaction when no client token exists', async () => {
         environment.paddleClientToken = '';
         const { component } = setupComponent();

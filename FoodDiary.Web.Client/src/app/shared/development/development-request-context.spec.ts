@@ -1,10 +1,10 @@
-import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { LocalWebmcpRequestsService } from '../../composition/webmcp/local-webmcp-requests.service';
-import { FrontendObservabilityInterceptor } from '../../interceptor/frontend-observability.interceptor';
+import { frontendObservabilityInterceptor } from '../../interceptor/frontend-observability.interceptor';
 import { FrontendObservabilityService } from '../../services/frontend-observability.service';
 import { RequestStateController } from '../lib/request-state';
 import { developmentRequestContext } from './development-request-context';
@@ -21,9 +21,8 @@ describe('HTTP response application provenance', () => {
     it('keeps the newer applied response when older and unrelated HTTP requests finish', () => {
         TestBed.configureTestingModule({
             providers: [
-                provideHttpClient(withInterceptorsFromDi()),
+                provideHttpClient(withInterceptors([frontendObservabilityInterceptor])),
                 provideHttpClientTesting(),
-                { provide: HTTP_INTERCEPTORS, useClass: FrontendObservabilityInterceptor, multi: true },
                 { provide: FrontendObservabilityService, useValue: { recordHttpRequest: vi.fn() } },
                 {
                     provide: DEVELOPMENT_REQUESTS,

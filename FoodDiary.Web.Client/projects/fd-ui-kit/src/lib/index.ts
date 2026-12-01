@@ -37,7 +37,6 @@ export {
     type FdSignalFormField,
     type FdSignalFormFieldState,
     FdUiFormErrorComponent,
-    type FdUiFormErrorControlState,
     type FdValidationErrorConfig,
     type FdValidationErrors,
     getNumberProperty,

@@ -176,10 +176,6 @@ export class MealManageFormComponent implements UnsavedEditor {
         dependencies: [this.languageChange],
     });
     protected readonly itemsTouched = this.itemsTouchedState.touched;
-    protected readonly nutritionMode = signal<NutritionMode>('auto');
-    protected readonly preMealSatietyLevel = signal<number | null>(null);
-    protected readonly postMealSatietyLevel = signal<number | null>(null);
-    protected readonly selectedMealType = signal<string | null>(null);
     protected readonly nutritionWarning = signal<CalorieMismatchWarning | null>(null);
     protected readonly generalFieldErrors = computed<MealGeneralFieldErrors>(() => {
         this.languageChange();
@@ -190,6 +186,10 @@ export class MealManageFormComponent implements UnsavedEditor {
         }, this.createEmptyGeneralFieldErrors());
     });
     protected readonly mealFormModel = signal<CommittedMealFormValues>(createMealManageFormValue());
+    protected readonly nutritionMode = computed<NutritionMode>(() => (this.mealFormModel().isNutritionAutoCalculated ? 'auto' : 'manual'));
+    protected readonly preMealSatietyLevel = computed(() => this.mealFormModel().preMealSatietyLevel);
+    protected readonly postMealSatietyLevel = computed(() => this.mealFormModel().postMealSatietyLevel);
+    protected readonly selectedMealType = computed(() => this.mealFormModel().mealType);
     private readonly submitMealFormAsync = async (): Promise<void> => {
         await this.onSubmitAsync();
     };
@@ -360,18 +360,13 @@ export class MealManageFormComponent implements UnsavedEditor {
         }
         this.mealSignalForm.mealType().markAsDirty();
         this.patchMealFormModel({ ...draft, items });
-        this.selectedMealType.set(draft.mealType);
         this.updateSummary();
     }
 
     private watchSignalFormModelChanges(): void {
         effect(() => {
-            const value = this.mealFormModel();
+            this.mealFormModel();
             untracked(() => {
-                this.selectedMealType.set(value.mealType);
-                this.nutritionMode.set(value.isNutritionAutoCalculated ? 'auto' : 'manual');
-                this.preMealSatietyLevel.set(value.preMealSatietyLevel);
-                this.postMealSatietyLevel.set(value.postMealSatietyLevel);
                 this.updateSummary();
                 this.clearGlobalError();
             });
@@ -573,7 +568,6 @@ export class MealManageFormComponent implements UnsavedEditor {
 
     protected onNutritionModeChange(nextMode: NutritionMode): void {
         this.mealSignalForm.isNutritionAutoCalculated().markAsDirty();
-        this.nutritionMode.set(nextMode);
         const isAuto = nextMode === 'auto';
         this.patchMealFormModel({ isNutritionAutoCalculated: isAuto });
         if (!isAuto) {
@@ -613,13 +607,6 @@ export class MealManageFormComponent implements UnsavedEditor {
         const normalizedValue = normalizeSatietyLevel(value);
         this.mealSignalForm[controlName]().markAsDirty();
         this.patchMealFormModel({ [controlName]: normalizedValue });
-
-        if (controlName === 'preMealSatietyLevel') {
-            this.preMealSatietyLevel.set(normalizedValue);
-            return;
-        }
-
-        this.postMealSatietyLevel.set(normalizedValue);
     }
 
     // --- Form control helpers ---
@@ -702,7 +689,6 @@ export class MealManageFormComponent implements UnsavedEditor {
         }
 
         this.patchMealFormModel({ mealType });
-        this.selectedMealType.set(mealType);
     }
 
     private updateSummary(): void {

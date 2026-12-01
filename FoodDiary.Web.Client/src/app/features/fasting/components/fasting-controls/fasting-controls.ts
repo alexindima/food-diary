@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import type { FdUiSegmentedToggleOption } from 'fd-ui-kit';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
-import type { Observable } from 'rxjs';
+import { map, type Observable } from 'rxjs';
 
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
 import {
@@ -69,7 +69,12 @@ export class FastingControlsComponent {
     private readonly dialogService = inject(FdUiDialogService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly localizationService = inject(LocalizationService);
-    private readonly currentLanguage = signal(this.localizationService.getCurrentLanguage());
+    private readonly currentLanguage = toSignal(
+        this.translateService.onLangChange.pipe(map(() => this.localizationService.getCurrentLanguage())),
+        {
+            initialValue: this.localizationService.getCurrentLanguage(),
+        },
+    );
 
     public readonly presentation = input<'default' | 'dialog'>('default');
     public readonly showSetupStartAction = input(true);
@@ -200,12 +205,6 @@ export class FastingControlsComponent {
         const key = mode === 'extended' ? 'FASTING.REDESIGN.EXTENDED_SELECTION_SUMMARY' : 'FASTING.REDESIGN.INTERMITTENT_SELECTION_SUMMARY';
         return this.translateService.instant(key, { hours, eatHours: Math.max(0, HOURS_PER_DAY - hours) });
     });
-
-    public constructor() {
-        this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-            this.currentLanguage.set(this.localizationService.getCurrentLanguage());
-        });
-    }
 
     protected onModeChange(mode: FastingMode): void {
         this.facade.selectMode(mode);

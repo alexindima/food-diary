@@ -1,12 +1,4 @@
-import {
-    HTTP_INTERCEPTORS,
-    HttpClient,
-    HttpContext,
-    type HttpInterceptor,
-    HttpStatusCode,
-    provideHttpClient,
-    withInterceptorsFromDi,
-} from '@angular/common/http';
+import { HttpClient, HttpContext, type HttpInterceptorFn, HttpStatusCode, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, throwError } from 'rxjs';
@@ -16,7 +8,7 @@ import { SKIP_OBSERVABILITY } from '../constants/observability-context.tokens';
 import { FrontendObservabilityService } from '../services/frontend-observability.service';
 import { developmentRequestContext } from '../shared/development/development-request-context';
 import { DEVELOPMENT_REQUESTS } from '../shared/development/development-tools';
-import { FrontendObservabilityInterceptor } from './frontend-observability.interceptor';
+import { frontendObservabilityInterceptor } from './frontend-observability.interceptor';
 
 describe('FrontendObservabilityInterceptor', () => {
     let http: HttpClient;
@@ -34,9 +26,8 @@ describe('FrontendObservabilityInterceptor', () => {
 
         TestBed.configureTestingModule({
             providers: [
-                provideHttpClient(withInterceptorsFromDi()),
+                provideHttpClient(withInterceptors([frontendObservabilityInterceptor])),
                 provideHttpClientTesting(),
-                { provide: HTTP_INTERCEPTORS, useClass: FrontendObservabilityInterceptor, multi: true },
                 { provide: FrontendObservabilityService, useValue: observabilitySpy },
                 { provide: DEVELOPMENT_REQUESTS, useValue: { observe: observeDevelopmentRequest } },
             ],
@@ -199,14 +190,12 @@ function registerBoundaryTests(context: () => InterceptorContext): void {
 
 it('records a downstream client failure before a request reaches the HTTP backend', async () => {
     const failure = new TypeError('Synthetic request transform failed');
-    const downstream: HttpInterceptor = { intercept: () => throwError(() => failure) };
+    const downstream: HttpInterceptorFn = () => throwError(() => failure);
     const recordHttpRequest = vi.fn();
     TestBed.configureTestingModule({
         providers: [
-            provideHttpClient(withInterceptorsFromDi()),
+            provideHttpClient(withInterceptors([frontendObservabilityInterceptor, downstream])),
             provideHttpClientTesting(),
-            { provide: HTTP_INTERCEPTORS, useClass: FrontendObservabilityInterceptor, multi: true },
-            { provide: HTTP_INTERCEPTORS, useValue: downstream, multi: true },
             { provide: FrontendObservabilityService, useValue: { recordHttpRequest } },
         ],
     });

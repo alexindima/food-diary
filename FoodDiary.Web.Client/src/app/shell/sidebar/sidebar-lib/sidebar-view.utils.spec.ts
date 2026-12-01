@@ -6,9 +6,7 @@ import {
     getSidebarMobileSheetLabelKey,
     getSidebarMobileSheetRouteItems,
     isSidebarActionItem,
-    isSidebarRouteActive,
     isSidebarRouteItem,
-    normalizeSidebarPath,
 } from './sidebar-view.utils';
 
 describe('sidebar view utils', () => {
@@ -19,14 +17,6 @@ describe('sidebar view utils', () => {
         expect(adminItems.filter(isSidebarRouteItem).map(item => item.id)).toEqual(['dashboard', 'dietologist']);
         expect(adminItems.filter(isSidebarActionItem).map(item => item.id)).toEqual(['admin']);
         expect(adminItems.find(item => item.id === 'dashboard')).toMatchObject({ route: '/dashboard', exact: true });
-    });
-
-    it('normalizes paths and matches routes', () => {
-        expect(normalizeSidebarPath('/meals?date=today#top')).toBe('/meals');
-        expect(normalizeSidebarPath('')).toBe('/');
-        expect(isSidebarRouteActive('/meals/123?tab=info', '/meals', false)).toBe(true);
-        expect(isSidebarRouteActive('/meals/123', '/meals', true)).toBe(false);
-        expect(isSidebarRouteActive('/dashboard?date=today', '/dashboard', true)).toBe(true);
     });
 
     it('resolves mobile sheet labels and route item groups', () => {

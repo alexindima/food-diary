@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -27,7 +26,7 @@ let uniqueId = 0;
 
 @Component({
     selector: 'fd-ui-datetime-input',
-    imports: [CommonModule, FdUiDateInputComponent, FdUiIconComponent],
+    imports: [FdUiDateInputComponent, FdUiIconComponent],
     templateUrl: './fd-ui-datetime-input.html',
     styleUrls: ['./fd-ui-datetime-input.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,4 +1,5 @@
-@switch (billing.activeTab()) {
+@let activeTab = billing.activeTab();
+@switch (activeTab) {
     @case ('cancellations') {
         <fd-admin-billing-cancellations-table
             [items]="billing.cancellations()"
@@ -16,4 +17,5 @@
     @case ('webhook-events') {
         <fd-admin-billing-webhooks-table [items]="billing.webhookEventItems()" (metadataOpen)="billing.showMetadata($event)" />
     }
+    @default never;
 }

@@ -1,4 +1,4 @@
-import { CommonModule, DOCUMENT } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
@@ -30,7 +30,6 @@ const EXPORT_DATE_LENGTH = 10;
         AdminLoadErrorComponent,
         FdUiPaginationComponent,
         TranslatePipe,
-        CommonModule,
         FdUiButtonComponent,
         FdUiFormErrorComponent,
     ],

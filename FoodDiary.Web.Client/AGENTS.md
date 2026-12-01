@@ -53,6 +53,7 @@ For UI kit specific work, also apply: `projects/fd-ui-kit/AGENTS.md`.
 - Strict typing, avoid `any` (use `unknown` when needed).
 - Do not cast to `any`.
 - Use standalone components defaults (do not set `standalone: true` manually).
+- Import the standalone pipes and directives each template uses. ESLint blocks `CommonModule` and the legacy `@angular/platform-browser-dynamic` platform in runtime code.
 - Set `changeDetection: ChangeDetectionStrategy.OnPush` on components.
 - Prefer signals and `computed()`, use `set`/`update`, avoid `mutate`.
 - Use native Angular signals for state; do not add NgRx Store/SignalStore or another state framework without an ADR.
@@ -70,8 +71,7 @@ For UI kit specific work, also apply: `projects/fd-ui-kit/AGENTS.md`.
 - Prefer class/style bindings over `ngClass`/`ngStyle`.
 - Use lazy loading for feature routes.
 - Use `NgOptimizedImage` for static images where applicable.
-- Use Reactive Forms rather than template-driven forms for new form work.
-- Prefer Signal Forms for new simple forms and migration pilots. Keep Reactive Forms for complex `FormArray`, dynamic validator, manual error, disabled-state, and CVA-heavy flows until local patterns are proven.
+- Use Angular Signal Forms for form state and validation. Bind fields with `FormField` and use the existing `FormRoot`/`fd-ui-form` submission patterns.
 - Do not import from Angular internals (`@angular/*/src`) or RxJS internals.
 - Import RxJS operators from `rxjs`, not `rxjs/operators`.
 

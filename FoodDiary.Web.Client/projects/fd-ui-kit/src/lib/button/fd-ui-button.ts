@@ -1,11 +1,10 @@
-import { CommonModule } from '@angular/common';
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, type ElementRef, input, signal, viewChild } from '@angular/core';
 
 import { FdUiIconComponent } from '../icon/fd-ui-icon';
 
 @Component({
     selector: 'fd-ui-button',
-    imports: [CommonModule, FdUiIconComponent],
+    imports: [FdUiIconComponent],
     templateUrl: './fd-ui-button.html',
     styleUrls: ['./fd-ui-button.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

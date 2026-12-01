@@ -1,4 +1,4 @@
-import { HTTP_INTERCEPTORS, HttpClient, HttpStatusCode, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HttpClient, HttpStatusCode, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { environment } from '../../environments/environment';
 import { AuthService } from '../services/auth.service';
 import { SessionEventsService } from '../shared/auth/session-events.service';
-import { AuthInterceptor } from './auth.interceptor';
+import { authInterceptor } from './auth.interceptor';
 
 const path = `${environment.apiUrls.auth.replace(/\/auth$/, '')}/notifications/read-all`;
 let http: HttpClient;
@@ -30,9 +30,8 @@ beforeEach(() => {
     failed = vi.fn();
     TestBed.configureTestingModule({
         providers: [
-            provideHttpClient(withInterceptorsFromDi()),
+            provideHttpClient(withInterceptors([authInterceptor])),
             provideHttpClientTesting(),
-            { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
             {
                 provide: AuthService,
                 useValue: { getToken: vi.fn(() => null), getUserId: userId, isImpersonating: impersonating, refreshSession },

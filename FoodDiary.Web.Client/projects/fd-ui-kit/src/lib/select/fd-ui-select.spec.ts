@@ -55,6 +55,19 @@ async function setupSelectAsync<T = string>(): Promise<SelectTestContext<T>> {
     return { component, fixture, host, requireElement };
 }
 
+function requireListbox(): HTMLElement {
+    const listbox = document.querySelector<HTMLElement>('[role="listbox"]');
+    if (listbox === null) {
+        throw new Error('Expected an open listbox.');
+    }
+    return listbox;
+}
+
+function pressListboxKey(fixture: ComponentFixture<FdUiSelectComponent<string>>, key: string): void {
+    requireListbox().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+}
+
 describe('FdUiSelectComponent', () => {
     it('should create', async () => {
         const { component } = await setupSelectAsync();
@@ -64,6 +77,21 @@ describe('FdUiSelectComponent', () => {
 });
 
 describe('FdUiSelectComponent active option accessibility', () => {
+    it('uses typeahead to move the active option before an explicit selection', async () => {
+        const { component, fixture, requireElement } = await setupSelectAsync();
+        fixture.componentRef.setInput('options', TEST_OPTIONS);
+        fixture.detectChanges();
+        requireElement('button[aria-haspopup="listbox"]').click();
+        fixture.detectChanges();
+
+        pressListboxKey(fixture, 'c');
+
+        expect(requireListbox().getAttribute('aria-activedescendant')).toBe(`${component.id()}-option-2`);
+        expect(component.value()).toBeNull();
+        pressListboxKey(fixture, 'Enter');
+        expect(component.value()).toBe('cherry');
+    });
+
     it.each(['label', 'ariaLabel'] as const)('names the focused listbox with %s and tracks its active option', async labelInput => {
         const { fixture, requireElement } = await setupSelectAsync();
         fixture.componentRef.setInput(labelInput, 'Fruit');
@@ -89,33 +117,51 @@ describe('FdUiSelectComponent active option accessibility', () => {
 });
 
 describe('FdUiSelectComponent selection focus', () => {
+    it('keeps the last remaining option active when the end of the open list is removed', async () => {
+        const { fixture, component, requireElement } = await setupSelectAsync();
+        fixture.componentRef.setInput('options', TEST_OPTIONS);
+        fixture.detectChanges();
+        requireElement('button[aria-haspopup="listbox"]').click();
+        fixture.detectChanges();
+        pressListboxKey(fixture, 'End');
+
+        fixture.componentRef.setInput('options', TEST_OPTIONS.slice(0, 2));
+        fixture.detectChanges();
+
+        expect(requireListbox().getAttribute('aria-activedescendant')).toBe(`${component.id()}-option-1`);
+        pressListboxKey(fixture, 'Enter');
+        expect(component.value()).toBe('banana');
+    });
+
     it('selects a remaining option after the open list shrinks and recovers from an empty list', async () => {
         const { fixture, component } = await setupSelectAsync();
         fixture.componentRef.setInput('options', TEST_OPTIONS);
         fixture.detectChanges();
         component['openMenu']();
-        component['onListboxKeydown'](new KeyboardEvent('keydown', { key: 'End' }));
+        fixture.detectChanges();
+        pressListboxKey(fixture, 'End');
         fixture.componentRef.setInput('options', [TEST_OPTIONS[0]]);
         fixture.detectChanges();
-        expect(component['activeOptionId']()).toBe(`${component.id()}-option-0`);
-        component['onListboxKeydown'](new KeyboardEvent('keydown', { key: 'Enter' }));
+        expect(requireListbox().getAttribute('aria-activedescendant')).toBe(`${component.id()}-option-0`);
+        pressListboxKey(fixture, 'Enter');
         expect(component.value()).toBe('apple');
         component['openMenu']();
         fixture.componentRef.setInput('options', []);
         fixture.detectChanges();
-        expect(component['activeOptionId']()).toBeNull();
-        component['onListboxKeydown'](new KeyboardEvent('keydown', { key: 'Enter' }));
+        expect(requireListbox().getAttribute('aria-activedescendant')).toBeNull();
+        pressListboxKey(fixture, 'Enter');
         expect(component.value()).toBe('apple');
         fixture.componentRef.setInput('options', [TEST_OPTIONS[2]]);
         fixture.detectChanges();
-        component['onListboxKeydown'](new KeyboardEvent('keydown', { key: ' ' }));
+        pressListboxKey(fixture, ' ');
         expect(component.value()).toBe('cherry');
     });
 
     it('can dismiss an empty list with Escape', async () => {
-        const { component } = await setupSelectAsync();
+        const { component, fixture } = await setupSelectAsync();
         component['openMenu']();
-        component['onListboxKeydown'](new KeyboardEvent('keydown', { key: 'Escape' }));
+        fixture.detectChanges();
+        pressListboxKey(fixture, 'Escape');
         expect(component['isOpen']()).toBe(false);
     });
 
@@ -124,11 +170,12 @@ describe('FdUiSelectComponent selection focus', () => {
         fixture.componentRef.setInput('options', TEST_OPTIONS);
         fixture.detectChanges();
         component['openMenu']();
-        component['onListboxKeydown'](new KeyboardEvent('keydown', { key: 'End' }));
+        fixture.detectChanges();
+        pressListboxKey(fixture, 'End');
         fixture.componentRef.setInput('options', [...TEST_OPTIONS].reverse());
         fixture.detectChanges();
-        expect(component['activeOptionId']()).toBe(`${component.id()}-option-2`);
-        component['onListboxKeydown'](new KeyboardEvent('keydown', { key: 'Enter' }));
+        expect(requireListbox().getAttribute('aria-activedescendant')).toBe(`${component.id()}-option-2`);
+        pressListboxKey(fixture, 'Enter');
         expect(component.value()).toBe('apple');
     });
     it.each(['Enter', ' '])('returns focus to the trigger after selection with %s', async key => {
@@ -253,6 +300,23 @@ describe('FdUiSelectComponent rendering', () => {
 });
 
 describe('FdUiSelectComponent accepted option output', () => {
+    it('keeps the actual selection when an open listbox becomes disabled', async () => {
+        const { component, fixture, requireElement } = await setupSelectAsync();
+        fixture.componentRef.setInput('options', TEST_OPTIONS);
+        fixture.componentRef.setInput('value', 'banana');
+        fixture.detectChanges();
+        requireElement('button[aria-haspopup="listbox"]').click();
+        fixture.detectChanges();
+        fixture.componentRef.setInput('disabled', true);
+        fixture.detectChanges();
+
+        requireListbox().querySelector<HTMLButtonElement>('[role="option"]')?.click();
+        fixture.detectChanges();
+
+        expect(component.value()).toBe('banana');
+        expect(requireListbox().querySelector('[aria-selected="true"]')?.textContent.trim()).toBe('Banana');
+    });
+
     it('keeps repeat and parent writes quiet while emitting an explicit blank choice from the listbox', async () => {
         const { component, fixture, requireElement } = await setupSelectAsync<string | null>();
         const blankOption = { value: null, label: 'Any fruit' };
@@ -389,7 +453,7 @@ describe('FdUiSelectComponent computed state', () => {
         component['openMenu']();
         fixture.detectChanges();
 
-        expect(component['activeOptionId']()).toBe(`${component['id']()}-option-0`);
+        expect(requireListbox().getAttribute('aria-activedescendant')).toBe(`${component.id()}-option-0`);
     });
 
     it('should show placeholder only while focused without selected value', async () => {
@@ -455,18 +519,10 @@ describe('FdUiSelectComponent classes', () => {
 describe('FdUiSelectComponent overlay', () => {
     it('should focus listbox when overlay attaches', async () => {
         const { component, fixture } = await setupSelectAsync();
-        const listbox = document.createElement('ul');
-        const focus = vi.spyOn(listbox, 'focus');
-        Object.defineProperty(component, 'listboxRef', {
-            value: vi.fn(() => ({
-                nativeElement: listbox,
-            })),
-        });
-
-        component['onMenuAttached']();
+        component['openMenu']();
+        fixture.detectChanges();
         await fixture.whenStable();
-
-        expect(focus).toHaveBeenCalled();
+        expect(document.activeElement).toBe(requireListbox());
     });
 
     it('should open and close menu from toggle', async () => {
@@ -511,28 +567,28 @@ describe('FdUiSelectComponent overlay', () => {
         fixture.componentRef.setInput('options', TEST_OPTIONS);
         fixture.detectChanges();
         component['openMenu']();
-        component['onListboxKeydown'](new KeyboardEvent('keydown', { key: 'ArrowDown' }));
-        expect(component['activeIndex']()).toBe(1);
+        fixture.detectChanges();
+        pressListboxKey(fixture, 'ArrowDown');
+        expect(requireListbox().getAttribute('aria-activedescendant')).toBe(`${component.id()}-option-1`);
 
-        component['onListboxKeydown'](new KeyboardEvent('keydown', { key: 'End' }));
-        expect(component['activeIndex']()).toBe(2);
+        pressListboxKey(fixture, 'End');
+        expect(requireListbox().getAttribute('aria-activedescendant')).toBe(`${component.id()}-option-2`);
 
-        component['onListboxKeydown'](new KeyboardEvent('keydown', { key: 'Home' }));
-        expect(component['activeIndex']()).toBe(0);
+        pressListboxKey(fixture, 'Home');
+        expect(requireListbox().getAttribute('aria-activedescendant')).toBe(`${component.id()}-option-0`);
 
-        component['onListboxKeydown'](new KeyboardEvent('keydown', { key: 'Enter' }));
+        pressListboxKey(fixture, 'Enter');
 
         expect(component.value()).toBe('apple');
         expect(component['isOpen']()).toBe(false);
     });
 
     it('should ignore listbox keyboard navigation when options are empty', async () => {
-        const { component } = await setupSelectAsync();
+        const { component, fixture } = await setupSelectAsync();
         component['openMenu']();
-
-        component['onListboxKeydown'](new KeyboardEvent('keydown', { key: 'ArrowDown' }));
-
-        expect(component['activeIndex']()).toBe(-1);
+        fixture.detectChanges();
+        pressListboxKey(fixture, 'ArrowDown');
+        expect(requireListbox().getAttribute('aria-activedescendant')).toBeNull();
     });
 });
 
@@ -562,10 +618,11 @@ describe('FdUiSelectComponent keyboard and wrapper interactions', () => {
         fixture.componentRef.setInput('options', TEST_OPTIONS);
         fixture.detectChanges();
         component['openMenu']();
-        component['onListboxKeydown'](new KeyboardEvent('keydown', { key: 'ArrowUp' }));
-        expect(component['activeIndex']()).toBe(2);
+        fixture.detectChanges();
+        pressListboxKey(fixture, 'ArrowUp');
+        expect(requireListbox().getAttribute('aria-activedescendant')).toBe(`${component.id()}-option-2`);
 
-        component['onListboxKeydown'](new KeyboardEvent('keydown', { key: ' ' }));
+        pressListboxKey(fixture, ' ');
 
         expect(component.value()).toBe('cherry');
         expect(component['isOpen']()).toBe(false);
@@ -596,10 +653,11 @@ describe('FdUiSelectComponent keyboard and wrapper interactions', () => {
         const preventDefaultSpy = vi.spyOn(event, 'preventDefault');
 
         component['openMenu']();
-        component['onListboxKeydown'](event);
+        fixture.detectChanges();
+        requireListbox().dispatchEvent(event);
 
         expect(preventDefaultSpy).not.toHaveBeenCalled();
-        expect(component['activeIndex']()).toBe(0);
+        expect(requireListbox().getAttribute('aria-activedescendant')).toBe(`${component.id()}-option-0`);
     });
 });
 

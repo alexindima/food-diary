@@ -4,6 +4,13 @@ import { fileURLToPath } from 'node:url';
 import { assertNoDevelopmentRuntime } from './check-production-bundles.mjs';
 
 const startupEntryPoints = ['src/main.ts', 'src/app/features/public/pages/landing/main.ts'];
+const deferredStartupSources = [
+    'src/app/components/shared/app-update-notice/app-update-notice.ts',
+    'src/app/components/shared/unsaved-changes-dialog/unsaved-changes-dialog.ts',
+    'src/app/features/public/components/public-site-header/public-install-instructions.ts',
+    'src/app/shared/api/export.service.ts',
+    'src/app/shared/api/sdk/generated/api/telegram-auth.service.ts',
+];
 const normalizePath = value => value.replaceAll('\\', '/').replace(/^\.\//u, '');
 
 export function collectStartupJavascript(stats, entryPoints = startupEntryPoints) {
@@ -72,8 +79,7 @@ export function assertDeferredPublicStartup(stats) {
             const source = normalizePath(input);
             if (
                 contribution.bytesInOutput > 0 &&
-                (source.includes('projects/fd-tour/src/') ||
-                    source.endsWith('src/app/components/shared/app-update-notice/app-update-notice.ts'))
+                (source.includes('projects/fd-tour/src/') || deferredStartupSources.some(deferredSource => source.endsWith(deferredSource)))
             )
                 throw new Error(`Deferred feature in public startup: ${output}: ${input}`);
         }

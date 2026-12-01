@@ -84,7 +84,7 @@ Follow the official Angular conventions reflected in ESLint and `AGENTS.md`:
 - `host` metadata instead of `@HostBinding` / `@HostListener`,
 - native template control flow (`@if`, `@for`, `@switch`),
 - class/style bindings over `ngClass`/`ngStyle`,
-- Reactive Forms for new form work,
+- Angular Signal Forms for form state, validation and submission,
 - lazy-loaded feature routes.
 
 ## State Ownership and Lifetime

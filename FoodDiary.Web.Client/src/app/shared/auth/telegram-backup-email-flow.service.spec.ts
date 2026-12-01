@@ -137,7 +137,7 @@ function createBackupEmailHttpFixture(): BackupEmailHttpFixture {
 
     const openAttemptAsync = async (email: string, state: string): Promise<void> => {
         const started = flow.startAsync(email);
-        const request = http.expectOne({ method: 'POST', url: `${baseUrl}/start` });
+        const request = await vi.waitFor(() => http.expectOne({ method: 'POST', url: `${baseUrl}/start` }));
         expect(request.request.body).toEqual({ email });
         request.flush({ authorizationUrl: `https://oauth.telegram.org/auth?state=${state}` });
         await started;
@@ -203,7 +203,7 @@ describe('Telegram backup email HTTP startup across session changes', () => {
         auth.acceptExternalAuthentication(original);
         const sessionId = auth.getSessionKey();
         const opening = Promise.allSettled([flow.startAsync(email)]);
-        const starting = http.expectOne({ method: 'POST', url: `${baseUrl}/start` });
+        const starting = await vi.waitFor(() => http.expectOne({ method: 'POST', url: `${baseUrl}/start` }));
         expect(starting.request.body).toEqual({ email });
 
         const signingOut = auth.onLogoutAsync();
@@ -233,7 +233,7 @@ describe('Telegram backup email HTTP startup across session changes', () => {
         const replacementState = 'b'.repeat(stateLength);
         auth.acceptExternalAuthentication(original);
         const opening = Promise.allSettled([flow.startAsync(originalEmail)]);
-        const starting = http.expectOne({ method: 'POST', url: `${baseUrl}/start` });
+        const starting = await vi.waitFor(() => http.expectOne({ method: 'POST', url: `${baseUrl}/start` }));
         expect(starting.request.body).toEqual({ email: originalEmail });
 
         auth.acceptExternalAuthentication(replacement);
@@ -249,7 +249,7 @@ describe('Telegram backup email HTTP startup across session changes', () => {
         expect(openProvider).toHaveBeenCalledExactlyOnceWith(`https://oauth.telegram.org/auth?state=${replacementState}`, '_self');
         const code = telegramOAuthCode('local-replacement-start-confirmation');
         const finishing = flow.handleCallbackAsync(code, telegramOAuthState(replacementState), false);
-        const completion = http.expectOne({ method: 'POST', url: `${baseUrl}/complete` });
+        const completion = await vi.waitFor(() => http.expectOne({ method: 'POST', url: `${baseUrl}/complete` }));
         expect(completion.request.body).toEqual({ code, state: replacementState });
         completion.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
         await expect(finishing).resolves.toBe(true);
@@ -280,7 +280,7 @@ describe('Telegram backup email HTTP completion after an account change', () => 
         auth.acceptExternalAuthentication(original);
         await openAttemptAsync(originalEmail, originalState);
         const finishing = flow.handleCallbackAsync(code, telegramOAuthState(originalState), false);
-        const confirmation = http.expectOne({ method: 'POST', url: `${baseUrl}/complete` });
+        const confirmation = await vi.waitFor(() => http.expectOne({ method: 'POST', url: `${baseUrl}/complete` }));
         expect(confirmation.request.body).toEqual({ code, state: originalState });
 
         auth.acceptExternalAuthentication(nextAuth);
@@ -300,7 +300,7 @@ describe('Telegram backup email HTTP completion after an account change', () => 
 
         const replacementCode = telegramOAuthCode('local-replacement-confirmation');
         const current = flow.handleCallbackAsync(replacementCode, telegramOAuthState(replacementState), false);
-        const currentConfirmation = http.expectOne({ method: 'POST', url: `${baseUrl}/complete` });
+        const currentConfirmation = await vi.waitFor(() => http.expectOne({ method: 'POST', url: `${baseUrl}/complete` }));
         expect(currentConfirmation.request.body).toEqual({ code: replacementCode, state: replacementState });
         currentConfirmation.flush(null);
         await expect(current).resolves.toBe(true);

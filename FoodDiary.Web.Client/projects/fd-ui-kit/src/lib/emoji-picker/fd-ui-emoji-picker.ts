@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, type ElementRef, input, model, output, viewChildren } from '@angular/core';
 
 import { FdUiHintDirective } from '../hint/fd-ui-hint.directive';
@@ -26,7 +25,7 @@ export type FdUiEmojiPickerSize = 'sm' | 'md';
 
 @Component({
     selector: 'fd-ui-emoji-picker',
-    imports: [CommonModule, FdUiHintDirective],
+    imports: [FdUiHintDirective],
     templateUrl: './fd-ui-emoji-picker.html',
     styleUrls: ['./fd-ui-emoji-picker.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

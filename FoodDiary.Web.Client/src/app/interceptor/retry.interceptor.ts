@@ -1,41 +1,30 @@
-import {
-    HttpErrorResponse,
-    type HttpEvent,
-    type HttpHandler,
-    type HttpInterceptor,
-    type HttpRequest,
-    HttpStatusCode,
-} from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
-import { type Observable, retry, throwError, timer } from 'rxjs';
+import { HttpErrorResponse, type HttpInterceptorFn, HttpStatusCode } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { retry, throwError, timer } from 'rxjs';
 
 import { RETRY_TIMING_CONFIG } from '../config/runtime-ui.tokens';
 
-@Injectable()
-export class RetryInterceptor implements HttpInterceptor {
-    private readonly timingConfig = inject(RETRY_TIMING_CONFIG);
-
-    public intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-        if (req.method !== 'GET') {
-            return next.handle(req);
-        }
-
-        return next.handle(req).pipe(
-            retry({
-                count: this.timingConfig.attemptCount,
-                delay: (error, retryCount) => {
-                    if (
-                        error instanceof HttpErrorResponse &&
-                        error.status >= Number(HttpStatusCode.BadRequest) &&
-                        error.status < Number(HttpStatusCode.InternalServerError)
-                    ) {
-                        return throwError(() => error);
-                    }
-
-                    const delayMs = Math.pow(2, retryCount - 1) * this.timingConfig.baseDelayMs;
-                    return timer(delayMs);
-                },
-            }),
-        );
+export const retryInterceptor: HttpInterceptorFn = (req, next) => {
+    if (req.method !== 'GET') {
+        return next(req);
     }
-}
+
+    const timingConfig = inject(RETRY_TIMING_CONFIG);
+    return next(req).pipe(
+        retry({
+            count: timingConfig.attemptCount,
+            delay: (error, retryCount) => {
+                if (
+                    error instanceof HttpErrorResponse &&
+                    error.status >= Number(HttpStatusCode.BadRequest) &&
+                    error.status < Number(HttpStatusCode.InternalServerError)
+                ) {
+                    return throwError(() => error);
+                }
+
+                const delayMs = Math.pow(2, retryCount - 1) * timingConfig.baseDelayMs;
+                return timer(delayMs);
+            },
+        }),
+    );
+};

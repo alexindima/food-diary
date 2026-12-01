@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -50,7 +49,7 @@ const CONFIDENCE_LABELS: Readonly<Record<string, string>> = {
 
 @Component({
     selector: 'fd-cycle-summary-card',
-    imports: [CommonModule, RouterLink, TranslatePipe, FdUiButtonComponent, DashboardWidgetFrameComponent],
+    imports: [RouterLink, TranslatePipe, FdUiButtonComponent, DashboardWidgetFrameComponent],
     templateUrl: './cycle-summary-card.html',
     styleUrl: './cycle-summary-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

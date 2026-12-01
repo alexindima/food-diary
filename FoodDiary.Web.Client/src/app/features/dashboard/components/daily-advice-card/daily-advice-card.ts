@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiIconComponent } from 'fd-ui-kit';
@@ -8,7 +7,7 @@ import type { DailyAdvice } from '../../../../shared/models/daily-advice.data';
 
 @Component({
     selector: 'fd-daily-advice-card',
-    imports: [CommonModule, FdUiIconComponent, TranslatePipe, DashboardWidgetFrameComponent],
+    imports: [FdUiIconComponent, TranslatePipe, DashboardWidgetFrameComponent],
     templateUrl: './daily-advice-card.html',
     styleUrl: './daily-advice-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

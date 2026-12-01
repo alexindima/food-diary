@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiHintDirective, FdUiStopActivationDirective } from 'fd-ui-kit';
@@ -15,7 +15,7 @@ export type NutrientBadgesQuality = {
 
 @Component({
     selector: 'fd-nutrient-badges',
-    imports: [FdUiStopActivationDirective, CommonModule, TranslatePipe, FdUiHintDirective, FdUiIconComponent, FdUiButtonComponent],
+    imports: [FdUiStopActivationDirective, TranslatePipe, FdUiHintDirective, FdUiIconComponent, FdUiButtonComponent, DecimalPipe],
     templateUrl: './nutrient-badges.html',
     styleUrls: ['./nutrient-badges.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

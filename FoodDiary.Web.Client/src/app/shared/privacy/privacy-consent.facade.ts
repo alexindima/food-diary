@@ -1,4 +1,4 @@
-import { computed, inject, Service, signal } from '@angular/core';
+import { computed, inject, Injector, Service, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FdUiDialogRef, FdUiDialogService } from 'fd-ui-kit';
 import { concatMap, firstValueFrom, map } from 'rxjs';
@@ -8,7 +8,6 @@ import type {
     HealthConsentDialogData,
 } from '../../components/shared/health-consent-dialog/health-consent-dialog';
 import { AuthService } from '../../services/auth.service';
-import { ExportService } from '../api/export.service';
 import { type UserPrivacyState, UserService } from '../api/user.service';
 import { SessionEventsService } from '../auth/session-events.service';
 import { MarketingConsentService } from '../marketing/marketing-consent.service';
@@ -19,7 +18,7 @@ import { PRIVACY_NOTICE_VERSION } from './privacy-notice-version';
 @Service()
 export class PrivacyConsentFacade {
     private readonly users = inject(UserService);
-    private readonly exporter = inject(ExportService);
+    private readonly injector = inject(Injector);
     private readonly dialogs = inject(FdUiDialogService);
     private readonly sessions = inject(SessionEventsService);
     private readonly auth = inject(AuthService);
@@ -67,7 +66,10 @@ export class PrivacyConsentFacade {
         this.busy.set(true);
         this.failed.set(false);
         try {
-            await firstValueFrom(this.exporter.exportPersonalData());
+            const { ExportService } = await import('../api/export.service');
+            if (session === this.sessionVersion) {
+                await firstValueFrom(this.injector.get(ExportService).exportPersonalData());
+            }
         } catch {
             if (session === this.sessionVersion) {
                 this.failed.set(true);

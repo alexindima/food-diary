@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
@@ -46,9 +46,9 @@ type CampaignUrlBuilderModel = {
         AdminAcquisitionComparisonComponent,
         AdminAcquisitionLinkPreviewComponent,
         TranslatePipe,
-        CommonModule,
         FdUiButtonComponent,
         FdUiCardComponent,
+        NgTemplateOutlet,
     ],
     templateUrl: './admin-acquisition.html',
     styleUrl: './admin-acquisition.scss',

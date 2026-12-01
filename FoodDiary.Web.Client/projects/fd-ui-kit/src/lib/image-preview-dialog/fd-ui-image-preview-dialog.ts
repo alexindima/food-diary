@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -27,7 +26,7 @@ function resolveInitialIndex(index: number, imageCount: number): number {
 
 @Component({
     selector: 'fd-ui-image-preview-dialog',
-    imports: [CommonModule, FdUiDialogComponent, FdUiButtonComponent, TranslatePipe],
+    imports: [FdUiDialogComponent, FdUiButtonComponent, TranslatePipe],
     templateUrl: './fd-ui-image-preview-dialog.html',
     styleUrls: ['./fd-ui-image-preview-dialog.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

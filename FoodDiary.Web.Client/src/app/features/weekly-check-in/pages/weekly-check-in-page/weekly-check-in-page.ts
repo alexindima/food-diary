@@ -1,18 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiHintDirective, FdUiIconComponent, FdUiWeekPickerComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { map } from 'rxjs';
 
 import { ErrorStateComponent } from '../../../../components/shared/error-state/error-state';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
-import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-language.utils';
 import { MeasurementUnitPipe, MeasurementValuePipe } from '../../../../shared/measurements/measurement-display.pipe';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import type { CalendarDate } from '../../../../shared/models/semantics/date-value';
@@ -54,7 +52,6 @@ export class WeeklyCheckInPageComponent {
     private readonly dialogService = inject(FdUiDialogService);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
-    private readonly translateService = inject(TranslateService);
     private readonly review = this.facade.review;
     protected readonly measurements = inject(MeasurementSystemService);
 
@@ -101,9 +98,7 @@ export class WeeklyCheckInPageComponent {
         this.isGoalPeriodClosed() ? 'WEEKLY_CHECK_IN.GOAL.CLOSED_EMPTY_COPY' : this.review()?.focusDescriptionKey,
     );
     protected readonly maximumWeek = new Date();
-    protected readonly language = toSignal(this.translateService.onLangChange.pipe(map(event => event.lang)), {
-        initialValue: resolveTranslateLanguage(this.translateService),
-    });
+    protected readonly language = injectCurrentLanguage();
 
     public constructor() {
         this.facade.initialize();

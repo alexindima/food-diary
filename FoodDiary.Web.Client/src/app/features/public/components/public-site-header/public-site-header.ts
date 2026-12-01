@@ -1,10 +1,8 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, type TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
     FdUiButtonComponent,
-    FdUiDialogComponent,
     FdUiDialogService,
     FdUiInlineAlertComponent,
     FdUiMenuComponent,
@@ -19,12 +17,10 @@ import { PwaInstallPromotionService } from '../../../../shared/service-worker/pw
 @Component({
     selector: 'fd-public-site-header',
     imports: [
-        NgTemplateOutlet,
         RouterLink,
         RouterLinkActive,
         TranslatePipe,
         FdUiButtonComponent,
-        FdUiDialogComponent,
         FdUiInlineAlertComponent,
         FdUiMenuComponent,
         FdUiMenuItemComponent,
@@ -35,9 +31,12 @@ import { PwaInstallPromotionService } from '../../../../shared/service-worker/pw
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicSiteHeaderComponent {
+    private readonly destroyRef = inject(DestroyRef);
     private readonly dialogs = inject(FdUiDialogService);
     private readonly promotion = inject(PwaInstallPromotionService);
+    private readonly loadingInstructions = signal(false);
     protected readonly pwa = inject(PwaInstallService);
+    protected readonly installBusy = computed(() => this.pwa.isInstalling() || this.loadingInstructions());
     protected readonly manualInstallPlatform = computed(() => {
         const mode = this.pwa.installMode();
         if (mode === 'ios') {
@@ -62,12 +61,26 @@ export class PublicSiteHeaderComponent {
         { label: 'RU', lang: 'ru', path: localizedPublicPath(this.path(), 'ru') },
     ]);
 
-    protected async installAsync(instructions: TemplateRef<unknown>): Promise<void> {
-        const platform = this.manualInstallPlatform();
-        if (platform !== null) {
-            this.dialogs.open(instructions, { size: 'sm', data: platform });
+    protected async installAsync(trigger: FdUiButtonComponent): Promise<void> {
+        if (this.loadingInstructions()) {
             return;
         }
-        await this.promotion.installAsync();
+
+        const platform = this.manualInstallPlatform();
+        if (platform === null) {
+            await this.promotion.installAsync();
+            return;
+        }
+
+        const restoreFocus = trigger.nativeControl();
+        this.loadingInstructions.set(true);
+        try {
+            const { PublicInstallInstructionsComponent } = await import('./public-install-instructions');
+            if (!this.destroyRef.destroyed && this.manualInstallPlatform() === platform) {
+                this.dialogs.open(PublicInstallInstructionsComponent, { size: 'sm', data: platform, restoreFocus });
+            }
+        } finally {
+            this.loadingInstructions.set(false);
+        }
     }
 }

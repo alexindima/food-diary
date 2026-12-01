@@ -136,6 +136,9 @@ describe('privacy export and pending withdrawal lifecycle', () => {
 
         const pending = service.downloadAsync();
         expect(service.busy()).toBe(true);
+        await vi.waitFor(() => {
+            expect(exportData).toHaveBeenCalledOnce();
+        });
         result.error(new Error('Export unavailable'));
         await pending;
         expect(service.failed()).toBe(true);
@@ -149,13 +152,27 @@ describe('privacy export and pending withdrawal lifecycle', () => {
 
     it('does not surface an old export failure after signing in again', async () => {
         const result = new Subject<undefined>();
-        vi.spyOn(TestBed.inject(ExportService), 'exportPersonalData').mockReturnValueOnce(result);
+        const exportData = vi.spyOn(TestBed.inject(ExportService), 'exportPersonalData').mockReturnValueOnce(result);
 
         const pending = service.downloadAsync();
+        await vi.waitFor(() => {
+            expect(exportData).toHaveBeenCalledOnce();
+        });
         sessions.notifyAuthenticated();
         result.error(new Error('Old export unavailable'));
         await pending;
 
+        expect(service.failed()).toBe(false);
+        expect(service.busy()).toBe(false);
+    });
+
+    it('does not start an old export if the account changes while the exporter loads', async () => {
+        const exportData = vi.spyOn(TestBed.inject(ExportService), 'exportPersonalData');
+        const pending = service.downloadAsync();
+        sessions.notifyAuthenticated();
+
+        await pending;
+        expect(exportData).not.toHaveBeenCalled();
         expect(service.failed()).toBe(false);
         expect(service.busy()).toBe(false);
     });

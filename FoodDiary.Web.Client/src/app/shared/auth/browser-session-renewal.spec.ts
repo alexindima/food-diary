@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { userFixture } from '../../../testing/api-fixtures';
-import { AuthInterceptor } from '../../interceptor/auth.interceptor';
+import { authInterceptor } from '../../interceptor/auth.interceptor';
 import { AuthService } from '../../services/auth.service';
 import { NavigationService } from '../../services/navigation.service';
 import { authResponseFromSdk } from '../api/sdk/auth-sdk.mapper';
@@ -31,9 +31,8 @@ beforeEach(() => {
     vi.spyOn(Date, 'now').mockImplementation(() => now);
     TestBed.configureTestingModule({
         providers: [
-            provideHttpClient(withInterceptorsFromDi()),
+            provideHttpClient(withInterceptors([authInterceptor])),
             provideHttpClientTesting(),
-            { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
             { provide: NavigationService, useValue: { navigateToAuthAsync: vi.fn(), navigateToLandingAsync: vi.fn() } },
             { provide: LocalizationService, useValue: { applyLanguagePreferenceAsync: vi.fn(), clearStoredLanguage: vi.fn() } },
         ],

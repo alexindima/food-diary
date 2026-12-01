@@ -1,11 +1,11 @@
-import { HTTP_INTERCEPTORS, HttpClient, HttpStatusCode, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HttpClient, HttpStatusCode, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RETRY_TIMING_CONFIG } from '../config/runtime-ui.tokens';
 import { getNumberProperty } from '../shared/lib/unknown-value.utils';
-import { RetryInterceptor } from './retry.interceptor';
+import { retryInterceptor } from './retry.interceptor';
 
 const BASE_DELAY_MS = 100;
 const SECOND_DELAY_MS = 200;
@@ -18,13 +18,8 @@ beforeEach(() => {
 
     TestBed.configureTestingModule({
         providers: [
-            {
-                provide: HTTP_INTERCEPTORS,
-                useClass: RetryInterceptor,
-                multi: true,
-            },
             { provide: RETRY_TIMING_CONFIG, useValue: { attemptCount: 2, baseDelayMs: BASE_DELAY_MS } },
-            provideHttpClient(withInterceptorsFromDi()),
+            provideHttpClient(withInterceptors([retryInterceptor])),
             provideHttpClientTesting(),
         ],
     });

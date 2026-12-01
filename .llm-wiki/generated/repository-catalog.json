@@ -14986,7 +14986,7 @@
         "name": "fd-tour",
         "projectType": "library",
         "root": "projects/fd-tour",
-        "sourceRoot": "projects/fd-tour/src",
+        "sourceRoot": "projects/fd-tour",
         "targets": [
           "build",
           "test"
@@ -14996,7 +14996,7 @@
         "name": "fd-ui-kit",
         "projectType": "library",
         "root": "projects/fd-ui-kit",
-        "sourceRoot": "projects/fd-ui-kit/src",
+        "sourceRoot": "projects/fd-ui-kit",
         "targets": [
           "build",
           "build-storybook",
@@ -15008,7 +15008,7 @@
         "name": "fd-webmcp",
         "projectType": "library",
         "root": "projects/fd-webmcp",
-        "sourceRoot": "projects/fd-webmcp/src",
+        "sourceRoot": "projects/fd-webmcp",
         "targets": [
           "build",
           "test"

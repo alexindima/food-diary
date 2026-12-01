@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -22,15 +21,7 @@ const dashboardPreset = (value: string | null): Preset => PRESETS.find(item => i
 
 @Component({
     selector: 'fd-admin-dashboard',
-    imports: [
-        CommonModule,
-
-        TranslatePipe,
-        AdminDashboardContentComponent,
-        FdUiButtonComponent,
-        FdUiSelectComponent,
-        FdUiDateInputComponent,
-    ],
+    imports: [TranslatePipe, AdminDashboardContentComponent, FdUiButtonComponent, FdUiSelectComponent, FdUiDateInputComponent],
     templateUrl: './admin-dashboard.html',
     styleUrl: './admin-dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

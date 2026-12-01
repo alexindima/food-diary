@@ -1,10 +1,8 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { map } from 'rxjs';
+import { TranslatePipe } from '@ngx-translate/core';
 
-import { resolveTranslateLanguage } from '../../../../../shared/i18n/translate-language.utils';
+import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { MeasurementSystemService } from '../../../../../shared/measurements/measurement-system.service';
 import type { TdeeInsight } from '../../../../../shared/models/tdee-insight.data';
 
@@ -16,10 +14,7 @@ import type { TdeeInsight } from '../../../../../shared/models/tdee-insight.data
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TdeeInsightCardDetailsComponent {
-    private readonly translate = inject(TranslateService);
-    protected readonly locale = toSignal(this.translate.onLangChange.pipe(map(event => event.lang)), {
-        initialValue: resolveTranslateLanguage(this.translate),
-    });
+    protected readonly locale = injectCurrentLanguage();
 
     protected readonly measurements = inject(MeasurementSystemService);
     public readonly insight = input.required<TdeeInsight>();

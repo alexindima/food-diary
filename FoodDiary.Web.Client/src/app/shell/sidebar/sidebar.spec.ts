@@ -1,10 +1,10 @@
-import { signal, type WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NavigationEnd, Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { type Observable, of, Subject } from 'rxjs';
+import { type Observable, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
@@ -17,7 +17,8 @@ import { NotificationService } from '../../shared/notifications/notification.ser
 import { SidebarComponent } from './sidebar';
 import type { DesktopSectionId, MobileSheetId, SidebarActionItem, SidebarRouteItem } from './sidebar-lib/sidebar.models';
 
-const NAVIGATION_ID = 1;
+@Component({ template: '', changeDetection: ChangeDetectionStrategy.OnPush })
+class SidebarRouteStubComponent {}
 
 type SidebarHarness = {
     closeMobileMenus: () => void;
@@ -38,29 +39,33 @@ describe('SidebarComponent behavior', () => {
     beforeEach(setupSidebarTestEnvironment);
     afterEach(cleanupSidebarTestEnvironment);
 
-    it('sets pending route for inactive navigation and clears it after navigation end', () => {
-        const { component, router, routerEvents } = createComponent();
+    it('sets pending route for inactive navigation and clears it after navigation end', async () => {
+        const { component, router } = createComponent();
         const harness = component as unknown as SidebarHarness;
 
-        router.url = '/products';
+        await router.navigateByUrl('/products');
         harness.onRouteSelected({ id: 'meals', icon: 'restaurant', labelKey: 'SIDEBAR.FOOD_DIARY', route: '/meals' });
 
         expect(harness.pendingRoute()).toBe('/meals');
 
-        router.url = '/meals';
-        routerEvents.next(new NavigationEnd(NAVIGATION_ID, '/meals', '/meals'));
+        await router.navigateByUrl('/meals');
 
         expect(harness.pendingRoute()).toBeNull();
     });
 
-    it('does not set pending route for active direct navigation', () => {
+    it.each([
+        { url: '/meals?date=today#top', exact: true, pending: null },
+        { url: '/meals;source=overview/123?tab=info#top', exact: false, pending: null },
+        { url: '/meals/123', exact: true, pending: '/meals' },
+        { url: '/meals-archive', exact: false, pending: '/meals' },
+    ])('sets pending to $pending when selecting /meals from $url with exact=$exact', async ({ url, exact, pending }) => {
         const { component, router } = createComponent();
         const harness = component as unknown as SidebarHarness;
-        router.url = '/meals';
+        await router.navigateByUrl(url);
 
-        harness.onDirectRouteClick('/meals', true);
+        harness.onDirectRouteClick('/meals', exact);
 
-        expect(harness.pendingRoute()).toBeNull();
+        expect(harness.pendingRoute()).toBe(pending);
     });
 
     it('toggles desktop food and body sections', () => {
@@ -228,14 +233,11 @@ function createComponent(options: SidebarViewportOptions = {}): {
     authService: ReturnType<typeof createAuthServiceMock>;
     component: SidebarComponent;
     dialogService: { open: ReturnType<typeof vi.fn> };
-    router: { events: Subject<unknown>; url: string; navigate: ReturnType<typeof vi.fn> };
-    routerEvents: Subject<unknown>;
+    router: Router;
     toastService: { error: ReturnType<typeof vi.fn> };
     unsavedHandler: { discard: ReturnType<typeof vi.fn>; hasChanges: ReturnType<typeof vi.fn>; save: ReturnType<typeof vi.fn> };
 } {
     configureSidebarViewport(options);
-    const routerEvents = new Subject<unknown>();
-    const router = { events: routerEvents, url: '/', navigate: vi.fn().mockResolvedValue(true) };
     const authService = createAuthServiceMock();
     const dialogService = createDialogServiceMock();
     const toastService = { error: vi.fn() };
@@ -282,7 +284,7 @@ function createComponent(options: SidebarViewportOptions = {}): {
             { provide: FdUiDialogService, useValue: dialogService },
             { provide: FdUiToastService, useValue: toastService },
             { provide: TranslateService, useValue: { instant: (key: string): string => key } },
-            { provide: Router, useValue: router },
+            provideRouter([{ path: '**', component: SidebarRouteStubComponent }]),
             { provide: SIDEBAR_MOBILE_VIEWPORT_QUERY, useValue: '(max-width: 767px)' },
         ],
     });
@@ -296,7 +298,14 @@ function createComponent(options: SidebarViewportOptions = {}): {
     const fixture = TestBed.createComponent(SidebarComponent);
     fixture.detectChanges();
 
-    return { authService, component: fixture.componentInstance, dialogService, router, routerEvents, toastService, unsavedHandler };
+    return {
+        authService,
+        component: fixture.componentInstance,
+        dialogService,
+        router: TestBed.inject(Router),
+        toastService,
+        unsavedHandler,
+    };
 }
 
 function createAuthServiceMock(): {

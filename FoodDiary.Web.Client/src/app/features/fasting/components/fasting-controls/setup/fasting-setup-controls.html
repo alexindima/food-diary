@@ -15,7 +15,8 @@
     <p class="fasting-controls__mode-description">{{ descriptionKey() | translate }}</p>
 }
 
-@switch (selectedMode()) {
+@let mode = selectedMode();
+@switch (mode) {
     @case ('intermittent') {
         <div class="fasting-controls__protocol-group fd-stack fd-align-center fd-gap-xs">
             <div class="fasting-controls__protocol-group-title fd-ui-overline">{{ 'FASTING.INTERMITTENT_GROUP' | translate }}</div>
@@ -105,6 +106,7 @@
             (cyclicEatDayFastHoursChange)="cyclicEatDayFastHoursChange.emit($event)"
         />
     }
+    @default never;
 }
 
 @if (showGuidance()) {

@@ -14,7 +14,6 @@ import { authRoutes } from './features/auth/auth.routes';
 import { authGuard } from './guards/auth.guard';
 import { dietologistGuard } from './guards/dietologist.guard';
 import { loggedInGuard } from './guards/logged-in.guard';
-import { unsavedChangesGuard } from './guards/unsaved-changes.guard';
 import { publicSiteLocaleGuard } from './shared/i18n/public-site-locale.guard';
 import { mobileShellStartGuard } from './shared/platform/mobile-shell-start.guard';
 import { healthConsentGuard } from './shared/privacy/health-consent.guard';
@@ -73,14 +72,12 @@ const configuredRoutes: Routes = [
         path: '',
         loadComponent: async () => import('./features/public/pages/landing/main').then(m => m.MainComponent),
         canActivate: [mobileShellStartGuard, loggedInGuard, publicSiteLocaleGuard],
-        canDeactivate: [unsavedChangesGuard],
         data: { shell: 'public', seo: { titleKey: 'SEO.LANDING_TITLE', descriptionKey: 'SEO.LANDING_DESCRIPTION' } },
     },
     {
         path: 'ru',
         loadComponent: async () => import('./features/public/pages/landing/main').then(m => m.MainComponent),
         canActivate: [loggedInGuard, publicSiteLocaleGuard],
-        canDeactivate: [unsavedChangesGuard],
         data: { shell: 'public', seo: { titleKey: 'SEO.LANDING_TITLE', descriptionKey: 'SEO.LANDING_DESCRIPTION' } },
     },
     ...(['en', 'ru'] as const).flatMap(locale => [

@@ -5,5 +5,5 @@
     "compilerOptions": {
         "outDir": "../../out-tsc/spec"
     },
-    "include": ["../../src/test-setup.ts", "src/**/*.ts"]
+    "include": ["../../src/test-setup.ts", "**/*.ts"]
 }

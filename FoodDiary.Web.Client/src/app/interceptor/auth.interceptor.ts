@@ -1,5 +1,5 @@
-import { type HttpEvent, type HttpHandler, type HttpInterceptor, type HttpRequest, HttpStatusCode } from '@angular/common/http';
-import { DestroyRef, inject, Injectable, Injector } from '@angular/core';
+import { type HttpEvent, type HttpHandlerFn, type HttpInterceptorFn, type HttpRequest, HttpStatusCode } from '@angular/common/http';
+import { DestroyRef, inject, Injector, Service } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, from, map, merge, type Observable, of, switchMap, throwError } from 'rxjs';
 
@@ -18,8 +18,8 @@ type RequestSession = {
     impersonating: boolean;
 };
 
-@Injectable()
-export class AuthInterceptor implements HttpInterceptor {
+@Service()
+class AuthRequestHandler {
     private readonly injector = inject(Injector);
     private readonly authService = inject(AuthService);
     private readonly browserSession = inject(BrowserSessionStateService);
@@ -60,15 +60,15 @@ export class AuthInterceptor implements HttpInterceptor {
             });
     }
 
-    public intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
+    public intercept(req: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> {
         const apiRoot = environment.apiUrls.auth.replace(/\/auth$/, '');
         if (!req.url.startsWith(`${apiRoot}/`)) {
-            return next.handle(req);
+            return next(req);
         }
         req = this.withSessionTransport(req);
         const skipAuth = req.context.get(SKIP_AUTH);
         if (skipAuth) {
-            return next.handle(req);
+            return next(req);
         }
 
         const token = this.authService.getToken();
@@ -83,14 +83,14 @@ export class AuthInterceptor implements HttpInterceptor {
             request = req.clone({ headers: req.headers.set('Authorization', `Bearer ${token}`) });
         }
 
-        return next.handle(request).pipe(
+        return next(request).pipe(
             catchError((error: unknown) => {
                 if (isHealthConsentRequiredError(error) && this.isCurrentSession(session)) {
                     const privacy = this.injector.get(PrivacyConsentFacade);
                     const forceReview = req.method !== 'GET' || Boolean(privacy.state()?.healthAcceptedAtUtc);
                     // This rejection happens before the action is applied. Replay the same request at most once.
                     return from(privacy.ensureHealthConsentAsync(forceReview)).pipe(
-                        switchMap(allowed => (allowed && this.isCurrentSession(session) ? next.handle(request) : throwError(() => error))),
+                        switchMap(allowed => (allowed && this.isCurrentSession(session) ? next(request) : throwError(() => error))),
                     );
                 }
                 if (this.shouldRevalidatePermissions(error, req.url, session)) {
@@ -149,7 +149,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
     private refreshRequest(
         req: HttpRequest<unknown>,
-        next: HttpHandler,
+        next: HttpHandlerFn,
         error: unknown,
         session: RequestSession,
     ): Observable<HttpEvent<unknown>> {
@@ -161,7 +161,7 @@ export class AuthInterceptor implements HttpInterceptor {
                 if (restored && this.isCurrentSession(session)) {
                     const token = this.authService.getToken();
                     const newRequest = token === null ? req : req.clone({ headers: req.headers.set('Authorization', `Bearer ${token}`) });
-                    return next.handle(newRequest);
+                    return next(newRequest);
                 }
                 return throwError(() => error);
             }),
@@ -199,3 +199,5 @@ export class AuthInterceptor implements HttpInterceptor {
         );
     }
 }
+
+export const authInterceptor: HttpInterceptorFn = (req, next) => inject(AuthRequestHandler).intercept(req, next);

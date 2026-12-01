@@ -30,20 +30,6 @@ export function isSidebarActionItem(item: SidebarNavItem): item is SidebarAction
     return 'action' in item;
 }
 
-export function normalizeSidebarPath(url: string): string {
-    const path = url.split('?')[0].split('#')[0];
-    return path.length > 0 ? path : '/';
-}
-
-export function isSidebarRouteActive(currentUrl: string, route: string, exact: boolean): boolean {
-    const currentPath = normalizeSidebarPath(currentUrl);
-    if (exact) {
-        return currentPath === route;
-    }
-
-    return currentPath === route || currentPath.startsWith(`${route}/`);
-}
-
 export function isSidebarRouterLinkActivation(event: MouseEvent): boolean {
     return event.button === 0 && !event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey;
 }

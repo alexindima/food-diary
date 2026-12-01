@@ -1,5 +1,4 @@
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, type ElementRef, input, model, output, signal, viewChild } from '@angular/core';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 
@@ -12,7 +11,7 @@ const DEFAULT_ROWS = 4;
 
 @Component({
     selector: 'fd-ui-textarea',
-    imports: [CommonModule, CdkTextareaAutosize],
+    imports: [CdkTextareaAutosize],
     templateUrl: './fd-ui-textarea.html',
     styleUrls: ['./fd-ui-textarea.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

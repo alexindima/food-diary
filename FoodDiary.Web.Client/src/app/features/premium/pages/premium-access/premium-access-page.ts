@@ -329,6 +329,7 @@ export class PremiumAccessPageComponent {
         return confirmedOverview;
     }
 
+    // Startup can open checkout with the configured token after a failed load. Error recovery waits for a successful load and access refresh.
     private async loadOverviewAsync(): Promise<boolean> {
         const revision = ++this.overviewRevision;
         this.isLoading.set(true);

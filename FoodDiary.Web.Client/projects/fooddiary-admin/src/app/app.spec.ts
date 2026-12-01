@@ -1,10 +1,12 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, Location } from '@angular/common';
+import { provideLocationMocks } from '@angular/common/testing';
 import { Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter, Router } from '@angular/router';
+import { NavigationEnd, provideRouter, Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { FdUiSelectComponent, FdUiSidebarComponent } from 'fd-ui-kit';
+import { filter, firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../src/testing/dom-testing';
@@ -29,11 +31,13 @@ async function createShellAsync(): Promise<ComponentFixture<AppComponent>> {
                 { path: '', component: AdminSectionStubComponent },
                 { path: 'users', component: AdminSectionStubComponent },
                 { path: 'users/login-activity', component: AdminSectionStubComponent },
+                { path: 'users-archive', component: AdminSectionStubComponent },
                 { path: 'mail-inbox', component: AdminSectionStubComponent },
                 { path: 'mail-dmarc', component: AdminSectionStubComponent },
                 { path: 'outgoing-emails', component: AdminSectionStubComponent },
                 { path: 'sign-in', component: AdminSectionStubComponent },
             ]),
+            provideLocationMocks(),
             provideTranslateService(),
         ],
     }).compileComponents();
@@ -100,12 +104,27 @@ it('keeps the Users navigation expanded on account pages and restores its previo
     fixture.detectChanges();
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
 
-    await router.navigateByUrl('/users');
+    router.setUpLocationChangeListener();
+    const usersUrl = '/users?search=reader#accounts';
+    await router.navigateByUrl(usersUrl);
     await renderShellAsync(fixture);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(host.querySelector('fd-ui-sidebar a[href="/users/login-activity"]')).not.toBeNull();
     expect(host.querySelector('.admin-shell__page-header')).toBeNull();
     expect(host.querySelector('main')?.textContent).toContain('Section content');
+    expect(host.querySelector('.admin-skip-nav')?.getAttribute('href')).toBe('/users?search=reader#admin-main-content');
+
+    await router.navigateByUrl('/users-archive');
+    await renderShellAsync(fixture);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    const back = firstValueFrom(router.events.pipe(filter(event => event instanceof NavigationEnd)));
+    TestBed.inject(Location).back();
+    const navigation = await back;
+    expect(navigation.urlAfterRedirects).toBe(usersUrl);
+    await renderShellAsync(fixture);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(host.querySelector('.admin-skip-nav')?.getAttribute('href')).toBe('/users?search=reader#admin-main-content');
 
     await router.navigateByUrl('/');
     await renderShellAsync(fixture);

@@ -261,15 +261,20 @@ describe('Routed privacy account actions', () => {
         expect(document.querySelector(DELETE_DIALOG)).toBeNull();
         expect(deleteCurrentUser).not.toHaveBeenCalled();
 
+        await vi.waitFor(() => {
+            expect(exportPersonalData).toHaveBeenCalledOnce();
+        });
         pending.error(new Error('Export unavailable'));
         await redrawAsync(harness);
         expect(page.textContent).toContain('PRIVACY_CHOICES.ERROR');
         expect(download.disabled).toBe(false);
         expect(remove.disabled).toBe(false);
         download.click();
+        await vi.waitFor(() => {
+            expect(exportPersonalData).toHaveBeenCalledTimes(2);
+        });
         await redrawAsync(harness);
 
-        expect(exportPersonalData).toHaveBeenCalledTimes(2);
         expect(page.textContent).not.toContain('PRIVACY_CHOICES.ERROR');
     });
 

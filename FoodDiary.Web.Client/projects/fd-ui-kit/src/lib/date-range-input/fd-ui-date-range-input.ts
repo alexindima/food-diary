@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 
@@ -14,7 +13,7 @@ export type FdUiDateRangeValue = {
 
 @Component({
     selector: 'fd-ui-date-range-input',
-    imports: [CommonModule, FdUiDateInputComponent],
+    imports: [FdUiDateInputComponent],
     templateUrl: './fd-ui-date-range-input.html',
     styleUrls: ['./fd-ui-date-range-input.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

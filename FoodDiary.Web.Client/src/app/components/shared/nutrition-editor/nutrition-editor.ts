@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -49,7 +48,7 @@ export type NutritionEditorFieldErrors = Partial<Record<keyof NutritionFormModel
 
 @Component({
     selector: 'fd-nutrition-editor',
-    imports: [CommonModule, FormField, TranslatePipe, FdUiInputComponent, FdUiNutrientInputComponent, NutritionEditorMessagesComponent],
+    imports: [FormField, TranslatePipe, FdUiInputComponent, FdUiNutrientInputComponent, NutritionEditorMessagesComponent],
     templateUrl: './nutrition-editor.html',
     styleUrls: ['./nutrition-editor.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

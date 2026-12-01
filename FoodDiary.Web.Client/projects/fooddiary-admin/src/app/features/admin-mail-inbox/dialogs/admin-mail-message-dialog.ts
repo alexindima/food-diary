@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { DatePipe, UpperCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -28,13 +28,14 @@ export type AdminMailMessageDialogData = {
 @Component({
     selector: 'fd-admin-mail-message-dialog',
     imports: [
-        CommonModule,
         RouterLink,
         TranslatePipe,
         FdUiButtonComponent,
         FdUiDialogComponent,
         FdUiSegmentedToggleComponent,
         AdminLoadErrorComponent,
+        DatePipe,
+        UpperCasePipe,
     ],
     templateUrl: './admin-mail-message-dialog.html',
     styleUrl: './admin-mail-message-dialog.scss',

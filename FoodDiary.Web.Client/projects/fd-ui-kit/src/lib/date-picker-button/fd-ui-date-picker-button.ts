@@ -1,5 +1,5 @@
 import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
-import { CommonModule, DOCUMENT } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import {
     afterNextRender,
     booleanAttribute,
@@ -20,7 +20,7 @@ import { FdUiHintDirective } from '../hint/fd-ui-hint.directive';
 
 @Component({
     selector: 'fd-ui-date-picker-button',
-    imports: [CommonModule, CdkOverlayOrigin, CdkConnectedOverlay, FdUiHintDirective, FdUiButtonComponent, FdUiCalendarComponent],
+    imports: [CdkOverlayOrigin, CdkConnectedOverlay, FdUiHintDirective, FdUiButtonComponent, FdUiCalendarComponent],
     templateUrl: './fd-ui-date-picker-button.html',
     styleUrl: './fd-ui-date-picker-button.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

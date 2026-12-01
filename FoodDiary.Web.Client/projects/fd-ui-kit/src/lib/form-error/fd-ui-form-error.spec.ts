@@ -1,15 +1,13 @@
-import { Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { type FieldTree, maxLengthError, type ValidationError } from '@angular/forms/signals';
+import { maxLengthError, minLengthError, type ValidationError } from '@angular/forms/signals';
 import { TranslateService, type TranslationObject } from '@ngx-translate/core';
-import { Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../src/testing/translate-testing.module';
 import {
     FD_VALIDATION_ERRORS,
+    type FdSignalFormField,
     FdUiFormErrorComponent,
-    type FdUiFormErrorControlState,
     type FdValidationErrors,
     getNumberProperty,
     resolveSignalFormFieldError,
@@ -17,43 +15,11 @@ import {
 
 const REQUIRED_LENGTH = 8;
 
-@Component({
-    imports: [FdUiFormErrorComponent],
-    template: '<fd-ui-form-error [control]="control" [error]="error" [showOnDirty]="showOnDirty"></fd-ui-form-error>',
-})
-class TestHostComponent {
-    public error: string | null = 'FORM_ERRORS.UNKNOWN';
-    public control: TestControlState | null = null;
-    public showOnDirty = false;
-}
-
-type TestControlState = FdUiFormErrorControlState & {
-    emitChange: () => void;
-};
-
-function createControlState(overrides: Partial<FdUiFormErrorControlState> = {}): TestControlState {
-    const changes = new Subject<void>();
-
-    return {
-        dirty: false,
-        emitChange: (): void => {
-            changes.next();
-        },
-        errors: null,
-        events: changes.asObservable(),
-        invalid: false,
-        statusChanges: changes.asObservable(),
-        touched: false,
-        valueChanges: changes.asObservable(),
-        ...overrides,
-    };
-}
-
-function host(fixture: ComponentFixture<TestHostComponent>): HTMLElement {
+function host(fixture: ComponentFixture<FdUiFormErrorComponent>): HTMLElement {
     return fixture.nativeElement as HTMLElement;
 }
 
-function requireElement(fixture: ComponentFixture<TestHostComponent>, selector: string): HTMLElement {
+function requireElement(fixture: ComponentFixture<FdUiFormErrorComponent>, selector: string): HTMLElement {
     const element = host(fixture).querySelector<HTMLElement>(selector);
     if (element === null) {
         throw new Error(`Expected element ${selector} to exist.`);
@@ -62,21 +28,17 @@ function requireElement(fixture: ComponentFixture<TestHostComponent>, selector: 
     return element;
 }
 
-async function createComponentAsync(configure?: (component: TestHostComponent) => void): Promise<ComponentFixture<TestHostComponent>> {
-    await TestBed.configureTestingModule({
-        imports: [TestHostComponent],
-        providers: [provideTranslateTesting()],
-    }).compileComponents();
+async function createComponentAsync(error: string | null = 'FORM_ERRORS.UNKNOWN'): Promise<ComponentFixture<FdUiFormErrorComponent>> {
+    await TestBed.configureTestingModule({ providers: [provideTranslateTesting()] }).compileComponents();
 
-    const fixture = TestBed.createComponent(TestHostComponent);
-    configure?.(fixture.componentInstance);
+    const fixture = TestBed.createComponent(FdUiFormErrorComponent);
+    fixture.componentRef.setInput('error', error);
     fixture.detectChanges();
     return fixture;
 }
 
 describe('FdUiFormErrorComponent', () => {
     registerDirectErrorTests();
-    registerControlErrorTests();
     registerSignalFormErrorTests();
 });
 
@@ -101,65 +63,45 @@ describe('shared validation message contracts', () => {
     };
 
     it.each([
-        { key: 'requiredTrue', details: true, expected: 'Confirm this option' },
-        { key: 'invalidNumber', details: true, expected: 'Enter a number' },
-        { key: 'minlength', details: { requiredLength: 8 }, expected: 'Use at least 8 characters' },
-        { key: 'maxLength', details: { requiredLength: 12 }, expected: 'Use up to 12 characters' },
-        { key: 'nonEmptyArray', details: true, expected: 'Add at least one item' },
-        { key: 'min', details: { min: 1 }, expected: 'Enter at least 1' },
-        { key: 'max', details: { max: 100 }, expected: 'Enter at most 100' },
-        { key: 'userExists', details: true, expected: 'Account already exists' },
-        { key: 'matchField', details: true, expected: 'Passwords must match' },
-    ])('renders the localized $key error and its bounds', async ({ key, details, expected }) => {
-        const control = createControlState({ errors: { [key]: details }, invalid: true, touched: true });
-        const fixture = await createComponentAsync(component => {
-            component.error = null;
-            component.control = control;
-        });
-        setTranslations(messages);
-        control.emitChange();
-        fixture.detectChanges();
-
-        expect(requireElement(fixture, '[role="alert"]').textContent.trim()).toBe(expected);
-    });
-
-    it('renders a real Signal Forms maxLength error with the same limit interpolation', async () => {
+        { error: { kind: 'requiredTrue' }, expected: 'Confirm this option' },
+        { error: { kind: 'invalidNumber' }, expected: 'Enter a number' },
+        { error: minLengthError(REQUIRED_LENGTH), expected: 'Use at least 8 characters' },
+        { error: maxLengthError(REQUIRED_LENGTH), expected: 'Use up to 8 characters' },
+        { error: { kind: 'nonEmptyArray' }, expected: 'Add at least one item' },
+        { error: { kind: 'min', min: 1 }, expected: 'Enter at least 1' },
+        { error: { kind: 'max', max: 100 }, expected: 'Enter at most 100' },
+        { error: { kind: 'userExists' }, expected: 'Account already exists' },
+        { error: { kind: 'matchField' }, expected: 'Passwords must match' },
+    ])('resolves the localized $error.kind error and its bounds', async ({ error, expected }) => {
         await TestBed.configureTestingModule({ providers: [provideTranslateTesting()] }).compileComponents();
         setTranslations(messages);
-        const field = createSignalField(maxLengthError(REQUIRED_LENGTH));
         const errors = TestBed.inject(FD_VALIDATION_ERRORS);
         const translate = TestBed.inject(TranslateService);
 
-        expect(resolveSignalFormFieldError(field, errors, translate)).toBe('Use up to 8 characters');
+        expect(resolveSignalFormFieldError(createSignalField(error), errors, translate)).toBe(expected);
     });
 });
 
 describe('form error rendering boundaries', () => {
-    it('waits for error details before announcing an otherwise invalid control', async () => {
-        const control = createControlState({ invalid: true, touched: true });
-        const fixture = await createComponentAsync(component => {
-            component.error = null;
-            component.control = control;
-        });
+    it('interpolates the form-level error with its supplied context', async () => {
+        const fixture = await createComponentAsync(null);
         expect(host(fixture).querySelector('[role="alert"]')).toBeNull();
 
-        control.errors = { required: true };
-        control.emitChange();
+        setTranslations({ FORM_ERRORS: { WAIT: 'Try again in {{ seconds }} seconds' } });
+        fixture.componentRef.setInput('context', { seconds: REQUIRED_LENGTH });
+        fixture.componentRef.setInput('error', 'FORM_ERRORS.WAIT');
         fixture.detectChanges();
-        expect(requireElement(fixture, '[role="alert"]').textContent.trim()).toBe('FORM_ERRORS.REQUIRED');
+        expect(requireElement(fixture, '[role="alert"]').textContent.trim()).toBe('Try again in 8 seconds');
     });
 
-    it('uses a visible translation key when a browser locale provides a message group instead of text', async () => {
-        const control = createControlState({ errors: { required: true }, invalid: true, touched: true });
-        const fixture = await createComponentAsync(component => {
-            component.error = null;
-            component.control = control;
-        });
+    it('uses a visible translation key when a browser locale provides a message group instead of text', () => {
+        TestBed.configureTestingModule({ providers: [provideTranslateTesting()] });
         setTranslations({ FORM_ERRORS: { REQUIRED: { description: 'Message group' } } });
-        control.emitChange();
-        fixture.detectChanges();
-        expect(TestBed.inject(TranslateService).instant('FORM_ERRORS.REQUIRED')).toEqual({ description: 'Message group' });
-        expect(requireElement(fixture, '[role="alert"]').textContent.trim()).toBe('FORM_ERRORS.REQUIRED');
+        const translate = TestBed.inject(TranslateService);
+        expect(translate.instant('FORM_ERRORS.REQUIRED')).toEqual({ description: 'Message group' });
+        expect(resolveSignalFormFieldError(createSignalField({ kind: 'required' }), TestBed.inject(FD_VALIDATION_ERRORS), translate)).toBe(
+            'FORM_ERRORS.REQUIRED',
+        );
 
         const direct = TestBed.createComponent(FdUiFormErrorComponent);
         direct.componentRef.setInput('error', 'FORM_ERRORS.REQUIRED');
@@ -180,9 +122,7 @@ function registerDirectErrorTests(): void {
         });
 
         it('does not render when direct error is empty', async () => {
-            const fixture = await createComponentAsync(component => {
-                component.error = '';
-            });
+            const fixture = await createComponentAsync('');
 
             expect(host(fixture).querySelector('.fd-ui-form-error__text')).toBeNull();
         });
@@ -203,95 +143,12 @@ function createSignalField(
         invalid?: boolean;
         touched?: boolean;
     } = {},
-): FieldTree<string> {
-    const state = {
+): FdSignalFormField {
+    return () => ({
         dirty: (): boolean => overrides.dirty ?? false,
         errors: (): ValidationError[] => [error],
         invalid: (): boolean => overrides.invalid ?? true,
         touched: (): boolean => overrides.touched ?? true,
-    };
-
-    return (() => state) as unknown as FieldTree<string>;
-}
-
-function registerControlErrorTests(): void {
-    describe('control error', () => {
-        it('renders configured control error after touch', async () => {
-            const control = createControlState({
-                errors: { required: true },
-                invalid: true,
-            });
-            const fixture = await createComponentAsync(component => {
-                component.error = null;
-                component.control = control;
-            });
-
-            expect(host(fixture).querySelector('.fd-ui-form-error__text')).toBeNull();
-
-            control.touched = true;
-            control.emitChange();
-            fixture.detectChanges();
-
-            const errorText = requireElement(fixture, '.fd-ui-form-error__text');
-            expect(errorText.textContent.trim()).toBe('FORM_ERRORS.REQUIRED');
-        });
-
-        it('renders configured control error when dirty is enabled', async () => {
-            const control = createControlState({
-                dirty: true,
-                errors: { email: true },
-                invalid: true,
-            });
-            const fixture = await createComponentAsync(component => {
-                component.error = null;
-                component.control = control;
-                component.showOnDirty = true;
-            });
-
-            fixture.detectChanges();
-
-            const errorText = requireElement(fixture, '.fd-ui-form-error__text');
-            expect(errorText.textContent.trim()).toBe('FORM_ERRORS.EMAIL');
-        });
-
-        it('renders unknown message for unmapped control error', async () => {
-            const control = createControlState({
-                errors: { custom: true },
-                invalid: true,
-                touched: true,
-            });
-            const fixture = await createComponentAsync(component => {
-                component.error = null;
-                component.control = control;
-            });
-
-            const errorText = requireElement(fixture, '.fd-ui-form-error__text');
-            expect(errorText.textContent.trim()).toBe('FORM_ERRORS.UNKNOWN');
-        });
-
-        it('merges resolver params with component context', async () => {
-            const validationErrors: FdValidationErrors = {
-                server: (): string => 'FORM_ERRORS.SERVER',
-            };
-            await TestBed.resetTestingModule()
-                .configureTestingModule({
-                    imports: [TestHostComponent],
-                    providers: [provideTranslateTesting(), { provide: FD_VALIDATION_ERRORS, useValue: validationErrors }],
-                })
-                .compileComponents();
-            const fixture = TestBed.createComponent(TestHostComponent);
-            const control = createControlState({
-                errors: { server: { reason: 'duplicate' } },
-                invalid: true,
-                touched: true,
-            });
-            fixture.componentInstance.error = null;
-            fixture.componentInstance.control = control;
-            fixture.detectChanges();
-
-            const errorText = requireElement(fixture, '.fd-ui-form-error__text');
-            expect(errorText.textContent.trim()).toBe('FORM_ERRORS.SERVER');
-        });
     });
 }
 
