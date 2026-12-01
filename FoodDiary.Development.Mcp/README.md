@@ -61,10 +61,12 @@ calls can succeed without `pwsh`. Codex and an IDE can also inherit different
   A clean plan without `baseRevision` reports that compatibility is unavailable.
 - `get_development_context` ranks navigation candidates through the in-process
   SQLite FTS projection, then runs a compact brief and test plan concurrently.
-  An explicit indexed or recognized source file bounds `planningScopePaths` and
-  selects the ordinary planner with executable commands. A flow query may extend
-  that scope along indexed links reachable from the file. Directory and
-  free-text exploration retain the fast graph plan. The tool
+  An explicit file bounds `planningScopePaths` and selects the ordinary planner
+  with executable commands. Workspace files such as `Dockerfile` and `.slnx`
+  use their file identity. An explicit directory bounds planning to the directory
+  and its indexed matches. Test requests in that scope use the ordinary planner.
+  A flow query can add paths reachable from the scope along indexed links.
+  Unscoped discovery and directory exploration use the fast graph plan. The tool
   accepts the projection only for the exact Git/worktree fingerprint, attempts
   one graph refresh when the projection is missing or stale, and returns an
   explicit partial result with a recovery action if SQL remains unavailable or
@@ -226,8 +228,10 @@ optional and allows 120 seconds for startup. If tools are absent, inspect the
 client startup diagnostics and test the configured launcher directly; optional
 registration allows unrelated repository work to continue after startup failure.
 
-The trusted-project `.codex/config.toml` registers this server for Codex. Restart
-the desktop app or extension after pulling/building the project.
+The trusted-project `.codex/config.toml` registers this server for Codex. After
+changing MCP sources, refresh the client's MCP configuration or restart the
+desktop app or extension. Call `get_server_status` from the reopened chat and
+confirm `runningCodeIncludesWorktreeChanges` before relying on its Wiki context.
 
 Development-context output adds `suggestedStartingPaths` (the first three scope
 paths, with an explicit planned path first) and `additionalCandidatePaths`.

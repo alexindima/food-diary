@@ -568,7 +568,9 @@ public sealed partial class WikiQueryServiceTests {
     }
 
     [Fact]
-    public async Task GetDevelopmentContextAsync_UsesSqlCandidatesToExpandNarrowPlannedPath() {
+    public async Task GetDevelopmentContextAsync_KeepsCrossLayerCandidatesOutOfAnExplicitDirectoryPlan() {
+        const string directory = "FoodDiary.Web.Client/src/app/features/cycle-tracking";
+        const string candidate = "FoodDiary.Application.WeeklyCheckIn/CyclePredictionService.cs";
         ChangeSetSnapshot snapshot = new(
             "abc123",
             "clean-snapshot",
@@ -580,7 +582,7 @@ public sealed partial class WikiQueryServiceTests {
         WikiContextSearchResult sqlContext = CreateSqlContext(ready: true, fresh: true) with {
             Candidates = [new WikiContextSearchCandidate(
                 1,
-                "FoodDiary.Application.WeeklyCheckIn/CyclePredictionService.cs",
+                candidate,
                 "code",
                 "csharp",
                 100,
@@ -600,17 +602,18 @@ public sealed partial class WikiQueryServiceTests {
         DevelopmentContext result = await service.GetDevelopmentContextAsync(
             "Add cycle prediction across frontend and backend",
             "cycle prediction",
-            "FoodDiary.Web.Client/src/app/features/cycle-tracking",
+            directory,
             CancellationToken.None);
 
         Assert.False(result.ScopeMismatch);
-        Assert.True(result.CrossLayerScope);
-        Assert.Equal(["Application", "Frontend"], result.EffectiveLayers);
+        Assert.False(result.CrossLayerScope);
+        Assert.Equal(["Frontend"], result.EffectiveLayers);
+        Assert.Contains(candidate, result.ExpandedScopePaths, StringComparer.Ordinal);
+        Assert.Equal([directory], result.PlanningScopePaths);
         await _executor.Received(1).ExecuteAsync(
             "brief",
-            Arg.Is<IReadOnlyList<string>>(arguments => arguments.Contains(
-                "FoodDiary.Application.WeeklyCheckIn/CyclePredictionService.cs",
-                StringComparer.Ordinal)),
+            Arg.Is<IReadOnlyList<string>>(arguments => arguments.Contains(directory, StringComparer.Ordinal) &&
+                !arguments.Contains(candidate, StringComparer.Ordinal)),
             CancellationToken.None);
     }
 

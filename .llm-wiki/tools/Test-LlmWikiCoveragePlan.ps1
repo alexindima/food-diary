@@ -12,10 +12,45 @@ if ($plan.commands.dotCover -notmatch 'target-working-directory' -or $plan.comma
 if ($plan.commands.xplatCoverage -notmatch 'coverage\.runsettings') { throw 'XPlat coverage fallback is missing repository settings.' }
 if ($plan.scope.integration) { throw 'Unit-test coverage plan was incorrectly classified as integration coverage.' }
 
-Write-Host 'LLM Wiki coverage plan regression passed.'
+$multiProject = & (Join-Path $PSScriptRoot 'Get-LlmWikiCoveragePlan.ps1') -ProposedPath @(
+    'Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/ActiveSessionManagementTests.cs'
+    'Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/IdentifierCopyContractTests.cs'
+    'Tooling/tests/FoodDiary.Development.Mcp.Tests/WikiQueryServiceTests.FlowScope.cs'
+) -Format Json | ConvertFrom-Json
+if (@($multiProject.plans).Count -ne 2 -or $null -ne $multiProject.commands) { throw 'Multiple .NET test projects must produce independent coverage plans.' }
+$identityPlan = @($multiProject.plans | Where-Object { $_.scope.testProject -match 'FoodDiary.Modules.Identity.Application.Tests\.csproj$' })
+$mcpPlan = @($multiProject.plans | Where-Object { $_.scope.testProject -match 'FoodDiary.Development.Mcp.Tests\.csproj$' })
+if ($identityPlan.Count -ne 1 -or $mcpPlan.Count -ne 1 -or
+    $identityPlan[0].commands.focusedTest -notmatch 'ActiveSessionManagementTests' -or
+    $identityPlan[0].commands.focusedTest -notmatch '\|FullyQualifiedName~FoodDiary.Modules.Identity.Application.Tests.IdentifierCopyContractTests' -or
+    $identityPlan[0].commands.focusedTest -match 'WikiQueryServiceTests' -or
+    $mcpPlan[0].commands.focusedTest -notmatch 'FullyQualifiedName~FoodDiary.Development.Mcp.Tests.WikiQueryServiceTests' -or
+    $mcpPlan[0].commands.focusedTest -match 'ActiveSessionManagementTests') { throw 'Coverage commands did not preserve project-specific test types.' }
+if ($identityPlan[0].commands.xplatCoverage -notmatch 'coverage\.runsettings' -or $mcpPlan[0].commands.xplatCoverage -notmatch 'coverage\.runsettings' -or
+    $identityPlan[0].commands.dotCover -eq $mcpPlan[0].commands.dotCover) { throw 'Each .NET project requires its own coverage commands.' }
+
+$toolTests = & (Join-Path $PSScriptRoot 'Get-LlmWikiCoveragePlan.ps1') -ProposedPath @(
+    '.llm-wiki/tools/Test-LlmWikiTraceOutput.ps1'
+    'scripts/ai/task-runtime.test.mjs'
+) -Format Json | ConvertFrom-Json
+$powershellPlan = @($toolTests.plans | Where-Object { $_.scope.framework -eq 'powershell' })
+$nodePlan = @($toolTests.plans | Where-Object { $_.scope.framework -eq 'node' })
+if ($powershellPlan.Count -ne 1 -or $nodePlan.Count -ne 1 -or
+    $powershellPlan[0].commands.focusedTest -ne 'pwsh -NoProfile -File .llm-wiki/tools/Test-LlmWikiTraceOutput.ps1' -or
+    $nodePlan[0].commands.focusedTest -ne 'node --test scripts/ai/task-runtime.test.mjs' -or
+    $null -ne $powershellPlan[0].commands.coverage -or $null -ne $nodePlan[0].commands.coverage) {
+    throw 'PowerShell and Node test files require focused native commands without invented coverage.'
+}
+
 $browserPlan = $null
 try { $browserPlan = & (Join-Path $PSScriptRoot 'Get-LlmWikiCoveragePlan.ps1') -ProposedPath 'FoodDiary.Web.Client/e2e/client-smoke/auth-recovery.spec.ts' -Format Json | ConvertFrom-Json } catch { Write-Host "Browser coverage diagnosis: $($_.Exception.Message)" }
 if ($null -eq $browserPlan -or $browserPlan.scope.framework -ne 'playwright' -or $null -ne $browserPlan.commands.coverage -or $browserPlan.commands.focusedTest -notmatch 'test:e2e:client:smoke') { throw 'Playwright scenarios were sent to the Angular coverage planner.' }
+$liveBrowser = & (Join-Path $PSScriptRoot 'Get-LlmWikiCoveragePlan.ps1') -ProposedPath 'FoodDiary.Web.Client/e2e/client-live/persistence.spec.ts' -Format Json | ConvertFrom-Json
+if ($liveBrowser.scope.framework -ne 'playwright' -or $liveBrowser.plans[0].scope.granularity -ne 'suite' -or
+    -not $liveBrowser.plans[0].scope.optIn -or $null -ne $liveBrowser.commands.focusedTest -or $null -ne $liveBrowser.commands.coverage -or
+    $liveBrowser.commands.suiteTest -ne 'cd FoodDiary.Web.Client && npm run test:e2e:client:live') {
+    throw 'Owned client-live coverage guidance must present the opt-in suite without a spec argument or coverage claim.'
+}
 
 $clientRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../FoodDiary.Web.Client')).Path
 foreach ($entry in @(@('src/app', 'app'), @('projects/fooddiary-admin', 'admin'), @('projects/fd-ui-kit', 'ui-kit'), @('projects/fd-tour', 'tour'))) {
@@ -27,3 +62,4 @@ foreach ($entry in @(@('src/app', 'app'), @('projects/fooddiary-admin', 'admin')
     if ($frontend.commands.PSObject.Properties['dotCover']) { throw 'Frontend coverage incorrectly requested a .NET coverage runner.' }
 }
 Write-Host 'Frontend coverage plans passed for all four Angular projects.'
+Write-Host 'LLM Wiki coverage plan regression passed.'

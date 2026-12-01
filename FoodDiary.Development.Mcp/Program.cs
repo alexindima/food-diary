@@ -112,7 +112,13 @@ builder.Services.AddSingleton<IWikiContextSearch, SqliteWikiContextSearch>();
 builder.Services.AddSingleton<IServerStatusService, ServerStatusService>();
 builder.Services.AddSingleton<IChangeSetSnapshotService, ChangeSetSnapshotService>();
 builder.Services.AddSingleton<IWikiCommandExecutor, PowerShellWikiCommandExecutor>();
-builder.Services.AddSingleton<WikiQueryService>();
+builder.Services.AddSingleton(serviceProvider => new WikiQueryService(
+    serviceProvider.GetRequiredService<IWikiCommandExecutor>(),
+    serviceProvider.GetRequiredService<IChangeSetSnapshotService>(),
+    serviceProvider.GetRequiredService<WikiQueryCache>(),
+    serviceProvider.GetRequiredService<IWikiContextSearch>(),
+    serviceProvider.GetRequiredService<WikiRuntimeTelemetry>(),
+    repositoryRoot));
 builder.Services.AddSingleton<ITaskToolExecutor, NodeTaskToolExecutor>();
 builder.Services
     .AddMcpServer(options => options.ServerInstructions =

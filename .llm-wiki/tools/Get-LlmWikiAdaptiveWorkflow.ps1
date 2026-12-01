@@ -33,6 +33,7 @@ if ($PSBoundParameters.ContainsKey('ProposedPath')) { $briefArguments.ProposedPa
 $brief = & (Join-Path $PSScriptRoot 'Get-LlmWikiTaskBrief.ps1') @briefArguments | ConvertFrom-Json
 
 $normalized = $Objective.ToLowerInvariant()
+$affirmativeObjective = $normalized -replace '\b(?:without|do not|don''t|no changes? to|не меняя|без изменения)\b[^.!?;,]*', ''
 $repositoryAssessment = [string]$brief.analysis.mode -eq 'broad-assessment'
 $paths = @($brief.change.paths | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
 $callerGroundedPaths = @(
@@ -91,7 +92,8 @@ $testSourcePaths = @($routingPaths | Where-Object {
     $_ -match '^\.llm-wiki/tools/Test-LlmWiki[^/]*\.ps1$'
 })
 $testInfrastructurePaths = @($routingPaths | Where-Object {
-    $_ -match '(?i)(?:\.csproj|\.fsproj|\.props|\.targets|\.runsettings|package(?:-lock)?\.json|playwright\.config|vitest\.config|jest\.config|Directory\.Build)'
+    $_ -match '(?i)(?:\.csproj|\.fsproj|\.props|\.targets|\.runsettings|package(?:-lock)?\.json|playwright\.config|vitest\.config|jest\.config|Directory\.Build)' -or
+    $_ -match '(?i)(?:^|/)FoodDiary\.Web\.Api\.IntegrationTests/Snapshots/'
 })
 $testOnlyChange = $scopeKnown -and $routingPaths.Count -gt 0 -and $testSourcePaths.Count -eq $routingPaths.Count -and $testInfrastructurePaths.Count -eq 0
 $visualIntent = $visualVocabulary -or $localUiInteractionVocabulary
@@ -100,6 +102,10 @@ $boundaryChangeIntent = $boundaryChangeIntent -or $normalized -match '(сохр�
 $boundaryChangeIntent = $boundaryChangeIntent -or $normalized -match '\b(calculat|recalculat|comput|convert|round)\w*\b.{0,48}\b(calories|nutrition|macros|grams|portions|timestamps|timezones)\b'
 $criticalUiSurfaceReference = $normalized -match '\b(auth|authentication|login|oauth|payment|billing|privacy|security)\s+(dialog|modal|page|form|button|panel|screen)\b'
 $explicitCriticalBoundaryIntent = -not $criticalUiSurfaceReference -and $normalized -match '\b(fix|change|modify|add|remove|replace|migrate|integrate|link|send|store|persist|expose)\w*\b.{0,48}\b(auth|authentication|login|password|credential|token|secret|oauth|payment|billing|subscription|migration|database|provider|webhook|privacy|security)\b'
+$explicitCriticalBehaviorChangeIntent = $affirmativeObjective -match (
+    '\b(?:chang(?:e|ing)|modif(?:y|ying)|alter(?:ing)?|add(?:ing)?|remov(?:e|ing)|replac(?:e|ing)|disabl(?:e|ing)|enabl(?:e|ing))\s+' +
+    '(?:(?:the|current|existing|default)\s+)*(?:auth(?:entication|orization)?|login|sign[- ]in|oauth|password|credentials?|tokens?|secrets?|billing|payments?|subscriptions?|privacy|security|webhooks?)\b'
+) -or $affirmativeObjective -match '\b(?:изменить|заменить|добавить|убрать|удалить|отключить|включить)\s+(?:(?:поведение|механизм|проверку|процесс)\s+)?(?:вход|авторизац|аутентификац|парол|плат[её]ж|оплат|подписк|доступ|токен|секрет)'
 $explicitCriticalIncidentIntent = $normalized -match '\b(bypass|unauthori[sz]ed|privilege escalation|credential leak|token leak|secret leak|data leak|exfiltrat|account takeover)\b'
 $explicitCriticalMutationIntent = $normalized -match '\b(migrate|send|store|persist|expose|delete|rotate|revoke)\w*\b.{0,48}\b(auth|password|credential|token|secret|payment|billing|subscription|database|provider|webhook|privacy|security|data)\b'
 $boundedDataQueryBugIntent = $bugIntent -and
@@ -122,22 +128,27 @@ $visualUiChange = $visualIntent -and $scopeKnown -and $frontendOnly -and -not $b
     @($brief.architectureHealthImpact.dependencyViolations).Count -eq 0
 $visualTiny = $visualUiChange -and $paths.Count -gt 0 -and
     @($paths | Where-Object { $_ -notmatch '\.(?:scss|css)$' }).Count -eq 0
-$criticalIntentForRouting = $criticalIntent -and -not $boundedDataQueryBugIntent
+$criticalIntentForRouting = ($criticalIntent -or $explicitCriticalBehaviorChangeIntent) -and -not $boundedDataQueryBugIntent
 $sensitiveBoundaryChange = $privacyCount -gt 0 -and ($criticalIntentForRouting -or $boundaryChangeIntent)
 $hasCriticalEvidence = -not $visualUiChange -and -not $uiDiscovery -and -not $scopeDiscovery -and ($criticalIntentForRouting -or $sensitiveBoundaryChange -or $databaseMigrationForRouting -or $flags.externalIntegrations -or $flags.configuration)
 # A tooling bug may name the architecture it reports. Require a requested
 # boundary change or structural evidence before escalating that grounded scope.
-$affirmativeObjective = $normalized -replace '\b(?:without|do not|don''t|no changes? to|не меняя|без изменения)\b[^.!?;,]*', ''
 $explicitArchitectureChangeIntent = $affirmativeObjective -match (
     '\b(?:move|moving|transfer(?:ring)?|reassign(?:ing)?|extract(?:ing)?|split(?:ting)?|merg(?:e|ing)|introduc(?:e|ing)|chang(?:e|ing)|redesign(?:ing)?|rewir(?:e|ing)|restructur(?:e|ing))\s+' +
     '(?:(?:a|an|the|existing|new|current|durable|wiki|tooling)\s+)*' +
-    '(?:module ownership|ownership boundar(?:y|ies)|architectur(?:e|al) boundar(?:y|ies)|module topology|dependency graph|project references?|composition root|dependency injection)\b'
+    '(?:module ownership|ownership boundar(?:y|ies)|architectur(?:e|al) boundar(?:y|ies)|module topology|(?:module )?dependency graph|project references?|composition root|dependency injection)\b'
 ) -or $affirmativeObjective -match (
     '\b(?:add(?:ing)?|remov(?:e|ing)|replac(?:e|ing))\s+' +
     '(?:(?:a|an|the|existing|new|current)\s+)*(?:project references?|composition root|dependency injection)\b'
-) -or $affirmativeObjective -match '\b(?:перенести|выделить|разделить|объединить|изменить|перестроить)\s+(?:владение модул|принадлежность модул|границ[уы]|граф зависимост)'
-$hasArchitectureIntentForRouting = $architecturalIntent -and (-not $groundedToolingBug -or $explicitArchitectureChangeIntent)
-$hasArchitecturalEvidence = -not $visualUiChange -and ($hasArchitectureIntentForRouting -or [bool]$brief.decisionContext.reviewRequired -or @($brief.architectureHealthImpact.dependencyViolations).Count -gt 0)
+) -or $affirmativeObjective -match (
+    '\b(?:перенести|выделить|разделить|объединить|изменить|перестроить|убрать|удалить|заменить|добавить)\s+' +
+    '(?:(?:текущ\w*|существующ\w*|нов\w*)\s+)*' +
+    '(?:владение модул|принадлежность модул|границ[уы]|граф зависимост|внедрение зависимост|корень композици|точку композици|ссылк\w* (?:на проект|между проект))'
+)
+$hasStructuralArchitectureEvidence = 'docs/architecture/module-dependencies.json' -in $routingPaths -or
+    @($brief.architectureHealthImpact.dependencyViolations).Count -gt 0
+$hasArchitectureIntentForRouting = $explicitArchitectureChangeIntent -or ($architecturalIntent -and -not $groundedToolingBug)
+$hasArchitecturalEvidence = -not $visualUiChange -and ($hasArchitectureIntentForRouting -or $hasStructuralArchitectureEvidence -or [bool]$brief.decisionContext.reviewRequired)
 $crossCutting = $productionScopes.Count -gt 1 -or @($brief.change.directModules + $brief.change.downstreamModules | Select-Object -Unique).Count -gt 2
 $directModuleCount = @($brief.change.directModules | Select-Object -Unique).Count
 $boundedBugScopes = @('Backend', 'Api', 'Frontend', 'Contracts')
@@ -148,16 +159,22 @@ $boundedCrossLayerBug = $bugIntent -and $scopeKnown -and -not $hasCriticalEviden
 $boundedToolingBug = $groundedToolingBug -and -not $hasCriticalEvidence -and -not $hasArchitecturalEvidence
 $boundedBug = $boundedCrossLayerBug -or $boundedToolingBug
 $maintenanceChange = $scopeKnown -and ($ciMaintenanceIntent -or $dependencyMaintenanceIntent -or $deploymentBuildMaintenanceIntent) -and
-    -not $explicitCriticalIncidentIntent -and -not $explicitCriticalMutationIntent -and -not $boundaryChangeIntent -and
+    -not $explicitCriticalIncidentIntent -and -not $explicitCriticalMutationIntent -and -not $explicitCriticalBehaviorChangeIntent -and
+    -not $boundaryChangeIntent -and -not $explicitArchitectureChangeIntent -and -not $hasStructuralArchitectureEvidence -and
     -not $flags.databaseMigration -and -not $flags.externalIntegrations
 $maintenanceKind = if ($dependencyMaintenanceIntent) { 'dependency-compatibility' } elseif ($deploymentBuildMaintenanceIntent) { 'deployment-build-fix' } else { 'ci-fix' }
 $boundedPatternExtension = $patternExtensionIntent -and $scopeKnown -and -not $explicitCriticalIncidentIntent -and
     -not $flags.externalIntegrations -and -not $flags.configuration -and -not $sensitiveBoundaryChange -and -not $hasArchitecturalEvidence
 $wikiInternal = @($paths | Where-Object { $_ -match '^\.llm-wiki/' }).Count -gt 0
+$documentationCopyedit = $scopeKnown -and $routingPaths.Count -gt 0 -and
+    @($routingPaths | Where-Object { $_ -notmatch '\.md$' }).Count -eq 0 -and
+    $normalized -match '\b(?:typos?|punctuation|spelling|grammar|wording)\b|опечат|пунктуац|орфограф|формулировк' -and
+    -not $explicitCriticalBehaviorChangeIntent -and -not $explicitArchitectureChangeIntent -and -not $hasStructuralArchitectureEvidence
 
 $profile = 'feature'
 if ($repositoryAssessment) { $profile = 'repository-assessment' }
 elseif ($testOnlyChange) { $profile = 'test-only' }
+elseif ($documentationCopyedit) { $profile = 'tiny' }
 elseif ($uiDiscovery) { $profile = 'ui-discovery' }
 elseif ($scopeDiscovery) { $profile = 'scope-discovery' }
 elseif ($maintenanceChange) { $profile = 'maintenance' }
@@ -206,8 +223,13 @@ function Add-Stage([string]$Id, [string]$Purpose, [string]$Command, [bool]$Requi
 }
 
 $escapedObjective = $Objective.Replace("'", "''")
-$pathArgument = if ($paths.Count -gt 0) { " -PlannedPath $(($paths | Select-Object -First $Limit | ForEach-Object { "'$($_.Replace("'", "''"))'" }) -join ',')" } else { '' }
-$changedPathArgument = if ($paths.Count -gt 0) { " -ChangedPath $(($paths | Select-Object -First $Limit | ForEach-Object { "'$($_.Replace("'", "''"))'" }) -join ',')" } else { '' }
+function Format-PathArgument([string[]]$Paths, [string]$Parameter) {
+    if ($Paths.Count -gt 0) {
+        " -$Parameter $(($Paths | ForEach-Object { "'$($_.Replace("'", "''"))'" }) -join ',')"
+    }
+}
+$pathArgument = Format-PathArgument $paths 'PlannedPath'
+$changedPathArgument = Format-PathArgument $paths 'ChangedPath'
 if ($profile -eq 'repository-assessment') {
     Add-Stage 'assessment-map' 'Inventory repository-wide runtime, architecture, privacy, quality, and operational evidence without inventing a feature owner.' "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective' -Compact; ./.llm-wiki/wiki.ps1 topology; ./.llm-wiki/wiki.ps1 privacy -PrivacyCategory all; ./.llm-wiki/wiki.ps1 health -HealthView all" $true 'Each assessment lane has repository-wide evidence or an explicit abstention boundary.'
     Add-Stage 'risk-lanes' 'Inspect security, reliability, concurrency, CI, dependency, hotspot, and test-gap evidence as separate lanes.' "./.llm-wiki/wiki.ps1 security -Query '$escapedObjective'; ./.llm-wiki/wiki.ps1 hotspots; ./.llm-wiki/wiki.ps1 test-gaps; ./.llm-wiki/wiki.ps1 dependencies" $true 'Candidate risks retain their source path, evidence type, and static-versus-runtime limitation.'
@@ -218,14 +240,25 @@ if ($profile -eq 'repository-assessment') {
 } elseif ($profile -eq 'test-only') {
     $coverageBriefCommand = "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$pathArgument -Compact; ./.llm-wiki/wiki.ps1 test-plan -Intent '$escapedObjective'$pathArgument"
     $coverageBriefEvidence = 'Every changed path is test-only, and the behavior under test and runnable focused command are explicit.'
-    if (-not ($routingPaths -match $nodeTestPattern)) {
-        $coverageBriefCommand += "; ./.llm-wiki/wiki.ps1 coverage-plan$pathArgument -Query '$escapedObjective'"
+    $coverageScopes = [ordered]@{
+        Angular = @($routingPaths | Where-Object { $_ -match '^FoodDiary\.Web\.Client/(?!e2e/).+\.ts$' })
+        DotNet = @($routingPaths | Where-Object { $_ -match '\.cs$' })
+    }
+    foreach ($coveragePaths in $coverageScopes.Values | Where-Object Count -gt 0) {
+        $coveragePathArgument = Format-PathArgument $coveragePaths 'PlannedPath'
+        $coverageBriefCommand += "; ./.llm-wiki/wiki.ps1 coverage-plan$coveragePathArgument -Query '$escapedObjective'"
+    }
+    if ($coverageBriefCommand -match 'wiki\.ps1 coverage-plan') {
         $coverageBriefEvidence += ' Coverage execution is reproducible where a collector is configured.'
     }
     Add-Stage 'coverage-brief' 'Identify the behavior under test, the missing assertion, and the focused test command.' $coverageBriefCommand $true $coverageBriefEvidence
     Add-Stage 'test-implementation' 'Add or strengthen assertions and fixtures without weakening existing behavioral guarantees.' '# edit only the grounded test sources and fixtures; review removed or relaxed assertions explicitly' $true 'New assertions prove the intended behavior and no existing assertion, negative case, or invariant is silently weakened.'
     Add-Stage 'focused-verification' 'Run the smallest supported test command that exercises the changed tests.' '# run the required focused commands from test-plan' $true 'The changed tests execute and pass, including the new or strengthened assertion.'
     Add-Stage 'completion' 'Confirm the diff remains test-only, refresh only affected compiled artifacts when stale, and run the resumable affected gate.' './.llm-wiki/wiki.ps1 diff; ./.llm-wiki/wiki.ps1 update -AffectedOnly -Verify' $true 'The final diff remains test-only, affected indexes are current, and resumable verification passes; CI retains full regression coverage.'
+} elseif ($documentationCopyedit) {
+    Add-Stage 'documentation-brief' 'Read the affected prose and its source before editing.' "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$pathArgument -Compact" $true 'The exact wording and its source are identified.'
+    Add-Stage 'implementation' 'Correct the identified prose and check paths, links, and commands it mentions.' '# edit the affected documentation' $true 'The corrected wording agrees with its current source.'
+    Add-Stage 'completion' 'Check the documentation diff and run the fast local gate.' './.llm-wiki/wiki.ps1 diff; ./.llm-wiki/wiki.ps1 verify-fast' $true 'Affected documentation and the fast local gate pass.'
 } elseif ($profile -eq 'ui-discovery') {
     Add-Stage 'research' 'Trace the rendered UI path and confirm the runtime-owning component before risk classification.' "./.llm-wiki/wiki.ps1 ui-trace -Query '$escapedObjective'; ./.llm-wiki/wiki.ps1 research -Intent '$escapedObjective'" $true 'Runtime owner and concrete frontend paths are confirmed.'
     Add-Stage 'reclassify' 'Re-run adaptive classification with grounded paths; do not edit while scope is heuristic.' "./.llm-wiki/wiki.ps1 develop -Intent '$escapedObjective' -PlannedPath '<confirmed frontend path(s)>'" $true 'The grounded route is visual-ui-change or evidence explicitly justifies escalation.'
@@ -250,7 +283,7 @@ if ($profile -eq 'repository-assessment') {
     Add-Stage 'implementation' 'Extend the proven pattern without redesigning its established architecture.' '# mirror the precedent in the grounded target paths and add target-specific regression coverage' $true 'The target follows the precedent and contains only documented deltas.'
     Add-Stage 'focused-verification' 'Run the precedent-equivalent target tests plus changed contract or migration checks.' "./.llm-wiki/wiki.ps1 test-plan -Intent '$escapedObjective'$pathArgument; # run required checks only" $true 'Required target, contract, and migration checks pass.'
     Add-Stage 'completion' 'Confirm bounded parity with the precedent and run the strict affected gate.' './.llm-wiki/wiki.ps1 diff; ./.llm-wiki/wiki.ps1 verify-strict-affected' $true 'The implementation remains precedent-bounded and strict affected verification passes.'
-} elseif ($boundedBug) {
+} elseif ($profile -eq 'bug' -and $boundedBug) {
     $bugBriefCommand = "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$pathArgument -Compact"
     if (-not ($boundedDataQueryBugIntent -or $boundedToolingBug)) {
         $bugBriefCommand += "; ./.llm-wiki/wiki.ps1 trace -Query '$escapedObjective'"
@@ -282,7 +315,7 @@ if ($profile -eq 'visual-ui-change') {
     if ($visualTiny) {
         Add-Stage 'focused-verification' 'Check only the changed stylesheet during visual iteration.' '# run stylelint for the changed stylesheet; defer the production build to the publication gate' $true 'The changed stylesheet passes stylelint.'
     } else {
-        Add-Stage 'focused-verification' 'Derive and run focused component checks, then compile the frontend.' "./.llm-wiki/wiki.ps1 test-plan -Intent '$escapedObjective'; # run the focused component tests; cd FoodDiary.Web.Client && npm run build" $true 'Focused component tests and the production frontend build pass.'
+        Add-Stage 'focused-verification' 'Derive and run focused component checks, then compile the frontend.' "./.llm-wiki/wiki.ps1 test-plan -Intent '$escapedObjective'$pathArgument; # run the focused component tests; cd FoodDiary.Web.Client && npm run build" $true 'Focused component tests and the production frontend build pass.'
     }
     $uploadQa = $normalized -match '(?i)\b(upload|photo|image input|file input)\b|загруз.{0,15}(фото|изображ|файл)'
     $browserCommand = if ($uploadQa) { "./.llm-wiki/wiki.ps1 visual-qa -Url '<local URL>' -FixturePath '<upload fixture>' -TriggerSelector '<optional trigger>' -ResultSelector '<expected result>' -Run" } else { '# use the scoped browser guide to repeat the changed UI scenario; capture its affected viewport, screenshot and console output' }
@@ -326,14 +359,15 @@ if ($presentationOnly) { $reasons.Add('Changed or planned paths form a frontend 
 if ($visualUiChange) { $reasons.Add('Local visual or interactive frontend scope has no API, route, persisted-state, provider, privacy, security, public-contract, or architecture boundary change.') }
 if ($uiDiscovery) { $reasons.Add('Visual intent is not grounded in concrete paths; runtime-owner discovery must precede risk classification.') }
 if ($scopeDiscovery) { $reasons.Add('Feature or bug intent is not grounded in concrete paths; existing-flow research must precede critical classification and workspace creation.') }
-if ($boundedCrossLayerBug) { $reasons.Add('The confirmed bug crosses layers inside one existing module flow without migration, provider, sensitive-data lifecycle, or architecture changes.') }
+if ($profile -eq 'bug' -and $boundedCrossLayerBug) { $reasons.Add('The confirmed bug crosses layers inside one existing module flow without migration, provider, sensitive-data lifecycle, or architecture changes.') }
 if ($boundedToolingBug) { $reasons.Add('The grounded bug is confined to developer tooling and has no confirmed architecture or product boundary change.') }
 if ($maintenanceChange) { $reasons.Add("Concrete diagnostics and paths define a bounded $maintenanceKind maintenance change without runtime contract or architecture changes.") }
 if ($boundedPatternExtension) { $reasons.Add('The objective explicitly extends an existing repository pattern through grounded paths, so compatibility delta and focused parity checks replace design-from-scratch ceremony.') }
 if ($testOnlyChange) { $reasons.Add('Every grounded path is a test source or fixture, so referenced production risks guide coverage but do not classify unchanged production boundaries as critical.') }
 if ($repositoryAssessment) { $reasons.Add('The objective explicitly requests a multi-lane repository assessment, so repository-wide evidence views replace feature-owner path inference.') }
-if ($hasCriticalEvidence) { $reasons.Add('Sensitive, provider, persistence, configuration, or delivery evidence requires the critical workflow.') }
-if ($hasArchitecturalEvidence) { $reasons.Add('Architecture or durable decision evidence requires the architectural workflow.') }
+if ($documentationCopyedit) { $reasons.Add('Grounded Markdown copyediting can be verified against its current documentation sources.') }
+if ($profile -eq 'critical') { $reasons.Add('Sensitive, provider, persistence, configuration, or delivery evidence requires the critical workflow.') }
+if ($profile -eq 'architectural') { $reasons.Add('Architecture or durable decision evidence requires the architectural workflow.') }
 if ($crossCutting -and -not $boundedToolingBug) { $reasons.Add('The inferred change crosses multiple scopes or modules.') }
 if ($requiresPathDiscovery) { $reasons.Add('Concrete implementation paths are not grounded yet; research must discover them before risk can be trusted.') }
 

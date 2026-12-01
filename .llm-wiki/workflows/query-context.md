@@ -301,9 +301,12 @@ MCP distinguishes how Wiki selects tests from a request to locate those tests.
 Graph-only test planning recognizes `.test.mjs` and `.test.cjs` consumers as well
 as JavaScript, TypeScript, C# and PowerShell tests. With an exact `plannedPath`,
 `get_development_context` reports its brief and test-plan inputs in
-`planningScopePaths`. Ranked search results remain available for navigation. An
-explicit flow request can add paths reachable from the file through indexed
-links. Run the listed test commands to establish execution evidence.
+`planningScopePaths`. A file anchors the scope, including workspace files such as
+`Dockerfile` and `.slnx`. A directory keeps only matches inside that directory
+and provides runnable checks when the query asks for tests. Ranked search results
+remain available for navigation. An explicit flow request can add paths reachable
+from the starting scope through indexed links. Run the listed test commands to
+establish execution evidence.
 
 ## Compact lookup and exact identities
 

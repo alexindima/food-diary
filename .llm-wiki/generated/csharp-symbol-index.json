@@ -36543,7 +36543,7 @@
       "implementation": "NodeTaskToolExecutor",
       "lifetime": "Singleton",
       "path": "FoodDiary.Development.Mcp/Program.cs",
-      "line": 116
+      "line": 122
     },
     {
       "service": "IEmailVerificationNotifier",

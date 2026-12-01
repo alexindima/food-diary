@@ -34,6 +34,29 @@ try {
         (@($declaredTrace.impact.paths) -join ',') -ne 'Command.cs,Handler.cs' -or @($declaredTrace.directConsumers).Count -ne 0) {
         throw 'Trace must include a resolved request declaration in impact paths without treating it as a consumer.'
     }
+    $repositories = @'
+public interface ITraceRepository {}
+public interface ISecondaryTracePort {}
+public interface ITraceStore {}
+public sealed class TraceRepository(ITraceStore store) :
+    ISecondaryTracePort,
+    ITraceRepository {}
+public sealed class TraceStore : ITraceStore {}
+public abstract class AbstractTraceRepository : ITraceRepository {}
+'@
+    [IO.File]::WriteAllText((Join-Path $fixtureRepository 'Repositories.cs'), $repositories, [Text.UTF8Encoding]::new($false))
+    $testSupport = Join-Path $fixtureRepository 'Tooling/FoodDiary.Testing'
+    $null = New-Item -ItemType Directory -Path $testSupport -Force
+    [IO.File]::WriteAllText((Join-Path $testSupport 'TestTraceRepository.cs'), 'public sealed class TestTraceRepository : ITraceRepository {}', [Text.UTF8Encoding]::new($false))
+    $repositoryTrace = & (Join-Path $fixtureTools 'Find-LlmWikiTrace.ps1') -Query TraceScope -Format Json | ConvertFrom-Json
+    if ((@($repositoryTrace.implementations.implementation) -join ',') -ne 'TraceRepository' -or
+        @($repositoryTrace.unresolvedDependencies) -contains 'ITraceRepository') {
+        throw 'Semantic trace must resolve a later multiline interface to its concrete production implementation only.'
+    }
+    $storeTrace = @($repositoryTrace.nestedDependencies | Where-Object contract -eq 'ITraceStore')
+    if ($storeTrace.Count -ne 1 -or (@($storeTrace[0].implementations.implementation) -join ',') -ne 'TraceStore') {
+        throw 'Semantic trace must retain the concrete nested implementation after resolving the multiline interface.'
+    }
 } finally {
     $resolvedFixture = [IO.Path]::GetFullPath($scopeFixture)
     $fixtureParent = [IO.Path]::GetFullPath((Get-LlmWikiSmokeSandboxRoot -RepositoryRoot $repositoryRoot)).TrimEnd('\', '/')

@@ -1173,14 +1173,14 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "ae49d451c200447ce34fbc6dc48eaa574913ae0e911d2f5658437aa6d41c33df",
-          "reviewReason": "The exact-file MCP scope is documented and covered by direct and indexed-flow regressions. Adaptive tooling routes and Node tests have focused fixtures. The test planner still discovers tests once per request and now reads project ownership and command manifests from the selected revision. The scoped index and publication verification rules still apply."
+          "sha256": "c52550f0514282304fc867cf318b5e22570a8cd69f8e7bea61b465cfec0c5b86",
+          "reviewReason": "The scoped brief retains its authoritative paths. Test discovery now maps the selected tests to their owning runners and coverage commands while preserving revision checks. Exact trace and routing fixtures cover the reviewed changes. The existing index and publication verification rules continue to apply."
         }
       ],
-      "reason": "The exact-file MCP scope is documented and covered by direct and indexed-flow regressions. Adaptive tooling routes and Node tests have focused fixtures. The test planner still discovers tests once per request and now reads project ownership and command manifests from the selected revision. The scoped index and publication verification rules still apply.",
+      "reason": "The scoped brief retains its authoritative paths. Test discovery now maps the selected tests to their owning runners and coverage commands while preserving revision checks. Exact trace and routing fixtures cover the reviewed changes. The existing index and publication verification rules continue to apply.",
       "baseRef": "HEAD",
-      "gitHead": "470af3d1ff76b6d2dc2bad75569aa42881a6741a",
-      "reviewedAtUtc": "2026-12-01T20:21:17.5367078Z"
+      "gitHead": "8baeab2520fecd4119e3f7271d957ee9db75ece1",
+      "reviewedAtUtc": "2026-12-01T21:00:47.4929071Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1643,19 +1643,19 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "ae49d451c200447ce34fbc6dc48eaa574913ae0e911d2f5658437aa6d41c33df",
-          "reviewReason": "The exact-file MCP scope is documented and covered by direct and indexed-flow regressions. Adaptive tooling routes and Node tests have focused fixtures. The test planner still discovers tests once per request and now reads project ownership and command manifests from the selected revision. The scoped index and publication verification rules still apply."
+          "sha256": "c52550f0514282304fc867cf318b5e22570a8cd69f8e7bea61b465cfec0c5b86",
+          "reviewReason": "The scoped brief retains its authoritative paths. Test discovery now maps the selected tests to their owning runners and coverage commands while preserving revision checks. Exact trace and routing fixtures cover the reviewed changes. The existing index and publication verification rules continue to apply."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
-          "sha256": "7a786f44e0d10c3719367f07ae01c7060b756908e95853c87c42483fe03b1cb9",
-          "reviewReason": "The exact-file MCP scope is documented and covered by direct and indexed-flow regressions. Adaptive tooling routes and Node tests have focused fixtures. The test planner still discovers tests once per request and now reads project ownership and command manifests from the selected revision. The scoped index and publication verification rules still apply."
+          "sha256": "209399753245d3a71634d3b6d307ba84bc8a770d08e5b891ccc15a62deac71f3",
+          "reviewReason": "The scoped brief retains its authoritative paths. Test discovery now maps the selected tests to their owning runners and coverage commands while preserving revision checks. Exact trace and routing fixtures cover the reviewed changes. The existing index and publication verification rules continue to apply."
         }
       ],
-      "reason": "The exact-file MCP scope is documented and covered by direct and indexed-flow regressions. Adaptive tooling routes and Node tests have focused fixtures. The test planner still discovers tests once per request and now reads project ownership and command manifests from the selected revision. The scoped index and publication verification rules still apply.",
+      "reason": "The scoped brief retains its authoritative paths. Test discovery now maps the selected tests to their owning runners and coverage commands while preserving revision checks. Exact trace and routing fixtures cover the reviewed changes. The existing index and publication verification rules continue to apply.",
       "baseRef": "HEAD",
-      "gitHead": "470af3d1ff76b6d2dc2bad75569aa42881a6741a",
-      "reviewedAtUtc": "2026-12-01T20:21:17.8484525Z"
+      "gitHead": "8baeab2520fecd4119e3f7271d957ee9db75ece1",
+      "reviewedAtUtc": "2026-12-01T21:00:47.7804675Z"
     },
     {
       "pageId": "workflow-task-contract",

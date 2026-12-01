@@ -8,21 +8,32 @@ param(
 $ErrorActionPreference = 'Stop'
 $wikiRoot = Split-Path -Parent $PSScriptRoot
 $repositoryRoot = (Resolve-Path (Join-Path $wikiRoot '..')).Path
-$paths = @($ProposedPath | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) } | ForEach-Object { ([string]$_).Replace('\', '/') } | Sort-Object -Unique)
+$paths = @($ProposedPath | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) } | ForEach-Object { ([string]$_).Replace('\', '/') -replace '^\./', '' } | Sort-Object -Unique)
 if ($paths.Count -eq 0) { throw "coverage-plan requires -PlannedPath for the test or production source under investigation." }
+if (@($paths | Where-Object { [IO.Path]::IsPathRooted($_) -or $_ -match '(^|/)\.\.(/|$)' }).Count -gt 0) { throw 'Coverage paths must be relative to the repository root.' }
 . (Join-Path $PSScriptRoot 'LlmWikiFrontendTestRunner.ps1')
 $browserPaths = @($paths | Where-Object { $_ -match '^FoodDiary\.Web\.Client/e2e/.+\.spec\.ts$' })
 if ($browserPaths.Count -gt 0) {
     if ($browserPaths.Count -ne $paths.Count) { throw 'Request separate browser-scenario and unit-coverage plans.' }
     $package = Get-Content -LiteralPath (Join-Path $repositoryRoot 'FoodDiary.Web.Client/package.json') -Raw | ConvertFrom-Json
-    $plans = @($browserPaths | ForEach-Object {
-        $check = Get-LlmWikiFrontendBrowserCheck -RepositoryRoot $repositoryRoot -Path $_ -Package $package
-        [pscustomobject]@{ scope = @{ paths = @($_); framework = 'playwright' }; commands = @{ focusedTest = $check.command; coverage = $null }; commandEvidence = $check.commandEvidence }
+    $checks = @(foreach ($path in $browserPaths) {
+        [pscustomobject]@{ path = $path; check = Get-LlmWikiFrontendBrowserCheck -RepositoryRoot $repositoryRoot -Path $path -Package $package -AllowLiveSuite }
     })
-    $result = @{ schemaVersion = 1; scope = @{ paths = $paths; query = $Query; framework = 'playwright' }; plans = $plans; commands = $(if ($plans.Count -eq 1) { $plans[0].commands } else { $null }); notes = @('These browser scenarios have a verified Playwright runner but no configured code-coverage collector. Use an Angular unit-test coverage plan for source coverage; browser execution alone does not prove it.') }
+    $plans = @(foreach ($group in @($checks | Group-Object { $_.check.command })) {
+        $check = $group.Group[0].check
+        $isSuite = $check.browserGranularity -eq 'suite'
+        $commands = if ($isSuite) { @{ focusedTest = $null; suiteTest = $check.command; coverage = $null } } else { @{ focusedTest = $check.command; coverage = $null } }
+        [pscustomobject]@{ scope = @{ paths = @($group.Group.path); framework = 'playwright'; granularity = $check.browserGranularity; optIn = $isSuite }; commands = $commands; commandEvidence = $check.commandEvidence }
+    })
+    $notes = @('These browser scenarios have a verified Playwright runner but no configured code-coverage collector. Use an Angular unit-test coverage plan for source coverage; browser execution alone does not prove it.')
+    if (@($plans | Where-Object { $_.scope.optIn }).Count -gt 0) { $notes += 'The owned client-live launcher is opt-in, prepares a synthetic runtime by default, and runs its whole suite without a spec filter.' }
+    $result = @{ schemaVersion = 1; scope = @{ paths = $paths; query = $Query; framework = 'playwright' }; plans = $plans; commands = $(if ($plans.Count -eq 1) { $plans[0].commands } else { $null }); notes = $notes }
     if ($Format -eq 'Json') { $result | ConvertTo-Json -Depth 10; return }
-    foreach ($plan in $plans) { Write-Host "Browser scenario: $($plan.commands.focusedTest)" }
-    Write-Host $result.notes[0]
+    foreach ($plan in $plans) {
+        if ($plan.scope.optIn) { Write-Host "Opt-in browser suite: $($plan.commands.suiteTest)" }
+        else { Write-Host "Browser scenario: $($plan.commands.focusedTest)" }
+    }
+    $result.notes | ForEach-Object { Write-Host $_ }
     return
 }
 
@@ -63,10 +74,14 @@ if ($frontendPaths.Count -gt 0) {
 
 function Find-NearestProject([string]$RelativePath) {
     $candidate = Join-Path $repositoryRoot $RelativePath
-    $directory = if (Test-Path -LiteralPath $candidate -PathType Leaf) { Split-Path -Parent $candidate } else { $candidate }
-    while ($directory -and $directory.StartsWith($repositoryRoot, [StringComparison]::OrdinalIgnoreCase)) {
-        $project = Get-ChildItem -LiteralPath $directory -Filter '*.csproj' -File -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($project) { return $project.FullName }
+    $item = Get-Item -LiteralPath $candidate -ErrorAction Stop
+    if ($item -is [IO.FileInfo] -and $item.Extension -eq '.csproj') { return $item.FullName }
+    $directory = if ($item -is [IO.FileInfo]) { $item.DirectoryName } else { $item.FullName }
+    $rootPrefix = $repositoryRoot.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
+    while ($directory -and $directory.StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+        $projects = @(Get-ChildItem -LiteralPath $directory -Filter '*.csproj' -File -ErrorAction SilentlyContinue)
+        if ($projects.Count -gt 1) { throw "Multiple projects own '$RelativePath'. Include an explicit test project path." }
+        if ($projects.Count -eq 1) { return $projects[0].FullName }
         $parent = Split-Path -Parent $directory
         if ($parent -eq $directory) { break }
         $directory = $parent
@@ -74,39 +89,80 @@ function Find-NearestProject([string]$RelativePath) {
     return $null
 }
 
-$testSource = @($paths | Where-Object { $_ -match '(^|/)tests/|Tests?\.cs$' } | Select-Object -First 1)
-$testProject = if ($testSource.Count -gt 0) { Find-NearestProject $testSource[0] } else { $null }
-if (-not $testProject) {
-    throw 'coverage-plan could not infer a test project. Include the exact test file in -PlannedPath.'
+$powerShellTests = @($paths | Where-Object { $_ -cmatch '^(?:\.llm-wiki/tools|scripts)/Test-[A-Za-z0-9_.-]+\.ps1$' })
+$nodeTests = @($paths | Where-Object { $_ -cmatch '^(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.(?:spec|test)\.[cm]?js$' -and $_ -notmatch '(^|/)(?:node_modules|\.artifacts|bin|obj|dist|coverage)(/|$)' })
+$scriptPlans = @(foreach ($path in $powerShellTests) {
+    if (-not [IO.File]::Exists((Join-Path $repositoryRoot $path))) { throw "PowerShell test does not exist: $path" }
+    [pscustomobject]@{ scope = @{ paths = @($path); framework = 'powershell' }; commands = @{ focusedTest = "pwsh -NoProfile -File $path"; coverage = $null } }
 }
-$testProjectRelative = $testProject.Substring($repositoryRoot.Length).TrimStart('\', '/').Replace('\', '/')
-$sourceText = if ($testSource.Count -gt 0 -and (Test-Path -LiteralPath (Join-Path $repositoryRoot $testSource[0]) -PathType Leaf)) { [IO.File]::ReadAllText((Join-Path $repositoryRoot $testSource[0])) } else { '' }
-$namespace = if ($sourceText -match '(?m)^namespace\s+([^;\s]+)') { $Matches[1] } else { '' }
-$class = if ($sourceText -match '(?m)\bclass\s+([A-Za-z_][A-Za-z0-9_]*)') { $Matches[1] } else { '' }
-$fullyQualifiedFilter = @($namespace, $class | Where-Object { $_ }) -join '.'
-$testFilter = if ($fullyQualifiedFilter) { " --filter `"FullyQualifiedName~$fullyQualifiedFilter`"" } else { '' }
-$resultRoot = '.artifacts/coverage-investigation'
-$targetArguments = "test `"$testProjectRelative`" --no-restore$testFilter"
-$isIntegration = $testProjectRelative -match '(?i)IntegrationTests'
-$result = [pscustomobject][ordered]@{
-    schemaVersion = 1
-    scope = [pscustomobject][ordered]@{ paths = $paths; query = $Query; testProject = $testProjectRelative; testFilter = $fullyQualifiedFilter; integration = $isIntegration }
-    commands = [pscustomobject][ordered]@{
-        focusedTest = "dotnet test `"$testProjectRelative`" --no-restore$testFilter"
-        xplatCoverage = "dotnet test `"$testProjectRelative`" --no-restore$testFilter --settings coverage.runsettings --collect:`"XPlat Code Coverage`" --results-directory `"$resultRoot/xplat`""
-        dotCover = "dotCover cover --target-executable=dotnet --target-arguments='$targetArguments' --target-working-directory='$repositoryRoot' --output='$resultRoot/dotcover.dcvr' --report-type=DetailedXML --exclude-assemblies='*.Tests;*.IntegrationTests'"
+if ($nodeTests.Count -gt 0) {
+    foreach ($path in $nodeTests) {
+        $sourceText = [IO.File]::ReadAllText((Join-Path $repositoryRoot $path))
+        if ($sourceText -cnotmatch '(?m)^[ \t]*(?:import[ \t]+(?:[^''";]*?\bfrom\s*)?|(?:(?:const|let|var)\s+[^;=]+=\s*)?require\s*\(\s*)[''"]node:test[''"]') {
+            throw "No verified Node built-in test runner owns '$path'."
+        }
     }
+    [pscustomobject]@{ scope = @{ paths = $nodeTests; framework = 'node' }; commands = @{ focusedTest = "node --test $($nodeTests -join ' ')"; coverage = $null } }
+})
+
+$dotNetSources = @($paths | Where-Object { $_ -notin $powerShellTests -and $_ -notin $nodeTests -and $_ -match '(^|/)tests(?:/|$)|Tests?\.cs$' })
+$dotNetTargets = @(foreach ($path in $dotNetSources) {
+    $project = Find-NearestProject $path
+    if (-not $project) { throw "No test project owns '$path'." }
+    $sourceText = if ($path -match '\.cs$') { [IO.File]::ReadAllText((Join-Path $repositoryRoot $path)) } else { '' }
+    $namespace = if ($sourceText -match '(?m)^\s*namespace\s+([^;{\s]+)') { $Matches[1] } else { '' }
+    $class = if ($sourceText -match '(?m)\bclass\s+([A-Za-z_][A-Za-z0-9_]*)') { $Matches[1] } else { '' }
+    [pscustomobject]@{
+        path = $path
+        project = $project.Substring($repositoryRoot.Length).TrimStart('\', '/').Replace('\', '/')
+        testType = $(if ($class) { @($namespace, $class | Where-Object { $_ }) -join '.' } else { '' })
+    }
+})
+$projectGroups = @($dotNetTargets | Group-Object project)
+$dotNetPlans = @(foreach ($group in $projectGroups) {
+    $testProject = $group.Name
+    $testTypes = @($group.Group.testType | Where-Object { $_ } | Sort-Object -Unique)
+    $testFilter = if ($testTypes.Count -gt 0 -and '' -notin $group.Group.testType) {
+        $expression = ($testTypes | ForEach-Object { "FullyQualifiedName~$_" }) -join '|'
+        " --filter `"$expression`""
+    } else { '' }
+    $targetArguments = "test `"$testProject`" --no-restore$testFilter"
+    $resultRoot = '.artifacts/coverage-investigation'
+    $projectSuffix = if ($projectGroups.Count -gt 1) { '-' + ($testProject -replace '\.csproj$', '' -replace '[^A-Za-z0-9.-]+', '-') } else { '' }
+    [pscustomobject][ordered]@{
+        scope = [ordered]@{ paths = @($group.Group.path); framework = 'dotnet'; testProject = $testProject; testFilter = $(if ($testFilter) { $testTypes -join '|' } else { '' }); integration = $testProject -match 'IntegrationTests' }
+        commands = [ordered]@{
+            focusedTest = "dotnet $targetArguments"
+            xplatCoverage = "dotnet $targetArguments --settings coverage.runsettings --collect:`"XPlat Code Coverage`" --results-directory `"$resultRoot/xplat$projectSuffix`""
+            dotCover = "dotCover cover --target-executable=dotnet --target-arguments='$targetArguments' --target-working-directory='$repositoryRoot' --output='$resultRoot/dotcover$projectSuffix.dcvr' --report-type=DetailedXML --exclude-assemblies='*.Tests;*.IntegrationTests'"
+        }
+    }
+})
+$plans = @($dotNetPlans + $scriptPlans)
+if ($plans.Count -eq 0) { throw 'coverage-plan could not infer a test runner. Include the exact test file in -PlannedPath.' }
+$frameworks = @($plans.scope.framework | Sort-Object -Unique)
+$scope = [ordered]@{ paths = $paths; query = $Query; framework = $(if ($frameworks.Count -eq 1) { $frameworks[0] } else { 'mixed' }) }
+if ($plans.Count -eq 1 -and $dotNetPlans.Count -eq 1) {
+    foreach ($key in @('testProject', 'testFilter', 'integration')) { $scope[$key] = $plans[0].scope[$key] }
+}
+$result = [ordered]@{
+    schemaVersion = 1; scope = $scope; plans = $plans
+    commands = $(if ($plans.Count -eq 1) { $plans[0].commands } else { $null })
     notes = @(
-        'Run from the repository root; target-working-directory is explicit so dotCover resolves project and settings paths consistently.'
-        'Build or restore first when --no-restore is not valid for the current checkout.'
-        $(if ($isIntegration) { 'This is an integration-test project: start its required infrastructure and preserve its normal environment/configuration.' } else { 'The test filter is derived from the supplied test type; remove it only when wider project coverage is intentional.' })
-        'Coverage proves execution, not assertion quality; inspect the uncovered production lines and mutation/branch behavior separately.'
+        'Run each plan from the repository root.'
+        $(if ($dotNetPlans.Count -gt 0) { 'Build or restore first when --no-restore is not valid. .NET coverage uses the repository settings; dotCover uses an explicit target working directory.' })
+        $(if (@($dotNetPlans | Where-Object { $_.scope.integration }).Count -gt 0) { 'Start the required infrastructure before running integration tests.' })
+        $(if ($scriptPlans.Count -gt 0) { 'PowerShell and Node commands run the selected tests. No repository coverage collector is configured for these plans.' })
+        'Coverage proves execution, not assertion quality; inspect uncovered production lines and mutation/branch behavior separately.'
     )
 }
-
-if ($Format -eq 'Json') { $result | ConvertTo-Json -Depth 8; return }
-Write-Host "Coverage plan: $testProjectRelative$(if ($fullyQualifiedFilter) { " [$fullyQualifiedFilter]" } else { '' })"
-Write-Host "Focused: $($result.commands.focusedTest)"
-Write-Host "XPlat:   $($result.commands.xplatCoverage)"
-Write-Host "dotCover: $($result.commands.dotCover)"
+if ($Format -eq 'Json') { $result | ConvertTo-Json -Depth 10; return }
+foreach ($plan in $plans) {
+    Write-Host "Test plan [$($plan.scope.framework)]: $($plan.scope.paths -join ', ')"
+    Write-Host "Focused: $($plan.commands.focusedTest)"
+    if ($plan.scope.framework -eq 'dotnet') {
+        Write-Host "XPlat:   $($plan.commands.xplatCoverage)"
+        Write-Host "dotCover: $($plan.commands.dotCover)"
+    }
+}
 foreach ($note in $result.notes) { Write-Host " - $note" }

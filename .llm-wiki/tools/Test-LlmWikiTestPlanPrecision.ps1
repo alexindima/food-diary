@@ -32,10 +32,93 @@ for ($index = 0; $index -lt $nodePlans.Count; $index++) {
         throw 'A Node-only test plan advertised incorrect runtime prerequisites.'
     }
 }
+$nodeDirectoryPlan = & $tool @toolingArguments -ProposedPath @('scripts/ai', $nodeSource) `
+    -Intent 'Find native Node tests for the task workspace tooling' -Limit 12 -Format Json | ConvertFrom-Json
+if (@($nodeDirectoryPlan.focusedTestDetails | Where-Object {
+        $_.path -eq $nodeTest -and $_.reason -eq 'direct-node-test-owner'
+    }).Count -ne 1 -or
+    @($nodeDirectoryPlan.commands | Where-Object {
+        $_.id -eq 'focused-node' -and $_.command -match "(?:^| )$([regex]::Escape($nodeTest))(?: |$)"
+    }).Count -ne 1) {
+    throw 'The planned Node directory displaced the owning test for the exact source file.'
+}
 $emptyPlanText = & $tool @toolingArguments -ChangedPath 'README.md' -Format Text 6>&1 | Out-String
 if ($emptyPlanText -notmatch 'No focused verification was discovered' -or $emptyPlanText -notmatch 'API compatibility baseline unavailable') {
     throw 'Text test-plan hid actionable warnings from the JSON result.'
 }
+
+$webmcpSpecs = @(Get-ChildItem -LiteralPath (Join-Path $repositoryRoot 'FoodDiary.Web.Client/projects/fd-webmcp/src/lib') -File -Filter '*.spec.ts' |
+    Sort-Object Name | Select-Object -First 5 |
+    ForEach-Object { $_.FullName.Substring($repositoryRoot.Length + 1).Replace('\', '/') })
+if ($webmcpSpecs.Count -ne 5) { throw 'The mixed Angular fixture requires five tracked WebMCP specs.' }
+$clientSpec = 'FoodDiary.Web.Client/src/app/interceptor/auth.interceptor.spec.ts'
+$mixedAngularSpecs = $webmcpSpecs + $clientSpec
+$mixedAngularArguments = @{} + $toolingArguments
+$mixedAngularArguments.DiffInput = [pscustomobject]@{
+    scopes = @('Frontend', 'Tests'); modules = @(); focusedTests = @(); recommendedChecks = @(); changedPaths = $mixedAngularSpecs
+}
+$mixedAngular = & $tool @mixedAngularArguments -ChangedPath $mixedAngularSpecs -Format Json | ConvertFrom-Json
+foreach ($spec in $mixedAngularSpecs) {
+    $include = '--include=' + $spec.Substring('FoodDiary.Web.Client/'.Length)
+    $script = if ($spec -eq $clientSpec) { 'test:ci:app' } else { 'test:ci:webmcp' }
+    if (@($mixedAngular.commands | Where-Object {
+        $_.source -eq 'focused-test' -and $_.command.Contains("npm run $script -- ") -and $_.command.Contains($include)
+    }).Count -ne 1) {
+        throw "A selected Angular spec has no focused command: $spec"
+    }
+}
+if (@($mixedAngular.commands | Where-Object source -eq 'consumer-graph').Count -gt 0) {
+    throw 'Angular test-only declarations were inferred as C# consumers.'
+}
+$webmcpSatisfied = & $tool @mixedAngularArguments -ChangedPath $webmcpSpecs[0] -ExecutedCheck 'cd FoodDiary.Web.Client && npm run verify' -Format Json | ConvertFrom-Json
+$webmcpCheck = @($webmcpSatisfied.commands | Where-Object { $_.command -match 'npm run test:ci:webmcp\b' })
+if ($webmcpCheck.Count -ne 1 -or $webmcpCheck[0].status -ne 'satisfied' -or $webmcpCheck[0].receipt.source -ne 'executedChecksCoverage') {
+    throw 'The verified frontend aggregate did not satisfy the focused WebMCP runner.'
+}
+
+$testProject = 'Tooling/tests/FoodDiary.Development.Mcp.Tests/FoodDiary.Development.Mcp.Tests.csproj'
+$changedProjectPlan = & $tool @toolingArguments -ChangedPath $testProject -Format Json | ConvertFrom-Json
+$plannedProjectPlan = & $tool @toolingArguments -ProposedPath $testProject -Format Json | ConvertFrom-Json
+$projectDiffArguments = @{} + $toolingArguments
+$projectDiffArguments.DiffInput = [pscustomobject]@{ scopes = @('Tests'); modules = @(); focusedTests = @(); recommendedChecks = @(); changedPaths = @($testProject) }
+$inferredProjectPlan = & $tool @projectDiffArguments -Format Json | ConvertFrom-Json
+foreach ($projectPlan in @($changedProjectPlan, $plannedProjectPlan, $inferredProjectPlan)) {
+    if (@($projectPlan.commands | Where-Object { $_.command -eq "dotnet test $testProject --no-restore" -and $_.priority -eq 'required' }).Count -ne 1) {
+        throw 'A changed or planned test project lacks its required owning command.'
+    }
+}
+$solutionPlan = & $tool @toolingArguments -ProposedPath 'FoodDiary.slnx' -Format Json | ConvertFrom-Json
+$architectureProject = 'Tooling/tests/FoodDiary.ArchitectureTests/FoodDiary.ArchitectureTests.csproj'
+foreach ($testClass in @('ProjectDependencyMatrixTests', 'SolutionModuleFolderTests')) {
+    if ("Tooling/tests/FoodDiary.ArchitectureTests/$testClass.cs" -notin $solutionPlan.focusedTestFiles -or
+        @($solutionPlan.commands | Where-Object {
+            $_.priority -eq 'required' -and $_.command -eq "dotnet test $architectureProject --filter FullyQualifiedName~$testClass --no-restore"
+        }).Count -ne 1) {
+        throw "The solution scope did not select its focused $testClass check."
+    }
+}
+$powerShellSpec = '.llm-wiki/tools/Test-LlmWikiAdaptiveWorkflow.ps1'
+$powerShellPlan = & $tool @toolingArguments -ChangedPath $powerShellSpec -Format Json | ConvertFrom-Json
+if ($powerShellSpec -notin @($powerShellPlan.focusedTestFiles) -or
+    @($powerShellPlan.commands | Where-Object { $_.command -eq "pwsh -NoProfile -File $powerShellSpec" -and $_.priority -eq 'required' }).Count -ne 1) {
+    throw 'The exact PowerShell test did not get a focused command.'
+}
+$powerShellOwner = '.llm-wiki/tools/Get-LlmWikiAdaptiveWorkflow.ps1'
+$companionPlan = & $tool @toolingArguments -ChangedPath $powerShellOwner -Format Json | ConvertFrom-Json
+if (@($companionPlan.focusedTestDetails | Where-Object { $_.path -eq $powerShellSpec -and $_.reason -eq 'direct-powershell-test-owner' }).Count -ne 1 -or
+    @($companionPlan.commands | Where-Object { $_.command -eq "pwsh -NoProfile -File $powerShellSpec" -and $_.priority -eq 'required' }).Count -ne 1) {
+    throw 'The existing PowerShell companion did not get a focused command.'
+}
+$liveBrowserSpec = 'FoodDiary.Web.Client/e2e/client-live/persistence.spec.ts'
+$liveBrowserPlan = & $tool @toolingArguments -ChangedPath $liveBrowserSpec -Format Json | ConvertFrom-Json
+$liveBrowserChecks = @($liveBrowserPlan.commands | Where-Object source -eq 'browser-suite')
+if ($liveBrowserChecks.Count -ne 1 -or
+    $liveBrowserChecks[0].command -ne 'cd FoodDiary.Web.Client && npm run test:e2e:client:live' -or
+    $liveBrowserChecks[0].browserGranularity -ne 'suite' -or $liveBrowserChecks[0].priority -ne 'contextual' -or
+    ($liveBrowserPlan.warnings -join ' ') -notmatch 'runner accepts no spec argument') {
+    throw 'The explicit live browser path did not produce a clearly scoped, opt-in browser suite.'
+}
+
 $historyFixtureBase = [IO.Path]::GetTempPath()
 $historyFixture = [IO.Path]::GetFullPath((Join-Path $historyFixtureBase ("llm-wiki-node-history-" + [guid]::NewGuid().ToString('N'))))
 if ((Split-Path -Parent $historyFixture) -ne $historyFixtureBase.TrimEnd('\', '/')) { throw 'Unexpected Node history fixture path.' }

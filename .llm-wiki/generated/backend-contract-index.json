@@ -70764,7 +70764,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.Development.Mcp/Program.cs",
       "isTest": false,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "IChangeSetSnapshotService",
@@ -150628,7 +150628,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.Development.Mcp/Program.cs",
       "isTest": false,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "IWikiCommandExecutor",
@@ -150693,7 +150693,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.Development.Mcp/Program.cs",
       "isTest": false,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "IWikiContextSearch",
@@ -150771,7 +150771,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/WikiQueryServiceTests.FlowScope.cs",
       "isTest": true,
-      "referenceCount": 8
+      "referenceCount": 12
     },
     {
       "contract": "IWikiFlowScopeSearch",

@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('All', 'Routing', 'Experience')]
+    [ValidateSet('All', 'Routing', 'RouteGuidance', 'Experience')]
     [string]$Group = 'All'
 )
 
@@ -18,12 +18,79 @@ function Get-AdaptiveIds([object[]]$Items) {
     @($Items | ForEach-Object { if ($null -ne $_ -and $_.PSObject.Properties['id']) { [string]$_.id } } | Where-Object { $_ })
 }
 
+$adaptiveTool = Join-Path $PSScriptRoot 'Get-LlmWikiAdaptiveWorkflow.ps1'
+if ($Group -in @('All', 'Routing', 'RouteGuidance')) {
+    $loginStyle = 'FoodDiary.Web.Client/src/app/features/auth/pages/mobile-login/mobile-login.scss'
+    foreach ($objective in @('Fix the login page button border radius', 'Adjust the login page button border radius')) {
+        $route = & $adaptiveTool -Objective $objective -ProposedPath $loginStyle -Format Json | ConvertFrom-Json
+        Assert-Adaptive ($route.workflowVariant -eq 'visual-tiny' -and $route.nextAction.id -eq 'visual-brief' -and
+            (@(Get-AdaptiveIds @($route.stages | Where-Object required)) -join ',') -eq 'visual-brief,implementation,focused-verification,browser-evidence,completion' -and
+            ($route.stages | Where-Object id -eq 'focused-verification').command -match 'stylelint' -and
+            ($route.stages | Where-Object id -eq 'completion').command -match 'verify-strict-affected') "The visual route did not preserve focused browser and stylesheet verification: $objective"
+    }
+
+    $loginController = 'Modules/Identity/Presentation/Features/Auth/Controllers/AuthSessionController.cs'
+    $loginChange = & $adaptiveTool -Objective 'Fix the analyzer warning and change login behavior to reject expired credentials' -ProposedPath $loginController -Format Json | ConvertFrom-Json
+    Assert-Adaptive ($loginChange.profile -eq 'critical' -and $loginChange.requiresWorkspace -and $loginChange.requiresDesign -and
+        'checkpoint' -in @(Get-AdaptiveIds $loginChange.stages)) 'An analyzer warning hid an explicit critical login behavior change.'
+    $graphChange = & $adaptiveTool -Objective 'Fix the CI warning by changing the module dependency graph' -ProposedPath 'docs/architecture/module-dependencies.json' -Format Json | ConvertFrom-Json
+    Assert-Adaptive ($graphChange.profile -eq 'architectural' -and $graphChange.requiresWorkspace -and
+        'checkpoint' -in @(Get-AdaptiveIds $graphChange.stages)) 'A CI warning hid a structural module graph change.'
+    $analyzerChange = & $adaptiveTool -Objective 'Fix analyzer MA0004 diagnostic in one project' -ProposedPath 'Directory.Build.props' -Format Json | ConvertFrom-Json
+    Assert-Adaptive ($analyzerChange.profile -eq 'maintenance' -and -not $analyzerChange.requiresWorkspace -and
+        -not $analyzerChange.requiresDesign) 'Routine analyzer configuration lost the focused maintenance route.'
+    $authAnalyzerChange = & $adaptiveTool -Objective 'Fix the analyzer warning in authentication code by adding StringComparer.Ordinal' -ProposedPath $loginController -Format Json | ConvertFrom-Json
+    Assert-Adaptive ($authAnalyzerChange.profile -eq 'maintenance' -and -not $authAnalyzerChange.requiresWorkspace) 'Referring to the existing auth code escalated an ordinary analyzer fix.'
+
+    $compositionRoot = 'FoodDiary.Development.Mcp/Program.cs'
+    foreach ($objective in @(
+        'Fix MCP startup and remove dependency injection'
+        'Исправить запуск MCP и убрать внедрение зависимостей'
+        'Исправить запуск MCP и изменить внедрение зависимостей'
+    )) {
+        $route = & $adaptiveTool -Objective $objective -ProposedPath $compositionRoot -Format Json | ConvertFrom-Json
+        Assert-Adaptive ($route.profile -eq 'architectural' -and $route.requiresWorkspace) "An explicit composition change lost architectural routing: $objective"
+    }
+
+    $apiSnapshot = 'Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-auth-admin-contract.json'
+    $snapshotRoute = & $adaptiveTool -Objective 'Add assertions to the auth OpenAPI contract snapshot' -ProposedPath $apiSnapshot -Format Json | ConvertFrom-Json
+    Assert-Adaptive ($snapshotRoute.profile -ne 'test-only' -and $snapshotRoute.nextAction.id -ne 'coverage-brief') 'An API contract snapshot was treated as a test-only assertion.'
+
+    $powerShellTest = '.llm-wiki/tools/Test-LlmWikiAdaptiveWorkflow.ps1'
+    $nativeRoute = & $adaptiveTool -Objective 'Add regression assertions for Wiki workflow routing' -ProposedPath $powerShellTest -Format Json | ConvertFrom-Json
+    Assert-Adaptive ($nativeRoute.profile -eq 'test-only' -and $nativeRoute.nextAction.command -match 'wiki\.ps1 test-plan' -and
+        $nativeRoute.nextAction.command -notmatch 'wiki\.ps1 coverage-plan') 'A native PowerShell test was sent to an unsupported coverage planner.'
+
+    $nodeTest = 'scripts/ai/task-runtime.test.mjs'
+    $dotnetTest = 'Tooling/tests/FoodDiary.Development.Mcp.Tests/ProtocolCompactionTests.cs'
+    $angularTest = 'FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.spec.ts'
+    $testPaths = @($powerShellTest, $nodeTest, $dotnetTest, $angularTest)
+    $mixedTests = & $adaptiveTool -Objective 'Add regression coverage for the existing test cases' -ProposedPath $testPaths -Limit 2 -Format Json | ConvertFrom-Json
+    $commands = @($mixedTests.nextAction.command -split '; ')
+    $focusedCommand = $commands | Where-Object { $_ -match 'wiki\.ps1 test-plan' }
+    $coverageCommands = @($commands | Where-Object { $_ -match 'wiki\.ps1 coverage-plan' })
+    Assert-Adaptive ($mixedTests.profile -eq 'test-only' -and $null -ne $focusedCommand -and
+        @($testPaths | Where-Object { $focusedCommand.Contains($_) }).Count -eq $testPaths.Count) 'The output limit removed confirmed paths from the executable test-plan command.'
+    Assert-Adaptive ($coverageCommands.Count -eq 2 -and
+        @($coverageCommands | Where-Object { $_.Contains($dotnetTest) -and -not $_.Contains($angularTest) }).Count -eq 1 -and
+        @($coverageCommands | Where-Object { $_.Contains($angularTest) -and -not $_.Contains($dotnetTest) }).Count -eq 1 -and
+        @($coverageCommands | Where-Object { $_.Contains($nodeTest) -or $_.Contains($powerShellTest) }).Count -eq 0) 'Mixed native, Angular and .NET tests did not preserve their applicable coverage boundaries.'
+
+    foreach ($entry in @(
+        @{ objective = 'Correct a typo in the workflow example'; path = '.llm-wiki/workflows/adaptive-development.md' }
+        @{ objective = 'Fix outdated login troubleshooting wording in the authentication runbook'; path = 'docs/ai/auth-storage-provider-ownership.md' }
+    )) {
+        $route = & $adaptiveTool -Objective $entry.objective -ProposedPath $entry.path -Format Json | ConvertFrom-Json
+        Assert-Adaptive ($route.profile -eq 'tiny' -and $route.nextAction.id -eq 'documentation-brief' -and -not $route.requiresDesign -and
+            -not $route.requiresWorkspace) "Prose copyediting inherited product design or critical workflow: $($entry.objective)"
+    }
+}
+
 $visualPaths = @(
     'FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-preview/ai-photo-preview.html'
     'FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.scss'
 )
 if ($Group -in @('All', 'Routing')) {
-$adaptiveTool = Join-Path $PSScriptRoot 'Get-LlmWikiAdaptiveWorkflow.ps1'
 $toolingBugPath = '.llm-wiki/tools/Get-LlmWikiDiffContext.ps1'
 $toolingBugObjectives = @(
     'Fix the Wiki path classifier for tooling scripts'

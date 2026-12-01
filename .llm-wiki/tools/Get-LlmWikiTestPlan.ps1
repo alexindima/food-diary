@@ -65,7 +65,7 @@ if ($cacheEligible) {
     if ($null -ne $cachedTestPlan) { Write-Output $cachedTestPlan; exit 0 }
 }
 $historicalFiles = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-$historicalWarnings = [Collections.Generic.List[string]]::new()
+$planWarnings = [Collections.Generic.List[string]]::new()
 if ($historicalHead) {
     foreach ($file in Invoke-LlmWikiGitPathList -RepositoryRoot $repositoryRoot -Arguments @('ls-tree', '--full-tree', '-r', '--name-only', $historicalHead, '--')) {
         $null = $historicalFiles.Add($file)
@@ -164,6 +164,11 @@ $policy = if ($null -ne $PolicyInput) { $PolicyInput } else {
 if ($historicalHead -and $effectivePaths.Count -eq 0) {
     $effectivePaths = @($diff.changedPaths)
 }
+$selectorPaths = @(
+    $(if ($effectivePaths.Count -gt 0) { $effectivePaths } else { $diff.changedPaths }) |
+        ForEach-Object { ConvertTo-LlmWikiRepositoryPath ([string]$_) } |
+        Sort-Object -Unique
+)
 $ruleIds = @($policy.matchedRules | ForEach-Object { if ($_.PSObject.Properties['id']) { $_.id } } | Where-Object { $_ })
 $scopes = @($diff.scopes)
 $frontendOnlyChange = $effectivePaths.Count -gt 0 -and @($effectivePaths | Where-Object { $_ -notmatch '^FoodDiary\.Web\.Client/' }).Count -eq 0
@@ -179,6 +184,11 @@ $behavioralIntentTests = [System.Collections.Generic.HashSet[string]]::new([Syst
 $neighborTests = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 $repositoryAssessmentTests = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 $plannedTestProjects = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+foreach ($projectPath in @($selectorPaths | Where-Object {
+    $_ -match '\.csproj$' -and $_ -match '(^|/)(tests?|__tests__)(/|$)|Tests?\.csproj$'
+})) {
+    if (Test-LlmWikiPlanFile $projectPath) { $null = $plannedTestProjects.Add($projectPath) }
+}
 $repositoryAntipatterns = [System.Collections.Generic.List[object]]::new()
 $directConsumerProjects = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 $changedTestFiles = @(
@@ -186,6 +196,13 @@ $changedTestFiles = @(
         Where-Object { $_ -match '\.cs$' -and $_ -match '(^|/)tests/' -or $_ -match '\.(spec|test)\.ts$' } |
         Sort-Object -Unique
 )
+$powerShellTestPattern = '^(?:\.llm-wiki/tools|scripts)/Test-[A-Za-z0-9_.-]+\.ps1$'
+$changedPowerShellTests = @($selectorPaths | Where-Object { $_ -match $powerShellTestPattern -and (Test-LlmWikiPlanFile $_) })
+$relatedPowerShellTests = @($selectorPaths |
+    Where-Object { $_ -match '^(?:\.llm-wiki/tools|scripts)/(?:Get|Set|Write|Build|Find|Invoke|Manage|Update|New)-[A-Za-z0-9_.-]+\.ps1$' } |
+    ForEach-Object { $_ -replace '/[^/-]+-(?<name>[^/]+)\.ps1$', '/Test-${name}.ps1' } |
+    Where-Object { Test-LlmWikiPlanFile $_ } |
+    Sort-Object -Unique)
 $nodeTestPathPattern = '\.(?:spec|test)\.[cm]?js$'
 $nodeCommandPathPattern = '^(?:[A-Za-z0-9_.][A-Za-z0-9_.-]*/)*[A-Za-z0-9_.][A-Za-z0-9_.-]*\.[cm]?js$'
 $nodeDirectoryPathPattern = '^(?:[A-Za-z0-9_.][A-Za-z0-9_.-]*/)*[A-Za-z0-9_.][A-Za-z0-9_.-]*$'
@@ -274,12 +291,7 @@ foreach ($proposedDirectory in @($ProposedPath)) {
     if ([string]::IsNullOrWhiteSpace([string]$proposedDirectory)) { continue }
     $normalizedDirectory = (ConvertTo-LlmWikiRepositoryPath ([string]$proposedDirectory)).TrimEnd('/')
     $absoluteDirectory = Join-Path $repositoryRoot $normalizedDirectory
-    if (Test-LlmWikiPlanFile $normalizedDirectory) {
-        if ($normalizedDirectory -match '(?i)\.csproj$' -and $normalizedDirectory -match '(?i)(^|/)(tests?|__tests__)(/|$)|Tests?\.csproj$') {
-            $null = $plannedTestProjects.Add($normalizedDirectory)
-        }
-        continue
-    }
+    if (Test-LlmWikiPlanFile $normalizedDirectory) { continue }
     $isBackendTestDirectory = $normalizedDirectory -match '(?i)(^|/)(tests?|__tests__)(/|$)|(^|/)[^/]*Tests?$'
     $directoryTests = @(& {
         if ($historicalHead) {
@@ -342,7 +354,11 @@ if (Test-Path -LiteralPath $frontendContractPath) {
 }
 
 $changedDeclaredTypeNames = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-$changedTypeNames = @($effectivePaths | Where-Object { -not $historicalHead -and $_ -match '\.(cs|ts)$' } | ForEach-Object {
+$changedCSharpConsumerNames = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+$changedTypeNames = @($effectivePaths | Where-Object {
+    -not $historicalHead -and $_ -match '\.(cs|ts)$' -and $_ -notmatch '\.(spec|test)\.ts$'
+} | ForEach-Object {
+    $searchCSharpConsumers = $_ -match '\.cs$' -and $_ -notmatch '(^|/)(tests?|__tests__)/|\.Tests?/'
     $changedSourcePath = Join-Path $repositoryRoot $_
     if (Test-Path -LiteralPath $changedSourcePath -PathType Leaf) {
         $sourceText = [IO.File]::ReadAllText($changedSourcePath)
@@ -363,6 +379,7 @@ $changedTypeNames = @($effectivePaths | Where-Object { -not $historicalHead -and
                 if ($match.Groups[1].Value.Length -ge 5) {
                     $name = $match.Groups[1].Value
                     if ($patternIndex -eq 0) { $null = $changedDeclaredTypeNames.Add($name) }
+                    if ($searchCSharpConsumers) { $null = $changedCSharpConsumerNames.Add($name) }
                     $name
                 }
             }
@@ -432,8 +449,10 @@ if ($changedTypeNames.Count -gt 0) {
         }
         Write-TestPlanTiming 'test-source-matching'
     }
+}
+if ($changedCSharpConsumerNames.Count -gt 0) {
     $trackedCSharpFileSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-    $escapedConsumerNames = $escapedTypeNames
+    $escapedConsumerNames = @($changedCSharpConsumerNames | ForEach-Object { [regex]::Escape($_) })
     foreach ($consumerNamesPattern in @(Split-LlmWikiGitGrepAlternatives -Alternative $escapedConsumerNames)) {
         $consumerPattern = "(^|[^A-Za-z0-9_])($consumerNamesPattern)([^A-Za-z0-9_]|$)"
         foreach ($trackedCSharpFile in @(Invoke-LlmWikiGitPathList `
@@ -538,6 +557,14 @@ foreach ($path in @($diff.focusedTests)) { $null = $discoveredTests.Add($path) }
 
 $rankedFocusedTests = [System.Collections.Generic.List[object]]::new()
 $ciWorkflowChange = @($effectivePaths | Where-Object { $_.Replace('\', '/') -eq '.github/workflows/ci-tests.yml' }).Count -gt 0
+$architectureTestProject = 'Tooling/tests/FoodDiary.ArchitectureTests/FoodDiary.ArchitectureTests.csproj'
+$solutionArchitectureTests = @(if ('FoodDiary.slnx' -in $selectorPaths -and (Test-LlmWikiPlanFile 'FoodDiary.slnx') -and
+    (Test-LlmWikiPlanFile $architectureTestProject)) {
+    @(
+        'Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs'
+        'Tooling/tests/FoodDiary.ArchitectureTests/SolutionModuleFolderTests.cs'
+    ) | Where-Object { Test-LlmWikiPlanFile $_ }
+})
 $rankedSeen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 function Add-RankedTests {
     param([string[]]$Paths, [int]$Rank, [string]$Reason)
@@ -555,10 +582,13 @@ function Add-RankedTests {
 }
 Add-RankedTests $changedTestFiles 100 'changed-test'
 Add-RankedTests @($changedNodeTests) 100 'changed-test'
+Add-RankedTests $changedPowerShellTests 100 'changed-test'
+Add-RankedTests $solutionArchitectureTests 100 'solution-architecture-guardrail'
 Add-RankedTests @($declaredTypeTests | Sort-Object) 98 'references-changed-declared-type'
+Add-RankedTests @($relatedNodeTests) 97 'direct-node-test-owner'
 Add-RankedTests @($plannedDirectoryTests | Sort-Object) 95 'planned-directory-test'
 Add-RankedTests @($siblingTests | Sort-Object) 90 'direct-sibling-spec'
-Add-RankedTests @($relatedNodeTests) 90 'direct-node-test-owner'
+Add-RankedTests $relatedPowerShellTests 90 'direct-powershell-test-owner'
 if ($ciWorkflowChange) {
     Add-RankedTests @('Tooling/tests/FoodDiary.ArchitectureTests/BuildWorkflowGuardrailTests.cs') 100 'ci-workflow-guardrail'
 }
@@ -835,31 +865,41 @@ if ($nodeFocusedTests.Count -gt 0) {
         commandEvidence = "node:test imported by $($nodeFocusedTests.path -join ', ')$(if ($historicalHead) { " at $historicalHead" })"
     }
 }
+foreach ($powerShellTest in @($selectedFocusedTests | Where-Object { $_.path -match $powerShellTestPattern -and (Test-LlmWikiPlanFile $_.path) })) {
+    $commands += [pscustomobject]@{
+        id = "focused-powershell-$([IO.Path]::GetFileNameWithoutExtension($powerShellTest.path).ToLowerInvariant())"
+        command = "pwsh -NoProfile -File $($powerShellTest.path)"
+        source = 'focused-test'
+        priority = [string]$powerShellTest.priority
+        reason = 'standalone-powershell-test'
+        commandEvidence = "$($powerShellTest.path)$(if ($historicalHead) { " at $historicalHead" })"
+    }
+}
 
 $frontendFocusedTests = @(
     $selectedFocusedTests | ForEach-Object { if ($_.PSObject.Properties['path']) { $_.path } } |
-        Where-Object { $_ -match '^FoodDiary\.Web\.Client/.+\.spec\.ts$' -and $_ -notmatch '^FoodDiary\.Web\.Client/e2e/' } |
-        Select-Object -First 5
+        Where-Object { $_ -match '^FoodDiary\.Web\.Client/.+\.spec\.ts$' -and $_ -notmatch '^FoodDiary\.Web\.Client/e2e/' }
 )
 foreach ($browserTest in @($selectedFocusedTests | Where-Object { $_.path -match '^FoodDiary\.Web\.Client/e2e/.+\.spec\.ts$' })) {
-    if (-not $historicalHead) {
-        $commands += Get-LlmWikiFrontendBrowserCheck -RepositoryRoot $repositoryRoot -Path $browserTest.path -Package $frontendPackage
-        continue
-    }
+    $revisionContext = if ($historicalHead) { " at $historicalHead" } else { '' }
     if ($null -eq $frontendScripts) {
-        $historicalWarnings.Add("No verified Playwright test runner for '$($browserTest.path)' at $historicalHead. The frontend script manifest is unavailable.")
+        $planWarnings.Add("No verified Playwright test runner for '$($browserTest.path)'$revisionContext. The frontend script manifest is unavailable.")
         continue
     }
     try {
-        $check = Get-LlmWikiFrontendBrowserCheck -RepositoryRoot $repositoryRoot -Path $browserTest.path -Package $frontendPackage -KnownTestExists
+        $check = Get-LlmWikiFrontendBrowserCheck -RepositoryRoot $repositoryRoot -Path $browserTest.path -Package $frontendPackage `
+            -KnownTestExists:([bool]$historicalHead) -AllowLiveSuite:($browserTest.path -in $selectorPaths)
         if ($null -eq $check) {
-            $historicalWarnings.Add("No verified Playwright test runner for '$($browserTest.path)' at $historicalHead.")
+            $planWarnings.Add("No verified Playwright test runner for '$($browserTest.path)'$revisionContext.")
             continue
         }
-        $check.commandEvidence += " at $historicalHead"
+        $check.commandEvidence += $revisionContext
+        if ($check.browserGranularity -eq 'suite') {
+            $planWarnings.Add("'$($browserTest.path)'$revisionContext uses an opt-in full browser suite. Its runner accepts no spec argument.")
+        }
         $commands += $check
     } catch {
-        $historicalWarnings.Add("Historical Playwright plan at $historicalHead. $($_.Exception.Message)")
+        $planWarnings.Add("No verified Playwright test runner for '$($browserTest.path)'$revisionContext. $($_.Exception.Message)")
     }
 }
 foreach ($frontendProjectGroup in @($frontendFocusedTests | Group-Object {
@@ -895,12 +935,12 @@ foreach ($frontendProjectGroup in @($frontendFocusedTests | Group-Object {
             $scriptDefinition = $legacyScript
             $usesLegacyRunner = $true
         }
-        if (-not $builder -or (-not $usesLegacyRunner -and $scriptDefinition -notmatch "^ng\s+test\s+$([regex]::Escape($project))(?:\s|$)")) {
-            $historicalWarnings.Add("No verified Angular test runner for '$project' at $historicalHead. Inspect the committed package.json and angular.json.")
-            continue
-        }
     }
-    if (-not $scriptDefinition) { continue }
+    if (-not $builder -or (-not $usesLegacyRunner -and $scriptDefinition -notmatch "^ng\s+test\s+$([regex]::Escape($project))(?:\s|$)")) {
+        $revisionContext = if ($historicalHead) { " at $historicalHead" } else { '' }
+        $planWarnings.Add("No verified Angular test runner for '$project'$revisionContext ($($testPaths -join ', ')). Inspect package.json and angular.json.")
+        continue
+    }
     $supportsInclude = $builder -eq '@angular/build:unit-test'
     $runnerArguments = @(
         $(if ($usesLegacyRunner) { $project })
@@ -928,6 +968,7 @@ foreach ($frontendProjectGroup in @($frontendFocusedTests | Group-Object {
 $backendFocusedProjects = [Collections.Generic.Dictionary[string, object]]::new([StringComparer]::OrdinalIgnoreCase)
 $backendFocusedTests = @($selectedFocusedTests | Where-Object { $_.path -match '\.cs$' })
 $historicalProjects = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+$liveProjectByDirectory = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
 if ($historicalHead -and $backendFocusedTests.Count -gt 0) {
     foreach ($projectGroup in @($historicalFiles | Where-Object { $_ -match '\.csproj$' } |
         Group-Object -CaseSensitive { ConvertTo-LlmWikiRepositoryPath (Split-Path -Parent $_) })) {
@@ -935,13 +976,14 @@ if ($historicalHead -and $backendFocusedTests.Count -gt 0) {
     }
 }
 foreach ($focusedTest in $backendFocusedTests) {
+    if ($focusedTest.path -in $solutionArchitectureTests) { continue }
     if ($historicalHead) {
         $directory = ConvertTo-LlmWikiRepositoryPath (Split-Path -Parent $focusedTest.path)
         while (-not $historicalProjects.ContainsKey($directory) -and $directory) {
             $directory = ConvertTo-LlmWikiRepositoryPath (Split-Path -Parent $directory)
         }
         if (-not $historicalProjects.ContainsKey($directory) -or $historicalProjects[$directory].Count -ne 1) {
-            $historicalWarnings.Add("No verified .NET test project for '$($focusedTest.path)' at $historicalHead. Resolve the owning project in that checkout.")
+            $planWarnings.Add("No verified .NET test project for '$($focusedTest.path)' at $historicalHead. Resolve the owning project in that checkout.")
             continue
         }
         $projectPath = [string]$historicalProjects[$directory][0]
@@ -949,16 +991,12 @@ foreach ($focusedTest in $backendFocusedTests) {
         continue
     }
     $directory = Split-Path -Parent (Join-Path $repositoryRoot ([string]$focusedTest.path))
-    while ($directory.StartsWith($repositoryRoot, [StringComparison]::OrdinalIgnoreCase)) {
-        $project = Get-ChildItem -LiteralPath $directory -Filter '*.csproj' -File -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($project) {
-            $projectPath = $project.FullName.Substring($repositoryRoot.Length + 1).Replace('\', '/')
-            if (-not $backendFocusedProjects.ContainsKey($projectPath)) { $backendFocusedProjects[$projectPath] = $focusedTest }
-            break
-        }
-        if ($directory -eq $repositoryRoot) { break }
-        $directory = Split-Path -Parent $directory
+    $projectPath = Find-LlmWikiNearestProject -RepositoryRoot $repositoryRoot -Directory $directory -Cache $liveProjectByDirectory
+    if (-not $projectPath) {
+        $planWarnings.Add("No verified .NET test project for '$($focusedTest.path)'. Resolve the owning project.")
+        continue
     }
+    if (-not $backendFocusedProjects.ContainsKey($projectPath)) { $backendFocusedProjects[$projectPath] = $focusedTest }
 }
 foreach ($focusedProject in $backendFocusedProjects.GetEnumerator()) {
     $commands += [pscustomobject]@{
@@ -968,6 +1006,17 @@ foreach ($focusedProject in $backendFocusedProjects.GetEnumerator()) {
         priority = [string]$focusedProject.Value.priority
         reason = 'grouped-focused-test-project'
         commandEvidence = ([string]$focusedProject.Value.path) + $(if ($historicalHead) { " at $historicalHead" })
+    }
+}
+foreach ($solutionTest in $solutionArchitectureTests) {
+    $testClass = [IO.Path]::GetFileNameWithoutExtension($solutionTest)
+    $commands += [pscustomobject]@{
+        id = "solution-architecture-$($testClass.ToLowerInvariant())"
+        command = "dotnet test $architectureTestProject --filter FullyQualifiedName~$testClass --no-restore"
+        source = 'focused-test'
+        priority = 'required'
+        reason = 'solution-architecture-guardrail'
+        commandEvidence = "$solutionTest$(if ($historicalHead) { " at $historicalHead" })"
     }
 }
 if ($directConsumerProjects.Count -gt 3) {
@@ -1040,12 +1089,12 @@ if ($historicalHead) {
         $command = [string]$_.command
         if ($command -match '^cd FoodDiary\.Web\.Client && npm run (?<script>[A-Za-z0-9_:-]+)(?:\s|$)' -and
             -not (Get-LlmWikiRunnerProperty $frontendScripts $Matches['script'])) {
-            $historicalWarnings.Add("Skipped unavailable check '$command' at $historicalHead. The committed frontend script is missing.")
+            $planWarnings.Add("Skipped unavailable check '$command' at $historicalHead. The committed frontend script is missing.")
             return $false
         }
         if ($command -match '^dotnet\s+(?:test|build)\s+(?<target>[^\s]+\.(?:csproj|slnx?))(?:\s|$)' -and
             -not (Test-LlmWikiPlanFile $Matches['target'])) {
-            $historicalWarnings.Add("Skipped unavailable check '$command' at $historicalHead. The committed project or solution is missing.")
+            $planWarnings.Add("Skipped unavailable check '$command' at $historicalHead. The committed project or solution is missing.")
             return $false
         }
         return $true
@@ -1070,10 +1119,14 @@ foreach ($executedCheck in @($worktreeExecutedChecks | Where-Object { -not [stri
     $executedChecksByCommand[(Normalize-LlmWikiVerificationCommand ([string]$executedCheck))] = $true
 }
 $frontendVerifyCommand = Normalize-LlmWikiVerificationCommand 'cd FoodDiary.Web.Client && npm run verify'
+$frontendVerifySteps = @(
+    ([string](Get-LlmWikiRunnerProperty $frontendScripts 'verify')) -split '&&' | ForEach-Object { $_.Trim() }
+)
 function Test-LlmWikiCommandCoverage([string]$CoveringCommand, [string]$RequiredCommand) {
     if ($CoveringCommand -ceq $RequiredCommand) { return $true }
     return $CoveringCommand -ceq $frontendVerifyCommand -and
-        $RequiredCommand -match '^cd FoodDiary\.Web\.Client && npm run test:ci:(?:app|ui-kit|tour|admin)(?:\s|$)'
+        $RequiredCommand -match '^cd FoodDiary\.Web\.Client && npm run (?<script>test:ci:[a-z0-9_-]+)(?:\s|$)' -and
+        "npm run $($Matches['script'])" -cin $frontendVerifySteps
 }
 $commands = @($commands | ForEach-Object {
     $normalizedCommand = Normalize-LlmWikiVerificationCommand ([string]$_.command)
@@ -1103,7 +1156,7 @@ $commands = @($commands | ForEach-Object {
             fingerprint = $receipt.fingerprint
         }
     }
-    [pscustomobject][ordered]@{
+    $plannedCommand = [ordered]@{
         id = $_.id
         command = $_.command
         source = $_.source
@@ -1113,6 +1166,8 @@ $commands = @($commands | ForEach-Object {
         status = $(if ($null -eq $receipt -and -not $executedInRequest) { 'pending' } else { 'satisfied' })
         receipt = $receiptEvidence
     }
+    if ($_.PSObject.Properties['browserGranularity']) { $plannedCommand['browserGranularity'] = $_.browserGranularity }
+    [pscustomobject]$plannedCommand
 })
 
 $result = [pscustomobject]@{
@@ -1152,7 +1207,7 @@ $result = [pscustomobject]@{
         $(if ($NoBaseline) { 'API compatibility baseline unavailable; provide baseRevision to enable compatibility checks.' })
         $(if ($historicalHead -and $commands.Count -gt 0) { "Run historical checks in a checkout of $historicalHead." })
         $(if ($repositoryAntipatterns.Count -gt 1) { "Repeated repository antipattern found in $($repositoryAntipatterns.Count) locations; review all matches, not only the changed file." })
-        $historicalWarnings | Sort-Object -Unique
+        $planWarnings | Sort-Object -Unique
     )
 }
 

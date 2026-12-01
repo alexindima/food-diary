@@ -39,21 +39,29 @@ index vocabulary. Explicit database intent and mixed product/Wiki paths retain
 the required database checks.
 
 Specs under `projects/fd-webmcp` use the library's `test:ci:webmcp` script and
-`fd-webmcp` test builder. A mixed frontend plan keeps the separate owner commands
-and unique check IDs instead of assigning those specs to the main app runner.
+`fd-webmcp` test builder. A mixed frontend plan groups every selected spec under
+its own project's command and gives each command a unique check ID. A passing
+`npm run verify` satisfies checks for the complete test suites it calls directly
+in `package.json`, including the WebMCP suite.
 
-An explicitly frontend-only slice omits unrelated .NET test candidates. For a
+An explicitly frontend-only slice omits unrelated .NET test candidates.
+Production C# declarations drive the C# consumer build heuristic. For a
 stylesheet-only iteration the complete frontend verify command is marked as a
 publication regression check; focused local checks do not replace that gate.
 HTML/SCSS/CSS paths also resolve their colocated component specs in the fast plan.
-Playwright specs under `e2e/` use their existing browser-suite package script,
-not Angular `--include`. A browser coverage plan returns the focused Playwright
-command and `coverage=null` when no code-coverage collector is configured.
+Playwright specs under `e2e/` use their owning browser runner. An explicit
+`e2e/client-live` spec yields the opt-in suite command and a warning that the
+runner accepts no spec argument.
 The ordinary test plan selects existing JavaScript tests that import `node:test`
 and emits a focused `node --test` command. This covers explicit test files and
 tests in the changed module's directory that match its filename or directly
 import it. A historical diff supplies paths when the caller has not provided
 an explicit scope.
+Existing standalone `Test-*.ps1` checks under `.llm-wiki/tools` or `scripts`
+use `pwsh -NoProfile -File`. The planner also selects existing same-directory
+companions for the implementation verbs supported by the fast graph plan.
+An existing test project explicitly changed or planned in scope gets its own
+required `dotnet test` command.
 
 A historical plan verifies focused test paths, Node imports, Angular and
 Playwright manifests, and .NET test projects against the selected Git commit.
@@ -121,9 +129,17 @@ commands before editing:
   -Query 'cover the reported uncovered branches'
 ```
 
-The result includes the focused `dotnet test` command, the repository XPlat
-coverage command, and a dotCover invocation with an explicit target working
-directory, assembly filters, and integration-test guidance.
+Each supplied .NET test project receives a focused `dotnet test` command, the
+repository XPlat coverage command, and a dotCover invocation with an explicit
+target working directory. Exact test types in the same project are combined in
+its filter. Multiple projects use separate coverage outputs. Integration plans
+also explain the infrastructure prerequisite.
+
+For an exact standalone PowerShell test or a script that imports Node's built-in test
+runner, `coverage-plan` returns the focused command and leaves coverage unset.
+An exact `client-live` Playwright spec points to the opt-in owned journey suite.
+The launcher runs the whole suite, so the plan shows it as `suiteTest` without a
+per-spec command or coverage collector.
 
 SQLite is the only compiled-index query provider. Generated JSON snapshots remain
 inputs for the sole Node projection writer and reviewable Git artifacts. Queries

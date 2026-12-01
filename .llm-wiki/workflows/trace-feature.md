@@ -99,8 +99,10 @@ TypeScript; frontend code-graph discovery requires the locked npm dependencies.
 Direct behavior tests cover identity, selection, scope, freshness and output bounds.
 
 Semantic source traces follow one same-namespace interface-inheritance hop when
-interface names are unambiguous. Implementation entries expose `viaContract`
-and `evidence: source-declaration`. `traceDepth`, `limitations`, and
+interface names are unambiguous. Implementation candidates include concrete
+declarations with multiline base lists. Abstract types and test support project
+declarations are omitted from the production candidates. Implementation entries
+expose `viaContract` and `evidence: source-declaration`. `traceDepth`, `limitations`, and
 `unresolvedDependencies` prevent a bounded result from implying a complete
 runtime chain. One additional primary-constructor service hop is exposed in
 `nestedDependencies`, with parent paths, contract names, source candidates, and

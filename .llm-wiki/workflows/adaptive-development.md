@@ -212,6 +212,8 @@ intent and workspace for subsequent commands. Later foreign edits outside the
 boundary remain excluded context. Explicit Git refs also bypass the implicit
 task delta. Visual routes expose a cheap repeatable `iterationCommand` and a
 one-time `publicationCommand`; the final strict gate remains required.
+Generated commands for the routed scope carry all grounded paths. `-Limit`
+controls retrieved evidence without shortening those command arguments.
 
 Baselines use a Wiki-owned internal UUID. A Codex thread/task environment value,
 when available, is only an external lookup hint; one active internal session can
@@ -243,7 +245,7 @@ The router selects one FoodDiary-specific profile:
 | `ui-discovery` | visual/UI intent whose paths are absent or only heuristically inferred | `ui-trace`, grounded research, rerun `develop -PlannedPath`; no implementation yet |
 | `scope-discovery` | non-visual feature or bug intent whose data flow and boundary changes are not grounded | compact brief, existing-flow research, rerun `develop` with refined intent and confirmed paths; no workspace or implementation yet |
 | `maintenance` | path-grounded CI diagnostics, dependency compatibility, or deployment/container build fixes without runtime contract changes | evidence brief, implementation, exact failing check, diff plus `verify-fast` |
-| `tiny` | bounded presentation-only HTML/SVG or equally local low-risk work | research, implementation, diff/test-plan, `verify-fast` |
+| `tiny` | bounded presentation-only HTML/SVG, prose copyediting, or equally local low-risk work | focused brief or research, implementation, diff review, `verify-fast` |
 | `visual-ui-change` / `visual-tiny` | grounded frontend presentation work; the `visual-tiny` variant is CSS/SCSS-only | compact constraints, implementation, focused checks, browser evidence, `verify-strict-affected`; `visual-tiny` uses stylelint without retracing, tests, or a build during each iteration |
 | `bug` | corrective behavior in one bounded flow | research, implementation, focused tests, diff, `verify-fast`; strict publication verification stays in hooks and CI |
 | `pattern-extension` | grounded extension of a current, tested repository precedent, including an analogous additive API or migration | precedent brief, compatibility delta, implementation, focused parity tests, `verify-strict-affected` |
@@ -252,10 +254,11 @@ The router selects one FoodDiary-specific profile:
 | `critical` | auth, credentials, identity/private data, payments, migrations, providers, email/invitations, configuration, or delivery boundaries | research, decision checkpoint, design, governed workspace, full verify, independent critique |
 | `architectural` | project references, DI/ownership boundaries, module topology, or durable architecture constraints | research, decision checkpoint, design, governed workspace, conformance, independent critique |
 
-Test-only routing includes Node test sources. Their coverage brief uses
-`test-plan` for the runnable checks. For other test-only paths, the brief also
-calls `coverage-plan`, which provides focused XPlat and dotCover commands for
-.NET projects and uses the configured runner for frontend paths.
+Test-only routing uses `test-plan` for runnable checks across Node, PowerShell,
+Playwright, Angular, and .NET paths. When the scope includes Angular unit tests
+or .NET tests, the brief adds a separate `coverage-plan` for each applicable
+runner. The Angular plan uses the configured package script. The .NET plan
+provides XPlat and dotCover commands.
 
 A grounded developer-tooling bug stays on the compact route across PowerShell
 and Development MCP C# files. A requested boundary change, an ADR trigger, or a
@@ -270,6 +273,7 @@ For a grounded CSS/SCSS-only scope, the router reports the `visual-tiny`
 workflow variant. It does not repeat runtime-owner tracing or component test/build
 ceremony during visual calibration. Browser evidence and stylelint remain local
 iteration gates; strict publication checks still run before integration and in CI.
+Corrective wording keeps those visual stages when the planned change is visual.
 
 Heuristically inferred paths are discovery hints, not grounded scope. Visual
 intent that mentions a sensitive UI surface such as an authentication dialog or
@@ -297,6 +301,9 @@ unless evidence reveals a runtime, security, persistence, or architecture
 boundary. Dependency maintenance runs `dependencies`; deployment-build
 maintenance runs `rollout`; both finish by rerunning the original failing
 command and `verify-fast`.
+Explicit authentication behavior changes, architectural mutations, and structural
+module graph evidence take precedence over maintenance wording. Routine analyzer
+fixes keep the maintenance route even when the affected code handles authentication.
 
 An explicit request to port, mirror, or repeat an existing repository pattern
 uses `pattern-extension` when target paths are grounded and no provider,

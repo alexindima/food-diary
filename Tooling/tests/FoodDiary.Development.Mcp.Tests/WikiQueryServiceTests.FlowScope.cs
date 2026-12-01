@@ -1,3 +1,4 @@
+using FoodDiary.Development.Mcp.Infrastructure;
 using NSubstitute;
 
 namespace FoodDiary.Development.Mcp.Tests;
@@ -25,6 +26,57 @@ public sealed partial class WikiQueryServiceTests {
         await _executor.Received(1).ExecuteAsync("test-plan", Arg.Is<IReadOnlyList<string>>(args =>
             args.Contains(source, StringComparer.Ordinal) && !args.Contains(incidental, StringComparer.Ordinal) &&
             !args.Contains("-Fast", StringComparer.Ordinal)), CancellationToken.None);
+    }
+
+    [Theory]
+    [InlineData("FoodDiary.slnx", "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs", "Where are development MCP tests declared in the solution?")]
+    [InlineData("FoodDiary.Web.Client/Dockerfile", "FoodDiary.Web.Client/src/app/shared/api/image-upload.service.spec.ts", "Where does the Angular frontend image copy nginx.conf?")]
+    public async Task GetDevelopmentContextAsync_UsesActualFileIdentityOutsideIndexedExtensions(
+        string source, string incidental, string query) {
+        string repositoryRoot = RepositoryRootResolver.Resolve();
+        Assert.True(File.Exists(Path.Combine(repositoryRoot, source)));
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(CreateSqlContext(ready: true, fresh: true) with {
+                Candidates = [new WikiContextSearchCandidate(1, incidental, "code", "test", 60, -1, ["lexical match"])],
+            });
+
+        DevelopmentContext result = await new WikiQueryService(_executor, _snapshots, contextSearch: search, repositoryRoot: repositoryRoot)
+            .GetDevelopmentContextAsync("Update the explicit repository file", query, source, CancellationToken.None);
+
+        Assert.Contains(incidental, result.ExpandedScopePaths, StringComparer.Ordinal);
+        Assert.Equal([source], result.PlanningScopePaths);
+        await _executor.Received(1).ExecuteAsync("test-plan", Arg.Is<IReadOnlyList<string>>(args =>
+            args.Contains(source, StringComparer.Ordinal) && !args.Contains(incidental, StringComparer.Ordinal) &&
+            !args.Contains("-Fast", StringComparer.Ordinal)), CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task GetDevelopmentContextAsync_UsesRunnablePlanWithinExplicitDirectoryWhenAskedForTests() {
+        const string directory = "scripts/ai";
+        const string source = "scripts/ai/task-frontend-workspace.mjs";
+        const string incidental = "FoodDiary.Web.Client/scripts/angular-metadata-coverage.mjs";
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(CreateSqlContext(ready: true, fresh: true) with {
+                Candidates = [
+                    new WikiContextSearchCandidate(1, source, "code", "javascript", 90, -1, ["symbol match"]),
+                    new WikiContextSearchCandidate(2, incidental, "code", "javascript", 60, -1, ["lexical match"]),
+                ],
+            });
+
+        DevelopmentContext result = await new WikiQueryService(_executor, _snapshots, contextSearch: search)
+            .GetDevelopmentContextAsync("Fix the native Node workspace preparation and verify its tests",
+                "Where is prepareTaskFrontendWorkspace declared and what is the exact Node test command?", directory, CancellationToken.None);
+
+        Assert.Contains(incidental, result.ExpandedScopePaths, StringComparer.Ordinal);
+        Assert.Equal([directory, source], result.PlanningScopePaths);
+        Assert.False(result.CrossLayerScope);
+        await _executor.Received(1).ExecuteAsync("test-plan", Arg.Is<IReadOnlyList<string>>(args =>
+            args.Contains(directory, StringComparer.Ordinal) && args.Contains(source, StringComparer.Ordinal) &&
+            !args.Contains(incidental, StringComparer.Ordinal) && !args.Contains("-Fast", StringComparer.Ordinal)), CancellationToken.None);
     }
 
     [Fact]

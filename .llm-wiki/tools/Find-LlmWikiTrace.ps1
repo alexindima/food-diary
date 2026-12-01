@@ -89,11 +89,12 @@ $sourceFiles = @(
 )
 $sourceDocuments = @(
     foreach ($file in $sourceFiles) {
+        $repositoryPath = ConvertTo-RepositoryPath $file.FullName
         [pscustomobject]@{
             file = $file
             content = [System.IO.File]::ReadAllText($file.FullName)
-            repositoryPath = ConvertTo-RepositoryPath $file.FullName
-            isTest = $file.FullName -match '[\\/]tests[\\/]'
+            repositoryPath = $repositoryPath
+            isTest = $repositoryPath -match '(^|/)tests/|^Tooling/FoodDiary\.Testing/'
         }
     }
 )
@@ -112,6 +113,21 @@ $interfaceDeclarations = @(
 $interfaceNameCounts = @{}
 foreach ($group in @($interfaceDeclarations | Group-Object name)) { $interfaceNameCounts[$group.Name] = $group.Count }
 
+$implementationDeclarations = @(
+    foreach ($document in $sourceDocuments) {
+        if ($document.isTest) { continue }
+        $pattern = '(?m)^[ \t]*(?<modifiers>(?:[A-Za-z]+[ \t]+)*)(?:class|record(?:[ \t]+class)?)\s+(?<name>[A-Za-z_][A-Za-z0-9_]*)[^;{]*?:\s*(?<bases>[^;{]+?)(?=\s+where\b|[;{])'
+        foreach ($declaration in [regex]::Matches($document.content, $pattern)) {
+            if ($declaration.Groups['modifiers'].Value -match '\babstract\b') { continue }
+            [pscustomobject]@{
+                implementation = $declaration.Groups['name'].Value
+                bases = $declaration.Groups['bases'].Value
+                document = $document
+                index = $declaration.Index
+            }
+        }
+    }
+)
 $implementationCache = @{}
 function Resolve-TraceImplementation([string]$Dependency) {
     if ($implementationCache.ContainsKey($Dependency)) { return $implementationCache[$Dependency] }
@@ -126,11 +142,10 @@ function Resolve-TraceImplementation([string]$Dependency) {
     }
     $contractPattern = (@($names | Sort-Object -Unique) | ForEach-Object { [regex]::Escape($_) }) -join '|'
     $resolved = @(
-        foreach ($document in $sourceDocuments) {
-            if ($document.isTest) { continue }
-            $match = [regex]::Match($document.content, "(?:class|record)\s+(?<name>[A-Za-z_][A-Za-z0-9_]*)[^;{]*:\s*[^`r`n{]*\b(?<via>$contractPattern)\b")
+        foreach ($declaration in $implementationDeclarations) {
+            $match = [regex]::Match($declaration.bases, "\b(?<via>$contractPattern)\b")
             if ($match.Success) {
-                [pscustomobject]@{ contract = $Dependency; viaContract = $match.Groups['via'].Value; evidence = 'source-declaration'; implementation = $match.Groups['name'].Value; path = $document.repositoryPath; line = Get-LineNumber $document.content $match.Index }
+                [pscustomobject]@{ contract = $Dependency; viaContract = $match.Groups['via'].Value; evidence = 'source-declaration'; implementation = $declaration.implementation; path = $declaration.document.repositoryPath; line = Get-LineNumber $declaration.document.content $declaration.index }
             }
         }
     )
