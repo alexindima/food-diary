@@ -1008,14 +1008,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "aa59d3ba7abcf914bc239da2592eae820bdd50e8714c6267dedbfc701104ec4a",
-          "reviewReason": "Added an opt-in local Vitest coverage entry point with per-run retention. Reviewed the package commands for visual evidence, browser QA, build and CI; those workflows still call their existing commands."
+          "sha256": "f48517b735b63ac4a2109dfcabe2f860ab760352988f11bf01f25c271b2b1818",
+          "reviewReason": "The package.json change updates the minimatch development override to satisfy glob 14.0.7 and preserve the remediation for GHSA-g3hv-75wg-m249. The browser commands, verification scripts, and UI evidence requirements described by this page are unchanged."
         }
       ],
-      "reason": "Added an opt-in local Vitest coverage entry point with per-run retention. Reviewed the package commands for visual evidence, browser QA, build and CI; those workflows still call their existing commands.",
+      "reason": "The package.json change updates the minimatch development override to satisfy glob 14.0.7 and preserve the remediation for GHSA-g3hv-75wg-m249. The browser commands, verification scripts, and UI evidence requirements described by this page are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "ae4ce53ce4f396a93ca20fab940c84521028b0ff",
-      "reviewedAtUtc": "2026-11-23T12:02:49.901471Z"
+      "gitHead": "5edd369245fd0b41314794d9e5b07614fb148c48",
+      "reviewedAtUtc": "2026-12-01T09:43:13.6792696Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
