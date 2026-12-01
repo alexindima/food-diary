@@ -65,8 +65,9 @@ service, or telemetry. Narrow ambiguous searches explicitly with `-Layer
 Backend`, `-Module MailInbox`, `-PathPrefix 'Services/MailInbox/'`, and optional
 `-SymbolKind HostedService|Service|Handler|Controller|Repository`. A broad
 graph result returns ranked candidates with confidence and concrete scoring
-reasons. Candidate filters retain an explicit backend/frontend layer and match
-module folder/project segments exactly: `Recipes` does not mean `FavoriteRecipes`.
+reasons. Candidate filters retain an explicit backend/frontend layer and use the
+owning module root or project. The `Recipes` feature folder in Ai's presentation
+project still belongs to `Ai`.
 A named backend module on the fast graph route defaults to backend candidates
 unless a frontend view is explicitly requested. Test candidates remain ranked
 after production. These scope rules do not change the context-search ranking or
@@ -79,7 +80,14 @@ is intentional. JSON remains complete so composed tools do not lose evidence.
 Backend queries may be exact request names or short natural-language descriptions.
 Terms are normalized through common English and Russian aliases, then candidates
 are ranked by matches in request names, handlers, paths, and handler source.
+Exact request and handler names rank ahead of longer names containing the query.
 JSON output includes the score and matched terms so agents can calibrate trust.
+
+When request declarations share a name, semantic trace uses the handler's namespace,
+imports, aliases, or qualified type reference to resolve the definition. References
+to the same-named requests and handlers are scoped before attaching tests and
+consumers. If the declaration remains ambiguous, `requestDefinition` is null and
+`requestDefinitionCandidates` lists the possibilities.
 
 The request, handler, dependency, implementation, and test links are derived from
 explicit C# contracts. Presentation links are marked `direct` when the request type

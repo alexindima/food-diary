@@ -5,6 +5,10 @@ param(
     [string]$WorkspacePath = '.artifacts/llm-wiki/tasks/current',
     [Alias('Intent')]
     [string]$Objective,
+    [string]$BaseRef,
+    [string]$HeadRef,
+    [string[]]$ChangedPath,
+    [Alias('PlannedPath')]
     [string[]]$ProposedPath,
     [ValidateSet('Text', 'Json')]
     [string]$Format = 'Text'
@@ -13,7 +17,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $absoluteWorkspace = Join-Path $repositoryRoot $WorkspacePath
-$hasWorkspace = Test-Path -LiteralPath (Join-Path $absoluteWorkspace 'workspace.json') -PathType Leaf
+$scopeParameters = @('BaseRef', 'HeadRef', 'ChangedPath', 'ProposedPath')
+$hasExplicitScope = @($PSBoundParameters.Keys | Where-Object { $_ -in $scopeParameters }).Count -gt 0
+$hasWorkspace = ($PSBoundParameters.ContainsKey('WorkspacePath') -or -not $hasExplicitScope) -and
+    (Test-Path -LiteralPath (Join-Path $absoluteWorkspace 'workspace.json') -PathType Leaf)
 if ($hasWorkspace -and -not [string]::IsNullOrWhiteSpace($Objective)) {
     $descriptor = Get-Content -LiteralPath (Join-Path $absoluteWorkspace 'workspace.json') -Raw | ConvertFrom-Json
     $hasWorkspace = [string]$descriptor.objective -ceq $Objective
@@ -49,7 +56,9 @@ if ($hasWorkspace) {
         }
     } else {
         $arguments = @{ Objective = $Objective; Format = 'Json' }
-        if ($ProposedPath.Count -gt 0) { $arguments.ProposedPath = $ProposedPath }
+        foreach ($parameter in $scopeParameters) {
+            if ($PSBoundParameters.ContainsKey($parameter)) { $arguments[$parameter] = $PSBoundParameters[$parameter] }
+        }
         $workflow = & (Join-Path $PSScriptRoot 'Get-LlmWikiAdaptiveWorkflow.ps1') @arguments | ConvertFrom-Json
         $result = [pscustomobject][ordered]@{
             schemaVersion = 1

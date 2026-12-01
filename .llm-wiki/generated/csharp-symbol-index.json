@@ -510,7 +510,7 @@
       "kind": "class",
       "role": "Service",
       "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "WikiRuntimeMetrics",

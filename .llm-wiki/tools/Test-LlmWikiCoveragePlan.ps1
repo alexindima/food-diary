@@ -12,6 +12,14 @@ if ($plan.commands.dotCover -notmatch 'target-working-directory' -or $plan.comma
 if ($plan.commands.xplatCoverage -notmatch 'coverage\.runsettings') { throw 'XPlat coverage fallback is missing repository settings.' }
 if ($plan.scope.integration) { throw 'Unit-test coverage plan was incorrectly classified as integration coverage.' }
 
+$partialTest = 'Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.CancellationTests.cs'
+$partialPlan = & (Join-Path $PSScriptRoot 'Get-LlmWikiCoveragePlan.ps1') `
+    -ProposedPath @($partialTest, 'FoodDiary.slnx') -Format Json | ConvertFrom-Json
+if ($partialPlan.scope.granularity -ne 'test-type' -or $partialPlan.scope.testFilter -notmatch '\.BillingFeatureTests$' -or
+    ($partialPlan.unmappedPaths -join ',') -ne 'FoodDiary.slnx' -or ($partialPlan.notes -join ' ') -notmatch 'partial test type') {
+    throw 'Coverage planning hid an unresolved scope or overstated precision for a partial test class.'
+}
+
 $multiProject = & (Join-Path $PSScriptRoot 'Get-LlmWikiCoveragePlan.ps1') -ProposedPath @(
     'Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/ActiveSessionManagementTests.cs'
     'Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/IdentifierCopyContractTests.cs'

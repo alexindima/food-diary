@@ -20,6 +20,49 @@ function Get-AdaptiveIds([object[]]$Items) {
 
 $adaptiveTool = Join-Path $PSScriptRoot 'Get-LlmWikiAdaptiveWorkflow.ps1'
 if ($Group -in @('All', 'Routing', 'RouteGuidance')) {
+    $facade = Join-Path $wikiRoot 'wiki.ps1'
+    $workspace = "$smokeSandboxRelative/no-route-workspace-$([Guid]::NewGuid().ToString('N'))"
+    $facadeArguments = @{ WorkspacePath = $workspace; NoBaseline = $true; Format = 'Json' }
+    $intent = 'Fix quasar zephyr nimbus anomaly.'
+    foreach ($action in @('next', 'status')) {
+        try {
+            $idle = & $facade $action @facadeArguments | ConvertFrom-Json
+            $discovery = & $facade $action @facadeArguments -Intent $intent | ConvertFrom-Json
+            Assert-Adaptive ($idle.state -eq 'idle' -and $discovery.profile -eq 'scope-discovery' -and
+                $discovery.nextAction -match 'wiki\.ps1 research') "Facade $action did not give discovery guidance with only an intent."
+        } catch {
+            Assert-Adaptive $false "Facade $action crashed with only an intent: $($_.Exception.Message)"
+        }
+    }
+    $changedTestPath = 'scripts/ai/task-runtime.test.mjs'
+    $plannedSourcePath = '.llm-wiki/tools/Get-LlmWikiTaskBrief.ps1'
+    foreach ($action in @('next', 'status')) {
+        try {
+            $changedOnly = & $facade $action @facadeArguments -Intent 'Fix Wiki task brief output' -ChangedPath $changedTestPath | ConvertFrom-Json
+            Assert-Adaptive ($changedOnly.profile -eq 'test-only' -and $changedOnly.nextAction.Contains("-ChangedPath '$changedTestPath'")) "Facade $action lost the supplied change scope."
+        } catch {
+            Assert-Adaptive $false "Facade $action crashed with an explicit ChangedPath: $($_.Exception.Message)"
+        }
+        $changedOverPlanned = & $facade $action @facadeArguments -Intent 'Fix Wiki task brief output' -ChangedPath $changedTestPath -PlannedPath $plannedSourcePath | ConvertFrom-Json
+        Assert-Adaptive ($changedOverPlanned.profile -eq 'test-only' -and $changedOverPlanned.nextAction.Contains("-ChangedPath '$changedTestPath'") -and
+            -not $changedOverPlanned.nextAction.Contains($plannedSourcePath)) "Facade $action let the planned path replace an explicit changed path."
+    }
+    try {
+        $referenceRoute = & $facade next @facadeArguments -Intent $intent -BaseRef 'HEAD' -HeadRef 'HEAD^{commit}' | ConvertFrom-Json
+        Assert-Adaptive ($referenceRoute.nextAction.Contains("-BaseRef 'HEAD'") -and $referenceRoute.nextAction.Contains("-HeadRef 'HEAD^{commit}'")) 'Facade next omitted explicit revisions from its executable guidance.'
+    } catch {
+        Assert-Adaptive $false "Facade next crashed with explicit revisions: $($_.Exception.Message)"
+    }
+    try {
+        $rangeArguments = @{ BaseRef = 'HEAD'; HeadRef = 'HEAD^{commit}'; NoBaseline = $true; Intent = $intent; Format = 'Json' }
+        $ordinaryPlan = & $facade test-plan @rangeArguments | ConvertFrom-Json
+        $fastPlan = & $facade test-plan @rangeArguments -Fast | ConvertFrom-Json
+        Assert-Adaptive ($fastPlan.selectionMode -eq $ordinaryPlan.selectionMode -and
+            @($fastPlan.focusedTestFiles).Count -eq @($ordinaryPlan.focusedTestFiles).Count) 'Fast facade planning did not preserve the explicit Git range.'
+    } catch {
+        Assert-Adaptive $false "Fast facade planning crashed with explicit revisions: $($_.Exception.Message)"
+    }
+
     $loginStyle = 'FoodDiary.Web.Client/src/app/features/auth/pages/mobile-login/mobile-login.scss'
     foreach ($objective in @('Fix the login page button border radius', 'Adjust the login page button border radius')) {
         $route = & $adaptiveTool -Objective $objective -ProposedPath $loginStyle -Format Json | ConvertFrom-Json
@@ -28,6 +71,28 @@ if ($Group -in @('All', 'Routing', 'RouteGuidance')) {
             ($route.stages | Where-Object id -eq 'focused-verification').command -match 'stylelint' -and
             ($route.stages | Where-Object id -eq 'completion').command -match 'verify-strict-affected') "The visual route did not preserve focused browser and stylesheet verification: $objective"
     }
+
+    $photoStyle = 'FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.scss'
+    foreach ($scenario in @(
+        @{ objective = 'Fix the border radius of the photo preview thumbnails'; upload = $false }
+        @{ objective = 'Fix the border radius of the uploaded photo preview without uploading another photo'; upload = $false }
+        @{ objective = 'Fix the border radius of preview thumbnails'; upload = $false }
+        @{ objective = 'Fix the photo upload form border radius'; upload = $true }
+        @{ objective = 'Исправить отображение формы загрузки фото'; upload = $true }
+    )) {
+        $route = & $adaptiveTool -Objective $scenario.objective -ProposedPath $photoStyle -Format Json | ConvertFrom-Json
+        $browserEvidence = $route.stages | Where-Object id -eq 'browser-evidence'
+        Assert-Adaptive ($browserEvidence.required -and (($browserEvidence.command -match 'visual-qa.*-FixturePath') -eq $scenario.upload)) "Browser guidance selected the wrong upload fixture requirement: $($scenario.objective)"
+    }
+    $photoTemplate = 'FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.html'
+    $templateRoute = & $adaptiveTool -Objective 'Fix the border radius of the photo preview thumbnails' -ProposedPath $photoTemplate -Format Json | ConvertFrom-Json
+    $verificationCommand = ($templateRoute.stages | Where-Object id -eq 'focused-verification').command
+    $parseTokens = $null
+    $parseErrors = $null
+    $ast = [System.Management.Automation.Language.Parser]::ParseInput($verificationCommand, [ref]$parseTokens, [ref]$parseErrors)
+    $commandNodes = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] }, $true))
+    Assert-Adaptive ($parseErrors.Count -eq 0 -and $commandNodes.Count -ge 2 -and $commandNodes[0].Extent.Text -match 'wiki\.ps1 test-plan' -and
+        @($commandNodes | Where-Object { $_.GetCommandName() -eq 'npm' -and $_.Extent.Text -match 'run build' }).Count -eq 1) 'Visual verification did not generate an executable frontend build after the test plan.'
 
     $loginController = 'Modules/Identity/Presentation/Features/Auth/Controllers/AuthSessionController.cs'
     $loginChange = & $adaptiveTool -Objective 'Fix the analyzer warning and change login behavior to reject expired credentials' -ProposedPath $loginController -Format Json | ConvertFrom-Json
@@ -151,7 +216,7 @@ Assert-Adaptive (@($tiny.stages | Where-Object required).Count -eq 5) 'Visual UI
 Assert-Adaptive (@(Get-AdaptiveIds $tiny.stages) -notcontains 'acceptance') 'Visual UI work retained a separate acceptance ceremony instead of using the compact brief.'
 Assert-Adaptive (@(Get-AdaptiveIds $tiny.stages) -contains 'browser-evidence') 'Visual UI work omitted browser evidence.'
 Assert-Adaptive (@($tiny.stages | Where-Object { $_.id -eq 'browser-evidence' -and $_.purpose -notmatch 'desktop and mobile' -and $_.completionEvidence -match 'omitted viewports' }).Count -eq 1) 'Visual UI work still required unconditional desktop and mobile evidence.'
-Assert-Adaptive (@($tiny.stages | Where-Object { $_.id -eq 'browser-evidence' -and $_.command -match 'visual-qa' -and $_.command -match 'FixturePath' }).Count -eq 1) 'Visual UI work did not select automated file-upload browser QA.'
+Assert-Adaptive (@($tiny.stages | Where-Object { $_.id -eq 'browser-evidence' -and $_.command -notmatch 'FixturePath' }).Count -eq 1) 'Photo annotation styling unexpectedly required a file upload.'
 Assert-Adaptive ((@($tiny.stages | Where-Object id -eq 'browser-evidence')[0].order) -lt (@($tiny.stages | Where-Object id -eq 'completion')[0].order)) 'Visual UI work ran verify-fast before browser evidence.'
 Assert-Adaptive ($tiny.ceremonyBudget.label -eq 'visual-focused') 'Visual UI work omitted its focused ceremony budget.'
 

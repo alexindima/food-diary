@@ -31,6 +31,28 @@ function Normalize-LlmWikiVerificationCommand([string]$Command) {
     return (($Command.Trim() -replace '\s+', ' ') -replace '\s+--no-restore\s*$', '').Trim()
 }
 
+function Get-LlmWikiDotNetTestSelection([string]$Command) {
+    $projectPath = '(?:[A-Za-z0-9_.][A-Za-z0-9_.-]*[/\\])*[A-Za-z0-9_.][A-Za-z0-9_.-]*\.csproj'
+    $testType = 'FullyQualifiedName~[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*'
+    $pattern = '\Adotnet test (?:"(?<project>' + $projectPath + ')"|(?<project>' + $projectPath + '))' +
+        '(?<before> --no-restore)?(?: --filter (?:"(?<filter>' + $testType + '(?:\|' + $testType + ')*)"|(?<filter>' + $testType + '))(?<after> --no-restore)?)?\z'
+    $match = [regex]::Match($Command, $pattern)
+    if (-not $match.Success -or ($match.Groups['before'].Success -and $match.Groups['after'].Success)) { return }
+    $project = $match.Groups['project'].Value.Replace('\', '/')
+    if ($project -match '(^|/)\.\.(/|$)') { return }
+    $filter = $match.Groups['filter'].Value
+    [pscustomobject]@{
+        project = $project -replace '(^|/)\./', '$1'
+        filter = $filter
+        arguments = @(
+            'test'
+            $project
+            if ($match.Groups['before'].Success -or $match.Groups['after'].Success) { '--no-restore' }
+            if ($filter) { '--filter'; $filter }
+        )
+    }
+}
+
 function Get-LlmWikiVerificationFingerprint([string]$RepositoryRoot) {
     $head = (Invoke-LlmWikiGitCommand -RepositoryRoot $RepositoryRoot -Arguments @('rev-parse', 'HEAD') -FailureMessage 'Unable to resolve HEAD for verification receipts.').Lines[0]
     $paths = @(

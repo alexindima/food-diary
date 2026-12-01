@@ -24,9 +24,9 @@ public sealed record DevelopmentContext(
     IReadOnlyList<string>? PlanningScopePaths = null) {
     public IReadOnlyList<string> SuggestedStartingPaths => ExpandedScopePaths.Take(3).ToArray();
     public IReadOnlyList<string> AdditionalCandidatePaths => ExpandedScopePaths.Skip(3).ToArray();
-    public string ScopeInterpretation => "Read suggested starting paths first and verify the edit scope in source. The planning scope lists the paths supplied to the brief and test planner.";
+    public string ScopeInterpretation => "Read suggested starting paths first and verify the edit scope in source. The planning scope lists the paths used by the brief and test planner. An unscoped Git range gets its paths from the committed diff.";
 
-    public string RetrievalAssessment => SqlContextSearch switch {
+    public string RetrievalAssessment => ContextRetrievalSource is "git-range" ? "git-range" : SqlContextSearch switch {
         not { Ready: true, Fresh: true, Candidates.Count: > 0 } => "unavailable",
         { Candidates: var candidates } when candidates[0].Confidence is "low" or "unknown" => "low-confidence",
         { Candidates: var candidates } when candidates[0].Ambiguous => "ambiguous",

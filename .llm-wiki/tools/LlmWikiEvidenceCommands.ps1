@@ -54,7 +54,8 @@ function Test-LlmWikiSupplementalExecutionCommand([string]$Command) {
 
 function Test-LlmWikiCanonicalExecutionCommand([string]$Command) {
     # Callers first verify exact equality with the current policy command.
-    return $Command -match '^dotnet (test|format|list) [A-Za-z0-9_./\\-]+(?: [A-Za-z0-9_./\\:=~,-]+)*$' -or
+    return $null -ne (Get-LlmWikiDotNetTestSelection $Command) -or
+        $Command -match '^dotnet (test|format|list) [A-Za-z0-9_./\\-]+(?: [A-Za-z0-9_./\\:=~,-]+)*$' -or
         $Command -match '^cd FoodDiary\.Web\.Client && npm (run [A-Za-z0-9_:-]+|audit)$' -or
         $Command -match '^\./\.llm-wiki/wiki\.ps1 [A-Za-z0-9_./\\:-]+(?: [A-Za-z0-9_./\\:-]+)*$'
 }

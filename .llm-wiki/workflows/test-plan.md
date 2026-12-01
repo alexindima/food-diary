@@ -54,9 +54,10 @@ Playwright specs under `e2e/` use their owning browser runner. An explicit
 runner accepts no spec argument.
 The ordinary test plan selects existing JavaScript tests that import `node:test`
 and emits a focused `node --test` command. This covers explicit test files and
-tests in the changed module's directory that match its filename or directly
-import it. A historical diff supplies paths when the caller has not provided
-an explicit scope.
+tests in the changed module's directory that match its filename. It also
+checks relative imports in tracked Node tests, including tests in other
+directories. A historical diff supplies paths when the caller has not
+provided an explicit scope.
 Existing standalone `Test-*.ps1` checks under `.llm-wiki/tools` or `scripts`
 use `pwsh -NoProfile -File`. The planner also selects existing same-directory
 companions for the implementation verbs supported by the fast graph plan.
@@ -72,6 +73,8 @@ remain pending. Run the
 generated commands in a checkout of the selected revision. Verification
 receipts and request-scoped executed checks apply to worktree plans. Runtime
 prerequisites follow the commands in the plan.
+A passing unfiltered `dotnet test <project.csproj>` satisfies the plan's
+type-filtered commands for that same project.
 Text output includes warnings about missing focused verification or baselines.
 Ranking-policy changes select the .NET reader rejection tests alongside the
 existing retrieval corpus and parity checks.
@@ -132,8 +135,10 @@ commands before editing:
 Each supplied .NET test project receives a focused `dotnet test` command, the
 repository XPlat coverage command, and a dotCover invocation with an explicit
 target working directory. Exact test types in the same project are combined in
-its filter. Multiple projects use separate coverage outputs. Integration plans
-also explain the infrastructure prerequisite.
+its filter. A partial test type includes methods from its other files. The
+plan reports requested paths for which no runner was resolved. Multiple
+projects use separate coverage outputs. Integration plans also explain the
+infrastructure prerequisite.
 
 For an exact standalone PowerShell test or a script that imports Node's built-in test
 runner, `coverage-plan` returns the focused command and leaves coverage unset.

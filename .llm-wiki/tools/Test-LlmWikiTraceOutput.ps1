@@ -57,6 +57,43 @@ public abstract class AbstractTraceRepository : ITraceRepository {}
     if ($storeTrace.Count -ne 1 -or (@($storeTrace[0].implementations.implementation) -join ',') -ne 'TraceStore') {
         throw 'Semantic trace must retain the concrete nested implementation after resolving the multiline interface.'
     }
+    $loginHandlers = @'
+public sealed record LoginCommand : ICommand<string>;
+public sealed class LoginCommandHandler : ICommandHandler<LoginCommand, string> {}
+public sealed record GoogleLoginCommand : ICommand<string>;
+public sealed class GoogleLoginCommandHandler : ICommandHandler<GoogleLoginCommand, string> {}
+'@
+    [IO.File]::WriteAllText((Join-Path $fixtureRepository 'LoginHandlers.cs'), $loginHandlers, [Text.UTF8Encoding]::new($false))
+    $loginTrace = & (Join-Path $fixtureTools 'Find-LlmWikiTrace.ps1') -Query LoginCommand -Limit 1 -Format Json | ConvertFrom-Json
+    if ($loginTrace.handler.name -cne 'LoginCommandHandler') { throw 'An exact request name must outrank a longer symbol containing it.' }
+
+    $identityFiles = [ordered]@{
+        'Admin/DismissRequest.cs' = "namespace Admin.App;`npublic sealed record DismissRequest : ICommand<string>;"
+        'Admin/DismissHandler.cs' = "namespace Admin.App;`npublic sealed class DismissHandler : ICommandHandler<DismissRequest, string> {}"
+        'Owner/DismissRequest.cs' = "namespace Reports.Contracts;`npublic sealed record DismissRequest : ICommand<string>;"
+        'Owner/DismissHandler.cs' = "using Reports.Contracts;`nnamespace Reports.App;`npublic sealed class DismissHandler : ICommandHandler<DismissRequest, string> {}"
+        'Unknown/DismissHandler.cs' = "namespace Unknown.App;`npublic sealed class DismissHandler : ICommandHandler<DismissRequest, string> {}"
+        'tests/AdminTests.cs' = "using Admin.App;`npublic sealed class AdminTests { DismissRequest request; }"
+        'tests/OwnerTests.cs' = "using OwnerRequest = Reports.Contracts.DismissRequest;`npublic sealed class OwnerTests { OwnerRequest request; }"
+        'tests/UnknownTests.cs' = 'public sealed class UnknownTests { DismissRequest request; }'
+    }
+    foreach ($entry in $identityFiles.GetEnumerator()) {
+        $relativePath = Join-Path $fixtureRepository $entry.Key
+        $null = New-Item -ItemType Directory -Path (Split-Path -Parent $relativePath) -Force
+        [IO.File]::WriteAllText($relativePath, $entry.Value, [Text.UTF8Encoding]::new($false))
+    }
+    $identityTrace = @(& (Join-Path $fixtureTools 'Find-LlmWikiTrace.ps1') -Query DismissRequest -Format Json | ConvertFrom-Json)
+    $adminTrace = @($identityTrace | Where-Object { $_.handler.path -eq 'Admin/DismissHandler.cs' })[0]
+    $ownerTrace = @($identityTrace | Where-Object { $_.handler.path -eq 'Owner/DismissHandler.cs' })[0]
+    $unknownTrace = @($identityTrace | Where-Object { $_.handler.path -eq 'Unknown/DismissHandler.cs' })[0]
+    if ($adminTrace.requestDefinition.path -ne 'Admin/DismissRequest.cs' -or ($adminTrace.tests.path -join ',') -ne 'tests/AdminTests.cs' -or
+        $ownerTrace.requestDefinition.path -ne 'Owner/DismissRequest.cs' -or ($ownerTrace.tests.path -join ',') -ne 'tests/OwnerTests.cs') {
+        throw 'Trace must distinguish same-named request declarations and their actual test references.'
+    }
+    if ($null -ne $unknownTrace.requestDefinition -or $unknownTrace.requestResolution -ne 'ambiguous' -or
+        @($unknownTrace.requestDefinitionCandidates).Count -ne 2 -or @($unknownTrace.tests).Count -ne 0) {
+        throw 'A request with no known namespace/import binding must report ambiguity without assigning lexical tests.'
+    }
 } finally {
     $resolvedFixture = [IO.Path]::GetFullPath($scopeFixture)
     $fixtureParent = [IO.Path]::GetFullPath((Get-LlmWikiSmokeSandboxRoot -RepositoryRoot $repositoryRoot)).TrimEnd('\', '/')
@@ -121,6 +158,21 @@ if ($publisherEdge.Count -ne 1 -or $publisherEdge[0].parentSymbol -ne 'EfUnitOfW
 }
 if ($providerTrace.nestedDependenciesTruncated -or @($providerTrace.nestedDependencies | Where-Object parentSymbol -notin @($providerTrace.implementations.implementation)).Count -gt 0) {
     throw 'Nested dependency trace must stop after one service hop and preserve complete bounded results.'
+}
+$exactRequests = @(& $backendTraceScript -Query 'LoginCommand, DismissContentReportCommand' -Limit 3 -Format Json | ConvertFrom-Json)
+if ($exactRequests.Count -ne 3 -or @($exactRequests | Where-Object request -CEQ 'LoginCommand').Count -ne 1 -or
+    @($exactRequests | Where-Object request -CEQ 'GoogleLoginCommand').Count -gt 0) {
+    throw 'The password login command must be selected by its exact name.'
+}
+$dismissAdmin = @($exactRequests | Where-Object { $_.handler.path -match '^Modules/Admin/.+DismissContentReportCommandHandler\.cs$' })
+$dismissOwner = @($exactRequests | Where-Object { $_.handler.path -match '^Modules/ContentReports/.+DismissContentReportCommandHandler\.cs$' })
+if ($dismissAdmin.Count -ne 1 -or $dismissOwner.Count -ne 1 -or
+    $dismissAdmin[0].requestDefinition.path -notmatch '^Modules/Admin/Application/' -or
+    $dismissOwner[0].requestDefinition.path -notmatch '^Modules/ContentReports/Contracts/' -or
+    @($dismissAdmin[0].tests | Where-Object { $_.path -match '/ContentReportModerationTests\.cs$' }).Count -gt 0 -or
+    @($dismissOwner[0].tests | Where-Object { $_.path -match '/ContentReportModerationTests\.cs$' }).Count -ne 1 -or
+    @($dismissOwner[0].tests | Where-Object { $_.path -match '/ContentReportDispatchTests\.cs$' }).Count -ne 1) {
+    throw 'The admin and owner content-report commands must retain distinct declarations and identity-bound tests, including the explicit cross-module alias.'
 }
 $facadeText = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../wiki.ps1') -Raw
 if (-not $facadeText.Contains("if (-not `$FullTrace -and `$Format -eq 'Text')") -or

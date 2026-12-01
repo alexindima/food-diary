@@ -130,7 +130,12 @@ $dotNetPlans = @(foreach ($group in $projectGroups) {
     $resultRoot = '.artifacts/coverage-investigation'
     $projectSuffix = if ($projectGroups.Count -gt 1) { '-' + ($testProject -replace '\.csproj$', '' -replace '[^A-Za-z0-9.-]+', '-') } else { '' }
     [pscustomobject][ordered]@{
-        scope = [ordered]@{ paths = @($group.Group.path); framework = 'dotnet'; testProject = $testProject; testFilter = $(if ($testFilter) { $testTypes -join '|' } else { '' }); integration = $testProject -match 'IntegrationTests' }
+        scope = [ordered]@{
+            paths = @($group.Group.path); framework = 'dotnet'; testProject = $testProject
+            granularity = $(if ($testFilter) { 'test-type' } else { 'project' })
+            testFilter = $(if ($testFilter) { $testTypes -join '|' } else { '' })
+            integration = $testProject -match 'IntegrationTests'
+        }
         commands = [ordered]@{
             focusedTest = "dotnet $targetArguments"
             xplatCoverage = "dotnet $targetArguments --settings coverage.runsettings --collect:`"XPlat Code Coverage`" --results-directory `"$resultRoot/xplat$projectSuffix`""
@@ -140,19 +145,24 @@ $dotNetPlans = @(foreach ($group in $projectGroups) {
 })
 $plans = @($dotNetPlans + $scriptPlans)
 if ($plans.Count -eq 0) { throw 'coverage-plan could not infer a test runner. Include the exact test file in -PlannedPath.' }
+$plannedPaths = @($plans | ForEach-Object { $_.scope.paths })
+$unmappedPaths = @($paths | Where-Object { $_ -notin $plannedPaths })
 $frameworks = @($plans.scope.framework | Sort-Object -Unique)
 $scope = [ordered]@{ paths = $paths; query = $Query; framework = $(if ($frameworks.Count -eq 1) { $frameworks[0] } else { 'mixed' }) }
 if ($plans.Count -eq 1 -and $dotNetPlans.Count -eq 1) {
-    foreach ($key in @('testProject', 'testFilter', 'integration')) { $scope[$key] = $plans[0].scope[$key] }
+    foreach ($key in @('testProject', 'granularity', 'testFilter', 'integration')) { $scope[$key] = $plans[0].scope[$key] }
 }
 $result = [ordered]@{
     schemaVersion = 1; scope = $scope; plans = $plans
     commands = $(if ($plans.Count -eq 1) { $plans[0].commands } else { $null })
+    unmappedPaths = $unmappedPaths
     notes = @(
         'Run each plan from the repository root.'
         $(if ($dotNetPlans.Count -gt 0) { 'Build or restore first when --no-restore is not valid. .NET coverage uses the repository settings; dotCover uses an explicit target working directory.' })
+        $(if (@($dotNetPlans | Where-Object { $_.scope.granularity -eq 'test-type' }).Count -gt 0) { '.NET filters select test types. A partial test type includes methods declared in its other files.' })
         $(if (@($dotNetPlans | Where-Object { $_.scope.integration }).Count -gt 0) { 'Start the required infrastructure before running integration tests.' })
         $(if ($scriptPlans.Count -gt 0) { 'PowerShell and Node commands run the selected tests. No repository coverage collector is configured for these plans.' })
+        $(if ($unmappedPaths.Count -gt 0) { "No verified runner was resolved for these requested paths: $($unmappedPaths -join ', ')." })
         'Coverage proves execution, not assertion quality; inspect uncovered production lines and mutation/branch behavior separately.'
     )
 }

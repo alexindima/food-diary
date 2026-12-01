@@ -562,6 +562,11 @@ obtain one recommended command without manually coordinating the internal tools:
 ./.llm-wiki/wiki.ps1 next -WorkspacePath .artifacts/llm-wiki/tasks/<name>
 ```
 
+Use `next -Intent '<task>'` for discovery before paths are known. `next` and
+`status` accept changed paths and Git revisions for an explicit route. If both
+changed and planned paths are supplied, the route uses the changed paths. With
+an explicit head revision, `test-plan -Fast` uses the revision-aware planner.
+
 When multiple durable approaches remain, run `solutions` before `design`. During
 governed implementation, use `phase-next`; phase state is derived from the change
 manifest and Git diff. Research packets group evidence into flow, tests,

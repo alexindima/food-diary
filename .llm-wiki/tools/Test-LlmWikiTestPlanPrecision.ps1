@@ -42,6 +42,15 @@ if (@($nodeDirectoryPlan.focusedTestDetails | Where-Object {
     }).Count -ne 1) {
     throw 'The planned Node directory displaced the owning test for the exact source file.'
 }
+$fixtureSource = 'FoodDiary.Web.Client/e2e/support/openapi-fixtures.mjs'
+$fixtureTests = @('FoodDiary.Web.Client/scripts/openapi-fixtures.test.mjs', 'FoodDiary.Web.Client/scripts/smoke-fixture-contract.test.mjs')
+$crossDirectoryNodePlan = & $tool @toolingArguments -ProposedPath $fixtureSource -Format Json | ConvertFrom-Json
+foreach ($fixtureTest in $fixtureTests) {
+    if (@($crossDirectoryNodePlan.focusedTestDetails | Where-Object { $_.path -eq $fixtureTest -and $_.reason -eq 'direct-node-test-owner' }).Count -ne 1 -or
+        @($crossDirectoryNodePlan.commands | Where-Object { $_.id -eq 'focused-node' -and $_.command.Contains($fixtureTest) }).Count -ne 1) {
+        throw "The cross-directory Node import did not select $fixtureTest."
+    }
+}
 $emptyPlanText = & $tool @toolingArguments -ChangedPath 'README.md' -Format Text 6>&1 | Out-String
 if ($emptyPlanText -notmatch 'No focused verification was discovered' -or $emptyPlanText -notmatch 'API compatibility baseline unavailable') {
     throw 'Text test-plan hid actionable warnings from the JSON result.'
@@ -89,6 +98,17 @@ foreach ($projectPlan in @($changedProjectPlan, $plannedProjectPlan, $inferredPr
 }
 $solutionPlan = & $tool @toolingArguments -ProposedPath 'FoodDiary.slnx' -Format Json | ConvertFrom-Json
 $architectureProject = 'Tooling/tests/FoodDiary.ArchitectureTests/FoodDiary.ArchitectureTests.csproj'
+$coveredSolution = & $tool @toolingArguments -ProposedPath 'FoodDiary.slnx' -ExecutedCheck "dotnet test $architectureProject --no-restore" -Format Json | ConvertFrom-Json
+$narrowSolution = & $tool @toolingArguments -ProposedPath 'FoodDiary.slnx' -ExecutedCheck "dotnet test $architectureProject --filter FullyQualifiedName~UnrelatedTests" -Format Json | ConvertFrom-Json
+$narrowAssembly = & $tool @toolingArguments -ProposedPath 'FoodDiary.slnx' -ExecutedCheck "dotnet test $testProject --no-restore" -Format Json | ConvertFrom-Json
+if (@($coveredSolution.commands | Where-Object {
+        $_.reason -eq 'solution-architecture-guardrail' -and $_.status -eq 'satisfied' -and $_.receipt.source -eq 'executedChecksCoverage'
+    }).Count -ne 2 -or
+    @(@($narrowSolution.commands) + @($narrowAssembly.commands) | Where-Object {
+        $_.reason -eq 'solution-architecture-guardrail' -and $_.status -ne 'pending'
+    }).Count -gt 0) {
+    throw 'The planner must reuse only unfiltered checks from the same owning .NET project.'
+}
 foreach ($testClass in @('ProjectDependencyMatrixTests', 'SolutionModuleFolderTests')) {
     if ("Tooling/tests/FoodDiary.ArchitectureTests/$testClass.cs" -notin $solutionPlan.focusedTestFiles -or
         @($solutionPlan.commands | Where-Object {
@@ -141,6 +161,11 @@ try {
     $ownerImport = "import './generator.mjs';"
     [IO.File]::WriteAllText((Join-Path $historyFixture $oldSource), 'export const version = 1;')
     [IO.File]::WriteAllLines((Join-Path $historyFixture $oldTest), [string[]]@($testHeader, $ownerImport))
+    $crossSource = 'scripts/ai/cross-target.mjs'
+    $crossTest = 'checks/cross-owner.test.mjs'
+    $null = [IO.Directory]::CreateDirectory((Join-Path $historyFixture 'checks'))
+    [IO.File]::WriteAllText((Join-Path $historyFixture $crossSource), 'export const version = 1;')
+    [IO.File]::WriteAllLines((Join-Path $historyFixture $crossTest), [string[]]@($testHeader, "import '../scripts/ai/cross-target.mjs';"))
     $oldAngularTest = 'FoodDiary.Web.Client/src/app/history.spec.ts'
     $newAngularTest = 'FoodDiary.Web.Client/src/app/current-only.spec.ts'
     $oldBrowserTest = 'FoodDiary.Web.Client/e2e/client-smoke/history.spec.ts'
@@ -162,7 +187,7 @@ try {
     }
     git -C $historyFixture init --quiet
     if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the Node history fixture.' }
-    git -C $historyFixture add -- $oldSource $oldTest $frontendPackagePath $frontendWorkspacePath @historicalTests
+    git -C $historyFixture add -- $oldSource $oldTest $crossSource $crossTest $frontendPackagePath $frontendWorkspacePath @historicalTests
     if ($LASTEXITCODE -ne 0) { throw 'Could not stage the Node history fixture.' }
     git -C $historyFixture -c user.name='LLM Wiki' -c user.email='llm-wiki@example.invalid' -c commit.gpgsign=false commit --quiet -m baseline
     if ($LASTEXITCODE -ne 0) { throw 'Could not record the Node history fixture baseline.' }
@@ -170,6 +195,7 @@ try {
     if ($LASTEXITCODE -ne 0 -or $historyHead -notmatch '^[a-f0-9]{40}$') { throw 'Could not resolve the Node history fixture baseline.' }
     [IO.File]::WriteAllLines((Join-Path $historyFixture $oldTest), [string[]]@($testHeader, "import './unrelated.mjs';"))
     [IO.File]::WriteAllLines((Join-Path $historyFixture $newTest), [string[]]@($testHeader, $ownerImport))
+    [IO.File]::WriteAllLines((Join-Path $historyFixture $crossTest), [string[]]@($testHeader, "import '../scripts/ai/unrelated.mjs';"))
     [IO.File]::WriteAllText((Join-Path $historyFixture $frontendPackagePath), '{"scripts":{"test:ci:app":"ng test food-diary-web-client --watch=false"}}')
     [IO.File]::WriteAllText((Join-Path $historyFixture $frontendWorkspacePath), $oldFrontendWorkspace.Replace('@angular/build:unit-test', 'current:test-builder'))
     foreach ($testPath in $historicalTests) { [IO.File]::Delete((Join-Path $historyFixture $testPath)) }
@@ -194,6 +220,12 @@ try {
     if (($historicalNodePlan.focusedTestFiles -join ',') -ne $oldTest -or
         ($historicalNodePlan.commands.command -join ',') -ne "node --test $oldTest") {
         throw 'Historical Node discovery used live directory entries or modified test bytes.'
+    }
+    $crossHistoryPlan = & $historyTool @toolingArguments -HeadRef $historyHead -ChangedPath $crossSource -Format Json | ConvertFrom-Json
+    $crossWorktreePlan = & $historyTool @toolingArguments -ChangedPath $crossSource -Format Json | ConvertFrom-Json
+    if (($crossHistoryPlan.commands.command -join ',') -ne "node --test $crossTest" -or
+        $crossTest -in @($crossWorktreePlan.focusedTestFiles)) {
+        throw 'Cross-directory Node discovery did not use the selected revision of the import.'
     }
     if ($historicalNodePlan.commands[0].status -ne 'pending' -or $null -ne $historicalNodePlan.commands[0].receipt) {
         throw 'Historical plan reused verification receipts from the worktree.'

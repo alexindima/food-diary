@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FoodDiary.Development.Mcp.Infrastructure;
 using NSubstitute;
 
@@ -123,6 +124,65 @@ public sealed partial class WikiQueryServiceTests {
             args.Contains("previous", StringComparer.Ordinal) && args.Contains("abc123", StringComparer.Ordinal) &&
             args.Contains(source, StringComparer.Ordinal) && !args.Contains("-ChangedPath", StringComparer.Ordinal) &&
             !args.Contains("-Fast", StringComparer.Ordinal)), CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task GetDevelopmentContextAsync_UsesGitDiffForRevisionRangeWithoutAPlannedPath() {
+        const string target = "FoodDiary.Web.Client/src/app/features/meals/lib/quick-meal.service.spec.ts";
+        const string livePath = "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal.service.spec.ts";
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(CreateSqlContext(ready: true, fresh: true) with {
+                Candidates = [new WikiContextSearchCandidate(1, livePath, "code", "test", 100, -1, ["lexical match"])],
+            });
+        WikiCommandResult historicalBrief = CreateResult("brief", [target, livePath]) with {
+            StructuredOutput = JsonSerializer.SerializeToElement(new { change = new { paths = new[] { target } } }),
+        };
+        _executor.ExecuteAsync("brief", Arg.Any<IReadOnlyList<string>>(), CancellationToken.None).Returns(historicalBrief);
+        _executor.ExecuteAsync("test-plan", Arg.Any<IReadOnlyList<string>>(), CancellationToken.None).Returns(CreateResult("test-plan", [target]));
+
+        DevelopmentContext result = await new WikiQueryService(_executor, _snapshots, contextSearch: search)
+            .GetDevelopmentContextAsync("Check quick meal defaults", "Where are quick meal defaults tested?", plannedPath: null,
+                baseRevision: "8a7376489~1", headRevision: "8a7376489", cancellationToken: CancellationToken.None);
+
+        Assert.Multiple(
+            () => Assert.False(result.PartialSuccess),
+            () => Assert.Equal("git-range", result.ContextRetrievalSource),
+            () => Assert.Equal("git-range", result.RetrievalAssessment),
+            () => Assert.Equal([target], result.ExpandedScopePaths),
+            () => Assert.Equal([target], result.PlanningScopePaths),
+            () => Assert.Equal(["Frontend"], result.EffectiveLayers),
+            () => Assert.Null(result.SqlContextSearch));
+        foreach (string command in new[] { "brief", "test-plan" }) {
+            await _executor.Received(1).ExecuteAsync(command, Arg.Is<IReadOnlyList<string>>(args =>
+                args.Contains("-BaseRef", StringComparer.Ordinal) && args.Contains("8a7376489~1", StringComparer.Ordinal) &&
+                args.Contains("-HeadRef", StringComparer.Ordinal) && args.Contains("8a7376489", StringComparer.Ordinal) &&
+                !args.Contains("-ChangedPath", StringComparer.Ordinal) && !args.Contains("-ProposedPath", StringComparer.Ordinal) &&
+                !args.Contains("-Fast", StringComparer.Ordinal)), CancellationToken.None);
+        }
+        await search.DidNotReceive().SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>());
+    }
+
+    [Theory]
+    [InlineData("./FoodDiary.Web.Client/Dockerfile")]
+    [InlineData(@".\FoodDiary.Web.Client\Dockerfile")]
+    public async Task GetDevelopmentContextAsync_CanonicalizesDotRelativePaths(string plannedPath) {
+        const string source = "FoodDiary.Web.Client/Dockerfile";
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(CreateSqlContext(ready: true, fresh: true));
+
+        DevelopmentContext result = await new WikiQueryService(_executor, _snapshots, contextSearch: search,
+            repositoryRoot: RepositoryRootResolver.Resolve()).GetDevelopmentContextAsync("Fix the Angular image build",
+            "Where does the Angular image copy nginx.conf?", plannedPath, CancellationToken.None);
+
+        Assert.Equal([source], result.PlanningScopePaths);
+        Assert.Equal(["Frontend"], result.EffectiveLayers);
+        await _executor.Received(1).ExecuteAsync("test-plan", Arg.Is<IReadOnlyList<string>>(args =>
+            args.Contains(source, StringComparer.Ordinal) && !args.Contains(plannedPath, StringComparer.Ordinal)), CancellationToken.None);
     }
 
     [Fact]

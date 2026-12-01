@@ -28,18 +28,21 @@ $briefArguments = @{
     SkipTestPlan = $true
 }
 if ($PSBoundParameters.ContainsKey('HeadRef')) { $briefArguments.HeadRef = $HeadRef }
-if ($PSBoundParameters.ContainsKey('ChangedPath')) { $briefArguments.ChangedPath = $ChangedPath }
-if ($PSBoundParameters.ContainsKey('ProposedPath')) { $briefArguments.ProposedPath = $ProposedPath }
+$hasChangedPath = $PSBoundParameters.ContainsKey('ChangedPath')
+$hasProposedPath = $PSBoundParameters.ContainsKey('ProposedPath')
+if ($hasChangedPath) { $briefArguments.ChangedPath = $ChangedPath }
+elseif ($hasProposedPath) { $briefArguments.ProposedPath = $ProposedPath }
 $brief = & (Join-Path $PSScriptRoot 'Get-LlmWikiTaskBrief.ps1') @briefArguments | ConvertFrom-Json
 
 $normalized = $Objective.ToLowerInvariant()
 $affirmativeObjective = $normalized -replace '\b(?:without|do not|don''t|no changes? to|не меняя|без изменения)\b[^.!?;,]*', ''
 $repositoryAssessment = [string]$brief.analysis.mode -eq 'broad-assessment'
+$hasImpactEvidence = [string]$brief.analysis.mode -ne 'unscoped'
 $paths = @($brief.change.paths | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
 $callerGroundedPaths = @(
     @(
-        if ($PSBoundParameters.ContainsKey('ChangedPath')) { @($ChangedPath) }
-        elseif ($PSBoundParameters.ContainsKey('ProposedPath')) { @($ProposedPath) }
+        if ($hasChangedPath) { @($ChangedPath) }
+        elseif ($hasProposedPath) { @($ProposedPath) }
     ) | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) }
 )
 $routingPaths = @($paths | Where-Object {
@@ -47,13 +50,21 @@ $routingPaths = @($paths | Where-Object {
     $_ -notmatch '^\.artifacts/llm-wiki/'
 })
 $scopes = @($brief.change.scopes)
-$flags = $brief.rolloutFlags
+$flags = if ($hasImpactEvidence) {
+    $brief.rolloutFlags
+} else {
+    @{ databaseMigration = $false; externalIntegrations = $false; configuration = $false }
+}
 $databaseMigrationForRouting = if ($callerGroundedPaths.Count -gt 0) {
     @($callerGroundedPaths | Where-Object { $_ -match '/Migrations/' -or $_ -match 'ModelSnapshot\.cs$' }).Count -gt 0
 } else {
     [bool]$flags.databaseMigration
 }
-$privacyCount = @($brief.privacyImpact.fields).Count + @($brief.privacyImpact.boundaries).Count + @($brief.privacyImpact.externalTransfers).Count
+$privacyCount = if ($hasImpactEvidence) {
+    @($brief.privacyImpact.fields).Count + @($brief.privacyImpact.boundaries).Count + @($brief.privacyImpact.externalTransfers).Count
+} else { 0 }
+$hasDependencyViolations = $hasImpactEvidence -and @($brief.architectureHealthImpact.dependencyViolations).Count -gt 0
+$requiresDecisionReview = $hasImpactEvidence -and [bool]$brief.decisionContext.reviewRequired
 
 function ConvertFrom-UnicodeEscape([string]$Value) { ('"' + $Value + '"') | ConvertFrom-Json }
 function Test-IntentTerm([string[]]$Terms) {
@@ -76,7 +87,7 @@ if ($boundaryNegated -and $visualVocabulary) {
     $criticalIntent = $false
     $architecturalIntent = $false
 }
-$presentationOnly = [string]$brief.risk.profile -eq 'frontend-presentation-only'
+$presentationOnly = $hasImpactEvidence -and [string]$brief.risk.profile -eq 'frontend-presentation-only'
 $scopeKnown = $repositoryAssessment -or ($paths.Count -gt 0 -and $scopes.Count -gt 0 -and [string]$brief.analysis.mode -ne 'intent-inferred')
 $productionScopes = @($scopes | Where-Object { $_ -notin @('Tests', 'Documentation', 'Localization') })
 $developerToolingPath = '^(?:\.llm-wiki|\.agents/skills|scripts/ai|FoodDiary\.Development\.Mcp|Tooling/tests/FoodDiary\.Development\.Mcp\.Tests)(?:/|$)'
@@ -125,7 +136,7 @@ $scopeDiscovery = -not $visualIntent -and -not $scopeKnown -and (($featureIntent
 $frontendOnly = $productionScopes.Count -gt 0 -and @($productionScopes | Where-Object { $_ -ne 'Frontend' }).Count -eq 0
 $visualUiChange = $visualIntent -and $scopeKnown -and $frontendOnly -and -not $boundaryChangeIntent -and
     -not $flags.databaseMigration -and -not $flags.externalIntegrations -and -not $flags.configuration -and
-    @($brief.architectureHealthImpact.dependencyViolations).Count -eq 0
+    -not $hasDependencyViolations
 $visualTiny = $visualUiChange -and $paths.Count -gt 0 -and
     @($paths | Where-Object { $_ -notmatch '\.(?:scss|css)$' }).Count -eq 0
 $criticalIntentForRouting = ($criticalIntent -or $explicitCriticalBehaviorChangeIntent) -and -not $boundedDataQueryBugIntent
@@ -145,10 +156,9 @@ $explicitArchitectureChangeIntent = $affirmativeObjective -match (
     '(?:(?:текущ\w*|существующ\w*|нов\w*)\s+)*' +
     '(?:владение модул|принадлежность модул|границ[уы]|граф зависимост|внедрение зависимост|корень композици|точку композици|ссылк\w* (?:на проект|между проект))'
 )
-$hasStructuralArchitectureEvidence = 'docs/architecture/module-dependencies.json' -in $routingPaths -or
-    @($brief.architectureHealthImpact.dependencyViolations).Count -gt 0
+$hasStructuralArchitectureEvidence = 'docs/architecture/module-dependencies.json' -in $routingPaths -or $hasDependencyViolations
 $hasArchitectureIntentForRouting = $explicitArchitectureChangeIntent -or ($architecturalIntent -and -not $groundedToolingBug)
-$hasArchitecturalEvidence = -not $visualUiChange -and ($hasArchitectureIntentForRouting -or $hasStructuralArchitectureEvidence -or [bool]$brief.decisionContext.reviewRequired)
+$hasArchitecturalEvidence = -not $visualUiChange -and ($hasArchitectureIntentForRouting -or $hasStructuralArchitectureEvidence -or $requiresDecisionReview)
 $crossCutting = $productionScopes.Count -gt 1 -or @($brief.change.directModules + $brief.change.downstreamModules | Select-Object -Unique).Count -gt 2
 $directModuleCount = @($brief.change.directModules | Select-Object -Unique).Count
 $boundedBugScopes = @('Backend', 'Api', 'Frontend', 'Contracts')
@@ -199,7 +209,7 @@ if (-not $scopeKnown) { $confidenceReasons.Add("Discovery is low because analysi
 if ($blockerCountConfidence -ne 'high') { $confidenceReasons.Add('Blocker-count confidence remains provisional until source-grounded research examines the selected boundary.') }
 if ($implementationScopeConfidence -eq 'low') { $confidenceReasons.Add('Implementation-scope confidence is low because no Git diff or caller-confirmed planned path defines the edit boundary.') }
 $requiresPathDiscovery = -not $scopeKnown
-$requiresDecisionCheckpoint = $profile -in @('critical', 'architectural') -or ($profile -notin @('ui-discovery', 'scope-discovery', 'test-only', 'repository-assessment') -and [bool]$brief.decisionContext.reviewRequired)
+$requiresDecisionCheckpoint = $profile -in @('critical', 'architectural') -or ($profile -notin @('ui-discovery', 'scope-discovery', 'test-only', 'repository-assessment') -and $requiresDecisionReview)
 $requiresDesign = $profile -in @('feature', 'critical', 'architectural')
 $boundedFeatureScopes = $profile -eq 'feature' -and $scopeKnown -and $directModuleCount -le 1 -and
     @($productionScopes | Where-Object { $_ -notin @('Backend', 'Api', 'Frontend', 'Contracts') }).Count -eq 0 -and
@@ -230,6 +240,19 @@ function Format-PathArgument([string[]]$Paths, [string]$Parameter) {
 }
 $pathArgument = Format-PathArgument $paths 'PlannedPath'
 $changedPathArgument = Format-PathArgument $paths 'ChangedPath'
+$revisionArgument = @(foreach ($parameter in @('BaseRef', 'HeadRef')) {
+    if ($PSBoundParameters.ContainsKey($parameter)) {
+        " -$parameter '$(([string]$PSBoundParameters[$parameter]).Replace("'", "''"))'"
+    }
+}) -join ''
+$planningArgument = if ($hasChangedPath) {
+    if ($changedPathArgument) { "$changedPathArgument$revisionArgument" } else { " -ChangedPath @()$revisionArgument" }
+} elseif ($hasProposedPath -or -not $revisionArgument) {
+    "$pathArgument$revisionArgument"
+} else {
+    $revisionArgument
+}
+$discoveryArgument = if ($hasChangedPath -or $hasProposedPath -or $revisionArgument) { $planningArgument } else { '' }
 if ($profile -eq 'repository-assessment') {
     Add-Stage 'assessment-map' 'Inventory repository-wide runtime, architecture, privacy, quality, and operational evidence without inventing a feature owner.' "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective' -Compact; ./.llm-wiki/wiki.ps1 topology; ./.llm-wiki/wiki.ps1 privacy -PrivacyCategory all; ./.llm-wiki/wiki.ps1 health -HealthView all" $true 'Each assessment lane has repository-wide evidence or an explicit abstention boundary.'
     Add-Stage 'risk-lanes' 'Inspect security, reliability, concurrency, CI, dependency, hotspot, and test-gap evidence as separate lanes.' "./.llm-wiki/wiki.ps1 security -Query '$escapedObjective'; ./.llm-wiki/wiki.ps1 hotspots; ./.llm-wiki/wiki.ps1 test-gaps; ./.llm-wiki/wiki.ps1 dependencies" $true 'Candidate risks retain their source path, evidence type, and static-versus-runtime limitation.'
@@ -238,7 +261,7 @@ if ($profile -eq 'repository-assessment') {
     Add-Stage 'source-validation' 'Validate every reportable candidate in current source and tests; downgrade navigation-only signals and record unverified production claims as external evidence gaps.' '# inspect the cited source and closest tests for every candidate finding' $true 'Every finding is confirmed, rejected, or explicitly marked as requiring external/runtime evidence.'
     Add-Stage 'assessment-report' 'Report confirmed findings, rejected candidates, residual evidence gaps, and Wiki retrieval observations separately.' '# write the final audit with severity, evidence, impact, and reproducible verification per confirmed finding' $true 'The report does not present empty lanes, static navigation hints, or missing external evidence as proof of safety.'
 } elseif ($profile -eq 'test-only') {
-    $coverageBriefCommand = "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$pathArgument -Compact; ./.llm-wiki/wiki.ps1 test-plan -Intent '$escapedObjective'$pathArgument"
+    $coverageBriefCommand = "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$planningArgument -Compact; ./.llm-wiki/wiki.ps1 test-plan -Intent '$escapedObjective'$planningArgument"
     $coverageBriefEvidence = 'Every changed path is test-only, and the behavior under test and runnable focused command are explicit.'
     $coverageScopes = [ordered]@{
         Angular = @($routingPaths | Where-Object { $_ -match '^FoodDiary\.Web\.Client/(?!e2e/).+\.ts$' })
@@ -256,35 +279,35 @@ if ($profile -eq 'repository-assessment') {
     Add-Stage 'focused-verification' 'Run the smallest supported test command that exercises the changed tests.' '# run the required focused commands from test-plan' $true 'The changed tests execute and pass, including the new or strengthened assertion.'
     Add-Stage 'completion' 'Confirm the diff remains test-only, refresh only affected compiled artifacts when stale, and run the resumable affected gate.' './.llm-wiki/wiki.ps1 diff; ./.llm-wiki/wiki.ps1 update -AffectedOnly -Verify' $true 'The final diff remains test-only, affected indexes are current, and resumable verification passes; CI retains full regression coverage.'
 } elseif ($documentationCopyedit) {
-    Add-Stage 'documentation-brief' 'Read the affected prose and its source before editing.' "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$pathArgument -Compact" $true 'The exact wording and its source are identified.'
+    Add-Stage 'documentation-brief' 'Read the affected prose and its source before editing.' "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$planningArgument -Compact" $true 'The exact wording and its source are identified.'
     Add-Stage 'implementation' 'Correct the identified prose and check paths, links, and commands it mentions.' '# edit the affected documentation' $true 'The corrected wording agrees with its current source.'
     Add-Stage 'completion' 'Check the documentation diff and run the fast local gate.' './.llm-wiki/wiki.ps1 diff; ./.llm-wiki/wiki.ps1 verify-fast' $true 'Affected documentation and the fast local gate pass.'
 } elseif ($profile -eq 'ui-discovery') {
-    Add-Stage 'research' 'Trace the rendered UI path and confirm the runtime-owning component before risk classification.' "./.llm-wiki/wiki.ps1 ui-trace -Query '$escapedObjective'; ./.llm-wiki/wiki.ps1 research -Intent '$escapedObjective'" $true 'Runtime owner and concrete frontend paths are confirmed.'
+    Add-Stage 'research' 'Trace the rendered UI path and confirm the runtime-owning component before risk classification.' "./.llm-wiki/wiki.ps1 ui-trace -Query '$escapedObjective'; ./.llm-wiki/wiki.ps1 research -Intent '$escapedObjective'$discoveryArgument" $true 'Runtime owner and concrete frontend paths are confirmed.'
     Add-Stage 'reclassify' 'Re-run adaptive classification with grounded paths; do not edit while scope is heuristic.' "./.llm-wiki/wiki.ps1 develop -Intent '$escapedObjective' -PlannedPath '<confirmed frontend path(s)>'" $true 'The grounded route is visual-ui-change or evidence explicitly justifies escalation.'
 } elseif ($profile -eq 'scope-discovery') {
-    Add-Stage 'scope-research' 'Compile a compact brief, trace the existing data flow, and confirm whether storage, provider, privacy, or architecture boundaries actually change.' "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective' -Compact; ./.llm-wiki/wiki.ps1 research -Intent '$escapedObjective'" $true 'Concrete paths, the existing producer-to-consumer flow, and any real critical boundary changes are confirmed.'
+    Add-Stage 'scope-research' 'Compile a compact brief, trace the existing data flow, and confirm whether storage, provider, privacy, or architecture boundaries actually change.' "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$discoveryArgument -Compact; ./.llm-wiki/wiki.ps1 research -Intent '$escapedObjective'$discoveryArgument" $true 'Concrete paths, the existing producer-to-consumer flow, and any real critical boundary changes are confirmed.'
     Add-Stage 'reclassify' 'Re-run adaptive classification with evidence-refined intent and grounded paths before creating a workspace or editing.' "./.llm-wiki/wiki.ps1 develop -Intent '<evidence-refined intent>' -PlannedPath '<confirmed path(s)>'" $true 'The grounded route is feature or bug, unless evidence explicitly proves a critical or architectural boundary.'
 } elseif ($profile -eq 'maintenance') {
     $maintenanceEvidenceCommand = if ($maintenanceKind -eq 'dependency-compatibility') {
-        "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$pathArgument -Compact; ./.llm-wiki/wiki.ps1 dependencies"
+        "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$planningArgument -Compact; ./.llm-wiki/wiki.ps1 dependencies"
     } elseif ($maintenanceKind -eq 'deployment-build-fix') {
-        "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$pathArgument -Compact; ./.llm-wiki/wiki.ps1 rollout$changedPathArgument"
+        "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$planningArgument -Compact; ./.llm-wiki/wiki.ps1 rollout$changedPathArgument"
     } else {
-        "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$pathArgument -Compact"
+        "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$planningArgument -Compact"
     }
     Add-Stage 'evidence-brief' 'Use supplied diagnostics and concrete paths as primary evidence; load only scoped instructions and maintenance obligations.' $maintenanceEvidenceCommand $true 'The diagnostic, exact maintenance boundary, and targeted validation command are explicit without heuristic flow expansion.'
     Add-Stage 'implementation' 'Apply the smallest compatibility or build fix inside the confirmed maintenance boundary.' '# edit only the confirmed CI, dependency, build, or diagnostic paths' $true 'The external failure is addressed without changing runtime product behavior or architecture boundaries.'
     Add-Stage 'targeted-verification' 'Re-run the failing analyzer, dependency install/build, container build, or equivalent focused check.' '# run the exact failing command from CI, package metadata, or build evidence' $true 'The original external diagnostic is reproduced as passing.'
     Add-Stage 'completion' 'Confirm the diff remains maintenance-only and run the fast local gate.' './.llm-wiki/wiki.ps1 diff; ./.llm-wiki/wiki.ps1 verify-fast' $true 'The maintenance boundary is unchanged and fast verification passes; CI remains the full publication gate.'
 } elseif ($profile -eq 'pattern-extension') {
-    Add-Stage 'precedent-brief' 'Ground the target in one current, tested repository precedent and describe only the intentional delta.' "./.llm-wiki/wiki.ps1 precedents -Intent '$escapedObjective'$pathArgument; ./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$pathArgument -Compact" $true 'A current source-and-test precedent, target paths, and the deliberate behavioral or schema delta are explicit.'
+    Add-Stage 'precedent-brief' 'Ground the target in one current, tested repository precedent and describe only the intentional delta.' "./.llm-wiki/wiki.ps1 precedents -Intent '$escapedObjective'$pathArgument; ./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$planningArgument -Compact" $true 'A current source-and-test precedent, target paths, and the deliberate behavioral or schema delta are explicit.'
     Add-Stage 'compatibility-delta' 'Check API, migration, rollout, and consumer obligations only where the copied pattern crosses those boundaries.' "./.llm-wiki/wiki.ps1 rollout$changedPathArgument; ./.llm-wiki/wiki.ps1 api-compat" $true 'Migration and additive API compatibility are proven when applicable; irrelevant governance is skipped.'
     Add-Stage 'implementation' 'Extend the proven pattern without redesigning its established architecture.' '# mirror the precedent in the grounded target paths and add target-specific regression coverage' $true 'The target follows the precedent and contains only documented deltas.'
-    Add-Stage 'focused-verification' 'Run the precedent-equivalent target tests plus changed contract or migration checks.' "./.llm-wiki/wiki.ps1 test-plan -Intent '$escapedObjective'$pathArgument; # run required checks only" $true 'Required target, contract, and migration checks pass.'
+    Add-Stage 'focused-verification' 'Run the precedent-equivalent target tests plus changed contract or migration checks.' "./.llm-wiki/wiki.ps1 test-plan -Intent '$escapedObjective'$planningArgument; # run required checks only" $true 'Required target, contract, and migration checks pass.'
     Add-Stage 'completion' 'Confirm bounded parity with the precedent and run the strict affected gate.' './.llm-wiki/wiki.ps1 diff; ./.llm-wiki/wiki.ps1 verify-strict-affected' $true 'The implementation remains precedent-bounded and strict affected verification passes.'
 } elseif ($profile -eq 'bug' -and $boundedBug) {
-    $bugBriefCommand = "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$pathArgument -Compact"
+    $bugBriefCommand = "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$planningArgument -Compact"
     if (-not ($boundedDataQueryBugIntent -or $boundedToolingBug)) {
         $bugBriefCommand += "; ./.llm-wiki/wiki.ps1 trace -Query '$escapedObjective'"
     }
@@ -295,16 +318,16 @@ if ($profile -eq 'repository-assessment') {
     }
     Add-Stage 'bug-brief' $bugBriefPurpose $bugBriefCommand $true 'The root cause and bounded edit surface are explicit; no migration, storage, provider, privacy-lifecycle, or architecture change is present.'
     Add-Stage 'implementation' 'Apply the smallest compatible fix inside the confirmed flow and add regression coverage.' '# edit the confirmed source and regression tests' $true 'The root cause is fixed without broadening the existing flow or contract.'
-    Add-Stage 'focused-verification' 'Derive and run only checks covering the changed flow and known downstream consumers.' "./.llm-wiki/wiki.ps1 test-plan -Intent '$escapedObjective'$pathArgument; # run focused tests from the plan" $true 'Focused producer, transport, consumer, and regression tests pass.'
+    Add-Stage 'focused-verification' 'Derive and run only checks covering the changed flow and known downstream consumers.' "./.llm-wiki/wiki.ps1 test-plan -Intent '$escapedObjective'$planningArgument; # run focused tests from the plan" $true 'Focused producer, transport, consumer, and regression tests pass.'
     Add-Stage 'completion' 'Confirm the actual diff remains bounded and run the fast local gate.' './.llm-wiki/wiki.ps1 diff; ./.llm-wiki/wiki.ps1 verify-fast' $true 'The diff matches the confirmed bug boundary and fast verification passes; full verification remains the publication gate.'
 } else {
-Add-Stage $(if ($profile -eq 'visual-ui-change') { 'visual-brief' } else { 'research' }) $(if ($visualTiny) { 'Load scoped style and design-system constraints without retracing the already grounded component tree.' } elseif ($profile -eq 'visual-ui-change') { 'Compile a compact constraint brief and confirm whether the runtime owner belongs to the application shell or a reusable UI-kit surface.' } else { 'Compile current code paths, open questions, provider boundaries, failures, and Git precedents.' }) $(if ($visualTiny) { "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$pathArgument -Compact" } elseif ($profile -eq 'visual-ui-change') { "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$pathArgument -Compact; ./.llm-wiki/wiki.ps1 ui-trace -Query '$escapedObjective'$pathArgument" } else { "./.llm-wiki/wiki.ps1 research -Intent '$escapedObjective'$pathArgument" }) $true $(if ($visualTiny) { 'Scoped instructions, design tokens, affected viewport, and browser-verifiable outcome are explicit.' } elseif ($profile -eq 'visual-ui-change') { 'The runtime owner, UI-kit versus application boundary, scoped instructions, design-system constraints, and browser-verifiable outcomes are explicit.' } else { 'Research packet has grounded paths and the runtime owner is confirmed, or explicitly reports unresolved discovery.' })
+Add-Stage $(if ($profile -eq 'visual-ui-change') { 'visual-brief' } else { 'research' }) $(if ($visualTiny) { 'Load scoped style and design-system constraints without retracing the already grounded component tree.' } elseif ($profile -eq 'visual-ui-change') { 'Compile a compact constraint brief and confirm whether the runtime owner belongs to the application shell or a reusable UI-kit surface.' } else { 'Compile current code paths, open questions, provider boundaries, failures, and Git precedents.' }) $(if ($visualTiny) { "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$planningArgument -Compact" } elseif ($profile -eq 'visual-ui-change') { "./.llm-wiki/wiki.ps1 brief -Intent '$escapedObjective'$planningArgument -Compact; ./.llm-wiki/wiki.ps1 ui-trace -Query '$escapedObjective'$pathArgument" } else { "./.llm-wiki/wiki.ps1 research -Intent '$escapedObjective'$planningArgument" }) $true $(if ($visualTiny) { 'Scoped instructions, design tokens, affected viewport, and browser-verifiable outcome are explicit.' } elseif ($profile -eq 'visual-ui-change') { 'The runtime owner, UI-kit versus application boundary, scoped instructions, design-system constraints, and browser-verifiable outcomes are explicit.' } else { 'Research packet has grounded paths and the runtime owner is confirmed, or explicitly reports unresolved discovery.' })
 Add-Stage 'journey-impact' 'Identify affected FoodDiary user journeys and their end-to-end scenarios.' "./.llm-wiki/wiki.ps1 journeys -Intent '$escapedObjective'$pathArgument" ($profile -notin @('tiny', 'visual-ui-change')) 'Relevant journeys, negative paths, and evidence hints are included in scope.'
 if ($requiresDecisionCheckpoint) {
-    Add-Stage 'checkpoint' 'Resolve architectural, contract, privacy, or rollout choices before editing.' "./.llm-wiki/wiki.ps1 research -Intent '$escapedObjective'$pathArgument -Format Json" $true 'Every blocking decision is resolved or recorded as an explicit assumption.'
+    Add-Stage 'checkpoint' 'Resolve architectural, contract, privacy, or rollout choices before editing.' "./.llm-wiki/wiki.ps1 research -Intent '$escapedObjective'$planningArgument -Format Json" $true 'Every blocking decision is resolved or recorded as an explicit assumption.'
 }
 if ($requiresDesign) {
-    Add-Stage 'design' 'Define the source-grounded $spec object with target behavior, preservation, non-goals and concrete examples before invoking design.' "./.llm-wiki/wiki.ps1 design -Intent '$escapedObjective'$pathArgument -Decision '<selected choice and source evidence>' -Criterion '<observable outcome>' -BehaviorSpec `$spec" $true 'The design checkpoint is ready: its compact behavior specification has concrete success/failure examples, explicit preserved behavior and non-goals, no blocking question, and phases with observable outcomes.'
+    Add-Stage 'design' 'Define the source-grounded $spec object with target behavior, preservation, non-goals and concrete examples before invoking design.' "./.llm-wiki/wiki.ps1 design -Intent '$escapedObjective'$planningArgument -Decision '<selected choice and source evidence>' -Criterion '<observable outcome>' -BehaviorSpec `$spec" $true 'The design checkpoint is ready: its compact behavior specification has concrete success/failure examples, explicit preserved behavior and non-goals, no blocking question, and phases with observable outcomes.'
 }
 if ($requiresWorkspace) {
     Add-Stage 'workspace' 'Create governed scope, acceptance, evidence, and conformance state.' "./.llm-wiki/wiki.ps1 task-start -Intent '$escapedObjective' -Criterion '<acceptance criterion>' -AllowedPath '<path regex>' -WorkspacePath .artifacts/llm-wiki/tasks/<task-name>" $true 'A task workspace exists with acceptance criteria and bounded scope.'
@@ -315,9 +338,14 @@ if ($profile -eq 'visual-ui-change') {
     if ($visualTiny) {
         Add-Stage 'focused-verification' 'Check only the changed stylesheet during visual iteration.' '# run stylelint for the changed stylesheet; defer the production build to the publication gate' $true 'The changed stylesheet passes stylelint.'
     } else {
-        Add-Stage 'focused-verification' 'Derive and run focused component checks, then compile the frontend.' "./.llm-wiki/wiki.ps1 test-plan -Intent '$escapedObjective'$pathArgument; # run the focused component tests; cd FoodDiary.Web.Client && npm run build" $true 'Focused component tests and the production frontend build pass.'
+        $visualVerificationCommand = @(
+            "./.llm-wiki/wiki.ps1 test-plan -Intent '$escapedObjective'$planningArgument"
+            '# run the focused component tests from the plan'
+            'cd FoodDiary.Web.Client && npm run build'
+        ) -join "`n"
+        Add-Stage 'focused-verification' 'Derive and run focused component checks, then compile the frontend.' $visualVerificationCommand $true 'Focused component tests and the production frontend build pass.'
     }
-    $uploadQa = $normalized -match '(?i)\b(upload|photo|image input|file input)\b|загруз.{0,15}(фото|изображ|файл)'
+    $uploadQa = $affirmativeObjective -match '\b(?:upload(?:s|ing)?|(?:image|file)[ -]input)\b|загруз.{0,15}(фото|изображ|файл)'
     $browserCommand = if ($uploadQa) { "./.llm-wiki/wiki.ps1 visual-qa -Url '<local URL>' -FixturePath '<upload fixture>' -TriggerSelector '<optional trigger>' -ResultSelector '<expected result>' -Run" } else { '# use the scoped browser guide to repeat the changed UI scenario; capture its affected viewport, screenshot and console output' }
     Add-Stage 'browser-evidence' 'Verify the changed rendering at the viewport(s) affected by the requested scope.' $browserCommand $true 'Browser evidence proves the requested UI scenario, affected viewport, visible result, screenshot and console health; omitted viewports are explicitly out of scope, and unrelated interactions are not required.'
     Add-Stage 'completion' 'Confirm the final diff stays inside the visual owner slice and run the uncached strict affected gate.' "./.llm-wiki/wiki.ps1 diff; ./.llm-wiki/wiki.ps1 verify-strict-affected" $true 'Actual paths remain visual-only and the strict affected gate passes after focused checks and browser evidence; full repository verification remains the CI gate.'

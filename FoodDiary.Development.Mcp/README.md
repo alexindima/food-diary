@@ -79,6 +79,10 @@ calls can succeed without `pwsh`. Codex and an IDE can also inherit different
   exact snapshot is required for each read. Ordinary client/server navigation
   keeps ten paths; requests with tests or background jobs allow twelve.
   `missingStages` and `truncated` expose discovery gaps and budget limits.
+  Supplying both `baseRevision` and `headRevision` uses committed Git evidence.
+  Without `plannedPath`, the committed diff supplies `planningScopePaths`.
+  The response marks this route as `git-range` and provides the ordinary test
+  plan for that revision.
   Name-based graph relationships are leads to inspect, not proof of execution.
   Infrastructure-layer coverage includes host-registered SQL read projections
   in `FoodDiary.ReadModel.Composition`, whose scoped guide defines ownership.

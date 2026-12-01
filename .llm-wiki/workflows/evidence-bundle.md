@@ -136,8 +136,10 @@ running a potentially expensive check.
 
 An explicit supplemental ID and command can also execute bounded Node tests or
 scripts, Wiki test scripts through `pwsh -NoProfile -File`, `docker compose config`
-and `docker build --check`. These checks retain actual exit status, runtime
-version, execution record and log hash. They cannot replace a required policy
+and `docker build --check`. The focused .NET test command from `coverage-plan`
+accepts a repository-relative project and its quoted test-type filter. The
+runner passes the combined filter as one argument. These checks retain actual
+exit status, runtime version, execution record and log hash. They cannot replace a required policy
 check or publish its reusable receipt. Shell operators remain outside the
 allowlist. Refresh retains their acceptance links; changed dependencies or logs
 still invalidate proof.

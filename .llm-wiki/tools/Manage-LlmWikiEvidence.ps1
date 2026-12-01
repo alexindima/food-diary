@@ -256,10 +256,12 @@ switch ($Action) {
         if ($canonicalCheck.Count -gt 0 -and ($RegressionPhase -or $commandToRun -cne [string]$canonicalCheck[0].command)) {
             throw "Refusing non-canonical command for check '$Id'. Reinitialize evidence from the current policy."
         }
+        $dotNetTestSelection = Get-LlmWikiDotNetTestSelection $commandToRun
         $allowedCommand = Test-LlmWikiCanonicalExecutionCommand $commandToRun
         if ($RegressionPhase) {
             # Focused filters and Angular include flags remain shell-free data.
-            $allowedCommand = $commandToRun -match '^dotnet test [A-Za-z0-9_./\\-]+(?: [A-Za-z0-9_./\\:=~,-]+)*$' -or
+            $allowedCommand = $null -ne $dotNetTestSelection -or
+                $commandToRun -match '^dotnet test [A-Za-z0-9_./\\-]+(?: [A-Za-z0-9_./\\:=~,-]+)*$' -or
                 $commandToRun -match '^cd FoodDiary\.Web\.Client && npm run test[A-Za-z0-9_:-]*(?: [A-Za-z0-9_./\\:=,-]+)*$' -or
                 $commandToRun -match '^\./\.llm-wiki/wiki\.ps1 [A-Za-z0-9_./\\:-]+(?: [A-Za-z0-9_./\\:-]+)*$'
             if ($commandToRun -match '(?:^|\s)--no-build(?:\s|$)') { $allowedCommand = $false }
@@ -299,7 +301,10 @@ switch ($Action) {
         $ErrorActionPreference = 'Continue'
         Push-Location $repositoryRoot
         try {
-        if ($commandToRun -match '^\./\.llm-wiki/wiki\.ps1\s+') {
+        if ($null -ne $dotNetTestSelection) {
+            $testArguments = $dotNetTestSelection.arguments
+            & dotnet @testArguments *> $executionLog
+        } elseif ($commandToRun -match '^\./\.llm-wiki/wiki\.ps1\s+') {
             $commandParts = @($commandToRun -split '\s+' | Where-Object { $_ })
             $scriptPath = $commandParts[0]
             $scriptArguments = @($commandParts | Select-Object -Skip 1)

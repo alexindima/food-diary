@@ -322,6 +322,9 @@ if ($Help) {
     return
 }
 $explicitChangedPathInput = $PSBoundParameters.ContainsKey('ChangedPath') -or $PSBoundParameters.ContainsKey('ChangedPathList')
+$explicitExperienceScope = $Command -in @('status', 'next') -and
+    ($explicitChangedPathInput -or $PSBoundParameters.ContainsKey('ProposedPath') -or
+        $PSBoundParameters.ContainsKey('BaseRef') -or $PSBoundParameters.ContainsKey('HeadRef'))
 if (-not [string]::IsNullOrWhiteSpace($ChangedPathList)) {
     $ChangedPath = [string[]]@(
         $ChangedPathList -split "`r?`n" |
@@ -341,7 +344,7 @@ $sessionWorkspaceCommands = @(
     'delivery-status', 'delivery-replan', 'delivery-validate', 'delivery-critique', 'delivery-finalize',
     'task-evidence-import'
 )
-if (-not $PSBoundParameters.ContainsKey('WorkspacePath') -and $Command -in $sessionWorkspaceCommands) {
+if (-not $PSBoundParameters.ContainsKey('WorkspacePath') -and -not $explicitExperienceScope -and $Command -in $sessionWorkspaceCommands) {
     $resolvedSession = & (Join-Path $toolsRoot 'Resolve-LlmWikiSession.ps1') `
         -SessionId $TaskSessionId `
         -Create:($Command -eq 'task-start') `
@@ -1312,9 +1315,11 @@ switch ($Command) {
         Write-Host 'UI finalization passed: affected indexes are synchronized and the accumulated UI delta is publication-ready.'
     }
     { $_ -in @('status', 'next') } {
-        $experienceArguments = @{ Action = $Command; WorkspacePath = $WorkspacePath; Format = $Format }
-        if ($PSBoundParameters.ContainsKey('Objective')) { $experienceArguments.Objective = $Objective }
-        if ($PSBoundParameters.ContainsKey('ProposedPath')) { $experienceArguments.ProposedPath = $ProposedPath }
+        $experienceArguments = @{ Action = $Command; Format = $Format }
+        if ($PSBoundParameters.ContainsKey('WorkspacePath') -or -not $explicitExperienceScope) { $experienceArguments.WorkspacePath = $WorkspacePath }
+        foreach ($parameter in @('Objective', 'BaseRef', 'HeadRef', 'ChangedPath', 'ProposedPath')) {
+            if ($PSBoundParameters.ContainsKey($parameter)) { $experienceArguments[$parameter] = Get-Variable -Name $parameter -ValueOnly }
+        }
         Invoke-WikiTool 'Get-LlmWikiExperience.ps1' $experienceArguments
     }
     'research' {
@@ -1495,7 +1500,7 @@ switch ($Command) {
         Invoke-WikiTool 'Get-LlmWikiImplementationPlan.ps1' $implementationPlanArguments
     }
     'test-plan' {
-        if ($Fast) {
+        if ($Fast -and [string]::IsNullOrWhiteSpace($HeadRef)) {
             $graphTestArguments = @{ Limit = [Math]::Min($Limit, 500); Format = $Format }
             if ($PSBoundParameters.ContainsKey('ChangedPath')) { $graphTestArguments.ChangedPath = $ChangedPath }
             if ($PSBoundParameters.ContainsKey('ProposedPath')) { $graphTestArguments.ProposedPath = $ProposedPath }

@@ -99,6 +99,77 @@ $sourceDocuments = @(
     }
 )
 
+$typeContextCache = @{}
+function Get-TraceTypeContext([object]$Document) {
+    if (-not $typeContextCache.ContainsKey($Document.repositoryPath)) {
+        $usingPattern = '(?m)^[ \t]*(?:global[ \t]+)?using[ \t]+(?:(?<alias>[A-Za-z_]\w*)[ \t]*=[ \t]*)?(?:global::)?(?<target>[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)[ \t]*;'
+        $namespaces = [regex]::Matches($Document.content, '(?m)^[ \t]*namespace\s+(?<name>[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)')
+        $namespace = if ($namespaces.Count -eq 1) { $namespaces[0].Groups['name'].Value } else { '' }
+        $aliases = [System.Collections.Generic.Dictionary[string, string]]::new([StringComparer]::Ordinal)
+        $imports = [System.Collections.Generic.List[string]]::new()
+        if ($namespaces.Count -lt 2) {
+            foreach ($declaration in [regex]::Matches($Document.content, $usingPattern)) {
+                if ($declaration.Groups['alias'].Success) { $aliases[$declaration.Groups['alias'].Value] = $declaration.Groups['target'].Value }
+                else { $imports.Add($declaration.Groups['target'].Value) }
+            }
+        }
+        $typeContextCache[$Document.repositoryPath] = [pscustomobject]@{
+            namespace = $namespace
+            aliases = $aliases
+            imports = @($imports)
+            body = [regex]::Replace($Document.content, $usingPattern, '')
+        }
+    }
+    return $typeContextCache[$Document.repositoryPath]
+}
+
+$typeDeclarationCache = [System.Collections.Generic.Dictionary[string, object[]]]::new([StringComparer]::Ordinal)
+function Get-TraceTypeDeclarations([string]$Name) {
+    if (-not $typeDeclarationCache.ContainsKey($Name)) {
+        $pattern = '(?m)^[ \t]*(?:[A-Za-z]+[ \t]+)*(?:class|record(?:[ \t]+(?:class|struct))?)[ \t]+' + [regex]::Escape($Name) + '\b'
+        $typeDeclarationCache[$Name] = @(foreach ($document in $sourceDocuments) {
+            if ($document.isTest) { continue }
+            $match = [regex]::Match($document.content, $pattern)
+            if (-not $match.Success) { continue }
+            $namespace = (Get-TraceTypeContext $document).namespace
+            [pscustomobject]@{
+                path = $document.repositoryPath
+                line = Get-LineNumber $document.content $match.Index
+                name = $Name
+                namespace = $namespace
+                qualifiedName = if ($namespace) { "$namespace.$Name" } else { $Name }
+            }
+        })
+    }
+    return $typeDeclarationCache[$Name]
+}
+
+function Resolve-TraceTypeName([object]$Context, [string]$Reference, [object[]]$Declarations) {
+    if ($Reference.Contains('.')) { return @($Declarations | Where-Object qualifiedName -CEQ $Reference) }
+    if ($Context.aliases.ContainsKey($Reference)) {
+        return @($Declarations | Where-Object qualifiedName -CEQ $Context.aliases[$Reference])
+    }
+    $namespace = $Context.namespace
+    while ($namespace) {
+        $local = @($Declarations | Where-Object namespace -CEQ $namespace)
+        if ($local.Count -gt 0) { return $local }
+        $separator = $namespace.LastIndexOf('.')
+        $namespace = if ($separator -ge 0) { $namespace.Substring(0, $separator) } else { '' }
+    }
+    return @($Declarations | Where-Object { $_.namespace -ceq '' -or $_.namespace -cin $Context.imports })
+}
+
+function Test-TraceTypeReference([object]$Context, [object]$Definition, [object[]]$Declarations) {
+    $qualifiedName = [regex]::Escape($Definition.qualifiedName)
+    if ($Definition.namespace -and $Context.body -cmatch "(?<![\w.])$qualifiedName\b") { return $true }
+    foreach ($alias in $Context.aliases.GetEnumerator()) {
+        if ($alias.Value -ceq $Definition.qualifiedName -and $Context.body -cmatch "(?<![\w.])$([regex]::Escape($alias.Key))\b") { return $true }
+    }
+    if ($Context.body -cnotmatch "(?<![\w.:])$([regex]::Escape($Definition.name))\b") { return $false }
+    $resolved = @(Resolve-TraceTypeName $Context $Definition.name $Declarations)
+    return $resolved.Count -eq 1 -and $resolved[0].path -ceq $Definition.path
+}
+
 # Index declared interface inheritance once; follow one unambiguous same-namespace hop.
 $interfaceDeclarations = @(
     foreach ($document in $sourceDocuments) {
@@ -160,9 +231,12 @@ foreach ($document in $sourceDocuments) {
     $content = $document.content
     $handlerMatches = [regex]::Matches(
         $content,
-        '(?ms)(?:class|sealed\s+class)\s+(?<handler>[A-Za-z_][A-Za-z0-9_]*)\s*(?<ctor>\([^;{]*?\))?\s*:\s*I(?:Command|Query|Request)Handler\s*<\s*(?<request>[A-Za-z_][A-Za-z0-9_]*)')
+        '(?ms)(?:class|sealed\s+class)\s+(?<handler>[A-Za-z_][A-Za-z0-9_]*)\s*(?<ctor>\([^;{]*?\))?\s*:\s*I(?:Command|Query|Request)Handler\s*<\s*(?<request>(?:global::)?[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)')
     foreach ($match in $handlerMatches) {
-        $requestName = $match.Groups['request'].Value
+        $requestReference = $match.Groups['request'].Value -creplace '^global::', ''
+        $typeContext = Get-TraceTypeContext $document
+        $qualifiedRequest = if ($typeContext.aliases.ContainsKey($requestReference)) { $typeContext.aliases[$requestReference] } else { $requestReference }
+        $requestName = ($qualifiedRequest -split '\.')[-1]
         $handlerName = $match.Groups['handler'].Value
         $repositoryPath = $document.repositoryPath
         $searchableText = "$requestName $handlerName $repositoryPath $content".ToLowerInvariant()
@@ -171,10 +245,10 @@ foreach ($document in $sourceDocuments) {
             $requestName.IndexOf($_, [StringComparison]::OrdinalIgnoreCase) -ge 0 -or
             $handlerName.IndexOf($_, [StringComparison]::OrdinalIgnoreCase) -ge 0
         })
-        $exactNameMatch = $matchedQueries.Count -gt 0
-        if (-not $exactNameMatch -and $matchedTerms.Count -eq 0) { continue }
+        $exactNameMatch = @($querySegments | Where-Object { $_ -in @($requestName, $handlerName, $qualifiedRequest) }).Count -gt 0
+        if ($matchedQueries.Count -eq 0 -and -not $exactNameMatch -and $matchedTerms.Count -eq 0) { continue }
         $score = ($matchedTerms.Count * 10)
-        if ($exactNameMatch) { $score += 100 }
+        if ($exactNameMatch) { $score += 100 } elseif ($matchedQueries.Count -gt 0) { $score += 25 }
         foreach ($term in $matchedTerms) {
             if ($requestName.ToLowerInvariant().Contains($term)) { $score += 8 }
             if ($handlerName.ToLowerInvariant().Contains($term)) { $score += 6 }
@@ -198,6 +272,9 @@ foreach ($document in $sourceDocuments) {
             path = $repositoryPath
             line = Get-LineNumber $content $match.Index
             dependencies = @($dependencies | Sort-Object -Unique)
+            requestReference = $requestReference
+            typeContext = $typeContext
+            exactNameMatch = $exactNameMatch
             score = $score
             matchedTerms = $matchedTerms
             matchedQueries = $matchedQueries
@@ -206,9 +283,18 @@ foreach ($document in $sourceDocuments) {
 }
 
 $results = [System.Collections.Generic.List[object]]::new()
-foreach ($candidate in ($handlerCandidates | Sort-Object @{ Expression = 'score'; Descending = $true }, request, path | Select-Object -First $Limit)) {
+foreach ($candidate in ($handlerCandidates | Sort-Object @{ Expression = 'exactNameMatch'; Descending = $true }, @{ Expression = 'score'; Descending = $true }, request, path | Select-Object -First $Limit)) {
     $requestPattern = "\b$([regex]::Escape($candidate.request))\b"
-    $requestDefinition = $null
+    $handlerPattern = "\b$([regex]::Escape($candidate.handler))\b"
+    $requestDeclarations = @(Get-TraceTypeDeclarations $candidate.request)
+    $resolvedRequests = @(Resolve-TraceTypeName $candidate.typeContext $candidate.requestReference $requestDeclarations)
+    $hasQualifiedReference = $candidate.requestReference.Contains('.') -or $candidate.typeContext.aliases.ContainsKey($candidate.requestReference)
+    if ($resolvedRequests.Count -eq 0 -and $requestDeclarations.Count -eq 1 -and -not $hasQualifiedReference) { $resolvedRequests = $requestDeclarations }
+    $requestDefinition = if ($resolvedRequests.Count -eq 1) { $resolvedRequests[0] } else { $null }
+    $requestResolution = if ($null -ne $requestDefinition) { 'resolved' } elseif ($requestDeclarations.Count -gt 1) { 'ambiguous' } else { 'missing' }
+    $requiresScopedReferences = $requestDeclarations.Count -gt 1 -or $hasQualifiedReference
+    $handlerDeclarations = if ($requiresScopedReferences) { @(Get-TraceTypeDeclarations $candidate.handler) } else { @() }
+    $handlerDefinition = $handlerDeclarations | Where-Object path -CEQ $candidate.path | Select-Object -First 1
     $implementations = [System.Collections.Generic.List[object]]::new()
     $presentation = [System.Collections.Generic.List[object]]::new()
     $tests = [System.Collections.Generic.List[object]]::new()
@@ -223,38 +309,36 @@ foreach ($candidate in ($handlerCandidates | Sort-Object @{ Expression = 'score'
         $content = $document.content
         $repositoryPath = $document.repositoryPath
 
-        if ($null -eq $requestDefinition -and
-            $content -match "(?:record|class)\s+$([regex]::Escape($candidate.request))\b") {
-            $definitionMatch = [regex]::Match(
-                $content,
-                "(?:record|class)\s+$([regex]::Escape($candidate.request))\b")
-            $requestDefinition = [pscustomobject]@{
-                path = $repositoryPath
-                line = Get-LineNumber $content $definitionMatch.Index
-            }
+        $referencesRequest = $content -match $requestPattern
+        $referencesHandler = $content -match $handlerPattern
+        if ($requiresScopedReferences -and ($referencesRequest -or $referencesHandler)) {
+            $documentContext = Get-TraceTypeContext $document
+            $referencesRequest = $null -ne $requestDefinition -and (Test-TraceTypeReference $documentContext $requestDefinition $requestDeclarations)
+            $referencesHandler = $null -ne $requestDefinition -and $null -ne $handlerDefinition -and
+                (Test-TraceTypeReference $documentContext $handlerDefinition $handlerDeclarations)
         }
 
-        if ($repositoryPath -match '^(?:FoodDiary\.Presentation\.Api/|Modules/[^/]+/Presentation/)' -and
-            ($content -match $requestPattern -or
+        if ($requestResolution -ne 'ambiguous' -and $repositoryPath -match '^(?:FoodDiary\.Presentation\.Api/|Modules/[^/]+/Presentation/)' -and
+            ($referencesRequest -or (-not $requiresScopedReferences -and
              ($repositoryPath -match '/Features/' -and
-              $repositoryPath -match "/$([regex]::Escape(($candidate.request -replace '(Command|Query|Request)$', '')))[^/]*"))) {
+               $repositoryPath -match "/$([regex]::Escape(($candidate.request -replace '(Command|Query|Request)$', '')))[^/]*")))) {
             $presentation.Add([pscustomobject]@{
                 path = $repositoryPath
-                confidence = if ($content -match $requestPattern) { 'direct' } else { 'heuristic' }
+                confidence = if ($referencesRequest) { 'direct' } else { 'heuristic' }
             })
         }
 
         if ($document.isTest -and
-            ($content -match $requestPattern -or $content -match "\b$([regex]::Escape($candidate.handler))\b")) {
+            ($referencesRequest -or $referencesHandler)) {
             $tests.Add([pscustomobject]@{ path = $repositoryPath })
         }
         if (-not $document.isTest -and $repositoryPath -ne $candidate.path -and
-            ($content -match $requestPattern -or $content -match "\b$([regex]::Escape($candidate.handler))\b")) {
+            ($referencesRequest -or $referencesHandler)) {
             $directConsumers.Add([pscustomobject]@{
                 path = $repositoryPath
                 symbols = @(
-                    $(if ($content -match $requestPattern) { $candidate.request })
-                    $(if ($content -match "\b$([regex]::Escape($candidate.handler))\b") { $candidate.handler })
+                    $(if ($referencesRequest) { $candidate.request })
+                    $(if ($referencesHandler) { $candidate.handler })
                 )
             })
         }
@@ -328,13 +412,18 @@ foreach ($candidate in ($handlerCandidates | Sort-Object @{ Expression = 'score'
             matchedQueries = $candidate.matchedQueries
         }
         requestDefinition = $requestDefinition
+        requestResolution = $requestResolution
+        requestDefinitionCandidates = @(if ($requestResolution -eq 'ambiguous') { $requestDeclarations })
         handler = [pscustomobject]@{
             name = $candidate.handler
             path = $candidate.path
             line = $candidate.line
         }
         traceDepth = 'handler-plus-one-service-hop'
-        limitations = @('Source navigation only; constructor dependencies are not runtime call or DI proof. Only one primary-constructor service hop is expanded; deeper dependencies, conventional constructors, and runtime DI require inspection.')
+        limitations = @(
+            'Source navigation only; constructor dependencies are not runtime call or DI proof. Only one primary-constructor service hop is expanded; deeper dependencies, conventional constructors, and runtime DI require inspection.'
+            if ($requestResolution -eq 'ambiguous') { 'The request type is ambiguous in this handler context. Same-named declarations are listed without attributing request consumers or tests.' }
+        )
         nestedDependencies = @($nestedDependencies)
         nestedDependenciesTruncated = $nestedTruncated
         unresolvedDependencies = @($candidate.dependencies | Where-Object { $_ -notin @($implementations | ForEach-Object contract) })
@@ -366,6 +455,8 @@ foreach ($result in $displayResults) {
     Write-Host "$($result.request) -> $($result.handler.name)"
     if ($result.PSObject.Properties['requestDefinition'] -and $null -ne $result.requestDefinition) {
         Write-Host "  Request: $($result.requestDefinition.path):$($result.requestDefinition.line)"
+    } elseif ($result.requestResolution -eq 'ambiguous') {
+        Write-Host '  Request definition is ambiguous. Use -Format Json for the declaration candidates.'
     }
     Write-Host "  Handler: $($result.handler.path):$($result.handler.line)"
     if ($result.dependencies.Count -gt 0) {

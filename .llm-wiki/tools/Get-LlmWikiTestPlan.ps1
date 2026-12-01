@@ -238,7 +238,7 @@ $nodePaths = @($nodeScope | ForEach-Object { ConvertTo-LlmWikiRepositoryPath ([s
     $_ -match $nodeCommandPathPattern -and $_ -notmatch $nodeExcludedPathPattern
 } | Sort-Object -Unique)
 $changedNodeTests = [Collections.Generic.List[string]]::new()
-$relatedNodeTests = [Collections.Generic.List[string]]::new()
+$relatedNodeTests = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 foreach ($scopeGroup in @($nodePaths | Group-Object { Split-Path -Parent $_ })) {
     $sourceNames = @($scopeGroup.Group | Where-Object { $_ -notmatch $nodeTestPathPattern } | ForEach-Object { [IO.Path]::GetFileName($_) })
     $testPaths = @($scopeGroup.Group | Where-Object { $_ -match $nodeTestPathPattern })
@@ -255,7 +255,34 @@ foreach ($scopeGroup in @($nodePaths | Group-Object { Split-Path -Parent $_ })) 
         }
         $sourceName = [IO.Path]::GetFileName($testPath) -replace '\.(?:spec|test)\.([cm]?js)$', '.$1'
         if ($sourceName -cin $sourceNames -or @($imports | Where-Object { $_ -cin $sourceImports }).Count -gt 0) {
-            $relatedNodeTests.Add($testPath)
+            $null = $relatedNodeTests.Add($testPath)
+        }
+    }
+}
+$nodeSourcePaths = @($nodePaths | Where-Object { $_ -notmatch $nodeTestPathPattern })
+if ($nodeSourcePaths.Count -gt 0) {
+    $absoluteNodeSources = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    $sourceNames = @($nodeSourcePaths | ForEach-Object {
+        $null = $absoluteNodeSources.Add([IO.Path]::GetFullPath((Join-Path $repositoryRoot $_)))
+        [regex]::Escape([IO.Path]::GetFileName($_))
+    } | Sort-Object -Unique)
+    $testPathspecs = @(':(glob)**/*.test.js', ':(glob)**/*.test.cjs', ':(glob)**/*.test.mjs',
+        ':(glob)**/*.spec.js', ':(glob)**/*.spec.cjs', ':(glob)**/*.spec.mjs')
+    foreach ($sourcePattern in (Split-LlmWikiGitGrepAlternatives -Alternative $sourceNames)) {
+        $grepArguments = @('grep', '--full-name', '-l', '-E', '-e', $sourcePattern) + @($historicalHead | Where-Object { $_ }) + @('--') + $testPathspecs
+        foreach ($candidate in (Invoke-LlmWikiGitPathList -RepositoryRoot $repositoryRoot -Arguments $grepArguments -AllowedExitCode @(0, 1))) {
+            $testPath = if ($historicalHead) { $candidate.Substring($historicalHead.Length + 1) } else { $candidate }
+            if ($testPath -notmatch $nodeCommandPathPattern -or $testPath -match $nodeExcludedPathPattern -or
+                $testPath -cin $changedNodeTests -or $relatedNodeTests.Contains($testPath)) { continue }
+            $imports = @(Get-LlmWikiNodeTestImports $testPath)
+            if ('node:test' -cnotin $imports) { continue }
+            $testDirectory = [IO.Path]::GetDirectoryName((Join-Path $repositoryRoot $testPath))
+            foreach ($specifier in @($imports | Where-Object { $_ -cmatch '^\.{1,2}/[A-Za-z0-9_./-]+$' })) {
+                if ($absoluteNodeSources.Contains([IO.Path]::GetFullPath((Join-Path $testDirectory $specifier)))) {
+                    $null = $relatedNodeTests.Add($testPath)
+                    break
+                }
+            }
         }
     }
 }
@@ -585,7 +612,7 @@ Add-RankedTests @($changedNodeTests) 100 'changed-test'
 Add-RankedTests $changedPowerShellTests 100 'changed-test'
 Add-RankedTests $solutionArchitectureTests 100 'solution-architecture-guardrail'
 Add-RankedTests @($declaredTypeTests | Sort-Object) 98 'references-changed-declared-type'
-Add-RankedTests @($relatedNodeTests) 97 'direct-node-test-owner'
+Add-RankedTests @($relatedNodeTests | Sort-Object) 97 'direct-node-test-owner'
 Add-RankedTests @($plannedDirectoryTests | Sort-Object) 95 'planned-directory-test'
 Add-RankedTests @($siblingTests | Sort-Object) 90 'direct-sibling-spec'
 Add-RankedTests $relatedPowerShellTests 90 'direct-powershell-test-owner'
@@ -1124,6 +1151,12 @@ $frontendVerifySteps = @(
 )
 function Test-LlmWikiCommandCoverage([string]$CoveringCommand, [string]$RequiredCommand) {
     if ($CoveringCommand -ceq $RequiredCommand) { return $true }
+    if ($CoveringCommand.StartsWith('dotnet test ') -and $RequiredCommand.StartsWith('dotnet test ')) {
+        $coveringTest = Get-LlmWikiDotNetTestSelection $CoveringCommand
+        $requiredTest = Get-LlmWikiDotNetTestSelection $RequiredCommand
+        return $null -ne $coveringTest -and $null -ne $requiredTest -and -not $coveringTest.filter -and
+            $requiredTest.filter -and $coveringTest.project -ceq $requiredTest.project
+    }
     return $CoveringCommand -ceq $frontendVerifyCommand -and
         $RequiredCommand -match '^cd FoodDiary\.Web\.Client && npm run (?<script>test:ci:[a-z0-9_-]+)(?:\s|$)' -and
         "npm run $($Matches['script'])" -cin $frontendVerifySteps
@@ -1203,7 +1236,7 @@ $result = [pscustomobject]@{
     reviewObligations = @($policy.reviewObligations)
     repositoryAntipatterns = @($repositoryAntipatterns)
     warnings = @(
-        $(if (@($selectedFocusedTests).Count -eq 0 -and @($commands).Count -eq 0) { 'No focused verification was discovered; this is missing coverage evidence, not proof that no checks are needed.' })
+        $(if (@($selectedFocusedTests).Count -eq 0 -and @($commands | Where-Object priority -in @('required', 'recommended')).Count -eq 0) { 'No focused verification was discovered; this is missing coverage evidence, not proof that no checks are needed.' })
         $(if ($NoBaseline) { 'API compatibility baseline unavailable; provide baseRevision to enable compatibility checks.' })
         $(if ($historicalHead -and $commands.Count -gt 0) { "Run historical checks in a checkout of $historicalHead." })
         $(if ($repositoryAntipatterns.Count -gt 1) { "Repeated repository antipattern found in $($repositoryAntipatterns.Count) locations; review all matches, not only the changed file." })

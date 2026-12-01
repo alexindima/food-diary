@@ -62,6 +62,35 @@ param($BaseRef,$ChangedPath,$Format)
     try { & $manager run -Path $validPath -Id injected -Command 'node --test src/probe.test.mjs; echo injected' -NoExitOnFailure | Out-Null } catch { $blocked = $_.Exception.Message -match 'allowlist' }
     if (-not $blocked) { throw 'Supplemental execution accepted shell syntax outside the allowlist.' }
     . (Join-Path $tools 'LlmWikiEvidenceCommands.ps1')
+    $coverageCommand = 'dotnet test "src/Fixture.Tests.csproj" --no-restore --filter "FullyQualifiedName~Fixture.FirstTests|FullyQualifiedName~Fixture.SecondTests"'
+    if (-not (Test-LlmWikiCanonicalExecutionCommand $coverageCommand)) {
+        throw 'The exact coverage-plan .NET command was rejected.'
+    }
+    foreach ($command in @(
+        'dotnet test "../src/Fixture.Tests.csproj" --filter "FullyQualifiedName~Fixture.FirstTests"',
+        'dotnet test "src/Fixture.Tests.csproj" --filter "FullyQualifiedName~Fixture.FirstTests" | more',
+        'dotnet test "src/Fixture.Tests.csproj" --filter "FullyQualifiedName~Fixture.FirstTests|more"',
+        'dotnet test "src/Fixture.Tests.csproj" --filter "FullyQualifiedName~Fixture.FirstTests$(whoami)"',
+        'dotnet test "src/Fixture.Tests.csproj" --filter "FullyQualifiedName~Fixture.FirstTests" --no-build'
+    )) {
+        if (Test-LlmWikiCanonicalExecutionCommand $command) { throw "An unsafe coverage command was accepted: $command" }
+    }
+    function dotnet {
+        if ($args[0] -eq '--version') { return 'fixture-dotnet' }
+        $expected = @('test', 'src/Fixture.Tests.csproj', '--no-restore', '--filter',
+            'FullyQualifiedName~Fixture.FirstTests|FullyQualifiedName~Fixture.SecondTests')
+        if (($args -join ',') -cne ($expected -join ',')) { throw "Coverage test arguments changed: $args" }
+        $global:LASTEXITCODE = 0
+        Write-Output 'coverage filter passed as one argument'
+    }
+    & $manager run -Path $validPath -Id focused-coverage -Command $coverageCommand -NoExitOnFailure | Out-Null
+    $coverageEvidence = Get-Content -LiteralPath (Join-Path $fixture $validPath) -Raw | ConvertFrom-Json
+    $coverageCheck = @($coverageEvidence.supplementalChecks | Where-Object id -eq 'focused-coverage')[0]
+    if ($coverageCheck.status -ne 'passed' -or $coverageCheck.lineage.execution.runtime -ne 'dotnet' -or
+        -not ([IO.File]::ReadAllText((Join-Path $fixture $coverageCheck.lineage.artifact.path))).Contains('coverage filter passed as one argument')) {
+        throw 'Evidence execution did not preserve the bounded .NET coverage command.'
+    }
+    Remove-Item -LiteralPath Function:dotnet
     $frontendCommand = 'npm --prefix FoodDiary.Web.Client run test:ci:app -- --include=src/app/probe.spec.ts --watch=false'
     if (-not (Test-LlmWikiSupplementalExecutionCommand $frontendCommand)) { throw 'Focused frontend npm execution was rejected.' }
     $frontendRoot = Join-Path $fixture 'FoodDiary.Web.Client'

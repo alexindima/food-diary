@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json;
 using FoodDiary.Development.Mcp.ChangeSets;
 using FoodDiary.Development.Mcp.Protocol;
 
@@ -126,21 +127,24 @@ public sealed class WikiQueryService(
         ArgumentException.ThrowIfNullOrWhiteSpace(intent);
         ArgumentException.ThrowIfNullOrWhiteSpace(query);
 
+        string[] initialRelevantPaths = NormalizePaths([plannedPath]);
+        string? explicitPath = initialRelevantPaths.FirstOrDefault();
+        bool hasRevisionRange = !string.IsNullOrWhiteSpace(baseRevision) && !string.IsNullOrWhiteSpace(headRevision);
         var routingStopwatch = Stopwatch.StartNew();
         ChangeSetSnapshot fullSnapshot = await snapshots
             .GetAsync(relevantPaths: null, cancellationToken);
-        WikiContextSearchResult? sqlContext = contextSearch is null
+        WikiContextSearchResult? sqlContext = hasRevisionRange || contextSearch is null
             ? null
             : await SearchSqlContextAsync(
                 contextSearch,
                 query,
-                plannedPath,
+                explicitPath,
                 fullSnapshot.Fingerprint,
                 cancellationToken);
         string? refreshFailureReason = null;
         bool refreshAttempted = false;
         bool refreshSucceeded = false;
-        if (contextSearch is not null && ShouldRefreshSqlContext(sqlContext)) {
+        if (!hasRevisionRange && contextSearch is not null && ShouldRefreshSqlContext(sqlContext)) {
             refreshAttempted = true;
             try {
                 _ = await executor.ExecuteAsync(
@@ -152,7 +156,7 @@ public sealed class WikiQueryService(
                 sqlContext = await SearchSqlContextAsync(
                     contextSearch,
                     query,
-                    plannedPath,
+                    explicitPath,
                     fullSnapshot.Fingerprint,
                     cancellationToken);
                 refreshSucceeded = true;
@@ -161,12 +165,10 @@ public sealed class WikiQueryService(
             }
         }
         bool useSqlContext = sqlContext is { Ready: true, Fresh: true, Candidates.Count: > 0 };
-        string? contextUnavailableReason = useSqlContext
+        string? contextUnavailableReason = hasRevisionRange || useSqlContext
             ? null
             : refreshFailureReason ?? sqlContext?.UnavailableReason ??
                 (contextSearch is null ? "sqlite-reader-not-configured" : "sqlite-no-candidates");
-        string[] initialRelevantPaths = NormalizePaths([plannedPath]);
-        string? explicitPath = initialRelevantPaths.FirstOrDefault();
         string? workspacePath = repositoryRoot is not null && explicitPath is not null &&
             !Path.IsPathRooted(explicitPath) && !explicitPath.Split('/').Contains("..", StringComparer.Ordinal)
             ? Path.Combine(repositoryRoot, explicitPath)
@@ -206,26 +208,26 @@ public sealed class WikiQueryService(
                 }
             }
         } else {
-            errors.Add(CreateContextSearchError(contextUnavailableReason!));
             expandedScopePaths = initialRelevantPaths;
+            if (!hasRevisionRange) {
+                errors.Add(CreateContextSearchError(contextUnavailableReason!));
+            }
         }
         routingStopwatch.Stop();
-        _telemetry.RecordContextRoute(
-            useSqlContext
-                ? ContextRoutingOutcome.SqlitePrimary
-                : ContextRoutingOutcome.SqliteUnavailable,
-            contextUnavailableReason,
-            routingStopwatch.Elapsed,
-            refreshAttempted,
-            refreshSucceeded);
+        if (!hasRevisionRange) {
+            _telemetry.RecordContextRoute(
+                useSqlContext ? ContextRoutingOutcome.SqlitePrimary : ContextRoutingOutcome.SqliteUnavailable,
+                contextUnavailableReason,
+                routingStopwatch.Elapsed,
+                refreshAttempted,
+                refreshSucceeded);
+        }
         string[] planningScopePaths = explicitPath is null
             ? expandedScopePaths
             : GetAnchoredPlanningPaths(planningSeeds, requestsFlow ? flowScope : null);
         ChangeSetSnapshot snapshot = await snapshots
             .GetAsync(planningScopePaths, cancellationToken);
-        bool pinnedScope = explicitPath is not null &&
-            !string.IsNullOrWhiteSpace(baseRevision) && !string.IsNullOrWhiteSpace(headRevision);
-        if (pinnedScope) {
+        if (hasRevisionRange) {
             baseRevision = PinHeadAlias(baseRevision, snapshot.GitHead);
             headRevision = PinHeadAlias(headRevision, snapshot.GitHead);
         }
@@ -236,7 +238,7 @@ public sealed class WikiQueryService(
         AddRevisionRange(briefArguments, snapshot, baseRevision, headRevision, planningScopePaths);
         AddPaths(briefArguments, "-ProposedPath", planningScopePaths);
 
-        bool needsRunnableChecks = plannedFile || (explicitPath is not null && (requestsTests || pinnedScope));
+        bool needsRunnableChecks = hasRevisionRange || plannedFile || (explicitPath is not null && requestsTests);
         List<string> testArguments = needsRunnableChecks
             ? ["-Format", "Json", "-Objective", intent]
             : ["-Format", "Json", "-Fast", "-Objective", intent];
@@ -246,7 +248,7 @@ public sealed class WikiQueryService(
             baseRevision,
             headRevision,
             planningScopePaths);
-        if (!pinnedScope) {
+        if (!hasRevisionRange) {
             AddChangeSet(briefArguments, snapshot, planningScopePaths);
             AddChangeSet(testArguments, snapshot, planningScopePaths);
         }
@@ -254,10 +256,11 @@ public sealed class WikiQueryService(
 
         Task<WikiCommandResult?> briefTask = ExecuteComponentAsync(
             "brief", briefArguments, snapshot, errors, cancellationToken);
-        Task<WikiCommandResult?> testPlanTask = HasScope(testArguments)
+        bool hasTestScope = hasRevisionRange || HasScope(testArguments);
+        Task<WikiCommandResult?> testPlanTask = hasTestScope
             ? ExecuteComponentAsync("test-plan", testArguments, snapshot, errors, cancellationToken)
             : Task.FromResult<WikiCommandResult?>(null);
-        if (!HasScope(testArguments)) {
+        if (!hasTestScope) {
             errors.Add(new DevelopmentContextComponentError(
                 "test-plan",
                 DevelopmentMcpErrorCodes.TestPlanScopeRequired,
@@ -272,11 +275,19 @@ public sealed class WikiQueryService(
                 cancellationToken);
         }
 
-        string[] effectiveLayers = InferLayers(GetRelevantChangedPaths(snapshot, planningScopePaths).Concat(planningScopePaths));
+        WikiCommandResult? changeContext = await briefTask;
+        if (hasRevisionRange && explicitPath is null) {
+            planningScopePaths = GetRevisionPaths(changeContext);
+            expandedScopePaths = planningScopePaths;
+        }
+        string[] effectiveLayers = InferLayers(hasRevisionRange
+            ? planningScopePaths
+            : GetRelevantChangedPaths(snapshot, planningScopePaths).Concat(planningScopePaths));
+        string liveRetrievalSource = useSqlContext ? "sqlite" : "unavailable";
         return new DevelopmentContext(
             snapshot.Fingerprint,
             snapshot.GitHead,
-            await briefTask,
+            changeContext,
             BackendTrace: null,
             await testPlanTask,
             PartialSuccess: errors.Count > 0,
@@ -289,10 +300,19 @@ public sealed class WikiQueryService(
             HeadRevision: headRevision ?? snapshot.GitHead,
             BaselineAvailable: baselineAvailable,
             SqlContextSearch: sqlContext,
-            ContextRetrievalSource: useSqlContext ? "sqlite" : "unavailable",
+            ContextRetrievalSource: hasRevisionRange ? "git-range" : liveRetrievalSource,
             ContextFallbackReason: contextUnavailableReason,
             FlowScope: flowScope,
             PlanningScopePaths: planningScopePaths);
+    }
+
+    private static string[] GetRevisionPaths(WikiCommandResult? changeContext) {
+        if (changeContext?.StructuredOutput is not { ValueKind: JsonValueKind.Object } output ||
+            !output.TryGetProperty("change", out JsonElement change) || change.ValueKind != JsonValueKind.Object ||
+            !change.TryGetProperty("paths", out JsonElement paths) || paths.ValueKind != JsonValueKind.Array) {
+            return [];
+        }
+        return NormalizePaths(paths.EnumerateArray().Where(path => path.ValueKind == JsonValueKind.String).Select(path => path.GetString()));
     }
 
     private static bool IsIndexedOrRecognizedFile(string path, WikiContextSearchResult? searchResult) =>
@@ -441,8 +461,16 @@ public sealed class WikiQueryService(
     private static string[] NormalizePaths(IEnumerable<string?> paths) => [.. paths
         .Where(path => !string.IsNullOrWhiteSpace(path))
         .Cast<string>()
-        .Select(path => path.Replace('\\', '/').TrimEnd('/'))
+        .Select(NormalizePath)
         .Distinct(StringComparer.OrdinalIgnoreCase)];
+
+    private static string NormalizePath(string path) {
+        string normalized = path.Replace('\\', '/').TrimEnd('/');
+        while (normalized.StartsWith("./", StringComparison.Ordinal)) {
+            normalized = normalized[2..];
+        }
+        return normalized;
+    }
 
     private static string[] GetRelevantChangedPaths(
         ChangeSetSnapshot snapshot,

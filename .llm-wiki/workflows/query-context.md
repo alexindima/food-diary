@@ -308,6 +308,11 @@ remain available for navigation. An explicit flow request can add paths reachabl
 from the starting scope through indexed links. Run the listed test commands to
 establish execution evidence.
 
+For a committed change, provide both `baseRevision` and `headRevision` to
+`get_development_context`. The `git-range` route uses the committed diff and
+runner manifests. An explicit `plannedPath` narrows that plan. Without a path,
+the diff supplies the scope shown in the response.
+
 ## Compact lookup and exact identities
 
 Use `wiki.ps1 context -Query '<question>' -Compact -Format Json` for a single
