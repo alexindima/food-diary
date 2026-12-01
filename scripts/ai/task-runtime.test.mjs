@@ -265,6 +265,7 @@ test("admin workspace keeps shared sources unchanged and uses separate local aut
         assert.match(adminEnvironment, /http:\/\/127\.0\.0\.1:51002/u);
         assert.match(adminEnvironment, /auth: '\/api\/v1\/auth'/u);
         assert.match(adminEnvironment, /buildVersion: 'task'/u);
+        assert.match(adminEnvironment, /googleClientId: ''/u);
         for (const project of Object.values(generated.projects)) {
             const build = project.architect.build;
             for (const asset of build.options.assets)

@@ -12,9 +12,16 @@ focused UI fixes and full journey audits. An explicit browser, tab mention, or
 request to use an existing signed-in session takes precedence.
 
 - For a new QA session, use Playwright with the Chrome channel and a visible
-  window: `playwright-cli -s=<task-session> open <frontend-url> --browser=chrome --headed`.
-  Load the available `playwright` skill and use its supported CLI entry point.
-  Check the installed command's help before relying on unfamiliar options.
+  window. Set `$taskSession` to the owned session name and `$appUrl` to the
+  resolved client or admin URL. Launch from the repository root with the
+  [WebMCP config](references/playwright-webmcp.config.json).
+
+  ```powershell
+  playwright-cli "-s=$taskSession" open $appUrl --browser=chrome --headed --config .agents/skills/fooddiary-browser-qa/references/playwright-webmcp.config.json
+  ```
+
+  Load the available `playwright` skill, use its supported CLI entry point and
+  check the installed command's help.
 - For an explicitly requested existing Chrome tab, use the connected browser
   tools and their current documentation. Preserve that tab's session.
 - For an explicitly requested built-in Browser, use the available browser tools
@@ -52,10 +59,11 @@ are no longer needed.
 At the start of local development UI verification, check for FoodDiary WebMCP
 and use its published tools when they cover scenario preparation or state
 inspection. Read [WebMCP connection and bug example](references/webmcp.md) for
-the connection steps, tool selection and a complete example. Fetch the actual
-tool catalog, then read screen context and available capabilities before
-choosing inputs. If unavailable, record the concrete reason and continue the
-supported browser checks; do not silently omit discovery.
+the connection steps, tool selection and a complete example. After signing in
+to the selected application, fetch its tool catalog and call its read-only
+screen-context tool. For the client, also read the available capabilities
+before choosing inputs. If discovery or the read fails, record the concrete
+reason and continue the supported browser checks.
 
 Chrome remains the default for interactive verification. When its control
 method lacks WebMCP, use a task-owned built-in Browser helper tab against the

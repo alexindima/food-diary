@@ -1008,8 +1008,8 @@
       "sources": [
         {
           "path": ".agents/skills/fooddiary-browser-qa/SKILL.md",
-          "sha256": "177ef8afa953d9d2eda936121d45ec911185e4cd13beac7da5eecc5a32f15c33",
-          "reviewReason": "Reviewed the browser skill references: actual WebMCP availability and bounded cached notification metadata are distinguished from API, browser and delivery proof. Current source/build/session provenance remains explicit, and no credential or content projection was added."
+          "sha256": "996430a5a3014b6b4fc7f84a143fa839e8a5510c2993fc08c6e2b45f0726903a",
+          "reviewReason": "Reviewed the frontend visual evidence workflow against the updated QA skill. Chrome through Playwright remains the default. New owned Chrome sessions use the checked-in native WebMCP launch profile. Explicit browser choices, task ownership, visible-window requirements and built-in fallback still follow the skill."
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
@@ -1022,10 +1022,10 @@
           "reviewReason": "Reviewed the test script inventory and current UI guidance. Chrome Storybook verifies Select keyboard choice, typeahead and focus return at 1440 and 390 pixels using the existing component evidence workflow."
         }
       ],
-      "reason": "Reviewed the test script inventory and current UI guidance. Chrome Storybook verifies Select keyboard choice, typeahead and focus return at 1440 and 390 pixels using the existing component evidence workflow.",
+      "reason": "Reviewed the frontend visual evidence workflow against the updated QA skill. Chrome through Playwright remains the default. New owned Chrome sessions use the checked-in native WebMCP launch profile. Explicit browser choices, task ownership, visible-window requirements and built-in fallback still follow the skill.",
       "baseRef": "HEAD",
-      "gitHead": "7764bb1ecf9810960ebfccbca287a8dfddf14559",
-      "reviewedAtUtc": "2026-12-01T18:16:21.9718491Z"
+      "gitHead": "3dabe1df6f82fdb97f70081d60d40c127651dd99",
+      "reviewedAtUtc": "2026-12-01T19:33:06.0454202Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",

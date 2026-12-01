@@ -12,13 +12,41 @@
    Production builds and public hosts intentionally register no FoodDiary tools.
    This is a page capability; no separate MCP server or Codex configuration entry
    is needed.
-3. Read the current browser runtime documentation. In `mcp__cua_repl`, the built-in
-   Browser entry point is `cua.createBrowserTab("iab", frontendUrl, { visible: true })`,
-   where `frontendUrl` is the resolved owned URL. Use an existing owned tab when
-   appropriate. Sign in through that tab's actual UI; a Playwright Chrome login
-   does not establish this tab's session. Use the intended synthetic test account
-   and keep credentials out of tool output and evidence.
-4. After binding that tab as `tab`, discover Site tools through its WebMCP
+
+### Chrome through Playwright
+
+From the repository root, launch a new task-owned Chrome session with the
+[Playwright WebMCP config](playwright-webmcp.config.json), which enables the
+native browser feature. Set `$taskSession` to the owned session name and
+`$appUrl` to the resolved client or admin URL. Use the CLI entry point from the
+`playwright` skill. Preserve any explicitly requested existing browser or tab.
+
+```powershell
+playwright-cli "-s=$taskSession" open $appUrl --browser=chrome --headed --config .agents/skills/fooddiary-browser-qa/references/playwright-webmcp.config.json
+```
+
+Sign in through this tab's UI as the intended synthetic user or Admin. Keep
+credentials out of tool output and evidence. After the signed-in page loads,
+fetch its catalog and use the exact name returned for its screen-context tool.
+
+```powershell
+playwright-cli "-s=$taskSession" webmcp-list
+playwright-cli "-s=$taskSession" webmcp-call fooddiary_read_screen_context --params '{}'
+```
+
+For the admin catalog, call `fooddiary_admin_read_screen_context` with the same
+empty input. Confirm that the response describes the current route and signed-in
+context. Fetch the catalog again after navigation or session changes. When the
+CLI lacks `webmcp-list` or `webmcp-call`, or the Chrome API is unavailable, use the
+built-in Browser helper when the browser requirement permits it.
+
+### Built-in Browser helper
+
+1. Read the current browser runtime documentation. In `mcp__cua_repl`, open a
+   task-owned tab with `cua.createBrowserTab("iab", appUrl, { visible: true })`,
+   where `appUrl` is the resolved client or admin URL. Sign in through this tab's
+   UI using the intended synthetic account. Each browser has its own session.
+2. After binding that tab as `tab`, discover Site tools through its WebMCP
    capability. Adapt this example to the current returned browser documentation:
 
    ```js
@@ -40,13 +68,13 @@
    `fillMealDraftName` to their exact names from the current catalog. Refresh
    those name variables along with `siteTools`; registration IDs change after a
    full page reload. Refresh any stored name mappings too.
-5. For the client, inspect the published state before preparing the scenario:
+3. Call the returned name for the selected application's screen-context tool.
 
    ```js
    nodeRepl.write(await siteTools.call(readContextName, {}));
-   nodeRepl.write(await siteTools.call(readCapabilitiesName, {}));
    ```
 
+   For the client, also call `await siteTools.call(readCapabilitiesName, {})`.
    Confirm the role, route, locale/timezone, configured API and current screen.
    Loading state requires waiting for the rendered outcome and reading again.
    A null screen or absent action is unavailable evidence, not permission to
@@ -69,9 +97,10 @@ DOM when the catalog is empty. Its JSON distinguishes browser API, host, build,
 authentication, registration progress/failure and tool count, without account
 IDs or tokens. Production and remote hosts publish no such metadata.
 
-The metadata's `nextAction` provides the next bounded step: `use-supported-browser`
-means this tab lacks the actual `document.modelContext.registerTool` contract;
-use the documented built-in Browser helper, not guessed Chrome flags.
+The metadata's `nextAction` provides the next bounded step. `use-supported-browser`
+means this tab lacks `document.modelContext.registerTool`. For a task-owned
+Chrome session, check that it was launched with the WebMCP config, then try the
+built-in Browser helper if the API remains unavailable.
 `sign-in` refers to this tab's real local session. `wait-for-registration` means
 re-read after the page settles; `reload-and-inspect-registration` means record
 the failure and retry one owned reload. `fetch-tool-catalog` means discovery may
