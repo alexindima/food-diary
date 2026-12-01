@@ -48,12 +48,17 @@ calls can succeed without `pwsh`. Codex and an IDE can also inherit different
 
 ## Tools
 
-- `get_change_context` wraps `wiki.ps1 brief`.
+- `get_change_context` wraps `wiki.ps1 brief`. It returns runnable test selections
+  in `focusedChecks` alongside test paths and planner warnings. `requiredChecks`
+  contains policy-mandated checks. Compact output can limit the focused commands
+  and reports that through `focusedChecksTruncated`.
 - `trace_backend_flow` wraps `wiki.ps1 trace`.
-- `get_test_plan` wraps `wiki.ps1 test-plan` and accepts explicit
-  `changedPaths` or fallback `plannedPaths` when the worktree is clean. Optional
-  `baseRevision`/`headRevision` pin compatibility analysis; without a base on a
-  clean worktree the result explicitly reports that compatibility is unavailable.
+- `get_test_plan` wraps `wiki.ps1 test-plan`. Supply both `baseRevision` and
+  `headRevision` to plan tests for a committed diff without overlaying working
+  changes. Explicit `changedPaths` take precedence over automatic diff selection.
+  `plannedPaths` can scope a plan before any files change and are combined with
+  `changedPaths` when both lists are supplied.
+  A clean plan without `baseRevision` reports that compatibility is unavailable.
 - `get_development_context` selects scope through the in-process SQLite FTS
   projection, then runs a compact brief and fast test plan concurrently. It
   accepts the projection only for the exact Git/worktree fingerprint, attempts

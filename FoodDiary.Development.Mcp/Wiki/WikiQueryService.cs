@@ -94,18 +94,22 @@ public sealed class WikiQueryService(
             : ["-Format", "Json", "-Objective", intent];
         string[] relevantPaths = NormalizePaths((changedPaths ?? []).Concat(plannedPaths ?? []));
         ChangeSetSnapshot snapshot = await snapshots.GetAsync(relevantPaths, cancellationToken);
+        bool hasRevisionRange = !string.IsNullOrWhiteSpace(baseRevision) && !string.IsNullOrWhiteSpace(headRevision);
+        if (hasRevisionRange) {
+            baseRevision = PinHeadAlias(baseRevision, snapshot.GitHead);
+            headRevision = PinHeadAlias(headRevision, snapshot.GitHead);
+        }
         AddRevisionRange(arguments, snapshot, baseRevision, headRevision, relevantPaths);
-        bool hasChangeScope = AddPaths(arguments, "-ChangedPath", changedPaths);
-        if (!hasChangeScope) {
-            hasChangeScope = AddChangeSet(arguments, snapshot, relevantPaths);
+        if (!AddPaths(arguments, "-ChangedPath", changedPaths) && !hasRevisionRange) {
+            AddChangeSet(arguments, snapshot, relevantPaths);
         }
         AddPaths(arguments, "-ProposedPath", plannedPaths);
         AddPaths(arguments, "-ExecutedCheck", executedChecks);
 
-        if (!HasScope(arguments)) {
+        if (!hasRevisionRange && !HasScope(arguments)) {
             throw new DevelopmentMcpException(
                 DevelopmentMcpErrorCodes.TestPlanScopeRequired,
-                "Provide plannedPaths or changedPaths when the Git worktree is clean.");
+                "Provide plannedPaths, changedPaths, or both baseRevision and headRevision when the Git worktree is clean.");
         }
 
         return await ExecuteCachedAsync("test-plan", arguments, snapshot, cancellationToken);
@@ -410,6 +414,9 @@ public sealed class WikiQueryService(
     private static bool HasScope(IReadOnlyList<string> arguments) =>
         arguments.Contains("-ChangedPath", StringComparer.Ordinal) ||
         arguments.Contains("-ProposedPath", StringComparer.Ordinal);
+
+    private static string? PinHeadAlias(string? revision, string gitHead) =>
+        string.Equals(revision?.Trim(), "HEAD", StringComparison.OrdinalIgnoreCase) ? gitHead : revision;
 
     private static bool AddRevisionRange(
         List<string> arguments,

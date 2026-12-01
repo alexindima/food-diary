@@ -7,6 +7,110 @@ $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'Test-LlmWikiNativeTestDiscovery.ps1')
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $tool = Join-Path $PSScriptRoot 'Get-LlmWikiTestPlan.ps1'
+$nodeSource = 'scripts/ai/task-frontend-workspace.mjs'
+$nodeTest = 'scripts/ai/task-runtime.test.mjs'
+$nodeCommand = "node --test $nodeTest"
+$toolingDiff = [pscustomobject]@{ scopes = @('Tooling', 'Tests'); modules = @(); focusedTests = @(); recommendedChecks = @(); changedPaths = @($nodeSource, $nodeTest) }
+$toolingArguments = @{
+    DiffInput = $toolingDiff
+    PolicyInput = [pscustomobject]@{ matchedRules = @(); requiredChecks = @(); reviewObligations = @() }
+    FrontendContractsInput = [pscustomobject]@{ components = @(); consumerEdges = @() }
+    NoBaseline = $true
+}
+$nodePlans = @(
+    (& $tool @toolingArguments -ProposedPath @($nodeSource, $nodeTest) -Format Json | ConvertFrom-Json)
+    (& $tool @toolingArguments -ChangedPath $nodeSource -Format Json | ConvertFrom-Json)
+    (& $tool @toolingArguments -Format Json | ConvertFrom-Json)
+)
+$expectedReasons = @('changed-test', 'direct-node-test-owner', 'changed-test')
+for ($index = 0; $index -lt $nodePlans.Count; $index++) {
+    $nodePlan = $nodePlans[$index]
+    if (@($nodePlan.focusedTestDetails | Where-Object { $_.path -eq $nodeTest -and $_.reason -eq $expectedReasons[$index] }).Count -ne 1 -or
+        @($nodePlan.commands | Where-Object { $_.id -eq 'focused-node' -and $_.command -eq $nodeCommand -and $_.priority -eq 'required' }).Count -ne 1 -or
+        @($nodePlan.commands).Count -ne 1) { throw "Node tooling plan $index did not select the applicable native test and runnable command." }
+    if ($nodePlan.prerequisites.dotnetSdk.required -or -not $nodePlan.prerequisites.nodeRuntime.required) {
+        throw 'A Node-only test plan advertised incorrect runtime prerequisites.'
+    }
+}
+$emptyPlanText = & $tool @toolingArguments -ChangedPath 'README.md' -Format Text 6>&1 | Out-String
+if ($emptyPlanText -notmatch 'No focused verification was discovered' -or $emptyPlanText -notmatch 'API compatibility baseline unavailable') {
+    throw 'Text test-plan hid actionable warnings from the JSON result.'
+}
+$historyFixtureBase = [IO.Path]::GetTempPath()
+$historyFixture = [IO.Path]::GetFullPath((Join-Path $historyFixtureBase ("llm-wiki-node-history-" + [guid]::NewGuid().ToString('N'))))
+if ((Split-Path -Parent $historyFixture) -ne $historyFixtureBase.TrimEnd('\', '/')) { throw 'Unexpected Node history fixture path.' }
+try {
+    $historyTools = Join-Path $historyFixture '.llm-wiki/tools'
+    $null = New-Item -ItemType Directory -Path @($historyTools, (Join-Path $historyFixture 'scripts/ai'), (Join-Path $historyFixture 'FoodDiary.Web.Client'))
+    foreach ($helper in @(
+        'Get-LlmWikiTestPlan', 'LlmWikiQueryCache', 'LlmWikiVerificationReceipts', 'LlmWikiModuleTestRoots',
+        'LlmWikiProjectLookup', 'LlmWikiSourceInventory', 'LlmWikiNativeTestDiscovery', 'LlmWikiFrontendTestRunner',
+        'LlmWikiGitPaths', 'LlmWikiChangeSetSnapshot', 'LlmWikiNativeCompilation', 'LlmWikiJson'
+    )) {
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot "$helper.ps1") -Destination $historyTools
+    }
+    [IO.File]::WriteAllText((Join-Path $historyFixture 'FoodDiary.Web.Client/package.json'), '{}')
+    [IO.File]::WriteAllText((Join-Path $historyFixture 'FoodDiary.Web.Client/angular.json'), '{}')
+    $oldSource = 'scripts/ai/generator.mjs'
+    $oldTest = 'scripts/ai/workspace.test.mjs'
+    $newTest = 'scripts/ai/generator.test.mjs'
+    $testHeader = "import test from 'node:test';"
+    $ownerImport = "import './generator.mjs';"
+    [IO.File]::WriteAllText((Join-Path $historyFixture $oldSource), 'export const version = 1;')
+    [IO.File]::WriteAllLines((Join-Path $historyFixture $oldTest), [string[]]@($testHeader, $ownerImport))
+    git -C $historyFixture init --quiet
+    if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the Node history fixture.' }
+    git -C $historyFixture add -- $oldSource $oldTest
+    if ($LASTEXITCODE -ne 0) { throw 'Could not stage the Node history fixture.' }
+    git -C $historyFixture -c user.name='LLM Wiki' -c user.email='llm-wiki@example.invalid' -c commit.gpgsign=false commit --quiet -m baseline
+    if ($LASTEXITCODE -ne 0) { throw 'Could not record the Node history fixture baseline.' }
+    $historyHead = (git -C $historyFixture rev-parse HEAD | Select-Object -First 1).Trim()
+    if ($LASTEXITCODE -ne 0 -or $historyHead -notmatch '^[a-f0-9]{40}$') { throw 'Could not resolve the Node history fixture baseline.' }
+    [IO.File]::WriteAllLines((Join-Path $historyFixture $oldTest), [string[]]@($testHeader, "import './unrelated.mjs';"))
+    [IO.File]::WriteAllLines((Join-Path $historyFixture $newTest), [string[]]@($testHeader, $ownerImport))
+    $historyTool = Join-Path $historyTools 'Get-LlmWikiTestPlan.ps1'
+    & {
+        . (Join-Path $historyTools 'LlmWikiVerificationReceipts.ps1')
+        $receiptRoot = Get-LlmWikiVerificationReceiptRoot $historyFixture
+        $null = New-Item -ItemType Directory -Path $receiptRoot
+        [IO.File]::WriteAllText((Join-Path $receiptRoot 'live-node.json'), ([ordered]@{
+            schemaVersion = 1
+            normalizedCommand = "node --test $oldTest"
+            result = 'passed'
+            durationSeconds = 1
+            coverageScope = @($oldTest)
+            recordedAtUtc = '2020-01-01T00:00:00Z'
+            fingerprint = (Get-LlmWikiVerificationFingerprint $historyFixture).fingerprint
+        } | ConvertTo-Json))
+    }
+    $historicalNodePlan = & $historyTool @toolingArguments -ChangedPath $oldSource -HeadRef $historyHead -Format Json | ConvertFrom-Json
+    if (($historicalNodePlan.focusedTestFiles -join ',') -ne $oldTest -or
+        ($historicalNodePlan.commands.command -join ',') -ne "node --test $oldTest") {
+        throw 'Historical Node discovery used live directory entries or modified test bytes.'
+    }
+    if ($historicalNodePlan.commands[0].status -ne 'pending' -or $null -ne $historicalNodePlan.commands[0].receipt) {
+        throw 'Historical plan reused verification receipts from the worktree.'
+    }
+    $historicalExecutedPlan = & $historyTool @toolingArguments -ChangedPath $oldSource -HeadRef $historyHead -ExecutedCheck "node --test $oldTest" -Format Json | ConvertFrom-Json
+    if ($historicalExecutedPlan.commands[0].status -ne 'pending' -or $null -ne $historicalExecutedPlan.commands[0].receipt) {
+        throw 'Historical plan accepted request-scoped checks from the worktree.'
+    }
+    $newOnlyPlan = & $historyTool @toolingArguments -ChangedPath $newTest -HeadRef $historyHead -Format Json | ConvertFrom-Json
+    if ($newTest -in @($newOnlyPlan.focusedTestFiles) -or @($newOnlyPlan.commands).Count -gt 0) {
+        throw 'A Node test missing from the selected revision was recommended explicitly.'
+    }
+    $liveReceiptPlan = & $historyTool @toolingArguments -ChangedPath $oldTest -Format Json | ConvertFrom-Json
+    if ($liveReceiptPlan.commands[0].status -ne 'satisfied' -or -not $liveReceiptPlan.commands[0].receipt.fingerprint) {
+        throw 'Live test plan stopped reusing valid worktree verification receipts.'
+    }
+    $liveNodePlan = & $historyTool @toolingArguments -ChangedPath $oldSource -ExecutedCheck "node --test $newTest" -Format Json | ConvertFrom-Json
+    if (($liveNodePlan.focusedTestFiles -join ',') -ne $newTest) { throw 'Live Node discovery stopped using worktree files.' }
+    if ($liveNodePlan.commands[0].status -ne 'satisfied' -or $liveNodePlan.commands[0].receipt.source -ne 'executedChecks') {
+        throw 'Live test plan stopped accepting request-scoped executed checks.'
+    }
+} finally {
+    if (Test-Path -LiteralPath $historyFixture -PathType Container) { Remove-Item -LiteralPath $historyFixture -Recurse -Force }
+}
 $styleOnlyPlan = & $tool -ChangedPath 'FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-nutrition-trend-card.scss' -Intent 'Fix spacing in the existing statistics card' -NoBaseline -Format Json | ConvertFrom-Json
 if (@($styleOnlyPlan.focusedTestFiles | Where-Object { $_ -match '\.cs$' }).Count -gt 0) { throw 'A stylesheet-only plan included unrelated backend tests.' }
 if (@($styleOnlyPlan.commands | Where-Object { $_.id -eq 'frontend-verify' -and $_.priority -eq 'required' }).Count -gt 0) { throw 'Stylesheet iteration required the full publication frontend suite.' }

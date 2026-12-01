@@ -49,14 +49,14 @@ public sealed class WikiTools(WikiQueryService queries, IServerStatusService sta
             cancellationToken);
 
     [McpServerTool(Name = "get_test_plan", ReadOnly = true, Idempotent = true)]
-    [Description("Builds the focused FoodDiary verification plan for the current change set, optionally narrowed by an intent.")]
+    [Description("Builds the focused FoodDiary verification plan for the current change set or an explicit range of Git revisions, optionally narrowed by an intent.")]
     public Task<CallToolResult> GetTestPlanAsync(
         [Description("Optional change intent used to focus the test plan.")] string? intent = null,
-        [Description("Optional planned repository paths used when no explicit or Git changes exist.")] string[]? plannedPaths = null,
-        [Description("Optional explicit changed repository paths. These take precedence over the Git worktree.")] string[]? changedPaths = null,
+        [Description("Optional planned repository paths for scoping the plan, combined with explicit changed paths when both are supplied.")] string[]? plannedPaths = null,
+        [Description("Optional explicit changed repository paths. When supplied, they take precedence over automatic diff selection.")] string[]? changedPaths = null,
         [Description("Optional commands already executed successfully for this worktree. Matching plan items are request-scoped satisfied evidence and are not persisted.")] string[]? executedChecks = null,
         [Description("Optional immutable base revision for compatibility and diff analysis. Required for compatibility analysis on a clean worktree.")] string? baseRevision = null,
-        [Description("Optional head revision. Defaults to the current worktree HEAD.")] string? headRevision = null,
+        [Description("Optional head revision. Supply it with baseRevision to plan from a committed diff without adding workspace changes.")] string? headRevision = null,
         [Description("Return all focused paths, commands, and scenarios instead of the compact default summary.")] bool includeDetailedContext = false,
         [Description("Include verbose raw Wiki output for diagnostics. Defaults to false.")] bool includeRawOutput = false,
         CancellationToken cancellationToken = default) =>

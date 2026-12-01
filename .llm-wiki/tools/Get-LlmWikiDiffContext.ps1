@@ -195,7 +195,13 @@ $scopes = [ordered]@{
         $_ -match '(?:^|/)FoodDiary\.Infrastructure(?:/|$)|Infrastructure/.*(Persistence|Migration)|Migrations?/|ModelSnapshot\.cs$'
     }).Count -gt 0
     Tests = @($changedPaths | Where-Object { $_ -match '(^|/)tests/' -or $_ -match '\.(spec\.ts|test\.mjs)$' }).Count -gt 0
-    Documentation = @($changedPaths | Where-Object { $_ -match '(^|/)(AGENTS|README)\.md$|^docs/|^\.llm-wiki/' }).Count -gt 0
+    Documentation = @($changedPaths | Where-Object {
+        $_ -match '(^|/)(AGENTS|README)\.md$|^docs/|^\.llm-wiki/|^\.agents/.+\.md$'
+    }).Count -gt 0
+    Tooling = @($changedPaths | Where-Object {
+        $_ -match '^(?:scripts/ai|\.llm-wiki/(?:tools|policies)|FoodDiary\.Development\.Mcp|Tooling/(?:Testing|tests/FoodDiary\.Development\.Mcp\.Tests))(?:/|$)' -or
+        $_ -match '^\.llm-wiki/wiki\.ps1$|^\.agents/skills/.+\.(?:json|ya?ml)$'
+    }).Count -gt 0
     Configuration = @($changedPaths | Where-Object {
         $_ -match 'appsettings[^/]*\.json$|\.env\.example$|Options\.cs$'
     }).Count -gt 0
@@ -216,6 +222,7 @@ foreach ($graphModule in $catalog.applicationModules) {
         name = $graphModule.name
         dependencies = @($graphModule.dependencies)
         origin = 'module-graph'
+        projectRoot = $null
     })
 }
 foreach ($extractedModule in $catalog.extractedApplicationModules) {
@@ -226,6 +233,7 @@ foreach ($extractedModule in $catalog.extractedApplicationModules) {
             name = $extractedModule.name
             dependencies = @($graphEntry.Value)
             origin = 'extracted-project'
+            projectRoot = (Split-Path -Parent $extractedModule.project).Replace('\', '/')
         })
     }
 }
@@ -233,14 +241,17 @@ foreach ($extractedModule in $catalog.extractedApplicationModules) {
 $moduleMatches = [System.Collections.Generic.List[object]]::new()
 foreach ($module in $candidateModules) {
     $name = [string]$module.name
-    $escapedName = [regex]::Escape($name)
-    $matchingPaths = @(
-        $changedPaths | Where-Object {
-            $_ -match "(^|/)$escapedName(/|\.|[A-Z])" -or
-            $_ -match "/Features/$escapedName/" -or
-            ($module.origin -eq 'extracted-project' -and $_ -match "^FoodDiary\.Application\.$escapedName(?:/|$)")
-        }
+    $pathRoots = @(
+        "Modules/$name"
+        "FoodDiary.Application/$name"
+        "FoodDiary.Application.$name"
+        "FoodDiary.Presentation.Api/Features/$name"
+        "FoodDiary.ReadModel.Composition/$name"
+        "FoodDiary.Web.Client/src/app/features/$name"
+        $module.projectRoot
     )
+    $rootAlternatives = ($pathRoots | Where-Object { $_ } | ForEach-Object { [regex]::Escape($_) }) -join '|'
+    $matchingPaths = @($changedPaths | Where-Object { $_ -match "^(?:$rootAlternatives)(?:/|$)" })
     if ($matchingPaths.Count -eq 0) {
         continue
     }

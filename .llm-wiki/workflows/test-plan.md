@@ -49,6 +49,16 @@ HTML/SCSS/CSS paths also resolve their colocated component specs in the fast pla
 Playwright specs under `e2e/` use their existing browser-suite package script,
 not Angular `--include`. A browser coverage plan returns the focused Playwright
 command and `coverage=null` when no code-coverage collector is configured.
+The ordinary test plan selects existing JavaScript tests that import `node:test`
+and emits a focused `node --test` command. This covers explicit test files and
+tests in the changed module's directory that match its filename or directly
+import it. A historical diff supplies paths when the caller has not provided
+an explicit scope. When a historical head is selected, Node test paths and
+imports come from that revision. Historical checks remain pending. Run the
+generated commands in a checkout of the selected revision. Verification
+receipts and request-scoped executed checks apply to worktree plans. Runtime
+prerequisites follow the commands in the plan.
+Text output includes warnings about missing focused verification or baselines.
 Ranking-policy changes select the .NET reader rejection tests alongside the
 existing retrieval corpus and parity checks.
 

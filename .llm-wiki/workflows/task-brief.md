@@ -72,6 +72,10 @@ Before implementation creates a diff, pass the expected files explicitly:
 inputs. Proposed and explicitly changed paths are combined for classification,
 while `change.intent` and `change.proposedPaths` preserve planning provenance.
 
+For a committed change, use `brief -BaseRef <before> -HeadRef <revision>`.
+An explicit revision range supplies the changed paths before intent ranking.
+Pass `-ChangedPath` when the review needs a narrower file set.
+
 If only `-Intent` is supplied, the brief ranks matching C# and frontend symbols
 and returns up to eight inferred paths. This mode is explicitly marked
 `intent-inferred` with low confidence and provenance; confirm it with
@@ -101,9 +105,12 @@ TypeScript; frontend code-graph discovery requires the locked npm dependencies.
 Direct behavior tests cover identity, selection, scope, freshness and output bounds.
 
 The brief combines changed scopes, directly affected and downstream modules,
-scoped instructions, relevant wiki pages, focused tests, mandatory checks,
-test scenarios, structural hotspots, direct test-reference gaps, review
-obligations, structural violations, and a deterministic risk indicator.
+scoped instructions, relevant wiki pages, focused tests, test scenarios,
+structural hotspots, direct test-reference gaps, review obligations, structural
+violations, and a deterministic risk indicator. `focusedChecks` lists commands
+backed by the test planner. `requiredChecks` lists policy obligations. Planner
+warnings describe missing evidence, and `focusedChecksTruncated` marks a compact
+list that omitted commands.
 The score prioritizes review depth; it is not a substitute for engineering
 judgment or a security severity rating.
 

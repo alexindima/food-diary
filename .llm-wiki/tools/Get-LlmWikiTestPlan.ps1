@@ -40,7 +40,9 @@ $repositoryRoot = (Resolve-Path (Join-Path $wikiRoot '..')).Path
 $testSourceContents = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
 $nativeScanner = $null
 $moduleTestRoots = @(Get-LlmWikiModuleTestRoots -RepositoryRoot $repositoryRoot)
-$verificationReceipts = @(Get-LlmWikiVerificationReceipts $repositoryRoot)
+$useWorktreeEvidence = Test-LlmWikiWorkspaceHeadRef -HeadRef $HeadRef
+$verificationReceipts = @(if ($useWorktreeEvidence) { Get-LlmWikiVerificationReceipts $repositoryRoot })
+$worktreeExecutedChecks = @(if ($useWorktreeEvidence) { $ExecutedCheck })
 Write-TestPlanTiming 'initialization-and-receipts'
 $validReceiptFingerprint = Get-LlmWikiSha256 (@(
     $verificationReceipts |
@@ -53,7 +55,7 @@ if ($cacheEligible) {
     $queryCacheEntry = Get-LlmWikiQueryCacheEntry -RepositoryRoot $repositoryRoot -Namespace 'test-plan' -Arguments @{
         BaseRef = $BaseRef; HeadRef = $HeadRef; ChangedPath = @($ChangedPath)
         ProposedPath = @($ProposedPath); Intent = $Intent; Compact = [bool]$Compact; Limit = $Limit
-        VerificationReceipts = $validReceiptFingerprint; ExecutedCheck = @($ExecutedCheck); NoBaseline = [bool]$NoBaseline
+        VerificationReceipts = $validReceiptFingerprint; ExecutedCheck = $worktreeExecutedChecks; NoBaseline = [bool]$NoBaseline
         CompiledIndexSource = $CompiledIndexSource
     }
     $cachedTestPlan = Read-LlmWikiQueryCache -Entry $queryCacheEntry
@@ -140,6 +142,76 @@ $changedTestFiles = @(
         Where-Object { $_ -match '\.cs$' -and $_ -match '(^|/)tests/' -or $_ -match '\.(spec|test)\.ts$' } |
         Sort-Object -Unique
 )
+$nodeTestPathPattern = '\.(?:spec|test)\.[cm]?js$'
+$nodeCommandPathPattern = '^(?:[A-Za-z0-9_.][A-Za-z0-9_.-]*/)*[A-Za-z0-9_.][A-Za-z0-9_.-]*\.[cm]?js$'
+$nodeDirectoryPathPattern = '^(?:[A-Za-z0-9_.][A-Za-z0-9_.-]*/)*[A-Za-z0-9_.][A-Za-z0-9_.-]*$'
+$nodeExcludedPathPattern = '(^|/)(?:\.\.?|node_modules|\.artifacts|bin|obj|dist|coverage)(/|$)'
+$historicalHead = if (-not $useWorktreeEvidence) {
+    Resolve-LlmWikiCommitRef -RepositoryRoot $repositoryRoot -Ref $HeadRef
+}
+$nodeImportsByTest = [Collections.Generic.Dictionary[string,string[]]]::new([StringComparer]::Ordinal)
+function Get-LlmWikiNodeTestPaths([string]$Directory, [switch]$Recurse) {
+    $directoryPath = (ConvertTo-LlmWikiRepositoryPath $Directory).TrimEnd('/')
+    if ($directoryPath -and ($directoryPath -notmatch $nodeDirectoryPathPattern -or $directoryPath -match $nodeExcludedPathPattern)) { return }
+    if ($historicalHead) {
+        $arguments = @('ls-tree', '--full-tree', '--name-only')
+        if ($Recurse) { $arguments += '-r' }
+        $arguments += @($historicalHead, '--')
+        if ($directoryPath) { $arguments += "$directoryPath/" }
+        Invoke-LlmWikiGitPathList -RepositoryRoot $repositoryRoot -Arguments $arguments |
+            Where-Object { $_ -match $nodeTestPathPattern -and $_ -notmatch $nodeExcludedPathPattern }
+    } else {
+        $absolutePath = if ($directoryPath) { Join-Path $repositoryRoot $directoryPath } else { $repositoryRoot }
+        Get-ChildItem -LiteralPath $absolutePath -File -Recurse:$Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match $nodeTestPathPattern } |
+            ForEach-Object { $_.FullName.Substring($repositoryRoot.Length + 1).Replace('\', '/') } |
+            Where-Object { $_ -notmatch $nodeExcludedPathPattern }
+    }
+}
+function Get-LlmWikiNodeTestImports([string]$Path) {
+    if ($Path -notmatch $nodeCommandPathPattern -or $Path -match $nodeExcludedPathPattern) { return }
+    if (-not $nodeImportsByTest.ContainsKey($Path)) {
+        $source = if ($historicalHead) {
+            $blob = Invoke-LlmWikiGitCommand -RepositoryRoot $repositoryRoot -Arguments @('cat-file', 'blob', ($historicalHead + ':' + $Path)) -AllowedExitCode @(0, 128)
+            if ($blob.ExitCode -ne 0) { return }
+            $blob.StandardOutput
+        } else {
+            $absolutePath = Join-Path $repositoryRoot $Path
+            if (-not (Test-Path -LiteralPath $absolutePath -PathType Leaf)) { return }
+            [IO.File]::ReadAllText($absolutePath)
+        }
+        $pattern = '(?m)^[ \t]*(?:import[ \t]+(?:[^''";]*?\bfrom\s*)?[''"](?<module>[^''"\r\n]+)[''"]|(?:(?:const|let|var)\s+[^;=]+=\s*)?require\s*\(\s*[''"](?<module>[^''"\r\n]+)[''"]\s*\))'
+        $nodeImportsByTest[$Path] = @([regex]::Matches($source, $pattern) | ForEach-Object { $_.Groups['module'].Value })
+    }
+    $nodeImportsByTest[$Path]
+}
+
+$nodeScope = if ($callerPathCount -gt 0) { $effectivePaths } elseif (-not ($repositoryAssessment -or $databaseIntent -or $identitySessionIntent)) { $diff.changedPaths }
+$nodePaths = @($nodeScope | ForEach-Object { ConvertTo-LlmWikiRepositoryPath ([string]$_) } | Where-Object {
+    $_ -match $nodeCommandPathPattern -and $_ -notmatch $nodeExcludedPathPattern
+} | Sort-Object -Unique)
+$changedNodeTests = [Collections.Generic.List[string]]::new()
+$relatedNodeTests = [Collections.Generic.List[string]]::new()
+foreach ($scopeGroup in @($nodePaths | Group-Object { Split-Path -Parent $_ })) {
+    $sourceNames = @($scopeGroup.Group | Where-Object { $_ -notmatch $nodeTestPathPattern } | ForEach-Object { [IO.Path]::GetFileName($_) })
+    $testPaths = @($scopeGroup.Group | Where-Object { $_ -match $nodeTestPathPattern })
+    if ($sourceNames.Count -gt 0) {
+        $testPaths += @(Get-LlmWikiNodeTestPaths $scopeGroup.Name)
+    }
+    $sourceImports = @($sourceNames | ForEach-Object { "./$_" })
+    foreach ($testPath in @($testPaths | Sort-Object -Unique)) {
+        $imports = @(Get-LlmWikiNodeTestImports $testPath)
+        if ('node:test' -cnotin $imports) { continue }
+        if ($testPath -cin $scopeGroup.Group) {
+            $changedNodeTests.Add($testPath)
+            continue
+        }
+        $sourceName = [IO.Path]::GetFileName($testPath) -replace '\.(?:spec|test)\.([cm]?js)$', '.$1'
+        if ($sourceName -cin $sourceNames -or @($imports | Where-Object { $_ -cin $sourceImports }).Count -gt 0) {
+            $relatedNodeTests.Add($testPath)
+        }
+    }
+}
 if ($databaseIntent) {
     $null = $behavioralIntentTests.Add('Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/MigrationSafetyIntegrationTests.cs')
     $null = $behavioralIntentTests.Add('Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/QueryPlanIntegrationTests.cs')
@@ -178,27 +250,32 @@ foreach ($proposedDirectory in @($ProposedPath)) {
         }
         continue
     }
-    if (-not (Test-Path -LiteralPath $absoluteDirectory -PathType Container)) { continue }
+    $liveDirectory = Test-Path -LiteralPath $absoluteDirectory -PathType Container
+    if (-not $liveDirectory -and -not $historicalHead) { continue }
 
     $isBackendTestDirectory = $normalizedDirectory -match '(?i)(^|/)(tests?|__tests__)(/|$)|(^|/)[^/]*Tests?$'
-    if ($isBackendTestDirectory) {
+    if ($isBackendTestDirectory -and $liveDirectory) {
         foreach ($project in Get-ChildItem -LiteralPath $absoluteDirectory -Filter '*.csproj' -File -ErrorAction SilentlyContinue) {
             $relativeProject = $project.FullName.Substring($repositoryRoot.Length + 1).Replace('\', '/')
             $null = $plannedTestProjects.Add($relativeProject)
         }
     }
-    $directoryTests = @(
-        Get-ChildItem -LiteralPath $absoluteDirectory -Recurse -File -ErrorAction SilentlyContinue |
-            Where-Object {
-                $_.FullName -notmatch '[\\/](?:bin|obj)[\\/]' -and
-                ($_.Name -match '\.(?:spec|test)\.(?:ts|js)$' -or ($isBackendTestDirectory -and $_.Extension -eq '.cs'))
-            } |
-            Select-Object -First (($Limit * 2) + 1)
-    )
+    $directoryTests = @(& {
+        if ($liveDirectory) {
+            Get-ChildItem -LiteralPath $absoluteDirectory -Recurse -File -ErrorAction SilentlyContinue |
+                Where-Object {
+                    $_.FullName -notmatch '[\\/](?:bin|obj)[\\/]' -and
+                    ($_.Name -match '\.(?:spec|test)\.ts$' -or
+                        (-not $historicalHead -and $_.Name -match $nodeTestPathPattern) -or
+                        ($isBackendTestDirectory -and $_.Extension -eq '.cs'))
+                } | ForEach-Object { $_.FullName.Substring($repositoryRoot.Length + 1).Replace('\', '/') }
+        }
+        if ($historicalHead) { Get-LlmWikiNodeTestPaths $normalizedDirectory -Recurse }
+    } | Select-Object -First (($Limit * 2) + 1))
     if ($directoryTests.Count -gt ($Limit * 2)) { continue }
-    foreach ($test in $directoryTests) {
-        $relativeTest = $test.FullName.Substring($repositoryRoot.Length + 1).Replace('\', '/')
-        $null = $plannedDirectoryTests.Add($relativeTest)
+    foreach ($testPath in $directoryTests) {
+        if ($testPath -match $nodeTestPathPattern -and 'node:test' -cnotin @(Get-LlmWikiNodeTestImports $testPath)) { continue }
+        $null = $plannedDirectoryTests.Add($testPath)
     }
 }
 
@@ -446,9 +523,11 @@ function Add-RankedTests {
     }
 }
 Add-RankedTests $changedTestFiles 100 'changed-test'
+Add-RankedTests @($changedNodeTests) 100 'changed-test'
 Add-RankedTests @($declaredTypeTests | Sort-Object) 98 'references-changed-declared-type'
 Add-RankedTests @($plannedDirectoryTests | Sort-Object) 95 'planned-directory-test'
 Add-RankedTests @($siblingTests | Sort-Object) 90 'direct-sibling-spec'
+Add-RankedTests @($relatedNodeTests) 90 'direct-node-test-owner'
 if ($ciWorkflowChange) {
     Add-RankedTests @('Tooling/tests/FoodDiary.ArchitectureTests/BuildWorkflowGuardrailTests.cs') 100 'ci-workflow-guardrail'
 }
@@ -701,6 +780,22 @@ foreach ($plannedTestProject in @($plannedTestProjects | Sort-Object)) {
     }
 }
 
+$nodeFocusedTests = @($selectedFocusedTests | Where-Object {
+    $_.path -match $nodeTestPathPattern -and
+        'node:test' -cin @(Get-LlmWikiNodeTestImports $_.path)
+})
+if ($nodeFocusedTests.Count -gt 0) {
+    $testArguments = $nodeFocusedTests.path -join ' '
+    $commands += [pscustomobject]@{
+        id = 'focused-node'
+        command = "node --test $testArguments"
+        source = 'focused-test'
+        priority = [string]$nodeFocusedTests[0].priority
+        reason = "grouped-focused-node-tests:$($nodeFocusedTests.Count)"
+        commandEvidence = "node:test imported by $($nodeFocusedTests.path -join ', ')$(if ($historicalHead) { " at $historicalHead" })"
+    }
+}
+
 $frontendFocusedTests = @(
     $selectedFocusedTests | ForEach-Object { if ($_.PSObject.Properties['path']) { $_.path } } |
         Where-Object { $_ -match '^FoodDiary\.Web\.Client/.+\.spec\.ts$' -and $_ -notmatch '^FoodDiary\.Web\.Client/e2e/' } |
@@ -853,7 +948,7 @@ foreach ($receipt in @($verificationReceipts | Where-Object validForCurrentState
     }
 }
 $executedChecksByCommand = @{}
-foreach ($executedCheck in @($ExecutedCheck | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })) {
+foreach ($executedCheck in @($worktreeExecutedChecks | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })) {
     $executedChecksByCommand[(Normalize-LlmWikiVerificationCommand ([string]$executedCheck))] = $true
 }
 $frontendVerifyCommand = Normalize-LlmWikiVerificationCommand 'cd FoodDiary.Web.Client && npm run verify'
@@ -919,7 +1014,8 @@ $result = [pscustomobject]@{
     focusedTestDetails = $selectedFocusedTests
     commands = @($commands)
     prerequisites = [pscustomobject][ordered]@{
-        dotnetSdk = [pscustomobject]@{ required = $true; detected = [bool](Get-Command dotnet -ErrorAction SilentlyContinue); recovery = 'Install the repository-supported .NET SDK, then rerun commands without --no-restore on a cold checkout.' }
+        dotnetSdk = [pscustomobject]@{ required = @($commands | Where-Object { $_.command -match '^dotnet\s' }).Count -gt 0; detected = [bool](Get-Command dotnet -ErrorAction SilentlyContinue); recovery = 'Install the repository-supported .NET SDK, then rerun commands without --no-restore on a cold checkout.' }
+        nodeRuntime = [pscustomobject]@{ required = @($commands | Where-Object { $_.command -match '^(?:node|npm)\s|^cd FoodDiary\.Web\.Client && npm\s' }).Count -gt 0; detected = [bool](Get-Command node -ErrorAction SilentlyContinue); recovery = 'Install the repository-supported Node.js runtime before running Node or npm checks.' }
         nodeDependencies = [pscustomobject]@{ required = $repositoryAssessment; detected = [bool](Test-Path -LiteralPath (Join-Path $repositoryRoot 'FoodDiary.Web.Client/node_modules') -PathType Container); recovery = 'Run npm ci in FoodDiary.Web.Client before frontend verification.' }
         dockerCompose = [pscustomobject]@{ required = $false; detected = [bool](Get-Command docker -ErrorAction SilentlyContinue); recovery = 'Install/start Docker when Compose declaration validation is part of the assessment.' }
         providerBackedTests = [pscustomobject]@{ required = $false; detected = $null; recovery = 'Provider-backed integration tests may require Docker/testcontainers and network access; report a skipped prerequisite separately from a passing test.' }
@@ -936,6 +1032,7 @@ $result = [pscustomobject]@{
     warnings = @(
         $(if (@($selectedFocusedTests).Count -eq 0 -and @($commands).Count -eq 0) { 'No focused verification was discovered; this is missing coverage evidence, not proof that no checks are needed.' })
         $(if ($NoBaseline) { 'API compatibility baseline unavailable; provide baseRevision to enable compatibility checks.' })
+        $(if ($historicalHead -and $commands.Count -gt 0) { "Run historical checks in a checkout of $historicalHead." })
         $(if ($repositoryAntipatterns.Count -gt 1) { "Repeated repository antipattern found in $($repositoryAntipatterns.Count) locations; review all matches, not only the changed file." })
     )
 }
@@ -988,4 +1085,9 @@ if (@($result.repositoryAntipatterns).Count -gt 0) {
     Write-Host ''
     Write-Host 'Related repository antipatterns:'
     foreach ($match in $result.repositoryAntipatterns) { Write-Host " - $($match.id): $($match.path):$($match.line)" }
+}
+if (@($result.warnings).Count -gt 0) {
+    Write-Host ''
+    Write-Host 'Warnings:'
+    foreach ($warning in $result.warnings) { Write-Host " - $warning" }
 }

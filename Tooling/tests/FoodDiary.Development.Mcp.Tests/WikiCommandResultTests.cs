@@ -112,8 +112,10 @@ public sealed class WikiCommandResultTests {
                 proposedPaths = new[] { "FoodDiary.Web.Client/src/app" },
             },
             focusedTests = new[] { "FoodDiary.Web.Client/src/app/path-1.spec.ts" },
+            focusedChecks = paths.Select(path => new { command = $"npm run test -- {path}" }).ToArray(),
             requiredChecks = new[] { new { id = "frontend-verify", command = "npm run verify" } },
             reviewObligations = new[] { new { id = "frontend-visual-evidence" } },
+            warnings = new[] { "Planner warning." },
             rolloutPlan = new { largeDuplicatedPayload = new string('x', 10_000) },
         });
         WikiCommandResult result = new(
@@ -136,6 +138,10 @@ public sealed class WikiCommandResultTests {
         Assert.True(summary.GetProperty("compact").GetBoolean());
         Assert.Equal(25, summary["change"]["pathCount"].GetInt32());
         Assert.True(summary["change"]["pathsTruncated"].GetBoolean());
+        Assert.True(summary["focusedChecksTruncated"].GetBoolean());
+        Assert.Equal(20, summary["focusedChecks"].GetArrayLength());
+        Assert.Equal($"npm run test -- {paths[0]}", summary["focusedChecks"][0]["command"].GetString());
+        Assert.Equal("Planner warning.", Assert.Single(summary["warnings"].EnumerateArray()).GetString());
         Assert.Equal("frontend-verify", summary["requiredChecks"][0]["id"].GetString());
         Assert.False(summary.TryGetProperty("rolloutPlan", out _));
     }

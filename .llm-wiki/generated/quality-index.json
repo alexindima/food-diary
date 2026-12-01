@@ -39,6 +39,14 @@
       "structuralRiskScore": 494.66
     },
     {
+      "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
+      "nonBlankLines": 1073,
+      "decisionPoints": 225,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 360.96
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/recipes.service.ts",
       "nonBlankLines": 1654,
       "decisionPoints": 207,
@@ -61,14 +69,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 330.08
-    },
-    {
-      "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-      "nonBlankLines": 973,
-      "decisionPoints": 195,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 313.96
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/users.service.ts",
@@ -135,6 +135,14 @@
       "structuralRiskScore": 229.32
     },
     {
+      "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
+      "nonBlankLines": 830,
+      "decisionPoints": 126,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 207.6
+    },
+    {
       "path": ".llm-wiki/tools/Get-LlmWikiResearchPacket.ps1",
       "nonBlankLines": 670,
       "decisionPoints": 123,
@@ -157,14 +165,6 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 198.74
-    },
-    {
-      "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-      "nonBlankLines": 808,
-      "decisionPoints": 120,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 198.16
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-moderation.service.ts",
@@ -343,6 +343,14 @@
       "structuralRiskScore": 157.4
     },
     {
+      "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
+      "nonBlankLines": 505,
+      "decisionPoints": 98,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 157.1
+    },
+    {
       "path": "Modules/Cycles/Domain/Entities/CycleProfile.cs",
       "nonBlankLines": 562,
       "decisionPoints": 97,
@@ -367,14 +375,6 @@
       "structuralRiskScore": 152.5
     },
     {
-      "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-      "nonBlankLines": 499,
-      "decisionPoints": 94,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 150.98
-    },
-    {
       "path": ".llm-wiki/tools/Get-LlmWikiExtractionReadiness.ps1",
       "nonBlankLines": 365,
       "decisionPoints": 91,
@@ -391,20 +391,20 @@
       "structuralRiskScore": 142.94
     },
     {
+      "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
+      "nonBlankLines": 576,
+      "decisionPoints": 84,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 139.52
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.ts",
       "nonBlankLines": 445,
       "decisionPoints": 87,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 139.4
-    },
-    {
-      "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-      "nonBlankLines": 565,
-      "decisionPoints": 84,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 139.3
     },
     {
       "path": ".llm-wiki/tools/Invoke-LlmWikiEvals.ps1",
@@ -1210,11 +1210,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-      "nonBlankLines": 565,
+      "nonBlankLines": 576,
       "decisionPoints": 84,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 139.3
+      "structuralRiskScore": 139.52
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiDispatchMetrics.ps1",
@@ -1386,11 +1386,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-      "nonBlankLines": 808,
-      "decisionPoints": 120,
+      "nonBlankLines": 830,
+      "decisionPoints": 126,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 198.16
+      "structuralRiskScore": 207.6
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTaskGraph.ps1",
@@ -1426,11 +1426,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-      "nonBlankLines": 973,
-      "decisionPoints": 195,
+      "nonBlankLines": 1073,
+      "decisionPoints": 225,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 313.96
+      "structuralRiskScore": 360.96
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiToolingContext.ps1",
@@ -2995,10 +2995,10 @@
     {
       "path": "FoodDiary.Development.Mcp/Tools/WikiTools.cs",
       "nonBlankLines": 96,
-      "decisionPoints": 14,
+      "decisionPoints": 15,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 22.92
+      "structuralRiskScore": 24.42
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/ContextRoutingHealth.cs",
@@ -3106,11 +3106,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiCommandResult.cs",
-      "nonBlankLines": 174,
-      "decisionPoints": 15,
+      "nonBlankLines": 179,
+      "decisionPoints": 16,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 25.98
+      "structuralRiskScore": 27.58
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiCommandStageTiming.cs",
@@ -3162,11 +3162,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-      "nonBlankLines": 499,
-      "decisionPoints": 94,
+      "nonBlankLines": 505,
+      "decisionPoints": 98,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 150.98
+      "structuralRiskScore": 157.1
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiRuntimeMetrics.cs",
@@ -71784,12 +71784,13 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
       "line": 1,
-      "testReferenceCount": 6,
+      "testReferenceCount": 7,
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiBehaviorWorkflow.ps1",
         ".llm-wiki/tools/Test-LlmWikiEvidenceExecution.ps1",
         ".llm-wiki/tools/Test-LlmWikiIndexFingerprint.ps1",
         ".llm-wiki/tools/Test-LlmWikiTaskEvidenceMappingRetention.ps1",
+        ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
         ".llm-wiki/tools/Test-LlmWikiToolStartup.ps1",
         ".llm-wiki/tools/Test-LlmWikiVerificationReceipts.ps1"
       ],
@@ -72887,7 +72888,7 @@
       "role": "WikiTool",
       "path": ".llm-wiki/wiki.ps1",
       "line": 1,
-      "testReferenceCount": 24,
+      "testReferenceCount": 25,
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiAffectedSmokePlanning.ps1",
         ".llm-wiki/tools/Test-LlmWikiAuditSystem.ps1",
@@ -72909,6 +72910,7 @@
         ".llm-wiki/tools/Test-LlmWikiResearchContracts.ps1",
         ".llm-wiki/tools/Test-LlmWikiSqliteColdCheckout.ps1",
         ".llm-wiki/tools/Test-LlmWikiStrictAffected.ps1",
+        ".llm-wiki/tools/Test-LlmWikiTaskBriefQueries.ps1",
         ".llm-wiki/tools/Test-LlmWikiTools.ps1",
         ".llm-wiki/tools/Test-LlmWikiToolStartup.ps1",
         ".llm-wiki/tools/Test-LlmWikiTraceOutput.ps1",

@@ -6,6 +6,68 @@ $manager = Join-Path $PSScriptRoot 'Manage-LlmWikiCodeGraph.ps1'
 $briefTool = Join-Path $PSScriptRoot 'Get-LlmWikiTaskBrief.ps1'
 $null = & $manager -Action build -Format Json
 
+$immutableHead = (& git -C $PSScriptRoot rev-parse HEAD).Trim()
+if ($LASTEXITCODE -ne 0 -or $immutableHead -notmatch '^[a-f0-9]{40}$') { throw 'Unable to pin HEAD for the historical brief fixture.' }
+$revisionArguments = @{
+    BaseRef = 'HEAD'
+    HeadRef = $immutableHead
+    Intent = 'Fix task-owned WebMCP Chrome profile and admin build configuration'
+    Compact = $true
+    SkipTestPlan = $true
+    SkipQueryCache = $true
+    Format = 'Json'
+}
+$emptyRevisionBrief = & $briefTool @revisionArguments | ConvertFrom-Json
+if ($emptyRevisionBrief.analysis.mode -ne 'unscoped' -or @($emptyRevisionBrief.change.paths).Count -gt 0 -or
+    @($emptyRevisionBrief.analysis.inferredPaths).Count -gt 0) {
+    throw 'An explicit immutable revision diff was replaced with intent-inferred or working-tree paths.'
+}
+$explicitPath = 'scripts/ai/task-runtime.test.mjs'
+$explicitRevisionBrief = & $briefTool @revisionArguments -ProposedPath $explicitPath | ConvertFrom-Json
+if ($explicitRevisionBrief.analysis.mode -ne 'planned-paths' -or (@($explicitRevisionBrief.change.paths) -join '|') -cne $explicitPath) {
+    throw 'An immutable revision diff displaced the explicit planned path.'
+}
+$revisionArguments.HeadRef = 'HEAD'
+$workspaceBrief = & $briefTool @revisionArguments | ConvertFrom-Json
+if ($workspaceBrief.analysis.mode -ne 'intent-inferred' -or @($workspaceBrief.analysis.inferredPaths).Count -eq 0) {
+    throw 'HEAD no longer uses the intent-first workspace brief.'
+}
+
+$focusedTestPath = 'scripts/ai/task-runtime.test.mjs'
+$focusedCommand = "node --test $focusedTestPath"
+$policyCommand = './.llm-wiki/wiki.ps1 verify'
+$baselineWarning = 'API compatibility baseline unavailable; provide baseRevision to enable compatibility checks.'
+$briefArguments = @{
+    ProposedPath = $focusedTestPath
+    SkipQueryCache = $true
+    TestPlanInput = [pscustomobject]@{
+        focusedTestFiles = @($focusedTestPath)
+        commands = @(
+            [pscustomobject]@{ command = $focusedCommand; source = 'focused-test'; priority = 'required'; status = 'pending' }
+            [pscustomobject]@{ command = $policyCommand; source = 'policy'; priority = 'required'; status = 'pending' }
+        )
+        scenarios = @()
+        warnings = @($baselineWarning)
+    }
+}
+foreach ($compact in @($false, $true)) {
+    $fixtureBrief = & $briefTool @briefArguments -Format Json -Compact:$compact | ConvertFrom-Json
+    if ((@($fixtureBrief.focusedChecks.command) -join '|') -cne $focusedCommand -or
+        $baselineWarning -notin @($fixtureBrief.warnings)) {
+        throw 'The brief omitted its scoped test command or planner warning, or duplicated a policy check.'
+    }
+}
+$textBrief = (& $briefTool @briefArguments -Format Text 6>&1) -join "`n"
+if (-not $textBrief.Contains($focusedCommand) -or -not $textBrief.Contains($baselineWarning)) {
+    throw 'The text brief omitted its scoped test command or planner warning.'
+}
+$noFocusedWarning = 'No focused verification was discovered; this is missing coverage evidence, not proof that no checks are needed.'
+$briefArguments.TestPlanInput = [pscustomobject]@{ focusedTestFiles = @(); commands = @(); scenarios = @(); warnings = @($noFocusedWarning) }
+$fixtureBrief = & $briefTool @briefArguments -Format Json -Compact | ConvertFrom-Json
+if (@($fixtureBrief.focusedChecks).Count -ne 0 -or $noFocusedWarning -notin @($fixtureBrief.warnings)) {
+    throw 'The brief treated a missing focused plan as available or dropped its warning.'
+}
+
 $cases = @(
     [pscustomobject]@{ Intent = 'Update the password reset command handler'; ProposedPath = @(); Compact = $true }
     [pscustomobject]@{ Intent = 'Improve the fasting controller endpoint'; ProposedPath = @(); Compact = $true }

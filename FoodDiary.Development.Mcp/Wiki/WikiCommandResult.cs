@@ -133,6 +133,8 @@ public sealed record WikiCommandResult(
         JsonElement change = GetObject(output, "change");
         JsonElement paths = GetArray(change, "paths");
         JsonElement[] selectedPaths = [.. paths.EnumerateArray().Take(pathLimit).Select(item => item.Clone())];
+        JsonElement focusedChecks = GetArray(output, "focusedChecks");
+        JsonElement[] selectedFocusedChecks = [.. focusedChecks.EnumerateArray().Take(pathLimit).Select(item => item.Clone())];
         Dictionary<string, object?> compactChange = new(StringComparer.Ordinal) {
             ["intent"] = GetOptional(change, "intent"),
             ["scopes"] = GetOptional(change, "scopes"),
@@ -151,6 +153,9 @@ public sealed record WikiCommandResult(
             ["instructions"] = GetOptional(output, "instructions"),
             ["contextPages"] = GetOptional(output, "contextPages"),
             ["focusedTests"] = GetOptional(output, "focusedTests"),
+            ["focusedChecks"] = selectedFocusedChecks,
+            ["focusedChecksTruncated"] = focusedChecks.GetArrayLength() > selectedFocusedChecks.Length ||
+                GetOptional(output, "focusedChecksTruncated") is { ValueKind: JsonValueKind.True },
             ["testScenarios"] = GetOptional(output, "testScenarios"),
             ["requiredChecks"] = GetOptional(output, "requiredChecks"),
             ["reviewObligations"] = GetOptional(output, "reviewObligations"),

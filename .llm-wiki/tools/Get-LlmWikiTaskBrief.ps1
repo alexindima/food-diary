@@ -78,6 +78,8 @@ $effectivePaths = @(
 )
 $callerPathCount = $effectivePaths.Count
 $proposedPathCount = @($ProposedPath | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) }).Count
+$workspaceHead = Test-LlmWikiWorkspaceHeadRef $HeadRef
+$useIntentScope = $workspaceHead -and $callerPathCount -eq 0
 $inferredPaths = @()
 $intentCompiledResult = $null
 $intentIndexDiagnostics = $null
@@ -98,7 +100,7 @@ $wikiInternalIntent = $normalizedIntent -match '\b(llm[- ]?wiki|wiki(?:\.ps1| to
 $wikiOnlyScope = $callerPathCount -gt 0 -and @($effectivePaths | Where-Object { $_.Replace('\','/') -notmatch '^(?:\.llm-wiki/|scripts/ai/)' }).Count -eq 0
 $explicitDatabaseIntent = $normalizedIntent -match '\b(database|postgres|postgresql|ef\s*core|migration|query plan)\b|баз.{0,4}\s+данн|миграц|план\s+запрос'
 if (($wikiOnlyScope -or ($callerPathCount -eq 0 -and $wikiInternalIntent)) -and -not $explicitDatabaseIntent) { $databaseIntent = $false }
-if ($effectivePaths.Count -eq 0 -and $wikiInternalIntent) {
+if ($useIntentScope -and $wikiInternalIntent) {
     # Tooling objectives use a dedicated Wiki code/workflow index instead of
     # coincidental product-symbol matches such as "registry" or "metrics".
     $toolingContext = & (Join-Path $toolsRoot 'Get-LlmWikiToolingContext.ps1') `
@@ -107,7 +109,7 @@ if ($effectivePaths.Count -eq 0 -and $wikiInternalIntent) {
     if ($inferredPaths.Count -eq 0) { $inferredPaths = @('.llm-wiki/wiki.ps1', '.llm-wiki/README.md') }
     $effectivePaths = $inferredPaths
 }
-if ($effectivePaths.Count -eq 0 -and -not $broadAssessmentIntent -and -not [string]::IsNullOrWhiteSpace($Intent)) {
+if ($useIntentScope -and $effectivePaths.Count -eq 0 -and -not $broadAssessmentIntent -and -not [string]::IsNullOrWhiteSpace($Intent)) {
     $ignoredIntentTerms = @(
         'add', 'change', 'changing', 'create', 'feature', 'implement', 'improve', 'make', 'routing', 'support', 'update', 'visual', 'without'
     )
@@ -187,19 +189,17 @@ if ($effectivePaths.Count -eq 0 -and -not $broadAssessmentIntent -and -not [stri
     )
     $effectivePaths = $inferredPaths
 }
-if ($databaseIntent) {
+if ($useIntentScope -and $databaseIntent) {
     $databaseGroundingPaths = @(
         'FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.cs'
         'FoodDiary.Infrastructure/Migrations/FoodDiaryDbContextModelSnapshot.cs'
         'Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/MigrationSafetyIntegrationTests.cs'
         'Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/QueryPlanIntegrationTests.cs'
     ) | Where-Object { Test-Path -LiteralPath (Join-Path $repositoryRoot $_) }
-    if ($callerPathCount -eq 0) {
-        $effectivePaths = @($effectivePaths + $databaseGroundingPaths | Sort-Object -Unique)
-        $inferredPaths = @($effectivePaths)
-    }
+    $effectivePaths = @($effectivePaths + $databaseGroundingPaths | Sort-Object -Unique)
+    $inferredPaths = @($effectivePaths)
 }
-if ($identitySessionIntent) {
+if ($useIntentScope -and $identitySessionIntent) {
     $identitySessionGroundingPaths = @(
         'Modules/Identity/Domain/Entities/Users/UserRefreshTokenSession.cs'
         'Modules/Identity/Application/Authentication/Services/AuthenticationTokenService.cs'
@@ -216,17 +216,15 @@ if ($identitySessionIntent) {
         'Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/PersistenceRepositoryCoverageIntegrationTests.cs'
         'Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AuthSessionLifecycleControllerTests.cs'
     ) | Where-Object { Test-Path -LiteralPath (Join-Path $repositoryRoot $_) }
-    if ($callerPathCount -eq 0) {
-        # Generic words such as "session" also name fasting and AI concepts.
-        # For identity-session intent, prefer the reviewed cross-layer route and
-        # do not mix in coincidental symbol matches from unrelated modules.
-        $effectivePaths = @($identitySessionGroundingPaths)
-        $inferredPaths = @($identitySessionGroundingPaths)
-    }
+    # Generic words such as "session" also name fasting and AI concepts.
+    # For identity-session intent, prefer the reviewed cross-layer route and
+    # do not mix in coincidental symbol matches from unrelated modules.
+    $effectivePaths = @($identitySessionGroundingPaths)
+    $inferredPaths = @($identitySessionGroundingPaths)
 }
 if ($effectivePaths.Count -gt 0) {
     $common.ChangedPath = $effectivePaths
-} elseif (-not [string]::IsNullOrWhiteSpace($Intent)) {
+} elseif ($workspaceHead -and -not [string]::IsNullOrWhiteSpace($Intent)) {
     # Intent-first planning must not silently absorb an unrelated dirty worktree.
     # An explicit empty path list keeps diff collection bounded until discovery
     # grounds the objective in current repository paths.
@@ -247,15 +245,20 @@ $diff = if ($null -ne $DiffInput) { $DiffInput } else {
 Write-TaskBriefTiming 'scope-and-diff'
 
 if ($effectivePaths.Count -eq 0 -and
-    [string]::IsNullOrWhiteSpace($Intent) -and
+    (-not $workspaceHead -or [string]::IsNullOrWhiteSpace($Intent)) -and
     @($diff.changedPaths).Count -eq 0) {
     $recommendedCommand = "./.llm-wiki/wiki.ps1 brief -Intent '<task>' -PlannedPath @('path/one','path/two')"
+    $emptyScopeReason = if ($workspaceHead) {
+        'No diff, intent, or planned paths were supplied.'
+    } else {
+        'No source paths were selected for the supplied Git revision range.'
+    }
     $emptyBrief = [pscustomobject]@{
         compact = [bool]$Compact
         analysis = [pscustomobject]@{
             mode = 'unscoped'
             confidence = 'low'
-            provenance = @('caller-input')
+            provenance = @(if ($workspaceHead) { 'caller-input' } else { 'git-diff' })
             inferredPaths = @()
         }
         risk = [pscustomobject]@{
@@ -264,7 +267,7 @@ if ($effectivePaths.Count -eq 0 -and
             reasons = @()
         }
         change = [pscustomobject]@{
-            intent = ''
+            intent = [string]$Intent
             paths = @()
             proposedPaths = @()
             scopes = @()
@@ -274,6 +277,7 @@ if ($effectivePaths.Count -eq 0 -and
         instructions = @()
         contextPages = @()
         focusedTests = @()
+        focusedChecks = @()
         testScenarios = @()
         requiredChecks = @()
         reviewObligations = @()
@@ -291,7 +295,7 @@ if ($effectivePaths.Count -eq 0 -and
             domainTypes = 0
         }
         privacyExternalTransfers = @()
-        warnings = @("No diff, intent, or planned paths were supplied. Run: $recommendedCommand")
+        warnings = @("$emptyScopeReason Run: $recommendedCommand")
         nextSteps = @(
             [pscustomobject]@{
                 id = 'supply-task-scope'
@@ -312,7 +316,7 @@ if ($effectivePaths.Count -eq 0 -and
 
     Write-Host 'Task brief: low risk (score 0)'
     Write-Host "Next step: $recommendedCommand"
-    Write-Host 'Warning: no diff, intent, or planned paths were supplied.'
+    Write-Host "Warning: $emptyScopeReason"
     exit 0
 }
 
@@ -366,6 +370,9 @@ $testPlan = if ($null -ne $TestPlanInput) { $TestPlanInput } elseif ($SkipTestPl
 } else {
     & (Join-Path $toolsRoot 'Get-LlmWikiTestPlan.ps1') @testPlanArguments -DiffInput $diff -PolicyInput $policy | ConvertFrom-Json
 }
+$focusedChecks = @(if ($testPlan.PSObject.Properties['commands']) {
+    $testPlan.commands | Where-Object { $_.source -in @('focused-test', 'focused-browser-test', 'planned-test-project') }
+})
 Write-TaskBriefTiming 'test-plan'
 $rollout = if ($null -ne $RolloutInput) { $RolloutInput } else {
     & (Join-Path $toolsRoot 'Get-LlmWikiRolloutPlan.ps1') @common -DiffInput $diff -PolicyInput $policy | ConvertFrom-Json
@@ -656,6 +663,11 @@ $analysisConfidence = switch ($analysisMode) {
 }
 $briefWarnings = [System.Collections.Generic.List[string]]::new()
 foreach ($warning in @($diff.warnings)) { $briefWarnings.Add([string]$warning) }
+if ($testPlan.PSObject.Properties['warnings']) {
+    foreach ($warning in @($testPlan.warnings | Where-Object { $_ -and $_ -notin $briefWarnings })) {
+        $briefWarnings.Add([string]$warning)
+    }
+}
 if ($analysisMode -eq 'unscoped') {
     if ([string]::IsNullOrWhiteSpace($Intent)) {
         $briefWarnings.Add("No diff, intent, or planned paths were supplied. Run: ./.llm-wiki/wiki.ps1 brief -Intent '<task>' -PlannedPath @('path/one','path/two')")
@@ -712,6 +724,7 @@ $brief = [pscustomobject]@{
         })
     contextPages = @($diff.wikiPages | ForEach-Object { if ($_.PSObject.Properties['path']) { $_.path } } | Where-Object { $_ })
     focusedTests = @($testPlan.focusedTestFiles)
+    focusedChecks = $focusedChecks
     testScenarios = @($testPlan.scenarios)
     requiredChecks = @($policy.requiredChecks)
     reviewObligations = @($policy.reviewObligations)
@@ -762,6 +775,8 @@ $briefOutput = if ($Compact) {
         instructions = $brief.instructions
         contextPages = @($brief.contextPages | Select-Object -First $Limit)
         focusedTests = @($brief.focusedTests | Select-Object -First $Limit)
+        focusedChecks = @($brief.focusedChecks | Select-Object -First $Limit)
+        focusedChecksTruncated = $brief.focusedChecks.Count -gt $Limit
         testScenarios = @($brief.testScenarios | Select-Object id, description)
         requiredChecks = $brief.requiredChecks
         reviewObligations = $brief.reviewObligations
@@ -808,6 +823,13 @@ foreach ($path in @($brief.instructions + $brief.contextPages | Select-Object -U
 Write-Host ''
 Write-Host 'Focused tests:'
 foreach ($path in @($brief.focusedTests | Select-Object -First $Limit)) { Write-Host " - $path" }
+if ($brief.focusedChecks.Count -gt 0) {
+    Write-Host ''
+    Write-Host 'Focused test commands'
+    foreach ($check in @($brief.focusedChecks | Select-Object -First $Limit)) {
+        Write-Host " - [$($check.priority), $($check.status)] $($check.command)"
+    }
+}
 Write-Host ''
 Write-Host 'Test scenarios:'
 foreach ($scenario in $brief.testScenarios) { Write-Host " - $($scenario.id): $($scenario.description)" }

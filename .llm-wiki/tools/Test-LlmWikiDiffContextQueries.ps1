@@ -8,25 +8,63 @@ $repositoryRoot = (& git -C $PSScriptRoot rev-parse --show-toplevel).Trim()
 if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($repositoryRoot)) { throw 'Unable to resolve the repository root for diff-context parity.' }
 $null = & $manager -Action build -Format Json
 
-# The entire current backend uses extracted modules; diff navigation must keep
-# declared business edges and module-owned tests even without legacy roots.
+# Diff navigation must retain current module boundaries and declared business
+# edges, including when an older checkout uses a different application layout.
 $layoutInput = [pscustomobject]@{
     ready = $true; source = 'sqlite-compiled-index'; selectionMode = 'context'
     catalog = [pscustomobject]@{
-        applicationModules = @()
-        extractedApplicationModules = @([pscustomobject]@{ name = 'Admin'; project = 'Modules/Admin/Application/FoodDiary.Modules.Admin.Application.csproj' })
+        applicationModules = @([pscustomobject]@{ name = 'Fasting'; dependencies = @() })
+        extractedApplicationModules = @(
+            [pscustomobject]@{ name = 'Admin'; project = 'Modules/Admin/Application/FoodDiary.Modules.Admin.Application.csproj' }
+            [pscustomobject]@{ name = 'Ai'; project = 'Legacy/AiApplication/FoodDiary.Modules.Ai.Application.csproj' }
+        )
         dotnet = [pscustomobject]@{ projects = @() }
         knowledgeSources = [pscustomobject]@{ agentGuides = @('AGENTS.md') }
     }
     symbols = @(); frontendSymbols = @(); sourceHashes = [pscustomobject]@{}
     scannedRecords = 0; returnedRecords = 0; durationMs = 0
 }
-$layoutDiff = & $diffTool -ChangedPath 'Modules/Admin/Application/Queries' -CompiledIndexInput $layoutInput -Format Json -Limit 12 | ConvertFrom-Json
+$toolingPaths = @(
+    'scripts/ai/task-frontend-workspace.mjs'
+    'scripts/ai/task-runtime.test.mjs'
+    '.agents/skills/fooddiary-browser-qa/SKILL.md'
+    '.agents/skills/fooddiary-browser-qa/references/playwright-webmcp.config.json'
+)
+$toolingDiff = & $diffTool -ChangedPath $toolingPaths -CompiledIndexInput $layoutInput -Format Json | ConvertFrom-Json
+if (@($toolingDiff.modules).Count -ne 0) {
+    throw "Developer tooling was incorrectly attributed to product modules: $($toolingDiff.modules.name -join ', ')."
+}
+if ((@($toolingDiff.scopes | Sort-Object) -join '|') -cne 'Documentation|Tests|Tooling') {
+    throw "Developer tooling or skill documentation received the wrong scopes: $($toolingDiff.scopes -join ', ')."
+}
+
+$expectedModulePaths = [ordered]@{
+    Admin = @('Modules/Admin/Application/Queries', 'Modules/Admin/Application/Features/Ai/ReadAiQuery.cs')
+    Ai = @(
+        'Modules/Ai'
+        'Modules/Ai/Domain/AiQuota.cs'
+        'Legacy/AiApplication/Queries/ReadQuotaQuery.cs'
+        'FoodDiary.Application.Ai/Queries/ReadQuotaQuery.cs'
+        'FoodDiary.ReadModel.Composition/Ai/AiUsageQuery.cs'
+    )
+    Fasting = @('FoodDiary.Application/Fasting', 'FoodDiary.Presentation.Api/Features/Fasting/FastingController.cs', 'FoodDiary.Web.Client/src/app/features/fasting/fasting.routes.ts')
+}
+$layoutPaths = @($toolingPaths + @('Modules/AiAdjacent/Application/Example.cs', 'docs/ai/AI_WORKFLOW.md'))
+foreach ($paths in $expectedModulePaths.Values) { $layoutPaths += $paths }
+$layoutDiff = & $diffTool -ChangedPath $layoutPaths -CompiledIndexInput $layoutInput -Format Json -Limit 12 | ConvertFrom-Json
 $moduleGraph = Get-Content -LiteralPath (Join-Path $repositoryRoot 'docs/architecture/module-dependencies.json') -Raw | ConvertFrom-Json
 $layoutFailures = [Collections.Generic.List[string]]::new()
-if ((@($layoutDiff.modules[0].dependencies | Sort-Object) -join '|') -cne
+$admin = $layoutDiff.modules | Where-Object name -eq 'Admin'
+if ((@($admin.dependencies | Sort-Object) -join '|') -cne
     (@($moduleGraph.modules.Admin | Sort-Object) -join '|')) {
     $layoutFailures.Add('Extracted module diff navigation lost its declared business dependencies.')
+}
+foreach ($entry in $expectedModulePaths.GetEnumerator()) {
+    $module = $layoutDiff.modules | Where-Object name -eq $entry.Key
+    $actualPaths = @($module.changedPaths | Sort-Object)
+    if (($actualPaths -join '|') -cne (@($entry.Value | Sort-Object) -join '|')) {
+        $layoutFailures.Add("Expected exact ownership for '$($entry.Key)', got: $($actualPaths -join ', ').")
+    }
 }
 if (@($layoutDiff.focusedTests | Where-Object { $_ -match '^Modules/Admin/tests/.+\.cs$' }).Count -eq 0) {
     $layoutFailures.Add('Diff navigation missed current module-owned focused test sources.')

@@ -817,8 +817,20 @@ public sealed partial class WikiQueryServiceTests {
         Assert.Equal(DevelopmentMcpErrorCodes.InvalidRevisionRange, exception.ErrorCode);
     }
 
-    [Fact]
-    public async Task GetTestPlanAsync_UsesExplicitBaseAndHeadRevisionsInsteadOfSnapshotHead() {
+    [Theory]
+    [InlineData(false, "explicit-head", "explicit-head")]
+    [InlineData(true, "explicit-head", "explicit-head")]
+    [InlineData(true, "HEAD", "abc123")]
+    public async Task GetTestPlanAsync_UsesExplicitRevisionRangeWithoutOverlayingWorkspaceChanges(
+        bool hasWorkspaceChanges,
+        string headRevision,
+        string expectedHeadRef) {
+        ChangeSetSnapshot snapshot = new(
+            "abc123",
+            "revision-range-snapshot",
+            hasWorkspaceChanges ? ["unrelated/changed.cs"] : [],
+            DateTimeOffset.UtcNow);
+        _snapshots.GetAsync(Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>()).Returns(snapshot);
         WikiQueryService service = new(_executor, _snapshots);
 
         await service.GetTestPlanAsync(
@@ -827,7 +839,7 @@ public sealed partial class WikiQueryServiceTests {
             changedPaths: null,
             executedChecks: null,
             baseRevision: "explicit-base",
-            headRevision: "explicit-head",
+            headRevision: headRevision,
             cancellationToken: CancellationToken.None);
 
         await _executor.Received(1).ExecuteAsync(
@@ -836,7 +848,8 @@ public sealed partial class WikiQueryServiceTests {
                 arguments.Contains("-BaseRef", StringComparer.Ordinal) &&
                 arguments.Contains("explicit-base", StringComparer.Ordinal) &&
                 arguments.Contains("-HeadRef", StringComparer.Ordinal) &&
-                arguments.Contains("explicit-head", StringComparer.Ordinal)),
+                arguments.Contains(expectedHeadRef, StringComparer.Ordinal) &&
+                !arguments.Contains("-ChangedPath", StringComparer.Ordinal)),
             CancellationToken.None);
     }
 
