@@ -29,15 +29,17 @@ public sealed class DmarcReportSourceVerifier(IDnsResolver dnsResolver) {
 
         using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         budget.CancelAfter(VerificationTimeout);
+        bool verified;
         try {
             await using var stream = new MemoryStream(rawMime, writable: false);
             using MimeMessage message = await MimeMessage.LoadAsync(stream, budget.Token);
-            return await VerifyMessageAsync(message, report.OrganizationName, budget.Token);
+            verified = await VerifyMessageAsync(message, report.OrganizationName, budget.Token);
         } catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) {
             return false;
         } catch (Exception error) when (IsInvalidSignatureError(error)) {
             return false;
         }
+        return verified;
     }
 
     internal static bool IsAllowedSigner(string domain) =>

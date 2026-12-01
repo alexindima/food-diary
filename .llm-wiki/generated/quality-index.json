@@ -4506,11 +4506,11 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserDiaryActivityReader.cs",
-      "nonBlankLines": 48,
+      "nonBlankLines": 54,
       "decisionPoints": 10,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.96
+      "structuralRiskScore": 16.08
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserRoleAuditRepository.cs",
@@ -27658,11 +27658,11 @@
     },
     {
       "path": "Modules/Billing/Application/Common/BillingPremiumAccessSnapshot.cs",
-      "nonBlankLines": 15,
+      "nonBlankLines": 25,
       "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.3
+      "structuralRiskScore": 6.5
     },
     {
       "path": "Modules/Billing/Application/Common/BillingTrialPolicy.cs",
@@ -55258,11 +55258,11 @@
     },
     {
       "path": "Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Services/DmarcReportSourceVerifier.cs",
-      "nonBlankLines": 117,
+      "nonBlankLines": 119,
       "decisionPoints": 30,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 47.34
+      "structuralRiskScore": 47.38
     },
     {
       "path": "Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Services/IMailInboxDmarcReportParser.cs",

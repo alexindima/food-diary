@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
 using FoodDiary.Modules.Admin.Application.Abstractions.Models;
@@ -45,10 +46,15 @@ public sealed class AdminUserDiaryActivityReader(ICompositionReadContext context
                 LastMealAddedAtUtc = group.Max(meal => meal.CreatedOnUtc),
             });
 
+    // EF translates this intermediate projection into SQL before materializing the query result.
     private sealed class DiaryActivityByUser {
+        [ExcludeFromCodeCoverage]
         public required UserId UserId { get; init; }
+        [ExcludeFromCodeCoverage]
         public required int MealCount { get; init; }
+        [ExcludeFromCodeCoverage]
         public required int ActiveDayCount { get; init; }
+        [ExcludeFromCodeCoverage]
         public required DateTime LastMealAddedAtUtc { get; init; }
     }
 }

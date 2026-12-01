@@ -152,6 +152,17 @@ public sealed class DmarcReportSourceVerifierTests {
     }
 
     [Fact]
+    public async Task IsVerifiedAsync_WhenResolverTimesOutWithoutCallerCancellation_LeavesReportUnverified() {
+        (byte[] rawMime, StaticDnsResolver resolver) = CreateSignedReport(GoogleSender, GoogleDomain,
+            ["From", "Content-Type", "Content-Transfer-Encoding"]);
+        resolver.Failure = new TimeoutException("Synthetic resolver timeout");
+        var verifier = new DmarcReportSourceVerifier(resolver);
+
+        Assert.False(await verifier.IsVerifiedAsync(rawMime, Report, CancellationToken.None));
+        Assert.Equal($"{Selector}._domainkey.{GoogleDomain}", Assert.Single(resolver.Queries));
+    }
+
+    [Fact]
     public async Task IsVerifiedAsync_WhenMimeCannotBeParsed_LeavesReportUnverifiedWithoutDns() {
         var resolver = new StaticDnsResolver("unused fixture key");
         var verifier = new DmarcReportSourceVerifier(resolver);

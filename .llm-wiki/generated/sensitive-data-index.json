@@ -2066,7 +2066,7 @@
       "name": "HasSubscriptionAccess",
       "type": "bool",
       "path": "Modules/Billing/Application/Common/BillingPremiumAccessSnapshot.cs",
-      "line": 8
+      "line": 17
     },
     {
       "category": "financial",

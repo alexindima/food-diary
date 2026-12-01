@@ -13,7 +13,7 @@
     "selectorUnreferencedComponents": 111,
     "routedStandaloneComponents": 76,
     "componentsWithoutDirectSpecs": 127,
-    "criticalSymbolsWithoutTestReferences": 50,
+    "criticalSymbolsWithoutTestReferences": 46,
     "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
@@ -5911,16 +5911,6 @@
   ],
   "criticalSymbolsWithoutTestReferences": [
     {
-      "name": "ConfirmAdminMcpQaAccountCommandHandler",
-      "role": "CommandHandler",
-      "path": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
-      "line": 19,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
       "name": "DeleteAdminDailyAdviceGroupCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/DeleteAdminDailyAdviceGroup/DeleteAdminDailyAdviceGroupCommandHandler.cs",
@@ -6091,26 +6081,6 @@
       "coveredThrough": []
     },
     {
-      "name": "GetAdminMcpAccountSupportQueryHandler",
-      "role": "QueryHandler",
-      "path": "Modules/Admin/Application/Queries/GetAdminMcpAccountSupport/GetAdminMcpAccountSupportQueryHandler.cs",
-      "line": 11,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
-      "name": "GetAdminMcpAuditStatusQueryHandler",
-      "role": "QueryHandler",
-      "path": "Modules/Admin/Application/Queries/GetAdminMcpAuditStatus/GetAdminMcpAuditStatusQueryHandler.cs",
-      "line": 8,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
       "name": "GetBrowserSessionProfileQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Identity/Application/Authentication/Queries/GetBrowserSessionProfile/GetBrowserSessionProfileQueryHandler.cs",
@@ -6175,16 +6145,6 @@
       "role": "QueryHandler",
       "path": "Modules/Identity/Application/Authentication/Queries/ListReadyTelegramOperations/ListReadyTelegramOperationsQueryHandler.cs",
       "line": 7,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
-      "name": "LookupAdminMcpUserQueryHandler",
-      "role": "QueryHandler",
-      "path": "Modules/Admin/Application/Queries/LookupAdminMcpUser/LookupAdminMcpUserQueryHandler.cs",
-      "line": 13,
       "testReferenceCount": 0,
       "testReferences": [],
       "coverageKind": "none",

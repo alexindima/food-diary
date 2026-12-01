@@ -4,8 +4,19 @@ using FoodDiary.Modules.Users.Contracts.Models;
 
 namespace FoodDiary.Modules.Billing.Application.Common;
 
-internal readonly record struct BillingPremiumAccessSnapshot(
-    bool HasPremiumRoleAccess, bool HasSubscriptionAccess, bool IsTrialActive, bool IsManualPremiumActive) {
+internal readonly struct BillingPremiumAccessSnapshot {
+    private BillingPremiumAccessSnapshot(
+        bool hasPremiumRoleAccess, bool hasSubscriptionAccess, bool isTrialActive, bool isManualPremiumActive) {
+        HasPremiumRoleAccess = hasPremiumRoleAccess;
+        HasSubscriptionAccess = hasSubscriptionAccess;
+        IsTrialActive = isTrialActive;
+        IsManualPremiumActive = isManualPremiumActive;
+    }
+
+    public bool HasPremiumRoleAccess { get; }
+    public bool HasSubscriptionAccess { get; }
+    public bool IsTrialActive { get; }
+    public bool IsManualPremiumActive { get; }
     public bool IsPremium => HasPremiumRoleAccess || HasSubscriptionAccess || IsTrialActive || IsManualPremiumActive;
 
     public static BillingPremiumAccessSnapshot Evaluate(

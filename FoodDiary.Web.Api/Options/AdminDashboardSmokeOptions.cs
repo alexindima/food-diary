@@ -20,7 +20,7 @@ internal sealed class AdminDashboardSmokeOptions {
 
         try {
             var file = new FileInfo(path);
-            if (file.LinkTarget is not null || file.Length is <= 0 or > MaxCredentialsBytes ||
+            if (file.LinkTarget is not null || file.Length <= 0 ||
                 (!OperatingSystem.IsWindows() && (File.GetUnixFileMode(path) & PublicPermissions) != UnixFileMode.None)) {
                 throw InvalidCredentials();
             }

@@ -441,8 +441,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "709bf295f477d7c6ade6513c073c040fdac1fc15ac598981e4124adea28589dc",
-          "reviewReason": "Reviewed the Admin to Billing contract dependency, QA SQL projection and reviewed persistence capabilities against the updated architecture index and targeted architecture checks."
+          "sha256": "ca89fc8142258fe377624241607db78a9391ecb492c24a3498063bdaf7171752",
+          "reviewReason": "Reviewed the four Admin MCP handlers removed from the unreferenced list. The new tests reference those handlers, and the project dependency findings are identical."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
@@ -465,10 +465,10 @@
           "reviewReason": "Reviewed the Admin to Billing contract dependency, QA SQL projection and reviewed persistence capabilities against the updated architecture index and targeted architecture checks."
         }
       ],
-      "reason": "Reviewed the Admin to Billing contract dependency, QA SQL projection and reviewed persistence capabilities against the updated architecture index and targeted architecture checks.",
-      "baseRef": "origin/master",
-      "gitHead": "78e9910f81e933249e505b94bd4bd8db3a33d1c1",
-      "reviewedAtUtc": "2026-11-29T12:59:31.6349144Z"
+      "reason": "Reviewed the four Admin MCP handlers removed from the unreferenced list. The new tests reference those handlers, and the project dependency findings are identical.",
+      "baseRef": "HEAD",
+      "gitHead": "849a9608dd7f079b63bebaf210bb31ba504a9f45",
+      "reviewedAtUtc": "2026-12-01T04:31:27.5620626Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1347,8 +1347,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "3281bf25aef690053c8e10a68b32e7c180adc84683a2ad2a3ee95bb4d56f5115",
-          "reviewReason": "Reviewed OAuth scoping, synthetic account email, credential file inputs and sanitized smoke output against the generated sensitive data index and local authorization tests."
+          "sha256": "05f4d3dcc1abb7896641864b6419e4bf6591a4a892b9c48d88c2b723f10e5512",
+          "reviewReason": "The sensitive-data index relocates the existing HasSubscriptionAccess boolean from the positional declaration to its explicit readonly property. The classification and data lifecycle remain the same."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1361,10 +1361,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "Reviewed OAuth scoping, synthetic account email, credential file inputs and sanitized smoke output against the generated sensitive data index and local authorization tests.",
-      "baseRef": "origin/master",
-      "gitHead": "78e9910f81e933249e505b94bd4bd8db3a33d1c1",
-      "reviewedAtUtc": "2026-11-29T12:59:32.4337546Z"
+      "reason": "The sensitive-data index relocates the existing HasSubscriptionAccess boolean from the positional declaration to its explicit readonly property. The classification and data lifecycle remain the same.",
+      "baseRef": "HEAD",
+      "gitHead": "849a9608dd7f079b63bebaf210bb31ba504a9f45",
+      "reviewedAtUtc": "2026-12-01T04:31:27.9198813Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1550,14 +1550,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "6998a1ace2ddac91f4ce93b48e2ef038123070115f69f75f3b15829b8c75659f",
-          "reviewReason": "Reviewed the regenerated topology. The source fingerprint reflects the dependency and compatibility changes, and the topology records, source count and freshness procedure are unchanged."
+          "sha256": "05b02cd4b3a5e422d350240dbfd951a09ce56620c04fc577324c01e3151eba53",
+          "reviewReason": "The regenerated runtime topology differs only in the source fingerprint. The service graph and configuration entries match the previous index."
         }
       ],
-      "reason": "Reviewed the regenerated topology. The source fingerprint reflects the dependency and compatibility changes, and the topology records, source count and freshness procedure are unchanged.",
+      "reason": "The regenerated runtime topology differs only in the source fingerprint. The service graph and configuration entries match the previous index.",
       "baseRef": "HEAD",
-      "gitHead": "025404de7d43d238dc438231fd1cb31e1bf40f75",
-      "reviewedAtUtc": "2026-11-29T19:48:34.2531584Z"
+      "gitHead": "849a9608dd7f079b63bebaf210bb31ba504a9f45",
+      "reviewedAtUtc": "2026-12-01T04:31:28.3381530Z"
     },
     {
       "pageId": "workflow-security-review",

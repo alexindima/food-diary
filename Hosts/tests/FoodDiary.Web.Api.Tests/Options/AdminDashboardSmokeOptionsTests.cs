@@ -7,6 +7,8 @@ namespace FoodDiary.Web.Api.Tests.Options;
 
 [ExcludeFromCodeCoverage]
 public sealed class AdminDashboardSmokeOptionsTests {
+    private const string ValidCredentials = "{\"email\":\"fixture@example.test\",\"password\":\"sample\"}";
+
     [Theory]
     [InlineData(null)]
     [InlineData("relative-credentials.json")]
@@ -31,12 +33,14 @@ public sealed class AdminDashboardSmokeOptionsTests {
 
     [Fact]
     public void ReadCredentials_RejectsOversizedFile() {
-        AssertInvalidFile(new string('x', 4097));
+        AssertInvalidFile(ValidCredentials.PadRight(4097));
     }
 
-    [Fact]
-    public void ReadCredentials_AcceptsOnlyTheConfiguredEmailAndPasswordFromAPrivateFile() {
-        using var file = new CredentialsFile("{\"email\":\"fixture@example.test\",\"password\":\"sample\"}");
+    [Theory]
+    [InlineData(128)]
+    [InlineData(4096)]
+    public void ReadCredentials_AcceptsOnlyTheConfiguredEmailAndPasswordFromAPrivateFile(int fileSize) {
+        using var file = new CredentialsFile(ValidCredentials.PadRight(fileSize));
         var options = new AdminDashboardSmokeOptions { CredentialsPath = file.FilePath };
 
         Assert.Equal(("fixture@example.test", "sample"), options.ReadCredentials());
@@ -57,7 +61,7 @@ public sealed class AdminDashboardSmokeOptionsTests {
             return;
         }
 
-        using var file = new CredentialsFile("{\"email\":\"fixture@example.test\",\"password\":\"sample\"}");
+        using var file = new CredentialsFile(ValidCredentials);
         File.SetUnixFileMode(file.FilePath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead);
 
         Assert.Throws<InvalidOperationException>(() => new AdminDashboardSmokeOptions { CredentialsPath = file.FilePath }.ReadCredentials());
@@ -69,7 +73,7 @@ public sealed class AdminDashboardSmokeOptionsTests {
             return;
         }
 
-        using var file = new CredentialsFile("{\"email\":\"fixture@example.test\",\"password\":\"sample\"}");
+        using var file = new CredentialsFile(ValidCredentials);
         string link = file.FilePath + ".link";
         try {
             File.CreateSymbolicLink(link, file.FilePath);

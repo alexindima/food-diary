@@ -18,7 +18,8 @@
       "interface": 447,
       "record": 1722,
       "record class": 5,
-      "record struct": 145,
+      "record struct": 144,
+      "struct": 1,
       "union": 9
     },
     "roles": {
@@ -1699,7 +1700,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserDiaryActivityReader.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "AdminUserRoleAuditRepository",
@@ -8031,7 +8032,7 @@
     },
     {
       "name": "BillingPremiumAccessSnapshot",
-      "kind": "record struct",
+      "kind": "struct",
       "role": "Other",
       "path": "Modules/Billing/Application/Common/BillingPremiumAccessSnapshot.cs",
       "line": 6

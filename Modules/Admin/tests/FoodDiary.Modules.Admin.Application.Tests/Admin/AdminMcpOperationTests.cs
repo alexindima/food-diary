@@ -267,6 +267,26 @@ public sealed class AdminMcpOperationTests {
         await _users.Received(expired ? 0 : 1).Send(new GetUserAdministrationStateQuery(_target), CancellationToken.None);
     }
 
+    [Theory]
+    [InlineData(AdminMcpOperationStatus.Applied)]
+    [InlineData(AdminMcpOperationStatus.Stale)]
+    public async Task Status_PreservesStoredTerminalStateAfterTheApprovalDeadline(AdminMcpOperationStatus expected) {
+        var operationId = Guid.NewGuid();
+        DateTimeOffset? appliedAt = expected == AdminMcpOperationStatus.Applied ? Now.AddMinutes(-20) : null;
+        var storedOperation = new AdminMcpOperationReadModel(operationId, _target, "fixture@example.test",
+            TargetWasActive: true, TargetSecurityVersion: 1, TargetManualPremiumEndsAtUtc: null, "Support decision",
+            PremiumEndsAtUtc: null, Now.AddMinutes(-10), appliedAt, IsStale: expected == AdminMcpOperationStatus.Stale);
+        _operations.FindAsync(_actor, operationId, CancellationToken.None).Returns(storedOperation);
+        var handler = new GetAdminMcpOperationQueryHandler(_operations, _users, new FixedClock(Now));
+
+        AdminMcpOperationModel result = ResultAssert.Success(
+            await handler.Handle(new GetAdminMcpOperationQuery(_actor.Value, operationId), CancellationToken.None));
+
+        Assert.Equal(expected, result.Status);
+        Assert.Equal(appliedAt, result.AppliedAtUtc);
+        Assert.Empty(_users.ReceivedCalls());
+    }
+
     private async Task<AdminMcpOperation> PrepareAsync(UserAdministrationStateModel snapshot, AdminMcpOperationKind kind, DateTimeOffset? end = null) {
         _users.Send(new GetUserAdministrationStateQuery(_target), CancellationToken.None).Returns(snapshot);
         AdminMcpOperation? captured = null;
