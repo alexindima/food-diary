@@ -400,8 +400,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "534453202cab5cb2c895f60419fc166b75b31de8c87a1b0f6d42eb6bbae996ea",
-          "reviewReason": "The CI job compares push snapshots against a successful ancestor and pull request snapshots against the target branch. The shared setup action supplies the SDK for those checks."
+          "sha256": "915c705544143e3734d128b628b776dc5c633e74bad5fac54c63e11ad0fea991",
+          "reviewReason": "The pinned setup-java upgrade retains Temurin 21, the OpenAPI generator pin, and all SDK validation commands. Java is used to run the generator, so Java compiler diagnostic annotations are not part of this contract."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiApiCompatibility.ps1",
@@ -429,10 +429,10 @@
           "reviewReason": "Reviewed the regenerated full and auth/admin Swagger snapshots. The only runtime changes are an optional false-default admin users query parameter and an optional diary activity response property with a new component schema. The real-host snapshot and admin SDK checks passed, and compatibility against abec48300ad36bbc525e97ac51c5f6b0e00de94f reported five additive changes, zero breaking changes and zero behavioral restrictions. Existing compatibility guidance still applies."
         }
       ],
-      "reason": "The CI job compares push snapshots against a successful ancestor and pull request snapshots against the target branch. The shared setup action supplies the SDK for those checks.",
+      "reason": "The pinned setup-java upgrade retains Temurin 21, the OpenAPI generator pin, and all SDK validation commands. Java is used to run the generator, so Java compiler diagnostic annotations are not part of this contract.",
       "baseRef": "HEAD",
-      "gitHead": "0b6dd36d519a85622bde166e8b762ef4170af3ca",
-      "reviewedAtUtc": "2026-11-30T14:16:02.7911534Z"
+      "gitHead": "54991796a95ae8e7a25cbb177e24b6df2353d811",
+      "reviewedAtUtc": "2026-12-01T04:33:46.7608463Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -1139,18 +1139,18 @@
     {
       "pageId": "workflow-index-pipeline",
       "pagePath": ".llm-wiki/workflows/index-pipeline.md",
-      "pageSha256": "70ce28499758641427d22a5f8ab2b796c05993206a1d365e311e9beb8bfb1d3d",
+      "pageSha256": "2b1f7e7f3d3d1fc0c47eb2898e0b7bdbd8ba5950af2d7d4dc37b078d739f37ab",
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "24709aa38d4da979b53b6b0c04bfa4fd19f4fb5683430a871ec358449d6d5473",
-          "reviewReason": "The focused CI lane adds a real Nginx ingress regression check. Reviewed the index pipeline invocation, source selection, caches and aggregate Wiki verification, which keep their current contract."
+          "sha256": "915c705544143e3734d128b628b776dc5c633e74bad5fac54c63e11ad0fea991",
+          "reviewReason": "The setup-java update is confined to the SDK generation job. The Wiki generator, CI gate and index checks retain their triggers and commands."
         }
       ],
-      "reason": "The focused CI lane adds a real Nginx ingress regression check. Reviewed the index pipeline invocation, source selection, caches and aggregate Wiki verification, which keep their current contract.",
+      "reason": "The setup-java update is confined to the SDK generation job. The Wiki generator, CI gate and index checks retain their triggers and commands.",
       "baseRef": "HEAD",
-      "gitHead": "f391f9f9771341d85684a7350bae1a1cfa4bfee4",
-      "reviewedAtUtc": "2026-11-29T04:59:54.8215604Z"
+      "gitHead": "54991796a95ae8e7a25cbb177e24b6df2353d811",
+      "reviewedAtUtc": "2026-12-01T04:33:47.0673786Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1504,18 +1504,18 @@
     {
       "pageId": "workflow-review-report",
       "pagePath": ".llm-wiki/workflows/review-report.md",
-      "pageSha256": "a8c3164702eb0bdb06c97372f923634e29c8ce8ab8879e9140d45151268e3fe3",
+      "pageSha256": "0b6170442e7044a432aa9c39718a3a033c42fc8d72f6900c094939d8108b945d",
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "24709aa38d4da979b53b6b0c04bfa4fd19f4fb5683430a871ec358449d6d5473",
-          "reviewReason": "The focused CI lane now validates Admin MCP ingress on Nginx. Report provenance, check summaries and the CI failure aggregation still use the existing run and status metadata."
+          "sha256": "915c705544143e3734d128b628b776dc5c633e74bad5fac54c63e11ad0fea991",
+          "reviewReason": "Reviewed the SDK Java action pin against the upstream v6.3.0 tag. Exit status, generator validation, and Wiki evidence collection keep the same flow."
         }
       ],
-      "reason": "The focused CI lane now validates Admin MCP ingress on Nginx. Report provenance, check summaries and the CI failure aggregation still use the existing run and status metadata.",
+      "reason": "Reviewed the SDK Java action pin against the upstream v6.3.0 tag. Exit status, generator validation, and Wiki evidence collection keep the same flow.",
       "baseRef": "HEAD",
-      "gitHead": "f391f9f9771341d85684a7350bae1a1cfa4bfee4",
-      "reviewedAtUtc": "2026-11-29T04:59:55.821202Z"
+      "gitHead": "54991796a95ae8e7a25cbb177e24b6df2353d811",
+      "reviewedAtUtc": "2026-12-01T04:33:47.3474911Z"
     },
     {
       "pageId": "workflow-risk-calibration",
