@@ -47,11 +47,15 @@ try {
     $partialMessage = & $writer -ReceiptKind Verification 6>&1 | Out-String
     if ($partialMessage -notmatch 'full verification status is unchanged' -or
         (Test-Path -LiteralPath (Join-Path $fixture '.git/llm-wiki'))) { throw 'Scoped verification touched full publication evidence.' }
-    [IO.File]::WriteAllText((Join-Path $fixture '.llm-wiki/policies/query-indexes.json'), '{"schemaVersion":1,"paths":[".llm-wiki/generated/index.json"]}')
-    [IO.File]::WriteAllText((Join-Path $fixture '.llm-wiki/generated/index.json'), '{}')
+    $fixtureIndexPaths = @('.llm-wiki/generated/a-index.json', '.llm-wiki/generated/Z-index.json')
+    $fixtureManifest = @{ schemaVersion = 1; paths = $fixtureIndexPaths } | ConvertTo-Json -Compress
+    [IO.File]::WriteAllText((Join-Path $fixture '.llm-wiki/policies/query-indexes.json'), $fixtureManifest)
+    foreach ($path in $fixtureIndexPaths) { [IO.File]::WriteAllText((Join-Path $fixture $path), '{}') }
     [IO.File]::WriteAllText((Join-Path $fixture 'source.cs'), 'public class Original {}')
     [IO.File]::WriteAllBytes((Join-Path $fixture 'empty.bin'), [byte[]]@())
-    $sourceFixturePaths = @('source.cs', 'empty.bin')
+    $sourceFixturePaths = @('source.cs', 'empty.bin', 'AI_DEVELOPMENT.md', 'ai-module.md')
+    [IO.File]::WriteAllText((Join-Path $fixture 'AI_DEVELOPMENT.md'), 'Workflow')
+    [IO.File]::WriteAllText((Join-Path $fixture 'ai-module.md'), 'Module')
     # Windows PowerShell 5.1 loads BOM-free scripts through the ANSI code page.
     $unicodePathSegment = [string][char]0x043F + [char]0x0443 + [char]0x0442 + [char]0x044C
     foreach ($index in 1..64) {
@@ -61,23 +65,30 @@ try {
     }
     & git -C $fixture add .
     & git -C $fixture -c user.name='Wiki Tests' -c user.email='wiki@example.invalid' commit --quiet -m baseline
-    $expectedPaths = @(@(
+    [string[]]$expectedPaths = @(
         '.llm-wiki/policies/query-indexes.json'
         '.llm-wiki/tools/Write-LlmWikiIndexVerificationReceipt.ps1'
         '.llm-wiki/tools/LlmWikiGitPaths.ps1'
-    ) + $sourceFixturePaths | Sort-Object -Unique)
+    ) + $sourceFixturePaths
+    [Array]::Sort($expectedPaths, [StringComparer]::OrdinalIgnoreCase)
     if ([Text.Encoding]::UTF8.GetByteCount($expectedPaths -join "`n") -le 4096) { throw 'Source hashing fixture must cross a native stdin buffer boundary.' }
     # Independent argv hashing must match the production redirected-file batch.
     $expectedHashes = @(& git -C $fixture hash-object -- $expectedPaths)
     if ($LASTEXITCODE -ne 0 -or $expectedHashes.Count -ne $expectedPaths.Count) { throw 'Native source hash reference failed.' }
     $expectedEntries = for ($index = 0; $index -lt $expectedPaths.Count; $index++) { "$($expectedPaths[$index]):$($expectedHashes[$index])" }
+    # The MCP status reader hashes index paths in case-sensitive ordinal order.
+    $expectedIndexBytes = [Text.Encoding]::UTF8.GetBytes('.llm-wiki/generated/Z-index.json{}.llm-wiki/generated/a-index.json{}')
     $sha = [Security.Cryptography.SHA256]::Create()
-    try { $expectedFingerprint = ([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($expectedEntries -join "`n") + "`n"))) -replace '-', '').ToLowerInvariant() }
-    finally { $sha.Dispose() }
+    try {
+        $expectedFingerprint = ([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($expectedEntries -join "`n") + "`n"))) -replace '-', '').ToLowerInvariant()
+        $expectedIndexFingerprint = ([BitConverter]::ToString($sha.ComputeHash($expectedIndexBytes)) -replace '-', '').ToLowerInvariant()
+    } finally { $sha.Dispose() }
     $writer = Join-Path $fixtureTools 'Write-LlmWikiIndexVerificationReceipt.ps1'
     & $writer
     $status = & $writer -ReceiptKind Status | ConvertFrom-Json
-    if ($status.sourceFingerprint -cne $expectedFingerprint) { throw 'Publication source hashes differ from the complete native argv reference.' }
+    if ($status.sourceFingerprint -cne $expectedFingerprint -or $status.indexFingerprint -cne $expectedIndexFingerprint) {
+        throw "Publication fingerprints differ from MCP path ordering: source=$($status.sourceFingerprint -ceq $expectedFingerprint), index=$($status.indexFingerprint -ceq $expectedIndexFingerprint)."
+    }
     if ($status.verification.state -ne 'unverified') { throw 'A partial verify issued a full verification receipt.' }
     & $writer -ReceiptKind Generation
     & $writer

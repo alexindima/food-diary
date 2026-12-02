@@ -11,6 +11,14 @@ if ($ReceiptKind -eq 'Verification' -and -not $CompletedFullVerification) {
     return
 }
 . (Join-Path $PSScriptRoot 'LlmWikiGitPaths.ps1')
+
+function Get-OrderedReceiptPaths([string[]]$Paths, [StringComparer]$Order) {
+    $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    [string[]]$ordered = @($Paths | Where-Object { $seen.Add($_) })
+    [Array]::Sort($ordered, $Order)
+    $ordered
+}
+
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $manifestPath = Join-Path $repositoryRoot '.llm-wiki/policies/query-indexes.json'
 if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
@@ -18,7 +26,9 @@ if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
 }
 try { $indexManifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json }
 catch { throw "Wiki query-index manifest is invalid: $($_.Exception.Message)" }
-$indexPaths = @($indexManifest.paths | ForEach-Object { ([string]$_).Replace('\', '/') } | Where-Object { $_ } | Sort-Object -Unique)
+$manifestPaths = @($indexManifest.paths | ForEach-Object { ([string]$_).Replace('\', '/') } |
+    Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+$indexPaths = @(Get-OrderedReceiptPaths $manifestPaths ([StringComparer]::Ordinal))
 if ([int]$indexManifest.schemaVersion -ne 1 -or $indexPaths.Count -eq 0 -or
     @($indexPaths | Where-Object { [IO.Path]::IsPathRooted($_) -or $_ -match '(^|/)\.\.(/|$)' }).Count -gt 0) {
     throw 'Wiki query-index manifest must use schemaVersion 1 and contain only repository-relative paths.'
@@ -70,12 +80,15 @@ function Get-GitBlobHashes([string[]]$Paths) {
     }
 }
 
-$deletedPaths = @(Invoke-LlmWikiGitPathList -RepositoryRoot $repositoryRoot -Arguments @('ls-files', '--deleted') -FailureMessage 'Unable to enumerate deleted paths for the Wiki index verification receipt.')
-$sourcePaths = @(Invoke-LlmWikiGitPathList -RepositoryRoot $repositoryRoot -Arguments @('ls-files', '-co', '--exclude-standard') -FailureMessage 'Unable to enumerate source paths for the Wiki index verification receipt.') | Where-Object {
+$deletedPaths = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+[string[]]$deleted = @(Invoke-LlmWikiGitPathList -RepositoryRoot $repositoryRoot -Arguments @('ls-files', '--deleted') -FailureMessage 'Unable to enumerate deleted paths for the Wiki index verification receipt.')
+$deletedPaths.UnionWith($deleted)
+$sourceCandidates = @(Invoke-LlmWikiGitPathList -RepositoryRoot $repositoryRoot -Arguments @('ls-files', '-co', '--exclude-standard') -FailureMessage 'Unable to enumerate source paths for the Wiki index verification receipt.') | Where-Object {
     $_ -and $_ -notmatch '^\.llm-wiki/(?:generated|reviews)/' -and
     $_ -notmatch '^\.artifacts/' -and $_ -notmatch '(?i)(review-receipt|source-impact-review)' -and
-    $_ -notin $deletedPaths
-} | Sort-Object -Unique
+    -not $deletedPaths.Contains($_)
+}
+$sourcePaths = @(Get-OrderedReceiptPaths $sourceCandidates ([StringComparer]::OrdinalIgnoreCase))
 $sourceHashes = @(Get-GitBlobHashes $sourcePaths)
 if ($sourceHashes.Count -ne $sourcePaths.Count) {
     throw "Git hashed $($sourceHashes.Count) source files for $($sourcePaths.Count) repository paths."
@@ -91,7 +104,7 @@ try {
 
 $indexHash = [Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
 try {
-    foreach ($path in $indexPaths | Sort-Object) {
+    foreach ($path in $indexPaths) {
         $absolutePath = Join-Path $repositoryRoot $path
         if (-not (Test-Path -LiteralPath $absolutePath -PathType Leaf)) { throw "Required Wiki index is missing: $path" }
         Add-Text $indexHash $path

@@ -20,6 +20,8 @@ sources:
   - .llm-wiki/tools/Test-LlmWikiFullAuditShards.ps1
   - .llm-wiki/tools/Test-LlmWikiLinux.ps1
   - .llm-wiki/tools/Invoke-LlmWikiIndexPipeline.ps1
+  - .llm-wiki/tools/Write-LlmWikiIndexVerificationReceipt.ps1
+  - .llm-wiki/tools/Test-LlmWikiIndexManifest.ps1
   - .llm-wiki/tools/Build-LlmWikiModulePages.ps1
   - .llm-wiki/tools/Build-LlmWikiSymbolIndex.ps1
   - .llm-wiki/tools/Test-LlmWikiSymbolIndexCache.ps1
@@ -213,6 +215,11 @@ time alone does not establish an equivalent improvement in the full pipeline.
 Generators refill free worker slots within each dependency stage rather than waiting for a fixed batch. Catalog and symbol generators enumerate Git-visible inputs before accessing the filesystem. Stage barriers, timeouts, transaction rollback, and every required generator remain in force.
 
 A complete `-Check` records the generation receipt. Only a successful `verify-full` records full verification after that generation still matches the source and index fingerprints and the facade's failure-registry, change-policy, and source-impact gates have passed. The inner regression runner does not publish full verification by itself. `verify-full -MaxConcurrency 2` bounds outer generator and regression group workers; nested runners retain their own limits. Affected verification cannot promote its scoped success to the full status. Dirty snapshot guards compare content hashes, and cached clones mutated by a read command are discarded.
+
+The receipt writer and Development MCP use culture-independent path ordering.
+Source paths are ordered with `OrdinalIgnoreCase`, and manifest index paths are
+ordered with `Ordinal`. Earlier receipts produced with culture-dependent ordering
+can report stale until a successful `verify-full` records new fingerprints.
 
 Failed focused workers retain complete stdout and stderr beside the stage
 transcript as `<group>.stdout.log` and `<group>.stderr.log`. The console still
