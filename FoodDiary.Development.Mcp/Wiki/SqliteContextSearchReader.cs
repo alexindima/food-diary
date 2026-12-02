@@ -1361,7 +1361,9 @@ public sealed class SqliteContextSearchReader {
             }
         }
         foreach (QueryContextExpansion expansion in policy.QueryContextExpansions ?? []) {
-            if (expansion.RequiredTerms.All(seen.Contains)) { AddExpansions(expansion.Terms, terms, seen); }
+            if (expansion.RequiredTerms.All(group => group.Split('|').Any(seen.Contains))) {
+                AddExpansions(expansion.Terms, terms, seen);
+            }
         }
     }
 

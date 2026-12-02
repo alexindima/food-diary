@@ -284,8 +284,10 @@ billing page stays in `ui-discovery` until `ui-trace` confirms the runtime owner
 and the caller supplies `-PlannedPath`. A concrete request to change an auth,
 credential, token, privacy, payment, migration, or provider boundary remains
 `critical`; naming a UI surface alone does not create backend/auth scope.
-A mixed login UI and refresh-token revocation request uses the critical route
-even when all planned files are frontend files.
+Changes to token behavior or session revocation use the critical route even
+when requested alongside login styling and all planned files are frontend files.
+This applies to affirmative English and Russian requests. Changing the login
+button's spacing or wording still uses the visual route.
 
 Ungrounded feature and bug intent uses `scope-discovery` when it does not
 explicitly request an auth, credential, migration, persistence, provider,

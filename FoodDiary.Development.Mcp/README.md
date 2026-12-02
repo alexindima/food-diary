@@ -25,15 +25,18 @@ affected checks retain their scoped result without promoting that state.
 
 ## PowerShell prerequisite
 
-MCP subprocess paths are relative to the repository working directory:
-`cwd = "."` preserves that directory before resolving `scripts/...`.
-Using `cwd = ".."` starts the subprocess above the checkout and breaks the
-relative PowerShell launcher. The diagnostic and test transport use the same
-working-directory semantics as Codex.
+Set `cwd` in the project `.codex/config.toml` to the absolute checkout directory.
+This checkout uses `cwd = "D:/FD"` for both Development MCP and Angular CLI.
+When the checkout moves, update both values to the new absolute path. Codex
+resolves the launcher under that working directory. A relative or missing `cwd`
+depends on where Codex itself launched and fails the repository diagnostic.
 Run `node scripts/ai/development-mcp-diagnostics.mjs` to validate the configured
 launcher, initialize the actual server, list its tools and call server status.
-The probe starts its own bounded connection and may build stale MCP outputs;
-it does not claim that an already-running chat refreshed its native catalog.
+The probe starts its own bounded connection and may build stale MCP outputs.
+Check `get_server_status` through the connected chat as well. A stale connected
+process needs a client-driven MCP refresh. Restart Codex Desktop and reopen the
+chat if the installed client cannot refresh the loaded connection. Confirm the
+new `processId` and `runningCodeIncludesWorktreeChanges` in the chat's status.
 
 Wiki commands require PowerShell 7 (`pwsh`) on the launching process's `PATH`.
 Locally, the seven process tests marked `PowerShellFact` are skipped with a

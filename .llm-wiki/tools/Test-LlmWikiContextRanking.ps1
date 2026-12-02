@@ -46,9 +46,13 @@ $normalizationCases = @(
     @{ query = 'Где браузер перезагружается после ошибки восстановления версии приложения?'; path = 'FoodDiary.Web.Client/src/app/shared/service-worker/app-version-recovery.service.ts' },
     @{ query = 'Где браузер восстанавливает версию приложения через перезагрузку?'; path = 'FoodDiary.Web.Client/src/app/shared/service-worker/app-version-recovery.service.ts' },
     @{ query = 'Where does the client parse JWT payload expiration?'; path = 'FoodDiary.Web.Client/src/app/services/jwt-decoder.service.ts' },
+    @{ query = 'task commit'; terms = @('wiki', 'session') },
+    @{ query = 'task resume'; terms = @('wiki', 'session') },
+    @{ query = 'commit resume'; excludedTerms = @('wiki', 'session') },
     @{ query = 'Где клиент разбирает настройки версии приложения?'; path = $null }
 )
 foreach ($case in $normalizationCases) {
+    $expectedPath = $case['path']
     $nodeResult = & $manager search -Query $case.query -Limit 10 -SkipRefresh -Format Json | ConvertFrom-Json
     $readerResult = [LlmWiki.SqliteReader.ContextSearchReader]::Search(
         $repositoryRoot, $case.query, 10, 'Any', '', [string[]]@(), [string]$graphStatus.currentChangeSetFingerprint
@@ -58,11 +62,41 @@ foreach ($case in $normalizationCases) {
         (@($readerResult.records.path) -join "`0") -cne (@($nodeResult.records.path) -join "`0")) {
         throw "Conversational normalization changed Node/SQLite reader parity: $($case.query)"
     }
-    if ($case.path -and @($readerResult.records | Where-Object { $_.path -ceq $case.path -and $_.rank -le 5 }).Count -ne 1) {
+    if ($expectedPath -and @($readerResult.records | Where-Object { $_.path -ceq $expectedPath -and $_.rank -le 5 }).Count -ne 1) {
         throw "Conversational normalization lost the implementation owner: $($case.query)"
     }
-    if (-not $case.path -and @($readerResult.queryTerms | Where-Object { $_ -in @('decode', 'decoder', 'payload') }).Count -gt 0) {
+    if (-not $expectedPath -and @($readerResult.queryTerms | Where-Object { $_ -in @('decode', 'decoder', 'payload') }).Count -gt 0) {
         throw 'Ordinary parsing incorrectly acquired JWT decoding context.'
+    }
+    if (@($case['terms'] | Where-Object { $_ -and $_ -notin $readerResult.queryTerms }).Count -or
+        @($case['excludedTerms'] | Where-Object { $_ -and $_ -in $readerResult.queryTerms }).Count) {
+        throw "Contextual term alternatives lost the conjunctive query scope: $($case.query)"
+    }
+}
+
+$workflowOwners = @('.llm-wiki/tools/Get-LlmWikiAdaptiveWorkflow.ps1', '.llm-wiki/tools/Get-LlmWikiTestPlan.ps1')
+$weeklyCalculator = 'Modules/WeeklyCheckIn/Application/Services/WeeklyCheckInCalculator.cs'
+$weeklyTests = 'Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInCalculatorTests.cs'
+$conversationalOwnerCases = @(
+    @{ query = 'Где выбирается маршрут разработки Wiki и где собирается план тестов'; paths = $workflowOwners; maxRank = 6 },
+    @{ query = 'Какие файлы Wiki выбирают профиль задачи (критическая, визуальная) и команду запуска тестов?'; paths = $workflowOwners; maxRank = 8 },
+    @{ query = 'Where does the wiki choose the workflow profile and build the focused test plan?'; paths = $workflowOwners; maxRank = 12 },
+    @{ query = 'Где рассчитывается недельная сводка, из каких данных и где её тесты'; paths = @($weeklyCalculator, $weeklyTests); maxRank = 8 }
+)
+foreach ($case in $conversationalOwnerCases) {
+    $nodeResult = & $manager search -Query $case.query -Limit 12 -SkipRefresh -Format Json | ConvertFrom-Json
+    $readerResult = [LlmWiki.SqliteReader.ContextSearchReader]::Search(
+        $repositoryRoot, $case.query, 12, 'Any', '', [string[]]@(), [string]$graphStatus.currentChangeSetFingerprint
+    ) | ConvertFrom-Json
+    if (-not $nodeResult.ready -or -not $readerResult.ready -or
+        (@($readerResult.queryTerms) -join "`0") -cne (@($nodeResult.queryTerms) -join "`0") -or
+        (@($readerResult.records.path) -join "`0") -cne (@($nodeResult.records.path) -join "`0")) {
+        throw "Conversational Wiki owners lost Node/SQLite reader parity: $($case.query)"
+    }
+    foreach ($path in $case.paths) {
+        if (@($readerResult.records | Where-Object { $_.path -ceq $path -and $_.rank -le $case.maxRank }).Count -ne 1) {
+            throw "Conversational query did not retrieve '$path' in its first $($case.maxRank) results: $($case.query)"
+        }
     }
 }
 

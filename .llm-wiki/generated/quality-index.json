@@ -16,11 +16,11 @@
   "hotspots": [
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 1822,
+      "nonBlankLines": 1824,
       "decisionPoints": 463,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 730.94
+      "structuralRiskScore": 730.98
     },
     {
       "path": ".llm-wiki/wiki.ps1",
@@ -40,11 +40,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-      "nonBlankLines": 1327,
+      "nonBlankLines": 1332,
       "decisionPoints": 302,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 481.54
+      "structuralRiskScore": 481.64
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/recipes.service.ts",
@@ -384,11 +384,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiAdaptiveWorkflow.ps1",
-      "nonBlankLines": 460,
+      "nonBlankLines": 475,
       "decisionPoints": 90,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 146.2
+      "structuralRiskScore": 146.5
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiExtractionReadiness.ps1",
@@ -1114,11 +1114,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiAdaptiveWorkflow.ps1",
-      "nonBlankLines": 460,
+      "nonBlankLines": 475,
       "decisionPoints": 90,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 146.2
+      "structuralRiskScore": 146.5
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiAgentFleetCoverage.ps1",
@@ -1426,11 +1426,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-      "nonBlankLines": 1327,
+      "nonBlankLines": 1332,
       "decisionPoints": 302,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 481.54
+      "structuralRiskScore": 481.64
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiToolingContext.ps1",
@@ -3074,11 +3074,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 1822,
+      "nonBlankLines": 1824,
       "decisionPoints": 463,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 730.94
+      "structuralRiskScore": 730.98
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs",
@@ -65713,10 +65713,11 @@
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetUserById/GetUserByIdQueryHandler.cs",
       "line": 8,
-      "testReferenceCount": 2,
+      "testReferenceCount": 3,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.cs",
-        "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
+        "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
+        "Tooling/tests/FoodDiary.Development.Mcp.Tests/EvaluationRunnerTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -70176,10 +70177,11 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/Get-LlmWikiAdaptiveWorkflow.ps1",
       "line": 1,
-      "testReferenceCount": 6,
+      "testReferenceCount": 7,
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiAdaptiveWorkflow.ps1",
         ".llm-wiki/tools/Test-LlmWikiAffectedSmokePlanning.ps1",
+        ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
         ".llm-wiki/tools/Test-LlmWikiFacadeTaskScope.ps1",
         ".llm-wiki/tools/Test-LlmWikiResearchConfidence.ps1",
         ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
@@ -70701,10 +70703,11 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
       "line": 1,
-      "testReferenceCount": 7,
+      "testReferenceCount": 8,
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiAdaptiveWorkflow.ps1",
         ".llm-wiki/tools/Test-LlmWikiAuditSystem.ps1",
+        ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
         ".llm-wiki/tools/Test-LlmWikiStrictAffected.ps1",
         ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
         ".llm-wiki/tools/Test-LlmWikiTools.ps1",

@@ -165,7 +165,7 @@
         "^FoodDiary\\.Infrastructure/(?:.*/)?(Repositories|Persistence)/.+\\.cs$",
         "^(?:Services/)?Mail(Relay|Inbox)/FoodDiary\\..*Infrastructure/(?:.*/)?(Persistence|Repositories)/.+\\.cs$",
         "^(?:FoodDiary\\.Infrastructure|(?:Services/)?Mail(?:Relay|Inbox)/FoodDiary\\..*Infrastructure)/.+(?:Repository|Store|ReadService|QueryHandler)\\.cs$",
-        "^Modules/[^/]+/Infrastructure/(?:.*/)?(Repositories|Persistence)/.+\\.cs$",
+        "^Modules/[^/]+/(?:Infrastructure|PersistenceModel)/(?:.*/)?(Repositories|Persistence)/.+\\.cs$",
         "^Modules/[^/]+/Infrastructure/.+(?:Repository|Store|ReadService|QueryHandler)\\.cs$"
       ],
       "excludePatterns": [
@@ -316,7 +316,7 @@
       "description": "Critical orchestration, transport, validation, persistence, and domain changes require explicit test-gap and complexity review.",
       "pathPatterns": [
         "(Handler|Controller|Validator|Repository|ReadService|HostedService)\\.cs$",
-        "^FoodDiary\\.Domain/Entities/.+\\.cs$"
+        "^(?:FoodDiary\\.Domain|Modules/[^/]+/Domain)/Entities/.+\\.cs$"
       ],
       "excludePatterns": [
         "(^|/)tests/",

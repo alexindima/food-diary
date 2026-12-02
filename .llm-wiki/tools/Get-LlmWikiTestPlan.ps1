@@ -1,3 +1,8 @@
+<#
+.SYNOPSIS
+Builds the focused Wiki test plan and selects executable test commands.
+Здесь собирается план тестов Wiki для изменённых файлов и выбираются команды запуска тестов.
+#>
 [CmdletBinding()]
 param(
     [string]$BaseRef = 'HEAD',

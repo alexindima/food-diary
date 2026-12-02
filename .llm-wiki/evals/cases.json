@@ -141,7 +141,7 @@
     {
       "id": "domain-quality-hotspot",
       "changedPaths": [
-        "FoodDiary.Domain/Entities/Recipes/Recipe.cs"
+        "Modules/Recipes/Domain/Entities/Recipe.cs"
       ],
       "expectedModules": ["Recipes"],
       "expectedScopes": ["Backend"],
@@ -163,7 +163,7 @@
     {
       "id": "privacy-user-credential",
       "changedPaths": [
-        "FoodDiary.Domain/Entities/Users/User.cs"
+        "Modules/Users/Domain/Entities/User.cs"
       ],
       "expectedModules": ["Users"],
       "expectedScopes": ["Backend"],
@@ -174,7 +174,7 @@
     {
       "id": "persistence-model-mapping",
       "changedPaths": [
-        "FoodDiary.Infrastructure/Persistence/Configurations/Users/UserConfiguration.cs"
+        "Modules/Users/PersistenceModel/Persistence/Configurations/Users/UserConfiguration.cs"
       ],
       "expectedModules": ["Users"],
       "expectedScopes": ["Backend"],
@@ -375,7 +375,7 @@
     },
     {
       "id": "notification-domain-invariant",
-      "changedPaths": ["FoodDiary.Domain/Entities/Notifications/Notification.cs"],
+      "changedPaths": ["Modules/Notifications/Domain/Entities/Notification.cs"],
       "expectedModules": ["Notifications"],
       "expectedScopes": ["Backend"],
       "expectedRules": ["backend-boundaries", "quality-critical-path", "domain-invariant"],

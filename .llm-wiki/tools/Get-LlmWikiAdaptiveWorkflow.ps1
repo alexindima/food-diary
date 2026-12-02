@@ -1,3 +1,8 @@
+<#
+.SYNOPSIS
+Chooses the Wiki development workflow profile and its required stages.
+Здесь выбирается маршрут разработки Wiki и профиль задачи. Критическая и визуальная правки получают разные этапы проверки.
+#>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
@@ -35,7 +40,10 @@ elseif ($hasProposedPath) { $briefArguments.ProposedPath = $ProposedPath }
 $brief = & (Join-Path $PSScriptRoot 'Get-LlmWikiTaskBrief.ps1') @briefArguments | ConvertFrom-Json
 
 $normalized = $Objective.ToLowerInvariant()
-$affirmativeObjective = $normalized -replace '\b(?:without|do not|don''t|no changes? to|не меняя|без изменения)\b[^.!?;,]*', ''
+$russianCredentialMutation = '(?:отозв|отзыва|аннулиру|ротиру|инвалидиру)\p{L}*'
+$negatedClause = '\b(?:without|do not|don''t|no changes? to|не\s+(?:меня\p{L}*|измен\p{L}*|' +
+    $russianCredentialMutation + ')|без\s+(?:изменения|отзыва))\b[^.!?;,]*'
+$affirmativeObjective = $normalized -replace $negatedClause, ''
 $repositoryAssessment = [string]$brief.analysis.mode -eq 'broad-assessment'
 $hasImpactEvidence = [string]$brief.analysis.mode -ne 'unscoped'
 $paths = @($brief.change.paths | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
@@ -116,10 +124,16 @@ $criticalUiSurfaceReference = $normalized -match '\b(auth|authentication|login|o
 $explicitCriticalBoundaryIntent = -not $criticalUiSurfaceReference -and $normalized -match '\b(fix|change|modify|add|remove|replace|migrate|integrate|link|send|store|persist|expose)\w*\b.{0,48}\b(auth|authentication|login|password|credential|token|secret|oauth|payment|billing|subscription|migration|database|provider|webhook|privacy|security)\b'
 $explicitCriticalBehaviorChangeIntent = $affirmativeObjective -match (
     '\b(?:chang(?:e|ing)|modif(?:y|ying)|alter(?:ing)?|add(?:ing)?|remov(?:e|ing)|replac(?:e|ing)|disabl(?:e|ing)|enabl(?:e|ing))\s+' +
-    '(?:(?:the|current|existing|default)\s+)*(?:auth(?:entication|orization)?|login|sign[- ]in|oauth|password|credentials?|tokens?|secrets?|billing|payments?|subscriptions?|privacy|security|webhooks?)\b'
-) -or $affirmativeObjective -match '\b(?:изменить|заменить|добавить|убрать|удалить|отключить|включить)\s+(?:(?:поведение|механизм|проверку|процесс)\s+)?(?:вход|авторизац|аутентификац|парол|плат[её]ж|оплат|подписк|доступ|токен|секрет)'
+    '(?:(?:the|current|existing|default)\s+)*(?:auth(?:entication|orization)?|login|sign[- ]in|oauth|password|credentials?|tokens?|secrets?|billing|payments?|subscriptions?|privacy|security|webhooks?)\b' +
+    '(?!\s+(?:(?:login|sign[- ]in|reset|recovery)\s+)?(?:dialog|modal|page|form|button|panel|screen|label|icon|spacing|style|layout)\b)'
+) -or $affirmativeObjective -match (
+    '\b(?:изменить|заменить|добавить|убрать|удалить|отключить|включить)\s+(?:(?:поведение|механизм|проверку|процесс)\s+)?' +
+    '(?:вход|авторизац|аутентификац|парол|плат[её]ж|оплат|подписк|доступ|токен|секрет)\p{L}*\b' +
+    '(?!\s+(?:кнопк|форм|страниц|экран|стил|отступ|надпис)\p{L}*\b)'
+)
 $explicitCriticalIncidentIntent = $normalized -match '\b(bypass|unauthori[sz]ed|privilege escalation|credential leak|token leak|secret leak|data leak|exfiltrat|account takeover)\b'
-$explicitCriticalMutationIntent = $affirmativeObjective -match '\b(migrat(?:e|ing)|send(?:ing)?|stor(?:e|ing)|persist(?:ing)?|expos(?:e|ing)|delet(?:e|ing)|rotat(?:e|ing)|revok(?:e|ing))\b.{0,48}\b(auth(?:entication|orization)?|passwords?|credentials?|tokens?|secrets?|payments?|billing|subscriptions?|database|providers?|webhooks?|privacy|security|data)\b'
+$explicitCriticalMutationIntent = $affirmativeObjective -match '\b(migrat(?:e|ing)|send(?:ing)?|stor(?:e|ing)|persist(?:ing)?|expos(?:e|ing)|delet(?:e|ing)|rotat(?:e|ing)|revok(?:e|ing))\b.{0,48}\b(auth(?:entication|orization)?|passwords?|credentials?|tokens?|secrets?|payments?|billing|subscriptions?|database|providers?|webhooks?|privacy|security|data)\b' -or
+    $affirmativeObjective -match ('\b' + $russianCredentialMutation + '\b.{0,48}\b(?:токен|парол|секрет|сесси)\p{L}*\b')
 $boundedDataQueryBugIntent = $bugIntent -and
     $normalized -match '\b(split[- ]query|n\+1|duplicate (related )?rows?|query performance|slow query|read model query)\b' -and
     $normalized -notmatch '\b(auth|authentication|password|credential|token|secret|oauth|payment|billing|subscription|webhook|privacy|security)\b'
@@ -136,7 +150,8 @@ $uiDiscovery = $visualIntent -and -not $backendDomainIntent -and -not $scopeKnow
 $ungroundedBugDiscovery = $bugIntent -and -not $scopeKnown -and -not $explicitCriticalIncidentIntent -and -not $explicitCriticalMutationIntent
 $scopeDiscovery = -not $visualIntent -and -not $scopeKnown -and (($featureIntent -and -not $explicitCriticalBoundaryIntent) -or $ungroundedBugDiscovery)
 $frontendOnly = $productionScopes.Count -gt 0 -and @($productionScopes | Where-Object { $_ -ne 'Frontend' }).Count -eq 0
-$visualUiChange = $visualIntent -and $scopeKnown -and $frontendOnly -and -not $boundaryChangeIntent -and -not $explicitCriticalMutationIntent -and
+$visualUiChange = $visualIntent -and $scopeKnown -and $frontendOnly -and -not $boundaryChangeIntent -and
+    -not $explicitCriticalBehaviorChangeIntent -and -not $explicitCriticalMutationIntent -and
     -not $flags.databaseMigration -and -not $flags.externalIntegrations -and -not $flags.configuration -and
     -not $hasDependencyViolations
 $visualTiny = $visualUiChange -and $paths.Count -gt 0 -and

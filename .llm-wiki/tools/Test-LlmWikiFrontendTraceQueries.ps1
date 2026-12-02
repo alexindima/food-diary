@@ -82,6 +82,20 @@ foreach ($case in @(
     }
 }
 
+foreach ($case in @(
+    @{ Symbol = 'AdminDmarcComponent'; Paths = @('mail-dmarc') }
+    @{ Symbol = 'AdminMailInboxComponent'; Paths = @('feedback', 'mail-inbox') }
+)) {
+    $trace = (Invoke-FrontendTrace $case.Symbol 1).traces[0]
+    $actual = @($trace.routes.path | Sort-Object)
+    if (($actual -join ',') -cne ($case.Paths -join ',') -or
+        @($trace.routes | Where-Object {
+            $_.evidence -cne 'route-component' -or $_.routeChain[0].source -cne "$adminAppPath/app.routes.ts"
+        }).Count) {
+        throw "The $($case.Symbol) trace mixed lazy routes from different exports: $($actual -join ', ')."
+    }
+}
+
 $computedParentFixture = @'
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

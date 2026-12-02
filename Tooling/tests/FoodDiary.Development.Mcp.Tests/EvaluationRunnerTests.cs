@@ -172,8 +172,8 @@ public sealed class EvaluationRunnerTests {
                 "id": "users",
                 "intent": "Change users",
                 "query": "user handler",
-                "plannedPath": "FoodDiary.Modules.Users.Application",
-                "expectedPaths": ["FoodDiary.Application.Users/Handler.cs"],
+                "plannedPath": "Modules/Users/Application",
+                "expectedPaths": ["Modules/Users/Application/Queries/GetUserById/GetUserByIdQueryHandler.cs"],
                 "expectedLayers": ["Application"]
               }]
             }
@@ -186,7 +186,7 @@ public sealed class EvaluationRunnerTests {
         snapshots.GetAsync(Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>()).Returns(snapshot);
         snapshots.RefreshAsync(Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>()).Returns(snapshot);
         var search = new SequencedContextSearch([CreateSearchResult([
-            new WikiContextSearchCandidate(1, "FoodDiary.Application.Users/Handler.cs", "symbol", "Application", 100, 1, ["path/title affinity user handler"]),
+            new WikiContextSearchCandidate(1, "Modules/Users/Application/Queries/GetUserById/GetUserByIdQueryHandler.cs", "symbol", "Application", 100, 1, ["path/title affinity user handler"]),
         ])]);
         var queries = new WikiQueryService(executor, snapshots, contextSearch: search);
         await using var output = new StringWriter();

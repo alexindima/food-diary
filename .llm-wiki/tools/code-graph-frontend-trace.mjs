@@ -98,15 +98,57 @@ export function createFrontendTraceSourceReader(ts, getDocument, symbols, routes
     return targetPath ? { path: targetPath, name } : undefined;
   }
 
+  function exportedRouteArrays(file) {
+    const declarations = new Map();
+    const exported = new Map();
+    for (const statement of file.statements) {
+      if (ts.isVariableStatement(statement)) {
+        const isExported = statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword);
+        for (const declaration of statement.declarationList.declarations) {
+          if (!ts.isIdentifier(declaration.name) || !declaration.initializer) continue;
+          declarations.set(declaration.name.text, declaration.initializer);
+          if (isExported) exported.set(declaration.name.text, declaration.name);
+        }
+      } else if (ts.isExportAssignment(statement) && !statement.isExportEquals) {
+        exported.set('default', statement.expression);
+      } else if (ts.isExportDeclaration(statement) && !statement.moduleSpecifier && !statement.isTypeOnly
+        && statement.exportClause && ts.isNamedExports(statement.exportClause)) {
+        for (const binding of statement.exportClause.elements) {
+          if (!binding.isTypeOnly) exported.set(binding.name.text, binding.propertyName ?? binding.name);
+        }
+      }
+    }
+
+    const arrays = new Map();
+    for (const [name, binding] of exported) {
+      let expression = unwrap(binding);
+      const seen = new Set();
+      while (expression && !seen.has(expression)) {
+        if (ts.isArrayLiteralExpression(expression)) {
+          if (!arrays.has(expression)) arrays.set(expression, new Set());
+          arrays.get(expression).add(name);
+          break;
+        }
+        seen.add(expression);
+        if (ts.isIdentifier(expression)) expression = unwrap(declarations.get(expression.text));
+        else if (ts.isAsExpression(expression) || ts.isSatisfiesExpression(expression)) expression = unwrap(expression.expression);
+        else break;
+      }
+    }
+    return arrays;
+  }
+
   for (const path of new Set(routes.map(({ value }) => value.source))) {
     const file = sourceFile(path);
     if (!file) continue;
-    function visit(node, parents) {
+    const exportsByArray = exportedRouteArrays(file);
+    function visit(node, parents, routeExports) {
+      routeExports = exportsByArray.get(node) ?? routeExports;
       const pathProperty = ts.isObjectLiteralExpression(node) && property(node, 'path');
       const segment = pathProperty?.initializer;
       if (!segment || !ts.isStringLiteral(segment)) {
         if (pathProperty) return;
-        ts.forEachChild(node, (child) => visit(child, parents));
+        ts.forEachChild(node, (child) => visit(child, parents, routeExports));
         return;
       }
       const line = file.getLineAndCharacterOfPosition(pathProperty.getStart(file)).line + 1;
@@ -117,32 +159,35 @@ export function createFrontendTraceSourceReader(ts, getDocument, symbols, routes
       const component = direct && ts.isIdentifier(direct)
         ? namedImports(path).get(direct.text)
         : lazyBinding(path, property(node, 'loadComponent')?.initializer);
-      const childPath = lazyBinding(path, property(node, 'loadChildren')?.initializer)?.path;
-      parsedRoutes.set(routeIdentity(item.value), { chain, component, childPath });
+      const child = lazyBinding(path, property(node, 'loadChildren')?.initializer);
+      const childPath = child?.path;
+      parsedRoutes.set(routeIdentity(item.value), { chain, component, childPath, routeExports });
       if (childPath && appRoot(childPath) === appRoot(path)) {
         if (!lazyParents.has(childPath)) lazyParents.set(childPath, []);
-        lazyParents.get(childPath).push({ path, chain });
+        lazyParents.get(childPath).push({ path, chain, routeExports, childExport: child.name ?? 'default' });
       }
       const children = property(node, 'children')?.initializer;
-      if (children && ts.isArrayLiteralExpression(children)) visit(children, chain);
+      if (children && ts.isArrayLiteralExpression(children)) visit(children, chain, routeExports);
     }
     visit(file, []);
   }
 
-  function mountedChains(path, localChain, visited = new Set()) {
+  function mountedChains(path, localChain, routeExports, visited = new Set()) {
     if (visited.has(path) || visited.size >= 6) return [];
     if (path === `${appRoot(path)}/app.routes.ts`) return [localChain];
     const next = new Set([...visited, path]);
-    return (lazyParents.get(path) ?? []).flatMap((parent) =>
-      mountedChains(parent.path, parent.chain, next).map((chain) => [...chain, ...localChain]));
+    return (lazyParents.get(path) ?? [])
+      .filter((parent) => routeExports?.has(parent.childExport))
+      .flatMap((parent) => mountedChains(parent.path, parent.chain, parent.routeExports, next)
+        .map((chain) => [...chain, ...localChain]));
   }
 
   function routesForSymbol(target, relatedPaths) {
     const directRoutes = [];
-    for (const { chain, component } of parsedRoutes.values()) {
+    for (const { chain, component, routeExports } of parsedRoutes.values()) {
       if (!component || identity(component) !== identity(target)) continue;
       const leaf = chain.at(-1).value;
-      const mounted = mountedChains(leaf.source, chain);
+      const mounted = mountedChains(leaf.source, chain, routeExports);
       for (const evidenceChain of mounted.length ? mounted : [chain]) {
         directRoutes.push({
           rows: evidenceChain.map(({ row }) => row),

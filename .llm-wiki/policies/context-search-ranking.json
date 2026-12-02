@@ -162,7 +162,15 @@
     "estimate": ["cost","forecast"],
     "isolate": ["invoke","run"]
   },
-  "queryContextExpansions": [{"requiredTerms":["wiki","background"],"terms":["runtime","topology"]},{"requiredTerms":["daily","target","calories"],"terms":["tdee","calculator"]},{"requiredTerms":["hydration","persist"],"terms":["repository","entry"]},{"requiredTerms":["task","commit"],"terms":["wiki","session"]},{"requiredTerms":["task","resume"],"terms":["wiki","session"]},{"requiredTerms":["jwt","parse"],"terms":["decode","decoder","payload"]},{"requiredTerms":["administrator","user","accounts"],"terms":["administration"]}],
+  "queryContextExpansions": [
+    {"requiredTerms":["wiki","background"],"terms":["runtime","topology"]},
+    {"requiredTerms":["daily","target","calories"],"terms":["tdee","calculator"]},
+    {"requiredTerms":["hydration","persist"],"terms":["repository","entry"]},
+    {"requiredTerms":["task","commit|resume"],"terms":["wiki","session"]},
+    {"requiredTerms":["jwt","parse"],"terms":["decode","decoder","payload"]},
+    {"requiredTerms":["administrator","user","accounts"],"terms":["administration"]},
+    {"requiredTerms":["weekly","summary","calculate"],"terms":["checkin","calculator"]}
+  ],
   "queryPrefixExpansions": {
     "вода$|воды$|воду$|воде$|водой$|water$|hydration$": ["hydration","water"],
     "норма$|норму$|нормы$": ["target"],

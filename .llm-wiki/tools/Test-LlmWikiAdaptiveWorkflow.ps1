@@ -77,9 +77,14 @@ if ($Group -in @('All', 'Routing', 'RouteGuidance')) {
     )
     foreach ($case in @(
         @{ objective = 'Fix the login button and revoke the refresh token when the session expires'; profile = 'critical' }
+        @{ objective = 'Fix the login button and change the token behavior'; profile = 'critical' }
+        @{ objective = 'Исправь CSS кнопки входа и отзывай токен обновления при истечении сессии'; profile = 'critical' }
         @{ objective = 'Revoke the refresh token when the session expires'; profile = 'critical' }
+        @{ objective = 'Change the login button spacing'; profile = 'visual-ui-change' }
         @{ objective = 'Fix the login button spacing'; profile = 'visual-ui-change' }
         @{ objective = 'Fix the login button spacing without revoking refresh tokens'; profile = 'visual-ui-change' }
+        @{ objective = 'Исправь CSS кнопки входа, не отзывая токены'; profile = 'visual-ui-change' }
+        @{ objective = 'Исправь CSS кнопки входа, не отзывай токен'; profile = 'visual-ui-change' }
     )) {
         $route = & $adaptiveTool -Objective $case.objective -ProposedPath $loginSources -Format Json | ConvertFrom-Json
         $expectCritical = $case.profile -eq 'critical'

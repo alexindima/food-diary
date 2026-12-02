@@ -2207,7 +2207,7 @@ function configuredSearchTermExpansions(direct, contextSeed = direct) {
   }
   const seen = new Set([...contextSeed, ...expanded]);
   for (const rule of contextSearchRanking.queryContextExpansions ?? []) {
-    if (rule.requiredTerms.every(term => seen.has(term))) {
+    if (rule.requiredTerms.every(group => group.split('|').some(term => seen.has(term)))) {
       for (const term of rule.terms) { if (!seen.has(term)) { expanded.push(term); seen.add(term); } }
     }
   }

@@ -340,6 +340,11 @@ and repairs deterministic drift through the existing writer.
 Exact compound declared symbols precede fuzzy filenames. PowerShell synopsis
 text is indexed as command identity, making a tool's purpose searchable in its
 documented languages without adding query-specific ranking rules.
+The workflow classifier and test planner have English and Russian synopses
+that identify their responsibilities in conversational searches. Contextual
+expansions require a match in each term group. A pipe separates alternatives
+within one group, such as commit or resume for task-session lookups. The same
+policy and parity checks cover the Node and .NET readers.
 
 Read-only facades reuse an exclusively locked checkout per HEAD and requested
 scope. Changed overlays reset the private checkout and apply the current files;

@@ -487,14 +487,14 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b58dfa4fb2d0c2238e4b615a564d13f363293231c3dbc3fe44c86b092a0f11cc",
-          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
+          "sha256": "90fc873e8fdffa06163bf06d26be7a626e7a5fa3872baa150262a25b9bcb9cf7",
+          "reviewReason": "Checked source-backed Angular routes, unchanged HTTP interfaces, and the established MCP tool catalog."
         }
       ],
-      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
+      "reason": "Checked source-backed Angular routes, unchanged HTTP interfaces, and the established MCP tool catalog.",
       "baseRef": "HEAD",
-      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
-      "reviewedAtUtc": "2026-12-01T22:10:51.8425137Z"
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:30:43.8249120Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -565,13 +565,13 @@
         },
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "014f29e31424c5756cce6bd3315d6e4abd6a49946ec45f766b0912f9de3cd15f",
-          "reviewReason": "Reviewed the existing normalized term rules and identity service affinity against their owner names. Node.js and .NET returned identical ranked results and scores for all 302 parity cases."
+          "sha256": "39c9b4c041cc52cf1ea30f0c7ef8329639896ab2e1912db61ef4504c2c2dab09",
+          "reviewReason": "Reviewed the normalization parity fixture with optional keys under the full runner strict mode."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b58dfa4fb2d0c2238e4b615a564d13f363293231c3dbc3fe44c86b092a0f11cc",
-          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
+          "sha256": "90fc873e8fdffa06163bf06d26be7a626e7a5fa3872baa150262a25b9bcb9cf7",
+          "reviewReason": "Reviewed the normalization parity fixture with optional keys under the full runner strict mode."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -582,6 +582,11 @@
           "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
           "sha256": "a307f82e153026b4da2c2156aead62bc3f760e4941ffc482f836f975c4d50fda",
           "reviewReason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
+          "sha256": "a2db8e81ce294a9c7a51a9a5ada1bde6dcb8d93ead7db948740ad1fd01ea1ca5",
+          "reviewReason": "Reviewed the normalization parity fixture with optional keys under the full runner strict mode."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiDiffContextQueries.ps1",
@@ -605,14 +610,14 @@
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-          "sha256": "0a53247610c88d7c0a4bd2f5c0c9ee9fde47a99288c4b0ee50cf4dfcc1fe41e4",
-          "reviewReason": "Reviewed the ten HashSet collection expressions. SDK IL calls the same enumerable/comparer constructor; the linked SQLite reader preserves graph lookup and ranking. The 242 SQLite reader tests passed."
+          "sha256": "9ade7fab64d3cc196d2cb3ab6e18cf7ad62bf15d1f0998901c28f114323bd0d0",
+          "reviewReason": "Reviewed the normalization parity fixture with optional keys under the full runner strict mode."
         }
       ],
-      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
+      "reason": "Reviewed the normalization parity fixture with optional keys under the full runner strict mode.",
       "baseRef": "HEAD",
-      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
-      "reviewedAtUtc": "2026-12-01T22:10:52.0157956Z"
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:47:02.9137775Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -896,15 +901,20 @@
           "reviewReason": "Reviewed the dashboard smoke opt-in configuration and the additive OAuth permission change against the configuration index and deployed rollback instructions."
         },
         {
+          "path": ".llm-wiki/policies/change-policies.json",
+          "sha256": "b293e3b9b1723026f2d1ca75479efa8ae0c2121cbfabc716fb5f8a6b7caa33fc",
+          "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
+        },
+        {
           "path": ".llm-wiki/tools/Test-LlmWikiDependencyManifest.ps1",
           "sha256": "06d8004f3c32e7108ce9417d6b6b68359ffda425a9e7677e31f8f3b370b2bc06",
           "reviewReason": "The shared backend TFM is net11.0. EF Core 10 and Npgsql 10 continue to resolve from central packages. The extractor target and in-process reader were verified by the affected index, query and audit smoke checks."
         }
       ],
-      "reason": "Reviewed the dashboard smoke opt-in configuration and the additive OAuth permission change against the configuration index and deployed rollback instructions.",
-      "baseRef": "origin/master",
-      "gitHead": "78e9910f81e933249e505b94bd4bd8db3a33d1c1",
-      "reviewedAtUtc": "2026-11-29T12:59:31.8909402Z"
+      "reason": "Checked tool and MCP guidance against the current implementation and local configuration.",
+      "baseRef": "HEAD",
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:21:04.0091750Z"
     },
     {
       "pageId": "workflow-developer-experience",
@@ -913,8 +923,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b58dfa4fb2d0c2238e4b615a564d13f363293231c3dbc3fe44c86b092a0f11cc",
-          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
+          "sha256": "90fc873e8fdffa06163bf06d26be7a626e7a5fa3872baa150262a25b9bcb9cf7",
+          "reviewReason": "Checked module policy coverage, bilingual retrieval, context term alternatives in both readers, and passing targeted corpus evidence."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiExperience.ps1",
@@ -932,10 +942,10 @@
           "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
         }
       ],
-      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
+      "reason": "Checked module policy coverage, bilingual retrieval, context term alternatives in both readers, and passing targeted corpus evidence.",
       "baseRef": "HEAD",
-      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
-      "reviewedAtUtc": "2026-12-01T22:10:52.1707669Z"
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:30:44.2125701Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1070,8 +1080,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b58dfa4fb2d0c2238e4b615a564d13f363293231c3dbc3fe44c86b092a0f11cc",
-          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
+          "sha256": "90fc873e8fdffa06163bf06d26be7a626e7a5fa3872baa150262a25b9bcb9cf7",
+          "reviewReason": "Reviewed the updated guides against source behavior, current absolute MCP configuration, and replay evidence."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -1099,10 +1109,10 @@
           "reviewReason": "Reviewed the declared changed owners for .llm-wiki/workflows/impact-simulation.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Wiki-only index vocabulary no longer adds product EF paths/checks. Explicit database intent and mixed product/Wiki paths retain required database planning; actual public planner fixtures exercise all three scopes. All other task packet/manifest/plan evidence remains derived from declared sources. Node read commands validate metadata and select rows/counts in one read transaction, except batch search which already owns its transaction. Direct .NET domain/runtime readers now share the same snapshot across all commands. A real scheduled WAL writer proves Node generation A remains A after B publishes; independent .NET writer stress rejects stale metadata and never returns B under A. Existing index shape, ranking, consumer and privacy semantics are unchanged; full144Node tests passed. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment."
         }
       ],
-      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
+      "reason": "Reviewed the updated guides against source behavior, current absolute MCP configuration, and replay evidence.",
       "baseRef": "HEAD",
-      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
-      "reviewedAtUtc": "2026-12-01T22:10:52.5138724Z"
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:30:44.4235242Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1178,8 +1188,8 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "5606593f6dfcfc3b016d6fb8a825cf77452e653a41d33d106187bea8aa62b803",
-          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
+          "sha256": "dd3289b90da28b358fd00d375b0f8e6e2c2bbd73f9bf79e4921c649bd2f41d09",
+          "reviewReason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance."
         },
         {
           "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
@@ -1192,10 +1202,10 @@
           "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
         }
       ],
-      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
+      "reason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance.",
       "baseRef": "HEAD",
-      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
-      "reviewedAtUtc": "2026-12-01T22:10:52.6845952Z"
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:21:04.5061982Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1240,6 +1250,11 @@
       "pageSha256": "66b17ed023ef493156eb7b969813f593705f2e69d764904dd73eb2cfcb3aa039",
       "sources": [
         {
+          "path": ".llm-wiki/evals/cases.json",
+          "sha256": "e4975f0c09f57ab0082d0d9c4e31aeb2b9cddaf7da1c32ad62aa38e034b33abb",
+          "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
+        },
+        {
           "path": ".llm-wiki/knowledge/eval-promotions.json",
           "sha256": "dd018fb94161d9061273b05679be6d99e86dc3f8d6a8ac17fb5fdc52f3895ff9",
           "reviewReason": "Verified the registry chain and the new retrospective cost-forecast candidate. Its observed event records the changed paths and cost signal. The candidate is pending and unapplied, so the documented approval and activation workflow remains accurate."
@@ -1265,10 +1280,10 @@
           "reviewReason": "Reviewed changed evidence, review, CLI and test contracts. Canonicalization preserves real requirement/source/check drift detection and original payload integrity. Recovery validates original logs/command/checkout/fingerprints under an exclusive lease and preserves actual failure codes. UTF-8 and additive progress diagnostics do not promote silence or wrapper success into passing evidence; focused behavior, lease, canonical mapping and execution-result regressions passed."
         }
       ],
-      "reason": "Verified the registry chain and the new retrospective cost-forecast candidate. Its observed event records the changed paths and cost signal. The candidate is pending and unapplied, so the documented approval and activation workflow remains accurate.",
-      "baseRef": "origin/master",
-      "gitHead": "a16a413901f589960ff33dc3c756bae002e66b94",
-      "reviewedAtUtc": "2026-11-30T04:42:28.8824960Z"
+      "reason": "Checked tool and MCP guidance against the current implementation and local configuration.",
+      "baseRef": "HEAD",
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:21:04.6871918Z"
     },
     {
       "pageId": "workflow-model-routing",
@@ -1314,8 +1329,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/change-policies.json",
-          "sha256": "8bb51999c9d122f7ee123156cbec10db9354fd051008745949e6b1ce8176757f",
-          "reviewReason": "Reviewed the policy delta: only context-ranking policy/reader paths acquire a focused .NET check. No persistence, query-cardinality, application telemetry or production provider behavior changed; the documented performance/observability obligations continue to apply at their existing boundaries."
+          "sha256": "b293e3b9b1723026f2d1ca75479efa8ae0c2121cbfabc716fb5f8a6b7caa33fc",
+          "reviewReason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance."
         },
         {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
@@ -1323,10 +1338,10 @@
           "reviewReason": "Read the observability workflow and baseline. Reviewed fixed loop names, monotonic one-minute reporting, success after persistence, failure semantics, no payload fields, meaningful poll-duration limits, and reduced HTTP information noise. Existing workflow guardrails remain accurate."
         }
       ],
-      "reason": "Read the observability workflow and baseline. Reviewed fixed loop names, monotonic one-minute reporting, success after persistence, failure semantics, no payload fields, meaningful poll-duration limits, and reduced HTTP information noise. Existing workflow guardrails remain accurate.",
+      "reason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance.",
       "baseRef": "HEAD",
-      "gitHead": "de3903f08be47559c80a5d2def3e178452efbc5b",
-      "reviewedAtUtc": "2026-11-08T03:47:32.2332826Z"
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:21:04.8339994Z"
     },
     {
       "pageId": "workflow-plan-diff-conformance",
@@ -1397,8 +1412,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b58dfa4fb2d0c2238e4b615a564d13f363293231c3dbc3fe44c86b092a0f11cc",
-          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
+          "sha256": "90fc873e8fdffa06163bf06d26be7a626e7a5fa3872baa150262a25b9bcb9cf7",
+          "reviewReason": "Confirmed that affirmative token changes keep their governance requirements and negated CSS controls stay visual."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1406,10 +1421,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
+      "reason": "Confirmed that affirmative token changes keep their governance requirements and negated CSS controls stay visual.",
       "baseRef": "HEAD",
-      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
-      "reviewedAtUtc": "2026-12-01T22:10:52.9841497Z"
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:30:44.6933159Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1584,15 +1599,15 @@
       "pageSha256": "dcc4e6b4b00519a2985eaf6a13da4ab8992df26c6887f543bc6d37a36e8f9884",
       "sources": [
         {
-          "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "05b02cd4b3a5e422d350240dbfd951a09ce56620c04fc577324c01e3151eba53",
-          "reviewReason": "The regenerated runtime topology differs only in the source fingerprint. The service graph and configuration entries match the previous index."
+          "path": ".llm-wiki/policies/change-policies.json",
+          "sha256": "b293e3b9b1723026f2d1ca75479efa8ae0c2121cbfabc716fb5f8a6b7caa33fc",
+          "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "The regenerated runtime topology differs only in the source fingerprint. The service graph and configuration entries match the previous index.",
+      "reason": "Checked tool and MCP guidance against the current implementation and local configuration.",
       "baseRef": "HEAD",
-      "gitHead": "849a9608dd7f079b63bebaf210bb31ba504a9f45",
-      "reviewedAtUtc": "2026-12-01T04:31:28.3381530Z"
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:21:05.0197222Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1601,8 +1616,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "014f29e31424c5756cce6bd3315d6e4abd6a49946ec45f766b0912f9de3cd15f",
-          "reviewReason": "Reviewed the normalized vocabulary for owner discovery against the user identity and account administration flows. Permission and persistence checks remain in the actual owner implementations."
+          "sha256": "39c9b4c041cc52cf1ea30f0c7ef8329639896ab2e1912db61ef4504c2c2dab09",
+          "reviewReason": "Confirmed that affirmative token changes keep their governance requirements and negated CSS controls stay visual."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1610,10 +1625,10 @@
           "reviewReason": "Reviewed quality publication and source integrity behavior. Atomic replacement preserves complete JSON and bounded sharing retry without changing sensitive-data candidates or asserting security proof. Existing source hashing, command-family restrictions and read-only snapshot mutation rejection remain in force."
         }
       ],
-      "reason": "Reviewed the normalized vocabulary for owner discovery against the user identity and account administration flows. Permission and persistence checks remain in the actual owner implementations.",
-      "baseRef": "a0de25eacc403a611331f4d9df53e6a1b895bddc",
-      "gitHead": "a0de25eacc403a611331f4d9df53e6a1b895bddc",
-      "reviewedAtUtc": "2026-11-29T13:15:16.4442054Z"
+      "reason": "Confirmed that affirmative token changes keep their governance requirements and negated CSS controls stay visual.",
+      "baseRef": "HEAD",
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:30:44.9022798Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -1648,8 +1663,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "5606593f6dfcfc3b016d6fb8a825cf77452e653a41d33d106187bea8aa62b803",
-          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
+          "sha256": "dd3289b90da28b358fd00d375b0f8e6e2c2bbd73f9bf79e4921c649bd2f41d09",
+          "reviewReason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
@@ -1657,10 +1672,10 @@
           "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
         }
       ],
-      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
+      "reason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance.",
       "baseRef": "HEAD",
-      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
-      "reviewedAtUtc": "2026-12-01T22:10:53.4879409Z"
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:21:05.4523210Z"
     },
     {
       "pageId": "workflow-task-contract",
@@ -1760,18 +1775,23 @@
     {
       "pageId": "workflow-test-plan",
       "pagePath": ".llm-wiki/workflows/test-plan.md",
-      "pageSha256": "a65ed599558b1fdad755584afbf146fbd09da6008a91d2e818daf0970de6047b",
+      "pageSha256": "2f57b696e0a2a3ee0134a0fa0a3433fda6c9d57b09cc81bfb409ec15dfdacd8d",
       "sources": [
         {
-          "path": "docs/TESTING_STRATEGY.md",
-          "sha256": "93c3a949dfeba9cf98da11ce79ef1f85f29a3733329f81a4db97902dbf0c6737",
-          "reviewReason": "The testing strategy documents the project-wide 100 percent gate and retains focused report commands. Existing Angular spec ownership and coverage-plan command selection remain valid."
+          "path": ".llm-wiki/policies/change-policies.json",
+          "sha256": "b293e3b9b1723026f2d1ca75479efa8ae0c2121cbfabc716fb5f8a6b7caa33fc",
+          "reviewReason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance."
+        },
+        {
+          "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
+          "sha256": "dd3289b90da28b358fd00d375b0f8e6e2c2bbd73f9bf79e4921c649bd2f41d09",
+          "reviewReason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance."
         }
       ],
-      "reason": "The testing strategy documents the project-wide 100 percent gate and retains focused report commands. Existing Angular spec ownership and coverage-plan command selection remain valid.",
+      "reason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance.",
       "baseRef": "HEAD",
-      "gitHead": "5846349db3e8a54e8f20ae2d35d27e7d6b957c9d",
-      "reviewedAtUtc": "2026-11-30T16:39:40.8282027Z"
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:21:05.6839332Z"
     },
     {
       "pageId": "workflow-trace-feature",
@@ -1806,8 +1826,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/change-policies.json",
-          "sha256": "8bb51999c9d122f7ee123156cbec10db9354fd051008745949e6b1ce8176757f",
-          "reviewReason": "Reviewed policy selection through the governed task runner. The new filtered reader check is canonical and accepted by the same shared command-family validator as evidence-run; tampered commands remain rejected before execution. Dry-run proof and positive/negative policy cases cover wiring without claiming execution."
+          "sha256": "b293e3b9b1723026f2d1ca75479efa8ae0c2121cbfabc716fb5f8a6b7caa33fc",
+          "reviewReason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiTaskChecks.ps1",
@@ -1815,10 +1835,10 @@
           "reviewReason": "Reviewed policy selection through the governed task runner. The new filtered reader check is canonical and accepted by the same shared command-family validator as evidence-run; tampered commands remain rejected before execution. Dry-run proof and positive/negative policy cases cover wiring without claiming execution."
         }
       ],
-      "reason": "Reviewed policy selection through the governed task runner. The new filtered reader check is canonical and accepted by the same shared command-family validator as evidence-run; tampered commands remain rejected before execution. Dry-run proof and positive/negative policy cases cover wiring without claiming execution.",
+      "reason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance.",
       "baseRef": "HEAD",
-      "gitHead": "a324091e04a0ac0de9f541cf7b4db6ae164da94c",
-      "reviewedAtUtc": "2026-11-01T08:01:25.3478653Z"
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:21:05.9573547Z"
     },
     {
       "pageId": "workflow-verification-telemetry",
@@ -1863,6 +1883,11 @@
       "pageSha256": "f044998371629cb2301d51a7c855a2ab43336aabcbab7f4361b1271680392d80",
       "sources": [
         {
+          "path": ".llm-wiki/evals/cases.json",
+          "sha256": "e4975f0c09f57ab0082d0d9c4e31aeb2b9cddaf7da1c32ad62aa38e034b33abb",
+          "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
+        },
+        {
           "path": ".llm-wiki/evals/context-search-conversational.json",
           "sha256": "1f5cd4f4e2c5ad20fc8f3be2c6b4ed22e4b97ce8f07792008c36d6f4423f09ff",
           "reviewReason": "Reviewed current ADR 0058, architecture, browser-session runbook and SDK guide. Updated 41/263 and 22/73 scope counts, separate user/admin cookies, per-tab support contexts and explicit Mini transport. Index/ADR navigation and mail ownership remain accurate; no BFF host was added."
@@ -1873,10 +1898,10 @@
           "reviewReason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control."
         }
       ],
-      "reason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control.",
+      "reason": "Checked tool and MCP guidance against the current implementation and local configuration.",
       "baseRef": "HEAD",
-      "gitHead": "4d22864e96bf882e94969ce7054cbbd020563a80",
-      "reviewedAtUtc": "2026-12-01T19:54:20.1600679Z"
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:21:04.1468842Z"
     },
     {
       "pageId": "workflow.evidence-bundle",
@@ -1884,15 +1909,20 @@
       "pageSha256": "4bb5cf7a9634c528004992e598a84bd7815c75b66079f29e5c1467e59f1cf95a",
       "sources": [
         {
+          "path": ".llm-wiki/policies/change-policies.json",
+          "sha256": "b293e3b9b1723026f2d1ca75479efa8ae0c2121cbfabc716fb5f8a6b7caa33fc",
+          "reviewReason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance."
+        },
+        {
           "path": ".llm-wiki/tools/LlmWikiEvidenceCommands.ps1",
           "sha256": "c32220d1dfb8416edb8191a229efb8c698f14c819611fd6efaac7bfc56e87041",
           "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
         }
       ],
-      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
+      "reason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance.",
       "baseRef": "HEAD",
-      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
-      "reviewedAtUtc": "2026-12-01T22:10:52.3539480Z"
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:21:04.3166114Z"
     },
     {
       "pageId": "workflow.frontend-contract-review",
@@ -1989,8 +2019,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b58dfa4fb2d0c2238e4b615a564d13f363293231c3dbc3fe44c86b092a0f11cc",
-          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
+          "sha256": "90fc873e8fdffa06163bf06d26be7a626e7a5fa3872baa150262a25b9bcb9cf7",
+          "reviewReason": "Reviewed the updated guides against source behavior, current absolute MCP configuration, and replay evidence."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -1998,10 +2028,10 @@
           "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
         }
       ],
-      "reason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage.",
+      "reason": "Reviewed the updated guides against source behavior, current absolute MCP configuration, and replay evidence.",
       "baseRef": "HEAD",
-      "gitHead": "46f44e2e985cde9077932bea4f64c0a61178945a",
-      "reviewedAtUtc": "2026-12-01T22:10:53.2314702Z"
+      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
+      "reviewedAtUtc": "2026-12-02T02:30:45.1013917Z"
     }
   ]
 }

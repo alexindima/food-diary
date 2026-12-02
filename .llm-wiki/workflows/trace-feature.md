@@ -14,6 +14,7 @@ sources:
   - .llm-wiki/tools/Find-LlmWikiFrontendTrace.ps1
   - .llm-wiki/tools/Test-LlmWikiFrontendTraceQueries.ps1
   - .llm-wiki/tools/Test-LlmWikiTraceOutput.ps1
+  - .llm-wiki/tools/code-graph-frontend-trace.mjs
   - .llm-wiki/tools/code-graph-trace-scope.mjs
   - .llm-wiki/tools/Test-LlmWikiTraceScope.mjs
   - .llm-wiki/tools/Build-LlmWikiFrontendIndex.ps1
@@ -104,6 +105,8 @@ require separate inspection.
 
 Direct literal Angular routes include the component binding and source chain from
 the app route through supported `loadChildren` and `loadComponent` imports.
+For lazy route arrays, the chain follows the selected named or default export,
+including when one file exports different route arrays for different mount paths.
 `route-component-local` marks a direct declaration with no resolved app route.
 When there is no precise component binding, `feature-scope` identifies route hints
 from the same app and feature. Computed routes and route guards still require

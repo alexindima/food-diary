@@ -29,9 +29,11 @@ Shared ranking-policy and .NET context-reader changes additionally require the
 filtered `SqliteWikiContextSearchTests` suite, including rejection and boundary
 cases. This requirement does not apply to ordinary frontend styling changes.
 Domain invariant review covers `Modules/<Module>/Domain`, shared domain
-primitives, and the remaining legacy domain projects.
-Data-access review covers module infrastructure and the independent mail-service
-infrastructure under `Services/MailInbox` and `Services/MailRelay`. Legacy mail
+primitives, and the remaining legacy domain projects. Edits to entity sources
+under a module's `Domain/Entities` also require quality-risk review.
+Data-access review covers module infrastructure, persistence configurations
+under `Modules/<Module>/PersistenceModel/Persistence`, and the independent
+mail-service infrastructure under `Services/MailInbox` and `Services/MailRelay`. Legacy mail
 paths still match during extraction diffs. Migration and test paths remain
 excluded from this rule. The focused policy group exercises current real paths
 and positive and negative path cases in its persistence regression.
