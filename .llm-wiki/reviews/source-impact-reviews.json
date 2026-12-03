@@ -862,8 +862,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/configuration-index.json",
-          "sha256": "d69c65bd549bbffe8da1d52a4bc48292a243b1b6ccdc6fa020a05bd29d255d7f",
-          "reviewReason": "Reviewed the dashboard smoke opt-in configuration and the additive OAuth permission change against the configuration index and deployed rollback instructions."
+          "sha256": "9d2b86c8c8f2da30223a31938589f2e8ebc341bf36b68068277274ca8a4c8d32",
+          "reviewReason": "The configuration index adds the opt-in RecipePlugin.UseAdminMcpAuthorizationServer setting. The production runbook names the required Admin MCP configuration and the Cloudflare rollback target. No dependency manifest changed."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiDependencyManifest.ps1",
@@ -871,10 +871,10 @@
           "reviewReason": "The shared backend TFM is net11.0. EF Core 10 and Npgsql 10 continue to resolve from central packages. The extractor target and in-process reader were verified by the affected index, query and audit smoke checks."
         }
       ],
-      "reason": "Reviewed the dashboard smoke opt-in configuration and the additive OAuth permission change against the configuration index and deployed rollback instructions.",
-      "baseRef": "origin/master",
-      "gitHead": "78e9910f81e933249e505b94bd4bd8db3a33d1c1",
-      "reviewedAtUtc": "2026-11-29T12:59:31.8909402Z"
+      "reason": "The configuration index adds the opt-in RecipePlugin.UseAdminMcpAuthorizationServer setting. The production runbook names the required Admin MCP configuration and the Cloudflare rollback target. No dependency manifest changed.",
+      "baseRef": "2526791536cc48917023a1ee632f9bf9c6dd8d0e",
+      "gitHead": "57199aae84b5a6e407425e051d7038569ae1158b",
+      "reviewedAtUtc": "2026-12-03T00:38:44.3714382Z"
     },
     {
       "pageId": "workflow-developer-experience",
@@ -1347,8 +1347,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "05f4d3dcc1abb7896641864b6419e4bf6591a4a892b9c48d88c2b723f10e5512",
-          "reviewReason": "The sensitive-data index relocates the existing HasSubscriptionAccess boolean from the positional declaration to its explicit readonly property. The classification and data lifecycle remain the same."
+          "sha256": "b9934b91cdd35f1ef97b0512571ab4f064b76c23e85696aeb4e8e32b8d683e6e",
+          "reviewReason": "The sensitive-data index only moves the two existing certificate-password fields by one line. Scoped OAuth tests reject cross-resource tokens and preserve recipe ownership. Production sharing uses the existing Admin MCP certificates without adding credential fields."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1361,10 +1361,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "The sensitive-data index relocates the existing HasSubscriptionAccess boolean from the positional declaration to its explicit readonly property. The classification and data lifecycle remain the same.",
-      "baseRef": "HEAD",
-      "gitHead": "849a9608dd7f079b63bebaf210bb31ba504a9f45",
-      "reviewedAtUtc": "2026-12-01T04:31:27.9198813Z"
+      "reason": "The sensitive-data index only moves the two existing certificate-password fields by one line. Scoped OAuth tests reject cross-resource tokens and preserve recipe ownership. Production sharing uses the existing Admin MCP certificates without adding credential fields.",
+      "baseRef": "2526791536cc48917023a1ee632f9bf9c6dd8d0e",
+      "gitHead": "57199aae84b5a6e407425e051d7038569ae1158b",
+      "reviewedAtUtc": "2026-12-03T00:38:46.2238362Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1550,14 +1550,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "05b02cd4b3a5e422d350240dbfd951a09ce56620c04fc577324c01e3151eba53",
-          "reviewReason": "The regenerated runtime topology differs only in the source fingerprint. The service graph and configuration entries match the previous index."
+          "sha256": "1de9ee4bb30c102bc680c60e4d7075ad88f8520d567bc1e622b09a27d5ac1a57",
+          "reviewReason": "The runtime index changes its source fingerprint after composing the existing API host for two MCP resources. The Nginx route and optional production tunnel use the existing host and backing services. The runtime inventory and workflow guidance remain accurate."
         }
       ],
-      "reason": "The regenerated runtime topology differs only in the source fingerprint. The service graph and configuration entries match the previous index.",
-      "baseRef": "HEAD",
-      "gitHead": "849a9608dd7f079b63bebaf210bb31ba504a9f45",
-      "reviewedAtUtc": "2026-12-01T04:31:28.3381530Z"
+      "reason": "The runtime index changes its source fingerprint after composing the existing API host for two MCP resources. The Nginx route and optional production tunnel use the existing host and backing services. The runtime inventory and workflow guidance remain accurate.",
+      "baseRef": "2526791536cc48917023a1ee632f9bf9c6dd8d0e",
+      "gitHead": "57199aae84b5a6e407425e051d7038569ae1158b",
+      "reviewedAtUtc": "2026-12-03T00:38:47.6553234Z"
     },
     {
       "pageId": "workflow-security-review",
