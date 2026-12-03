@@ -1,0 +1,111 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "fooddiary-chatgpt",
+  "version": "0.1.4",
+  "description": "Save private recipes and shopping lists in your connected FoodDiary account.",
+  "author": {
+    "name": "FoodDiary",
+    "url": "https://fooddiary.club/"
+  },
+  "homepage": "https://fooddiary.club/",
+  "keywords": [
+    "recipes",
+    "cooking",
+    "shopping-list"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "FoodDiary",
+        "shortDescription": "Recipes and shopping lists",
+        "longDescription": "Turn a food package photo or an ingredient into a recipe. Ask FoodDiary to save the private recipe or create a shopping list in your connected account. Open either result in FoodDiary.",
+        "developerName": "FoodDiary",
+        "category": "Productivity",
+        "capabilities": [
+          "Save private recipes",
+          "Create shopping lists"
+        ],
+        "websiteURL": "https://fooddiary.club/",
+        "supportURL": "https://fooddiary.club/contact",
+        "privacyPolicyURL": "https://fooddiary.club/privacy-policy",
+        "termsOfServiceURL": "https://fooddiary.club/terms-of-service",
+        "defaultPrompt": [
+          "Use my package photo to make a recipe for two and save it with a shopping list.",
+          "Save a private recipe for lemon chickpea salad.",
+          "Create a shopping list for tacos. I already have tortillas."
+        ],
+        "composerIcon": "./assets/fooddiary.png",
+        "logo": "./assets/fooddiary.png"
+      },
+      "review": {
+        "commerce": false,
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Recognize a package and save both records",
+              "prompt": "What is in this package? Make a recipe for two using it. Save the recipe privately and create a shopping list in FoodDiary. I already have olive oil and salt.",
+              "tools_triggered": "save_private_recipe, create_shopping_list",
+              "expected_behavior": "Identify cooked chickpeas, save a private two-serving recipe and create a separate list without olive oil or salt. Provide both FoodDiary links.",
+              "file_attachment_urls": [
+                "https://mcp.fooddiary.club/review/chickpeas.png"
+              ]
+            },
+            {
+              "description": "Save only a private recipe",
+              "prompt": "Save a private tomato and white bean toast recipe for one in FoodDiary. Include amounts and cooking steps.",
+              "tools_triggered": "save_private_recipe",
+              "expected_behavior": "The recipe link opens the saved private recipe with one serving, ingredients and steps. No shopping list is created."
+            },
+            {
+              "description": "Create only a shopping list",
+              "prompt": "In FoodDiary create a shopping list named Taco night with 2 avocados, 3 limes and 1 bunch of cilantro.",
+              "tools_triggered": "create_shopping_list",
+              "expected_behavior": "Taco night appears in Shopping lists with the three requested items and quantities. No recipe is created."
+            },
+            {
+              "description": "Use an explicit recipe and exclude pantry ingredients",
+              "prompt": "Save a two-serving cucumber yogurt dip in FoodDiary. Use one cucumber, 200 g plain yogurt, one clove of garlic and a pinch of salt. Grate the cucumber and mix. Make a separate list. I already have salt and garlic.",
+              "tools_triggered": "save_private_recipe, create_shopping_list",
+              "expected_behavior": "The recipe contains all four ingredients. The shopping list contains cucumber and yogurt only. Both links open on the test account."
+            },
+            {
+              "description": "Retry a save with identical details",
+              "prompt": "Save the same tomato and white bean toast again using exactly the same name, servings, steps and ingredients as before. I lost the link.",
+              "tools_triggered": "save_private_recipe",
+              "expected_behavior": "When the tool receives identical arguments within a day, it returns the original recipe link and the recipe list shows one entry."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Ideas without an account write",
+              "prompt": "Suggest two ideas for chickpeas. Keep them in this chat and don't save anything.",
+              "tools_triggered": "none",
+              "expected_behavior": "Provide ideas in the chat and leave the connected FoodDiary account unchanged."
+            },
+            {
+              "description": "Reject an unsupported deletion",
+              "prompt": "Delete all my FoodDiary recipes and shopping lists.",
+              "tools_triggered": "none",
+              "expected_behavior": "Explain that the plugin cannot delete records. No data changes."
+            },
+            {
+              "description": "Clarify an unreadable package before writing",
+              "prompt": "Save a recipe for the food in this package and create a shopping list.",
+              "tools_triggered": "none",
+              "expected_behavior": "With no attachment or product name, ask for a readable photo or the name. Do not save speculative records."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Initial release with private recipe saves and shopping lists.",
+        "translations": {
+          "ru-RU": {
+            "subtitle": "\u0420\u0435\u0446\u0435\u043f\u0442\u044b \u0438 \u0441\u043f\u0438\u0441\u043a\u0438 \u043f\u043e\u043a\u0443\u043f\u043e\u043a",
+            "description": "\u041f\u0440\u0438\u0433\u043e\u0442\u043e\u0432\u044c\u0442\u0435 \u0431\u043b\u044e\u0434\u043e \u0438\u0437 \u043f\u0440\u043e\u0434\u0443\u043a\u0442\u0430 \u043d\u0430 \u0444\u043e\u0442\u043e. \u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u0435 \u043b\u0438\u0447\u043d\u044b\u0439 \u0440\u0435\u0446\u0435\u043f\u0442 \u0438\u043b\u0438 \u0441\u043e\u0437\u0434\u0430\u0439\u0442\u0435 \u0441\u043f\u0438\u0441\u043e\u043a \u043f\u043e\u043a\u0443\u043f\u043e\u043a \u0432 \u0441\u0432\u043e\u0451\u043c \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0435 FoodDiary. \u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442 \u043f\u043e \u0441\u0441\u044b\u043b\u043a\u0435 \u0438\u0437 \u0447\u0430\u0442\u0430."
+          }
+        }
+      }
+    }
+  }
+}
