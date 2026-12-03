@@ -48,9 +48,8 @@ public static class ApiApplicationBuilderExtensions {
             app.UseAuthentication();
             RecipePluginOptions? plugin = app.Services.GetService<RecipePluginOptions>();
             AdminMcpOptions? adminMcp = app.Services.GetService<AdminMcpOptions>();
-            if ((plugin?.Issuer ?? adminMcp?.Issuer) is { } mcpIssuer) {
-                app.UseMcpIntegration(mcpIssuer, adminEnabled: adminMcp is not null, recipeEnabled: plugin is not null);
-            }
+            Uri? adminMcpOrigin = adminMcp is null ? null : adminMcp.Issuer ?? plugin?.Issuer;
+            app.UseMcpIntegration(plugin?.Issuer, adminMcpOrigin);
             app.UseRateLimiter();
             app.UseMiddleware<BrowserRequestProtectionMiddleware>();
             app.UseAuthorization();
@@ -60,10 +59,11 @@ public static class ApiApplicationBuilderExtensions {
 
             app.MapOperationalEndpoints();
             if (plugin is not null) {
-                app.MapRecipePluginOAuth(plugin.Issuer!, plugin.WebOrigin!, app.Services.GetService<AdminMcpAuthorizationSettings>());
+                app.MapRecipePluginOAuth(plugin.Issuer!, plugin.WebOrigin!, app.Services.GetService<AdminMcpAuthorizationSettings>(),
+                    authorizationIssuer: adminMcp?.Issuer);
             }
             if (adminMcp is not null) {
-                if (adminMcp.Issuer is { } adminIssuer) {
+                if (plugin is null && adminMcp.Issuer is { } adminIssuer) {
                     app.MapAdminMcpOAuth(adminIssuer, adminMcp.WebOrigin!, app.Services.GetRequiredService<AdminMcpAuthorizationSettings>());
                 }
                 app.MapAdminMcpConfirmation(adminMcp.AdminOrigin!, BrowserSessionCookieService.Scheme, adminMcp.OperatorUserId);

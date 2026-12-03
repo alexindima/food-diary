@@ -281,7 +281,7 @@ public sealed partial class RecipePluginOAuthTests {
         BaseAddress = origin,
     });
 
-    private static async Task RegisterBrowserAsync(HttpClient browser) {
+    internal static async Task RegisterBrowserAsync(HttpClient browser) {
         using HttpResponseMessage registered = await browser.PostAsJsonAsync("/api/v1/auth/register", new {
             email = $"mcp-contract-{Guid.NewGuid():N}@example.com",
             password = "Password123!",

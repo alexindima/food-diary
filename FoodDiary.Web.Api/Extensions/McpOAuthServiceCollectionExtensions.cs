@@ -8,7 +8,7 @@ namespace FoodDiary.Web.Api.Extensions;
 
 internal static class McpOAuthServiceCollectionExtensions {
     extension(IServiceCollection services) {
-        public IServiceCollection AddMcpOAuthServer(McpOAuthServerSettings options, string resource, string[] scopes, bool development) {
+        public IServiceCollection AddMcpOAuthServer(McpOAuthServerSettings options, string[] resources, string[] scopes, bool development) {
             Uri issuer = options.Issuer;
             Uri webOrigin = options.WebOrigin;
             services.AddAntiforgery();
@@ -26,7 +26,7 @@ internal static class McpOAuthServiceCollectionExtensions {
                         .AllowRefreshTokenFlow()
                         .RequireProofKeyForCodeExchange()
                         .RegisterScopes(scopes)
-                        .RegisterResources(resource)
+                        .RegisterResources(resources)
                         .SetAccessTokenLifetime(TimeSpan.FromMinutes(5))
                         .SetAuthorizationCodeLifetime(TimeSpan.FromMinutes(1))
                         .SetRefreshTokenLifetime(TimeSpan.FromDays(7));
@@ -46,7 +46,7 @@ internal static class McpOAuthServiceCollectionExtensions {
                 })
                 .AddValidation(validation => {
                     validation.UseLocalServer();
-                    validation.AddAudiences(resource);
+                    validation.AddAudiences(resources);
                     validation.EnableTokenEntryValidation();
                     validation.EnableAuthorizationEntryValidation();
                     validation.Configure(settings => settings.TokenValidationParameters.ClockSkew = TimeSpan.Zero);
