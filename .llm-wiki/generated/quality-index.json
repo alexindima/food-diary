@@ -40346,11 +40346,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/RecipePluginConsentPage.cs",
-      "nonBlankLines": 264,
-      "decisionPoints": 20,
+      "nonBlankLines": 270,
+      "decisionPoints": 21,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 35.28
+      "structuralRiskScore": 36.9
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/TelegramAuthenticationIntentHttpResponse.cs",

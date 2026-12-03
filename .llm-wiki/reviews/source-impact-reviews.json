@@ -1550,14 +1550,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "1de9ee4bb30c102bc680c60e4d7075ad88f8520d567bc1e622b09a27d5ac1a57",
-          "reviewReason": "The runtime index changes its source fingerprint after composing the existing API host for two MCP resources. The Nginx route and optional production tunnel use the existing host and backing services. The runtime inventory and workflow guidance remain accurate."
+          "sha256": "f73dd67209e6c84d2e464199f4d8aae8e872b5ed7acf87e5ea90d3e2e8d98550",
+          "reviewReason": "The runtime index was rebuilt following a localized Admin MCP sign-in hint update. Comparing the generated index shows only a new source fingerprint; runtime inventory and topology are unchanged."
         }
       ],
-      "reason": "The runtime index changes its source fingerprint after composing the existing API host for two MCP resources. The Nginx route and optional production tunnel use the existing host and backing services. The runtime inventory and workflow guidance remain accurate.",
-      "baseRef": "2526791536cc48917023a1ee632f9bf9c6dd8d0e",
-      "gitHead": "57199aae84b5a6e407425e051d7038569ae1158b",
-      "reviewedAtUtc": "2026-12-03T00:38:47.6553234Z"
+      "reason": "The runtime index was rebuilt following a localized Admin MCP sign-in hint update. Comparing the generated index shows only a new source fingerprint; runtime inventory and topology are unchanged.",
+      "baseRef": "0f5c09828d007104c275ab72e414dbbdf31ed850",
+      "gitHead": "0f5c09828d007104c275ab72e414dbbdf31ed850",
+      "reviewedAtUtc": "2026-12-03T14:49:14.1358082Z"
     },
     {
       "pageId": "workflow-security-review",

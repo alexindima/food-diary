@@ -19053,7 +19053,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/RecipePluginConsentPage.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "TelegramAuthenticationIntentHttpResponse",

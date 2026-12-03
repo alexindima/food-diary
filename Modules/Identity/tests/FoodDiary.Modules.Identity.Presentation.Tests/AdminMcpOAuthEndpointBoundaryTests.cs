@@ -60,8 +60,8 @@ public sealed class AdminMcpOAuthEndpointBoundaryTests {
     }
 
     [Theory]
-    [InlineData(true, "en", "Sign in with the authorized administrator account")]
-    [InlineData(true, "ru", "под разрешённой учётной записью администратора")]
+    [InlineData(true, "en", "You can connect Codex for up to {0} minutes after signing in")]
+    [InlineData(true, "ru", "Подключить Codex можно в течение {0} минут после входа")]
     [InlineData(false, "en", "After signing in, reload this page.")]
     [InlineData(false, "ru", "После входа обнови эту страницу.")]
     public async Task AnonymousGetShowsLocalizedSignInAndAnonymousPostCannotApprove(bool admin, string language, string signInHint) {
@@ -83,10 +83,11 @@ public sealed class AdminMcpOAuthEndpointBoundaryTests {
         await DispatchAsync(app, post, RecipePluginAccess.AuthorizationPath);
 
         string html = Encoding.UTF8.GetString(body.ToArray());
+        string expectedHint = string.Format(CultureInfo.InvariantCulture, signInHint, PrivilegedSessionService.ConfirmationLifetime.TotalMinutes);
         Assert.Multiple(
             () => Assert.Equal(StatusCodes.Status200OK, get.Response.StatusCode),
             () => Assert.Equal("no-store", get.Response.Headers.CacheControl.ToString()),
-            () => Assert.Contains(signInHint, html, StringComparison.Ordinal),
+            () => Assert.Contains(expectedHint, html, StringComparison.Ordinal),
             () => Assert.Contains("https://app.example.test/?auth=login", html, StringComparison.Ordinal),
             () => Assert.DoesNotContain("<form", html, StringComparison.Ordinal));
         await AssertForbiddenAsync(authentication, post, Errors.AccessDenied);

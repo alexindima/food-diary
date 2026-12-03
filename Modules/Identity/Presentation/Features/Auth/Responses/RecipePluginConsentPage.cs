@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
+using FoodDiary.Modules.Identity.Application.Authentication.Services;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Presentation.Api.Policies;
 using Microsoft.AspNetCore.Antiforgery;
@@ -167,9 +168,14 @@ internal static class RecipePluginConsentPage {
 
     public static string SignIn(Uri webOrigin, bool admin = false) {
         bool russian = IsRussian();
+        string confirmationMinutes = PrivilegedSessionService.ConfirmationLifetime.TotalMinutes.ToString(CultureInfo.InvariantCulture);
         string hint = (admin, russian) switch {
-            (true, true) => "Если ты уже вошёл в FoodDiary, сначала выйди из аккаунта. Затем войди под разрешённой учётной записью администратора с паролем или через Google и обнови эту страницу.",
-            (true, false) => "If you are already signed in to FoodDiary, sign out first. Sign in with the authorized administrator account using your password or Google, then reload this page.",
+            (true, true) => $"Подключить Codex можно в течение {confirmationMinutes} минут после входа в FoodDiary " +
+                "под разрешённой учётной записью администратора с паролем или через Google. " +
+                "Если ты уже вошёл, выйди из аккаунта, войди снова и обнови эту страницу.",
+            (true, false) => $"You can connect Codex for up to {confirmationMinutes} minutes after signing in to FoodDiary " +
+                "with the authorized administrator account using your password or Google. " +
+                "If you are already signed in, sign out, sign in again, and reload this page.",
             (false, true) => "После входа обнови эту страницу.",
             _ => "After signing in, reload this page.",
         };
