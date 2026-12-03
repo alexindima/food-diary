@@ -17,13 +17,24 @@ internal static class RecipePluginServiceCollectionExtensions {
             }
             Uri issuer = options.Issuer!;
             Uri webOrigin = options.WebOrigin!;
-            string resource = new Uri(issuer, RecipePluginAccess.ResourcePath).AbsoluteUri;
-            var oauth = new McpOAuthServerSettings(issuer, webOrigin, options.SigningCertificatePath, options.SigningCertificatePassword,
-                options.EncryptionCertificatePath, options.EncryptionCertificatePassword);
             services.AddSingleton(options);
             services.AddSingleton(new RecipePluginLinks(webOrigin));
-            return services.AddMcpOAuthServer(oauth, resource, [RecipePluginAccess.RecipeScope, RecipePluginAccess.ShoppingListScope], development)
-                .AddMcpIntegrationPresentation(issuer)
+
+            IMcpServerBuilder mcp;
+            if (options.UseAdminMcpAuthorizationServer) {
+                var admin = AdminMcpOptions.ReadEnabled(configuration, development);
+                if (admin?.Issuer is not { } adminIssuer || admin.WebOrigin != webOrigin || adminIssuer == issuer) {
+                    throw new InvalidOperationException("RecipePlugin requires a separate MCP origin and the same web origin as the standalone AdminMcp authorization server.");
+                }
+                mcp = services.AddMcpIntegrationPresentation(issuer, adminIssuer);
+            } else {
+                string resource = new Uri(issuer, RecipePluginAccess.ResourcePath).AbsoluteUri;
+                var oauth = new McpOAuthServerSettings(issuer, webOrigin, options.SigningCertificatePath, options.SigningCertificatePassword,
+                    options.EncryptionCertificatePath, options.EncryptionCertificatePassword);
+                mcp = services.AddMcpOAuthServer(oauth, [resource], [RecipePluginAccess.RecipeScope, RecipePluginAccess.ShoppingListScope], development)
+                    .AddMcpIntegrationPresentation(issuer);
+            }
+            return mcp
                 .WithTools<RecipePluginTools>()
                 .WithTools<ShoppingListPluginTools>()
                 .Services;

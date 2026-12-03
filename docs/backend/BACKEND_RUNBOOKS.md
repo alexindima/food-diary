@@ -661,40 +661,40 @@ Validation after recovery:
 
 The main API owns the MCP tools and OAuth grants. The tunnel forwards
 `mcp.fooddiary.club` to the production Nginx loopback listener at
-`http://127.0.0.1:15435`. OAuth consent and the links to saved records open on
-`fooddiary.club`, where the browser already has its FoodDiary session cookie.
+`http://127.0.0.1:15435`. The approved MCP resource remains
+`https://mcp.fooddiary.club/api/mcp`. Its resource metadata points to the
+existing production OAuth server on `admin.fooddiary.club`. The consent page
+and saved record links use `fooddiary.club` and its browser session.
 
-The deployment applies the Identity OAuth migration before enabling the feature.
-Set these values in `/etc/fooddiary/fooddiary.env` and keep the OAuth client ID
-and callback from the existing OpenAI draft.
+Allow the Identity OAuth migration to complete before enabling the feature.
+Retain the standalone Admin MCP settings and key pair. Add these values to
+`/etc/fooddiary/fooddiary.env` for the approved FoodDiary 0.1.4 client:
 
 ```dotenv
 RecipePlugin__Enabled=true
+RecipePlugin__UseAdminMcpAuthorizationServer=true
 RecipePlugin__Issuer=https://mcp.fooddiary.club/
 RecipePlugin__WebOrigin=https://fooddiary.club/
-RecipePlugin__ClientId=fooddiary-chatgpt-review
+RecipePlugin__ClientId=fooddiary-chatgpt
 RecipePlugin__RedirectUri=https://chatgpt.com/connector_platform_oauth_redirect
 ```
 
-Supply both `RecipePlugin__SigningCertificatePath` and
-`RecipePlugin__EncryptionCertificatePath` with separate PKCS#12 files that
-both API slots can read. The existing API key-ring volume can hold these files
-under its own `recipe-plugin` subdirectory. Keep the certificate passwords in
-the deployment environment. If using the private Codex build, configure its
-separate `RecipePlugin__CodexClientId` and fixed loopback `RecipePlugin__CodexRedirectUri`.
+The public client has its own resource audience and write scopes. A standalone
+RecipePlugin deployment uses its own signing and encryption certificates. If
+using the private Codex build, register its separate `RecipePlugin__CodexClientId`
+and fixed loopback `RecipePlugin__CodexRedirectUri`.
 
 Copy the public domain challenge and the review assets into
-`/var/www/fooddiary-mcp` before moving the tunnel. Run its connector with host
+`/var/www/fooddiary.club/mcp` on the host. Keep the challenge under `.well-known/`
+and review assets under `review/`. Run the existing tunnel connector with host
 networking and set its ingress service to `http://127.0.0.1:15435` with
-`originRequest.httpHostHeader` set to `mcp.fooddiary.club`. Keep the existing
-tunnel identifier and the public MCP endpoint.
+`originRequest.httpHostHeader` set to `mcp.fooddiary.club`.
 
-Verify discovery on `mcp.fooddiary.club`, consent on `fooddiary.club`, both
-MCP writes, and both record links using a dedicated reviewer account in the
-main application. Supply its credentials through the OpenAI review form.
-Stop the isolated API, database, and proxy after this verification passes and
-keep their data available for rollback. Revert the tunnel target to the
-review stack if switching back is necessary.
+Verify discovery, consent, both MCP writes, and both record links using a
+dedicated reviewer account in the main application. Supply its credentials
+through the OpenAI review form when needed. Verify the existing Admin MCP
+connection can make a read using its current configuration. Keep the review
+stack and the original tunnel configuration as the cutover rollback target.
 
 ### Private FoodDiary admin MCP
 
@@ -721,10 +721,9 @@ AdminMcp__EncryptionCertificatePath=/var/lib/fooddiary/data-protection-keys/admi
 
 Provide separate signing and encryption PKCS#12 certificates readable by both
 API slots. Keep the passwords in `AdminMcp__SigningCertificatePassword` and
-`AdminMcp__EncryptionCertificatePassword` in the deployment environment. Leave
-`RecipePlugin__Enabled` off in the main API while the public plugin runs on its
-review stack. In an environment using the shared issuer, set the operator,
-redirect and admin origin and omit the standalone issuer settings.
+`AdminMcp__EncryptionCertificatePassword` in the deployment environment. For a
+legacy environment that uses the recipe issuer for Admin MCP, omit the
+standalone issuer settings and configure the operator, redirect and admin origin.
 
 Add this entry to your personal Codex configuration. The callback URL and
 listener port must match the API registration.

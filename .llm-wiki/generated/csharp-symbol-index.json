@@ -2624,7 +2624,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/AdminMcpOAuthExtensions.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "ApiApplicationBuilderExtensions",
@@ -19221,7 +19221,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "line": 260
+      "line": 261
     },
     {
       "name": "RefreshTokenCookieService",

@@ -3,6 +3,7 @@ namespace FoodDiary.Web.Api.Options;
 internal sealed class RecipePluginOptions {
     public const string SectionName = "RecipePlugin";
     public bool Enabled { get; init; }
+    public bool UseAdminMcpAuthorizationServer { get; init; }
     public Uri? Issuer { get; init; }
     public Uri? WebOrigin { get; init; }
     public string ClientId { get; init; } = "fooddiary-chatgpt";
@@ -25,7 +26,7 @@ internal sealed class RecipePluginOptions {
             string.IsNullOrWhiteSpace(options.ClientId)) {
             throw new InvalidOperationException("RecipePlugin requires valid issuer, web origin, client ID and callback settings.");
         }
-        if (!development && (string.IsNullOrWhiteSpace(options.SigningCertificatePath) ||
+        if (!development && !options.UseAdminMcpAuthorizationServer && (string.IsNullOrWhiteSpace(options.SigningCertificatePath) ||
             string.IsNullOrWhiteSpace(options.EncryptionCertificatePath))) {
             throw new InvalidOperationException("RecipePlugin requires signing and encryption certificates.");
         }

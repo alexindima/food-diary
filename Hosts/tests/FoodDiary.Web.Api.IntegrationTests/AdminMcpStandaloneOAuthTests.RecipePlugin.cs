@@ -1,0 +1,86 @@
+using System.Net;
+using System.Text.Json;
+using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
+using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Domain.Contracts.Enums;
+using FoodDiary.Presentation.Api.Policies;
+using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using static FoodDiary.Web.Api.IntegrationTests.RecipePluginOAuthTests;
+
+namespace FoodDiary.Web.Api.IntegrationTests;
+
+public sealed partial class AdminMcpStandaloneOAuthTests {
+    [RequiresDockerFact]
+    public async Task RecipePluginAndAdminMcpKeepSeparateResourcesOnTheExistingAuthorizationServer() {
+        const string recipeClientId = "fooddiary-chatgpt";
+        const string recipeCallback = "https://chatgpt.com/connector_platform_oauth_redirect";
+        var recipeOrigin = new Uri("https://mcp.fooddiary.club/");
+        var recipeResource = new Uri(recipeOrigin, RecipePluginAccess.ResourcePath);
+        await using WebApplicationFactory<Program> host = factory.WithWebHostBuilder(builder => {
+            builder.UseSetting("AllowedHosts", $"{WebOrigin.Host};{AdminOrigin.Host};{recipeOrigin.Host}");
+            builder.UseSetting("RecipePlugin:Enabled", "true");
+            builder.UseSetting("RecipePlugin:UseAdminMcpAuthorizationServer", "true");
+            builder.UseSetting("RecipePlugin:Issuer", recipeOrigin.AbsoluteUri);
+            builder.UseSetting("RecipePlugin:WebOrigin", WebOrigin.AbsoluteUri);
+            builder.UseSetting("RecipePlugin:ClientId", recipeClientId);
+            builder.UseSetting("RecipePlugin:RedirectUri", recipeCallback);
+        });
+        using HttpClient recipeApi = CreateStandaloneClient(host, recipeOrigin, cookies: false);
+        using HttpClient oauth = CreateStandaloneClient(host, AdminOrigin, cookies: false);
+        using HttpClient browser = CreateStandaloneClient(host, WebOrigin, cookies: true);
+        using HttpClient operatorBrowser = CreateStandaloneClient(host, WebOrigin, cookies: true);
+
+        JsonElement recipeMetadata = await recipeApi.GetFromJsonAsync<JsonElement>(RecipePluginAccess.ResourceMetadataPath);
+        JsonElement adminMetadata = await oauth.GetFromJsonAsync<JsonElement>(AdminMcpAccess.ResourceMetadataPath);
+        JsonElement discovery = await oauth.GetFromJsonAsync<JsonElement>(DiscoveryPath);
+        Assert.Multiple(
+            () => Assert.Equal(recipeResource.AbsoluteUri, recipeMetadata.GetProperty("resource").GetString()),
+            () => Assert.Equal(Resource.AbsoluteUri, adminMetadata.GetProperty("resource").GetString()),
+            () => Assert.Equal(AdminOrigin.AbsoluteUri, recipeMetadata.GetProperty("authorization_servers")[0].GetString()),
+            () => Assert.Equal(AdminOrigin.AbsoluteUri, adminMetadata.GetProperty("authorization_servers")[0].GetString()),
+            () => Assert.Equal(new Uri(AdminOrigin, RecipePluginAccess.TokenPath).AbsoluteUri, discovery.GetProperty("token_endpoint").GetString()),
+            () => Assert.Equal(AdminMcpAccess.Scopes, adminMetadata.GetProperty("scopes_supported").EnumerateArray().Select(scope => scope.GetString()), StringComparer.Ordinal));
+
+        await RegisterBrowserAsync(browser);
+        JsonElement recipeGrant = await ConnectAsync(browser, oauth,
+            RecipePluginAccess.RecipeScope + " " + RecipePluginAccess.ShoppingListScope,
+            browserNavigation: true, recipeClientId, recipeCallback, recipeResource);
+        string recipeToken = recipeGrant.GetProperty("access_token").GetString()!;
+
+        await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
+        IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
+        await roles.EnsureRoleAsync(factory.Operator.Id, RoleNames.Admin);
+        try {
+            await CookieAuthenticationScenario.LoginAsync(operatorBrowser, factory.Operator.Email!);
+            JsonElement adminGrant = await ConnectAsync(operatorBrowser, oauth, AdminMcpAccess.ReadUsersScope,
+                browserNavigation: true, AdminMcpAccess.ClientId, Callback, Resource);
+            string adminToken = adminGrant.GetProperty("access_token").GetString()!;
+            using HttpResponseMessage lookup = await SendMcpAsync(oauth, adminToken, LookupTool,
+                new { email = factory.Operator.Email }, AdminMcpAccess.ResourcePath);
+            Assert.Equal(factory.Operator.Id.Value, (await ReadMcpResultAsync(lookup)).GetProperty("structuredContent").GetProperty("userId").GetGuid());
+
+            using HttpResponseMessage crossedRecipe = await SendMcpAsync(recipeApi, adminToken, RecipePluginAccess.RecipeTool, RecipeArguments());
+            using HttpResponseMessage crossedAdmin = await SendMcpAsync(oauth, recipeToken, LookupTool,
+                new { email = factory.Operator.Email }, AdminMcpAccess.ResourcePath);
+            Assert.Equal(HttpStatusCode.Unauthorized, crossedRecipe.StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, crossedAdmin.StatusCode);
+        } finally {
+            await roles.RemoveRoleAsync(factory.Operator.Id, RoleNames.Admin);
+        }
+
+        using HttpResponseMessage recipe = await SendMcpAsync(recipeApi, recipeToken, RecipePluginAccess.RecipeTool, RecipeArguments());
+        using HttpResponseMessage shopping = await SendMcpAsync(recipeApi, recipeToken, RecipePluginAccess.ShoppingListTool, ShoppingListArguments());
+        JsonElement savedRecipe = (await ReadMcpResultAsync(recipe)).GetProperty("structuredContent");
+        JsonElement savedShopping = (await ReadMcpResultAsync(shopping)).GetProperty("structuredContent");
+        Assert.Equal("Private", savedRecipe.GetProperty("visibility").GetString());
+        Assert.Equal(WebOrigin.Host, new Uri(savedRecipe.GetProperty("editUrl").GetString()!).Host);
+        Assert.Equal(WebOrigin.Host, new Uri(savedShopping.GetProperty("shoppingListsUrl").GetString()!).Host);
+
+        using HttpResponseMessage recipeRead = await browser.GetAsync($"/api/v1/recipes/{savedRecipe.GetProperty("id").GetGuid():D}");
+        using HttpResponseMessage shoppingRead = await browser.GetAsync($"/api/v1/shopping-lists/{savedShopping.GetProperty("id").GetGuid():D}");
+        Assert.Equal(HttpStatusCode.OK, recipeRead.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, shoppingRead.StatusCode);
+    }
+}

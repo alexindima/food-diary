@@ -590,7 +590,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine@sha256:d39b72ad1534fa0faf52b488
 
 WORKDIR /app
 RUN apk add --no-cache \
-    ffmpeg=8.1.3-r0 \
+    ffmpeg=8.1.4-r0 \
     tzdata=2026f-r0 \
     icu-data-en=78.1-r0 \
     icu-libs=78.1-r0 \

@@ -2,6 +2,7 @@ using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Modules.Identity.Presentation.Security;
 using FoodDiary.Modules.McpIntegration.Presentation.Admin;
 using FoodDiary.Modules.McpIntegration.Presentation.Extensions;
+using FoodDiary.Presentation.Api.Policies;
 using FoodDiary.Web.Api.Options;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -16,8 +17,8 @@ internal static class AdminMcpOAuthExtensions {
                 return services;
             }
             var recipe = RecipePluginOptions.ReadEnabled(configuration, development);
-            if (options.Issuer is not null && recipe is not null) {
-                throw new InvalidOperationException("Standalone AdminMcp requires RecipePlugin to be disabled in this API instance.");
+            if (options.Issuer is not null && recipe is { UseAdminMcpAuthorizationServer: false }) {
+                throw new InvalidOperationException("RecipePlugin must explicitly share the standalone AdminMcp authorization server when both are enabled.");
             }
             Uri issuer = options.Issuer ?? recipe?.Issuer ??
                 throw new InvalidOperationException("AdminMcp requires a standalone issuer or the existing FoodDiary OAuth issuer.");
@@ -36,7 +37,15 @@ internal static class AdminMcpOAuthExtensions {
             if (options.Issuer is not null) {
                 var oauth = new McpOAuthServerSettings(issuer, options.WebOrigin!, options.SigningCertificatePath, options.SigningCertificatePassword,
                     options.EncryptionCertificatePath, options.EncryptionCertificatePassword);
-                return services.AddMcpOAuthServer(oauth, resource.AbsoluteUri, [.. AdminMcpAccess.Scopes], development)
+                if (recipe is not null) {
+                    string recipeResource = new Uri(recipe.Issuer!, RecipePluginAccess.ResourcePath).AbsoluteUri;
+                    return services.AddMcpOAuthServer(oauth, [resource.AbsoluteUri, recipeResource],
+                            [.. AdminMcpAccess.Scopes, RecipePluginAccess.RecipeScope, RecipePluginAccess.ShoppingListScope], development)
+                        .AddMcpServer()
+                        .WithTools<AdminMcpTools>()
+                        .Services;
+                }
+                return services.AddMcpOAuthServer(oauth, [resource.AbsoluteUri], [.. AdminMcpAccess.Scopes], development)
                     .AddMcpIntegrationPresentation(issuer)
                     .WithTools<AdminMcpTools>()
                     .Services;

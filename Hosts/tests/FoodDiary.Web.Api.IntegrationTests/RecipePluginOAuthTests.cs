@@ -119,13 +119,13 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
         }
     }
 
-    private static object RecipeArguments() => new {
+    internal static object RecipeArguments() => new {
         name = "Beans for dinner",
         servings = 2,
         steps = new[] { new { description = "Warm the beans.", ingredients = new[] { new { name = "Beans", amountText = "250 g" } } } },
     };
 
-    private static object ShoppingListArguments() => new {
+    internal static object ShoppingListArguments() => new {
         name = "Dinner shopping",
         items = new[] { new { name = "Beans", amountText = "250 g" } },
     };

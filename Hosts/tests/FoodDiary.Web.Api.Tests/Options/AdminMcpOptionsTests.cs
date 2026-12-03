@@ -43,7 +43,7 @@ public sealed class AdminMcpOptionsTests {
     }
 
     [Fact]
-    public void StandaloneOAuthRejectsStartingBothIntegrationsInOneHost() {
+    public void StandaloneOAuthRequiresExplicitOptInWhenBothIntegrationsAreEnabled() {
         IConfiguration config = Configuration();
         config["RecipePlugin:Enabled"] = "true";
         config["RecipePlugin:Issuer"] = "https://recipes.example.test/";
@@ -55,7 +55,7 @@ public sealed class AdminMcpOptionsTests {
 
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => services.AddAdminMcpOAuth(config, environment: null));
 
-        Assert.Contains("requires RecipePlugin to be disabled", error.Message, StringComparison.Ordinal);
+        Assert.Contains("must explicitly share the standalone AdminMcp authorization server", error.Message, StringComparison.Ordinal);
         Assert.Empty(services);
     }
 

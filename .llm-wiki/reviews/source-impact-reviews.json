@@ -216,7 +216,7 @@
       "reason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint.",
       "baseRef": "HEAD",
       "gitHead": "a3d642dc28950544b0cd350d5441574e946cede2",
-      "reviewedAtUtc": "2026-12-01T21:21:48.0926910Z"
+      "reviewedAtUtc": "2026-12-01T21:21:48.092691Z"
     },
     {
       "pageId": "system.knowledge-model",
@@ -451,8 +451,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "ca89fc8142258fe377624241607db78a9391ecb492c24a3498063bdaf7171752",
-          "reviewReason": "Reviewed the four Admin MCP handlers removed from the unreferenced list. The new tests reference those handlers, and the project dependency findings are identical."
+          "sha256": "732e2562181d73508a2a8ea578cdf410aa4173ed55716ad5b68a1964c202078b",
+          "reviewReason": "The merged architecture index adds PublicInstallInstructionsComponent to the frontend inventory and candidate counts. Backend dependency, contract, and cycle summaries remain unchanged. The guide already treats frontend index candidates as investigation leads."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
@@ -475,10 +475,10 @@
           "reviewReason": "Reviewed the Admin to Billing contract dependency, QA SQL projection and reviewed persistence capabilities against the updated architecture index and targeted architecture checks."
         }
       ],
-      "reason": "Reviewed the four Admin MCP handlers removed from the unreferenced list. The new tests reference those handlers, and the project dependency findings are identical.",
-      "baseRef": "HEAD",
-      "gitHead": "849a9608dd7f079b63bebaf210bb31ba504a9f45",
-      "reviewedAtUtc": "2026-12-01T04:31:27.5620626Z"
+      "reason": "The merged architecture index adds PublicInstallInstructionsComponent to the frontend inventory and candidate counts. Backend dependency, contract, and cycle summaries remain unchanged. The guide already treats frontend index candidates as investigation leads.",
+      "baseRef": "7764bb1ecf9810960ebfccbca287a8dfddf14559",
+      "gitHead": "0f044133ca240ff0d11341ad78606dd9d7c08324",
+      "reviewedAtUtc": "2026-12-03T09:26:55.1428774Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -494,7 +494,7 @@
       "reason": "Checked source-backed Angular routes, unchanged HTTP interfaces, and the established MCP tool catalog.",
       "baseRef": "HEAD",
       "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
-      "reviewedAtUtc": "2026-12-02T02:30:43.8249120Z"
+      "reviewedAtUtc": "2026-12-02T02:30:43.824912Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -897,8 +897,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/configuration-index.json",
-          "sha256": "d69c65bd549bbffe8da1d52a4bc48292a243b1b6ccdc6fa020a05bd29d255d7f",
-          "reviewReason": "Reviewed the dashboard smoke opt-in configuration and the additive OAuth permission change against the configuration index and deployed rollback instructions."
+          "sha256": "9d2b86c8c8f2da30223a31938589f2e8ebc341bf36b68068277274ca8a4c8d32",
+          "reviewReason": "The configuration index adds the opt-in RecipePlugin.UseAdminMcpAuthorizationServer setting. The production runbook names the required Admin MCP configuration and the Cloudflare rollback target. No dependency manifest changed."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -911,10 +911,10 @@
           "reviewReason": "The shared backend TFM is net11.0. EF Core 10 and Npgsql 10 continue to resolve from central packages. The extractor target and in-process reader were verified by the affected index, query and audit smoke checks."
         }
       ],
-      "reason": "Checked tool and MCP guidance against the current implementation and local configuration.",
-      "baseRef": "HEAD",
-      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
-      "reviewedAtUtc": "2026-12-02T02:21:04.0091750Z"
+      "reason": "The configuration index adds the opt-in RecipePlugin.UseAdminMcpAuthorizationServer setting. The production runbook names the required Admin MCP configuration and the Cloudflare rollback target. No dependency manifest changed.",
+      "baseRef": "2526791536cc48917023a1ee632f9bf9c6dd8d0e",
+      "gitHead": "57199aae84b5a6e407425e051d7038569ae1158b",
+      "reviewedAtUtc": "2026-12-03T00:38:44.3714382Z"
     },
     {
       "pageId": "workflow-developer-experience",
@@ -1407,8 +1407,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "05f4d3dcc1abb7896641864b6419e4bf6591a4a892b9c48d88c2b723f10e5512",
-          "reviewReason": "The sensitive-data index relocates the existing HasSubscriptionAccess boolean from the positional declaration to its explicit readonly property. The classification and data lifecycle remain the same."
+          "sha256": "b9934b91cdd35f1ef97b0512571ab4f064b76c23e85696aeb4e8e32b8d683e6e",
+          "reviewReason": "The sensitive-data index only moves the two existing certificate-password fields by one line. Scoped OAuth tests reject cross-resource tokens and preserve recipe ownership. Production sharing uses the existing Admin MCP certificates without adding credential fields."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1421,10 +1421,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "Confirmed that affirmative token changes keep their governance requirements and negated CSS controls stay visual.",
-      "baseRef": "HEAD",
-      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
-      "reviewedAtUtc": "2026-12-02T02:30:44.6933159Z"
+      "reason": "The sensitive-data index only moves the two existing certificate-password fields by one line. Scoped OAuth tests reject cross-resource tokens and preserve recipe ownership. Production sharing uses the existing Admin MCP certificates without adding credential fields.",
+      "baseRef": "2526791536cc48917023a1ee632f9bf9c6dd8d0e",
+      "gitHead": "57199aae84b5a6e407425e051d7038569ae1158b",
+      "reviewedAtUtc": "2026-12-03T00:38:46.2238362Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1599,15 +1599,20 @@
       "pageSha256": "dcc4e6b4b00519a2985eaf6a13da4ab8992df26c6887f543bc6d37a36e8f9884",
       "sources": [
         {
+          "path": ".llm-wiki/generated/runtime-topology.json",
+          "sha256": "6be71bcd2506e0350d23fed3b83c83d1f3075bb4253ae75cb495f03865243fc5",
+          "reviewReason": "Regenerated the runtime topology against both master histories. The source fingerprint changed while the runtime inventory and source-file count stayed the same. The RecipePlugin uses the existing production API, tunnel, and Admin MCP issuer as documented in the backend runbook."
+        },
+        {
           "path": ".llm-wiki/policies/change-policies.json",
           "sha256": "b293e3b9b1723026f2d1ca75479efa8ae0c2121cbfabc716fb5f8a6b7caa33fc",
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Checked tool and MCP guidance against the current implementation and local configuration.",
-      "baseRef": "HEAD",
-      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
-      "reviewedAtUtc": "2026-12-02T02:21:05.0197222Z"
+      "reason": "Regenerated the runtime topology against both master histories. The source fingerprint changed while the runtime inventory and source-file count stayed the same. The RecipePlugin uses the existing production API, tunnel, and Admin MCP issuer as documented in the backend runbook.",
+      "baseRef": "7764bb1ecf9810960ebfccbca287a8dfddf14559",
+      "gitHead": "0f044133ca240ff0d11341ad78606dd9d7c08324",
+      "reviewedAtUtc": "2026-12-03T09:26:56.0983170Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1675,7 +1680,7 @@
       "reason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance.",
       "baseRef": "HEAD",
       "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
-      "reviewedAtUtc": "2026-12-02T02:21:05.4523210Z"
+      "reviewedAtUtc": "2026-12-02T02:21:05.452321Z"
     },
     {
       "pageId": "workflow-task-contract",

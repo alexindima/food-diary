@@ -695,6 +695,7 @@
         "RedirectUri",
         "SigningCertificatePassword",
         "SigningCertificatePath",
+        "UseAdminMcpAuthorizationServer",
         "WebOrigin"
       ],
       "path": "FoodDiary.Web.Api/Options/RecipePluginOptions.cs"

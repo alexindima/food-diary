@@ -23,8 +23,9 @@ public static class RecipePluginOAuthEndpoints {
     private const string DecisionField = "fooddiary_decision";
 
     public static IEndpointRouteBuilder MapRecipePluginOAuth(
-        this IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin, AdminMcpAuthorizationSettings? admin = null) =>
-        MapOAuth(endpoints, issuer, webOrigin, new Uri(issuer, RecipePluginAccess.ResourcePath), admin);
+        this IEndpointRouteBuilder endpoints, Uri recipeOrigin, Uri webOrigin, AdminMcpAuthorizationSettings? admin = null,
+        Uri? authorizationIssuer = null) =>
+        MapOAuth(endpoints, authorizationIssuer ?? recipeOrigin, webOrigin, new Uri(recipeOrigin, RecipePluginAccess.ResourcePath), admin);
 
     public static IEndpointRouteBuilder MapAdminMcpOAuth(
         this IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin, AdminMcpAuthorizationSettings admin) =>
@@ -61,7 +62,7 @@ public static class RecipePluginOAuthEndpoints {
             authorization_servers = new[] { issuer.AbsoluteUri },
             scopes_supported = scopes,
         }))
-            .RequireHost(issuer.Authority)
+            .RequireHost(resource.Authority)
             .ExcludeFromDescription()
             .AllowAnonymous();
 

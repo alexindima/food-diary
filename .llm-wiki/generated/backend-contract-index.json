@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1462,
     "ambiguousContracts": 34,
-    "consumerEdges": 12005,
+    "consumerEdges": 12006,
     "productionConsumerEdges": 6664,
-    "testConsumerEdges": 5341,
+    "testConsumerEdges": 5342,
     "consumedContracts": 1462,
     "unconsumedContracts": 0
   },
@@ -146454,6 +146454,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMcpStandaloneOAuthTests.LegacyClient.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IUserRoleMembershipService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserRoleMembershipService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMcpStandaloneOAuthTests.RecipePlugin.cs",
       "isTest": true,
       "referenceCount": 2
     },

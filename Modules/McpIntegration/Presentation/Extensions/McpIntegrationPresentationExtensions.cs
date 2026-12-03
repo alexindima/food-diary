@@ -22,9 +22,9 @@ public static class McpIntegrationPresentationExtensions {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     extension(IServiceCollection services) {
-        public IMcpServerBuilder AddMcpIntegrationPresentation(Uri issuer) {
+        public IMcpServerBuilder AddMcpIntegrationPresentation(Uri issuer, Uri? adminOrigin = null) {
             string metadata = new Uri(issuer, RecipePluginAccess.ResourceMetadataPath).AbsoluteUri;
-            string adminMetadata = new Uri(issuer, AdminMcpAccess.ResourceMetadataPath).AbsoluteUri;
+            string adminMetadata = new Uri(adminOrigin ?? issuer, AdminMcpAccess.ResourceMetadataPath).AbsoluteUri;
             return services.AddMcpServer()
                 .WithHttpTransport(transport => transport.SessionMode = HttpServerSessionMode.Stateless)
                 .WithRequestFilters(filters => filters
@@ -43,16 +43,16 @@ public static class McpIntegrationPresentationExtensions {
     }
 
     extension(WebApplication app) {
-        public WebApplication UseMcpIntegration(Uri issuer, bool adminEnabled = false, bool recipeEnabled = true) {
-            if (recipeEnabled) {
+        public WebApplication UseMcpIntegration(Uri? recipeOrigin, Uri? adminOrigin) {
+            if (recipeOrigin is not null) {
                 app.UseWhen(context => context.Request.Path.StartsWithSegments(RecipePluginAccess.ResourcePath, StringComparison.OrdinalIgnoreCase),
-                    branch => branch.Use((context, next) => AuthenticateAsync(context, next, issuer, isAdmin: false, context.RequestAborted)));
-                app.MapMcp(RecipePluginAccess.ResourcePath).RequireHost(issuer.Authority).AllowAnonymous();
+                    branch => branch.Use((context, next) => AuthenticateAsync(context, next, recipeOrigin, isAdmin: false, context.RequestAborted)));
+                app.MapMcp(RecipePluginAccess.ResourcePath).RequireHost(recipeOrigin.Authority).AllowAnonymous();
             }
-            if (adminEnabled) {
+            if (adminOrigin is not null) {
                 app.UseWhen(context => context.Request.Path.StartsWithSegments(AdminMcpAccess.ResourcePath, StringComparison.OrdinalIgnoreCase),
-                    branch => branch.Use((context, next) => AuthenticateAsync(context, next, issuer, isAdmin: true, context.RequestAborted)));
-                app.MapMcp(AdminMcpAccess.ResourcePath).RequireHost(issuer.Authority).AllowAnonymous().ExcludeFromDescription();
+                    branch => branch.Use((context, next) => AuthenticateAsync(context, next, adminOrigin, isAdmin: true, context.RequestAborted)));
+                app.MapMcp(AdminMcpAccess.ResourcePath).RequireHost(adminOrigin.Authority).AllowAnonymous().ExcludeFromDescription();
             }
             return app;
         }

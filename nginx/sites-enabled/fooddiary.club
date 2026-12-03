@@ -342,18 +342,19 @@ server {
     proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header Forwarded "";
 
-    location ~ ^/(?:api/(?:mcp|admin-mcp|oauth/(?:token|revoke))|\.well-known/(?:oauth-authorization-server|jwks|oauth-protected-resource/api/(?:mcp|admin-mcp))|health/live)$ {
+    location ~ ^/(?:api/mcp|\.well-known/oauth-protected-resource/api/mcp|health/live)$ {
         proxy_pass http://fooddiary_api;
         proxy_buffering off;
     }
 
     location = /.well-known/openai-apps-challenge {
-        root /var/www/fooddiary-mcp;
+        root /var/www/fooddiary.club/mcp;
         default_type text/plain;
+        try_files $uri =404;
     }
 
     location ^~ /review/ {
-        root /var/www/fooddiary-mcp;
+        root /var/www/fooddiary.club/mcp;
         try_files $uri =404;
     }
 
