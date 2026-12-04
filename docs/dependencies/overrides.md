@@ -1,5 +1,24 @@
 # Temporary dependency constraints
 
+## Mobile Capacitor CLI tar override
+
+Reviewed on 2026-12-04. The mobile workspace overrides `tar` to `8.1.2` only
+under `@capacitor/cli`. Capacitor CLI `8.4.3` and `8.6.3` still request
+`tar ^7.5.3`. Most of the open node-tar advisories require `8.0.0` or later,
+and the npm audit also reported an issue fixed in `8.0.2`.
+[Dependabot alerts](https://github.com/alexindima/food-diary/security/dependabot)
+[GHSA-7c32-79xj-j3jp](https://github.com/advisories/GHSA-7c32-79xj-j3jp)
+
+The CLI uses asynchronous `extract({ file, cwd })` to unpack bundled Android,
+iOS, and Swift Package Manager templates. The five bundled archives extracted
+to identical file trees before and after the upgrade, and the CLI's SwiftPM
+setup completed. Both packages require Node.js 22 or later.
+[node-tar 8 migration notes](https://github.com/isaacs/node-tar/releases/tag/v8.0.0)
+
+Remove the override once the supported Capacitor CLI resolves to a patched
+`tar` through its declared range. Check a fresh install without the override,
+run `npm audit`, and exercise the bundled templates and SwiftPM setup again.
+
 ## Web npm minimatch override
 
 Reviewed on 2026-12-01. The web workspace overrides `minimatch` to `11.0.10`
