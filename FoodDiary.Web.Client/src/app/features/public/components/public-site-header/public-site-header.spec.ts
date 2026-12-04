@@ -17,32 +17,37 @@ const pwa = {
     isInstalling: signal(false),
     installError: signal(false),
 };
+const installAsync = vi.fn<() => Promise<void>>();
+const open = vi.fn();
+
+async function createHeaderFixtureAsync(): Promise<ComponentFixture<PublicSiteHeaderComponent>> {
+    pwa.installMode.set(null);
+    pwa.canShowAndroidInstallInstructions.set(false);
+    pwa.isInstalling.set(false);
+    pwa.installError.set(false);
+    installAsync.mockReset().mockResolvedValue();
+    open.mockReset();
+    await TestBed.configureTestingModule({
+        imports: [PublicSiteHeaderComponent],
+        providers: [
+            provideRouter([]),
+            provideTranslateTesting(),
+            { provide: PwaInstallService, useValue: pwa },
+            { provide: PwaInstallPromotionService, useValue: { installAsync } },
+            { provide: FdUiDialogService, useValue: { open } },
+        ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(PublicSiteHeaderComponent);
+    fixture.detectChanges();
+    return fixture;
+}
 
 describe('Public site header installation', () => {
     let fixture: ComponentFixture<PublicSiteHeaderComponent>;
     let root: HTMLElement;
-    const installAsync = vi.fn<() => Promise<void>>();
-    const open = vi.fn();
 
     beforeEach(async () => {
-        pwa.installMode.set(null);
-        pwa.canShowAndroidInstallInstructions.set(false);
-        pwa.isInstalling.set(false);
-        pwa.installError.set(false);
-        installAsync.mockReset().mockResolvedValue();
-        open.mockReset();
-        await TestBed.configureTestingModule({
-            imports: [PublicSiteHeaderComponent],
-            providers: [
-                provideRouter([]),
-                provideTranslateTesting(),
-                { provide: PwaInstallService, useValue: pwa },
-                { provide: PwaInstallPromotionService, useValue: { installAsync } },
-                { provide: FdUiDialogService, useValue: { open } },
-            ],
-        }).compileComponents();
-        fixture = TestBed.createComponent(PublicSiteHeaderComponent);
-        fixture.detectChanges();
+        fixture = await createHeaderFixtureAsync();
         const element: unknown = fixture.nativeElement;
         if (!(element instanceof HTMLElement)) {
             throw new Error('Expected the public header element');
@@ -90,6 +95,22 @@ describe('Public site header installation', () => {
             });
         });
         expect(installAsync).not.toHaveBeenCalled();
+    });
+
+    it('skips outdated installation instructions when the platform changes during loading', async () => {
+        pwa.canShowAndroidInstallInstructions.set(true);
+        fixture.detectChanges();
+        installButton()?.click();
+        fixture.detectChanges();
+        expect(installButton()?.disabled).toBe(true);
+
+        pwa.installMode.set('ios');
+
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(installButton()?.disabled).toBe(false);
+        });
+        expect(open).not.toHaveBeenCalled();
     });
 
     it('prevents repeat clicks while installing and shows a failed prompt message', () => {

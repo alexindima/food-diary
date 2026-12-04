@@ -5,6 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { expect, it } from 'vitest';
 
+import { stubScrollIntoView } from '../../../../../src/testing/dom-testing';
 import { provideTranslateTesting } from '../../../../../src/testing/translate-testing.module';
 import { FdUiAutocompleteComponent } from '../autocomplete/fd-ui-autocomplete';
 import { FD_VALIDATION_ERRORS } from '../form-error/fd-ui-form-error';
@@ -30,6 +31,7 @@ class RecipeFieldsHost {
 }
 
 it('announces scoped translated field errors and clears them when the recipe fields become valid', async () => {
+    stubScrollIntoView();
     await TestBed.configureTestingModule({
         imports: [RecipeFieldsHost],
         providers: [provideTranslateTesting()],

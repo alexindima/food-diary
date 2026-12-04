@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { maxLengthError, minLengthError, type ValidationError } from '@angular/forms/signals';
+import { emailError, maxLengthError, minLengthError, type ValidationError } from '@angular/forms/signals';
 import { TranslateService, type TranslationObject } from '@ngx-translate/core';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -52,6 +52,7 @@ describe('shared validation message contracts', () => {
     const messages = {
         FORM_ERRORS: {
             REQUIRED: 'Confirm this option',
+            EMAIL: 'Enter a valid email address',
             INVALID_NUMBER: 'Enter a number',
             MAX_LENGTH: 'Use up to {{ requiredLength }} characters',
             NON_EMPTY_ARRAY: 'Add at least one item',
@@ -64,6 +65,7 @@ describe('shared validation message contracts', () => {
 
     it.each([
         { error: { kind: 'requiredTrue' }, expected: 'Confirm this option' },
+        { error: emailError(), expected: 'Enter a valid email address' },
         { error: { kind: 'invalidNumber' }, expected: 'Enter a number' },
         { error: minLengthError(REQUIRED_LENGTH), expected: 'Use at least 8 characters' },
         { error: maxLengthError(REQUIRED_LENGTH), expected: 'Use up to 8 characters' },
