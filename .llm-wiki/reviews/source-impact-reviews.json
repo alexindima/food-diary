@@ -1600,8 +1600,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "6be71bcd2506e0350d23fed3b83c83d1f3075bb4253ae75cb495f03865243fc5",
-          "reviewReason": "Regenerated the runtime topology against both master histories. The source fingerprint changed while the runtime inventory and source-file count stayed the same. The RecipePlugin uses the existing production API, tunnel, and Admin MCP issuer as documented in the backend runbook."
+          "sha256": "08433e7a40f6e26376c742b231a8e0459b1acedc83191b2cadc7988f43d72167",
+          "reviewReason": "Regenerated runtime topology over the combined master histories. The localized Admin MCP sign-in hint changes the source fingerprint only. The runtime inventory, host composition and source-file count are identical to both parents."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1609,10 +1609,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Regenerated the runtime topology against both master histories. The source fingerprint changed while the runtime inventory and source-file count stayed the same. The RecipePlugin uses the existing production API, tunnel, and Admin MCP issuer as documented in the backend runbook.",
-      "baseRef": "7764bb1ecf9810960ebfccbca287a8dfddf14559",
-      "gitHead": "0f044133ca240ff0d11341ad78606dd9d7c08324",
-      "reviewedAtUtc": "2026-12-03T09:26:56.0983170Z"
+      "reason": "Regenerated runtime topology over the combined master histories. The localized Admin MCP sign-in hint changes the source fingerprint only. The runtime inventory, host composition and source-file count are identical to both parents.",
+      "baseRef": "HEAD",
+      "gitHead": "34a1811da3be041a7de5bdaf8a8e14ad6b0e990f",
+      "reviewedAtUtc": "2026-12-04T08:38:26.9663985Z"
     },
     {
       "pageId": "workflow-security-review",
