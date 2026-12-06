@@ -15,8 +15,9 @@ public sealed class UserLoginEventRepository(DbSet<UserLoginEvent> events, IUser
 
     public Task<(IReadOnlyList<UserLoginEventReadModel> Items, int TotalItems)> GetPagedAsync(
         int page, int limit, Guid? userId, string? search,
-        CancellationToken cancellationToken = default, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, string? provider = null, string? device = null) =>
-        query.GetPagedAsync(page, limit, userId, search, cancellationToken, fromUtc, toUtc, provider, device);
+        CancellationToken cancellationToken = default, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null,
+        string? provider = null, string? device = null, UserLoginEventSort sort = UserLoginEventSort.LoggedInDescending) =>
+        query.GetPagedAsync(page, limit, userId, search, cancellationToken, fromUtc, toUtc, provider, device, sort);
 
     public Task<IReadOnlyList<UserLoginDeviceSummaryModel>> GetDeviceSummaryAsync(
         DateTime? fromUtc, DateTime? toUtc, CancellationToken cancellationToken = default) =>

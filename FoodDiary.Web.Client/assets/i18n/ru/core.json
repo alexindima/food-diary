@@ -304,7 +304,15 @@
         "REMOVE_FILTER": "Убрать фильтр: {{filter}}",
         "RESET_FILTERS": "Сбросить всё",
         "SKIP_TO_MAIN_CONTENT": "Перейти к основному содержимому",
-        "CLOSE_NOTIFICATION": "Закрыть уведомление"
+        "CLOSE_NOTIFICATION": "Закрыть уведомление",
+        "TABLE_COLUMNS": {
+            "OPEN": "Настроить колонки",
+            "MOVE_UP": "Переместить «{{column}}» выше",
+            "MOVE_DOWN": "Переместить «{{column}}» ниже",
+            "FIRST": "Это первый столбец",
+            "LAST": "Это последний столбец",
+            "RESET": "Сбросить колонки"
+        }
     },
     "PAGINATION": {
         "LABEL": "Пагинация",
@@ -1617,16 +1625,12 @@
                 "MOBILE": "Телефон",
                 "TABLET": "Планшет"
             },
-            "OTHER_CLIENT": "Другое"
+            "OTHER_CLIENT": "Другое",
+            "IP": "IP",
+            "COLUMN_SETTINGS": "Колонки таблицы истории входов"
         },
         "TABLE_SETTINGS": {
-            "OPEN": "Настроить колонки",
-            "TITLE": "Колонки таблицы аккаунтов",
-            "MOVE_UP": "Переместить «{{column}}» выше",
-            "MOVE_DOWN": "Переместить «{{column}}» ниже",
-            "FIRST": "Это первый столбец",
-            "LAST": "Это последний столбец",
-            "RESET": "Сбросить колонки"
+            "TITLE": "Колонки таблицы аккаунтов"
         }
     },
     "ADMIN_USER_PREMIUM": {

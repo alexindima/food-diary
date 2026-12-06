@@ -16,7 +16,8 @@ public sealed class UserLoginEventQuery(ICompositionReadContext context) : IUser
         int limit,
         Guid? userId,
         string? search,
-        CancellationToken cancellationToken = default, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, string? provider = null, string? device = null) {
+        CancellationToken cancellationToken = default, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null,
+        string? provider = null, string? device = null, UserLoginEventSort sort = UserLoginEventSort.LoggedInDescending) {
         int pageNumber = PaginationPolicy.NormalizePage(page);
         int pageSize = PaginationPolicy.NormalizePageSize(limit, defaultPageSize: 1);
 
@@ -46,8 +47,17 @@ public sealed class UserLoginEventQuery(ICompositionReadContext context) : IUser
         if (!string.IsNullOrWhiteSpace(provider)) { query = query.AsNoTracking().Where(item => item.loginEvent.AuthProvider == provider); }
         if (!string.IsNullOrWhiteSpace(device)) { query = query.AsNoTracking().Where(item => item.loginEvent.DeviceType == device); }
         int total = await query.AsNoTracking().CountAsync(cancellationToken);
-        List<UserLoginEventReadModel> items = await query.AsNoTracking()
-            .OrderByDescending(item => item.loginEvent.LoggedInAtUtc)
+        var ordered = sort switch {
+            UserLoginEventSort.LoggedInAscending => query.OrderBy(item => item.loginEvent.LoggedInAtUtc),
+            UserLoginEventSort.EmailAscending => query.OrderBy(item => item.user.Email == null).ThenBy(item => item.user.Email),
+            UserLoginEventSort.EmailDescending => query.OrderBy(item => item.user.Email == null).ThenByDescending(item => item.user.Email),
+            UserLoginEventSort.ProviderAscending => query.OrderBy(item => item.loginEvent.AuthProvider),
+            UserLoginEventSort.ProviderDescending => query.OrderByDescending(item => item.loginEvent.AuthProvider),
+            UserLoginEventSort.DeviceAscending => query.OrderBy(item => item.loginEvent.DeviceType == null).ThenBy(item => item.loginEvent.DeviceType),
+            UserLoginEventSort.DeviceDescending => query.OrderBy(item => item.loginEvent.DeviceType == null).ThenByDescending(item => item.loginEvent.DeviceType),
+            _ => query.OrderByDescending(item => item.loginEvent.LoggedInAtUtc),
+        };
+        List<UserLoginEventReadModel> items = await ordered
             .ThenBy(item => item.loginEvent.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)

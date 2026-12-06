@@ -10,7 +10,11 @@ import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, adminQueryValue, firstAdminQueryValue } from '../../../shared/period/admin-query';
+import { applyAdminTableSortAsync, createAdminTableColumnsDialog } from '../../../shared/table/admin-table';
+import { createAdminTablePreferences } from '../../../shared/table/admin-table-preferences';
+import { AdminAuthService } from '../../admin-auth/contracts/admin-session';
 import { AdminUsersFacade } from '../lib/admin-users.facade';
+import { ADMIN_LOGIN_ACTIVITY_TABLE, type AdminLoginEventSort, parseLoginEventSort } from '../models/admin-login-activity-table.models';
 import { AdminLoginActivitySectionComponent } from './admin-login-activity-section';
 
 const ADMIN_LOGIN_ACTIVITY_PAGE_SIZE = 20;
@@ -39,10 +43,15 @@ export class AdminLoginActivityPageComponent {
     public readonly period = input(undefined, { transform: firstAdminQueryValue });
     public readonly from = input(undefined, { transform: firstAdminQueryValue });
     public readonly to = input(undefined, { transform: firstAdminQueryValue });
+    public readonly sort = input(undefined, { transform: firstAdminQueryValue });
 
     private readonly usersService = inject(AdminUsersFacade);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
+    private readonly auth = inject(AdminAuthService);
+    protected readonly tablePreferences = createAdminTablePreferences(ADMIN_LOGIN_ACTIVITY_TABLE, () => this.auth.getUserId());
+    protected readonly openColumns = createAdminTableColumnsDialog(ADMIN_LOGIN_ACTIVITY_TABLE, this.tablePreferences);
+    protected readonly selectedSort = computed(() => parseLoginEventSort(this.sort()) ?? this.tablePreferences.sort());
     private readonly queryInputs = computed(() => ({
         page: this.page(),
         search: this.search(),
@@ -52,6 +61,7 @@ export class AdminLoginActivityPageComponent {
         period: this.period(),
         from: this.from(),
         to: this.to(),
+        sort: this.sort(),
     }));
     private readonly appliedQuery = computed(() => {
         const { page, search, provider, device, userId, period, from, to } = this.queryInputs();
@@ -129,12 +139,21 @@ export class AdminLoginActivityPageComponent {
         this.request.set(this.buildRequest());
     }
 
+    protected async selectSortAsync(sort: AdminLoginEventSort): Promise<void> {
+        return applyAdminTableSortAsync(this.router, this.route, sort, this.tablePreferences.saveSort);
+    }
+
     private buildRequest(): LoginEventsRequest | undefined {
         const { page, search, filters, periodParams, userId } = this.appliedQuery();
         const range = adminPeriod(periodParams);
         if (range === null) {
             return undefined;
         }
-        return { page, search: adminQueryValue(search.trim()), filters: { ...adminUtcPeriod(range), ...filters, userId } };
+        const requestFilters: Record<string, string> = { ...adminUtcPeriod(range), ...filters, userId };
+        const sort = this.selectedSort();
+        if (sort !== ADMIN_LOGIN_ACTIVITY_TABLE.defaultSort) {
+            requestFilters['sort'] = sort;
+        }
+        return { page, search: adminQueryValue(search.trim()), filters: requestFilters };
     }
 }

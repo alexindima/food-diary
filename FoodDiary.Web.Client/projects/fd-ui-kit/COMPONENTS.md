@@ -25,6 +25,20 @@ interactive controls retain their usual accessible target sizes.
 Styles are included through `src/styles/utilities.scss`. See Storybook
 `Foundation/Data tables` for the theme and density preview.
 
+### Configurable data tables
+
+Use `FdUiTableSortHeaderComponent` on a native `th`. Set `[fdUiTableSort]`
+to the active direction, `null` for a sortable inactive heading, or `undefined`
+for a plain heading. Provide a localized `label` and handle
+`fdUiSortSelected` in the owning page. For a paged API, request the new
+order from the server and start from page one.
+
+Open `FdUiTableColumnsDialogComponent` with current and default layouts,
+column labels, and any required columns. Required columns remain visible and
+can be moved. The dialog returns the new layout on Save. Apply the layout to
+both headings and row cells. The application owns persistence, sorting keys,
+and row rendering. See Storybook `Foundation/Configurable table`.
+
 Page bodies and `fd-ui-dialog` use a short entrance animation. Use the app's
 `fd-motion-enter` utility for newly revealed inline panels. These entrances respect
 `prefers-reduced-motion`; avoid applying them to content that updates continuously.

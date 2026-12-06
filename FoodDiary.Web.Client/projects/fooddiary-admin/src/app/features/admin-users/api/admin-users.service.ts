@@ -8,6 +8,7 @@ import { AdminUsersSdk } from '../../../shared/api/sdk/generated/api/admin-users
 import { createSdkConnection, sdkRequestOptions } from '../../../shared/api/sdk/sdk-connection';
 import { sdkPage } from '../../../shared/api/sdk/sdk-response';
 import type { AdminId } from '../../../shared/models/semantics/admin-meaning';
+import { parseLoginEventSort } from '../models/admin-login-activity-table.models';
 import type { AdminTestNotification } from '../models/admin-test-notification';
 import type {
     AdminImpersonationSession,
@@ -191,14 +192,20 @@ export class AdminUsersService {
         search?: string | null,
         filters: Record<string, string> = {},
     ): Observable<PagedResponse<AdminUserLoginEvent>> {
-        let params = new HttpParams({ fromObject: filters }).set('page', page).set('limit', limit);
+        const { sort, ...remainingFilters } = filters;
+        let params = new HttpParams({ fromObject: remainingFilters }).set('page', page).set('limit', limit);
 
         if (search !== null && search !== undefined && search.length > 0) {
             params = params.set('search', search);
         }
 
         return this.sdk.client
-            .getAdminUsersLoginEvents({ version: this.sdk.version }, 'body', false, sdkRequestOptions(undefined, params))
+            .getAdminUsersLoginEvents(
+                { version: this.sdk.version, sort: parseLoginEventSort(sort) },
+                'body',
+                false,
+                sdkRequestOptions(undefined, params),
+            )
             .pipe(map(response => sdkPage(response, adminUserLoginEventFromSdk)))
             .pipe(
                 map(response => ({

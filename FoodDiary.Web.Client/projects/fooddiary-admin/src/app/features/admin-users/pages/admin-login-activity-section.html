@@ -11,35 +11,29 @@
     } @else {
         <div class="summary fd-ui-action-text">{{ 'ADMIN_USER.LOGIN.TOTAL' | translate: { count: totalItems() } }}</div>
 
-        <div class="users-table-scroll">
+        <div class="users-table-scroll" role="region" tabindex="0" [attr.aria-label]="'ADMIN_USER.LOGIN.TABLE' | translate">
             <table class="users-table" [attr.aria-label]="'ADMIN_USER.LOGIN.TABLE' | translate">
                 <thead>
                     <tr>
-                        <th>{{ 'ADMIN_USER.LOGIN.TIMESTAMP' | translate }}</th>
-                        <th>{{ 'ADMIN_COMMON.USER' | translate }}</th>
-                        <th>{{ 'ADMIN_USER.LOGIN.PROVIDER' | translate }}</th>
-                        <th>{{ 'ADMIN_USER.LOGIN.DEVICE' | translate }}</th>
-                        <th>{{ 'ADMIN_USER.LOGIN.BROWSER' | translate }}</th>
-                        <th>{{ 'ADMIN_USER.LOGIN.OS' | translate }}</th>
-                        <th>IP</th>
+                        @for (column of visibleColumns(); track column.id) {
+                            <th
+                                [fdUiTableSort]="column.sort && column.sort.direction"
+                                [label]="column.label | translate"
+                                (fdUiSortSelected)="column.sort && sortSelected.emit(column.sort.next)"
+                            ></th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
                     @for (event of events(); track event.id) {
                         <tr>
-                            <td>{{ event.loggedInAtUtc | adminUtcDateTime: 'medium' }}</td>
-                            <td>
-                                <a queryParamsHandling="preserve" [routerLink]="['/users', event.userId]">{{ event.userEmail }}</a>
-                            </td>
-                            <td>{{ adminLoginLabelKey(event.authProvider, 'provider') | translate }}</td>
-                            <td>{{ adminLoginLabelKey(event.deviceType, 'device') | translate }}</td>
-                            <td>{{ adminLoginLabelKey(event.browserName, 'client') | translate }} {{ event.browserVersion || '' }}</td>
-                            <td>{{ adminLoginLabelKey(event.operatingSystem, 'client') | translate }}</td>
-                            <td>{{ event.maskedIpAddress || '-' }}</td>
+                            @for (column of visibleColumns(); track column.id) {
+                                <td [fdAdminLoginActivityColumn]="column.id" [event]="event"></td>
+                            }
                         </tr>
                     } @empty {
                         <tr>
-                            <td colspan="7">{{ 'ADMIN_USER.LOGIN.EMPTY' | translate }}</td>
+                            <td [attr.colspan]="visibleColumns().length">{{ 'ADMIN_USER.LOGIN.EMPTY' | translate }}</td>
                         </tr>
                     }
                 </tbody>

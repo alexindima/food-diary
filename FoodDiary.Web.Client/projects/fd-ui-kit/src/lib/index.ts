@@ -77,6 +77,8 @@ export * from './sidebar/fd-ui-sidebar';
 export * from './sidebar/fd-ui-sidebar.models';
 export * from './status-badge/fd-ui-status-badge';
 export * from './switch/fd-ui-switch';
+export * from './table/fd-ui-table-columns-dialog';
+export * from './table/fd-ui-table-sort-header';
 export * from './tabs/fd-ui-tabs';
 export * from './textarea/fd-ui-textarea';
 export * from './time-input/fd-ui-time-input';

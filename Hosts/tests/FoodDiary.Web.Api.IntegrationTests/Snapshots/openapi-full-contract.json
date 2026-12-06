@@ -5063,6 +5063,22 @@
               "MaxLength": 128
             },
             {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Enum": [
+                "logged-in-asc",
+                "logged-in-desc",
+                "email-asc",
+                "email-desc",
+                "provider-asc",
+                "provider-desc",
+                "device-asc",
+                "device-desc"
+              ]
+            },
+            {
               "Name": "ToUtc",
               "Location": "query",
               "Required": false,

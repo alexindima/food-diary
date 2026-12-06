@@ -1,0 +1,25 @@
+<div class="fd-grid fd-gap-sm">
+    <fd-ui-button variant="secondary" (click)="configure()">Configure columns</fd-ui-button>
+    <table class="fd-data-table" aria-label="Dishes and portions">
+        <thead>
+            <tr>
+                @for (column of columns(); track column.id) {
+                    <th
+                        [fdUiTableSort]="column.id === 'portions' ? direction() : undefined"
+                        [label]="definitions[column.id].label"
+                        (fdUiSortSelected)="toggleSort()"
+                    ></th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @for (row of rows(); track row.name) {
+                <tr>
+                    @for (column of columns(); track column.id) {
+                        <td>{{ row[column.id] }}</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

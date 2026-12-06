@@ -127,6 +127,8 @@ export interface GetAdminUsersLoginEventsRequestParams {
     toUtc?: string;
     provider?: string;
     device?: string;
+    sort?:
+        'logged-in-asc' | 'logged-in-desc' | 'email-asc' | 'email-desc' | 'provider-asc' | 'provider-desc' | 'device-asc' | 'device-desc';
 }
 
 export interface GetAdminUsersLoginSummaryRequestParams {
@@ -915,6 +917,7 @@ export class AdminUsersSdk extends BaseService {
         const toUtc = requestParameters?.toUtc;
         const provider = requestParameters?.provider;
         const device = requestParameters?.device;
+        const sort = requestParameters?.sort;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -933,6 +936,8 @@ export class AdminUsersSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Provider', <any>provider, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Device', <any>device, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Sort', <any>sort, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

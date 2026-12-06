@@ -1,15 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiActivateDirective, FdUiButtonComponent } from 'fd-ui-kit';
+import { FdUiActivateDirective, FdUiTableSortHeaderComponent } from 'fd-ui-kit';
 import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
 
+import { visibleAdminTableColumns } from '../../../shared/table/admin-table';
 import type { AdminUser } from '../models/admin-user.models';
-import { ADMIN_USERS_COLUMNS, type AdminUsersColumnSetting, type AdminUsersSort } from '../models/admin-users-table.models';
+import { ADMIN_USERS_TABLE, type AdminUsersColumnSetting, type AdminUsersSort } from '../models/admin-users-table.models';
 import { AdminUsersTableCellComponent } from './admin-users-table-cell';
 
 @Component({
     selector: 'fd-admin-users-table',
-    imports: [AdminUsersTableCellComponent, FdUiActivateDirective, FdUiButtonComponent, FdUiPaginationComponent, TranslatePipe],
+    imports: [AdminUsersTableCellComponent, FdUiActivateDirective, FdUiTableSortHeaderComponent, FdUiPaginationComponent, TranslatePipe],
     templateUrl: './admin-users-table.html',
     styleUrl: './admin-users.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,25 +27,5 @@ export class AdminUsersTableComponent {
     public readonly details = output<AdminUser>();
     public readonly sortSelected = output<AdminUsersSort>();
 
-    protected readonly visibleColumns = computed(() => {
-        const sort = this.sort();
-        return this.columns()
-            .filter(column => column.visible)
-            .map(({ id }) => {
-                const { label, sort: options } = ADMIN_USERS_COLUMNS[id];
-                if (options === undefined) {
-                    return { id, label, direction: null, icon: undefined, nextSort: undefined };
-                }
-                const [first, second] = options;
-                const selected = sort === first || sort === second;
-                const ascending = sort.endsWith('-asc');
-                return {
-                    id,
-                    label,
-                    direction: selected ? (ascending ? 'ascending' : 'descending') : null,
-                    icon: selected ? (ascending ? 'arrow_upward' : 'arrow_downward') : 'unfold_more',
-                    nextSort: sort === first ? second : first,
-                };
-            });
-    });
+    protected readonly visibleColumns = computed(() => visibleAdminTableColumns(ADMIN_USERS_TABLE.columns, this.columns(), this.sort()));
 }

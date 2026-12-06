@@ -117,7 +117,8 @@ public sealed class UserLoginEventCleanupJobTests : IDisposable {
             int limit,
             Guid? userId,
             string? search,
-            CancellationToken cancellationToken = default, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, string? provider = null, string? device = null) =>
+            CancellationToken cancellationToken = default, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null,
+            string? provider = null, string? device = null, UserLoginEventSort sort = UserLoginEventSort.LoggedInDescending) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<UserLoginDeviceSummaryModel>> GetDeviceSummaryAsync(

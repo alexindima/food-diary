@@ -4,9 +4,15 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { type AdminId, adminId } from '../../../shared/models/semantics/admin-meaning';
-import { AdminAuthService } from '../../admin-auth/contracts/admin-session';
-import { DEFAULT_ADMIN_USERS_COLUMNS, DEFAULT_ADMIN_USERS_SORT } from '../models/admin-users-table.models';
-import { AdminUsersTablePreferences } from './admin-users-table-preferences';
+import { type AdminTablePreferences, createAdminTablePreferences } from '../../../shared/table/admin-table-preferences';
+import { ADMIN_LOGIN_ACTIVITY_TABLE } from '../models/admin-login-activity-table.models';
+import {
+    ADMIN_USERS_TABLE,
+    type AdminUsersColumnId,
+    type AdminUsersSort,
+    DEFAULT_ADMIN_USERS_COLUMNS,
+    DEFAULT_ADMIN_USERS_SORT,
+} from '../models/admin-users-table.models';
 
 const FIRST = adminId<'user'>('first-admin');
 const SECOND = adminId<'user'>('second-admin');
@@ -16,21 +22,41 @@ const BROWSER_VIEW = { localStorage };
 
 const userId = signal<AdminId<'user'> | null>(FIRST);
 
-function setup(platform = 'browser', view: Pick<Window, 'localStorage'> | null = BROWSER_VIEW): AdminUsersTablePreferences {
+function setup(
+    platform = 'browser',
+    view: Pick<Window, 'localStorage'> | null = BROWSER_VIEW,
+): AdminTablePreferences<AdminUsersColumnId, AdminUsersSort> {
     TestBed.configureTestingModule({
         providers: [
-            AdminUsersTablePreferences,
-            { provide: AdminAuthService, useValue: { getUserId: userId } },
             { provide: PLATFORM_ID, useValue: platform },
             { provide: DOCUMENT, useValue: { defaultView: view } },
         ],
     });
-    return TestBed.inject(AdminUsersTablePreferences);
+    return TestBed.runInInjectionContext(() => createAdminTablePreferences(ADMIN_USERS_TABLE, userId));
 }
 
 beforeEach(() => {
     localStorage.clear();
     userId.set(FIRST);
+});
+
+it('reads the original Accounts storage key and keeps Login Activity settings separate', () => {
+    const saved = {
+        columns: [
+            { id: 'lastActive', visible: true },
+            { id: 'username', visible: false },
+        ],
+        sort: 'last-active-asc',
+    };
+    localStorage.setItem(FIRST_KEY, JSON.stringify(saved));
+    const accounts = setup();
+    const history = TestBed.runInInjectionContext(() => createAdminTablePreferences(ADMIN_LOGIN_ACTIVITY_TABLE, userId));
+    expect(accounts.columns().slice(0, saved.columns.length)).toEqual(saved.columns);
+    expect(accounts.sort()).toBe(saved.sort);
+    expect(history.sort()).toBe('logged-in-desc');
+    history.saveSort('provider-asc');
+    expect(accounts.sort()).toBe(saved.sort);
+    expect(localStorage.getItem(FIRST_KEY)).toBe(JSON.stringify(saved));
 });
 
 describe('Admin Accounts table preferences', () => {

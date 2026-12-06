@@ -5,15 +5,11 @@
         <thead>
             <tr>
                 @for (column of visibleColumns(); track column.id) {
-                    <th scope="col" [attr.aria-sort]="column.direction">
-                        @if (column.nextSort; as nextSort) {
-                            <fd-ui-button size="sm" variant="ghost" [icon]="column.icon" (click)="sortSelected.emit(nextSort)">
-                                {{ column.label | translate }}
-                            </fd-ui-button>
-                        } @else {
-                            {{ column.label | translate }}
-                        }
-                    </th>
+                    <th
+                        [fdUiTableSort]="column.sort && column.sort.direction"
+                        [label]="column.label | translate"
+                        (fdUiSortSelected)="column.sort && sortSelected.emit(column.sort.next)"
+                    ></th>
                 }
             </tr>
         </thead>

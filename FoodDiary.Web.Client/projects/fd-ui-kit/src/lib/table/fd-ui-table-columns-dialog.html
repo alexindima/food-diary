@@ -1,12 +1,13 @@
-<fd-ui-dialog [title]="'ADMIN_USER.TABLE_SETTINGS.TITLE' | translate">
+<fd-ui-dialog [title]="data.title | translate">
     <div class="fd-grid fd-gap-xs">
         @for (column of columns(); track column.id) {
-            @let label = definitions[column.id].label | translate;
+            @let definition = data.definitions[column.id];
+            @let label = definition.label | translate;
             <div class="fd-row fd-align-center fd-justify-between fd-gap-sm">
                 <fd-ui-checkbox
                     [label]="label"
                     [checked]="column.visible"
-                    [disabled]="column.id === 'account'"
+                    [disabled]="definition.required === true"
                     (checkedChange)="setVisible(column.id, $event)"
                 />
                 <div class="fd-row fd-gap-xs">
@@ -14,18 +15,18 @@
                         size="sm"
                         variant="ghost"
                         icon="arrow_upward"
-                        [ariaLabel]="'ADMIN_USER.TABLE_SETTINGS.MOVE_UP' | translate: { column: label }"
+                        [ariaLabel]="'COMMON.TABLE_COLUMNS.MOVE_UP' | translate: { column: label }"
                         [disabled]="$first"
-                        [disabledReason]="'ADMIN_USER.TABLE_SETTINGS.FIRST' | translate"
+                        [disabledReason]="'COMMON.TABLE_COLUMNS.FIRST' | translate"
                         (click)="move($index, -1)"
                     />
                     <fd-ui-button
                         size="sm"
                         variant="ghost"
                         icon="arrow_downward"
-                        [ariaLabel]="'ADMIN_USER.TABLE_SETTINGS.MOVE_DOWN' | translate: { column: label }"
+                        [ariaLabel]="'COMMON.TABLE_COLUMNS.MOVE_DOWN' | translate: { column: label }"
                         [disabled]="$last"
-                        [disabledReason]="'ADMIN_USER.TABLE_SETTINGS.LAST' | translate"
+                        [disabledReason]="'COMMON.TABLE_COLUMNS.LAST' | translate"
                         (click)="move($index, 1)"
                     />
                 </div>
@@ -33,7 +34,7 @@
         }
     </div>
     <div fdUiDialogFooter>
-        <fd-ui-button variant="ghost" (click)="reset()">{{ 'ADMIN_USER.TABLE_SETTINGS.RESET' | translate }}</fd-ui-button>
+        <fd-ui-button variant="ghost" (click)="reset()">{{ 'COMMON.TABLE_COLUMNS.RESET' | translate }}</fd-ui-button>
         <fd-ui-button variant="secondary" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</fd-ui-button>
         <fd-ui-button (click)="save()">{{ 'COMMON.SAVE' | translate }}</fd-ui-button>
     </div>

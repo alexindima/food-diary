@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
+import { FdUiTableColumnsDialogComponent } from 'fd-ui-kit';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
@@ -15,9 +16,9 @@ import { stubScrollIntoView } from '../../../../../../../src/testing/dom-testing
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminAuthService } from '../../admin-auth/contracts/admin-session';
-import { AdminUsersColumnsDialogComponent } from '../dialogs/admin-users-columns-dialog';
 import { AdminUsersFacade } from '../lib/admin-users.facade';
 import type { AdminUser, PagedResponse } from '../models/admin-user.models';
+import { ADMIN_USERS_TABLE } from '../models/admin-users-table.models';
 import { AdminUsersComponent } from './admin-users';
 
 const EXPECTED_ACTION_COUNT = 3;
@@ -229,7 +230,15 @@ describe('AdminUsersComponent table settings', () => {
         await fixture.whenStable();
         fixture.detectChanges();
 
-        expect(dialogService.open).toHaveBeenLastCalledWith(AdminUsersColumnsDialogComponent, { size: 'sm', data: initial });
+        expect(dialogService.open).toHaveBeenLastCalledWith(FdUiTableColumnsDialogComponent, {
+            size: 'sm',
+            data: {
+                title: ADMIN_USERS_TABLE.title,
+                definitions: ADMIN_USERS_TABLE.columns,
+                columns: initial,
+                defaults: ADMIN_USERS_TABLE.defaults,
+            },
+        });
         expect(component['tablePreferences'].columns()).toEqual(columns);
         expect(usersService.getUsers).toHaveBeenCalledTimes(initialLoads);
         const root = fixture.nativeElement as HTMLElement;

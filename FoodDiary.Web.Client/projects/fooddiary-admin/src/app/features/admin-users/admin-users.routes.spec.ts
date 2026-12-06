@@ -11,7 +11,7 @@ import { adminId, adminUtcInstant } from '../../shared/models/semantics/admin-me
 import { AdminAuthService } from '../admin-auth/contracts/admin-session';
 import { adminUsersRoutes } from './admin-users.routes';
 import { AdminUsersService } from './api/admin-users.service';
-import type { AdminUser, PagedResponse } from './models/admin-user.models';
+import type { AdminUser, AdminUserLoginEvent, PagedResponse } from './models/admin-user.models';
 
 const PAGE_SIZE = 20;
 const FIRST_PAGE = 1;
@@ -423,6 +423,44 @@ describe.each(historyRoutes)('History pagination $path', ({ path, filters, reque
             expect(request).toHaveBeenLastCalledWith(FIRST_PAGE, PAGE_SIZE, 'admin', filters);
         });
     });
+});
+
+it('requests sorted login events from page one with the current filters', async () => {
+    const entry: AdminUserLoginEvent = {
+        id: adminId<'login-event'>('entry-1'),
+        userId: adminId<'user'>('u1'),
+        userEmail: 'owner@example.test',
+        authProvider: 'google',
+        deviceType: 'Desktop',
+        browserName: 'Opera',
+        browserVersion: '141',
+        operatingSystem: 'Other',
+        maskedIpAddress: '192.0.2.0',
+        loggedInAtUtc: adminUtcInstant('2026-12-02T23:59:00Z'),
+    };
+    const missing = { ...entry, id: adminId<'login-event'>('entry-2'), userEmail: null, browserVersion: null, maskedIpAddress: null };
+    getLoginEvents.mockReturnValue(of({ ...EMPTY_PAGE, items: [entry, missing], totalPages: SECOND_PAGE, totalItems: TWO_PAGES_OF_ITEMS }));
+    const harness = await RouterTestingHarness.create('/users/login-activity?page=2&provider=google&search=admin');
+    await harness.fixture.whenStable();
+    const root = harness.routeNativeElement;
+    const sortByUser = root?.querySelector<HTMLButtonElement>('table th:nth-child(2) button');
+    if (root === null || sortByUser === null || sortByUser === undefined) {
+        throw new Error('Expected the User column');
+    }
+    sortByUser.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(getLoginEvents).toHaveBeenLastCalledWith(
+        FIRST_PAGE,
+        PAGE_SIZE,
+        'admin',
+        expect.objectContaining({ provider: 'google', sort: 'email-asc' }),
+    );
+    expect(root.querySelector('th[aria-sort="ascending"]')?.textContent).toContain('User');
+    const rows = root.querySelectorAll('tbody tr');
+    expect(rows[0].textContent).toContain('192.0.2.0');
+    expect(rows[0].textContent).toMatch(/Opera\s+141/u);
+    expect(rows[1].querySelector('a')?.textContent).toBe('—');
 });
 
 function inputByLabel(root: HTMLElement | null, label: string): HTMLInputElement {

@@ -1,0 +1,10 @@
+@let cell = value();
+@if ('instant' in cell) {
+    {{ cell.instant | adminUtcDateTime: 'medium' }}
+} @else if ('userId' in cell) {
+    <a queryParamsHandling="preserve" [routerLink]="['/users', cell.userId]">{{ cell.email }}</a>
+} @else if ('label' in cell) {
+    {{ cell.label | translate }} {{ cell.suffix }}
+} @else {
+    {{ cell.text }}
+}

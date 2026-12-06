@@ -36,6 +36,44 @@ public sealed class UserLoginEventRepositoryIntegrationTests(PostgresDatabaseFix
     }
 
     [RequiresDockerFact]
+    public async Task GetPagedAsync_OrdersFilteredLoginEventsBeforePaging() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var start = new DateTime(2041, 3, 28, 0, 0, 0, DateTimeKind.Utc);
+        var alpha = User.Create("login-sort-alpha@example.com", "hash");
+        var zulu = User.Create("login-sort-zulu@example.com", "hash");
+        var telegram = User.CreateTelegram(982_761, "hash");
+        UserLoginEvent first = CreateSortableEvent(zulu, start, "password", "Mobile");
+        UserLoginEvent second = CreateSortableEvent(telegram, start.AddHours(1), "telegram", device: null);
+        UserLoginEvent third = CreateSortableEvent(alpha, start.AddHours(2), "google", "Desktop");
+        context.Users.AddRange(alpha, zulu, telegram);
+        context.UserLoginEvents.AddRange(first, second, third, CreateSortableEvent(alpha, start.AddDays(1), "google", "Tablet"));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var query = new UserLoginEventQuery(context);
+        (UserLoginEventSort Sort, Guid[] Expected)[] cases = [
+            (UserLoginEventSort.LoggedInDescending, [third.Id, second.Id, first.Id]),
+            (UserLoginEventSort.LoggedInAscending, [first.Id, second.Id, third.Id]),
+            (UserLoginEventSort.EmailAscending, [third.Id, first.Id, second.Id]),
+            (UserLoginEventSort.EmailDescending, [first.Id, third.Id, second.Id]),
+            (UserLoginEventSort.ProviderAscending, [third.Id, first.Id, second.Id]),
+            (UserLoginEventSort.ProviderDescending, [second.Id, first.Id, third.Id]),
+            (UserLoginEventSort.DeviceAscending, [third.Id, first.Id, second.Id]),
+            (UserLoginEventSort.DeviceDescending, [first.Id, third.Id, second.Id]),
+        ];
+        foreach ((UserLoginEventSort sort, Guid[] expected) in cases) {
+            for (int index = 0; index < expected.Length; index++) {
+                (IReadOnlyList<UserLoginEventReadModel> items, int total) = await query.GetPagedAsync(
+                    index + 1, 1, userId: null, search: null,
+                    fromUtc: new DateTimeOffset(start), toUtc: new DateTimeOffset(start.AddDays(1)), sort: sort);
+                Assert.Equal(expected.Length, total);
+                Assert.Equal(expected[index], Assert.Single(items).Id);
+            }
+        }
+        Assert.Empty(context.ChangeTracker.Entries());
+    }
+
+    [RequiresDockerFact]
     public async Task DeleteOlderThanAsync_DeletesOnlyExpiredEventsWithinBatch() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var user = User.Create($"login-delete-{Guid.NewGuid():N}@example.com", "hash");
@@ -135,6 +173,10 @@ public sealed class UserLoginEventRepositoryIntegrationTests(PostgresDatabaseFix
         }
         Assert.Empty((await query.GetPagedAsync(page: 1, limit: 10, user.Id.Value, search: null)).Items);
     }
+
+    private static UserLoginEvent CreateSortableEvent(User user, DateTime utc, string provider, string? device) =>
+        UserLoginEvent.Create(user.Id, provider, ipAddress: null, userAgent: null, browserName: null, browserVersion: null,
+            operatingSystem: null, device, utc);
 
     private static UserLoginEvent CreateLoginEvent(
         User user,

@@ -1,3 +1,7 @@
+import type { FdUiTableColumnSetting } from 'fd-ui-kit';
+
+import type { AdminTableDefinition } from '../../../shared/table/admin-table';
+
 const SORT_ORDERS = [
     'email-asc',
     'email-desc',
@@ -13,21 +17,16 @@ export type AdminUsersSort = (typeof SORT_ORDERS)[number];
 export const DEFAULT_ADMIN_USERS_SORT: AdminUsersSort = 'registered-desc';
 
 export type AdminUsersColumnId = 'account' | 'username' | 'roles' | 'lastLogin' | 'lastActive' | 'confirmed' | 'registered';
-export type AdminUsersColumnSetting = { id: AdminUsersColumnId; visible: boolean };
+export type AdminUsersColumnSetting = FdUiTableColumnSetting<AdminUsersColumnId>;
 
-type AdminUsersColumnDefinition = {
-    label: string;
-    sort?: readonly [first: AdminUsersSort, second: AdminUsersSort];
-};
-
-export const ADMIN_USERS_COLUMNS: Readonly<Record<AdminUsersColumnId, AdminUsersColumnDefinition>> = {
-    account: { label: 'ADMIN_USER.ACCOUNT', sort: ['email-asc', 'email-desc'] },
+const COLUMNS: AdminTableDefinition<AdminUsersColumnId, AdminUsersSort>['columns'] = {
+    account: { label: 'ADMIN_USER.ACCOUNT', required: true, sorts: ['email-asc', 'email-desc'] },
     username: { label: 'ADMIN_USER.LIST.USERNAME' },
     roles: { label: 'ADMIN_USER.LIST.ROLES' },
-    lastLogin: { label: 'ADMIN_USER.LIST.LAST_LOGIN', sort: ['last-login-desc', 'last-login-asc'] },
-    lastActive: { label: 'ADMIN_USER.LAST_ACTIVE', sort: ['last-active-desc', 'last-active-asc'] },
+    lastLogin: { label: 'ADMIN_USER.LIST.LAST_LOGIN', sorts: ['last-login-desc', 'last-login-asc'] },
+    lastActive: { label: 'ADMIN_USER.LAST_ACTIVE', sorts: ['last-active-desc', 'last-active-asc'] },
     confirmed: { label: 'ADMIN_USER.CONFIRMED' },
-    registered: { label: 'ADMIN_COMMON.REGISTERED', sort: ['registered-desc', 'registered-asc'] },
+    registered: { label: 'ADMIN_COMMON.REGISTERED', sorts: ['registered-desc', 'registered-asc'] },
 };
 
 const COLUMN_IDS: readonly AdminUsersColumnId[] = ['account', 'username', 'roles', 'lastLogin', 'lastActive', 'confirmed', 'registered'];
@@ -38,6 +37,11 @@ export function parseAdminUsersSort(value: unknown): AdminUsersSort | undefined 
     return SORT_ORDERS.find(order => order === value);
 }
 
-export function parseAdminUsersColumn(value: unknown): AdminUsersColumnId | undefined {
-    return COLUMN_IDS.find(id => id === value);
-}
+export const ADMIN_USERS_TABLE: AdminTableDefinition<AdminUsersColumnId, AdminUsersSort> = {
+    id: 'accounts',
+    title: 'ADMIN_USER.TABLE_SETTINGS.TITLE',
+    columns: COLUMNS,
+    defaults: DEFAULT_ADMIN_USERS_COLUMNS,
+    defaultSort: DEFAULT_ADMIN_USERS_SORT,
+    parseSort: parseAdminUsersSort,
+};

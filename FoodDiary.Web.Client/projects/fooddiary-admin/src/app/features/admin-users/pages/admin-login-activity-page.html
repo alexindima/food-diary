@@ -17,6 +17,7 @@
         (valueChange)="secondFilter.set($event?.toString() || '')"
     />
     <fd-ui-button (click)="loginEventsPage.set(1); applyFilters()">{{ 'ADMIN_COMMON.APPLY' | translate }}</fd-ui-button>
+    <fd-ui-button variant="secondary" (click)="openColumns()">{{ 'COMMON.TABLE_COLUMNS.OPEN' | translate }}</fd-ui-button>
 </div>
 @if (loadFailed()) {
     <fd-admin-load-error (retry)="loadLoginEvents()" />
@@ -29,7 +30,10 @@
             [page]="loginEventsPage()"
             [pageSize]="pageSize"
             [totalPages]="loginEventsTotalPages()"
+            [columns]="tablePreferences.columns()"
+            [sort]="selectedSort()"
             (pageChange)="goToLoginEventsPage($event)"
+            (sortSelected)="selectSortAsync($event)"
         />
     </div>
 }

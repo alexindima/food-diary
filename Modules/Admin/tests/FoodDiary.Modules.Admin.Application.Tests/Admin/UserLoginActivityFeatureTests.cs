@@ -29,17 +29,19 @@ public sealed class UserLoginActivityFeatureTests {
                 "Desktop",
                 new DateTime(2030, 3, 28, 12, 0, 0, DateTimeKind.Utc)),
         ];
-        IUserLoginEventQuery repository = CreatePagedRepository(items, 42, out Func<(int Page, int Limit, string? Search)> getLastPaged);
+        IUserLoginEventQuery repository = CreatePagedRepository(items, 42,
+            out Func<(int Page, int Limit, string? Search, UserLoginEventSort Sort)> getLastPaged);
         GetAdminUserLoginEventsQueryHandler handler = new(RequestTestSender.Create(new GetLoginEventsQueryHandler(repository), new GetLoginDeviceSummaryQueryHandler(repository)));
 
         Result<PagedResponse<AdminUserLoginEventModel>> result = await handler.Handle(
-            new GetAdminUserLoginEventsQuery(Page: 0, Limit: 500, UserId: null, Search: "chrome"),
+            new GetAdminUserLoginEventsQuery(Page: 0, Limit: 500, UserId: null, Search: "chrome", Sort: UserLoginEventSort.DeviceDescending),
             CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal(1, getLastPaged().Page);
         Assert.Equal(20, getLastPaged().Limit);
         Assert.Equal("chrome", getLastPaged().Search);
+        Assert.Equal(UserLoginEventSort.DeviceDescending, getLastPaged().Sort);
         Assert.Equal(3, result.Value.TotalPages);
         Assert.Equal(42, result.Value.TotalItems);
         Assert.Equal("203.0.113.0", Assert.Single(result.Value.Data).MaskedIpAddress);
@@ -124,16 +126,16 @@ public sealed class UserLoginActivityFeatureTests {
     private static IUserLoginEventQuery CreatePagedRepository(
         IReadOnlyList<UserLoginEventReadModel> items,
         int totalItems,
-        out Func<(int Page, int Limit, string? Search)> getLastPaged) {
+        out Func<(int Page, int Limit, string? Search, UserLoginEventSort Sort)> getLastPaged) {
         IUserLoginEventQuery repository = Substitute.For<IUserLoginEventQuery>();
-        (int Page, int Limit, string? Search) lastPaged = (0, 0, null);
+        (int Page, int Limit, string? Search, UserLoginEventSort Sort) lastPaged = (0, 0, null, UserLoginEventSort.LoggedInDescending);
         repository
             .GetPagedAsync(
                 Arg.Do<int>(page => lastPaged.Page = page),
                 Arg.Do<int>(limit => lastPaged.Limit = limit),
                 Arg.Any<Guid?>(),
                 Arg.Do<string?>(search => lastPaged.Search = search),
-                Arg.Any<CancellationToken>())
+                Arg.Any<CancellationToken>(), sort: Arg.Do<UserLoginEventSort>(sort => lastPaged.Sort = sort))
             .Returns(Task.FromResult((items, totalItems)));
         getLastPaged = () => lastPaged;
         return repository;

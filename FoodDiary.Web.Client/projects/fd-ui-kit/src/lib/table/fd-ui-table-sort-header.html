@@ -1,0 +1,5 @@
+@if (direction() !== undefined) {
+    <fd-ui-button size="sm" variant="ghost" [icon]="icon()" (click)="fdUiSortSelected.emit()">{{ label() }}</fd-ui-button>
+} @else {
+    {{ label() }}
+}

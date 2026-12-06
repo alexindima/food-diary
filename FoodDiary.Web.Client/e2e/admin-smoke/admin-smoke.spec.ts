@@ -148,17 +148,17 @@ test.describe('admin localization', () => {
         await expect(page.getByText('Всего входов: 1')).toBeVisible();
         const table = page.getByRole('table', { name: 'История входов пользователей' });
         await expect(table.getByRole('columnheader')).toHaveText([
-            'Время входа',
-            'Пользователь',
-            'Способ входа',
-            'Устройство',
+            /Время входа/u,
+            /Пользователь/u,
+            /Способ входа/u,
+            /Устройство/u,
             'Браузер',
             'ОС',
             'IP',
         ]);
         const row = table.getByRole('row').filter({ hasText: event.userEmail });
         await expect(row.getByRole('cell')).toHaveText([
-            /^2 дек\..*21:19:09/u,
+            /^\s*2 дек\..*21:19:09/u,
             event.userEmail,
             'Пароль',
             'Компьютер',
@@ -175,6 +175,61 @@ test.describe('admin localization', () => {
         await expect(page.getByText('Всего входов: 0')).toBeVisible();
         await expect(table.getByText('Входы не найдены.')).toBeVisible();
     });
+});
+
+test('sorts Login Activity on the server and keeps the previous Accounts layout', async ({ page }) => {
+    await authenticateAdminAsync(page, 'en');
+    await mockAdminApiAsync(page);
+    await page.addInitScript(() => {
+        const key = 'fooddiary-admin.accounts.table.v1.00000000-0000-4000-8000-000000000003';
+        if (window.localStorage.getItem(key) === null) {
+            window.localStorage.setItem(
+                key,
+                JSON.stringify({
+                    columns: [
+                        { id: 'registered', visible: true },
+                        { id: 'username', visible: false },
+                    ],
+                    sort: 'registered-asc',
+                }),
+            );
+        }
+    });
+    await page.route('**/api/v1/admin/users/login-events?**', async route =>
+        route.fulfill(jsonResponse({ data: [], page: 1, limit: 20, totalItems: 21, totalPages: 2 })),
+    );
+
+    await page.goto('/users/login-activity?page=2&provider=google&search=example');
+    const table = page.getByRole('table');
+    await expect(table.getByRole('columnheader', { name: 'Logged in', exact: true })).toHaveAttribute('aria-sort', 'descending');
+    const sorted = page.waitForRequest(request => {
+        const url = new URL(request.url());
+        return url.pathname.endsWith('/login-events') && url.searchParams.get('sort') === 'email-asc';
+    });
+    await table.getByRole('button', { name: 'User', exact: true }).press('Enter');
+    const sortedRequest = await sorted;
+    expect(Object.fromEntries(new URL(sortedRequest.url()).searchParams)).toMatchObject({
+        page: '1',
+        provider: 'google',
+        search: 'example',
+        sort: 'email-asc',
+    });
+
+    await page.getByRole('button', { name: 'Configure columns' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Login activity table columns' });
+    await dialog.getByText('Browser', { exact: true }).click();
+    await dialog.getByRole('button', { name: 'Move User up' }).click();
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(table.getByRole('columnheader', { name: 'Browser' })).toHaveCount(0);
+    await page.goto('/users/login-activity');
+    await expect(table.getByRole('columnheader').first()).toHaveAttribute('aria-sort', 'ascending');
+    await expect(table.getByRole('columnheader', { name: 'Browser' })).toHaveCount(0);
+
+    await page.goto('/users?loginSort=email-asc');
+    await expect(table.getByRole('columnheader').first()).toHaveAttribute('aria-sort', 'ascending');
+    await expect(table.getByRole('columnheader').first()).toContainText('Registered');
+    await expect(table.getByRole('columnheader', { name: 'Username' })).toHaveCount(0);
 });
 
 test.describe('admin localization in a Russian browser', () => {

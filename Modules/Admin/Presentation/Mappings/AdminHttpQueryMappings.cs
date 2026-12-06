@@ -16,6 +16,7 @@ using FoodDiary.Modules.Admin.Application.Queries.GetAdminMailInboxMessages;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminUser;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminUserRoleAudit;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminUserLoginEvents;
+using FoodDiary.Modules.Identity.Contracts.Authentication.Models;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminUserLoginSummary;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminUsers;
 using FoodDiary.Modules.Users.Contracts.Common;
@@ -130,9 +131,21 @@ public static class AdminHttpQueryMappings {
 
     extension(GetAdminUserLoginEventsHttpQuery query) {
         public GetAdminUserLoginEventsQuery ToQuery() {
-            return new GetAdminUserLoginEventsQuery(query.Page, query.Limit, query.UserId, query.Search, query.FromUtc, query.ToUtc, query.Provider, query.Device);
+            return new GetAdminUserLoginEventsQuery(
+                query.Page, query.Limit, query.UserId, query.Search, query.FromUtc, query.ToUtc, query.Provider, query.Device, ResolveLoginEventSort(query.Sort));
         }
     }
+
+    private static UserLoginEventSort ResolveLoginEventSort(string? sort) => sort?.ToLowerInvariant() switch {
+        GetAdminUserLoginEventsHttpQuery.LoggedInAscending => UserLoginEventSort.LoggedInAscending,
+        GetAdminUserLoginEventsHttpQuery.EmailAscending => UserLoginEventSort.EmailAscending,
+        GetAdminUserLoginEventsHttpQuery.EmailDescending => UserLoginEventSort.EmailDescending,
+        GetAdminUserLoginEventsHttpQuery.ProviderAscending => UserLoginEventSort.ProviderAscending,
+        GetAdminUserLoginEventsHttpQuery.ProviderDescending => UserLoginEventSort.ProviderDescending,
+        GetAdminUserLoginEventsHttpQuery.DeviceAscending => UserLoginEventSort.DeviceAscending,
+        GetAdminUserLoginEventsHttpQuery.DeviceDescending => UserLoginEventSort.DeviceDescending,
+        _ => UserLoginEventSort.LoggedInDescending,
+    };
 
     extension(GetAdminUserLoginSummaryHttpQuery query) {
         public GetAdminUserLoginSummaryQuery ToQuery() {

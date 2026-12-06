@@ -16,17 +16,13 @@ import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/
 import { adminPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, adminQueryValue, firstAdminQueryValue } from '../../../shared/period/admin-query';
+import { applyAdminTableSortAsync, createAdminTableColumnsDialog } from '../../../shared/table/admin-table';
+import { createAdminTablePreferences } from '../../../shared/table/admin-table-preferences';
+import { AdminAuthService } from '../../admin-auth/contracts/admin-session';
 import { AdminUserCreateDialogComponent } from '../dialogs/admin-user-create-dialog';
-import { AdminUsersColumnsDialogComponent } from '../dialogs/admin-users-columns-dialog';
 import { AdminUsersFacade } from '../lib/admin-users.facade';
-import { AdminUsersTablePreferences } from '../lib/admin-users-table-preferences';
 import type { AdminUser, AdminUserStatusFilter, PagedResponse } from '../models/admin-user.models';
-import {
-    type AdminUsersColumnSetting,
-    type AdminUsersSort,
-    DEFAULT_ADMIN_USERS_SORT,
-    parseAdminUsersSort,
-} from '../models/admin-users-table.models';
+import { ADMIN_USERS_TABLE, type AdminUsersSort, DEFAULT_ADMIN_USERS_SORT, parseAdminUsersSort } from '../models/admin-users-table.models';
 import { AdminUsersTableComponent } from './admin-users-table';
 
 const ADMIN_USERS_PAGE_SIZE = 20;
@@ -63,7 +59,6 @@ function adminUserStatus(value: string | null): AdminUserStatusFilter {
     ],
     templateUrl: './admin-users.html',
     styleUrl: './admin-users.scss',
-    providers: [AdminUsersTablePreferences],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminUsersComponent {
@@ -72,7 +67,9 @@ export class AdminUsersComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
-    protected readonly tablePreferences = inject(AdminUsersTablePreferences);
+    private readonly auth = inject(AdminAuthService);
+    protected readonly tablePreferences = createAdminTablePreferences(ADMIN_USERS_TABLE, () => this.auth.getUserId());
+    protected readonly openColumns = createAdminTableColumnsDialog(ADMIN_USERS_TABLE, this.tablePreferences);
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly search = input(undefined, { transform: firstAdminQueryValue });
     public readonly status = input(undefined, { transform: firstAdminQueryValue });
@@ -205,36 +202,7 @@ export class AdminUsersComponent {
     }
 
     protected async selectSortAsync(sort: AdminUsersSort): Promise<void> {
-        const applied = await this.router.navigate([], {
-            relativeTo: this.route,
-            queryParamsHandling: 'merge',
-            queryParams: { sort, page: null },
-        });
-        if (applied && this.route.snapshot.queryParamMap.get('sort') === sort) {
-            this.tablePreferences.saveSort(sort);
-        }
-    }
-
-    protected openColumns(): void {
-        const dialogRef = this.dialogService.open<
-            AdminUsersColumnsDialogComponent,
-            readonly AdminUsersColumnSetting[],
-            readonly AdminUsersColumnSetting[]
-        >(AdminUsersColumnsDialogComponent, {
-            size: 'sm',
-            data: this.tablePreferences.columns(),
-        });
-        const unregisterCleanup = this.destroyRef.onDestroy(() => {
-            dialogRef.close();
-        });
-        dialogRef
-            .afterClosed()
-            .pipe(takeUntilDestroyed(this.destroyRef), finalize(unregisterCleanup))
-            .subscribe(columns => {
-                if (columns !== undefined) {
-                    this.tablePreferences.saveColumns(columns);
-                }
-            });
+        return applyAdminTableSortAsync(this.router, this.route, sort, this.tablePreferences.saveSort);
     }
 
     protected openCreate(): void {

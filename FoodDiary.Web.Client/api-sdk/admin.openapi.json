@@ -14692,6 +14692,23 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "Sort",
+                        "schema": {
+                            "enum": [
+                                "logged-in-asc",
+                                "logged-in-desc",
+                                "email-asc",
+                                "email-desc",
+                                "provider-asc",
+                                "provider-desc",
+                                "device-asc",
+                                "device-desc"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,

@@ -8,7 +8,8 @@ public interface IUserLoginEventReadRepository {
         int limit,
         Guid? userId,
         string? search,
-        CancellationToken cancellationToken = default, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, string? provider = null, string? device = null);
+        CancellationToken cancellationToken = default, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null,
+        string? provider = null, string? device = null, UserLoginEventSort sort = UserLoginEventSort.LoggedInDescending);
 
     Task<IReadOnlyList<UserLoginDeviceSummaryModel>> GetDeviceSummaryAsync(
         DateTime? fromUtc,

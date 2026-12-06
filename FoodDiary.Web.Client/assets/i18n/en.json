@@ -304,7 +304,15 @@
         "REMOVE_FILTER": "Remove filter: {{filter}}",
         "RESET_FILTERS": "Reset all",
         "SKIP_TO_MAIN_CONTENT": "Skip to main content",
-        "CLOSE_NOTIFICATION": "Close notification"
+        "CLOSE_NOTIFICATION": "Close notification",
+        "TABLE_COLUMNS": {
+            "OPEN": "Configure columns",
+            "MOVE_UP": "Move {{column}} up",
+            "MOVE_DOWN": "Move {{column}} down",
+            "FIRST": "This is the first column",
+            "LAST": "This is the last column",
+            "RESET": "Reset columns"
+        }
     },
     "PAGINATION": {
         "LABEL": "Pagination",
@@ -2039,16 +2047,12 @@
                 "MOBILE": "Mobile",
                 "TABLET": "Tablet"
             },
-            "OTHER_CLIENT": "Other"
+            "OTHER_CLIENT": "Other",
+            "IP": "IP",
+            "COLUMN_SETTINGS": "Login activity table columns"
         },
         "TABLE_SETTINGS": {
-            "OPEN": "Configure columns",
-            "TITLE": "Account table columns",
-            "MOVE_UP": "Move {{column}} up",
-            "MOVE_DOWN": "Move {{column}} down",
-            "FIRST": "This is the first column",
-            "LAST": "This is the last column",
-            "RESET": "Reset columns"
+            "TITLE": "Account table columns"
         }
     },
     "ADMIN_USER_PREMIUM": {

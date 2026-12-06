@@ -118,12 +118,17 @@
           "path": "docs/BACKEND_MODULE_MAP.md",
           "sha256": "ae906e398791f446dacee973a09164ae9074c2ea03c60f6529cbea5ea0c6af42",
           "reviewReason": "The backend module map adds MCP transport hosted in FoodDiary.Web.Api. The page describes the same composition roots and module-owned boundaries."
+        },
+        {
+          "path": "FoodDiary.ReadModel.Composition/AGENTS.md",
+          "sha256": "43a602429458c0aa6856104f3690b7a5ad4bcfe29efa15c91fb3320529e7009a",
+          "reviewReason": "Login Activity adds SQL ordering of the existing read-only projection before pagination. The inner join, filters and UTC bounds are preserved and PostgreSQL tests passed."
         }
       ],
-      "reason": "The backend module map adds MCP transport hosted in FoodDiary.Web.Api. The page describes the same composition roots and module-owned boundaries.",
-      "baseRef": "b4a5cfa2be194b99b98052ca5f1549c7d6e44661",
-      "gitHead": "b4a5cfa2be194b99b98052ca5f1549c7d6e44661",
-      "reviewedAtUtc": "2026-11-17T18:41:03.2289393Z"
+      "reason": "Login Activity adds SQL ordering of the existing read-only projection before pagination. The inner join, filters and UTC bounds are preserved and PostgreSQL tests passed.",
+      "baseRef": "HEAD",
+      "gitHead": "498e80e74cc5216f5957d8e49ae2e14c0519ee8a",
+      "reviewedAtUtc": "2026-12-06T12:27:48.7003102Z"
     },
     {
       "pageId": "system.architecture",
@@ -142,14 +147,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "a09fdbbd85d243c5b28ff11a770050017c79976e07b288a1fed1020480ad33f5",
-          "reviewReason": "Reviewed private Admin MCP tool registration, dedicated OAuth scopes, QA account confirmation and additive persistence, aggregate reports, and how the deployment composes the smoke probe. The API contract snapshots passed. The private confirmation routes use the existing Admin browser checks and antiforgery."
+          "sha256": "0a9a68ec84471f8b0fe340a6ae3e0b5280272642441e927190973537e36311fa",
+          "reviewReason": "Admin Presentation reads the Identity-owned UserLoginEventSort contract. The explicit reference uses the owner Contracts project and grants no access to Identity application, persistence or writes."
         }
       ],
-      "reason": "Reviewed private Admin MCP tool registration, dedicated OAuth scopes, QA account confirmation and additive persistence, aggregate reports, and how the deployment composes the smoke probe. The API contract snapshots passed. The private confirmation routes use the existing Admin browser checks and antiforgery.",
-      "baseRef": "8e0ede0a792acb83e4c2e892534ae99272d211c4",
-      "gitHead": "8e0ede0a792acb83e4c2e892534ae99272d211c4",
-      "reviewedAtUtc": "2026-11-29T07:12:44.8312742Z"
+      "reason": "Admin Presentation reads the Identity-owned UserLoginEventSort contract. The explicit reference uses the owner Contracts project and grants no access to Identity application, persistence or writes.",
+      "baseRef": "HEAD",
+      "gitHead": "498e80e74cc5216f5957d8e49ae2e14c0519ee8a",
+      "reviewedAtUtc": "2026-12-06T12:27:49.5831076Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -435,14 +440,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "685acd495f1afb51ed3c4be2e442005e8d21c47ec3787a8a5e1eef284ad440dd",
-          "reviewReason": "The Accounts endpoint adds one optional enumerated sort query parameter. The default registration order and existing response shape remain compatible. The real-host SDK export and OpenAPI compatibility comparison passed."
+          "sha256": "a34eec9983c73132f0500c69b652da7da2fbe3c2545ecae2a686f4a214a91988",
+          "reviewReason": "The actual Admin OpenAPI and generated SDK add one optional enumerated sort parameter to login-events. The default order and response shape are preserved. The real-host SDK drift check passed."
         }
       ],
-      "reason": "The Accounts endpoint adds one optional enumerated sort query parameter. The default registration order and existing response shape remain compatible. The real-host SDK export and OpenAPI compatibility comparison passed.",
+      "reason": "The actual Admin OpenAPI and generated SDK add one optional enumerated sort parameter to login-events. The default order and response shape are preserved. The real-host SDK drift check passed.",
       "baseRef": "HEAD",
-      "gitHead": "dfdf293104b30aed811a5d815e9628463790d821",
-      "reviewedAtUtc": "2026-12-06T10:05:41.4433677Z"
+      "gitHead": "498e80e74cc5216f5957d8e49ae2e14c0519ee8a",
+      "reviewedAtUtc": "2026-12-06T12:27:51.1933304Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -471,14 +476,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "a09fdbbd85d243c5b28ff11a770050017c79976e07b288a1fed1020480ad33f5",
-          "reviewReason": "Reviewed the Admin to Billing contract dependency, QA SQL projection and reviewed persistence capabilities against the updated architecture index and targeted architecture checks."
+          "sha256": "0a9a68ec84471f8b0fe340a6ae3e0b5280272642441e927190973537e36311fa",
+          "reviewReason": "Updated the exact dependency matrix for the Admin Presentation to Identity Contracts reference used by login event sort mapping. No project or reverse dependency was introduced."
         }
       ],
-      "reason": "The merged architecture index adds PublicInstallInstructionsComponent to the frontend inventory and candidate counts. Backend dependency, contract, and cycle summaries remain unchanged. The guide already treats frontend index candidates as investigation leads.",
-      "baseRef": "7764bb1ecf9810960ebfccbca287a8dfddf14559",
-      "gitHead": "0f044133ca240ff0d11341ad78606dd9d7c08324",
-      "reviewedAtUtc": "2026-12-03T09:26:55.1428774Z"
+      "reason": "Updated the exact dependency matrix for the Admin Presentation to Identity Contracts reference used by login event sort mapping. No project or reverse dependency was introduced.",
+      "baseRef": "HEAD",
+      "gitHead": "498e80e74cc5216f5957d8e49ae2e14c0519ee8a",
+      "reviewedAtUtc": "2026-12-06T12:27:50.3509423Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

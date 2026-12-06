@@ -248,8 +248,8 @@ describe('AdminUsersService', () => {
         expect(diaryActivity).toEqual({ mealCount: 0, activeDayCount: 0, lastMealAddedAtUtc: null });
     });
 
-    it('should filter login events by user id', () => {
-        service.getLoginEvents(LOGIN_EVENTS_PAGE, LOGIN_EVENTS_LIMIT, null, { userId: 'u1' }).subscribe(result => {
+    it('sends a single server sort while filtering login events by user id', () => {
+        service.getLoginEvents(LOGIN_EVENTS_PAGE, LOGIN_EVENTS_LIMIT, null, { userId: 'u1', sort: 'device-desc' }).subscribe(result => {
             expect(result.items).toEqual([]);
         });
 
@@ -261,6 +261,7 @@ describe('AdminUsersService', () => {
                 r.params.get('userId') === 'u1',
         );
         expect(req.request.method).toBe('GET');
+        expect(req.request.params.getAll('sort')).toEqual(['device-desc']);
         req.flush({
             data: [],
             page: LOGIN_EVENTS_PAGE,
