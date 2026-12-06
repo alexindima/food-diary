@@ -172,19 +172,14 @@ internal static class RecipePluginConsentPage {
         string hint = (admin, russian) switch {
             (true, true) => $"Подключить Codex можно в течение {confirmationMinutes} минут после входа в FoodDiary " +
                 "под разрешённой учётной записью администратора с паролем или через Google. " +
-                "Если ты уже вошёл, выйди из аккаунта, войди снова и обнови эту страницу.",
+                "Если ты уже вошёл, выйди из аккаунта и войди снова. Затем вернись на эту вкладку, обнови её и нажми «Разрешить».",
             (true, false) => $"You can connect Codex for up to {confirmationMinutes} minutes after signing in to FoodDiary " +
                 "with the authorized administrator account using your password or Google. " +
-                "If you are already signed in, sign out, sign in again, and reload this page.",
+                "If you are already signed in, sign out and sign in again. Then return to this tab, reload it, and select Allow.",
             (false, true) => "После входа обнови эту страницу.",
             _ => "After signing in, reload this page.",
         };
-        string action = (admin, russian) switch {
-            (true, true) => "Открыть FoodDiary",
-            (true, false) => "Open FoodDiary",
-            (false, true) => "Войти в FoodDiary",
-            _ => "Sign in to FoodDiary",
-        };
+        string action = russian ? "Войти в FoodDiary" : "Sign in to FoodDiary";
         Uri signIn = new(webOrigin, "/?auth=login");
         StringBuilder page = Open(russian, admin: admin);
         page.Append("<a class=\"button primary standalone-action\" target=\"_blank\" rel=\"noopener noreferrer\" href=\"")

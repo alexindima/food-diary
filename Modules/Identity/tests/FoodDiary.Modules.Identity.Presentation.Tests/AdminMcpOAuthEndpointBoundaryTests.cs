@@ -90,6 +90,12 @@ public sealed class AdminMcpOAuthEndpointBoundaryTests {
             () => Assert.Contains(expectedHint, html, StringComparison.Ordinal),
             () => Assert.Contains("https://app.example.test/?auth=login", html, StringComparison.Ordinal),
             () => Assert.DoesNotContain("<form", html, StringComparison.Ordinal));
+        if (admin) {
+            bool russian = string.Equals(language, "ru", StringComparison.Ordinal);
+            Assert.Multiple(
+                () => Assert.Contains(russian ? "Войти в FoodDiary" : "Sign in to FoodDiary", html, StringComparison.Ordinal),
+                () => Assert.Contains(russian ? "обнови её и нажми «Разрешить»" : "reload it, and select Allow", html, StringComparison.Ordinal));
+        }
         await AssertForbiddenAsync(authentication, post, Errors.AccessDenied);
         await authentication.DidNotReceive().SignInAsync(Arg.Any<HttpContext>(), ServerScheme, Arg.Any<ClaimsPrincipal>(), Arg.Any<AuthenticationProperties>());
     }

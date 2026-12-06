@@ -743,8 +743,13 @@ callback_port = 38107
 Run `codex mcp login fooddiary-admin` after a fresh password or Google sign-in
 on the main FoodDiary site with the configured administrator account. If the
 consent screen asks you to sign in again, sign out of the main site, sign back
-in, and reload the consent screen. The OAuth grant lasts up to one hour and
-depends on that browser session. For prepared changes, open the link
+in, and reload the consent screen to choose Allow. Codex keeps the MCP
+configuration after connecting. It can refresh five-minute access tokens
+while the original Admin MCP grant is valid. The grant expires one hour after
+consent and can end earlier if the linked browser session is revoked or the
+account loses administrative access. When access ends, reconnect
+`fooddiary-admin` in Codex or run `codex mcp login fooddiary-admin` again.
+For prepared changes, open the link
 from Codex in the admin site, check the details, and confirm in the admin
 session. The deadline is ten minutes for Premium and deactivation. Premium
 preparation accepts an explicit future timestamp and creates or extends the
@@ -762,6 +767,15 @@ set on startup. Restore it before restarting an earlier API after rollback.
   today in `Asia/Tbilisi`. Pass `timeZoneId` to
   choose another zone. The result includes the inclusive start and exclusive end
   in UTC. A current-day result is partial.
+- `get_registration_conversion` uses the same local dates and retained
+  accounts. It reports how many accounts have confirmed email, made a
+  positive completed Premium payment since registering, started a trial, or
+  still have an active manual Premium grant. Each metric counts users and the
+  groups can overlap. The registration dates select the cohort. Payment and
+  trial activity is observed through the reported `observedAtUtc`, including
+  activity after the registration dates. Paid conversion is the paying-user
+  fraction from 0 to 1, or null when there are no registrations. This read-only
+  tool uses the existing `admin:reports:read` scope and returns aggregates.
 - `get_account_support_summary` returns one account's active and email
   confirmation status, role-based access, manual grant, trial, and subscription
   status by exact email.

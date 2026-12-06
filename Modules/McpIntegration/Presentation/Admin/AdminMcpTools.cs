@@ -10,6 +10,7 @@ using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpAccountSupport;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpAuditStatus;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpOperation;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpQaAccount;
+using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminRegistrationConversion;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminRegistrationStats;
 using FoodDiary.Modules.Admin.Contracts.Queries.LookupAdminMcpUser;
 using FoodDiary.Modules.Admin.Contracts.Queries.RunAdminDashboardSmoke;
@@ -29,6 +30,7 @@ public sealed class AdminMcpTools(ISender sender, IHttpContextAccessor http, Adm
     private const string StatusTool = "get_admin_operation_status";
     private const string AccountSupportTool = "get_account_support_summary";
     private const string RegistrationStatsTool = "get_registration_stats";
+    private const string RegistrationConversionTool = "get_registration_conversion";
     private const string AuditStatusTool = "get_production_audit_status";
     private const string DashboardSmokeTool = "run_dashboard_smoke_check";
     private const string PrepareQaAccountTool = "prepare_qa_account_creation";
@@ -86,6 +88,20 @@ public sealed class AdminMcpTools(ISender sender, IHttpContextAccessor http, Adm
         return result.IsSuccess ? Reply(result.Value) : Error(result.Error.Message);
     }
 
+    [McpServerTool(Name = RegistrationConversionTool, Title = "Report registration and Premium conversion", ReadOnly = true, OpenWorld = false)]
+    [Description("Report aggregate counts for retained accounts registered in the inclusive local date range, excluding Admin MCP QA accounts. " +
+        "Counts email confirmations, distinct users with a positive completed Premium payment after registration, trial starts, and active manual Premium grants. " +
+        "Payments and trial starts are observed through now, even after the registration period. Groups can overlap. " +
+        "Paid conversion rate is a fraction from 0 to 1, or null for an empty cohort. Omit dates for today.")]
+    public async Task<CallToolResult> GetRegistrationConversionAsync(
+        [Description("First registration date, YYYY-MM-DD.")] DateOnly? from = null,
+        [Description("Last registration date, YYYY-MM-DD. A single supplied date counts that day.")] DateOnly? to = null,
+        [Description("IANA time zone. Defaults to Asia/Tbilisi.")] string? timeZoneId = null,
+        CancellationToken cancellationToken = default) {
+        Result<AdminRegistrationConversionModel> result = await sender.Send(new GetAdminRegistrationConversionQuery(from, to, timeZoneId), cancellationToken);
+        return result.IsSuccess ? Reply(result.Value) : Error(result.Error.Message);
+    }
+
     [McpServerTool(Name = AuditStatusTool, Title = "Get production audit status", ReadOnly = true, OpenWorld = false)]
     [Description("Report the latest registered production log audit, its coverage, freshness, and finding count.")]
     public async Task<CallToolResult> GetProductionAuditStatusAsync(CancellationToken cancellationToken) =>
@@ -111,7 +127,7 @@ public sealed class AdminMcpTools(ISender sender, IHttpContextAccessor http, Adm
         DeactivateTool => AdminMcpAccess.DeactivateUserScope,
         PremiumTool => AdminMcpAccess.WritePremiumScope,
         AccountSupportTool => AdminMcpAccess.ReadSupportScope,
-        RegistrationStatsTool or AuditStatusTool => AdminMcpAccess.ReadReportsScope,
+        RegistrationStatsTool or RegistrationConversionTool or AuditStatusTool => AdminMcpAccess.ReadReportsScope,
         DashboardSmokeTool => AdminMcpAccess.RunSmokeScope,
         PrepareQaAccountTool or QaAccountStatusTool => AdminMcpAccess.CreateQaAccountScope,
         _ => null,

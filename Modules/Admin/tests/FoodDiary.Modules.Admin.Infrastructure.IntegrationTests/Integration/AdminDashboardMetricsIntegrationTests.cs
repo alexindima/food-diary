@@ -74,6 +74,61 @@ public sealed class AdminDashboardMetricsIntegrationTests(PostgresDatabaseFixtur
         Assert.Empty(context.ChangeTracker.Entries());
     }
 
+    [RequiresDockerFact]
+    public async Task RegistrationConversion_CountsRetainedCohortSignalsOncePerUserThroughObservation() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        DateTime start = new(2031, 3, 1, 20, 0, 0, DateTimeKind.Utc);
+        DateTime end = start.AddDays(1);
+        DateTime observedAt = end.AddDays(1);
+        User payer = AddRegistration(context, start);
+        payer.SetEmailConfirmed(isConfirmed: true);
+        payer.StartPremiumTrial(start.AddMinutes(1), TimeSpan.FromHours(1));
+        User trial = AddRegistration(context, start.AddMinutes(1));
+        trial.SetEmailConfirmed(isConfirmed: true);
+        trial.StartPremiumTrial(observedAt, TimeSpan.FromDays(1));
+        trial.SetManualPremiumGrant(observedAt, "Expired at observation");
+        User manual = AddRegistration(context, end.AddSeconds(-1));
+        manual.SetManualPremiumGrant(observedAt.AddDays(1), "Support");
+        User softDeleted = AddRegistration(context, end.AddMinutes(-1));
+        softDeleted.SetManualPremiumGrant(observedAt.AddDays(1), "Historical");
+        softDeleted.MarkDeleted(observedAt);
+
+        User qa = AddRegistration(context, start.AddMinutes(1));
+        qa.SetEmailConfirmed(isConfirmed: true);
+        qa.StartPremiumTrial(start.AddMinutes(1), TimeSpan.FromDays(1));
+        var reservation = AdminMcpQaAccount.Reserve(1, payer.Id, new DateTimeOffset(start));
+        reservation.Apply(qa.Id, new DateTimeOffset(start.AddMinutes(1)));
+        context.Add(reservation);
+        User before = AddRegistration(context, start.AddSeconds(-1));
+        User after = AddRegistration(context, end);
+        var systemOwner = User.CreateSystemContentOwner();
+        context.Users.Add(systemOwner);
+        context.Entry(systemOwner).Property(item => item.CreatedOnUtc).CurrentValue = start;
+
+        context.BillingPayments.AddRange(
+            Payment(payer.Id, end.AddHours(1), "USD", 10),
+            Payment(payer.Id, observedAt, "XTR", 20),
+            Payment(trial.Id, end, "USD", 0),
+            Payment(trial.Id, end, "USD", 15, "failed"),
+            Payment(trial.Id, end, "USD", 10, kind: BillingPaymentKinds.Refund),
+            Payment(manual.Id, start, "USD", 10),
+            Payment(softDeleted.Id, observedAt.AddSeconds(1), "USD", 10),
+            Payment(qa.Id, end, "USD", 10),
+            Payment(before.Id, end, "USD", 10),
+            Payment(after.Id, end, "USD", 10));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        var reader = new AdminDashboardMetricsReader(context);
+
+        AdminRegistrationConversionCounts counts = await reader.GetRegistrationConversionAsync(start, end, observedAt, CancellationToken.None);
+        AdminRegistrationConversionCounts empty = await reader.GetRegistrationConversionAsync(
+            observedAt.AddDays(1), observedAt.AddDays(2), observedAt.AddDays(2), CancellationToken.None);
+
+        Assert.Equal(new AdminRegistrationConversionCounts(4, 2, 1, 2, 1), counts);
+        Assert.Equal(new AdminRegistrationConversionCounts(0, 0, 0, 0, 0), empty);
+        Assert.Empty(context.ChangeTracker.Entries());
+    }
+
     private static User AddRegistration(FoodDiaryDbContext context, DateTime registeredAtUtc) {
         var user = User.Create($"dashboard-{Guid.NewGuid():N}@example.com", "hash");
         context.Users.Add(user);
@@ -81,9 +136,10 @@ public sealed class AdminDashboardMetricsIntegrationTests(PostgresDatabaseFixtur
         return user;
     }
 
-    private static BillingPayment Payment(UserId userId, DateTime occurred, string currency, decimal amount, string status = "completed") =>
+    private static BillingPayment Payment(UserId userId, DateTime occurred, string currency, decimal amount,
+        string status = "completed", string kind = BillingPaymentKinds.Transaction) =>
         BillingPayment.Create(userId, billingSubscriptionId: null, provider: "paddle", externalPaymentId: Guid.NewGuid().ToString(),
             externalCustomerId: null, externalSubscriptionId: null, externalPaymentMethodId: null, externalPriceId: null, plan: null,
-            status, kind: BillingPaymentKinds.Transaction, amount, currency, currentPeriodStartUtc: null, currentPeriodEndUtc: null,
+            status, kind, amount, currency, currentPeriodStartUtc: null, currentPeriodEndUtc: null,
             webhookEventId: null, providerMetadataJson: null, occurredAtUtc: occurred);
 }

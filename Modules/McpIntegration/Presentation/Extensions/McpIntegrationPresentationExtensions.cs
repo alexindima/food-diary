@@ -94,7 +94,15 @@ public static class McpIntegrationPresentationExtensions {
     private static void Challenge(HttpContext context, Uri issuer, bool isAdmin) {
         string metadata = isAdmin ? AdminMcpAccess.ResourceMetadataPath : RecipePluginAccess.ResourceMetadataPath;
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        context.Response.Headers.WWWAuthenticate = "Bearer resource_metadata=\"" + new Uri(issuer, metadata).AbsoluteUri + "\"";
+        string challenge = "Bearer resource_metadata=\"" + new Uri(issuer, metadata).AbsoluteUri + "\"";
+        if (isAdmin) {
+            context.Response.Headers.CacheControl = "no-store";
+            if (context.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)) {
+                challenge += ", error=\"invalid_token\", error_description=\"FoodDiary Admin MCP access expired or is no longer valid. " +
+                    "Reconnect fooddiary-admin in Codex.\"";
+            }
+        }
+        context.Response.Headers.WWWAuthenticate = challenge;
     }
 
     private static async ValueTask<CallToolResult> FilterCallAsync(

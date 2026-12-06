@@ -225,7 +225,7 @@ public static class RecipePluginOAuthEndpoints {
         if (!grant.Succeeded || grant.Principal is not { } principal ||
             principal.GetResources() is not [string resource] || !string.Equals(resource, admin.Resource.AbsoluteUri, StringComparison.Ordinal) ||
             !await authorization.IsCurrentGrantAsync(principal, context.RequestAborted)) {
-            return Reject(Errors.InvalidGrant);
+            return Reject(Errors.InvalidGrant, "Sign in to FoodDiary again and reconnect fooddiary-admin in Codex.");
         }
         return HttpResults.SignIn(principal, authenticationScheme: Scheme);
     }
@@ -245,8 +245,9 @@ public static class RecipePluginOAuthEndpoints {
     private static bool IsWriteScope(string scope) =>
         scope is RecipePluginAccess.RecipeScope or RecipePluginAccess.ShoppingListScope;
 
-    private static IResult Reject(string error) => HttpResults.Forbid(new AuthenticationProperties(new Dictionary<string, string?>(StringComparer.Ordinal) {
+    private static IResult Reject(string error, string? description = null) => HttpResults.Forbid(new AuthenticationProperties(new Dictionary<string, string?>(StringComparer.Ordinal) {
         [OpenIddictServerAspNetCoreConstants.Properties.Error] = error,
+        [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = description,
     }), [Scheme]);
 
     private static IResult ReplyHtml(HttpContext context, string html, bool isRedirectPage = false) {

@@ -41,6 +41,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
             () => Assert.Equal(HttpStatusCode.Unauthorized, challenge.StatusCode),
             () => Assert.Contains(new Uri(AdminOrigin, AdminMcpAccess.ResourceMetadataPath).AbsoluteUri,
                 challenge.Headers.WwwAuthenticate.ToString(), StringComparison.Ordinal),
+            () => Assert.DoesNotContain("invalid_token", challenge.Headers.WwwAuthenticate.ToString(), StringComparison.Ordinal),
             () => Assert.Equal(Resource.AbsoluteUri, resource.GetProperty("resource").GetString()),
             () => Assert.Equal(AdminOrigin.AbsoluteUri, authorizationServer),
             () => Assert.Equal(AdminMcpAccess.Scopes, resource.GetProperty("scopes_supported").EnumerateArray().Select(scope => scope.GetString()), StringComparer.Ordinal),
@@ -93,7 +94,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
         JsonElement tools = await ReadMcpResultAsync(listResponse);
         Assert.Equal(new[] {
                 LookupTool, "get_account_support_summary", "get_admin_operation_status", "get_production_audit_status",
-                "get_qa_account_operation_status", "get_registration_stats", "prepare_manual_premium_extension",
+                "get_qa_account_operation_status", "get_registration_conversion", "get_registration_stats", "prepare_manual_premium_extension",
                 "prepare_qa_account_creation", "prepare_user_deactivation", "run_dashboard_smoke_check",
             },
             tools.GetProperty("tools").EnumerateArray().Select(tool => tool.GetProperty("name").GetString()).Order(StringComparer.Ordinal), StringComparer.Ordinal);
@@ -110,6 +111,16 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
             () => Assert.True(rejectedTool.GetProperty("isError").GetBoolean()));
 
         await CheckExpandedReadToolsAsync(oauth, access, target);
+        JsonElement limited = await ConnectAsync(operatorBrowser, oauth, AdminMcpAccess.ReadUsersScope,
+            browserNavigation: true, AdminMcpAccess.ClientId, Callback, Resource);
+        string limitedAccess = limited.GetProperty("access_token").GetString()!;
+        using HttpRequestMessage limitedList = CreateMcpRequest(limitedAccess, "tools/list", new { _meta = McpClientMetadata() }, AdminMcpAccess.ResourcePath);
+        using HttpResponseMessage limitedListResponse = await oauth.SendAsync(limitedList);
+        JsonElement limitedTools = await ReadMcpResultAsync(limitedListResponse);
+        Assert.DoesNotContain(limitedTools.GetProperty("tools").EnumerateArray(),
+            tool => string.Equals(tool.GetProperty("name").GetString(), "get_registration_conversion", StringComparison.Ordinal));
+        using HttpResponseMessage limitedReport = await SendMcpAsync(oauth, limitedAccess, "get_registration_conversion", new { }, AdminMcpAccess.ResourcePath);
+        Assert.True((await ReadMcpResultAsync(limitedReport)).GetProperty("isError").GetBoolean());
 
         using HttpResponseMessage refresh = await RefreshAdminAsync(oauth, grant.GetProperty("refresh_token").GetString()!);
         Assert.Equal(HttpStatusCode.OK, refresh.StatusCode);
@@ -121,8 +132,11 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
         JsonElement refreshError = await lostRefresh.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Multiple(
             () => Assert.Equal(HttpStatusCode.Unauthorized, lostAccess.StatusCode),
+            () => Assert.Contains("invalid_token", lostAccess.Headers.WwwAuthenticate.ToString(), StringComparison.Ordinal),
+            () => Assert.Contains("Reconnect fooddiary-admin in Codex.", lostAccess.Headers.WwwAuthenticate.ToString(), StringComparison.Ordinal),
             () => Assert.Equal(HttpStatusCode.BadRequest, lostRefresh.StatusCode),
-            () => Assert.Equal("invalid_grant", refreshError.GetProperty("error").GetString()));
+            () => Assert.Equal("invalid_grant", refreshError.GetProperty("error").GetString()),
+            () => Assert.Contains("reconnect fooddiary-admin in Codex", refreshError.GetProperty("error_description").GetString(), StringComparison.Ordinal));
     }
 
     private static async Task CheckExpandedReadToolsAsync(HttpClient oauth, string access, CookieIdentity target) {
@@ -132,6 +146,9 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
         using HttpResponseMessage statsResponse = await SendMcpAsync(oauth, access, "get_registration_stats",
             new { from = "2025-01-01", to = "2025-01-01", timeZoneId = "Asia/Tbilisi" }, AdminMcpAccess.ResourcePath);
         JsonElement stats = (await ReadMcpResultAsync(statsResponse)).GetProperty("structuredContent");
+        using HttpResponseMessage conversionResponse = await SendMcpAsync(oauth, access, "get_registration_conversion",
+            new { from = "2025-01-01", to = "2025-01-01", timeZoneId = "Asia/Tbilisi" }, AdminMcpAccess.ResourcePath);
+        JsonElement conversion = (await ReadMcpResultAsync(conversionResponse)).GetProperty("structuredContent");
         using HttpResponseMessage smokeResponse = await SendMcpAsync(oauth, access, "run_dashboard_smoke_check",
             new { }, AdminMcpAccess.ResourcePath);
         JsonElement smoke = (await ReadMcpResultAsync(smokeResponse)).GetProperty("structuredContent");
@@ -146,6 +163,10 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
             () => Assert.Equal("Asia/Tbilisi", stats.GetProperty("timeZoneId").GetString()),
             () => Assert.Equal(new DateTimeOffset(2024, 12, 31, 20, 0, 0, TimeSpan.Zero), stats.GetProperty("fromUtc").GetDateTimeOffset()),
             () => Assert.Equal(new DateTimeOffset(2025, 1, 1, 20, 0, 0, TimeSpan.Zero), stats.GetProperty("toUtcExclusive").GetDateTimeOffset()),
+            () => Assert.Equal(stats.GetProperty("fromUtc").GetDateTimeOffset(), conversion.GetProperty("fromUtc").GetDateTimeOffset()),
+            () => Assert.Equal(stats.GetProperty("registrationCount").GetInt32(), conversion.GetProperty("registrationCount").GetInt32()),
+            () => Assert.Equal(0, conversion.GetProperty("payingUserCount").GetInt32()),
+            () => Assert.Equal(JsonValueKind.Null, conversion.GetProperty("paidConversionRate").ValueKind),
             () => Assert.False(smoke.GetProperty("enabled").GetBoolean()),
             () => Assert.False(audit.GetProperty("isConfigured").GetBoolean()),
             () => Assert.Equal(JsonValueKind.Null, audit.GetProperty("status").ValueKind));
