@@ -7,4 +7,7 @@ public interface IAdminDashboardMetricsReader {
 
     /// <summary>Counts registrations in a half-open UTC range, excluding accounts provisioned by Admin MCP for QA.</summary>
     Task<int> CountRegistrationsAsync(DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken);
+
+    Task<AdminRegistrationConversionCounts> GetRegistrationConversionAsync(
+        DateTime fromUtc, DateTime toUtc, DateTime observedAtUtc, CancellationToken cancellationToken);
 }

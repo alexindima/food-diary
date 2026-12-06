@@ -6,9 +6,9 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1860,
+    "candidateFields": 1862,
     "credential": 191,
-    "identity": 229,
+    "identity": 231,
     "health": 836,
     "financial": 178,
     "privateContent": 426,
@@ -8615,6 +8615,13 @@
     },
     {
       "category": "identity",
+      "name": "EmailConfirmedCount",
+      "type": "int",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminRegistrationConversionCounts.cs",
+      "line": 5
+    },
+    {
+      "category": "identity",
       "name": "ActorEmail",
       "type": "string?",
       "path": "Modules/Admin/Application.Abstractions/Models/AdminUserRoleAuditEventReadModel.cs",
@@ -8745,6 +8752,13 @@
       "type": "string?",
       "path": "Modules/Admin/Contracts/Models/AdminMcpUserModel.cs",
       "line": 3
+    },
+    {
+      "category": "identity",
+      "name": "EmailConfirmedCount",
+      "type": "int",
+      "path": "Modules/Admin/Contracts/Models/AdminRegistrationConversionModel.cs",
+      "line": 12
     },
     {
       "category": "identity",

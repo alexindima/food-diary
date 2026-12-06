@@ -762,6 +762,18 @@ set on startup. Restore it before restarting an earlier API after rollback.
   today in `Asia/Tbilisi`. Pass `timeZoneId` to
   choose another zone. The result includes the inclusive start and exclusive end
   in UTC. A current-day result is partial.
+- `get_registration_conversion` uses the same local dates and retained
+  accounts. It reports how many accounts have confirmed email, made a
+  positive completed Premium payment since registering, started a trial, or
+  still have an active manual Premium grant. Each metric counts users and the
+  groups can overlap. The registration dates select the cohort. Optionally
+  pass an ISO 8601 instant in `registeredBeforeUtc` to include only accounts
+  registered before that instant. The response's `toUtcExclusive` reflects
+  the effective upper bound. Payment and trial activity is observed through
+  the reported `observedAtUtc`, including
+  activity after the registration dates. Paid conversion is the paying-user
+  fraction from 0 to 1, or null when there are no registrations. This read-only
+  tool uses the existing `admin:reports:read` scope and returns aggregates.
 - `get_account_support_summary` returns one account's active and email
   confirmation status, role-based access, manual grant, trial, and subscription
   status by exact email.

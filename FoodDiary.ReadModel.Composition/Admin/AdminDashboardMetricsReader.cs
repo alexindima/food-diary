@@ -12,14 +12,30 @@ namespace FoodDiary.ReadModel.Composition.Admin;
 
 public sealed class AdminDashboardMetricsReader(ICompositionReadContext context) : IAdminDashboardMetricsReader {
     public Task<int> CountRegistrationsAsync(DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken) =>
-        context.Users.AsNoTracking().Where(RegisteredBetween(fromUtc, toUtc))
-            .CountAsync(user => !context.AdminMcpQaAccounts.AsNoTracking().Any(account => account.UserId == user.Id), cancellationToken);
+        context.Users.AsNoTracking().Where(RegisteredBetween(fromUtc, toUtc)).CountAsync(ExcludeQaAccounts(), cancellationToken);
+
+    public async Task<AdminRegistrationConversionCounts> GetRegistrationConversionAsync(
+        DateTime fromUtc, DateTime toUtc, DateTime observedAtUtc, CancellationToken cancellationToken) {
+        IQueryable<BillingPayment> paid = context.BillingPayments.AsNoTracking().Where(CompletedTransaction())
+            .Where(payment => payment.Amount > 0 && (payment.OccurredAtUtc ?? payment.CreatedOnUtc) <= observedAtUtc);
+        AdminRegistrationConversionCounts? counts = await context.Users.AsNoTracking().Where(RegisteredBetween(fromUtc, toUtc))
+            .Where(ExcludeQaAccounts())
+            .GroupBy(_ => 1)
+            .Select(group => new AdminRegistrationConversionCounts(
+                group.Count(),
+                group.Count(user => user.IsEmailConfirmed),
+                group.Count(user => paid.AsNoTracking().Any(payment => payment.UserId == user.Id &&
+                    (payment.OccurredAtUtc ?? payment.CreatedOnUtc) >= user.CreatedOnUtc)),
+                group.Count(user => user.PremiumTrialStartedAtUtc >= user.CreatedOnUtc && user.PremiumTrialStartedAtUtc <= observedAtUtc),
+                group.Count(user => user.IsActive && user.DeletedAt == null && user.ManualPremiumEndsAtUtc > observedAtUtc)))
+            .SingleOrDefaultAsync(cancellationToken);
+        return counts ?? new AdminRegistrationConversionCounts(0, 0, 0, 0, 0);
+    }
 
     public async Task<AdminDashboardMetrics> GetAsync(DateTime fromUtc, DateTime toUtc, bool monthly, CancellationToken cancellationToken) {
-        IQueryable<BillingPayment> payments = context.BillingPayments.AsNoTracking().Where(payment =>
+        IQueryable<BillingPayment> payments = context.BillingPayments.AsNoTracking().Where(CompletedTransaction()).Where(payment =>
             (payment.OccurredAtUtc ?? payment.CreatedOnUtc) >= fromUtc &&
-            (payment.OccurredAtUtc ?? payment.CreatedOnUtc) < toUtc &&
-            payment.Kind == BillingPaymentKinds.Transaction && payment.Status == "completed" && payment.Amount != null && payment.Currency != null);
+            (payment.OccurredAtUtc ?? payment.CreatedOnUtc) < toUtc);
         IQueryable<AiUsage> usage = context.AiUsages.AsNoTracking().Where(item => item.CreatedOnUtc >= fromUtc && item.CreatedOnUtc < toUtc);
         int payingUsers = await payments.AsNoTracking().Where(payment => payment.Amount > 0).Select(payment => payment.UserId).Distinct().CountAsync(cancellationToken);
         var registrations = await context.Users.AsNoTracking().Where(RegisteredBetween(fromUtc, toUtc)).GroupBy(user => user.CreatedOnUtc.Date)
@@ -47,6 +63,12 @@ public sealed class AdminDashboardMetricsReader(ICompositionReadContext context)
         }
         return new AdminDashboardMetrics(registrations.Sum(row => row.Count), payingUsers, tokens.Sum(row => row.Total), trend);
     }
+
+    private Expression<Func<User, bool>> ExcludeQaAccounts() =>
+        user => !context.AdminMcpQaAccounts.AsNoTracking().Any(account => account.UserId == user.Id);
+
+    private static Expression<Func<BillingPayment, bool>> CompletedTransaction() =>
+        payment => payment.Kind == BillingPaymentKinds.Transaction && payment.Status == "completed" && payment.Amount != null && payment.Currency != null;
 
     private static Expression<Func<User, bool>> RegisteredBetween(DateTime fromUtc, DateTime toUtc) =>
         user => user.Id != SystemContentOwner.Id && user.CreatedOnUtc >= fromUtc && user.CreatedOnUtc < toUtc;

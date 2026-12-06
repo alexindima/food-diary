@@ -1522,7 +1522,7 @@
         "entity:BillingPayment",
         "entity:User"
       ],
-      "reason": "ADR 0038: host-composed no-tracking SQL projection. Admin-only aggregate reporting: no-tracking UTC period counts and trends over registration dates, positive completed payments and token counts. The direct MCP registration count excludes provisioned QA account IDs with a SQL anti-join. Projects no addresses, prompts, bodies or provider metadata; no tracking, writes or context escapes. Explicit owner domain references document read capability under ADR 0029."
+      "reason": "ADR 0038: host-composed no-tracking SQL projection. Admin-only aggregate reporting: UTC period counts and trends over registration dates, positive completed payments and token counts. The MCP registration cohort excludes provisioned QA account IDs with a SQL anti-join and projects only counts of users, email confirmations, payments, trial starts and current manual Premium grants. Projects no addresses, prompts, bodies or provider metadata; no tracking, writes or context escapes. Explicit owner domain references document read capability under ADR 0029."
     },
     "FoodDiary.ReadModel.Composition/Admin/AdminRetentionReader.cs": {
       "module": "ReadModelComposition",
