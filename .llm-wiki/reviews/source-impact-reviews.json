@@ -28,8 +28,8 @@
         },
         {
           "path": "docs/backend/PRODUCTION_RUNTIME_DIAGNOSTICS.md",
-          "sha256": "bb05119caf0e5395885b2f5785e59ce92d4d328b9e6a0d4eb2c4fc00a5e6fd68",
-          "reviewReason": "Reviewed the production runtime diagnostics after the server workflow was changed to Compose parallelism one and sequential auxiliary tasks after API readiness. The index still links to the current runbook and does not repeat its deployment order."
+          "sha256": "3660f3aa3e5e62682e1ccd8503dcfde13af1b8b0bb856fabba0987bfc999da31",
+          "reviewReason": "Verified the production diagnostics runbook against the Nginx rotation fix, PostgreSQL primary log attribution and opt-in MailRelay event recorder. The existing index link still points to the authoritative runbook."
         },
         {
           "path": "docs/frontend/FRONTEND_OBSERVABILITY_BASELINE.md",
@@ -42,10 +42,10 @@
           "reviewReason": "Reviewed docs/README.md addition and index routing: the new deployment runbook is canonical operational documentation; modular monolith, hosts and discovery entrypoints remain accurate."
         }
       ],
-      "reason": "The backend module map now includes the MCP transport module in the main API. The index already directs readers to the owning map and its application boundaries remain accurate.",
-      "baseRef": "b4a5cfa2be194b99b98052ca5f1549c7d6e44661",
-      "gitHead": "b4a5cfa2be194b99b98052ca5f1549c7d6e44661",
-      "reviewedAtUtc": "2026-11-17T18:41:02.1632016Z"
+      "reason": "Verified the production diagnostics runbook against the Nginx rotation fix, PostgreSQL primary log attribution and opt-in MailRelay event recorder. The existing index link still points to the authoritative runbook.",
+      "baseRef": "HEAD",
+      "gitHead": "4faf9c9896dd353810bcd208ad52aef1c32b410e",
+      "reviewedAtUtc": "2026-12-06T08:45:40.0517367Z"
     },
     {
       "pageId": "module.frontend",
@@ -1605,8 +1605,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "08433e7a40f6e26376c742b231a8e0459b1acedc83191b2cadc7988f43d72167",
-          "reviewReason": "Regenerated runtime topology over the combined master histories. The localized Admin MCP sign-in hint changes the source fingerprint only. The runtime inventory, host composition and source-file count are identical to both parents."
+          "sha256": "76e300132acd3b2d97e7ce0d413e101a521e8835de25d5c15190406aba99ccee",
+          "reviewReason": "Regenerated the Compose runtime topology after adding primary PostgreSQL log metadata. The diff updates only the source fingerprint; service ownership and the runtime workflow description are unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1614,10 +1614,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Regenerated runtime topology over the combined master histories. The localized Admin MCP sign-in hint changes the source fingerprint only. The runtime inventory, host composition and source-file count are identical to both parents.",
+      "reason": "Regenerated the Compose runtime topology after adding primary PostgreSQL log metadata. The diff updates only the source fingerprint; service ownership and the runtime workflow description are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "34a1811da3be041a7de5bdaf8a8e14ad6b0e990f",
-      "reviewedAtUtc": "2026-12-04T08:38:26.9663985Z"
+      "gitHead": "4faf9c9896dd353810bcd208ad52aef1c32b410e",
+      "reviewedAtUtc": "2026-12-06T08:47:30.0603600Z"
     },
     {
       "pageId": "workflow-security-review",

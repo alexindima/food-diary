@@ -29,6 +29,13 @@ LEGACY_POLICY = r"""
 }
 """
 
+PREVIOUS_MANAGED_POLICY = LEGACY_POLICY.replace(
+    "create 0640 www-data adm", "create 0640 root adm"
+).replace(
+    "invoke-rc.d nginx rotate >/dev/null 2>&1",
+    "/usr/bin/docker kill --signal=USR1 fooddiary-nginx-1 > /dev/null",
+)
+
 
 def normalized(text):
     return re.sub(r"\s+", " ", "\n".join(
@@ -61,15 +68,19 @@ def install(root=Path("/")):
     managed = Path(__file__).with_name("nginx-logrotate.conf").read_text(encoding="utf-8")
     regular_file(policy)
     original = policy.read_text(encoding="utf-8")
-    if normalized(original) == normalized(managed):
+    original_policy = normalized(original)
+    if original_policy == normalized(managed):
         return False
     # The reviewed host variant continues the prerotate block's closing line.
-    reviewed_legacy = (LEGACY_POLICY, LEGACY_POLICY.replace("        fi\n", "        fi \\\n"))
-    if normalized(original) not in {normalized(candidate) for candidate in reviewed_legacy}:
+    reviewed_legacy = {normalized(LEGACY_POLICY), normalized(LEGACY_POLICY.replace("        fi\n", "        fi \\\n"))}
+    previous_managed = normalized(PREVIOUS_MANAGED_POLICY)
+    if original_policy not in reviewed_legacy and original_policy != previous_managed:
         raise ValueError("Unknown Nginx logrotate policy; review it before installation. Nothing changed.")
     if backup.exists() or backup.is_symlink():
         regular_file(backup)
-        if normalized(backup.read_text(encoding="utf-8")) != normalized(original):
+        # An upgrade should preserve the original Debian backup from the first installation.
+        valid_backups = reviewed_legacy | {previous_managed} if original_policy == previous_managed else {original_policy}
+        if normalized(backup.read_text(encoding="utf-8")) not in valid_backups:
             raise ValueError("Existing rotation backup differs; review it before installation.")
     else:
         atomic_write(backup, original, 0o600)

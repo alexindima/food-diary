@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import time
@@ -91,54 +92,127 @@ ENTRYPOINT []
         docker("run", "--detach", "--name", name, *arguments)
         return name
 
-    def nginx_case(self, managed):
+    def nginx_case(self, managed, idle_vhosts=(), *, previous_managed=False):
         logs = self.volume()
+        vhosts = ("fooddiary", "fooddiary.admin", "fooddiary.storybook",
+                  "fooddiary.techradar", "fooddiary.disabled-idn")
+        hosts = [f"{name}.test" for name in vhosts]
+        access_logs = [f"/var/log/nginx/{name}.access.log" for name in vhosts]
+        error_logs = [f"/var/log/nginx/{name}.error.log" for name in vhosts]
+        main_error_log = "/var/log/nginx/error.log"
+        diagnostic_logs = [main_error_log, *error_logs]
+        active_logs = access_logs + diagnostic_logs
         config = self.fixture / (self.unique("nginx") + ".conf")
-        config.write_text('''user nginx;
-events {}
-http {
-  access_log /test-logs/access.log;
-  error_log /test-logs/error.log;
-  server { listen 8080; location / { return 200 'ok'; } }
-}''', encoding="utf-8")
-        docker("run", "--rm", "-v", logs + ":/test-logs", self.tag, "sh", "-c",
-               "touch /test-logs/access.log /test-logs/error.log; chmod 0640 /test-logs/*.log")
+        servers = "\n".join(f"""  server {{
+    listen 8080;
+    server_name {host};
+    access_log {access};
+    error_log {error};
+    location / {{ return 200 'ok'; }}
+    location /denied/ {{ deny all; }}
+  }}""" for host, access, error in zip(hosts, access_logs, error_logs))
+        config.write_text(f"""user nginx;
+worker_processes 2;
+error_log {main_error_log} notice;
+events {{}}
+http {{
+  access_log off;
+  server {{
+    listen 8080;
+    server_name main.test;
+    location / {{ return 200 'ok'; }}
+    location /denied/ {{ deny all; }}
+  }}
+{servers}
+}}
+""", encoding="utf-8")
+        docker("run", "--rm", "-v", logs + ":/var/log/nginx", self.tag, "sh", "-c",
+               'touch "$@" && chmod 0640 "$@"', "sh", *active_logs)
         nginx = self.container("--read-only", "--cap-drop=ALL", "--cap-add=CHOWN",
                                "--cap-add=SETUID", "--cap-add=SETGID", "--cap-add=NET_BIND_SERVICE",
                                "--security-opt=no-new-privileges:true", "--tmpfs", "/var/cache/nginx",
-                               "--tmpfs", "/var/run", "-v", logs + ":/test-logs",
+                               "--tmpfs", "/var/run", "-v", logs + ":/var/log/nginx",
                                "-v", str(config) + ":/etc/nginx/nginx.conf:ro", NGINX)
-        def request(marker):
-            return docker("exec", nginx, "wget", "-q", "-O", "/dev/null",
-                          "http://127.0.0.1:8080/" + marker, check=False).returncode == 0
-        wait_for(lambda: request("before"), "Nginx fixture did not become ready")
-        policy = (ROOT / "scripts/deploy/nginx-logrotate.conf").read_text() if managed else installer.LEGACY_POLICY
-        policy = policy.replace("/var/log/nginx/", "/test-logs/")
+        def send_requests(marker, skip_denied=()):
+            return docker("exec", nginx, "sh", "-c", '''
+marker=$1
+idle=$2
+shift 2
+for host do
+    wget -q -O /dev/null --header "Host: $host" "http://127.0.0.1:8080/$marker" || exit 1
+    case " $idle " in *" $host "*) continue;; esac
+    denied=$(wget -S -O /dev/null --header "Host: $host" "http://127.0.0.1:8080/denied/$marker" 2>&1)
+    printf '%s\n' "$denied" | grep -Fq ' 403 Forbidden' || exit 1
+done
+''', "sh", marker, " ".join(f"{name}.test" for name in skip_denied),
+                          "main.test", *hosts, check=False).returncode == 0
+
+        def all_logs_contain(marker, paths):
+            return docker("exec", nginx, "sh", "-c", '''
+marker=$1
+shift
+for path do grep -Fq "$marker" "$path" || exit 1; done
+''', "sh", marker, *paths, check=False).returncode == 0
+
+        wait_for(lambda: send_requests("before") and all_logs_contain("before", active_logs),
+                 "Each virtual host must produce both kinds of log before rotation")
+        if previous_managed:
+            policy = installer.PREVIOUS_MANAGED_POLICY
+        elif managed:
+            policy = (ROOT / "scripts/deploy/nginx-logrotate.conf").read_text()
+        else:
+            policy = installer.LEGACY_POLICY
         # The host-like helper shares only the fixture PID namespace to deliver USR1.
         policy = policy.replace("/usr/bin/docker kill --signal=USR1 fooddiary-nginx-1 > /dev/null", "kill -USR1 1")
         policy = policy.replace("invoke-rc.d nginx rotate >/dev/null 2>&1", "kill -USR1 1")
         # Alpine's existing unprivileged account reproduces the foreign-owner
         # condition without depending on Debian's www-data UID database.
         policy = policy.replace("www-data adm", "nobody root").replace("root adm", "root root")
+        idle_paths = sorted(f"/var/log/nginx/{name}.error.log" for name in idle_vhosts)
+        idle_inodes = None
         for index in range(2 if managed else 1):
-            docker("run", "--rm", "--pid=container:" + nginx, "-i", "-v", logs + ":/test-logs",
+            docker("run", "--rm", "--pid=container:" + nginx, "-i", "-v", logs + ":/var/log/nginx",
                    self.tag, "sh", "-c", "umask 077; cat >/tmp/rotation; logrotate -f -s /tmp/state /tmp/rotation", input=policy)
             marker = "after-" + str(index)
-            wait_for(lambda: request(marker), "Nginx stopped serving during rotation")
-            def new_file_has_marker():
-                return docker("exec", nginx, "grep", "-q", marker, "/test-logs/access.log", check=False).returncode == 0
+            rotated_logs = [path + ".1" for path in active_logs]
+            skip_denied = idle_vhosts if index == 0 else ()
+            expected_writes = [path for path in active_logs if not skip_denied or path not in idle_paths]
+            wait_for(lambda: send_requests(marker, skip_denied), "Nginx stopped serving during rotation")
             if managed:
-                wait_for(new_file_has_marker, "New access log did not receive requests")
-                rotated_size = docker("exec", nginx, "stat", "-c", "%s", "/test-logs/access.log.1").stdout
-                self.assertTrue(request("new-file-only"))
-                self.assertEqual(rotated_size, docker("exec", nginx, "stat", "-c", "%s", "/test-logs/access.log.1").stdout)
+                wait_for(lambda: all_logs_contain(marker, expected_writes) or
+                         (send_requests(marker, skip_denied) and all_logs_contain(marker, expected_writes)),
+                         "Each active access and error log must receive requests after rotation")
+                rotated_sizes = docker("exec", nginx, "stat", "-c", "%s", *rotated_logs).stdout
+                marker = f"new-files-only-{index}"
+                self.assertTrue(send_requests(marker, skip_denied))
+                self.assertTrue(all_logs_contain(marker, expected_writes))
+                self.assertEqual(rotated_sizes, docker("exec", nginx, "stat", "-c", "%s", *rotated_logs).stdout)
+                errors = docker("logs", nginx).stderr + docker(
+                    "exec", nginx, "cat", *diagnostic_logs, *(path + ".1" for path in diagnostic_logs)
+                ).stdout
+                failed_paths = set(re.findall(r'open\(\) "([^"]+)" failed \(13: Permission denied\)', errors))
+                expected_failures = set(idle_paths) if previous_managed and index == 1 else set()
+                self.assertEqual(failed_paths, expected_failures, "Unexpected log reopen permission errors")
+                if skip_denied:
+                    sizes = docker("exec", nginx, "stat", "-c", "%s", *idle_paths).stdout.splitlines()
+                    self.assertEqual(sizes, ["0"] * len(idle_paths))
+                    idle_inodes = docker("exec", nginx, "stat", "-c", "%i", *idle_paths).stdout.splitlines()
+                elif idle_paths:
+                    current_inodes = docker("exec", nginx, "stat", "-c", "%i", *idle_paths).stdout.splitlines()
+                    if previous_managed:
+                        self.assertEqual(idle_inodes, current_inodes)
+                    else:
+                        archived_idle = [path + ".1" for path in idle_paths]
+                        archived_inodes = docker("exec", nginx, "stat", "-c", "%i", *archived_idle).stdout.splitlines()
+                        self.assertEqual(idle_inodes, archived_inodes)
+                        for old_inode, current_inode in zip(idle_inodes, current_inodes):
+                            self.assertNotEqual(old_inode, current_inode)
             else:
-                wait_for(lambda: docker("exec", nginx, "grep", "-q", marker, "/test-logs/access.log.1", check=False).returncode == 0,
+                wait_for(lambda: all_logs_contain(marker, rotated_logs),
                          "Legacy policy did not reproduce stale-file writes")
-                self.assertFalse(new_file_has_marker())
+                self.assertFalse(all_logs_contain(marker, active_logs))
                 errors = docker("logs", nginx).stderr
-                for path in ["/test-logs/error.log", "/test-logs/error.log.1"]:
-                    errors += docker("exec", nginx, "cat", path, check=False).stdout
+                errors += docker("exec", nginx, "cat", *(path + ".1" for path in diagnostic_logs)).stdout
                 self.assertIn("Permission denied", errors)
 
     def test_legacy_rotation_reproduces_permission_failure(self):
@@ -146,6 +220,12 @@ http {
 
     def test_managed_rotation_reopens_files_twice(self):
         self.nginx_case(True)
+
+    def test_previous_rotation_reproduces_reopen_error_for_idle_vhosts(self):
+        self.nginx_case(True, idle_vhosts=("fooddiary.storybook", "fooddiary.disabled-idn"), previous_managed=True)
+
+    def test_managed_rotation_reopens_empty_error_logs(self):
+        self.nginx_case(True, idle_vhosts=("fooddiary.storybook", "fooddiary.disabled-idn"))
 
     def test_native_capture_survives_restart_and_storage_is_bounded(self):
         project = self.unique("compose")

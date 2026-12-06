@@ -1,4 +1,4 @@
-# Production log rotation and temporary native crash diagnostics
+# Production log and runtime diagnostics
 
 ## Build cache recovery
 
@@ -62,27 +62,84 @@ frontend order. Run it on Linux; on Windows use a Linux Python container after
 
 The hardened Nginx master runs as root without `DAC_OVERRIDE`. The host's former
 `create 0640 www-data adm` policy produced files that master could not reopen.
-The managed policy creates `0640 root adm` files and sends `USR1` to the
-`fooddiary-nginx-1` container after rotation. Rotation retains fourteen generations,
-compression, delayed compression and the existing prerotate hook.
+The previous managed policy used `notifempty`. When another log rotated, the
+shared `USR1` also made the master try to reopen the skipped, worker-owned
+files. The current policy uses `ifempty` so every existing log in the daily
+rotation gets a new `0640 root adm` file before the shared `USR1` to
+`fooddiary-nginx-1`. Rotation retains fourteen daily generations, including
+empty files, with delayed compression and the existing prerotate hook.
 
 Deploy copies `scripts/deploy/install_nginx_logrotate.py` and
 `nginx-logrotate.conf`, installs the policy and checks logrotate syntax **before
-stopping writers**. The installer accepts the observed Debian policy or the
-already-installed managed policy. An unknown configuration fails without being
-overwritten. The original is retained at
-`/var/lib/fooddiary/nginx-logrotate.original` with mode `0600`. No second wildcard
-policy is installed, so logrotate does not acquire overlapping ownership.
+stopping writers**. The installer accepts the observed Debian policy and the
+previous or current managed policy. An unknown configuration fails without being
+overwritten. An upgrade preserves the existing reviewed original backup at
+`/var/lib/fooddiary/nginx-logrotate.original`. If no backup exists, it saves the
+previous file with mode `0600`. The existing wildcard policy is replaced atomically.
 
-After an authorized rollout, verify a scheduled rotation: the active access log
-must receive fresh requests and master must stop holding its previous `.1` file.
+After an authorized rollout, verify a scheduled rotation. Check that master and
+workers hold the active file inodes, then confirm that fresh requests appear in
+the active access logs. Check reopen errors separately for each virtual host.
 Do not force all production rotations merely to check installation. The Linux
-boundary test performs two forced rotations in isolated fixtures and reproduces
-the original permission failure separately.
+boundary test performs two rotations with separate access and error logs for
+the site, Admin, Storybook, Tech Radar and disabled IDN. It checks fresh writes
+to every active log, stable archive sizes and absence of reopen permission
+errors. A mixed-traffic case leaves Storybook and disabled IDN error logs empty
+before the second rotation. With the current policy their previous inodes
+become archives and subsequent writes reach the new files. The same case
+under the previous policy reproduces the errors on the skipped paths. A separate
+case reproduces stale writes with the original Debian policy.
 
 To roll back, first review the saved original and the current managed policy,
-then restore only `/etc/logrotate.d/nginx`. Restoring the old owner also restores
-its known incompatibility; avoid treating rollback as a repair.
+then restore only `/etc/logrotate.d/nginx`. Both older policies can reproduce a
+reopen failure, so check subsequent log writes after a rollback.
+
+## PostgreSQL error attribution
+
+The primary `postgres` Compose service adds `sqlstate=%e` and `app=%a` to its
+existing timestamp and backend PID. The default API slot, green slot,
+Job Manager, migration task and readiness probe use separate static application
+names. For an authorized manual `psql` session use a stable name such as
+`PGAPPNAME=fooddiary-operator`. The name is set by the client, so it is an
+attribution hint alongside the PID and timestamp.
+
+For a missing-column error, look for `sqlstate=42703` and use the backend PID
+to associate the error with its existing statement entry. Statement and
+parameter logging settings are unchanged. SQL text can contain literal values.
+Keep it out of incident reports and exports.
+
+Check the rendered Compose setting and test a missing-column query against a
+disposable database. The server prefix takes effect when the database runs
+with the new Compose command. Existing client connections acquire a name
+when their services connect with the updated settings. Schedule any production
+database recreation explicitly.
+
+## MailRelay lifecycle events
+
+`infra/observability/mailrelay_docker_events.py` uses the local Docker socket
+to watch `start`, `die` and `oom` for the `fooddiary` Compose project's
+`mail-relay` service across container replacements. The optional
+`fooddiary-mailrelay-docker-events.service` writes JSON records to journald.
+Each record contains the Docker event timestamp in Unix nanoseconds, action
+and container ID. The exit code is present on `die` when supplied by Docker.
+An image digest is retained when the event carries a digest-pinned reference.
+Raw event attributes, container logs and environments stay out of the journal.
+
+Activation is a separate host operation. In an authorized session, install
+the script at `/opt/fooddiary-observability/mailrelay_docker_events.py` and the
+unit under `/etc/systemd/system/`, both root-owned. Run `systemctl daemon-reload`
+and `systemctl enable --now fooddiary-mailrelay-docker-events.service`.
+The ordinary deployment and observability installer leave this unit inactive.
+Starting the collector leaves MailRelay running with its current settings.
+
+Inspect the evidence with `journalctl -u fooddiary-mailrelay-docker-events.service --utc`.
+Correlate by Docker timestamp and container ID with the kernel journal and
+MailRelay readiness. An absent `oom` record is inconclusive if collection was
+interrupted. On failure systemd restarts the collector and Docker replays up to
+two minutes from its bounded event buffer. Replayed records can repeat. Use
+`time_unix_ns`, `container_id` and `event` together to match duplicates. Journal
+retention follows the host's policy. To stop collecting, use
+`systemctl disable --now fooddiary-mailrelay-docker-events.service`.
 
 ## Job Manager: explicit incident overlay
 
@@ -160,6 +217,7 @@ capture as a temporary incident session and check its state after each release.
 
 ```powershell
 python -B -m unittest discover -s scripts/deploy -p test_install_nginx_logrotate.py
+python -B -m unittest discover -s infra/observability -p test_mailrelay_docker_events.py
 $env:FOODDIARY_RUNTIME_DOCKER_TESTS='1'
 python -B -m unittest discover -s scripts/deploy -p test_runtime_diagnostics_docker.py
 ```
@@ -171,5 +229,7 @@ age/count cleanup. Its processes contain synthetic fixture data only. CI never
 uploads the diagnostic volume.
 
 References: [Nginx signals and rotation](https://nginx.org/en/docs/control.html),
+[PostgreSQL logging](https://www.postgresql.org/docs/17/runtime-config-logging.html),
+[Docker event stream](https://docs.docker.com/reference/cli/docker/system/events/),
 [.NET crash dump configuration](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/collect-dumps-crash),
 [CoreCLR native dump implementation](https://github.com/dotnet/runtime/blob/main/docs/design/coreclr/botr/xplat-minidump-generation.md).

@@ -20,17 +20,42 @@ class InstallNginxRotationTests(unittest.TestCase):
         backup = self.root / "var/lib/fooddiary/nginx-logrotate.original"
         self.assertEqual(installer.LEGACY_POLICY, backup.read_text())
         self.assertIn("create 0640 root adm", self.policy.read_text())
+        self.assertIn("    ifempty\n", self.policy.read_text())
         self.assertIn("--signal=USR1 fooddiary-nginx-1", self.policy.read_text())
         self.assertFalse(installer.install(self.root))
         self.assertEqual(installer.LEGACY_POLICY, backup.read_text())
 
     def test_unknown_host_configuration_is_untouched(self):
-        original = installer.LEGACY_POLICY.replace("rotate 14", "rotate 90")
-        self.policy.write_text(original)
-        with self.assertRaisesRegex(ValueError, "Unknown"):
-            installer.install(self.root)
-        self.assertEqual(original, self.policy.read_text())
-        self.assertFalse((self.root / "var/lib/fooddiary").exists())
+        for reviewed in (installer.LEGACY_POLICY, installer.PREVIOUS_MANAGED_POLICY):
+            with self.subTest(policy=reviewed):
+                original = reviewed.replace("rotate 14", "rotate 90")
+                self.policy.write_text(original)
+                with self.assertRaisesRegex(ValueError, "Unknown"):
+                    installer.install(self.root)
+                self.assertEqual(original, self.policy.read_text())
+                self.assertFalse((self.root / "var/lib/fooddiary").exists())
+
+    def test_upgrades_previous_policy_without_replacing_debian_backup(self):
+        previous = installer.PREVIOUS_MANAGED_POLICY
+        self.policy.write_text(previous, encoding="utf-8")
+        original = Path(__file__).with_name("fixtures").joinpath("nginx-logrotate-host.conf").read_bytes()
+        backup = self.root / "var/lib/fooddiary/nginx-logrotate.original"
+        backup.parent.mkdir(parents=True)
+        backup.write_bytes(original)
+
+        self.assertTrue(installer.install(self.root))
+        self.assertIn("    ifempty\n", self.policy.read_text())
+        self.assertFalse(installer.install(self.root))
+        self.assertEqual(original, backup.read_bytes())
+
+    def test_upgrades_previous_policy_without_backup(self):
+        previous = installer.PREVIOUS_MANAGED_POLICY
+        self.policy.write_text(previous, encoding="utf-8")
+        backup = self.root / "var/lib/fooddiary/nginx-logrotate.original"
+
+        self.assertTrue(installer.install(self.root))
+        self.assertIn("    ifempty\n", self.policy.read_text())
+        self.assertEqual(previous, backup.read_text())
 
     def test_reviewed_host_variant_preserves_original_and_is_idempotent(self):
         original = Path(__file__).with_name("fixtures").joinpath("nginx-logrotate-host.conf").read_text()
@@ -72,10 +97,13 @@ class InstallNginxRotationTests(unittest.TestCase):
         backup = self.root / "var/lib/fooddiary/nginx-logrotate.original"
         backup.parent.mkdir(parents=True)
         backup.write_text("operator-owned content")
-        with self.assertRaisesRegex(ValueError, "backup differs"):
-            installer.install(self.root)
-        self.assertEqual(installer.LEGACY_POLICY, self.policy.read_text())
-        self.assertEqual("operator-owned content", backup.read_text())
+        for original in (installer.LEGACY_POLICY, installer.PREVIOUS_MANAGED_POLICY):
+            with self.subTest(policy=original):
+                self.policy.write_text(original)
+                with self.assertRaisesRegex(ValueError, "backup differs"):
+                    installer.install(self.root)
+                self.assertEqual(original, self.policy.read_text())
+                self.assertEqual("operator-owned content", backup.read_text())
 
     @unittest.skipUnless(os.name == "posix", "POSIX symlinks and modes")
     def test_symlink_is_rejected(self):

@@ -2,6 +2,7 @@ services:
   postgres:
     image: postgres:17-alpine@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73
     restart: unless-stopped
+    command: ["postgres", "-c", "log_line_prefix=%m [%p] sqlstate=%e %qapp=%a "]
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-fooddiary}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
@@ -11,7 +12,7 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-fooddiary}"]
+      test: ["CMD-SHELL", "PGAPPNAME=fooddiary-postgres-healthcheck pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-fooddiary}"]
       interval: 180s
       timeout: 10s
       retries: 5
@@ -32,7 +33,7 @@ services:
     env_file:
       - .env
     environment:
-      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-fooddiary};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-fooddiary};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD};Application Name=fooddiary-db-init
       InitialAdmin__Email: ${InitialAdmin__Email:-admin@fooddiary.club}
       InitialAdmin__Password: ${InitialAdmin__Password:-}
       MailRelayClient__BaseUrl: http://mail-relay:5088
@@ -221,7 +222,7 @@ services:
       - "host.docker.internal:host-gateway"
     environment:
       # Skip optional GSS negotiation to avoid the Alpine Kerberos resolver crash.
-      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-fooddiary};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD};GSS Encryption Mode=Disable
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-fooddiary};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD};GSS Encryption Mode=Disable;Application Name=fooddiary-api
       ConnectionStrings__Redis: redis:6379,abortConnect=false
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       BuildInfo__CommitSha: ${DEPLOY_COMMIT_SHA:-unknown}
@@ -278,7 +279,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
-      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-fooddiary};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD};GSS Encryption Mode=Disable
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-fooddiary};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD};GSS Encryption Mode=Disable;Application Name=fooddiary-api-green
       ConnectionStrings__Redis: redis:6379,abortConnect=false
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       BuildInfo__CommitSha: ${DEPLOY_COMMIT_SHA:-unknown}
@@ -459,7 +460,7 @@ services:
       - "host.docker.internal:host-gateway"
     environment:
       # Skip optional GSS negotiation, which can crash the Alpine Kerberos resolver.
-      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-fooddiary};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD};GSS Encryption Mode=Disable
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-fooddiary};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD};GSS Encryption Mode=Disable;Application Name=fooddiary-job-manager
       MailRelayClient__BaseUrl: http://mail-relay:5088
       MailRelayClient__AllowInsecureHttp: "true"
       MailRelayClient__ApiKey: ${MailRelayClient__ApiKey:-}

@@ -1,0 +1,19 @@
+[Unit]
+Description=FoodDiary MailRelay Docker lifecycle journal
+After=docker.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/fooddiary-observability/mailrelay_docker_events.py
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=fooddiary-mailrelay-docker-events
+
+[Install]
+WantedBy=multi-user.target
