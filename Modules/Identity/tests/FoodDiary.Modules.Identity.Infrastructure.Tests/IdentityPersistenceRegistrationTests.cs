@@ -138,7 +138,8 @@ public sealed class IdentityPersistenceRegistrationTests {
     private sealed class UnusedLoginEventQuery : IUserLoginEventQuery {
         public Task<(IReadOnlyList<UserLoginEventReadModel> Items, int TotalItems)> GetPagedAsync(
             int page, int limit, Guid? userId, string? search, CancellationToken cancellationToken = default,
-            DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, string? provider = null, string? device = null) =>
+            DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, string? provider = null, string? device = null,
+            UserLoginEventSort sort = UserLoginEventSort.LoggedInDescending) =>
             throw new NotSupportedException("Registration fixture does not execute composed SQL reads.");
 
         public Task<IReadOnlyList<UserLoginDeviceSummaryModel>> GetDeviceSummaryAsync(
