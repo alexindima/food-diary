@@ -1,9 +1,10 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
+import { createAdminBillingTables } from '../lib/admin-billing-tables';
 import type { AdminBillingSubscriptionViewModel } from '../models/admin-billing-view.models';
 import { AdminBillingSubscriptionsTableComponent } from './admin-billing-subscriptions-table';
 
@@ -38,6 +39,8 @@ const subscription: AdminBillingSubscriptionViewModel = {
 function createComponent(items: AdminBillingSubscriptionViewModel[]): ComponentFixture<AdminBillingSubscriptionsTableComponent> {
     const fixture = TestBed.createComponent(AdminBillingSubscriptionsTableComponent);
     fixture.componentRef.setInput('items', items);
+    const tables = TestBed.runInInjectionContext(() => createAdminBillingTables(vi.fn()));
+    fixture.componentRef.setInput('table', tables.subscriptions);
     fixture.detectChanges();
     return fixture;
 }

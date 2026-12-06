@@ -49,6 +49,10 @@ public sealed class AdminBillingCancellationRepositoryIntegrationTests(PostgresD
         });
         AdminBillingCancellationReportReadModel secondPage = await repository.GetCancellationsAsync(filter with { Page = 2 });
         Assert.Null(Assert.Single(secondPage.Items).ReasonCode);
+        AdminBillingCancellationReportReadModel oldest = await repository.GetCancellationsAsync(filter with { Sort = "requested-asc" });
+        Assert.Equal(from, Assert.Single(oldest.Items).RequestedAtUtc);
+        AdminBillingCancellationReportReadModel lastReasonPage = await repository.GetCancellationsAsync(filter with { Page = 3, Sort = "reason-desc" });
+        Assert.Null(Assert.Single(lastReasonPage.Items).ReasonCode);
         AdminBillingCancellationReportReadModel wrongProvider = await repository.GetCancellationsAsync(filter with { Provider = BillingProviderNames.Stripe });
         Assert.Empty(wrongProvider.Items);
         Assert.Equal(0, wrongProvider.TotalItems);

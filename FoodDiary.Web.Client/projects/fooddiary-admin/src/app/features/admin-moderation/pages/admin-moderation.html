@@ -43,43 +43,60 @@
     } @else if (reportPage(); as reports) {
         <div class="summary">{{ 'ADMIN_MODERATION.TOTAL' | translate }} {{ reports.totalItems }}</div>
 
-        <table class="reports-table" tabindex="0" [attr.aria-label]="'ADMIN_MODERATION.TABLE' | translate">
-            <thead>
-                <tr>
-                    <th>{{ 'ADMIN_MODERATION.TARGET' | translate }}</th>
-                    <th>{{ 'ADMIN_MODERATION.REASON' | translate }}</th>
-                    <th>{{ 'ADMIN_MODERATION.STATUS' | translate }}</th>
-                    <th>{{ 'ADMIN_MODERATION.CREATED' | translate }}</th>
-                    <th>{{ 'ADMIN_MODERATION.REVIEWED' | translate }}</th>
-                    <th></th>
-                </tr>
-            </thead>
+        <table
+            class="reports-table"
+            tabindex="0"
+            [attr.aria-label]="'ADMIN_MODERATION.TABLE' | translate"
+            [fdAdminDataTable]="reportsTable"
+        >
             <tbody>
                 @for (report of reports.items; track report.id) {
-                    <tr>
-                        <td><fd-admin-moderation-context [report]="report" /></td>
-                        <td class="reason-cell">{{ report.reason }}</td>
-                        <td>
-                            <span [class]="`status-badge status-badge--${(report.status | lowercase)}`"> {{ report.status }} </span>
-                        </td>
-                        <td>{{ report.createdText }}</td>
-                        <td>{{ report.reviewedText }}</td>
-                        <td>
-                            @if (report.status === 'Pending') {
-                                <div class="action-buttons fd-row fd-gap-control">
-                                    <fd-ui-button type="button" variant="primary" size="sm" (click)="openAction(report, 'review')">
-                                        {{ 'ADMIN_MODERATION.REVIEW' | translate }}
-                                    </fd-ui-button>
-                                    <fd-ui-button type="button" variant="secondary" size="sm" (click)="openAction(report, 'dismiss')">
-                                        {{ 'ADMIN_MODERATION.DISMISS' | translate }}
-                                    </fd-ui-button>
-                                </div>
-                            }
-                        </td>
+                    <tr
+                        [fdAdminTableRow]="reportsTable.columns()"
+                        [cells]="{
+                            target: targetCell,
+                            reason: reasonCell,
+                            status: statusCell,
+                            created: createdCell,
+                            reviewed: reviewedCell,
+                            actions: actionsCell,
+                        }"
+                    >
+                        <ng-template #targetCell>
+                            <td><fd-admin-moderation-context [report]="report" /></td>
+                        </ng-template>
+                        <ng-template #reasonCell>
+                            <td class="reason-cell">{{ report.reason }}</td>
+                        </ng-template>
+                        <ng-template #statusCell>
+                            <td>
+                                <span [class]="`status-badge status-badge--${(report.status | lowercase)}`"> {{ report.status }} </span>
+                            </td>
+                        </ng-template>
+                        <ng-template #createdCell>
+                            <td>{{ report.createdText }}</td>
+                        </ng-template>
+                        <ng-template #reviewedCell>
+                            <td>{{ report.reviewedText }}</td>
+                        </ng-template>
+                        <ng-template #actionsCell>
+                            <td>
+                                @if (report.status === 'Pending') {
+                                    <div class="action-buttons fd-row fd-gap-control">
+                                        <fd-ui-button type="button" variant="primary" size="sm" (click)="openAction(report, 'review')">
+                                            {{ 'ADMIN_MODERATION.REVIEW' | translate }}
+                                        </fd-ui-button>
+                                        <fd-ui-button type="button" variant="secondary" size="sm" (click)="openAction(report, 'dismiss')">
+                                            {{ 'ADMIN_MODERATION.DISMISS' | translate }}
+                                        </fd-ui-button>
+                                    </div>
+                                }
+                            </td>
+                        </ng-template>
                     </tr>
                 } @empty {
                     <tr>
-                        <td colspan="6">{{ 'ADMIN_COMMON.EMPTY' | translate }}</td>
+                        <td [attr.colspan]="reportsTable.columns().length">{{ 'ADMIN_COMMON.EMPTY' | translate }}</td>
                     </tr>
                 }
             </tbody>

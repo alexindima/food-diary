@@ -4,16 +4,26 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
 
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
+import { type AdminDataTable, AdminDataTableComponent, AdminDataTableRowComponent } from '../../../shared/table/admin-data-table';
 import type { AdminImpersonationSession } from '../models/admin-user.models';
 
 @Component({
     selector: 'fd-admin-sessions-section',
-    imports: [TranslatePipe, RouterLink, AdminUtcDateTimePipe, FdUiPaginationComponent],
+    imports: [
+        AdminDataTableComponent,
+        AdminDataTableRowComponent,
+        TranslatePipe,
+        RouterLink,
+        AdminUtcDateTimePipe,
+        FdUiPaginationComponent,
+    ],
     templateUrl: './admin-sessions-section.html',
     styleUrl: './admin-users.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminSessionsSectionComponent {
+    public readonly sessionsTable = input.required<AdminDataTable>();
+
     public readonly isLoading = input.required<boolean>();
     public readonly totalItems = input.required<number>();
     public readonly sessions = input.required<AdminImpersonationSession[]>();

@@ -31391,7 +31391,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.ReadModel.Composition/Admin/AdminBillingRepository.cs",
       "isTest": false,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "BillingWebhookEvent",
@@ -153375,7 +153375,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Marketing/Infrastructure/Persistence/MarketingAttributionEventRepository.Reporting.cs",
       "isTest": false,
-      "referenceCount": 4
+      "referenceCount": 5
     },
     {
       "contract": "MarketingAttributionEvent",

@@ -13,4 +13,4 @@ public sealed record GetInboundMailMessagePageHttpQuery(
     string? Search = null,
     string? FromAddress = null,
     Guid? Id = null,
-    string[]? ExcludeRecipients = null);
+    string[]? ExcludeRecipients = null, [MaxLength(32)] string? Sort = null);

@@ -1,56 +1,81 @@
-<table class="admin-billing__table" tabindex="0" [attr.aria-label]="'ADMIN_BILLING.TABLE.SUBSCRIPTIONS' | translate">
-    <thead>
-        <tr>
-            <th>{{ 'ADMIN_COMMON.USER' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.PROVIDER' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.PLAN' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.STATUS' | translate }}</th>
-            <th>{{ 'COMMON.PERIOD' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.NEXT_CHARGE' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.EXTERNAL_IDS' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.UPDATED' | translate }}</th>
-        </tr>
-    </thead>
+<table
+    class="admin-billing__table"
+    tabindex="0"
+    [attr.aria-label]="'ADMIN_BILLING.TABLE.SUBSCRIPTIONS' | translate"
+    [fdAdminDataTable]="table()"
+>
     <tbody>
         @for (subscription of items(); track subscription.id) {
-            <tr>
-                <td>
-                    <a [routerLink]="['/users', subscription.userId]">{{ subscription.userEmail }}</a>
-                    <span>{{ subscription.userId }}</span>
-                </td>
-                <td>{{ subscription.provider }}</td>
-                <td>{{ subscription.plan || '-' }}</td>
-                <td>
-                    <span class="admin-billing__badge">{{ subscription.status }}</span>
-                    @if (subscription.cancelAtPeriodEnd) {
-                        <span class="admin-billing__badge admin-billing__badge--warn">{{
-                            'ADMIN_BILLING.TABLE.CANCELING' | translate
+            <tr
+                [fdAdminTableRow]="table().columns()"
+                [cells]="{
+                    email: emailCell,
+                    provider: providerCell,
+                    plan: planCell,
+                    status: statusCell,
+                    period: periodCell,
+                    'next-charge': nextChargeCell,
+                    external: externalCell,
+                    updated: updatedCell,
+                }"
+            >
+                <ng-template #emailCell>
+                    <td>
+                        <a [routerLink]="['/users', subscription.userId]">{{ subscription.userEmail }}</a>
+                        <span>{{ subscription.userId }}</span>
+                    </td>
+                </ng-template>
+                <ng-template #providerCell>
+                    <td>{{ subscription.provider }}</td>
+                </ng-template>
+                <ng-template #planCell>
+                    <td>{{ subscription.plan || '-' }}</td>
+                </ng-template>
+                <ng-template #statusCell>
+                    <td>
+                        <span class="admin-billing__badge">{{ subscription.status }}</span>
+                        @if (subscription.cancelAtPeriodEnd) {
+                            <span class="admin-billing__badge admin-billing__badge--warn">{{
+                                'ADMIN_BILLING.TABLE.CANCELING' | translate
+                            }}</span>
+                        }
+                    </td>
+                </ng-template>
+                <ng-template #periodCell>
+                    <td>
+                        <span class="fd-nowrap">{{ subscription.currentPeriodStartText }}</span>
+                        <span class="fd-nowrap">{{ subscription.currentPeriodEndText }}</span>
+                    </td>
+                </ng-template>
+                <ng-template #nextChargeCell>
+                    <td>{{ subscription.nextBillingAttemptText }}</td>
+                </ng-template>
+                <ng-template #externalCell>
+                    <td>
+                        <span>{{ 'ADMIN_BILLING.TABLE.CUSTOMER_ID' | translate: { id: subscription.externalCustomerIdText } }}</span>
+                        <span>{{
+                            'ADMIN_BILLING.TABLE.SUBSCRIPTION_ID' | translate: { id: subscription.externalSubscriptionIdText }
                         }}</span>
-                    }
-                </td>
-                <td>
-                    <span class="fd-nowrap">{{ subscription.currentPeriodStartText }}</span>
-                    <span class="fd-nowrap">{{ subscription.currentPeriodEndText }}</span>
-                </td>
-                <td>{{ subscription.nextBillingAttemptText }}</td>
-                <td>
-                    <span>{{ 'ADMIN_BILLING.TABLE.CUSTOMER_ID' | translate: { id: subscription.externalCustomerIdText } }}</span>
-                    <span>{{ 'ADMIN_BILLING.TABLE.SUBSCRIPTION_ID' | translate: { id: subscription.externalSubscriptionIdText } }}</span>
-                    <div class="fd-grid fd-gap-xxs">
-                        <a routerLink="/billing" [queryParams]="{ tab: 'subscriptions', search: subscription.id }">{{
-                            'ADMIN_BILLING.RECORD_LINK' | translate
-                        }}</a>
-                        <a routerLink="/billing" [queryParams]="{ tab: 'payments', search: subscription.id }">{{
-                            'ADMIN_BILLING.PAYMENTS_LINK' | translate
-                        }}</a>
-                    </div>
-                    <span>{{ 'ADMIN_BILLING.TABLE.PAYMENT_METHOD_ID' | translate: { id: subscription.externalPaymentMethodIdText } }}</span>
-                </td>
-                <td>{{ subscription.updatedText }}</td>
+                        <div class="fd-grid fd-gap-xxs">
+                            <a routerLink="/billing" [queryParams]="{ tab: 'subscriptions', search: subscription.id }">{{
+                                'ADMIN_BILLING.RECORD_LINK' | translate
+                            }}</a>
+                            <a routerLink="/billing" [queryParams]="{ tab: 'payments', search: subscription.id }">{{
+                                'ADMIN_BILLING.PAYMENTS_LINK' | translate
+                            }}</a>
+                        </div>
+                        <span>{{
+                            'ADMIN_BILLING.TABLE.PAYMENT_METHOD_ID' | translate: { id: subscription.externalPaymentMethodIdText }
+                        }}</span>
+                    </td>
+                </ng-template>
+                <ng-template #updatedCell>
+                    <td>{{ subscription.updatedText }}</td>
+                </ng-template>
             </tr>
         } @empty {
             <tr>
-                <td colspan="8">{{ 'ADMIN_BILLING.TABLE.SUBSCRIPTION_EMPTY' | translate }}</td>
+                <td [attr.colspan]="table().columns().length">{{ 'ADMIN_BILLING.TABLE.SUBSCRIPTION_EMPTY' | translate }}</td>
             </tr>
         }
     </tbody>

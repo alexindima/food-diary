@@ -74,16 +74,7 @@
             } @else if (loadFailed()) {
                 <p role="alert">{{ 'ADMIN_MAIL_INBOX.LIST_LOAD_ERROR' | translate }}</p>
             } @else if (pageResult()) {
-                <table class="mail-table">
-                    <thead>
-                        <tr>
-                            <th>{{ 'ADMIN_MAIL_INBOX.RECEIVED' | translate }}</th>
-                            <th>{{ 'ADMIN_MAIL_INBOX.TYPE_FILTER' | translate }}</th>
-                            <th>{{ 'ADMIN_MAIL_INBOX.HEADER_FROM' | translate }}</th>
-                            <th>{{ 'ADMIN_MAIL_INBOX.SUBJECT' | translate }}</th>
-                            <th>{{ 'ADMIN_MAIL_INBOX.READ' | translate }}</th>
-                        </tr>
-                    </thead>
+                <table class="mail-table" [fdAdminDataTable]="messagesTable" [attr.aria-label]="messagesTable.title | translate">
                     <tbody>
                         @for (message of filteredMessages(); track message.id) {
                             <tr
@@ -91,46 +82,64 @@
                                 fdUiActivate
                                 [class.mail-table__row--unread]="message.readAtUtc === null || message.readAtUtc === undefined"
                                 [fdUiActivateRole]="null"
+                                [fdAdminTableRow]="messagesTable.columns()"
+                                [cells]="{
+                                    received: receivedCell,
+                                    category: categoryCell,
+                                    from: fromCell,
+                                    subject: subjectCell,
+                                    read: readCell,
+                                }"
                                 (fdUiActivated)="selectMessage(message)"
                             >
-                                <td>{{ message.receivedAtUtc | adminUtcDateTime: 'short' }}</td>
-                                <td>
-                                    <span
-                                        class="mail-badge fd-ui-helper-strong"
-                                        [class.mail-badge--dmarc]="message.category === 'dmarc-report'"
-                                    >
-                                        {{ message.categoryLabel }}
-                                    </span>
-                                </td>
-                                <td>
-                                    {{ message.fromAddress || '-' }}
-                                    <span class="mail-verification-warning">{{ 'ADMIN_MAIL_INBOX.UNVERIFIED_SHORT' | translate }}</span>
-                                </td>
-                                <td>
-                                    <span class="mail-subject">
-                                        {{ message.subject || ('ADMIN_MAIL_INBOX.NO_SUBJECT' | translate) }}
-                                    </span>
-                                    <a
-                                        queryParamsHandling="merge"
-                                        fdUiStopActivation
-                                        [routerLink]="inboxPath()"
-                                        [queryParams]="{ id: message.id, page: 1 }"
-                                        >{{ 'ADMIN_MAIL_INBOX.PERMALINK' | translate }}</a
-                                    >
-                                    <div class="fd-ui-body-xs">{{ message.toRecipients.join(', ') }}</div>
-                                </td>
-                                <td>
-                                    <span
-                                        class="mail-read-state fd-ui-helper-strong"
-                                        [class.mail-read-state--unread]="message.readAtUtc === null || message.readAtUtc === undefined"
-                                    >
-                                        {{ message.readStateLabel }}
-                                    </span>
-                                </td>
+                                <ng-template #receivedCell>
+                                    <td>{{ message.receivedAtUtc | adminUtcDateTime: 'short' }}</td>
+                                </ng-template>
+                                <ng-template #categoryCell>
+                                    <td>
+                                        <span
+                                            class="mail-badge fd-ui-helper-strong"
+                                            [class.mail-badge--dmarc]="message.category === 'dmarc-report'"
+                                        >
+                                            {{ message.categoryLabel }}
+                                        </span>
+                                    </td>
+                                </ng-template>
+                                <ng-template #fromCell>
+                                    <td>
+                                        {{ message.fromAddress || '-' }}
+                                        <span class="mail-verification-warning">{{ 'ADMIN_MAIL_INBOX.UNVERIFIED_SHORT' | translate }}</span>
+                                    </td>
+                                </ng-template>
+                                <ng-template #subjectCell>
+                                    <td>
+                                        <span class="mail-subject">
+                                            {{ message.subject || ('ADMIN_MAIL_INBOX.NO_SUBJECT' | translate) }}
+                                        </span>
+                                        <a
+                                            queryParamsHandling="merge"
+                                            fdUiStopActivation
+                                            [routerLink]="inboxPath()"
+                                            [queryParams]="{ id: message.id, page: 1 }"
+                                            >{{ 'ADMIN_MAIL_INBOX.PERMALINK' | translate }}</a
+                                        >
+                                        <div class="fd-ui-body-xs">{{ message.toRecipients.join(', ') }}</div>
+                                    </td>
+                                </ng-template>
+                                <ng-template #readCell>
+                                    <td>
+                                        <span
+                                            class="mail-read-state fd-ui-helper-strong"
+                                            [class.mail-read-state--unread]="message.readAtUtc === null || message.readAtUtc === undefined"
+                                        >
+                                            {{ message.readStateLabel }}
+                                        </span>
+                                    </td>
+                                </ng-template>
                             </tr>
                         } @empty {
                             <tr>
-                                <td colspan="5">{{ 'ADMIN_MAIL_INBOX.EMPTY' | translate }}</td>
+                                <td [attr.colspan]="messagesTable.columns().length">{{ 'ADMIN_MAIL_INBOX.EMPTY' | translate }}</td>
                             </tr>
                         }
                     </tbody>

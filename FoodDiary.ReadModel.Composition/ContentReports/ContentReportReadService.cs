@@ -53,8 +53,20 @@ public sealed class ContentReportReadService(ICompositionReadContext context)
 
         int total = await query.AsNoTracking().CountAsync(cancellationToken);
 
-        List<ContentReportAdminReadModel> items = await query.AsNoTracking()
-            .OrderByDescending(r => r.CreatedOnUtc).ThenByDescending(r => r.Id)
+        IOrderedQueryable<ContentReport> ordered = filter?.Sort switch {
+            "reason-asc" => query.OrderBy(item => item.Reason),
+            "reason-desc" => query.OrderByDescending(item => item.Reason),
+            "status-asc" => query.OrderBy(item => item.Status),
+            "status-desc" => query.OrderByDescending(item => item.Status),
+            "created-asc" => query.OrderBy(item => item.CreatedOnUtc),
+            "created-desc" => query.OrderByDescending(item => item.CreatedOnUtc),
+            "reviewed-asc" => query.OrderBy(item => item.ReviewedAtUtc == null).ThenBy(item => item.ReviewedAtUtc),
+            "reviewed-desc" => query.OrderBy(item => item.ReviewedAtUtc == null).ThenByDescending(item => item.ReviewedAtUtc),
+            _ => query.OrderByDescending(item => item.CreatedOnUtc),
+        };
+        List<ContentReportAdminReadModel> items = await ordered
+            .ThenByDescending(item => item.Id)
+            .AsNoTracking()
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .Select(r => new ContentReportAdminReadModel(

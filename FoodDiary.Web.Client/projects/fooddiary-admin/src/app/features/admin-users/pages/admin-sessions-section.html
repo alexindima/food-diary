@@ -12,36 +12,44 @@
         <div class="summary fd-ui-action-text">{{ 'ADMIN_USER.IMPERSONATION.TOTAL' | translate: { count: totalItems() } }}</div>
 
         <div class="users-table-scroll">
-            <table class="users-table" [attr.aria-label]="'ADMIN_USER.IMPERSONATION.TABLE' | translate">
-                <thead>
-                    <tr>
-                        <th>{{ 'ADMIN_USER.IMPERSONATION.TIMESTAMP' | translate }}</th>
-                        <th>{{ 'ADMIN_USER.IMPERSONATION.ADMIN' | translate }}</th>
-                        <th>{{ 'ADMIN_USER.IMPERSONATION.TARGET' | translate }}</th>
-                        <th>{{ 'ADMIN_USER.IMPERSONATION.REASON' | translate }}</th>
-                        <th>IP</th>
-                    </tr>
-                </thead>
+            <table
+                class="users-table"
+                [attr.aria-label]="'ADMIN_USER.IMPERSONATION.TABLE' | translate"
+                [fdAdminDataTable]="sessionsTable()"
+            >
                 <tbody>
                     @for (session of sessions(); track session.id) {
-                        <tr>
-                            <td>{{ session.startedAtUtc | adminUtcDateTime: 'medium' }}</td>
-                            <td>
-                                <a queryParamsHandling="preserve" [routerLink]="['/users', session.actorUserId]">{{
-                                    session.actorEmail
-                                }}</a>
-                            </td>
-                            <td>
-                                <a queryParamsHandling="preserve" [routerLink]="['/users', session.targetUserId]">{{
-                                    session.targetEmail
-                                }}</a>
-                            </td>
-                            <td class="users-table__reason" [title]="session.reason">{{ session.reason }}</td>
-                            <td>{{ session.actorIpAddress || '-' }}</td>
+                        <tr
+                            [fdAdminTableRow]="sessionsTable().columns()"
+                            [cells]="{ started: startedCell, actor: actorCell, target: targetCell, reason: reasonCell, ip: ipCell }"
+                        >
+                            <ng-template #startedCell>
+                                <td>{{ session.startedAtUtc | adminUtcDateTime: 'medium' }}</td>
+                            </ng-template>
+                            <ng-template #actorCell>
+                                <td>
+                                    <a queryParamsHandling="preserve" [routerLink]="['/users', session.actorUserId]">{{
+                                        session.actorEmail
+                                    }}</a>
+                                </td>
+                            </ng-template>
+                            <ng-template #targetCell>
+                                <td>
+                                    <a queryParamsHandling="preserve" [routerLink]="['/users', session.targetUserId]">{{
+                                        session.targetEmail
+                                    }}</a>
+                                </td>
+                            </ng-template>
+                            <ng-template #reasonCell>
+                                <td class="users-table__reason" [title]="session.reason">{{ session.reason }}</td>
+                            </ng-template>
+                            <ng-template #ipCell>
+                                <td>{{ session.actorIpAddress || '-' }}</td>
+                            </ng-template>
                         </tr>
                     } @empty {
                         <tr>
-                            <td colspan="5">{{ 'ADMIN_USER.IMPERSONATION.EMPTY' | translate }}</td>
+                            <td [attr.colspan]="sessionsTable().columns().length">{{ 'ADMIN_USER.IMPERSONATION.EMPTY' | translate }}</td>
                         </tr>
                     }
                 </tbody>

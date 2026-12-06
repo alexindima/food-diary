@@ -44,6 +44,7 @@ export interface GetAdminModerationRequestParams {
     targetType?: string;
     reporterId?: string;
     targetId?: string;
+    sort?: string;
 }
 
 export interface GetAdminModerationRecipeRequestParams {
@@ -62,6 +63,7 @@ export interface GetAdminModerationRecipesRequestParams {
     status?: 'Pending' | 'NeedsReview' | 'ChangesRequested' | 'CheckDelayed' | 'Published' | 'Superseded';
     page?: number;
     limit?: number;
+    sort?: string;
 }
 
 export interface GetAdminModerationRulesRequestParams {
@@ -154,6 +156,7 @@ export class AdminModerationSdk extends BaseService {
         const targetType = requestParameters?.targetType;
         const reporterId = requestParameters?.reporterId;
         const targetId = requestParameters?.targetId;
+        const sort = requestParameters?.sort;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -172,6 +175,8 @@ export class AdminModerationSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'ReporterId', <any>reporterId, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'TargetId', <any>targetId, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Sort', <any>sort, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -419,6 +424,7 @@ export class AdminModerationSdk extends BaseService {
         const status = requestParameters?.status;
         const page = requestParameters?.page;
         const limit = requestParameters?.limit;
+        const sort = requestParameters?.sort;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -427,6 +433,8 @@ export class AdminModerationSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Page', <any>page, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Limit', <any>limit, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Sort', <any>sort, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

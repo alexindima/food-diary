@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../src/testing/translate-testing.module';
 import { environment } from '../../../environments/environment';
+import { selectAdminTableSort } from '../../../testing/select-admin-table-sort';
 import type { AdminMailInboxMessageDetailsHttpResponse } from '../../shared/api/sdk/generated/model/admin-mail-inbox-message-details-http-response';
 import type { AdminMailInboxMessageSummaryHttpResponse } from '../../shared/api/sdk/generated/model/admin-mail-inbox-message-summary-http-response';
 import { AdminAuthService } from '../admin-auth/contracts/admin-session';
@@ -75,6 +76,27 @@ describe('DMARC attachment failure and retry', () => {
         expect(element.textContent).not.toContain('failed@example.test');
         http.verify();
     });
+});
+
+it('sorts received report dates and parsed source dates independently', async () => {
+    const { harness, http, element } = await openDmarcAsync();
+    const newer = { ...FAILED_REPORT, receivedAtUtc: '2026-12-02T21:15:00Z' };
+    const older = { ...STABLE_REPORT, receivedAtUtc: '2026-12-03T00:15:00+04:00' };
+    const from = flushList(http, [older, newer]);
+    requestReport(http, older).flush(verifiedDetail(older, from, '192.0.2.1'));
+    requestReport(http, newer).flush(verifiedDetail(newer, from, '192.0.2.2'));
+    await renderDmarcAsync(harness);
+
+    const reports = element.querySelector('fd-admin-dmarc-reports table');
+    selectAdminTableSort(reports, 'received');
+    harness.detectChanges();
+    expect(reports?.querySelector('tbody tr')?.textContent).toContain(newer.fromAddress);
+    const sources = element.querySelector('.dmarc-table');
+    selectAdminTableSort(sources, 'firstReported');
+    harness.detectChanges();
+    expect(sources?.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(reports?.querySelector('th[data-column="received"]')?.getAttribute('aria-sort')).toBe('descending');
+    http.verify();
 });
 
 it('shows incomplete coverage without a retry when the message returned without a report', async () => {

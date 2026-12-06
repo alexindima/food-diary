@@ -17,6 +17,7 @@ import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
+import { AdminDataTableComponent, AdminDataTableRowComponent, createAdminRoutedTable } from '../../../shared/table/admin-data-table';
 import { AdminMailboxViewsComponent } from '../components/admin-mailbox-views';
 import { AdminMailMessageDialogComponent } from '../dialogs/admin-mail-message-dialog';
 import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';
@@ -43,6 +44,8 @@ const DEFAULT_MAIL_INBOX_LIMIT = 50;
 @Component({
     selector: 'fd-admin-mail-inbox',
     imports: [
+        AdminDataTableComponent,
+        AdminDataTableRowComponent,
         FdUiStopActivationDirective,
         FdUiActivateDirective,
         AdminPeriodControlComponent,
@@ -61,7 +64,21 @@ const DEFAULT_MAIL_INBOX_LIMIT = 50;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminMailInboxComponent {
+    protected readonly messagesTable = createAdminRoutedTable(
+        'mail-inbox',
+        'ADMIN_NAV.MAIL_INBOX',
+        [
+            ['received', 'ADMIN_MAIL_INBOX.RECEIVED', 'desc'],
+            ['category', 'ADMIN_MAIL_INBOX.TYPE_FILTER', 'asc'],
+            ['from', 'ADMIN_MAIL_INBOX.HEADER_FROM', 'asc'],
+            ['subject', 'ADMIN_MAIL_INBOX.SUBJECT', 'asc'],
+            ['read', 'ADMIN_MAIL_INBOX.READ', 'asc'],
+        ],
+        () => this.sort(),
+    );
+
     public readonly feedbackMailbox = input(false);
+    public readonly sort = input(undefined, { transform: firstAdminQueryValue });
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly search = input(undefined, { transform: firstAdminQueryValue });
     public readonly recipient = input(undefined, { transform: firstAdminQueryValue });
@@ -80,6 +97,7 @@ export class AdminMailInboxComponent {
     private readonly router = inject(Router);
     protected readonly inboxPath = computed(() => (this.feedbackMailbox() ? '/feedback' : '/mail-inbox'));
     private readonly appliedQuery = computed(() => ({
+        sort: this.sort(),
         page: this.page(),
         search: this.search(),
         recipient: this.recipient(),
@@ -219,6 +237,7 @@ export class AdminMailInboxComponent {
             filters: {
                 ...adminUtcPeriod(range),
                 search: filters.search,
+                sort: this.messagesTable.sort(),
                 fromAddress: filters.fromAddress,
                 id: this.recordId() ?? '',
                 recipient: filters.recipient,

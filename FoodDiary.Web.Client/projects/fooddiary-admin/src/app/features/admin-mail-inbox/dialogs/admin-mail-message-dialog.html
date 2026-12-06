@@ -92,30 +92,48 @@
                     </div>
 
                     <div class="dmarc-report__table-wrap" tabindex="0" role="region" aria-labelledby="mail-dmarc-title">
-                        <table class="dmarc-report__table">
-                            <thead>
-                                <tr>
-                                    <th>{{ 'ADMIN_DMARC.SOURCE_IP' | translate }}</th>
-                                    <th>{{ 'ADMIN_MAIL_INBOX.COUNT' | translate }}</th>
-                                    <th>{{ 'ADMIN_MAIL_INBOX.DISPOSITION' | translate }}</th>
-                                    <th>DKIM</th>
-                                    <th>SPF</th>
-                                    <th>{{ 'ADMIN_MAIL_INBOX.HEADER_FROM' | translate }}</th>
-                                </tr>
-                            </thead>
+                        <table
+                            class="dmarc-report__table"
+                            [fdAdminDataTable]="recordsTable"
+                            [attr.aria-label]="recordsTable.title | translate"
+                        >
                             <tbody>
-                                @for (record of report.records; track `${record.sourceIp}-${$index}`) {
-                                    <tr>
-                                        <td>{{ record.sourceIp || '-' }}</td>
-                                        <td>{{ record.count }}</td>
-                                        <td>{{ record.disposition || '-' }}</td>
-                                        <td>{{ record.dkim || record.dkimResult || '-' }}</td>
-                                        <td>{{ record.spf || record.spfResult || '-' }}</td>
-                                        <td>{{ record.headerFrom || '-' }}</td>
+                                @for (record of recordsTable.rows(report.records); track `${record.sourceIp}-${$index}`) {
+                                    <tr
+                                        [fdAdminTableRow]="recordsTable.columns()"
+                                        [cells]="{
+                                            sourceIp: sourceIpCell,
+                                            count: countCell,
+                                            disposition: dispositionCell,
+                                            dkim: dkimCell,
+                                            spf: spfCell,
+                                            headerFrom: headerFromCell,
+                                        }"
+                                    >
+                                        <ng-template #sourceIpCell>
+                                            <td>{{ record.sourceIp || '-' }}</td>
+                                        </ng-template>
+                                        <ng-template #countCell>
+                                            <td>{{ record.count }}</td>
+                                        </ng-template>
+                                        <ng-template #dispositionCell>
+                                            <td>{{ record.disposition || '-' }}</td>
+                                        </ng-template>
+                                        <ng-template #dkimCell>
+                                            <td>{{ record.dkim || record.dkimResult || '-' }}</td>
+                                        </ng-template>
+                                        <ng-template #spfCell>
+                                            <td>{{ record.spf || record.spfResult || '-' }}</td>
+                                        </ng-template>
+                                        <ng-template #headerFromCell>
+                                            <td>{{ record.headerFrom || '-' }}</td>
+                                        </ng-template>
                                     </tr>
                                 } @empty {
                                     <tr>
-                                        <td colspan="6">{{ 'ADMIN_MAIL_INBOX.DMARC_EMPTY' | translate }}</td>
+                                        <td [attr.colspan]="recordsTable.columns().length">
+                                            {{ 'ADMIN_MAIL_INBOX.DMARC_EMPTY' | translate }}
+                                        </td>
                                     </tr>
                                 }
                             </tbody>

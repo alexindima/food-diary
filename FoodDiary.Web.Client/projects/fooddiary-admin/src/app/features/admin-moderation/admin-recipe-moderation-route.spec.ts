@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../src/testing/translate-testing.module';
 import { environment } from '../../../environments/environment';
+import { selectAdminTableSort } from '../../../testing/select-admin-table-sort';
 import type { RecipeModerationItem } from '../../shared/api/sdk/generated/model/recipe-moderation-item';
 import type { RecipeModerationPage } from '../../shared/api/sdk/generated/model/recipe-moderation-page';
 import { AdminAuthService } from '../admin-auth/contracts/admin-session';
@@ -245,6 +246,18 @@ it('allows retrying a delayed moderation check after a failed action', async () 
     await settleQueueAsync(harness);
     expect(panel.querySelector('[role="alert"]')).toBeNull();
     expect(panel.textContent).toContain('ADMIN_RECIPE_MODERATION.PENDING');
+});
+
+it('sorts the recipe review queue on the API', async () => {
+    const { harness, http, view } = await renderQueueAsync();
+    await showRowsAsync(harness, http);
+    selectAdminTableSort(view.querySelector('table'), 'attempts');
+    harness.detectChanges();
+    const sorted = queueRequest(http);
+    expect(sorted.request.params.get('sort')).toBe('attempts-desc');
+    sorted.flush(page([BEAN, APPLE]));
+    await settleQueueAsync(harness);
+    expect(view.querySelector('tbody tr')?.textContent).toContain('Bean soup');
 });
 
 async function renderQueueAsync(): Promise<QueueFixture> {

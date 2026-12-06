@@ -12,7 +12,14 @@ import { take } from 'rxjs';
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { type AdminId, type AdminUtcInstant, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
+import {
+    AdminDataTableComponent,
+    AdminDataTableRowComponent,
+    type AdminTableValue,
+    createAdminLocalTable,
+} from '../../../shared/table/admin-data-table';
 import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';
+import type { AdminMailInboxDmarcRecord } from '../models/admin-mail-inbox.data';
 import type { AdminMailInboxMessageDetails } from '../models/admin-mail-inbox.data';
 import { mailMessageContent } from './mail-message-content';
 
@@ -29,6 +36,8 @@ export type AdminMailMessageDialogData = {
 @Component({
     selector: 'fd-admin-mail-message-dialog',
     imports: [
+        AdminDataTableComponent,
+        AdminDataTableRowComponent,
         RouterLink,
         TranslatePipe,
         FdUiButtonComponent,
@@ -43,6 +52,19 @@ export type AdminMailMessageDialogData = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminMailMessageDialogComponent {
+    protected readonly recordsTable = createAdminLocalTable<AdminMailInboxDmarcRecord>(
+        'mail-message-dialog',
+        'ADMIN_MAIL_INBOX.DMARC_REPORT',
+        [
+            ['sourceIp', 'ADMIN_DMARC.SOURCE_IP', 'sourceIp'],
+            ['count', 'ADMIN_MAIL_INBOX.COUNT', 'count', 'desc'],
+            ['disposition', 'ADMIN_MAIL_INBOX.DISPOSITION', 'disposition'],
+            ['dkim', 'DKIM', (row): AdminTableValue => row.dkim ?? row.dkimResult],
+            ['spf', 'SPF', (row): AdminTableValue => row.spf ?? row.spfResult],
+            ['headerFrom', 'ADMIN_MAIL_INBOX.HEADER_FROM', 'headerFrom'],
+        ],
+    );
+
     protected readonly data = inject<AdminMailMessageDialogData>(FD_UI_DIALOG_DATA);
     private readonly mailInboxFacade = inject(AdminMailInboxFacade);
     private readonly destroyRef = inject(DestroyRef);

@@ -8,4 +8,5 @@ public sealed record AdminBillingListFilter(
     string? Kind,
     string? Search,
     DateTime? FromUtc,
-    DateTime? ToUtc);
+    DateTime? ToUtc,
+    string? Sort = null);

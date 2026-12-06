@@ -6,6 +6,7 @@ import { type Observable, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
+import { selectAdminTableSort } from '../../../../testing/select-admin-table-sort';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminEmailTemplatesService } from '../api/admin-email-templates.service';
 import type { AdminEmailTemplate } from '../models/admin-email-template.data';
@@ -228,6 +229,35 @@ it('filters locally and clamps the last page after a reload removes records', as
     expect(router.parseUrl(router.url).queryParamMap.get('search')).toBe('Verify');
     expect(harness.routeNativeElement?.querySelector('tbody')?.textContent).toContain(templates[0].subject);
     expect(getAll).toHaveBeenCalledTimes(2);
+});
+
+it('orders the entire template catalog by update time before returning to page one', async () => {
+    const items = Array.from({ length: 21 }, (_, index) => ({
+        ...templates[0],
+        id: adminId<'email-template'>(`template-${index}`),
+        subject: `Template ${index + 1}`,
+        updatedOnUtc: index === 0 ? adminUtcInstant('2026-12-01T00:00:00Z') : null,
+        isActive: index !== 0,
+    }));
+    const getAll = vi.fn<AdminEmailTemplatesService['getAll']>().mockReturnValue(of(items));
+    await configureRenderedTemplatesAsync(getAll, () => of(items[0]));
+    const harness = await RouterTestingHarness.create('/email-templates?page=2');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const table = harness.routeNativeElement?.querySelector('table') ?? null;
+    expect(table?.querySelector('tbody tr')?.textContent).toContain('Template 21');
+    selectAdminTableSort(table, 'updated');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(TestBed.inject(Router).url).toBe('/email-templates?page=1');
+    expect(table?.querySelector('tbody tr')?.textContent).toContain('Template 1');
+    selectAdminTableSort(table, 'isActive');
+    harness.detectChanges();
+    selectAdminTableSort(table, 'isActive');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(table?.querySelector('tbody tr')?.textContent).toContain('Template 2');
+    expect(getAll).toHaveBeenCalledOnce();
 });
 
 async function configureRenderedTemplatesAsync(

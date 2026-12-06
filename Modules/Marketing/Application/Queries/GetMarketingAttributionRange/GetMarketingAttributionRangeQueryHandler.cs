@@ -27,7 +27,7 @@ public sealed class GetMarketingAttributionRangeQueryHandler(IMarketingAttributi
             return Result.Failure<MarketingAttributionRangeModel>(Errors.Validation.Invalid("Range", "Invalid reporting period or event filters."));
         }
         var filter = new MarketingAttributionRangeFilter(request.FromUtc.UtcDateTime, request.ToUtc.UtcDateTime,
-            request.Page, request.Limit, request.EventType, request.Channel, request.Search);
+            request.Page, request.Limit, request.EventType, request.Channel, request.Search, request.Sort);
         MarketingAttributionRangeRecord result = await repository.GetRangeAsync(filter, cancellationToken);
         int hours = (int)Math.Ceiling((request.ToUtc - request.FromUtc).TotalHours);
         return Result.Success(new MarketingAttributionRangeModel(filter.FromUtc, filter.ToUtc, filter.FromUtc - (filter.ToUtc - filter.FromUtc),

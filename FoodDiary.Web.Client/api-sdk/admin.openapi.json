@@ -5262,6 +5262,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "Sort",
+                        "schema": {
+                            "maxLength": 32,
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -6753,6 +6761,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "Sort",
+                        "schema": {
+                            "maxLength": 64,
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -6915,6 +6931,14 @@
                         "name": "ToUtc",
                         "schema": {
                             "format": "date-time",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "Sort",
+                        "schema": {
+                            "maxLength": 64,
                             "type": "string"
                         }
                     },
@@ -7085,6 +7109,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "Sort",
+                        "schema": {
+                            "maxLength": 64,
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -7251,6 +7283,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "Sort",
+                        "schema": {
+                            "maxLength": 64,
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -7413,6 +7453,14 @@
                         "name": "ToUtc",
                         "schema": {
                             "format": "date-time",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "Sort",
+                        "schema": {
+                            "maxLength": 64,
                             "type": "string"
                         }
                     },
@@ -11294,6 +11342,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "Sort",
+                        "schema": {
+                            "maxLength": 32,
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -12360,6 +12416,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "Sort",
+                        "schema": {
+                            "maxLength": 64,
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -12484,6 +12548,14 @@
                             "maximum": 100,
                             "minimum": 1,
                             "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "Sort",
+                        "schema": {
+                            "maxLength": 64,
+                            "type": "string"
                         }
                     },
                     {
@@ -13751,6 +13823,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "Sort",
+                        "schema": {
+                            "maxLength": 32,
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -14085,6 +14165,7 @@
                                 "last-active-asc",
                                 "last-active-desc"
                             ],
+                            "maxLength": 64,
                             "type": "string"
                         }
                     },
@@ -14526,6 +14607,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "Sort",
+                        "schema": {
+                            "maxLength": 64,
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -14705,6 +14794,7 @@
                                 "device-asc",
                                 "device-desc"
                             ],
+                            "maxLength": 64,
                             "type": "string"
                         }
                     },

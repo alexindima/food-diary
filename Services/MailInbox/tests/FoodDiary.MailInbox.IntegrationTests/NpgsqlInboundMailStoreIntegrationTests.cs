@@ -73,6 +73,27 @@ public sealed class NpgsqlInboundMailStoreIntegrationTests(MailInboxPostgresFixt
     }
 
     [RequiresDockerFact]
+    public async Task GetMessagePageAsync_OrdersMatchingSubjectsBeforeTakingEachPage() {
+        fixture.EnsureAvailable();
+        await using NpgsqlDataSource dataSource = await CreateDataSourceAsync();
+        using NpgsqlInboundMailStore store = CreateStore(dataSource);
+        DateTimeOffset now = FixedTime.GetUtcNow();
+        const string recipient = "sorted-inbox@example.com";
+        foreach ((string subject, int minute) in new[] { ("zebra", 0), ("alpha", 1), ("Bravo", 2) }) {
+            var message = InboundMailMessage.Receive($"sorted-{subject}", "sender@example.com", [recipient],
+                subject, "Details", htmlBody: null, Encoding.UTF8.GetBytes(subject), now.AddMinutes(minute));
+            await store.SaveAsync(message, CancellationToken.None);
+        }
+        InboundMailMessagePage first = await store.GetMessagePageAsync(1, 2, recipient, "general", unread: null,
+            CancellationToken.None, sort: "subject-asc");
+        InboundMailMessagePage second = await store.GetMessagePageAsync(2, 2, recipient, "general", unread: null,
+            CancellationToken.None, sort: "subject-asc");
+        Assert.Equal(3, first.TotalItems);
+        Assert.Collection(first.Items, row => Assert.Equal("alpha", row.Subject), row => Assert.Equal("Bravo", row.Subject));
+        Assert.Equal("zebra", Assert.Single(second.Items).Subject);
+    }
+
+    [RequiresDockerFact]
     public async Task GetMessagePageAsync_HidesOnlyMessagesWithoutVisibleRecipientsBeforePaging() {
         fixture.EnsureAvailable();
         await using NpgsqlDataSource dataSource = await CreateDataSourceAsync();

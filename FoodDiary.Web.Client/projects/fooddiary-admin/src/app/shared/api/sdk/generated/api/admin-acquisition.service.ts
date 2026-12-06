@@ -31,6 +31,7 @@ export interface GetAdminAcquisitionRangeRequestParams {
     eventType?: string;
     channel?: string;
     search?: string;
+    sort?: string;
 }
 
 export interface GetAdminAcquisitionSummaryRequestParams {
@@ -90,6 +91,7 @@ export class AdminAcquisitionSdk extends BaseService {
         const eventType = requestParameters?.eventType;
         const channel = requestParameters?.channel;
         const search = requestParameters?.search;
+        const sort = requestParameters?.sort;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -106,6 +108,8 @@ export class AdminAcquisitionSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Channel', <any>channel, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Search', <any>search, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Sort', <any>sort, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

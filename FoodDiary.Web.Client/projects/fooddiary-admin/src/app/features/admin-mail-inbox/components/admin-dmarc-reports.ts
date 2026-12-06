@@ -4,6 +4,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiDialogService } from 'fd-ui-kit';
 
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
+import {
+    AdminDataTableComponent,
+    AdminDataTableRowComponent,
+    adminTableInstant,
+    type AdminTableValue,
+    createAdminLocalTable,
+} from '../../../shared/table/admin-data-table';
 import { AdminMailMessageDialogComponent } from '../dialogs/admin-mail-message-dialog';
 import type { AdminDmarcView } from '../lib/admin-dmarc-loader';
 import { DMARC_MAILBOX } from '../lib/admin-mail-inbox-preferences';
@@ -11,13 +18,25 @@ import type { AdminMailInboxMessageSummary } from '../models/admin-mail-inbox.da
 
 @Component({
     selector: 'fd-admin-dmarc-reports',
-    imports: [AdminUtcDateTimePipe, RouterLink, TranslatePipe, FdUiButtonComponent],
+    imports: [AdminDataTableComponent, AdminDataTableRowComponent, AdminUtcDateTimePipe, RouterLink, TranslatePipe, FdUiButtonComponent],
     templateUrl: './admin-dmarc-reports.html',
     styleUrl: './admin-dmarc-reports.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'fd-grid fd-gap-sm' },
 })
 export class AdminDmarcReportsComponent {
+    protected readonly reportsTable = createAdminLocalTable<AdminDmarcView['reports'][number]>(
+        'dmarc-reports',
+        'ADMIN_DMARC.REPORTS_TITLE',
+        [
+            ['received', 'ADMIN_DMARC.RECEIVED', (row): AdminTableValue => adminTableInstant(row.message.receivedAtUtc), 'desc'],
+            ['reporter', 'ADMIN_DMARC.REPORTER', 'reporter'],
+            ['domain', 'ADMIN_DMARC.DOMAIN', 'domain'],
+            ['status', 'ADMIN_DMARC.SOURCE_STATUS', 'status'],
+            ['original', 'ADMIN_DMARC.ORIGINAL'],
+        ],
+    );
+
     private readonly dialog = inject(FdUiDialogService);
     public readonly data = input.required<AdminDmarcView>();
     public readonly retrying = input(false);

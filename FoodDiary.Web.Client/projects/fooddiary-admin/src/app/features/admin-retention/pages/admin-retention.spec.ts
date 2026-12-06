@@ -5,6 +5,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { selectAdminTableSort } from '../../../../testing/select-admin-table-sort';
 import { adminCalendarDate, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminRetentionService } from '../api/admin-retention.service';
 import type { AdminRetentionReport } from '../models/admin-retention';
@@ -51,6 +52,20 @@ describe('Admin retention display', () => {
         expect(text).toContain('Jan 1, 2026');
         expect(text).toContain('0.0% (0/2)');
         expect(text).toContain('ADMIN_RETENTION.IMMATURE');
+    });
+
+    it('orders cohort rates by their denominators and keeps missing observations last', async () => {
+        const cold = { ...report.cohorts[0], registered: 10, activatedWithinSevenDays: 2, day1: 2, day7: 2 };
+        const warm = { ...cold, date: adminCalendarDate('2026-01-02'), registered: 3, day30: 1 };
+        const vacant = { ...warm, date: adminCalendarDate('2026-01-03'), registered: 0 };
+        getReport.mockReturnValueOnce(of({ ...report, cohorts: [cold, warm, vacant] }));
+        const { harness, host } = await openRetentionAsync();
+        const table = host.querySelector('[aria-labelledby="retention-cohorts-title"] table');
+        for (const column of ['activation', 'day1', 'day7', 'day30']) {
+            selectAdminTableSort(table, column);
+            harness.detectChanges();
+            expect(table?.querySelector('tbody tr')?.textContent).toContain('Jan 2, 2026');
+        }
     });
 
     it('sends independent activity and cohort periods and renders zero days', async () => {

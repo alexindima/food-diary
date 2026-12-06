@@ -23,6 +23,7 @@ public sealed record GetAdminUsersHttpQuery(
     DateOnly? LastActiveFrom = null,
     DateOnly? LastActiveTo = null,
     bool FeedbackCandidatesOnly = false,
+    [MaxLength(PresentationQueryLimits.MaximumFilterLength)]
     [AllowedQueryValues(
         GetAdminUsersHttpQuery.EmailAscending, GetAdminUsersHttpQuery.EmailDescending,
         GetAdminUsersHttpQuery.RegisteredAscending, GetAdminUsersHttpQuery.RegisteredDescending,

@@ -42,40 +42,50 @@
         <fd-admin-load-error (retry)="loadQueue()" />
     } @else if (queue(); as data) {
         <div class="table-container">
-            <table [attr.aria-label]="'ADMIN_RECIPE_MODERATION.CHECKS' | translate">
-                <thead>
-                    <tr>
-                        <th scope="col">{{ 'ADMIN_MODERATION.RECIPE' | translate }}</th>
-                        <th scope="col">{{ 'ADMIN_MODERATION.STATUS' | translate }}</th>
-                        <th scope="col">{{ 'ADMIN_MODERATION.CREATED' | translate }}</th>
-                        <th scope="col">{{ 'ADMIN_RECIPE_MODERATION.ATTEMPTS' | translate }}</th>
-                        <th scope="col"></th>
-                    </tr>
-                </thead>
+            <table [attr.aria-label]="'ADMIN_RECIPE_MODERATION.CHECKS' | translate" [fdAdminDataTable]="queueTable">
                 <tbody>
                     @for (item of data.items; track item.revisionId) {
-                        <tr>
-                            <td class="recipe-summary">
-                                <strong>{{ item.summary }}</strong>
-                                <span>{{ item.recipeId }}</span>
-                            </td>
-                            <td>{{ statusLabels[item.status] | translate }}</td>
-                            <td>{{ item.createdAt | adminUtcDateTime: 'short' }}</td>
-                            <td>{{ item.attempts }}</td>
-                            <td>
-                                <fd-ui-button
-                                    size="sm"
-                                    variant="secondary"
-                                    [disabled]="actionInProgress()"
-                                    [disabledReason]="'ADMIN_COMMON.LOADING' | translate"
-                                    (click)="select(item.revisionId)"
-                                    >{{ 'ADMIN_RECIPE_MODERATION.DETAILS' | translate }}</fd-ui-button
-                                >
-                            </td>
+                        <tr
+                            [fdAdminTableRow]="queueTable.columns()"
+                            [cells]="{
+                                recipe: recipeCell,
+                                status: statusCell,
+                                created: createdCell,
+                                attempts: attemptsCell,
+                                actions: actionsCell,
+                            }"
+                        >
+                            <ng-template #recipeCell>
+                                <td class="recipe-summary">
+                                    <strong>{{ item.summary }}</strong>
+                                    <span>{{ item.recipeId }}</span>
+                                </td>
+                            </ng-template>
+                            <ng-template #statusCell>
+                                <td>{{ statusLabels[item.status] | translate }}</td>
+                            </ng-template>
+                            <ng-template #createdCell>
+                                <td>{{ item.createdAt | adminUtcDateTime: 'short' }}</td>
+                            </ng-template>
+                            <ng-template #attemptsCell>
+                                <td>{{ item.attempts }}</td>
+                            </ng-template>
+                            <ng-template #actionsCell>
+                                <td>
+                                    <fd-ui-button
+                                        size="sm"
+                                        variant="secondary"
+                                        [disabled]="actionInProgress()"
+                                        [disabledReason]="'ADMIN_COMMON.LOADING' | translate"
+                                        (click)="select(item.revisionId)"
+                                        >{{ 'ADMIN_RECIPE_MODERATION.DETAILS' | translate }}</fd-ui-button
+                                    >
+                                </td>
+                            </ng-template>
                         </tr>
                     } @empty {
                         <tr>
-                            <td colspan="5">{{ 'ADMIN_COMMON.EMPTY' | translate }}</td>
+                            <td [attr.colspan]="queueTable.columns().length">{{ 'ADMIN_COMMON.EMPTY' | translate }}</td>
                         </tr>
                     }
                 </tbody>

@@ -7,6 +7,7 @@ import { type Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
+import { selectAdminTableSort } from '../../../../testing/select-admin-table-sort';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminLessonEditDialogComponent } from '../dialogs/admin-lesson-edit-dialog';
 import { AdminLessonsFacade } from '../lib/admin-lessons.facade';
@@ -490,6 +491,8 @@ describe('AdminLessonsComponent filtered JSON export', () => {
             title: `English lesson ${index + 1}`,
             sortOrder: index,
             isPublished: index === 0 ? undefined : false,
+            completedCount: index === 0 ? 2 : undefined,
+            modifiedOnUtc: index === 0 ? adminUtcInstant('2026-12-01T00:00:00Z') : null,
         }));
         const russian = { ...LESSON, id: adminId<'lesson'>('ru-lesson'), locale: 'ru', title: 'Урок по питанию' };
         const getAll = vi.fn<AdminLessonsFacade['getAll']>().mockReturnValue(of([...matching, russian]));
@@ -549,6 +552,7 @@ describe('AdminLessonsComponent filtered JSON export', () => {
             })),
         });
 
+        await checkLessonTableSortsAsync(harness, root);
         await harness.navigateByUrl(`/lessons?search=${encodeURIComponent(russian.title)}`);
         await harness.fixture.whenStable();
         harness.detectChanges();
@@ -557,3 +561,17 @@ describe('AdminLessonsComponent filtered JSON export', () => {
         expect(getAll).toHaveBeenCalledOnce();
     });
 });
+
+async function checkLessonTableSortsAsync(harness: RouterTestingHarness, root: HTMLElement): Promise<void> {
+    const table = root.querySelector('table');
+    for (const [column, first] of [
+        ['isPublished', 'English lesson 2'],
+        ['completedCount', 'English lesson 1'],
+        ['updated', 'English lesson 1'],
+    ]) {
+        selectAdminTableSort(table, column);
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(table?.querySelector('tbody tr')?.textContent).toContain(first);
+    }
+}

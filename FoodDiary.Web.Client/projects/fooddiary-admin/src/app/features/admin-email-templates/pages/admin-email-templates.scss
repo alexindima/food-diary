@@ -17,13 +17,11 @@
     text-align: left;
 }
 
-.templates-table th:not(:nth-child(3)),
-.templates-table td:not(:nth-child(3)) {
+.templates-table td:not(.templates-subject) {
     white-space: nowrap;
 }
 
-.templates-table th:nth-child(3),
-.templates-table td:nth-child(3) {
+.templates-subject {
     min-width: 15rem;
     max-width: 28rem;
     overflow-wrap: anywhere;

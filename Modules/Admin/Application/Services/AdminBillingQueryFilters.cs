@@ -14,7 +14,8 @@ internal static class AdminBillingQueryFilters {
         string? kind,
         string? search,
         DateTime? fromUtc,
-        DateTime? toUtc) =>
+        DateTime? toUtc,
+        string? sort = null) =>
         new(
             PaginationPolicy.NormalizePage(page),
             PaginationPolicy.NormalizePageSizeOrDefault(limit),
@@ -23,7 +24,8 @@ internal static class AdminBillingQueryFilters {
             NormalizeInvariant(kind),
             Normalize(search),
             NormalizeUtc(fromUtc),
-            NormalizeUtc(toUtc));
+            NormalizeUtc(toUtc),
+            NormalizeInvariant(sort));
 
     private static string? NormalizeProvider(string? value) {
         string? provider = Normalize(value);

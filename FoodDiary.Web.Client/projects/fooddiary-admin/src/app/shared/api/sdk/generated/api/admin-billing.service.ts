@@ -38,6 +38,7 @@ export interface GetAdminBillingCancellationsRequestParams {
     search?: string;
     fromUtc?: string;
     toUtc?: string;
+    sort?: string;
 }
 
 export interface GetAdminBillingPaymentsRequestParams {
@@ -50,6 +51,7 @@ export interface GetAdminBillingPaymentsRequestParams {
     search?: string;
     fromUtc?: string;
     toUtc?: string;
+    sort?: string;
 }
 
 export interface GetAdminBillingRevenueSummaryRequestParams {
@@ -62,6 +64,7 @@ export interface GetAdminBillingRevenueSummaryRequestParams {
     search?: string;
     fromUtc?: string;
     toUtc?: string;
+    sort?: string;
 }
 
 export interface GetAdminBillingSubscriptionsRequestParams {
@@ -74,6 +77,7 @@ export interface GetAdminBillingSubscriptionsRequestParams {
     search?: string;
     fromUtc?: string;
     toUtc?: string;
+    sort?: string;
 }
 
 export interface GetAdminBillingWebhookEventsRequestParams {
@@ -86,6 +90,7 @@ export interface GetAdminBillingWebhookEventsRequestParams {
     search?: string;
     fromUtc?: string;
     toUtc?: string;
+    sort?: string;
 }
 
 @Injectable()
@@ -141,6 +146,7 @@ export class AdminBillingSdk extends BaseService {
         const search = requestParameters?.search;
         const fromUtc = requestParameters?.fromUtc;
         const toUtc = requestParameters?.toUtc;
+        const sort = requestParameters?.sort;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -159,6 +165,8 @@ export class AdminBillingSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'FromUtc', <any>fromUtc, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'ToUtc', <any>toUtc, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Sort', <any>sort, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -245,6 +253,7 @@ export class AdminBillingSdk extends BaseService {
         const search = requestParameters?.search;
         const fromUtc = requestParameters?.fromUtc;
         const toUtc = requestParameters?.toUtc;
+        const sort = requestParameters?.sort;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -263,6 +272,8 @@ export class AdminBillingSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'FromUtc', <any>fromUtc, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'ToUtc', <any>toUtc, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Sort', <any>sort, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -349,6 +360,7 @@ export class AdminBillingSdk extends BaseService {
         const search = requestParameters?.search;
         const fromUtc = requestParameters?.fromUtc;
         const toUtc = requestParameters?.toUtc;
+        const sort = requestParameters?.sort;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -367,6 +379,8 @@ export class AdminBillingSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'FromUtc', <any>fromUtc, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'ToUtc', <any>toUtc, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Sort', <any>sort, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -453,6 +467,7 @@ export class AdminBillingSdk extends BaseService {
         const search = requestParameters?.search;
         const fromUtc = requestParameters?.fromUtc;
         const toUtc = requestParameters?.toUtc;
+        const sort = requestParameters?.sort;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -471,6 +486,8 @@ export class AdminBillingSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'FromUtc', <any>fromUtc, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'ToUtc', <any>toUtc, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Sort', <any>sort, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -557,6 +574,7 @@ export class AdminBillingSdk extends BaseService {
         const search = requestParameters?.search;
         const fromUtc = requestParameters?.fromUtc;
         const toUtc = requestParameters?.toUtc;
+        const sort = requestParameters?.sort;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -575,6 +593,8 @@ export class AdminBillingSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'FromUtc', <any>fromUtc, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'ToUtc', <any>toUtc, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Sort', <any>sort, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

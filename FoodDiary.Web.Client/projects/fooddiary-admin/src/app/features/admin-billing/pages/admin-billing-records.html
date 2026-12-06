@@ -2,6 +2,7 @@
 @switch (activeTab) {
     @case ('cancellations') {
         <fd-admin-billing-cancellations-table
+            [table]="billing.tables.cancellations"
             [items]="billing.cancellations()"
             [reasons]="billing.cancellationReasons()"
             [feedbackCount]="billing.cancellationFeedbackCount()"
@@ -9,13 +10,21 @@
         />
     }
     @case ('subscriptions') {
-        <fd-admin-billing-subscriptions-table [items]="billing.subscriptionItems()" />
+        <fd-admin-billing-subscriptions-table [table]="billing.tables.subscriptions" [items]="billing.subscriptionItems()" />
     }
     @case ('payments') {
-        <fd-admin-billing-payments-table [items]="billing.paymentItems()" (metadataOpen)="billing.showMetadata($event)" />
+        <fd-admin-billing-payments-table
+            [table]="billing.tables.payments"
+            [items]="billing.paymentItems()"
+            (metadataOpen)="billing.showMetadata($event)"
+        />
     }
     @case ('webhook-events') {
-        <fd-admin-billing-webhooks-table [items]="billing.webhookEventItems()" (metadataOpen)="billing.showMetadata($event)" />
+        <fd-admin-billing-webhooks-table
+            [table]="billing.tables['webhook-events']"
+            [items]="billing.webhookEventItems()"
+            (metadataOpen)="billing.showMetadata($event)"
+        />
     }
     @default never;
 }

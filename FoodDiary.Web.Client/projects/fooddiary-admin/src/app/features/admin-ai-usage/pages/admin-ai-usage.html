@@ -40,26 +40,34 @@
             <fd-ui-card
                 ><h2>{{ group.title | translate }}</h2>
                 <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="group.title | translate">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>{{ 'ADMIN_COMMON.NAME' | translate }}</th>
-                                <th>{{ 'ADMIN_AI.INPUT' | translate }}</th>
-                                <th>{{ 'ADMIN_AI.OUTPUT' | translate }}</th>
-                                <th>{{ 'ADMIN_AI.TOTAL' | translate }}</th>
-                            </tr>
-                        </thead>
+                    <table [fdAdminDataTable]="group.table" [attr.aria-label]="group.table.title | translate">
                         <tbody>
-                            @for (row of group.rows; track row.key) {
-                                <tr>
-                                    <td>{{ row.key }}</td>
-                                    <td>{{ row.inputTokens | number }}</td>
-                                    <td>{{ row.outputTokens | number }}</td>
-                                    <td>{{ row.totalTokens | number }}</td>
+                            @for (row of group.table.rows(group.rows); track row.key) {
+                                <tr
+                                    [fdAdminTableRow]="group.table.columns()"
+                                    [cells]="{
+                                        key: keyCell,
+                                        inputTokens: inputTokensCell,
+                                        outputTokens: outputTokensCell,
+                                        totalTokens: totalTokensCell,
+                                    }"
+                                >
+                                    <ng-template #keyCell>
+                                        <td>{{ row.key }}</td>
+                                    </ng-template>
+                                    <ng-template #inputTokensCell>
+                                        <td>{{ row.inputTokens | number }}</td>
+                                    </ng-template>
+                                    <ng-template #outputTokensCell>
+                                        <td>{{ row.outputTokens | number }}</td>
+                                    </ng-template>
+                                    <ng-template #totalTokensCell>
+                                        <td>{{ row.totalTokens | number }}</td>
+                                    </ng-template>
                                 </tr>
                             } @empty {
                                 <tr>
-                                    <td colspan="4">{{ 'ADMIN_COMMON.EMPTY' | translate }}</td>
+                                    <td [attr.colspan]="group.table.columns().length">{{ 'ADMIN_COMMON.EMPTY' | translate }}</td>
                                 </tr>
                             }
                         </tbody>
@@ -70,24 +78,22 @@
         <fd-ui-card
             ><h2>{{ 'ADMIN_AI.USERS' | translate }}</h2>
             <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="'ADMIN_AI.USERS' | translate">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>{{ 'ADMIN_COMMON.USER' | translate }}</th>
-                            <th>{{ 'ADMIN_AI.TOTAL' | translate }}</th>
-                        </tr>
-                    </thead>
+                <table [fdAdminDataTable]="usersTable" [attr.aria-label]="usersTable.title | translate">
                     <tbody>
-                        @for (user of data.byUser; track user.id) {
-                            <tr>
-                                <td>
-                                    <a queryParamsHandling="preserve" [routerLink]="['/users', user.id]">{{ user.email }}</a>
-                                </td>
-                                <td>{{ user.totalTokens | number }}</td>
+                        @for (user of usersTable.rows(data.byUser); track user.id) {
+                            <tr [fdAdminTableRow]="usersTable.columns()" [cells]="{ email: emailCell, totalTokens: totalTokensCell }">
+                                <ng-template #emailCell>
+                                    <td>
+                                        <a queryParamsHandling="preserve" [routerLink]="['/users', user.id]">{{ user.email }}</a>
+                                    </td>
+                                </ng-template>
+                                <ng-template #totalTokensCell>
+                                    <td>{{ user.totalTokens | number }}</td>
+                                </ng-template>
                             </tr>
                         } @empty {
                             <tr>
-                                <td colspan="2">{{ 'ADMIN_COMMON.EMPTY' | translate }}</td>
+                                <td [attr.colspan]="usersTable.columns().length">{{ 'ADMIN_COMMON.EMPTY' | translate }}</td>
                             </tr>
                         }
                     </tbody>

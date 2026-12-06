@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../../../../src/testing/dom-testing';
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
+import { selectAdminTableSort } from '../../../../testing/select-admin-table-sort';
 import { adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminAcquisitionFacade } from '../lib/admin-acquisition.facade';
 import type { MarketingAttributionSummary } from '../models/admin-acquisition.data';
@@ -190,6 +191,29 @@ describe('Acquisition event selector', () => {
         expect(getRange).toHaveBeenLastCalledWith(expect.objectContaining({ eventType: 'premium_started', channel: 'tracked', page: 1 }));
         expect(host.querySelector('[aria-labelledby="acquisition-events-title"]')?.textContent).toContain('No events match these filters.');
     });
+});
+
+it('sorts a campaign breakdown and uses a server sort for the event journal', async () => {
+    const summary = createSummary();
+    const campaign = summary.topCampaigns[0];
+    const revised = { ...summary, topCampaigns: [campaign, { ...campaign, source: 'direct', medium: 'none' }] };
+    const getRange = vi.fn((params: Record<string, string | number>) => of(createRange(revised, params)));
+    const fixture = await createReportingFixtureAsync(getRange);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/?sort=date-asc');
+    await fixture.fixture.whenStable();
+    fixture.detectChanges();
+    expect(getRange).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'date-asc' }));
+
+    const tables = fixture.routeNativeElement?.querySelectorAll('table');
+    const campaigns = tables?.item(0) ?? null;
+    selectAdminTableSort(campaigns, 'source');
+    fixture.detectChanges();
+    expect(campaigns?.querySelector('tbody tr')?.textContent).toContain('direct / none');
+    selectAdminTableSort(tables?.item(2) ?? null, 'landing');
+    await fixture.fixture.whenStable();
+    fixture.detectChanges();
+    expect(getRange).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'landing-asc', page: 1 }));
 });
 
 async function createReportingFixtureAsync(getRange: ReturnType<typeof vi.fn>): Promise<RouterTestingHarness> {

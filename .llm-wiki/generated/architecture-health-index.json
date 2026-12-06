@@ -10,7 +10,7 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 34,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 117,
+    "selectorUnreferencedComponents": 118,
     "routedStandaloneComponents": 76,
     "componentsWithoutDirectSpecs": 131,
     "criticalSymbolsWithoutTestReferences": 46,
@@ -1309,6 +1309,14 @@
       "specPath": null
     },
     {
+      "class": "AdminDataTableComponent",
+      "selector": "table[fdAdminDataTable]",
+      "feature": "fooddiary-admin",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.html",
+      "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.spec.ts"
+    },
+    {
       "class": "GamificationAchievementsDialogComponent",
       "selector": "fd-gamification-achievements-dialog",
       "feature": "gamification",
@@ -1915,6 +1923,11 @@
       ],
       "inputs": [
         {
+          "name": "table",
+          "type": "AdminDataTable",
+          "required": true
+        },
+        {
           "name": "items",
           "type": "AdminBillingCancellation[]",
           "required": true
@@ -2347,6 +2360,11 @@
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users.scss"
       ],
       "inputs": [
+        {
+          "name": "sessionsTable",
+          "type": "AdminDataTable",
+          "required": true
+        },
         {
           "name": "isLoading",
           "type": "boolean",

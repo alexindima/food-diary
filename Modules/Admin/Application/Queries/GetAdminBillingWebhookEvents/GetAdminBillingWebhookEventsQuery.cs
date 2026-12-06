@@ -12,5 +12,5 @@ public sealed record GetAdminBillingWebhookEventsQuery(
     string? Status,
     string? Search,
     DateTime? FromUtc,
-    DateTime? ToUtc)
+    DateTime? ToUtc, string? Sort = null)
     : IQuery<Result<PagedResponse<AdminBillingWebhookEventReadModel>>>;

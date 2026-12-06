@@ -1,56 +1,75 @@
-<table class="admin-billing__table" tabindex="0" [attr.aria-label]="'ADMIN_BILLING.TABLE.WEBHOOKS' | translate">
-    <thead>
-        <tr>
-            <th>{{ 'ADMIN_BILLING.TABLE.PROCESSED' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.PROVIDER' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.EVENT' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.STATUS' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.EXTERNAL_OBJECT' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.ERROR' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.PAYLOAD' | translate }}</th>
-        </tr>
-    </thead>
+<table
+    class="admin-billing__table"
+    tabindex="0"
+    [attr.aria-label]="'ADMIN_BILLING.TABLE.WEBHOOKS' | translate"
+    [fdAdminDataTable]="table()"
+>
     <tbody>
         @for (event of items(); track event.id) {
-            <tr>
-                <td>{{ event.processedText }}</td>
-                <td>{{ event.provider }}</td>
-                <td>
-                    <strong>{{ event.eventType }}</strong>
-                    <span>{{ event.eventIdText }}</span>
-                    <a routerLink="/billing" [queryParams]="{ tab: 'webhook-events', search: event.id }">{{
-                        'ADMIN_BILLING.RECORD_LINK' | translate
-                    }}</a>
-                </td>
-                <td>
-                    <span class="admin-billing__badge">{{ event.status }}</span>
-                    @if ((event.attemptCount ?? 0) > 0) {
-                        <span>{{ 'ADMIN_BILLING.WEBHOOK_INBOX.ATTEMPTS' | translate }}: {{ event.attemptCount }}</span>
-                    }
-                    @if (event.nextAttemptAtUtc) {
-                        <span
-                            >{{ 'ADMIN_BILLING.WEBHOOK_INBOX.NEXT_RETRY' | translate }}:
-                            {{ event.nextAttemptAtUtc | adminUtcDateTime: 'short' }}</span
+            <tr
+                [fdAdminTableRow]="table().columns()"
+                [cells]="{
+                    processed: processedCell,
+                    provider: providerCell,
+                    event: eventCell,
+                    status: statusCell,
+                    external: externalCell,
+                    error: errorCell,
+                    payload: payloadCell,
+                }"
+            >
+                <ng-template #processedCell>
+                    <td>{{ event.processedText }}</td>
+                </ng-template>
+                <ng-template #providerCell>
+                    <td>{{ event.provider }}</td>
+                </ng-template>
+                <ng-template #eventCell>
+                    <td>
+                        <strong>{{ event.eventType }}</strong>
+                        <span>{{ event.eventIdText }}</span>
+                        <a routerLink="/billing" [queryParams]="{ tab: 'webhook-events', search: event.id }">{{
+                            'ADMIN_BILLING.RECORD_LINK' | translate
+                        }}</a>
+                    </td>
+                </ng-template>
+                <ng-template #statusCell>
+                    <td>
+                        <span class="admin-billing__badge">{{ event.status }}</span>
+                        @if ((event.attemptCount ?? 0) > 0) {
+                            <span>{{ 'ADMIN_BILLING.WEBHOOK_INBOX.ATTEMPTS' | translate }}: {{ event.attemptCount }}</span>
+                        }
+                        @if (event.nextAttemptAtUtc) {
+                            <span
+                                >{{ 'ADMIN_BILLING.WEBHOOK_INBOX.NEXT_RETRY' | translate }}:
+                                {{ event.nextAttemptAtUtc | adminUtcDateTime: 'short' }}</span
+                            >
+                        }
+                    </td>
+                </ng-template>
+                <ng-template #externalCell>
+                    <td>{{ event.externalObjectIdText }}</td>
+                </ng-template>
+                <ng-template #errorCell>
+                    <td>{{ event.errorMessage || '-' }}</td>
+                </ng-template>
+                <ng-template #payloadCell>
+                    <td>
+                        <fd-ui-button
+                            type="button"
+                            variant="secondary"
+                            [disabled]="!event.payloadJson"
+                            [disabledReason]="!event.payloadJson ? ('ADMIN_BILLING.TABLE.PAYLOAD_UNAVAILABLE' | translate) : null"
+                            (click)="metadataOpen.emit(event.payloadJson)"
                         >
-                    }
-                </td>
-                <td>{{ event.externalObjectIdText }}</td>
-                <td>{{ event.errorMessage || '-' }}</td>
-                <td>
-                    <fd-ui-button
-                        type="button"
-                        variant="secondary"
-                        [disabled]="!event.payloadJson"
-                        [disabledReason]="!event.payloadJson ? ('ADMIN_BILLING.TABLE.PAYLOAD_UNAVAILABLE' | translate) : null"
-                        (click)="metadataOpen.emit(event.payloadJson)"
-                    >
-                        {{ 'ADMIN_OUTGOING.OPEN' | translate }}
-                    </fd-ui-button>
-                </td>
+                            {{ 'ADMIN_OUTGOING.OPEN' | translate }}
+                        </fd-ui-button>
+                    </td>
+                </ng-template>
             </tr>
         } @empty {
             <tr>
-                <td colspan="7">{{ 'ADMIN_BILLING.TABLE.WEBHOOK_EMPTY' | translate }}</td>
+                <td [attr.colspan]="table().columns().length">{{ 'ADMIN_BILLING.TABLE.WEBHOOK_EMPTY' | translate }}</td>
             </tr>
         }
     </tbody>

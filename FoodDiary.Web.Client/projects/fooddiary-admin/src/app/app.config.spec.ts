@@ -16,9 +16,11 @@ describe('Admin browser application configuration', () => {
         });
 
         const { appConfig: developmentConfig } = await import('./app.config');
+        const { ADMIN_TABLE_USER } = await import('./shared/table/admin-data-table');
         const developmentApp = await createApplication(developmentConfig);
         try {
             expect(add.mock.calls.filter(([name]) => errorEvents.has(name))).toEqual([]);
+            expect(developmentApp.injector.get(ADMIN_TABLE_USER)()).toBeNull();
         } finally {
             developmentApp.destroy();
         }

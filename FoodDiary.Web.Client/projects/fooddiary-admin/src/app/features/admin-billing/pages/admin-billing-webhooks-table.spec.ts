@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
+import { createAdminBillingTables } from '../lib/admin-billing-tables';
 import type { AdminBillingWebhookEventViewModel } from '../models/admin-billing-view.models';
 import { AdminBillingWebhooksTableComponent } from './admin-billing-webhooks-table';
 
@@ -29,6 +30,8 @@ const webhookEvent: AdminBillingWebhookEventViewModel = {
 function createComponent(items: AdminBillingWebhookEventViewModel[]): ComponentFixture<AdminBillingWebhooksTableComponent> {
     const fixture = TestBed.createComponent(AdminBillingWebhooksTableComponent);
     fixture.componentRef.setInput('items', items);
+    const tables = TestBed.runInInjectionContext(() => createAdminBillingTables(vi.fn()));
+    fixture.componentRef.setInput('table', tables['webhook-events']);
     fixture.detectChanges();
     return fixture;
 }
@@ -38,7 +41,7 @@ function host(fixture: ComponentFixture<AdminBillingWebhooksTableComponent>): HT
 }
 
 function requireMetadataButton(fixture: ComponentFixture<AdminBillingWebhooksTableComponent>): HTMLButtonElement {
-    const button = host(fixture).querySelector<HTMLButtonElement>('button');
+    const button = host(fixture).querySelector<HTMLButtonElement>('tbody button');
 
     if (button === null) {
         throw new Error('Expected metadata button to exist.');
@@ -60,7 +63,7 @@ describe('AdminBillingWebhooksTableComponent', () => {
         const metadataSpy = vi.fn();
         fixture.componentInstance.metadataOpen.subscribe(metadataSpy);
 
-        host(fixture).querySelector('button')?.click();
+        host(fixture).querySelector<HTMLButtonElement>('tbody button')?.click();
 
         expect(host(fixture).textContent).toContain('invoice.paid');
         expect(host(fixture).textContent).toContain('in_123');

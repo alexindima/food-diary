@@ -18,7 +18,7 @@ public sealed class GetAdminBillingPaymentsQueryHandler(IAdminBillingQuery billi
             query.Kind,
             query.Search,
             query.FromUtc,
-            query.ToUtc);
+            query.ToUtc, query.Sort);
         (IReadOnlyList<AdminBillingPaymentReadModel> items, int totalItems) =
             await billingRepository.GetPaymentsAsync(filter, cancellationToken);
 

@@ -22,24 +22,12 @@ section {
         border-collapse: collapse;
     }
 
-    caption {
-        text-align: start;
-        padding-block: var(--fd-space-sm);
-        font-weight: var(--fd-font-weight-semibold);
-    }
-
     th,
     td {
         padding: var(--fd-space-sm);
         text-align: start;
         white-space: nowrap;
         border-bottom: var(--fd-border-default);
-    }
-
-    thead th {
-        position: sticky;
-        top: 0;
-        background: var(--fd-bg-page);
     }
 
     tbody th {

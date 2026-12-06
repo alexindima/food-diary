@@ -106,32 +106,50 @@
                 </div>
 
                 <div class="admin-acquisition__table-scroll" role="region" tabindex="0" aria-labelledby="acquisition-campaigns-title">
-                    <table class="admin-acquisition__table">
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.CAMPAIGNS.NAME' | translate }}</th>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.CAMPAIGNS.SOURCE_MEDIUM' | translate }}</th>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.visits' | translate }}</th>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.signups' | translate }}</th>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.CAMPAIGNS.VISIT_TO_SIGNUP' | translate }}</th>
-                                <th scope="col">Premium</th>
-                            </tr>
-                        </thead>
+                    <table
+                        class="admin-acquisition__table"
+                        [fdAdminDataTable]="campaignsTable"
+                        [attr.aria-label]="campaignsTable.title | translate"
+                    >
                         <tbody>
-                            @for (item of data.topCampaigns; track formatBreakdownLabel(item)) {
-                                <tr>
-                                    <td>
-                                        <strong>{{ item.campaign }}</strong>
-                                    </td>
-                                    <td>{{ item.source }} / {{ item.medium }}</td>
-                                    <td>{{ item.visits }}</td>
-                                    <td>{{ item.signups }}</td>
-                                    <td>{{ formatRate(item.signupRatePercent) }}%</td>
-                                    <td>{{ item.premiumStarts }}</td>
+                            @for (item of campaignsTable.rows(data.topCampaigns); track formatBreakdownLabel(item)) {
+                                <tr
+                                    [fdAdminTableRow]="campaignsTable.columns()"
+                                    [cells]="{
+                                        campaign: campaignCell,
+                                        source: sourceCell,
+                                        visits: visitsCell,
+                                        signups: signupsCell,
+                                        signupRatePercent: signupRatePercentCell,
+                                        premiumStarts: premiumStartsCell,
+                                    }"
+                                >
+                                    <ng-template #campaignCell>
+                                        <td>
+                                            <strong>{{ item.campaign }}</strong>
+                                        </td>
+                                    </ng-template>
+                                    <ng-template #sourceCell>
+                                        <td>{{ item.source }} / {{ item.medium }}</td>
+                                    </ng-template>
+                                    <ng-template #visitsCell>
+                                        <td>{{ item.visits }}</td>
+                                    </ng-template>
+                                    <ng-template #signupsCell>
+                                        <td>{{ item.signups }}</td>
+                                    </ng-template>
+                                    <ng-template #signupRatePercentCell>
+                                        <td>{{ formatRate(item.signupRatePercent) }}%</td>
+                                    </ng-template>
+                                    <ng-template #premiumStartsCell>
+                                        <td>{{ item.premiumStarts }}</td>
+                                    </ng-template>
                                 </tr>
                             } @empty {
                                 <tr>
-                                    <td colspan="6">{{ 'ADMIN_ACQUISITION.CAMPAIGNS.EMPTY' | translate }}</td>
+                                    <td [attr.colspan]="campaignsTable.columns().length">
+                                        {{ 'ADMIN_ACQUISITION.CAMPAIGNS.EMPTY' | translate }}
+                                    </td>
                                 </tr>
                             }
                         </tbody>
@@ -148,36 +166,58 @@
                 </div>
 
                 <div class="admin-acquisition__table-scroll" role="region" tabindex="0" aria-labelledby="acquisition-channels-title">
-                    <table class="admin-acquisition__table">
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.CHANNELS.SOURCE' | translate }}</th>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.CHANNELS.MEDIUM' | translate }}</th>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.CHANNELS.VISITORS' | translate }}</th>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.CHANNELS.SESSIONS' | translate }}</th>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.visits' | translate }}</th>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.signups' | translate }}</th>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.CHANNELS.CONVERSION' | translate }}</th>
-                                <th scope="col">Premium</th>
-                            </tr>
-                        </thead>
+                    <table
+                        class="admin-acquisition__table"
+                        [fdAdminDataTable]="channelsTable"
+                        [attr.aria-label]="channelsTable.title | translate"
+                    >
                         <tbody>
-                            @for (item of data.topSources; track formatBreakdownLabel(item)) {
-                                <tr>
-                                    <td>
-                                        <strong>{{ item.source }}</strong>
-                                    </td>
-                                    <td>{{ item.medium }}</td>
-                                    <td>{{ item.anonymousVisitors }}</td>
-                                    <td>{{ item.sessions }}</td>
-                                    <td>{{ item.visits }}</td>
-                                    <td>{{ item.signups }}</td>
-                                    <td>{{ formatRate(item.signupRatePercent) }}%</td>
-                                    <td>{{ item.premiumStarts }}</td>
+                            @for (item of channelsTable.rows(data.topSources); track formatBreakdownLabel(item)) {
+                                <tr
+                                    [fdAdminTableRow]="channelsTable.columns()"
+                                    [cells]="{
+                                        source: sourceCell,
+                                        medium: mediumCell,
+                                        anonymousVisitors: anonymousVisitorsCell,
+                                        sessions: sessionsCell,
+                                        visits: visitsCell,
+                                        signups: signupsCell,
+                                        signupRatePercent: signupRatePercentCell,
+                                        premiumStarts: premiumStartsCell,
+                                    }"
+                                >
+                                    <ng-template #sourceCell>
+                                        <td>
+                                            <strong>{{ item.source }}</strong>
+                                        </td>
+                                    </ng-template>
+                                    <ng-template #mediumCell>
+                                        <td>{{ item.medium }}</td>
+                                    </ng-template>
+                                    <ng-template #anonymousVisitorsCell>
+                                        <td>{{ item.anonymousVisitors }}</td>
+                                    </ng-template>
+                                    <ng-template #sessionsCell>
+                                        <td>{{ item.sessions }}</td>
+                                    </ng-template>
+                                    <ng-template #visitsCell>
+                                        <td>{{ item.visits }}</td>
+                                    </ng-template>
+                                    <ng-template #signupsCell>
+                                        <td>{{ item.signups }}</td>
+                                    </ng-template>
+                                    <ng-template #signupRatePercentCell>
+                                        <td>{{ formatRate(item.signupRatePercent) }}%</td>
+                                    </ng-template>
+                                    <ng-template #premiumStartsCell>
+                                        <td>{{ item.premiumStarts }}</td>
+                                    </ng-template>
                                 </tr>
                             } @empty {
                                 <tr>
-                                    <td colspan="8">{{ 'ADMIN_ACQUISITION.CHANNELS.EMPTY' | translate }}</td>
+                                    <td [attr.colspan]="channelsTable.columns().length">
+                                        {{ 'ADMIN_ACQUISITION.CHANNELS.EMPTY' | translate }}
+                                    </td>
                                 </tr>
                             }
                         </tbody>
@@ -214,35 +254,51 @@
                     >
                 </div>
                 <div class="admin-acquisition__table-scroll" role="region" tabindex="0" aria-labelledby="acquisition-events-title">
-                    <table class="admin-acquisition__table admin-acquisition__table--events">
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.EVENTS.TIME' | translate }}</th>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.EVENTS.EVENT' | translate }}</th>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.EVENTS.ATTRIBUTION' | translate }}</th>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.EVENTS.LANDING_PAGE' | translate }}</th>
-                                <th scope="col">{{ 'ADMIN_ACQUISITION.EVENTS.CREATIVE_TERM' | translate }}</th>
-                            </tr>
-                        </thead>
+                    <table
+                        class="admin-acquisition__table admin-acquisition__table--events"
+                        [fdAdminDataTable]="eventsTable"
+                        [attr.aria-label]="eventsTable.title | translate"
+                    >
                         <tbody>
                             <!-- Read-only page snapshots expose no event ID; each position must retain its own row. -->
                             @for (event of data.recentEvents; track $index) {
-                                <tr>
-                                    <td>{{ formatRelativeDate(event.occurredAtUtc) }}</td>
-                                    <td>
-                                        <span class="admin-acquisition__event-badge">{{
-                                            formatEventType(event.eventType) | translate
-                                        }}</span>
-                                    </td>
-                                    <td>
-                                        <strong>{{ formatAttribution(event) }}</strong>
-                                    </td>
-                                    <td class="admin-acquisition__path">{{ event.landingPath }}</td>
-                                    <td>{{ event.utmContent ?? '-' }} / {{ event.utmTerm ?? '-' }}</td>
+                                <tr
+                                    [fdAdminTableRow]="eventsTable.columns()"
+                                    [cells]="{
+                                        date: dateCell,
+                                        event: eventCell,
+                                        attribution: attributionCell,
+                                        landing: landingCell,
+                                        creative: creativeCell,
+                                    }"
+                                >
+                                    <ng-template #dateCell>
+                                        <td>{{ formatRelativeDate(event.occurredAtUtc) }}</td>
+                                    </ng-template>
+                                    <ng-template #eventCell>
+                                        <td>
+                                            <span class="admin-acquisition__event-badge">{{
+                                                formatEventType(event.eventType) | translate
+                                            }}</span>
+                                        </td>
+                                    </ng-template>
+                                    <ng-template #attributionCell>
+                                        <td>
+                                            <strong>{{ formatAttribution(event) }}</strong>
+                                        </td>
+                                    </ng-template>
+                                    <ng-template #landingCell>
+                                        <td class="admin-acquisition__path">{{ event.landingPath }}</td>
+                                    </ng-template>
+                                    <ng-template #creativeCell>
+                                        <td>{{ event.utmContent ?? '-' }} / {{ event.utmTerm ?? '-' }}</td>
+                                    </ng-template>
                                 </tr>
                             } @empty {
                                 <tr>
-                                    <td colspan="5">{{ 'ADMIN_ACQUISITION.EVENTS.EMPTY' | translate }}</td>
+                                    <td [attr.colspan]="eventsTable.columns().length">
+                                        {{ 'ADMIN_ACQUISITION.EVENTS.EMPTY' | translate }}
+                                    </td>
                                 </tr>
                             }
                         </tbody>

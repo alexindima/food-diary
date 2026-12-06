@@ -9,7 +9,8 @@ public sealed record GetAdminRecipeModerationHttpQuery(
     [OpenApiNumericRange(PresentationQueryLimits.MinimumPage, PresentationQueryLimits.MaximumPage)]
     [Range(PresentationQueryLimits.MinimumPage, PresentationQueryLimits.MaximumPage)] int Page = 1,
     [OpenApiNumericRange(PresentationQueryLimits.MinimumPageSize, PresentationQueryLimits.MaximumPageSize)]
-    [Range(PresentationQueryLimits.MinimumPageSize, PresentationQueryLimits.MaximumPageSize)] int Limit = 20) {
+    [Range(PresentationQueryLimits.MinimumPageSize, PresentationQueryLimits.MaximumPageSize)] int Limit = 20,
+    [MaxLength(PresentationQueryLimits.MaximumFilterLength)] string? Sort = null) {
     private static readonly string[] StatusValues = ["Pending", "NeedsReview", "ChangesRequested", "CheckDelayed", "Published", "Superseded"];
 
     internal string? CanonicalStatus() =>

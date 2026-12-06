@@ -22,6 +22,7 @@ import { map } from 'rxjs';
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { adminPageWithinTotal } from '../../../shared/period/admin-pagination';
+import { AdminDataTableComponent, AdminDataTableRowComponent, createAdminDataTable } from '../../../shared/table/admin-data-table';
 import { AdminModerationNavigationComponent } from '../components/admin-moderation-navigation';
 import { AdminRecipeModerationDetailComponent } from '../components/admin-recipe-moderation-detail';
 import { type AdminRecipeModerationAction, AdminRecipeModerationFacade } from '../lib/admin-recipe-moderation.facade';
@@ -40,6 +41,8 @@ const REVISION_CONFLICT_STATUS = 409;
 @Component({
     selector: 'fd-admin-recipe-moderation',
     imports: [
+        AdminDataTableComponent,
+        AdminDataTableRowComponent,
         AdminLoadErrorComponent,
         AdminModerationNavigationComponent,
         AdminRecipeModerationDetailComponent,
@@ -54,15 +57,34 @@ const REVISION_CONFLICT_STATUS = 409;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminRecipeModerationComponent {
+    protected readonly queueTable = createAdminDataTable(
+        'recipe-moderation',
+        'ADMIN_MODERATION.RECIPE',
+        [
+            ['recipe', 'ADMIN_MODERATION.RECIPE'],
+            ['status', 'ADMIN_MODERATION.STATUS', 'asc'],
+            ['created', 'ADMIN_MODERATION.CREATED', 'desc'],
+            ['attempts', 'ADMIN_RECIPE_MODERATION.ATTEMPTS', 'desc'],
+            ['actions', 'ADMIN_LESSONS.ACTIONS'],
+        ],
+        () => {
+            this.goToPage(1);
+        },
+    );
+
     private readonly moderation = inject(AdminRecipeModerationFacade);
     private readonly destroyRef = inject(DestroyRef);
     private readonly injector = inject(Injector);
     private readonly detailPanel = viewChild<ElementRef<HTMLElement>>('detailPanel');
-    private readonly queueRequest = signal<{ page: number; status: RecipeModerationStatus | undefined }>({ page: 1, status: undefined });
+    private readonly queueRequest = signal<{ page: number; status: RecipeModerationStatus | undefined; sort: string | undefined }>({
+        page: 1,
+        status: undefined,
+        sort: this.queueTable.sort(),
+    });
     private readonly queueResource = rxResource({
         params: this.queueRequest,
         stream: ({ params }) =>
-            this.moderation.list(params.page, this.pageSize, params.status).pipe(
+            this.moderation.list(params.page, this.pageSize, params.status, params.sort).pipe(
                 map(queue => {
                     if (this.queueRequest() !== params) {
                         return null;
@@ -105,7 +127,7 @@ export class AdminRecipeModerationComponent {
     protected readonly reason = signal('');
 
     protected loadQueue(): void {
-        this.queueRequest.set({ page: this.page(), status: this.status() });
+        this.queueRequest.set({ page: this.page(), status: this.status(), sort: this.queueTable.sort() });
     }
 
     protected setStatus(value: unknown): void {

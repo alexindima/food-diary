@@ -38,8 +38,25 @@ public sealed partial class AdminBillingRepository {
             .OrderByDescending(group => group.Count()).ThenBy(group => group.Key)
             .Select(group => new AdminBillingCancellationReasonReadModel(group.Key, group.Count()))
             .ToListAsync(cancellationToken);
-        List<AdminBillingCancellationReadModel> items = await query
-            .OrderByDescending(item => item.cancellation.RequestedAtUtc).ThenByDescending(item => item.cancellation.Id)
+        var ordered = filter.Sort switch {
+            "requested-asc" => query.OrderBy(item => item.cancellation.RequestedAtUtc),
+            "requested-desc" => query.OrderByDescending(item => item.cancellation.RequestedAtUtc),
+            "email-asc" => query.OrderBy(item => item.user.Email == null).ThenBy(item => item.user.Email),
+            "email-desc" => query.OrderBy(item => item.user.Email == null).ThenByDescending(item => item.user.Email),
+            "plan-asc" => query.OrderBy(item => item.cancellation.Plan == null).ThenBy(item => item.cancellation.Plan),
+            "plan-desc" => query.OrderBy(item => item.cancellation.Plan == null).ThenByDescending(item => item.cancellation.Plan),
+            "outcome-asc" => query.OrderBy(item => item.cancellation.Outcome),
+            "outcome-desc" => query.OrderByDescending(item => item.cancellation.Outcome),
+            "effective-asc" => query.OrderBy(item => item.cancellation.EffectiveAtUtc),
+            "effective-desc" => query.OrderByDescending(item => item.cancellation.EffectiveAtUtc),
+            "reason-asc" => query.OrderBy(item => item.cancellation.ReasonCode == null).ThenBy(item => item.cancellation.ReasonCode),
+            "reason-desc" => query.OrderBy(item => item.cancellation.ReasonCode == null).ThenByDescending(item => item.cancellation.ReasonCode),
+            "source-asc" => query.OrderBy(item => item.cancellation.Source),
+            "source-desc" => query.OrderByDescending(item => item.cancellation.Source),
+            _ => query.OrderByDescending(item => item.cancellation.RequestedAtUtc),
+        };
+        List<AdminBillingCancellationReadModel> items = await ordered
+            .ThenByDescending(item => item.cancellation.Id)
             .Skip(GetSkipCount(filter)).Take(filter.Limit)
             .Select(item => new AdminBillingCancellationReadModel(item.cancellation.Id, item.user.Id.Value, item.user.Email,
                 item.cancellation.Provider, item.cancellation.ExternalSubscriptionId, item.cancellation.Plan,

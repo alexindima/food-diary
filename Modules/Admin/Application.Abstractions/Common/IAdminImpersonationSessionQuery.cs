@@ -7,5 +7,5 @@ public interface IAdminImpersonationSessionQuery {
         int page,
         int limit,
         string? search,
-        CancellationToken cancellationToken = default, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, Guid? actorId = null, Guid? targetId = null);
+        CancellationToken cancellationToken = default, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, Guid? actorId = null, Guid? targetId = null, string? sort = null);
 }

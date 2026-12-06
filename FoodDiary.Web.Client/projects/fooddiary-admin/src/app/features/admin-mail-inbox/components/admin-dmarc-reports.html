@@ -13,28 +13,38 @@
         {{ 'ADMIN_DMARC.LOADED' | translate: { loaded: reportList.reports.length, total: reportList.totalReports } }}
     </p>
     <div class="dmarc-report-table" tabindex="0" role="region" aria-labelledby="admin-dmarc-reports">
-        <table class="fd-data-table">
-            <thead>
-                <tr>
-                    <th scope="col">{{ 'ADMIN_DMARC.RECEIVED' | translate }}</th>
-                    <th scope="col">{{ 'ADMIN_DMARC.REPORTER' | translate }}</th>
-                    <th scope="col">{{ 'ADMIN_DMARC.DOMAIN' | translate }}</th>
-                    <th scope="col">{{ 'ADMIN_DMARC.SOURCE_STATUS' | translate }}</th>
-                    <th scope="col">{{ 'ADMIN_DMARC.ORIGINAL' | translate }}</th>
-                </tr>
-            </thead>
+        <table class="fd-data-table" [fdAdminDataTable]="reportsTable" [attr.aria-label]="reportsTable.title | translate">
             <tbody>
-                @for (item of reportList.reports; track item.message.id) {
-                    <tr>
-                        <td>{{ item.message.receivedAtUtc | adminUtcDateTime: 'mediumDate' }}</td>
-                        <th scope="row">{{ item.reporter }}</th>
-                        <td>{{ item.domain }}</td>
-                        <td>{{ statusLabels[item.status] | translate }}</td>
-                        <td>
-                            <fd-ui-button variant="ghost" size="sm" (click)="openReport(item.message)">
-                                {{ 'ADMIN_DMARC.OPEN_REPORT' | translate }}
-                            </fd-ui-button>
-                        </td>
+                @for (item of reportsTable.rows(reportList.reports); track item.message.id) {
+                    <tr
+                        [fdAdminTableRow]="reportsTable.columns()"
+                        [cells]="{
+                            received: receivedCell,
+                            reporter: reporterCell,
+                            domain: domainCell,
+                            status: statusCell,
+                            original: originalCell,
+                        }"
+                    >
+                        <ng-template #receivedCell>
+                            <td>{{ item.message.receivedAtUtc | adminUtcDateTime: 'mediumDate' }}</td>
+                        </ng-template>
+                        <ng-template #reporterCell>
+                            <th scope="row">{{ item.reporter }}</th>
+                        </ng-template>
+                        <ng-template #domainCell>
+                            <td>{{ item.domain }}</td>
+                        </ng-template>
+                        <ng-template #statusCell>
+                            <td>{{ statusLabels[item.status] | translate }}</td>
+                        </ng-template>
+                        <ng-template #originalCell>
+                            <td>
+                                <fd-ui-button variant="ghost" size="sm" (click)="openReport(item.message)">
+                                    {{ 'ADMIN_DMARC.OPEN_REPORT' | translate }}
+                                </fd-ui-button>
+                            </td>
+                        </ng-template>
                     </tr>
                 }
             </tbody>

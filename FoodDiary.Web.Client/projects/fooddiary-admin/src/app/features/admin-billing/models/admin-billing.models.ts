@@ -2,6 +2,7 @@ import type { AdminId, AdminUtcInstant } from '../../../shared/models/semantics/
 export type AdminBillingTab = 'subscriptions' | 'payments' | 'webhook-events' | 'cancellations';
 
 export type AdminBillingFilters = {
+    sort?: string | undefined;
     provider?: string | null;
     status?: string | null;
     kind?: string | null;

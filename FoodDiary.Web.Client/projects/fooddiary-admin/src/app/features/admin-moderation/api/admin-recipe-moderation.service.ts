@@ -26,9 +26,9 @@ import {
 export class AdminRecipeModerationService {
     private readonly sdk = createSdkConnection(AdminModerationSdk, environment.apiUrls.auth, inject(HttpClient));
 
-    public list(page: number, limit: number, status?: RecipeModerationStatus): Observable<AdminRecipeModerationPage> {
+    public list(page: number, limit: number, status?: RecipeModerationStatus, sort?: string): Observable<AdminRecipeModerationPage> {
         return this.sdk.client
-            .getAdminModerationRecipes({ version: this.sdk.version, page, limit, status })
+            .getAdminModerationRecipes({ version: this.sdk.version, page, limit, status, sort })
             .pipe(map(recipeModerationPageFromSdk));
     }
 

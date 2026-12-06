@@ -12,6 +12,7 @@ public sealed record GetAdminUserLoginEventsHttpQuery(
     DateTimeOffset? ToUtc = null,
     [MaxLength(100)] string? Provider = null,
     [MaxLength(100)] string? Device = null,
+    [MaxLength(PresentationQueryLimits.MaximumFilterLength)]
     [AllowedQueryValues(
         GetAdminUserLoginEventsHttpQuery.LoggedInAscending, GetAdminUserLoginEventsHttpQuery.LoggedInDescending,
         GetAdminUserLoginEventsHttpQuery.EmailAscending, GetAdminUserLoginEventsHttpQuery.EmailDescending,

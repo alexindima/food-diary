@@ -8,11 +8,15 @@ import { FdUiButtonComponent, FdUiCardComponent, FdUiLineChartComponent } from '
 import { adminExclusiveDatePeriod, adminPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { firstAdminQueryValue } from '../../../shared/period/admin-query';
+import { AdminDataTableComponent, AdminDataTableRowComponent, createAdminLocalTable } from '../../../shared/table/admin-data-table';
 import { AdminAiUsageFacade } from '../lib/admin-ai-usage.facade';
+import type { AdminAiUsageBreakdown, AdminAiUsageUser } from '../models/admin-ai-usage.data';
 
 @Component({
     selector: 'fd-admin-ai-usage',
     imports: [
+        AdminDataTableComponent,
+        AdminDataTableRowComponent,
         FdUiCardComponent,
         FdUiButtonComponent,
         FdUiLineChartComponent,
@@ -26,6 +30,23 @@ import { AdminAiUsageFacade } from '../lib/admin-ai-usage.facade';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminAiUsageComponent {
+    protected readonly breakdownTable = createAdminLocalTable<AdminAiUsageBreakdown>('ai-usage-breakdown', 'ADMIN_AI.OPERATIONS', [
+        ['key', 'ADMIN_COMMON.NAME', 'key'],
+        ['inputTokens', 'ADMIN_AI.INPUT', 'inputTokens', 'desc'],
+        ['outputTokens', 'ADMIN_AI.OUTPUT', 'outputTokens', 'desc'],
+        ['totalTokens', 'ADMIN_AI.TOTAL', 'totalTokens', 'desc'],
+    ]);
+    protected readonly modelTable = createAdminLocalTable<AdminAiUsageBreakdown>('ai-usage-model', 'ADMIN_AI.MODELS', [
+        ['key', 'ADMIN_COMMON.NAME', 'key'],
+        ['inputTokens', 'ADMIN_AI.INPUT', 'inputTokens', 'desc'],
+        ['outputTokens', 'ADMIN_AI.OUTPUT', 'outputTokens', 'desc'],
+        ['totalTokens', 'ADMIN_AI.TOTAL', 'totalTokens', 'desc'],
+    ]);
+    protected readonly usersTable = createAdminLocalTable<AdminAiUsageUser>('ai-usage-users', 'ADMIN_AI.USERS', [
+        ['email', 'ADMIN_COMMON.USER', 'email'],
+        ['totalTokens', 'ADMIN_AI.TOTAL', 'totalTokens', 'desc'],
+    ]);
+
     public readonly userId = input(undefined, { transform: firstAdminQueryValue });
     public readonly period = input(undefined, { transform: firstAdminQueryValue });
     public readonly from = input(undefined, { transform: firstAdminQueryValue });
@@ -57,8 +78,8 @@ export class AdminAiUsageComponent {
             ...usage,
             points: usage.byDay.map(day => ({ label: day.date, value: day.totalTokens })),
             breakdowns: [
-                { title: 'ADMIN_AI.OPERATIONS', rows: usage.byOperation },
-                { title: 'ADMIN_AI.MODELS', rows: usage.byModel },
+                { title: 'ADMIN_AI.OPERATIONS', rows: usage.byOperation, table: this.breakdownTable },
+                { title: 'ADMIN_AI.MODELS', rows: usage.byModel, table: this.modelTable },
             ],
         };
     });

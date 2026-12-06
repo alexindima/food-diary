@@ -133,7 +133,7 @@ public static class AdminHttpMappings {
             return new GetAdminImpersonationSessionsQuery(
                 Page: query.Page,
                 Limit: query.Limit,
-                Search: query.Search, query.FromUtc, query.ToUtc, query.ActorId, query.TargetId);
+                Search: query.Search, query.FromUtc, query.ToUtc, query.ActorId, query.TargetId, query.Sort);
         }
     }
 

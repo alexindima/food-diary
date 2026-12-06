@@ -1,0 +1,3 @@
+@for (column of columns(); track column.id) {
+    <ng-container [ngTemplateOutlet]="cells()[column.id]" />
+}

@@ -50,6 +50,7 @@ export interface GetAdminMailInboxMessagesPageRequestParams {
     fromAddress?: string;
     id?: string;
     excludeRecipients?: Array<string>;
+    sort?: string;
 }
 
 export interface PostAdminMailInboxMessagesByIdReadRequestParams {
@@ -286,6 +287,7 @@ export class AdminMailInboxSdk extends BaseService {
         const fromAddress = requestParameters?.fromAddress;
         const id = requestParameters?.id;
         const excludeRecipients = requestParameters?.excludeRecipients;
+        const sort = requestParameters?.sort;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -322,6 +324,8 @@ export class AdminMailInboxSdk extends BaseService {
             QueryParamStyle.Form,
             true,
         );
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Sort', <any>sort, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

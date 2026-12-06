@@ -10,13 +10,22 @@ import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.p
 import { adminPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { firstAdminQueryValue } from '../../../shared/period/admin-query';
+import {
+    AdminDataTableComponent,
+    AdminDataTableRowComponent,
+    type AdminTableValue,
+    createAdminLocalTable,
+} from '../../../shared/table/admin-data-table';
 import { AdminRetentionFacade } from '../lib/admin-retention.facade';
+import type { AdminRetentionReport } from '../models/admin-retention';
 
 const PERCENT_SCALE = 100;
 
 @Component({
     selector: 'fd-admin-retention',
     imports: [
+        AdminDataTableComponent,
+        AdminDataTableRowComponent,
         AdminCalendarDatePipe,
         AdminUtcDateTimePipe,
         TranslatePipe,
@@ -30,6 +39,33 @@ const PERCENT_SCALE = 100;
     host: { class: 'fd-grid fd-gap-md' },
 })
 export class AdminRetentionComponent {
+    protected readonly activityTable = createAdminLocalTable<AdminRetentionReport['activityByDay'][number]>(
+        'retention-activity',
+        'ADMIN_RETENTION.ACTIVITY_DAYS',
+        [
+            ['date', 'ADMIN_RETENTION.DAY', 'date', 'desc'],
+            ['activeUsers', 'ADMIN_RETENTION.ACTIVE', 'activeUsers', 'desc'],
+            ['mealEntries', 'ADMIN_RETENTION.MEAL_ENTRIES', 'mealEntries', 'desc'],
+        ],
+    );
+    protected readonly cohortsTable = createAdminLocalTable<AdminRetentionReport['cohorts'][number]>(
+        'retention-cohorts',
+        'ADMIN_RETENTION.COHORTS_TITLE',
+        [
+            ['date', 'ADMIN_RETENTION.COHORT', 'date', 'desc'],
+            ['registered', 'ADMIN_RETENTION.REGISTERED', 'registered', 'desc'],
+            [
+                'activation',
+                'ADMIN_RETENTION.ACTIVATION',
+                (row): AdminTableValue => retentionRate(row.activatedWithinSevenDays, row.registered),
+                'desc',
+            ],
+            ['day1', 'D1', (row): AdminTableValue => retentionRate(row.day1, row.registered), 'desc'],
+            ['day7', 'D7', (row): AdminTableValue => retentionRate(row.day7, row.registered), 'desc'],
+            ['day30', 'D30', (row): AdminTableValue => retentionRate(row.day30, row.registered), 'desc'],
+        ],
+    );
+
     public readonly period = input(undefined, { transform: firstAdminQueryValue });
     public readonly from = input(undefined, { transform: firstAdminQueryValue });
     public readonly to = input(undefined, { transform: firstAdminQueryValue });
@@ -83,4 +119,8 @@ export class AdminRetentionComponent {
         }
         return total === 0 ? '—' : `${((value / total) * PERCENT_SCALE).toFixed(1)}% (${value}/${total})`;
     }
+}
+
+function retentionRate(count: number | null, registered: number): number | null {
+    return count === null || registered === 0 ? null : count / registered;
 }

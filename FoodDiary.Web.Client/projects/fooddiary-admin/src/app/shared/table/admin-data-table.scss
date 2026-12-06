@@ -1,0 +1,12 @@
+caption {
+    padding-block: var(--fd-space-xs);
+    text-align: end;
+}
+
+th {
+    padding: var(--fd-space-sm);
+    border-bottom: var(--fd-border-muted);
+    background: var(--admin-table-header-background, transparent);
+    text-align: start;
+    vertical-align: middle;
+}

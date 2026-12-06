@@ -11,4 +11,5 @@ public sealed record GetAdminBillingHttpQuery(
     [MaxLength(PresentationQueryLimits.MaximumFilterLength)] string? Kind = null,
     [MaxLength(PresentationQueryLimits.MaximumSearchLength)] string? Search = null,
     DateTime? FromUtc = null,
-    DateTime? ToUtc = null);
+    DateTime? ToUtc = null,
+    [MaxLength(PresentationQueryLimits.MaximumFilterLength)] string? Sort = null);

@@ -288,6 +288,13 @@
               "MaxLength": 320
             },
             {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 32
+            },
+            {
               "Name": "ToUtc",
               "Location": "query",
               "Required": false,
@@ -1088,6 +1095,13 @@
               "MaxLength": 128
             },
             {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 64
+            },
+            {
               "Name": "Status",
               "Location": "query",
               "Required": false,
@@ -1194,6 +1208,13 @@
               "Required": false,
               "Type": "string",
               "MaxLength": 128
+            },
+            {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 64
             },
             {
               "Name": "Status",
@@ -1304,6 +1325,13 @@
               "MaxLength": 128
             },
             {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 64
+            },
+            {
               "Name": "Status",
               "Location": "query",
               "Required": false,
@@ -1412,6 +1440,13 @@
               "MaxLength": 128
             },
             {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 64
+            },
+            {
               "Name": "Status",
               "Location": "query",
               "Required": false,
@@ -1518,6 +1553,13 @@
               "Required": false,
               "Type": "string",
               "MaxLength": 128
+            },
+            {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 64
             },
             {
               "Name": "Status",
@@ -3339,6 +3381,13 @@
               "MaxLength": 320
             },
             {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 32
+            },
+            {
               "Name": "ToUtc",
               "Location": "query",
               "Required": false,
@@ -3830,6 +3879,13 @@
               "Format": "uuid"
             },
             {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 64
+            },
+            {
               "Name": "Status",
               "Location": "query",
               "Required": false,
@@ -3927,6 +3983,13 @@
               "Default": "1",
               "Minimum": 1,
               "Maximum": 10000
+            },
+            {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 64
             },
             {
               "Name": "Status",
@@ -4501,6 +4564,13 @@
               "MaxLength": 320
             },
             {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 32
+            },
+            {
               "Name": "Status",
               "Location": "query",
               "Required": false,
@@ -4709,6 +4779,7 @@
               "Location": "query",
               "Required": false,
               "Type": "string",
+              "MaxLength": 64,
               "Enum": [
                 "email-asc",
                 "email-desc",
@@ -4955,6 +5026,13 @@
               "MaxLength": 128
             },
             {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 64
+            },
+            {
               "Name": "TargetId",
               "Location": "query",
               "Required": false,
@@ -5067,6 +5145,7 @@
               "Location": "query",
               "Required": false,
               "Type": "string",
+              "MaxLength": 64,
               "Enum": [
                 "logged-in-asc",
                 "logged-in-desc",

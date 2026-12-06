@@ -115,6 +115,7 @@ export interface GetAdminUsersImpersonationSessionsRequestParams {
     toUtc?: string;
     actorId?: string;
     targetId?: string;
+    sort?: string;
 }
 
 export interface GetAdminUsersLoginEventsRequestParams {
@@ -815,6 +816,7 @@ export class AdminUsersSdk extends BaseService {
         const toUtc = requestParameters?.toUtc;
         const actorId = requestParameters?.actorId;
         const targetId = requestParameters?.targetId;
+        const sort = requestParameters?.sort;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -831,6 +833,8 @@ export class AdminUsersSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'ActorId', <any>actorId, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'TargetId', <any>targetId, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Sort', <any>sort, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

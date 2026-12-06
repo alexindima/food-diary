@@ -5,7 +5,7 @@ using Npgsql;
 namespace FoodDiary.MailRelay.Infrastructure.Services;
 
 public sealed class MailRelayJournalReader(NpgsqlDataSource dataSource) : IMailRelayJournalReader {
-    public async Task<OutgoingEmailJournalPage> GetPageAsync(int page, int limit, string? purpose, string? status, string? recipient, CancellationToken cancellationToken, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, Guid? id = null, string? correlationId = null) {
+    public async Task<OutgoingEmailJournalPage> GetPageAsync(int page, int limit, string? purpose, string? status, string? recipient, CancellationToken cancellationToken, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, Guid? id = null, string? correlationId = null, string? sort = null) {
         const string filter = """
             from mailrelay_outbound_emails
             where (@from_utc is null or created_at_utc >= @from_utc)
@@ -26,8 +26,18 @@ public sealed class MailRelayJournalReader(NpgsqlDataSource dataSource) : IMailR
                 case when purpose = 'bug_report_received' then text_body else null end,
                 reply_to, in_reply_to
             """;
+        string order = sort switch {
+            "created-asc" => "created_at_utc asc",
+            "recipient-asc" => "lower(to_recipients_json ->> 0) asc nulls last",
+            "recipient-desc" => "lower(to_recipients_json ->> 0) desc nulls last",
+            "purpose-asc" => "purpose asc",
+            "purpose-desc" => "purpose desc",
+            "status-asc" => "status asc",
+            "status-desc" => "status desc",
+            _ => "created_at_utc desc",
+        };
         var executor = new MailRelayPostgresExecutor(dataSource);
-        return await executor.QueryAsync("select count(*) " + filter + statusFilter + ";" + projection + " " + filter + statusFilter + " order by created_at_utc desc, id desc limit @limit offset @offset;" + "select status, count(*) " + filter + " group by status;",
+        return await executor.QueryAsync("select count(*) " + filter + statusFilter + ";" + projection + " " + filter + statusFilter + " order by " + order + ", id desc limit @limit offset @offset;" + "select status, count(*) " + filter + " group by status;",
             command => {
                 command.Parameters.AddWithValue("from_utc", NpgsqlDbType.TimestampTz, (object?)fromUtc?.ToUniversalTime() ?? DBNull.Value);
                 command.Parameters.AddWithValue("to_utc", NpgsqlDbType.TimestampTz, (object?)toUtc?.ToUniversalTime() ?? DBNull.Value);

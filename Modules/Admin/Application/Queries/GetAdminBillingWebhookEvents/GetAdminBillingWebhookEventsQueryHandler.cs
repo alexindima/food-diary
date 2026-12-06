@@ -18,7 +18,7 @@ public sealed class GetAdminBillingWebhookEventsQueryHandler(IAdminBillingQuery 
             kind: null,
             query.Search,
             query.FromUtc,
-            query.ToUtc);
+            query.ToUtc, query.Sort);
         (IReadOnlyList<AdminBillingWebhookEventReadModel> items, int totalItems) =
             await billingRepository.GetWebhookEventsAsync(filter, cancellationToken);
 

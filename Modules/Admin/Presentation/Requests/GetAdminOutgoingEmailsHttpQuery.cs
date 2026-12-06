@@ -8,4 +8,4 @@ public sealed record GetAdminOutgoingEmailsHttpQuery(
     [OpenApiNumericRange(1, 100)] int Limit = 50,
     [MaxLength(64)] string? Purpose = null,
     [MaxLength(32)] string? Status = null,
-    [MaxLength(320)] string? Recipient = null, DateTimeOffset? FromUtc = null, DateTimeOffset? ToUtc = null, Guid? Id = null, [MaxLength(256)] string? CorrelationId = null);
+    [MaxLength(320)] string? Recipient = null, DateTimeOffset? FromUtc = null, DateTimeOffset? ToUtc = null, Guid? Id = null, [MaxLength(256)] string? CorrelationId = null, [MaxLength(32)] string? Sort = null);

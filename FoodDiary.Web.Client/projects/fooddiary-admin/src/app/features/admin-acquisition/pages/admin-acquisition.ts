@@ -14,6 +14,14 @@ import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { ADMIN_DATE_TEXT_LENGTH, adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
+import {
+    AdminDataTableComponent,
+    AdminDataTableRowComponent,
+    adminTableQuery,
+    type AdminTableValue,
+    createAdminLocalTable,
+    createAdminRoutedTable,
+} from '../../../shared/table/admin-data-table';
 import { AdminAcquisitionComparisonComponent } from '../components/admin-acquisition-comparison';
 import { AdminAcquisitionLinkPreviewComponent } from '../components/admin-acquisition-link-preview';
 import { AdminAcquisitionFacade } from '../lib/admin-acquisition.facade';
@@ -40,6 +48,8 @@ type CampaignUrlBuilderModel = {
 @Component({
     selector: 'fd-admin-acquisition',
     imports: [
+        AdminDataTableComponent,
+        AdminDataTableRowComponent,
         FdUiSelectComponent,
         FdUiInputComponent,
         AdminPeriodControlComponent,
@@ -56,8 +66,48 @@ type CampaignUrlBuilderModel = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminAcquisitionComponent {
+    protected readonly campaignsTable = createAdminLocalTable<MarketingAttributionBreakdown>(
+        'acquisition-campaigns',
+        'ADMIN_ACQUISITION.CAMPAIGNS.TITLE',
+        [
+            ['campaign', 'ADMIN_ACQUISITION.CAMPAIGNS.NAME', 'campaign'],
+            ['source', 'ADMIN_ACQUISITION.CAMPAIGNS.SOURCE_MEDIUM', (row): AdminTableValue => `${row.source} / ${row.medium}`],
+            ['visits', 'ADMIN_ACQUISITION.visits', 'visits', 'desc'],
+            ['signups', 'ADMIN_ACQUISITION.signups', 'signups', 'desc'],
+            ['signupRatePercent', 'ADMIN_ACQUISITION.CAMPAIGNS.VISIT_TO_SIGNUP', 'signupRatePercent', 'desc'],
+            ['premiumStarts', 'Premium', 'premiumStarts', 'desc'],
+        ],
+    );
+    protected readonly channelsTable = createAdminLocalTable<MarketingAttributionBreakdown>(
+        'acquisition-channels',
+        'ADMIN_ACQUISITION.CHANNELS.TITLE',
+        [
+            ['source', 'ADMIN_ACQUISITION.CHANNELS.SOURCE', 'source'],
+            ['medium', 'ADMIN_ACQUISITION.CHANNELS.MEDIUM', 'medium'],
+            ['anonymousVisitors', 'ADMIN_ACQUISITION.CHANNELS.VISITORS', 'anonymousVisitors', 'desc'],
+            ['sessions', 'ADMIN_ACQUISITION.CHANNELS.SESSIONS', 'sessions', 'desc'],
+            ['visits', 'ADMIN_ACQUISITION.visits', 'visits', 'desc'],
+            ['signups', 'ADMIN_ACQUISITION.signups', 'signups', 'desc'],
+            ['signupRatePercent', 'ADMIN_ACQUISITION.CHANNELS.CONVERSION', 'signupRatePercent', 'desc'],
+            ['premiumStarts', 'Premium', 'premiumStarts', 'desc'],
+        ],
+    );
+    protected readonly eventsTable = createAdminRoutedTable(
+        'acquisition-events',
+        'ADMIN_ACQUISITION.EVENTS.TITLE',
+        [
+            ['date', 'ADMIN_ACQUISITION.EVENTS.TIME', 'desc'],
+            ['event', 'ADMIN_ACQUISITION.EVENTS.EVENT', 'asc'],
+            ['attribution', 'ADMIN_ACQUISITION.EVENTS.ATTRIBUTION', 'asc'],
+            ['landing', 'ADMIN_ACQUISITION.EVENTS.LANDING_PAGE', 'asc'],
+            ['creative', 'ADMIN_ACQUISITION.EVENTS.CREATIVE_TERM'],
+        ],
+        () => this.sort(),
+    );
+
     private readonly translate = inject(TranslateService);
     private readonly localization = inject(AdminLocalizationService);
+    public readonly sort = input(undefined, { transform: firstAdminQueryValue });
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly search = input(undefined, { transform: firstAdminQueryValue });
     public readonly eventType = input(undefined, { transform: firstAdminQueryValue });
@@ -70,6 +120,7 @@ export class AdminAcquisitionComponent {
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly queryInputs = computed(() => ({
+        sort: this.sort(),
         page: this.page(),
         search: this.search(),
         eventType: this.eventType(),
@@ -164,14 +215,14 @@ export class AdminAcquisitionComponent {
             from: range.from ?? '1970-01-01',
             to: range.to ?? new Date().toISOString().slice(0, ADMIN_DATE_TEXT_LENGTH),
         });
-        return {
+        return adminTableQuery(this.eventsTable, {
             ...dates,
             page,
             limit: this.eventPageSize,
             eventType: filters.eventType === 'all' ? '' : filters.eventType,
             channel: filters.channel === 'all' ? '' : filters.channel,
             search: filters.search,
-        };
+        });
     }
 
     protected formatAttribution(event: MarketingAttributionRecentEvent): string {

@@ -5,4 +5,4 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Admin.Application.Queries.GetAdminBillingCancellations;
 
 public sealed record GetAdminBillingCancellationsQuery(int Page, int Limit, string? Provider, string? Status,
-    string? Search, DateTime? FromUtc, DateTime? ToUtc) : IQuery<Result<AdminBillingCancellationReportReadModel>>;
+    string? Search, DateTime? FromUtc, DateTime? ToUtc, string? Sort = null) : IQuery<Result<AdminBillingCancellationReportReadModel>>;

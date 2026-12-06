@@ -53,6 +53,7 @@ export type AdminMailInboxDmarcRecord = {
 };
 
 export type AdminMailInboxFilters = {
+    sort?: string | undefined;
     recipient?: string;
     excludeRecipients?: string[];
     category?: string;

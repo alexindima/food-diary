@@ -37,28 +37,42 @@
         @if (summary.countedReports > 0) {
             <h3 class="fd-ui-title-sm" id="admin-dmarc-sources">{{ 'ADMIN_DMARC.SOURCES' | translate }}</h3>
             <div class="dmarc-table-wrap" tabindex="0" role="region" aria-labelledby="admin-dmarc-sources">
-                <table class="dmarc-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ 'ADMIN_DMARC.SOURCE_IP' | translate }}</th>
-                            <th scope="col">{{ 'ADMIN_DMARC.FIRST_REPORTED' | translate }}</th>
-                            <th scope="col">{{ 'ADMIN_DMARC.MESSAGES' | translate }}</th>
-                            <th scope="col">{{ 'ADMIN_DMARC.PASSED' | translate }}</th>
-                            <th scope="col">{{ 'ADMIN_DMARC.FAILED' | translate }}</th>
-                            <th scope="col">{{ 'ADMIN_DMARC.UNKNOWN' | translate }}</th>
-                            <th scope="col">{{ 'ADMIN_DMARC.FAILURE_RATE' | translate }}</th>
-                        </tr>
-                    </thead>
+                <table class="dmarc-table" [fdAdminDataTable]="sourcesTable" [attr.aria-label]="sourcesTable.title | translate">
                     <tbody>
-                        @for (source of summary.sources; track source.sourceIp) {
-                            <tr>
-                                <th scope="row">{{ source.sourceIp || '—' }}</th>
-                                <td>{{ source.firstReportedAtUtc | adminUtcDateTime: 'mediumDate' }}</td>
-                                <td>{{ source.messages | number }}</td>
-                                <td>{{ source.passed | number }}</td>
-                                <td [class.dmarc-failed]="source.failed > 0">{{ source.failed | number }}</td>
-                                <td>{{ source.unknown | number }}</td>
-                                <td>{{ (source.failureRate | percent: '1.0-1') ?? '—' }}</td>
+                        @for (source of sourcesTable.rows(summary.sources); track source.sourceIp) {
+                            <tr
+                                [fdAdminTableRow]="sourcesTable.columns()"
+                                [cells]="{
+                                    sourceIp: sourceIpCell,
+                                    firstReported: firstReportedCell,
+                                    messages: messagesCell,
+                                    passed: passedCell,
+                                    failed: failedCell,
+                                    unknown: unknownCell,
+                                    failureRate: failureRateCell,
+                                }"
+                            >
+                                <ng-template #sourceIpCell>
+                                    <th scope="row">{{ source.sourceIp || '—' }}</th>
+                                </ng-template>
+                                <ng-template #firstReportedCell>
+                                    <td>{{ source.firstReportedAtUtc | adminUtcDateTime: 'mediumDate' }}</td>
+                                </ng-template>
+                                <ng-template #messagesCell>
+                                    <td>{{ source.messages | number }}</td>
+                                </ng-template>
+                                <ng-template #passedCell>
+                                    <td>{{ source.passed | number }}</td>
+                                </ng-template>
+                                <ng-template #failedCell>
+                                    <td [class.dmarc-failed]="source.failed > 0">{{ source.failed | number }}</td>
+                                </ng-template>
+                                <ng-template #unknownCell>
+                                    <td>{{ source.unknown | number }}</td>
+                                </ng-template>
+                                <ng-template #failureRateCell>
+                                    <td>{{ (source.failureRate | percent: '1.0-1') ?? '—' }}</td>
+                                </ng-template>
                             </tr>
                         }
                     </tbody>

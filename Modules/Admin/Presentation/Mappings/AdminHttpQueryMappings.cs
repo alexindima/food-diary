@@ -30,13 +30,13 @@ namespace FoodDiary.Modules.Admin.Presentation.Mappings;
 public static class AdminHttpQueryMappings {
     extension(GetAdminMailInboxMessagePageHttpQuery query) {
         public GetAdminMailInboxMessagePageQuery ToQuery() {
-            return new GetAdminMailInboxMessagePageQuery(query.Page, query.Limit, query.Recipient, query.Category, query.Unread, query.FromUtc, query.ToUtc, query.Search, query.FromAddress, query.Id, query.ExcludeRecipients);
+            return new GetAdminMailInboxMessagePageQuery(query.Page, query.Limit, query.Recipient, query.Category, query.Unread, query.FromUtc, query.ToUtc, query.Search, query.FromAddress, query.Id, query.ExcludeRecipients, query.Sort);
         }
     }
 
     extension(GetAdminBillingHttpQuery query) {
         public GetAdminBillingCancellationsQuery ToCancellationsQuery() =>
-            new(query.Page, query.Limit, query.Provider, query.Status, query.Search, query.FromUtc, query.ToUtc);
+            new(query.Page, query.Limit, query.Provider, query.Status, query.Search, query.FromUtc, query.ToUtc, query.Sort);
 
         public GetAdminBillingRevenueSummaryQuery ToRevenueSummaryQuery() =>
                 new(query.FromUtc, query.ToUtc);
@@ -49,7 +49,8 @@ public static class AdminHttpQueryMappings {
                 query.Status,
                 query.Search,
                 query.FromUtc,
-                query.ToUtc);
+                query.ToUtc,
+                query.Sort);
         }
 
         public GetAdminBillingPaymentsQuery ToPaymentsQuery() {
@@ -61,7 +62,8 @@ public static class AdminHttpQueryMappings {
                 query.Kind,
                 query.Search,
                 query.FromUtc,
-                query.ToUtc);
+                query.ToUtc,
+                query.Sort);
         }
 
         public GetAdminBillingWebhookEventsQuery ToWebhookEventsQuery() {
@@ -72,7 +74,8 @@ public static class AdminHttpQueryMappings {
                 query.Status,
                 query.Search,
                 query.FromUtc,
-                query.ToUtc);
+                query.ToUtc,
+                query.Sort);
         }
     }
 
@@ -167,7 +170,7 @@ public static class AdminHttpQueryMappings {
 
     extension(GetAdminContentReportsHttpQuery query) {
         public GetAdminContentReportsQuery ToQuery() {
-            return new GetAdminContentReportsQuery(query.Status, query.Page, query.Limit, query.FromUtc, query.ToUtc, query.TargetType, query.ReporterId, query.TargetId);
+            return new GetAdminContentReportsQuery(query.Status, query.Page, query.Limit, query.FromUtc, query.ToUtc, query.TargetType, query.ReporterId, query.TargetId, query.Sort);
         }
     }
 

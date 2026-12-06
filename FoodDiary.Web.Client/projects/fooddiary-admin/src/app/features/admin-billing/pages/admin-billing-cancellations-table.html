@@ -10,39 +10,60 @@
         }
     </dl>
     <div>
-        <table class="admin-billing__table" tabindex="0" [attr.aria-label]="'ADMIN_BILLING.CANCELLATIONS.TITLE' | translate">
-            <thead>
-                <tr>
-                    <th>{{ 'ADMIN_BILLING.CANCELLATIONS.REQUESTED' | translate }}</th>
-                    <th>{{ 'ADMIN_BILLING.CANCELLATIONS.USER' | translate }}</th>
-                    <th>{{ 'ADMIN_BILLING.CANCELLATIONS.PLAN' | translate }}</th>
-                    <th>{{ 'ADMIN_BILLING.CANCELLATIONS.OUTCOME' | translate }}</th>
-                    <th>{{ 'ADMIN_BILLING.CANCELLATIONS.EFFECTIVE' | translate }}</th>
-                    <th>{{ 'ADMIN_BILLING.CANCELLATIONS.REASON' | translate }}</th>
-                    <th>{{ 'ADMIN_BILLING.CANCELLATIONS.COMMENT' | translate }}</th>
-                    <th>{{ 'ADMIN_BILLING.CANCELLATIONS.SOURCE' | translate }}</th>
-                </tr>
-            </thead>
+        <table
+            class="admin-billing__table"
+            tabindex="0"
+            [attr.aria-label]="'ADMIN_BILLING.CANCELLATIONS.TITLE' | translate"
+            [fdAdminDataTable]="table()"
+        >
             <tbody>
                 @for (item of items(); track item.id) {
-                    <tr>
-                        <td>{{ item.requestedAtUtc | adminUtcDateTime: 'short' }}</td>
-                        <td>
-                            <a [routerLink]="['/users', item.userId]">{{ item.userEmail || item.userId }}</a>
-                        </td>
-                        <td>
-                            {{ item.plan || '—' }}<span>{{ item.provider }}</span
-                            ><span>{{ item.externalSubscriptionId }}</span>
-                        </td>
-                        <td>{{ `ADMIN_BILLING.CANCELLATIONS.OUTCOMES.${item.outcome}` | translate }}</td>
-                        <td>{{ item.effectiveAtUtc | adminUtcDateTime: 'short' }}</td>
-                        <td>{{ `ADMIN_BILLING.CANCELLATIONS.REASONS.${item.reasonCode || 'not_provided'}` | translate }}</td>
-                        <td class="admin-billing__cancellation-comment">{{ item.comment || '—' }}</td>
-                        <td>{{ `ADMIN_BILLING.CANCELLATIONS.SOURCES.${item.source}` | translate }}</td>
+                    <tr
+                        [fdAdminTableRow]="table().columns()"
+                        [cells]="{
+                            requested: requestedCell,
+                            email: emailCell,
+                            plan: planCell,
+                            outcome: outcomeCell,
+                            effective: effectiveCell,
+                            reason: reasonCell,
+                            comment: commentCell,
+                            source: sourceCell,
+                        }"
+                    >
+                        <ng-template #requestedCell>
+                            <td>{{ item.requestedAtUtc | adminUtcDateTime: 'short' }}</td>
+                        </ng-template>
+                        <ng-template #emailCell>
+                            <td>
+                                <a [routerLink]="['/users', item.userId]">{{ item.userEmail || item.userId }}</a>
+                            </td>
+                        </ng-template>
+                        <ng-template #planCell>
+                            <td>
+                                {{ item.plan || '—' }}<span>{{ item.provider }}</span
+                                ><span>{{ item.externalSubscriptionId }}</span>
+                            </td>
+                        </ng-template>
+                        <ng-template #outcomeCell>
+                            <td>{{ `ADMIN_BILLING.CANCELLATIONS.OUTCOMES.${item.outcome}` | translate }}</td>
+                        </ng-template>
+                        <ng-template #effectiveCell>
+                            <td>{{ item.effectiveAtUtc | adminUtcDateTime: 'short' }}</td>
+                        </ng-template>
+                        <ng-template #reasonCell>
+                            <td>{{ `ADMIN_BILLING.CANCELLATIONS.REASONS.${item.reasonCode || 'not_provided'}` | translate }}</td>
+                        </ng-template>
+                        <ng-template #commentCell>
+                            <td class="admin-billing__cancellation-comment">{{ item.comment || '—' }}</td>
+                        </ng-template>
+                        <ng-template #sourceCell>
+                            <td>{{ `ADMIN_BILLING.CANCELLATIONS.SOURCES.${item.source}` | translate }}</td>
+                        </ng-template>
                     </tr>
                 } @empty {
                     <tr>
-                        <td colspan="8">{{ 'ADMIN_BILLING.CANCELLATIONS.EMPTY' | translate }}</td>
+                        <td [attr.colspan]="table().columns().length">{{ 'ADMIN_BILLING.CANCELLATIONS.EMPTY' | translate }}</td>
                     </tr>
                 }
             </tbody>

@@ -11,4 +11,4 @@ public sealed record GetOutgoingEmailJournalHttpQuery(
     DateTimeOffset? FromUtc = null,
     DateTimeOffset? ToUtc = null,
     Guid? Id = null,
-    string? CorrelationId = null);
+    string? CorrelationId = null, [MaxLength(32)] string? Sort = null);

@@ -1,0 +1,21 @@
+<caption>
+    <div class="fd-row fd-justify-end">
+        <fd-ui-button size="sm" variant="secondary" (click)="table().open()">
+            {{ 'COMMON.TABLE_COLUMNS.OPEN' | translate }}
+        </fd-ui-button>
+    </div>
+</caption>
+<ng-content select="colgroup" />
+<thead>
+    <tr>
+        @for (column of table().columns(); track column.id) {
+            <th
+                [attr.data-column]="column.id"
+                [fdUiTableSort]="column.sort && column.sort.direction"
+                [label]="column.label | translate"
+                (fdUiSortSelected)="column.sort && table().select(column.sort.next)"
+            ></th>
+        }
+    </tr>
+</thead>
+<ng-content select="tbody, tfoot" />

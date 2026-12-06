@@ -18,7 +18,7 @@ public sealed class GetAdminBillingSubscriptionsQueryHandler(IAdminBillingQuery 
             kind: null,
             query.Search,
             query.FromUtc,
-            query.ToUtc);
+            query.ToUtc, query.Sort);
         (IReadOnlyList<AdminBillingSubscriptionReadModel> items, int totalItems) =
             await billingRepository.GetSubscriptionsAsync(filter, cancellationToken);
 

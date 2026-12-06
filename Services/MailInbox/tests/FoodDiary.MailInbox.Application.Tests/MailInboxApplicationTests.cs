@@ -48,7 +48,7 @@ public sealed class MailInboxApplicationTests {
         public InboundMailMessagePage Page { get; } = new([], 31, 11, 20);
         public GetInboundMailMessagePageQuery? Query { get; private set; }
         public CancellationToken Token { get; private set; }
-        public Task<InboundMailMessagePage> GetMessagePageAsync(int page, int limit, string? recipient, string? category, bool? unread, CancellationToken cancellationToken, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, string? search = null, string? fromAddress = null, Guid? id = null, IReadOnlyCollection<string>? excludeRecipients = null) {
+        public Task<InboundMailMessagePage> GetMessagePageAsync(int page, int limit, string? recipient, string? category, bool? unread, CancellationToken cancellationToken, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, string? search = null, string? fromAddress = null, Guid? id = null, IReadOnlyCollection<string>? excludeRecipients = null, string? sort = null) {
             Query = new GetInboundMailMessagePageQuery(page, limit, recipient, category, unread, fromUtc, toUtc, search, fromAddress, id, excludeRecipients);
             Token = cancellationToken;
             return Task.FromResult(Page);

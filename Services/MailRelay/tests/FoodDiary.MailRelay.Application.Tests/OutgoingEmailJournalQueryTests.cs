@@ -52,7 +52,7 @@ public sealed class OutgoingEmailJournalQueryTests {
         public OutgoingEmailJournalPage Page { get; set; } = new([], 0);
         public GetOutgoingEmailJournalQuery? Query { get; private set; }
         public CancellationToken Token { get; private set; }
-        public Task<OutgoingEmailJournalPage> GetPageAsync(int page, int limit, string? purpose, string? status, string? recipient, CancellationToken cancellationToken, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, Guid? id = null, string? correlationId = null) {
+        public Task<OutgoingEmailJournalPage> GetPageAsync(int page, int limit, string? purpose, string? status, string? recipient, CancellationToken cancellationToken, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, Guid? id = null, string? correlationId = null, string? sort = null) {
             Query = new GetOutgoingEmailJournalQuery(page, limit, purpose, status, recipient, fromUtc, toUtc, id, correlationId);
             Token = cancellationToken;
             return Task.FromResult(Page);

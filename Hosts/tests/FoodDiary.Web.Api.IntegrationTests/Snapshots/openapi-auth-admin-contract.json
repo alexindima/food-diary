@@ -142,6 +142,13 @@
               "MaxLength": 128
             },
             {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 64
+            },
+            {
               "Name": "Status",
               "Location": "query",
               "Required": false,
@@ -242,6 +249,13 @@
               "MaxLength": 128
             },
             {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 64
+            },
+            {
               "Name": "Status",
               "Location": "query",
               "Required": false,
@@ -340,6 +354,13 @@
               "Required": false,
               "Type": "string",
               "MaxLength": 128
+            },
+            {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 64
             },
             {
               "Name": "Status",
@@ -951,6 +972,7 @@
               "Location": "query",
               "Required": false,
               "Type": "string",
+              "MaxLength": 64,
               "Enum": [
                 "email-asc",
                 "email-desc",
@@ -1115,6 +1137,13 @@
               "MaxLength": 128
             },
             {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 64
+            },
+            {
               "Name": "TargetId",
               "Location": "query",
               "Required": false,
@@ -1219,6 +1248,7 @@
               "Location": "query",
               "Required": false,
               "Type": "string",
+              "MaxLength": 64,
               "Enum": [
                 "logged-in-asc",
                 "logged-in-desc",

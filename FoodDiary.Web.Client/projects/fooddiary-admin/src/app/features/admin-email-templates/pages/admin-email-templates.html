@@ -16,34 +16,46 @@
     }
     @if (showTemplates()) {
         <div class="templates-table-scroll" role="region" tabindex="0" [attr.aria-label]="'ADMIN_NAV.TEMPLATES' | translate">
-            <table class="templates-table">
-                <thead>
-                    <tr>
-                        <th>{{ 'ADMIN_EMAIL_TEMPLATE.KEY' | translate }}</th>
-                        <th>{{ 'ADMIN_EMAIL_TEMPLATE.LOCALE' | translate }}</th>
-                        <th>{{ 'ADMIN_EMAIL_TEMPLATE.SUBJECT' | translate }}</th>
-                        <th>{{ 'ADMIN_EMAIL_TEMPLATE.ACTIVE' | translate }}</th>
-                        <th>{{ 'ADMIN_EMAIL_TEMPLATE.UPDATED' | translate }}</th>
-                        <th></th>
-                    </tr>
-                </thead>
+            <table class="templates-table" [fdAdminDataTable]="templatesTable" [attr.aria-label]="templatesTable.title | translate">
                 <tbody>
                     @for (template of pageItems(); track template.id) {
-                        <tr>
-                            <td>{{ template.key }}</td>
-                            <td>{{ template.locale }}</td>
-                            <td>{{ template.subject }}</td>
-                            <td>{{ (template.isActive ? 'ADMIN_USER.YES' : 'ADMIN_USER.NO') | translate }}</td>
-                            <td>{{ template.updatedOnUtc || template.createdOnUtc | adminUtcDateTime: 'medium' }}</td>
-                            <td>
-                                <fd-ui-button type="button" variant="secondary" (click)="openEdit(template)">{{
-                                    'ADMIN_EMAIL_TEMPLATE.EDIT' | translate
-                                }}</fd-ui-button>
-                            </td>
+                        <tr
+                            [fdAdminTableRow]="templatesTable.columns()"
+                            [cells]="{
+                                key: keyCell,
+                                locale: localeCell,
+                                subject: subjectCell,
+                                isActive: isActiveCell,
+                                updated: updatedCell,
+                                actions: actionsCell,
+                            }"
+                        >
+                            <ng-template #keyCell>
+                                <td>{{ template.key }}</td>
+                            </ng-template>
+                            <ng-template #localeCell>
+                                <td>{{ template.locale }}</td>
+                            </ng-template>
+                            <ng-template #subjectCell>
+                                <td class="templates-subject">{{ template.subject }}</td>
+                            </ng-template>
+                            <ng-template #isActiveCell>
+                                <td>{{ (template.isActive ? 'ADMIN_USER.YES' : 'ADMIN_USER.NO') | translate }}</td>
+                            </ng-template>
+                            <ng-template #updatedCell>
+                                <td>{{ template.updatedOnUtc || template.createdOnUtc | adminUtcDateTime: 'medium' }}</td>
+                            </ng-template>
+                            <ng-template #actionsCell>
+                                <td>
+                                    <fd-ui-button type="button" variant="secondary" (click)="openEdit(template)">{{
+                                        'ADMIN_EMAIL_TEMPLATE.EDIT' | translate
+                                    }}</fd-ui-button>
+                                </td>
+                            </ng-template>
                         </tr>
                     } @empty {
                         <tr>
-                            <td colspan="6">{{ 'ADMIN_EMAIL_TEMPLATE.EMPTY' | translate }}</td>
+                            <td [attr.colspan]="templatesTable.columns().length">{{ 'ADMIN_EMAIL_TEMPLATE.EMPTY' | translate }}</td>
                         </tr>
                     }
                 </tbody>

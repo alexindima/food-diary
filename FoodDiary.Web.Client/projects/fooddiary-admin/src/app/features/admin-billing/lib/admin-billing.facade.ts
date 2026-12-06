@@ -8,6 +8,7 @@ import { AdminLocalizationService } from '../../../shared/i18n/admin-localizatio
 import { restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminExclusiveDatePeriod, type AdminPeriod } from '../../../shared/period/admin-period';
 import { adminQueryValue } from '../../../shared/period/admin-query';
+import { adminTableQuery } from '../../../shared/table/admin-data-table';
 import { AdminBillingService } from '../api/admin-billing.service';
 import type {
     AdminBillingCancellationReport,
@@ -23,6 +24,7 @@ import type {
     AdminBillingSubscriptionViewModel,
     AdminBillingWebhookEventViewModel,
 } from '../models/admin-billing-view.models';
+import { createAdminBillingTables } from './admin-billing-tables';
 
 const DEFAULT_PAGE_SIZE = 20;
 const SHORT_ID_MIN_LENGTH = 18;
@@ -47,6 +49,10 @@ type BillingRecords =
 
 @Injectable()
 export class AdminBillingFacade {
+    public readonly tables = createAdminBillingTables(() => {
+        this.applyTableSort();
+    });
+
     private readonly billingService = inject(AdminBillingService);
     private readonly localization = inject(AdminLocalizationService);
     private readonly router = inject(Router);
@@ -146,6 +152,22 @@ export class AdminBillingFacade {
     public readonly search = signal('');
     public readonly fromDate = signal('');
     public readonly toDate = signal('');
+
+    private applyTableSort(): void {
+        this.selectedMetadata.set(null);
+        if (this.page() > 1) {
+            void this.router.navigate([], {
+                relativeTo: this.route,
+                queryParamsHandling: 'merge',
+                queryParams: { page: null },
+            });
+            return;
+        }
+        const request = this.requestedLoad();
+        if (request !== undefined) {
+            this.requestedLoad.set({ ...request, filters: { ...request.filters, sort: this.tables[request.tab].sort() } });
+        }
+    }
 
     public setTab(tab: AdminBillingTab): void {
         if (tab !== this.activeTab() && (tab === 'cancellations' || this.activeTab() === 'cancellations')) {
@@ -292,7 +314,7 @@ export class AdminBillingFacade {
             return trimmed.length > 0 ? trimmed : null;
         };
 
-        return {
+        return adminTableQuery(this.tables[tab], {
             provider: optional(this.provider()),
             status: optional(this.status()),
             kind: tab === 'payments' ? optional(this.kind()) : null,
@@ -302,7 +324,7 @@ export class AdminBillingFacade {
                 tab === 'cancellations' && this.toDate().length > 0
                     ? `${adminExclusiveDatePeriod({ to: this.toDate() }).to}T00:00:00Z`
                     : this.toUtcEnd(this.toDate()),
-        };
+        });
     }
 
     private formatMoney(amount?: number | null, currency?: string | null): string {

@@ -640,7 +640,7 @@ public partial class AdminFeatureTests {
             int page,
             int limit,
             string? search,
-            CancellationToken cancellationToken = default, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, Guid? actorId = null, Guid? targetId = null) {
+            CancellationToken cancellationToken = default, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, Guid? actorId = null, Guid? targetId = null, string? sort = null) {
             LastPage = page;
             LastLimit = limit;
             LastSearch = search;

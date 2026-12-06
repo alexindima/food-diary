@@ -17,6 +17,13 @@ import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.p
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
+import {
+    AdminDataTableComponent,
+    AdminDataTableRowComponent,
+    adminTableInstant,
+    type AdminTableValue,
+    createAdminLocalTable,
+} from '../../../shared/table/admin-data-table';
 import { AdminLessonEditDialogComponent } from '../dialogs/admin-lesson-edit-dialog';
 import { AdminLessonsFacade } from '../lib/admin-lessons.facade';
 import type { AdminLesson, AdminLessonCreateRequest, AdminLessonsImportRequest } from '../models/admin-lesson.data';
@@ -27,6 +34,8 @@ const EXPORT_DATE_LENGTH = 10;
 @Component({
     selector: 'fd-admin-lessons',
     imports: [
+        AdminDataTableComponent,
+        AdminDataTableRowComponent,
         AdminUtcDateTimePipe,
         AdminCatalogFilterComponent,
         AdminLoadErrorComponent,
@@ -40,6 +49,31 @@ const EXPORT_DATE_LENGTH = 10;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminLessonsComponent {
+    protected readonly lessonsTable = createAdminLocalTable<AdminLesson>(
+        'lessons',
+        'ADMIN_NAV.LESSONS',
+        [
+            ['title', 'ADMIN_LESSONS.TITLE', 'title'],
+            ['locale', 'ADMIN_LESSONS.LOCALE', 'locale'],
+            ['category', 'ADMIN_LESSONS.CATEGORY', 'category'],
+            ['difficulty', 'ADMIN_LESSONS.DIFFICULTY', 'difficulty'],
+            ['estimatedReadMinutes', 'ADMIN_LESSONS.READ_MIN', 'estimatedReadMinutes'],
+            ['sortOrder', 'ADMIN_LESSONS.ORDER', 'sortOrder'],
+            ['isPublished', 'ADMIN_LESSONS.PUBLICATION_TITLE', (row): AdminTableValue => row.isPublished ?? true],
+            ['completedCount', 'ADMIN_LESSONS.COMPLETED', (row): AdminTableValue => row.completedCount ?? 0, 'desc'],
+            [
+                'updated',
+                'ADMIN_LESSONS.UPDATED',
+                (row): AdminTableValue => adminTableInstant(row.modifiedOnUtc ?? row.createdOnUtc),
+                'desc',
+            ],
+            ['actions', 'ADMIN_LESSONS.ACTIONS'],
+        ],
+        () => {
+            this.goToPage(0);
+        },
+    );
+
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly search = input(undefined, { transform: firstAdminQueryValue });
     public readonly locale = input(undefined, { transform: firstAdminQueryValue });
@@ -102,7 +136,7 @@ export class AdminLessonsComponent {
         Math.min(this.requestedPage(), Math.max(0, Math.ceil(this.filteredItems().length / this.pageSize) - 1)),
     );
     protected readonly pageItems = computed(() =>
-        this.filteredItems().slice(this.pageIndex() * this.pageSize, (this.pageIndex() + 1) * this.pageSize),
+        this.lessonsTable.rows(this.filteredItems()).slice(this.pageIndex() * this.pageSize, (this.pageIndex() + 1) * this.pageSize),
     );
     protected readonly rangeStart = computed(() => (this.filteredItems().length === 0 ? 0 : this.pageIndex() * this.pageSize + 1));
     protected readonly rangeEnd = computed(() => Math.min((this.pageIndex() + 1) * this.pageSize, this.filteredItems().length));

@@ -8,6 +8,13 @@ import { FdUiCardComponent, FdUiSegmentedToggleComponent, type FdUiSegmentedTogg
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { firstAdminQueryValue } from '../../../shared/period/admin-query';
+import {
+    AdminDataTableComponent,
+    AdminDataTableRowComponent,
+    adminTableInstant,
+    type AdminTableValue,
+    createAdminLocalTable,
+} from '../../../shared/table/admin-data-table';
 import { AdminDmarcReportsComponent } from '../components/admin-dmarc-reports';
 import { type AdminDmarcPeriod, type AdminDmarcView, loadAdminDmarcView, retryAdminDmarcAttachments } from '../lib/admin-dmarc-loader';
 import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';
@@ -15,6 +22,8 @@ import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';
 @Component({
     selector: 'fd-admin-dmarc',
     imports: [
+        AdminDataTableComponent,
+        AdminDataTableRowComponent,
         AdminUtcDateTimePipe,
         DecimalPipe,
         PercentPipe,
@@ -29,6 +38,20 @@ import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminDmarcComponent {
+    protected readonly sourcesTable = createAdminLocalTable<AdminDmarcView['summary']['sources'][number]>(
+        'dmarc',
+        'ADMIN_DMARC.SOURCE_IP',
+        [
+            ['sourceIp', 'ADMIN_DMARC.SOURCE_IP', 'sourceIp'],
+            ['firstReported', 'ADMIN_DMARC.FIRST_REPORTED', (row): AdminTableValue => adminTableInstant(row.firstReportedAtUtc), 'desc'],
+            ['messages', 'ADMIN_DMARC.MESSAGES', 'messages', 'desc'],
+            ['passed', 'ADMIN_DMARC.PASSED', 'passed', 'desc'],
+            ['failed', 'ADMIN_DMARC.FAILED', 'failed', 'desc'],
+            ['unknown', 'ADMIN_DMARC.UNKNOWN', 'unknown', 'desc'],
+            ['failureRate', 'ADMIN_DMARC.FAILURE_RATE', 'failureRate', 'desc'],
+        ],
+    );
+
     private readonly router = inject(Router);
     private readonly route = inject(ActivatedRoute);
     private readonly facade = inject(AdminMailInboxFacade);

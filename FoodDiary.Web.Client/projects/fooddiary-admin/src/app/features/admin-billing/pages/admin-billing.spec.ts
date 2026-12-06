@@ -6,6 +6,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
+import { selectAdminTableSort } from '../../../../testing/select-admin-table-sort';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminBillingService } from '../api/admin-billing.service';
 import { AdminBillingFacade } from '../lib/admin-billing.facade';
@@ -257,11 +258,40 @@ describe('AdminBillingComponent filters', () => {
         await fixture.whenStable();
         expect(billing.activeTab()).toBe('payments');
         expect(billing.provider()).toBe('Paddle');
+        billing.tables.payments.select('created-asc');
+        await fixture.whenStable();
         expect(billingApi.getPayments).not.toHaveBeenCalled();
         billing.resetFilters();
         await fixture.whenStable();
         expect(billingApi.getPayments).toHaveBeenCalled();
         expect(new URL(router.url, 'http://localhost').searchParams.get('period')).toBe('all');
+    });
+
+    it('applies the subscription sort before paging and preserves committed filters', async () => {
+        const { billing, billingApi, fixture } = await setupBillingAsync();
+        const router = TestBed.inject(Router);
+        await router.navigateByUrl('/?tab=subscriptions&page=2&provider=Paddle');
+        await fixture.whenStable();
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        selectAdminTableSort(host.querySelector('table'), 'updated');
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(billingApi.getSubscriptions).toHaveBeenLastCalledWith(
+            1,
+            PAGE_SIZE,
+            expect.objectContaining({ provider: 'Paddle', sort: 'updated-desc' }),
+        );
+        billing.search.set('unapplied text');
+        selectAdminTableSort(host.querySelector('table'), 'email');
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(billingApi.getSubscriptions).toHaveBeenLastCalledWith(
+            1,
+            PAGE_SIZE,
+            expect.objectContaining({ provider: 'Paddle', sort: 'email-asc', search: null }),
+        );
+        expect(host.querySelector('th[data-column="email"]')?.getAttribute('aria-sort')).toBe('ascending');
     });
 });
 

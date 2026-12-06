@@ -14,7 +14,7 @@ public sealed class AdminImpersonationSessionQuery(ICompositionReadContext conte
         int page,
         int limit,
         string? search,
-        CancellationToken cancellationToken = default, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, Guid? actorId = null, Guid? targetId = null) {
+        CancellationToken cancellationToken = default, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, Guid? actorId = null, Guid? targetId = null, string? sort = null) {
         int pageNumber = PaginationPolicy.NormalizePage(page);
         int pageSize = PaginationPolicy.NormalizePageSize(limit, defaultPageSize: 1);
 
@@ -38,8 +38,16 @@ public sealed class AdminImpersonationSessionQuery(ICompositionReadContext conte
         if (actorId.HasValue) { var actor = new UserId(actorId.Value); query = query.Where(item => item.session.ActorUserId == actor); }
         if (targetId.HasValue) { var target = new UserId(targetId.Value); query = query.Where(item => item.session.TargetUserId == target); }
         int total = await query.CountAsync(cancellationToken);
-        List<AdminImpersonationSessionReadModel> items = await query
-            .OrderByDescending(item => item.session.StartedAtUtc)
+        var ordered = sort switch {
+            "started-asc" => query.OrderBy(item => item.session.StartedAtUtc),
+            "started-desc" => query.OrderByDescending(item => item.session.StartedAtUtc),
+            "actor-asc" => query.OrderBy(item => item.actor.Email == null).ThenBy(item => item.actor.Email),
+            "actor-desc" => query.OrderBy(item => item.actor.Email == null).ThenByDescending(item => item.actor.Email),
+            "target-asc" => query.OrderBy(item => item.target.Email == null).ThenBy(item => item.target.Email),
+            "target-desc" => query.OrderBy(item => item.target.Email == null).ThenByDescending(item => item.target.Email),
+            _ => query.OrderByDescending(item => item.session.StartedAtUtc),
+        };
+        List<AdminImpersonationSessionReadModel> items = await ordered
             .ThenBy(item => item.session.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)

@@ -19,8 +19,8 @@ export type AdminRecipeModerationAction = 'approve' | 'requestChanges' | 'retry'
 export class AdminRecipeModerationFacade {
     private readonly api = inject(AdminRecipeModerationService);
 
-    public list(page: number, limit: number, status?: RecipeModerationStatus): Observable<AdminRecipeModerationPage> {
-        return this.api.list(page, limit, status);
+    public list(page: number, limit: number, status?: RecipeModerationStatus, sort?: string): Observable<AdminRecipeModerationPage> {
+        return this.api.list(page, limit, status, sort);
     }
 
     public get(id: RecipeModerationRevisionId): Observable<AdminRecipeModerationItem> {

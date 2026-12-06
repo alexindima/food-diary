@@ -11,6 +11,12 @@ import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, adminQueryValue, firstAdminQueryValue } from '../../../shared/period/admin-query';
+import {
+    AdminDataTableComponent,
+    AdminDataTableRowComponent,
+    adminTableQuery,
+    createAdminRoutedTable,
+} from '../../../shared/table/admin-data-table';
 import { OutgoingEmailDetailsComponent } from '../components/outgoing-email-details';
 import { OutgoingStatusCountsComponent } from '../components/outgoing-status-counts';
 import { AdminOutgoingEmailsFacade } from '../lib/admin-outgoing-emails.facade';
@@ -31,6 +37,8 @@ type OutgoingListFilters = Pick<OutgoingPageRequest, 'page' | 'purpose' | 'statu
 @Component({
     selector: 'fd-admin-outgoing-emails',
     imports: [
+        AdminDataTableComponent,
+        AdminDataTableRowComponent,
         OutgoingStatusCountsComponent,
         AdminPeriodControlComponent,
         RouterLink,
@@ -47,9 +55,23 @@ type OutgoingListFilters = Pick<OutgoingPageRequest, 'page' | 'purpose' | 'statu
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminOutgoingEmailsComponent {
+    protected readonly messagesTable = createAdminRoutedTable(
+        'outgoing-emails',
+        'ADMIN_NAV.OUTGOING_EMAILS',
+        [
+            ['created', 'ADMIN_OUTGOING.DATE', 'desc'],
+            ['recipient', 'ADMIN_OUTGOING.RECIPIENT', 'asc'],
+            ['purpose', 'ADMIN_OUTGOING.PURPOSE', 'asc'],
+            ['status', 'ADMIN_OUTGOING.STATUS', 'asc'],
+            ['details', 'ADMIN_OUTGOING.DETAILS'],
+        ],
+        () => this.sort(),
+    );
+
     private readonly api = inject(AdminOutgoingEmailsFacade);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
+    public readonly sort = input(undefined, { transform: firstAdminQueryValue });
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly purpose = input(undefined, { transform: firstAdminQueryValue });
     public readonly status = input(undefined, { transform: firstAdminQueryValue });
@@ -61,6 +83,7 @@ export class AdminOutgoingEmailsComponent {
     public readonly correlationId = input(undefined, { transform: firstAdminQueryValue });
 
     private readonly queryFilters = computed(() => ({
+        sort: this.sort(),
         page: this.page() ?? null,
         purpose: this.purpose() ?? null,
         status: this.status() ?? null,
@@ -228,12 +251,12 @@ export class AdminOutgoingEmailsComponent {
             page,
             purpose,
             status,
-            filters: {
+            filters: adminTableQuery(this.messagesTable, {
                 recipient,
                 ...adminUtcPeriod(range),
                 id: id ?? '',
                 correlationId,
-            },
+            }),
             hasMessageId: id !== undefined,
         };
     }

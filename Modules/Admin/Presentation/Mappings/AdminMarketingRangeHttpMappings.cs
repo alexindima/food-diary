@@ -7,7 +7,7 @@ namespace FoodDiary.Modules.Admin.Presentation.Mappings;
 
 public static class AdminMarketingRangeHttpMappings {
     public static GetMarketingAttributionRangeQuery ToQuery(this GetMarketingAttributionRangeHttpQuery query) =>
-        new(query.FromUtc, query.ToUtc, query.Page, query.Limit, query.EventType, query.Channel, query.Search);
+        new(query.FromUtc, query.ToUtc, query.Page, query.Limit, query.EventType, query.Channel, query.Search, query.Sort);
 
     public static MarketingAttributionRangeHttpResponse ToHttpResponse(this MarketingAttributionRangeModel result) =>
         new(result.FromUtc, result.ToUtc, result.PreviousFromUtc, result.Current.ToHttpResponse(), result.Previous.ToHttpResponse(),

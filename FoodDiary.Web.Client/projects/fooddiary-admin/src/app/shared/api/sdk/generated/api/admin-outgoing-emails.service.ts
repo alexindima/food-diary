@@ -31,6 +31,7 @@ export interface GetAdminOutgoingEmailsRequestParams {
     toUtc?: string;
     id?: string;
     correlationId?: string;
+    sort?: string;
 }
 
 @Injectable()
@@ -87,6 +88,7 @@ export class AdminOutgoingEmailsSdk extends BaseService {
         const toUtc = requestParameters?.toUtc;
         const id = requestParameters?.id;
         const correlationId = requestParameters?.correlationId;
+        const sort = requestParameters?.sort;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -113,6 +115,8 @@ export class AdminOutgoingEmailsSdk extends BaseService {
             QueryParamStyle.Form,
             true,
         );
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Sort', <any>sort, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

@@ -5,5 +5,5 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Marketing.Contracts.Queries.GetMarketingAttributionRange;
 
 public sealed record GetMarketingAttributionRangeQuery(DateTimeOffset FromUtc, DateTimeOffset ToUtc,
-    int Page = 1, int Limit = 50, string? EventType = null, string? Channel = null, string? Search = null)
+    int Page = 1, int Limit = 50, string? EventType = null, string? Channel = null, string? Search = null, string? Sort = null)
     : IRequest<Result<MarketingAttributionRangeModel>>;

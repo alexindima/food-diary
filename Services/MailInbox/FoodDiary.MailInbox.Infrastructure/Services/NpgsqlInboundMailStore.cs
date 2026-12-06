@@ -397,15 +397,35 @@ public sealed class NpgsqlInboundMailStore(
     }
 
     public async Task<InboundMailMessagePage> GetMessagePageAsync(
-        int page, int limit, string? recipient, string? category, bool? unread, CancellationToken cancellationToken, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, string? search = null, string? fromAddress = null, Guid? id = null, IReadOnlyCollection<string>? excludeRecipients = null) {
+        int page, int limit, string? recipient, string? category, bool? unread, CancellationToken cancellationToken, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, string? search = null, string? fromAddress = null, Guid? id = null, IReadOnlyCollection<string>? excludeRecipients = null, string? sort = null) {
         ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(limit, 200);
-        const string sql = """
-                           with filtered as not materialized (
-                           select id, from_address, to_recipients_json::text, subject, status, read_at_utc, received_at_utc,
-                               envelope_from_address, is_trusted_relay
+        string order = sort switch {
+            "received-asc" => "received_at_utc asc",
+            "category-asc" => "category asc",
+            "category-desc" => "category desc",
+            "from-asc" => "lower(from_address) asc nulls last",
+            "from-desc" => "lower(from_address) desc nulls last",
+            "subject-asc" => "lower(subject) asc nulls last",
+            "subject-desc" => "lower(subject) desc nulls last",
+            "read-asc" => "(read_at_utc is not null) asc",
+            "read-desc" => "(read_at_utc is not null) desc",
+            _ => "received_at_utc desc",
+        };
+        string sql = $"""
+                           with categorized as not materialized (
+                           select id, from_address, to_recipients_json, subject, status, read_at_utc, received_at_utc,
+                               envelope_from_address, is_trusted_relay,
+                               case when to_recipients_json @> '["dmarc@fooddiary.club"]'::jsonb
+                                   or subject ilike '%DMARC%' or subject ilike '%Report Domain:%'
+                                   then 'dmarc-report' else 'general' end as category
                            from mailinbox_messages
+                           ),
+                           filtered as not materialized (
+                           select id, from_address, to_recipients_json::text, subject, status, read_at_utc, received_at_utc,
+                               envelope_from_address, is_trusted_relay, category
+                           from categorized
                            where (@recipient::jsonb is null or to_recipients_json @> @recipient)
                              and (@exclude_recipients::jsonb is null or to_recipients_json = '[]'::jsonb
                                  or not (to_recipients_json <@ @exclude_recipients))
@@ -414,21 +434,20 @@ public sealed class NpgsqlInboundMailStore(
                              and (@id::uuid is null or id = @id)
                              and (@search = '' or strpos(lower(coalesce(subject, '')), lower(@search)) > 0)
                              and (@sender = '' or lower(coalesce(from_address, '')) = lower(@sender))
-                             and (@category::text is null or @category = case when
-                                 to_recipients_json @> '["dmarc@fooddiary.club"]'::jsonb
-                                 or subject ilike '%DMARC%' or subject ilike '%Report Domain:%'
-                                 then 'dmarc-report' else 'general' end)
+                             and (@category::text is null or @category = category)
                            )
-                           select page.*, totals.total, totals.unread_count, totals.read_count
+                           select page.id, page.from_address, page.to_recipients_json, page.subject, page.status,
+                               page.read_at_utc, page.received_at_utc, page.envelope_from_address, page.is_trusted_relay,
+                               totals.total, totals.unread_count, totals.read_count
                            from (select count(*) filter (where @unread::boolean is null or (read_at_utc is null) = @unread) as total,
                                count(*) filter (where read_at_utc is null) as unread_count,
                                count(*) filter (where read_at_utc is not null) as read_count from filtered) totals
                            left join lateral (
                                select * from filtered where @unread::boolean is null or (read_at_utc is null) = @unread
-                               order by received_at_utc desc, id desc
+                               order by {order}, id desc
                                limit @limit offset @offset
                            ) page on true
-                           order by page.received_at_utc desc, page.id desc;
+                           order by {order}, id desc;
                            """;
 
         NpgsqlConnection connection = await dataSource.OpenConnectionAsync(cancellationToken);

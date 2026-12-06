@@ -177,6 +177,67 @@ test.describe('admin localization', () => {
     });
 });
 
+test('sorts report rows and restores each table’s column layout independently', async ({ page }) => {
+    await authenticateAdminAsync(page, 'en');
+    await page.route('**/api/v1/admin/ai-usage/summary**', async route => {
+        const rows = [
+            { key: 'Vision', inputTokens: 9, outputTokens: 1, totalTokens: 10 },
+            { key: 'Text', inputTokens: 23, outputTokens: 2, totalTokens: 25 },
+        ];
+        const data: AdminAiUsageSummary = {
+            inputTokens: 32,
+            outputTokens: 3,
+            totalTokens: 35,
+            byDay: [],
+            byOperation: rows,
+            byModel: rows,
+            byUser: [],
+        };
+        await route.fulfill(jsonResponse(data));
+    });
+
+    await page.goto('/ai-usage');
+    const operations = page.getByRole('table', { name: 'Usage by operation' });
+    const models = page.getByRole('table', { name: 'Usage by model' });
+    await operations.getByRole('button', { name: 'Total tokens', exact: true }).press('Enter');
+    await expect(operations.locator('tbody tr').first()).toContainText('Text');
+    await expect(models.locator('tbody tr').first()).toContainText('Vision');
+    await operations.getByRole('button', { name: 'Configure columns' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByText('Output tokens', { exact: true }).click();
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(operations.getByRole('columnheader', { name: 'Output' })).toHaveCount(0);
+    await expect(operations.locator('tbody tr').first().getByRole('cell')).toHaveText(['Text', '23', '25']);
+
+    await page.reload();
+    await expect(operations.getByRole('columnheader', { name: 'Total' })).toHaveAttribute('aria-sort', 'descending');
+    await expect(operations.locator('tbody tr').first().getByRole('cell')).toHaveText(['Text', '23', '25']);
+    await expect(models.getByRole('columnheader', { name: 'Output' })).toBeVisible();
+});
+
+test('resets the server page when sorting impersonation sessions and keeps the filters', async ({ page }) => {
+    await authenticateAdminAsync(page, 'en');
+    const endpoint = '**/api/v1/admin/users/impersonation-sessions**';
+    await page.route(endpoint, async route => {
+        const params = new URL(route.request().url()).searchParams;
+        await route.fulfill(jsonResponse({ data: [], page: Number(params.get('page')), limit: 20, totalItems: 21, totalPages: 2 }));
+    });
+    await page.goto('/users/impersonation-sessions?page=2&search=example');
+    const target = page.getByRole('table').getByRole('button', { name: 'Target user', exact: true });
+    const sorted = page.waitForRequest(request => {
+        const url = new URL(request.url());
+        return url.pathname.endsWith('/impersonation-sessions') && url.searchParams.get('sort') === 'target-asc';
+    });
+    await target.click();
+    const request = await sorted;
+    expect(Object.fromEntries(new URL(request.url()).searchParams)).toMatchObject({
+        search: 'example',
+        sort: 'target-asc',
+        page: '1',
+    });
+    await expect(page.getByRole('columnheader', { name: 'Target user' })).toHaveAttribute('aria-sort', 'ascending');
+});
+
 test('sorts Login Activity on the server and keeps the previous Accounts layout', async ({ page }) => {
     await authenticateAdminAsync(page, 'en');
     await mockAdminApiAsync(page);
@@ -320,7 +381,9 @@ test.describe('admin smoke', () => {
 
         await page.getByRole('link', { name: 'AI usage', exact: true }).click();
         await expect(page).toHaveURL(/\/ai-usage\?period=month$/);
-        await expect(page.locator('span').filter({ hasText: /^Total tokens$/ })).toBeVisible();
+        await expect(
+            page.getByRole('table', { name: 'Usage by operation' }).getByRole('columnheader', { name: 'Total tokens' }),
+        ).toBeVisible();
         await expect(page.getByText('12,345', { exact: true })).toBeVisible();
 
         await page.getByRole('link', { name: 'Email templates' }).click();

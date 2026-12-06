@@ -57,47 +57,69 @@
         <fd-admin-load-error (retry)="loadLessons()" />
     } @else {
         <div class="lessons-table-scroll" tabindex="0" role="region" [attr.aria-label]="'ADMIN_NAV.LESSONS' | translate">
-            <table class="lessons-table" [attr.aria-label]="'ADMIN_NAV.LESSONS' | translate">
-                <thead>
-                    <tr>
-                        <th>{{ 'ADMIN_LESSONS.TITLE' | translate }}</th>
-                        <th>{{ 'ADMIN_LESSONS.LOCALE' | translate }}</th>
-                        <th>{{ 'ADMIN_LESSONS.CATEGORY' | translate }}</th>
-                        <th>{{ 'ADMIN_LESSONS.DIFFICULTY' | translate }}</th>
-                        <th>{{ 'ADMIN_LESSONS.READ_MIN' | translate }}</th>
-                        <th>{{ 'ADMIN_LESSONS.ORDER' | translate }}</th>
-                        <th>{{ 'ADMIN_LESSONS.PUBLICATION_TITLE' | translate }}</th>
-                        <th>{{ 'ADMIN_LESSONS.COMPLETED' | translate }}</th>
-                        <th>{{ 'ADMIN_LESSONS.UPDATED' | translate }}</th>
-                        <th>{{ 'ADMIN_LESSONS.ACTIONS' | translate }}</th>
-                    </tr>
-                </thead>
+            <table class="lessons-table" [attr.aria-label]="'ADMIN_NAV.LESSONS' | translate" [fdAdminDataTable]="lessonsTable">
                 <tbody>
                     @for (lesson of pageItems(); track lesson.id) {
-                        <tr>
-                            <td>{{ lesson.title }}</td>
-                            <td>{{ lesson.locale }}</td>
-                            <td>{{ lesson.category }}</td>
-                            <td>{{ lesson.difficulty }}</td>
-                            <td>{{ lesson.estimatedReadMinutes }}</td>
-                            <td>{{ lesson.sortOrder }}</td>
-                            <td>{{ `ADMIN_LESSONS.PUBLICATION.${lesson.isPublished ?? true}` | translate }}</td>
-                            <td>{{ lesson.completedCount ?? 0 }}</td>
-                            <td class="lesson-updated">{{ lesson.modifiedOnUtc || lesson.createdOnUtc | adminUtcDateTime: 'medium' }}</td>
-                            <td>
-                                <div class="actions fd-row fd-gap-xs">
-                                    <fd-ui-button type="button" variant="secondary" (click)="openEdit(lesson)">{{
-                                        'ADMIN_LESSONS.EDIT' | translate
-                                    }}</fd-ui-button>
-                                    <fd-ui-button type="button" variant="secondary" (click)="deleteLesson(lesson)">{{
-                                        'COMMON.DELETE' | translate
-                                    }}</fd-ui-button>
-                                </div>
-                            </td>
+                        <tr
+                            [fdAdminTableRow]="lessonsTable.columns()"
+                            [cells]="{
+                                title: titleCell,
+                                locale: localeCell,
+                                category: categoryCell,
+                                difficulty: difficultyCell,
+                                estimatedReadMinutes: estimatedReadMinutesCell,
+                                sortOrder: sortOrderCell,
+                                isPublished: isPublishedCell,
+                                completedCount: completedCountCell,
+                                updated: updatedCell,
+                                actions: actionsCell,
+                            }"
+                        >
+                            <ng-template #titleCell>
+                                <td>{{ lesson.title }}</td>
+                            </ng-template>
+                            <ng-template #localeCell>
+                                <td>{{ lesson.locale }}</td>
+                            </ng-template>
+                            <ng-template #categoryCell>
+                                <td>{{ lesson.category }}</td>
+                            </ng-template>
+                            <ng-template #difficultyCell>
+                                <td>{{ lesson.difficulty }}</td>
+                            </ng-template>
+                            <ng-template #estimatedReadMinutesCell>
+                                <td>{{ lesson.estimatedReadMinutes }}</td>
+                            </ng-template>
+                            <ng-template #sortOrderCell>
+                                <td>{{ lesson.sortOrder }}</td>
+                            </ng-template>
+                            <ng-template #isPublishedCell>
+                                <td>{{ `ADMIN_LESSONS.PUBLICATION.${lesson.isPublished ?? true}` | translate }}</td>
+                            </ng-template>
+                            <ng-template #completedCountCell>
+                                <td>{{ lesson.completedCount ?? 0 }}</td>
+                            </ng-template>
+                            <ng-template #updatedCell>
+                                <td class="lesson-updated">
+                                    {{ lesson.modifiedOnUtc || lesson.createdOnUtc | adminUtcDateTime: 'medium' }}
+                                </td>
+                            </ng-template>
+                            <ng-template #actionsCell>
+                                <td>
+                                    <div class="actions fd-row fd-gap-xs">
+                                        <fd-ui-button type="button" variant="secondary" (click)="openEdit(lesson)">{{
+                                            'ADMIN_LESSONS.EDIT' | translate
+                                        }}</fd-ui-button>
+                                        <fd-ui-button type="button" variant="secondary" (click)="deleteLesson(lesson)">{{
+                                            'COMMON.DELETE' | translate
+                                        }}</fd-ui-button>
+                                    </div>
+                                </td>
+                            </ng-template>
                         </tr>
                     } @empty {
                         <tr>
-                            <td colspan="10">{{ 'ADMIN_LESSONS.EMPTY' | translate }}</td>
+                            <td [attr.colspan]="lessonsTable.columns().length">{{ 'ADMIN_LESSONS.EMPTY' | translate }}</td>
                         </tr>
                     }
                 </tbody>

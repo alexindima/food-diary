@@ -7,7 +7,7 @@ namespace FoodDiary.MailRelay.Presentation.Features.Email.Mappings;
 
 public static class OutgoingEmailJournalHttpMappings {
     public static GetOutgoingEmailJournalQuery ToQuery(this GetOutgoingEmailJournalHttpQuery query) =>
-        new(query.Page, query.Limit, query.Purpose, query.Status, query.Recipient, query.FromUtc, query.ToUtc, query.Id, query.CorrelationId);
+        new(query.Page, query.Limit, query.Purpose, query.Status, query.Recipient, query.FromUtc, query.ToUtc, query.Id, query.CorrelationId, query.Sort);
 
     public static ClientJournalPage ToJournalHttpResponse(this OutgoingEmailJournalPage page) =>
         new(page.Items.Select(x => new ClientJournalEntry(x.Id, x.Status, x.Purpose, x.FromAddress, x.To,

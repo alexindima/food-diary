@@ -107,6 +107,12 @@ public sealed class MailRelayQueueStoreIntegrationTests(MailRelayEnvironmentFixt
         Assert.Equal(0, sent.TotalItems);
         Assert.NotNull(sent.StatusCounts);
         Assert.Equal(2, sent.StatusCounts.Values.Sum());
+        OutgoingEmailJournalPage firstByPurpose = await journal.GetPageAsync(1, 1, purpose: null, status: null,
+            "reporter@example.com", CancellationToken.None, sort: "purpose-asc");
+        OutgoingEmailJournalPage secondByPurpose = await journal.GetPageAsync(2, 1, purpose: null, status: null,
+            "reporter@example.com", CancellationToken.None, sort: "purpose-asc");
+        Assert.Equal("bug_report_received", Assert.Single(firstByPurpose.Items).Purpose);
+        Assert.Equal("password_reset", Assert.Single(secondByPurpose.Items).Purpose);
     }
 
     [Fact]

@@ -37,7 +37,7 @@ export class AdminMailInboxService {
         if (unread !== undefined) {
             params = params.set('unread', unread);
         }
-        for (const key of ['fromUtc', 'toUtc', 'search', 'fromAddress', 'id'] as const) {
+        for (const key of ['fromUtc', 'toUtc', 'search', 'fromAddress', 'id', 'sort'] as const) {
             const value = filters[key];
             if (value !== undefined && value.length > 0) {
                 params = params.set(key, value);

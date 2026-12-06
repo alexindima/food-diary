@@ -27,29 +27,26 @@
             </fd-ui-card>
         </div>
         <div class="retention-table-wrap" tabindex="0" role="region" aria-labelledby="retention-activity-title">
-            <table>
-                <caption>
-                    {{
-                        'ADMIN_RETENTION.ACTIVITY_DAYS' | translate
-                    }}
-                </caption>
-                <thead>
-                    <tr>
-                        <th scope="col">{{ 'ADMIN_RETENTION.DAY' | translate }}</th>
-                        <th scope="col">{{ 'ADMIN_RETENTION.ACTIVE' | translate }}</th>
-                        <th scope="col">{{ 'ADMIN_RETENTION.MEAL_ENTRIES' | translate }}</th>
-                    </tr>
-                </thead>
+            <table [fdAdminDataTable]="activityTable" [attr.aria-label]="activityTable.title | translate">
                 <tbody>
-                    @for (day of data.activityByDay; track day.date) {
-                        <tr>
-                            <th scope="row">{{ day.date | adminCalendarDate }}</th>
-                            <td>{{ day.activeUsers }}</td>
-                            <td>{{ day.mealEntries }}</td>
+                    @for (day of activityTable.rows(data.activityByDay); track day.date) {
+                        <tr
+                            [fdAdminTableRow]="activityTable.columns()"
+                            [cells]="{ date: dateCell, activeUsers: activeUsersCell, mealEntries: mealEntriesCell }"
+                        >
+                            <ng-template #dateCell>
+                                <th scope="row">{{ day.date | adminCalendarDate }}</th>
+                            </ng-template>
+                            <ng-template #activeUsersCell>
+                                <td>{{ day.activeUsers }}</td>
+                            </ng-template>
+                            <ng-template #mealEntriesCell>
+                                <td>{{ day.mealEntries }}</td>
+                            </ng-template>
                         </tr>
                     } @empty {
                         <tr>
-                            <td colspan="3">{{ 'ADMIN_RETENTION.NO_ACTIVITY' | translate }}</td>
+                            <td [attr.colspan]="activityTable.columns().length">{{ 'ADMIN_RETENTION.NO_ACTIVITY' | translate }}</td>
                         </tr>
                     }
                 </tbody>
@@ -70,35 +67,42 @@
     <p>{{ 'ADMIN_RETENTION.WINDOW_NOTE' | translate }}</p>
     @if (report(); as data) {
         <div class="retention-table-wrap" tabindex="0" role="region" aria-labelledby="retention-cohorts-title">
-            <table>
-                <caption>
-                    {{
-                        'ADMIN_RETENTION.COHORTS_TITLE' | translate
-                    }}
-                </caption>
-                <thead>
-                    <tr>
-                        <th scope="col">{{ 'ADMIN_RETENTION.COHORT' | translate }}</th>
-                        <th scope="col">{{ 'ADMIN_RETENTION.REGISTERED' | translate }}</th>
-                        <th scope="col">{{ 'ADMIN_RETENTION.ACTIVATION' | translate }}</th>
-                        <th scope="col">D1</th>
-                        <th scope="col">D7</th>
-                        <th scope="col">D30</th>
-                    </tr>
-                </thead>
+            <table [fdAdminDataTable]="cohortsTable" [attr.aria-label]="cohortsTable.title | translate">
                 <tbody>
-                    @for (cohort of data.cohorts; track cohort.date) {
-                        <tr>
-                            <th scope="row">{{ cohort.date | adminCalendarDate }}</th>
-                            <td>{{ cohort.registered }}</td>
-                            <td>{{ ratio(cohort.activatedWithinSevenDays, cohort.registered) }}</td>
-                            <td>{{ ratio(cohort.day1, cohort.registered) }}</td>
-                            <td>{{ ratio(cohort.day7, cohort.registered) }}</td>
-                            <td>{{ ratio(cohort.day30, cohort.registered) }}</td>
+                    @for (cohort of cohortsTable.rows(data.cohorts); track cohort.date) {
+                        <tr
+                            [fdAdminTableRow]="cohortsTable.columns()"
+                            [cells]="{
+                                date: dateCell,
+                                registered: registeredCell,
+                                activation: activationCell,
+                                day1: day1Cell,
+                                day7: day7Cell,
+                                day30: day30Cell,
+                            }"
+                        >
+                            <ng-template #dateCell>
+                                <th scope="row">{{ cohort.date | adminCalendarDate }}</th>
+                            </ng-template>
+                            <ng-template #registeredCell>
+                                <td>{{ cohort.registered }}</td>
+                            </ng-template>
+                            <ng-template #activationCell>
+                                <td>{{ ratio(cohort.activatedWithinSevenDays, cohort.registered) }}</td>
+                            </ng-template>
+                            <ng-template #day1Cell>
+                                <td>{{ ratio(cohort.day1, cohort.registered) }}</td>
+                            </ng-template>
+                            <ng-template #day7Cell>
+                                <td>{{ ratio(cohort.day7, cohort.registered) }}</td>
+                            </ng-template>
+                            <ng-template #day30Cell>
+                                <td>{{ ratio(cohort.day30, cohort.registered) }}</td>
+                            </ng-template>
                         </tr>
                     } @empty {
                         <tr>
-                            <td colspan="6">{{ 'ADMIN_RETENTION.EMPTY' | translate }}</td>
+                            <td [attr.colspan]="cohortsTable.columns().length">{{ 'ADMIN_RETENTION.EMPTY' | translate }}</td>
                         </tr>
                     }
                 </tbody>

@@ -15,6 +15,12 @@ import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, adminQueryValue, firstAdminQueryValue } from '../../../shared/period/admin-query';
+import {
+    AdminDataTableComponent,
+    AdminDataTableRowComponent,
+    adminTableQuery,
+    createAdminRoutedTable,
+} from '../../../shared/table/admin-data-table';
 import { AdminModerationContextComponent } from '../components/admin-moderation-context';
 import { AdminModerationNavigationComponent } from '../components/admin-moderation-navigation';
 import {
@@ -40,6 +46,8 @@ type ReportRequest = { page: number; status: string | null; filters: Record<stri
 @Component({
     selector: 'fd-admin-moderation',
     imports: [
+        AdminDataTableComponent,
+        AdminDataTableRowComponent,
         AdminPeriodControlComponent,
         AdminModerationContextComponent,
         AdminModerationNavigationComponent,
@@ -56,6 +64,21 @@ type ReportRequest = { page: number; status: string | null; filters: Record<stri
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminModerationComponent {
+    protected readonly reportsTable = createAdminRoutedTable(
+        'moderation',
+        'ADMIN_NAV.MODERATION',
+        [
+            ['target', 'ADMIN_MODERATION.TARGET'],
+            ['reason', 'ADMIN_MODERATION.REASON', 'asc'],
+            ['status', 'ADMIN_MODERATION.STATUS', 'asc'],
+            ['created', 'ADMIN_MODERATION.CREATED', 'desc'],
+            ['reviewed', 'ADMIN_MODERATION.REVIEWED', 'desc'],
+            ['actions', 'ADMIN_LESSONS.ACTIONS'],
+        ],
+        () => this.sort(),
+    );
+
+    public readonly sort = input(undefined, { transform: firstAdminQueryValue });
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly status = input(undefined, { transform: firstAdminQueryValue });
     public readonly targetType = input(undefined, { transform: firstAdminQueryValue });
@@ -73,6 +96,7 @@ export class AdminModerationComponent {
     private readonly localization = inject(AdminLocalizationService);
 
     private readonly query = computed(() => ({
+        sort: this.sort(),
         page: this.page(),
         status: this.status(),
         targetType: this.targetType(),
@@ -184,6 +208,12 @@ export class AdminModerationComponent {
         const { page, status, ...filters } = this.appliedFilters();
         const { period, from, to } = this.query();
         const range = adminPeriod(convertToParamMap({ period: period ?? null, from: from ?? null, to: to ?? null }));
-        return range === null ? undefined : { page, status: adminQueryValue(status), filters: { ...adminUtcPeriod(range), ...filters } };
+        return range === null
+            ? undefined
+            : {
+                  page,
+                  status: adminQueryValue(status),
+                  filters: adminTableQuery(this.reportsTable, { ...adminUtcPeriod(range), ...filters }),
+              };
     }
 }

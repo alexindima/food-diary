@@ -1,77 +1,102 @@
-<table class="admin-billing__table" tabindex="0" [attr.aria-label]="'ADMIN_BILLING.TABLE.PAYMENTS' | translate">
-    <thead>
-        <tr>
-            <th>{{ 'ADMIN_BILLING.TABLE.DATE' | translate }}</th>
-            <th>{{ 'ADMIN_COMMON.USER' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.PROVIDER' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.KIND' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.STATUS' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.AMOUNT' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.PAYMENT_BREAKDOWN.TITLE' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.EXTERNAL_IDS' | translate }}</th>
-            <th>{{ 'ADMIN_BILLING.TABLE.METADATA' | translate }}</th>
-        </tr>
-    </thead>
+<table
+    class="admin-billing__table"
+    tabindex="0"
+    [attr.aria-label]="'ADMIN_BILLING.TABLE.PAYMENTS' | translate"
+    [fdAdminDataTable]="table()"
+>
     <tbody>
         @for (payment of items(); track payment.id) {
-            <tr>
-                <td>{{ payment.createdText }}</td>
-                <td>
-                    <a [routerLink]="['/users', payment.userId]">{{ payment.userEmail }}</a>
-                    <span>{{ payment.userId }}</span>
-                </td>
-                <td>{{ payment.provider }}</td>
-                <td>{{ payment.kind }}</td>
-                <td>
-                    <span class="admin-billing__badge">{{ payment.status }}</span>
-                </td>
-                <td>{{ payment.amountText }}</td>
-                <td>
-                    <span>{{ 'ADMIN_BILLING.PAYMENT_BREAKDOWN.TAX' | translate }}: {{ payment.tax ?? '—' }}</span>
-                    <span>{{ 'ADMIN_BILLING.PAYMENT_BREAKDOWN.FEE' | translate }}: {{ payment.fee ?? '—' }}</span>
-                    <span>{{ 'ADMIN_BILLING.PAYMENT_BREAKDOWN.EARNINGS' | translate }}: {{ payment.earnings ?? '—' }}</span>
-                    <span
-                        >{{ 'ADMIN_BILLING.PAYMENT_BREAKDOWN.PAYOUT' | translate }}: {{ payment.payoutEarnings ?? '—' }}
-                        {{ payment.payoutCurrency ?? '' }}</span
-                    >
-                </td>
-                <td>
-                    <span>{{ 'ADMIN_BILLING.TABLE.PAYMENT_ID' | translate: { id: payment.externalPaymentIdText } }}</span>
-                    <span>{{ 'ADMIN_BILLING.TABLE.CUSTOMER_ID' | translate: { id: payment.externalCustomerIdText } }}</span>
-                    <span>{{ 'ADMIN_BILLING.TABLE.WEBHOOK_ID' | translate: { id: payment.webhookEventIdText } }}</span>
-                    <div class="fd-grid fd-gap-xxs">
-                        <a routerLink="/billing" [queryParams]="{ tab: 'payments', search: payment.id }">{{
-                            'ADMIN_BILLING.RECORD_LINK' | translate
-                        }}</a>
-                        <a
-                            routerLink="/billing"
-                            [hidden]="!payment.billingSubscriptionId"
-                            [queryParams]="{ tab: 'subscriptions', search: payment.billingSubscriptionId }"
-                            >{{ 'ADMIN_BILLING.SUBSCRIPTION_LINK' | translate }}</a
+            <tr
+                [fdAdminTableRow]="table().columns()"
+                [cells]="{
+                    created: createdCell,
+                    email: emailCell,
+                    provider: providerCell,
+                    kind: kindCell,
+                    status: statusCell,
+                    amount: amountCell,
+                    breakdown: breakdownCell,
+                    external: externalCell,
+                    metadata: metadataCell,
+                }"
+            >
+                <ng-template #createdCell>
+                    <td>{{ payment.createdText }}</td>
+                </ng-template>
+                <ng-template #emailCell>
+                    <td>
+                        <a [routerLink]="['/users', payment.userId]">{{ payment.userEmail }}</a>
+                        <span>{{ payment.userId }}</span>
+                    </td>
+                </ng-template>
+                <ng-template #providerCell>
+                    <td>{{ payment.provider }}</td>
+                </ng-template>
+                <ng-template #kindCell>
+                    <td>{{ payment.kind }}</td>
+                </ng-template>
+                <ng-template #statusCell>
+                    <td>
+                        <span class="admin-billing__badge">{{ payment.status }}</span>
+                    </td>
+                </ng-template>
+                <ng-template #amountCell>
+                    <td>{{ payment.amountText }}</td>
+                </ng-template>
+                <ng-template #breakdownCell>
+                    <td>
+                        <span>{{ 'ADMIN_BILLING.PAYMENT_BREAKDOWN.TAX' | translate }}: {{ payment.tax ?? '—' }}</span>
+                        <span>{{ 'ADMIN_BILLING.PAYMENT_BREAKDOWN.FEE' | translate }}: {{ payment.fee ?? '—' }}</span>
+                        <span>{{ 'ADMIN_BILLING.PAYMENT_BREAKDOWN.EARNINGS' | translate }}: {{ payment.earnings ?? '—' }}</span>
+                        <span
+                            >{{ 'ADMIN_BILLING.PAYMENT_BREAKDOWN.PAYOUT' | translate }}: {{ payment.payoutEarnings ?? '—' }}
+                            {{ payment.payoutCurrency ?? '' }}</span
                         >
-                        <a
-                            routerLink="/billing"
-                            [hidden]="!payment.webhookEventId"
-                            [queryParams]="{ tab: 'webhook-events', search: payment.webhookEventId, provider: payment.provider }"
-                            >{{ 'ADMIN_BILLING.WEBHOOK_LINK' | translate }}</a
+                    </td>
+                </ng-template>
+                <ng-template #externalCell>
+                    <td>
+                        <span>{{ 'ADMIN_BILLING.TABLE.PAYMENT_ID' | translate: { id: payment.externalPaymentIdText } }}</span>
+                        <span>{{ 'ADMIN_BILLING.TABLE.CUSTOMER_ID' | translate: { id: payment.externalCustomerIdText } }}</span>
+                        <span>{{ 'ADMIN_BILLING.TABLE.WEBHOOK_ID' | translate: { id: payment.webhookEventIdText } }}</span>
+                        <div class="fd-grid fd-gap-xxs">
+                            <a routerLink="/billing" [queryParams]="{ tab: 'payments', search: payment.id }">{{
+                                'ADMIN_BILLING.RECORD_LINK' | translate
+                            }}</a>
+                            <a
+                                routerLink="/billing"
+                                [hidden]="!payment.billingSubscriptionId"
+                                [queryParams]="{ tab: 'subscriptions', search: payment.billingSubscriptionId }"
+                                >{{ 'ADMIN_BILLING.SUBSCRIPTION_LINK' | translate }}</a
+                            >
+                            <a
+                                routerLink="/billing"
+                                [hidden]="!payment.webhookEventId"
+                                [queryParams]="{ tab: 'webhook-events', search: payment.webhookEventId, provider: payment.provider }"
+                                >{{ 'ADMIN_BILLING.WEBHOOK_LINK' | translate }}</a
+                            >
+                        </div>
+                    </td>
+                </ng-template>
+                <ng-template #metadataCell>
+                    <td>
+                        <fd-ui-button
+                            type="button"
+                            variant="secondary"
+                            [disabled]="!payment.providerMetadataJson"
+                            [disabledReason]="
+                                !payment.providerMetadataJson ? ('ADMIN_BILLING.TABLE.METADATA_UNAVAILABLE' | translate) : null
+                            "
+                            (click)="metadataOpen.emit(payment.providerMetadataJson)"
                         >
-                    </div>
-                </td>
-                <td>
-                    <fd-ui-button
-                        type="button"
-                        variant="secondary"
-                        [disabled]="!payment.providerMetadataJson"
-                        [disabledReason]="!payment.providerMetadataJson ? ('ADMIN_BILLING.TABLE.METADATA_UNAVAILABLE' | translate) : null"
-                        (click)="metadataOpen.emit(payment.providerMetadataJson)"
-                    >
-                        {{ 'ADMIN_OUTGOING.OPEN' | translate }}
-                    </fd-ui-button>
-                </td>
+                            {{ 'ADMIN_OUTGOING.OPEN' | translate }}
+                        </fd-ui-button>
+                    </td>
+                </ng-template>
             </tr>
         } @empty {
             <tr>
-                <td colspan="9">{{ 'ADMIN_BILLING.TABLE.PAYMENT_EMPTY' | translate }}</td>
+                <td [attr.colspan]="table().columns().length">{{ 'ADMIN_BILLING.TABLE.PAYMENT_EMPTY' | translate }}</td>
             </tr>
         }
     </tbody>

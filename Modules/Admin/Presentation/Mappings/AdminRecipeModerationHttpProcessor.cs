@@ -9,7 +9,7 @@ namespace FoodDiary.Modules.Admin.Presentation.Mappings;
 
 public sealed class AdminRecipeModerationHttpProcessor(IRecipeModerationAdministration administration) {
     public async Task<IActionResult> ListAsync(GetAdminRecipeModerationHttpQuery query, HttpContext context) =>
-        new OkObjectResult(await administration.ListAsync(query.CanonicalStatus(), query.Page, query.Limit, context.RequestAborted));
+        new OkObjectResult(await administration.ListAsync(query.CanonicalStatus(), query.Page, query.Limit, context.RequestAborted, query.Sort));
 
     public async Task<IActionResult> GetAsync(Guid id, HttpContext context) {
         RecipeModerationItem? item = await administration.GetAsync(id, context.RequestAborted);

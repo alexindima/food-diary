@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { environment } from '../../../../environments/environment';
+import { selectAdminTableSort } from '../../../../testing/select-admin-table-sort';
 import type { AdminMailInboxMessageDetailsHttpResponse } from '../../../shared/api/sdk/generated/model/admin-mail-inbox-message-details-http-response';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';
@@ -169,6 +170,27 @@ describe('mail message HTTP details', () => {
         requests.expectNone({ method: 'POST', url: `${url}/read` });
         requests.verify();
     });
+});
+
+it('sorts DMARC results using either the primary or legacy verdict fields', async () => {
+    const fixture = await renderMessageAsync({
+        category: 'dmarc-report',
+        dmarcReport: {
+            domain: 'example.test',
+            records: [
+                { sourceIp: '192.0.2.1', count: 1, dkim: 'pass', spf: 'fail' },
+                { sourceIp: '192.0.2.2', count: 1, dkimResult: 'fail', spfResult: 'pass' },
+            ],
+        },
+    });
+    const root = fixture.nativeElement as HTMLElement;
+    const table = root.querySelector('.dmarc-report__table');
+    selectAdminTableSort(table, 'dkim');
+    fixture.detectChanges();
+    expect(table?.querySelector('tbody tr')?.textContent).toContain('192.0.2.2');
+    selectAdminTableSort(table, 'spf');
+    fixture.detectChanges();
+    expect(table?.querySelector('tbody tr')?.textContent).toContain('192.0.2.1');
 });
 
 async function settleDetailsAsync(fixture: ComponentFixture<AdminMailMessageDialogComponent>): Promise<void> {

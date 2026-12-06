@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
+import { createAdminBillingTables } from '../lib/admin-billing-tables';
 import type { AdminBillingPaymentViewModel } from '../models/admin-billing-view.models';
 import { AdminBillingPaymentsTableComponent } from './admin-billing-payments-table';
 
@@ -41,6 +42,8 @@ const payment: AdminBillingPaymentViewModel = {
 function createComponent(items: AdminBillingPaymentViewModel[]): ComponentFixture<AdminBillingPaymentsTableComponent> {
     const fixture = TestBed.createComponent(AdminBillingPaymentsTableComponent);
     fixture.componentRef.setInput('items', items);
+    const tables = TestBed.runInInjectionContext(() => createAdminBillingTables(vi.fn()));
+    fixture.componentRef.setInput('table', tables.payments);
     fixture.detectChanges();
     return fixture;
 }
@@ -50,7 +53,7 @@ function host(fixture: ComponentFixture<AdminBillingPaymentsTableComponent>): HT
 }
 
 function requireMetadataButton(fixture: ComponentFixture<AdminBillingPaymentsTableComponent>): HTMLButtonElement {
-    const button = host(fixture).querySelector<HTMLButtonElement>('button');
+    const button = host(fixture).querySelector<HTMLButtonElement>('tbody button');
 
     if (button === null) {
         throw new Error('Expected metadata button to exist.');
@@ -72,7 +75,7 @@ describe('AdminBillingPaymentsTableComponent', () => {
         const metadataSpy = vi.fn();
         fixture.componentInstance.metadataOpen.subscribe(metadataSpy);
 
-        host(fixture).querySelector('button')?.click();
+        host(fixture).querySelector<HTMLButtonElement>('tbody button')?.click();
 
         expect(host(fixture).textContent).toContain('payer@example.com');
         expect(host(fixture).textContent).toContain('$12.99');

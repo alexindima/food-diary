@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 528,
+    "components": 529,
     "componentsWithoutDirectSpecs": 131,
-    "inputs": 1913,
+    "inputs": 1926,
     "outputs": 579,
     "apiCalls": 335,
-    "templatesWithTranslations": 391,
-    "translationKeys": 2578,
-    "consumerEdges": 1388,
+    "templatesWithTranslations": 392,
+    "translationKeys": 2514,
+    "consumerEdges": 1389,
     "consumedComponents": 334,
-    "unconsumedComponents": 193
+    "unconsumedComponents": 194
   },
   "components": [
     {
@@ -79,6 +79,11 @@
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-acquisition/pages/admin-acquisition.scss"
       ],
       "inputs": [
+        {
+          "name": "sort",
+          "type": "",
+          "required": false
+        },
         {
           "name": "page",
           "type": "",
@@ -358,6 +363,11 @@
       ],
       "inputs": [
         {
+          "name": "table",
+          "type": "AdminDataTable",
+          "required": true
+        },
+        {
           "name": "items",
           "type": "AdminBillingCancellation[]",
           "required": true
@@ -539,6 +549,11 @@
       ],
       "inputs": [
         {
+          "name": "table",
+          "type": "AdminDataTable",
+          "required": true
+        },
+        {
           "name": "items",
           "type": "AdminBillingPaymentViewModel[]",
           "required": true
@@ -574,6 +589,11 @@
       ],
       "inputs": [
         {
+          "name": "table",
+          "type": "AdminDataTable",
+          "required": true
+        },
+        {
           "name": "items",
           "type": "AdminBillingSubscriptionViewModel[]",
           "required": true
@@ -592,6 +612,11 @@
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing.scss"
       ],
       "inputs": [
+        {
+          "name": "table",
+          "type": "AdminDataTable",
+          "required": true
+        },
         {
           "name": "items",
           "type": "AdminBillingWebhookEventViewModel[]",
@@ -1013,6 +1038,11 @@
           "required": false
         },
         {
+          "name": "sort",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "page",
           "type": "",
           "required": false
@@ -1174,6 +1204,11 @@
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/pages/admin-moderation.scss"
       ],
       "inputs": [
+        {
+          "name": "sort",
+          "type": "",
+          "required": false
+        },
         {
           "name": "page",
           "type": "",
@@ -1443,6 +1478,11 @@
       ],
       "inputs": [
         {
+          "name": "sort",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "page",
           "type": "",
           "required": false
@@ -1653,6 +1693,11 @@
       "stylePaths": [],
       "inputs": [
         {
+          "name": "sort",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "page",
           "type": "",
           "required": false
@@ -1843,6 +1888,11 @@
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users.scss"
       ],
       "inputs": [
+        {
+          "name": "sessionsTable",
+          "type": "AdminDataTable",
+          "required": true
+        },
         {
           "name": "isLoading",
           "type": "boolean",
@@ -9456,6 +9506,35 @@
       ],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/catalog/admin-catalog-filter.spec.ts"
+    },
+    {
+      "class": "AdminDataTableComponent",
+      "selector": "table[fdAdminDataTable]",
+      "feature": "fooddiary-admin",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.scss"
+      ],
+      "inputs": [
+        {
+          "name": "table",
+          "type": "AdminDataTable",
+          "required": true
+        },
+        {
+          "name": "columns",
+          "type": "readonly ColumnView[]",
+          "required": true
+        },
+        {
+          "name": "cells",
+          "type": "Readonly<Record<string, TemplateRef<unknown>>>",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.spec.ts"
     },
     {
       "class": "AdminLoadErrorComponent",
@@ -23342,27 +23421,19 @@
         "ADMIN_ACQUISITION.CAMPAIGNS.EMPTY",
         "ADMIN_ACQUISITION.CAMPAIGNS.HINT",
         "ADMIN_ACQUISITION.CAMPAIGNS.NAME",
-        "ADMIN_ACQUISITION.CAMPAIGNS.SOURCE_MEDIUM",
         "ADMIN_ACQUISITION.CAMPAIGNS.TITLE",
-        "ADMIN_ACQUISITION.CAMPAIGNS.VISIT_TO_SIGNUP",
-        "ADMIN_ACQUISITION.CHANNELS.CONVERSION",
         "ADMIN_ACQUISITION.CHANNELS.EMPTY",
         "ADMIN_ACQUISITION.CHANNELS.HINT",
         "ADMIN_ACQUISITION.CHANNELS.MEDIUM",
-        "ADMIN_ACQUISITION.CHANNELS.SESSIONS",
         "ADMIN_ACQUISITION.CHANNELS.SOURCE",
         "ADMIN_ACQUISITION.CHANNELS.TITLE",
-        "ADMIN_ACQUISITION.CHANNELS.VISITORS",
         "ADMIN_ACQUISITION.CONSENT_COVERAGE",
         "ADMIN_ACQUISITION.EVENTS.ALL",
         "ADMIN_ACQUISITION.EVENTS.ALL_TRAFFIC",
         "ADMIN_ACQUISITION.EVENTS.ATTRIBUTION",
-        "ADMIN_ACQUISITION.EVENTS.CREATIVE_TERM",
         "ADMIN_ACQUISITION.EVENTS.DIRECT",
         "ADMIN_ACQUISITION.EVENTS.EMPTY",
         "ADMIN_ACQUISITION.EVENTS.EVENT",
-        "ADMIN_ACQUISITION.EVENTS.LANDING_PAGE",
-        "ADMIN_ACQUISITION.EVENTS.TIME",
         "ADMIN_ACQUISITION.EVENTS.TITLE",
         "ADMIN_ACQUISITION.EVENTS.TRACKED",
         "ADMIN_ACQUISITION.EVENT_TOTAL",
@@ -23468,7 +23539,6 @@
         "ADMIN_COMMON.EMPTY",
         "ADMIN_COMMON.LOADING",
         "ADMIN_COMMON.LOAD_ERROR",
-        "ADMIN_COMMON.NAME",
         "ADMIN_COMMON.RETRY",
         "ADMIN_COMMON.USER"
       ]
@@ -23512,18 +23582,10 @@
       "feature": "admin-billing",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-cancellations-table.html",
       "keys": [
-        "ADMIN_BILLING.CANCELLATIONS.COMMENT",
-        "ADMIN_BILLING.CANCELLATIONS.EFFECTIVE",
         "ADMIN_BILLING.CANCELLATIONS.EMPTY",
-        "ADMIN_BILLING.CANCELLATIONS.OUTCOME",
-        "ADMIN_BILLING.CANCELLATIONS.PLAN",
-        "ADMIN_BILLING.CANCELLATIONS.REASON",
-        "ADMIN_BILLING.CANCELLATIONS.REQUESTED",
         "ADMIN_BILLING.CANCELLATIONS.RESPONSES",
-        "ADMIN_BILLING.CANCELLATIONS.SOURCE",
         "ADMIN_BILLING.CANCELLATIONS.SUMMARY_HINT",
-        "ADMIN_BILLING.CANCELLATIONS.TITLE",
-        "ADMIN_BILLING.CANCELLATIONS.USER"
+        "ADMIN_BILLING.CANCELLATIONS.TITLE"
       ]
     },
     {
@@ -23555,24 +23617,15 @@
         "ADMIN_BILLING.PAYMENT_BREAKDOWN.FEE",
         "ADMIN_BILLING.PAYMENT_BREAKDOWN.PAYOUT",
         "ADMIN_BILLING.PAYMENT_BREAKDOWN.TAX",
-        "ADMIN_BILLING.PAYMENT_BREAKDOWN.TITLE",
         "ADMIN_BILLING.RECORD_LINK",
         "ADMIN_BILLING.SUBSCRIPTION_LINK",
-        "ADMIN_BILLING.TABLE.AMOUNT",
         "ADMIN_BILLING.TABLE.CUSTOMER_ID",
-        "ADMIN_BILLING.TABLE.DATE",
-        "ADMIN_BILLING.TABLE.EXTERNAL_IDS",
-        "ADMIN_BILLING.TABLE.KIND",
-        "ADMIN_BILLING.TABLE.METADATA",
         "ADMIN_BILLING.TABLE.METADATA_UNAVAILABLE",
         "ADMIN_BILLING.TABLE.PAYMENTS",
         "ADMIN_BILLING.TABLE.PAYMENT_EMPTY",
         "ADMIN_BILLING.TABLE.PAYMENT_ID",
-        "ADMIN_BILLING.TABLE.PROVIDER",
-        "ADMIN_BILLING.TABLE.STATUS",
         "ADMIN_BILLING.TABLE.WEBHOOK_ID",
         "ADMIN_BILLING.WEBHOOK_LINK",
-        "ADMIN_COMMON.USER",
         "ADMIN_OUTGOING.OPEN"
       ]
     },
@@ -23584,18 +23637,10 @@
         "ADMIN_BILLING.RECORD_LINK",
         "ADMIN_BILLING.TABLE.CANCELING",
         "ADMIN_BILLING.TABLE.CUSTOMER_ID",
-        "ADMIN_BILLING.TABLE.EXTERNAL_IDS",
-        "ADMIN_BILLING.TABLE.NEXT_CHARGE",
         "ADMIN_BILLING.TABLE.PAYMENT_METHOD_ID",
-        "ADMIN_BILLING.TABLE.PLAN",
-        "ADMIN_BILLING.TABLE.PROVIDER",
-        "ADMIN_BILLING.TABLE.STATUS",
         "ADMIN_BILLING.TABLE.SUBSCRIPTIONS",
         "ADMIN_BILLING.TABLE.SUBSCRIPTION_EMPTY",
-        "ADMIN_BILLING.TABLE.SUBSCRIPTION_ID",
-        "ADMIN_BILLING.TABLE.UPDATED",
-        "ADMIN_COMMON.USER",
-        "COMMON.PERIOD"
+        "ADMIN_BILLING.TABLE.SUBSCRIPTION_ID"
       ]
     },
     {
@@ -23603,14 +23648,7 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-webhooks-table.html",
       "keys": [
         "ADMIN_BILLING.RECORD_LINK",
-        "ADMIN_BILLING.TABLE.ERROR",
-        "ADMIN_BILLING.TABLE.EVENT",
-        "ADMIN_BILLING.TABLE.EXTERNAL_OBJECT",
-        "ADMIN_BILLING.TABLE.PAYLOAD",
         "ADMIN_BILLING.TABLE.PAYLOAD_UNAVAILABLE",
-        "ADMIN_BILLING.TABLE.PROCESSED",
-        "ADMIN_BILLING.TABLE.PROVIDER",
-        "ADMIN_BILLING.TABLE.STATUS",
         "ADMIN_BILLING.TABLE.WEBHOOKS",
         "ADMIN_BILLING.TABLE.WEBHOOK_EMPTY",
         "ADMIN_BILLING.WEBHOOK_INBOX.ATTEMPTS",
@@ -23831,15 +23869,10 @@
       "feature": "admin-email-templates",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-email-templates/pages/admin-email-templates.html",
       "keys": [
-        "ADMIN_EMAIL_TEMPLATE.ACTIVE",
         "ADMIN_EMAIL_TEMPLATE.CREATE",
         "ADMIN_EMAIL_TEMPLATE.EDIT",
         "ADMIN_EMAIL_TEMPLATE.EMPTY",
-        "ADMIN_EMAIL_TEMPLATE.KEY",
         "ADMIN_EMAIL_TEMPLATE.LOADING",
-        "ADMIN_EMAIL_TEMPLATE.LOCALE",
-        "ADMIN_EMAIL_TEMPLATE.SUBJECT",
-        "ADMIN_EMAIL_TEMPLATE.UPDATED",
         "ADMIN_NAV.TEMPLATES",
         "ADMIN_PAGINATION.RANGE",
         "ADMIN_SUBTITLE.TEMPLATES"
@@ -23873,23 +23906,13 @@
       "keys": [
         "ADMIN_COMMON.LOADING",
         "ADMIN_COMMON.LOAD_ERROR",
-        "ADMIN_LESSONS.ACTIONS",
-        "ADMIN_LESSONS.CATEGORY",
-        "ADMIN_LESSONS.COMPLETED",
         "ADMIN_LESSONS.CREATE_DIALOG_TITLE",
-        "ADMIN_LESSONS.DIFFICULTY",
         "ADMIN_LESSONS.EDIT",
         "ADMIN_LESSONS.EMPTY",
         "ADMIN_LESSONS.EXPORT",
         "ADMIN_LESSONS.EXPORT_EMPTY",
         "ADMIN_LESSONS.IMPORT_IN_PROGRESS",
         "ADMIN_LESSONS.LOADING",
-        "ADMIN_LESSONS.LOCALE",
-        "ADMIN_LESSONS.ORDER",
-        "ADMIN_LESSONS.PUBLICATION_TITLE",
-        "ADMIN_LESSONS.READ_MIN",
-        "ADMIN_LESSONS.TITLE",
-        "ADMIN_LESSONS.UPDATED",
         "ADMIN_NAV.LESSONS",
         "ADMIN_PAGINATION.RANGE",
         "ADMIN_SUBTITLE.LESSONS",
@@ -23902,15 +23925,10 @@
       "keys": [
         "ADMIN_COMMON.RETRY",
         "ADMIN_DMARC.ALL_REPORT_EMAILS",
-        "ADMIN_DMARC.DOMAIN",
         "ADMIN_DMARC.LOADED",
         "ADMIN_DMARC.NO_REPORTS",
         "ADMIN_DMARC.OPEN_REPORT",
-        "ADMIN_DMARC.ORIGINAL",
-        "ADMIN_DMARC.RECEIVED",
-        "ADMIN_DMARC.REPORTER",
-        "ADMIN_DMARC.REPORTS",
-        "ADMIN_DMARC.SOURCE_STATUS"
+        "ADMIN_DMARC.REPORTS"
       ]
     },
     {
@@ -23928,10 +23946,7 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/dialogs/admin-mail-message-dialog.html",
       "keys": [
         "ADMIN_COMMON.RETRY",
-        "ADMIN_DMARC.SOURCE_IP",
         "ADMIN_MAIL_INBOX.BODY_VIEW",
-        "ADMIN_MAIL_INBOX.COUNT",
-        "ADMIN_MAIL_INBOX.DISPOSITION",
         "ADMIN_MAIL_INBOX.DMARC_EMPTY",
         "ADMIN_MAIL_INBOX.DMARC_REPORT",
         "ADMIN_MAIL_INBOX.DMARC_SUMMARY",
@@ -23960,18 +23975,13 @@
         "ADMIN_DMARC.COMPLETED_DAYS",
         "ADMIN_DMARC.COUNTED_REPORTS",
         "ADMIN_DMARC.DEDUPLICATION",
-        "ADMIN_DMARC.FAILED",
         "ADMIN_DMARC.FAILURE_RATE",
-        "ADMIN_DMARC.FIRST_REPORTED",
         "ADMIN_DMARC.HEADING",
         "ADMIN_DMARC.MESSAGES",
         "ADMIN_DMARC.NO_VERIFIED_REPORTS",
         "ADMIN_DMARC.PARTIAL",
-        "ADMIN_DMARC.PASSED",
         "ADMIN_DMARC.PERIOD",
-        "ADMIN_DMARC.SOURCES",
-        "ADMIN_DMARC.SOURCE_IP",
-        "ADMIN_DMARC.UNKNOWN"
+        "ADMIN_DMARC.SOURCES"
       ]
     },
     {
@@ -23984,7 +23994,6 @@
         "ADMIN_MAIL_INBOX.ALL_MESSAGES",
         "ADMIN_MAIL_INBOX.DEFAULT_CATEGORY",
         "ADMIN_MAIL_INBOX.EMPTY",
-        "ADMIN_MAIL_INBOX.HEADER_FROM",
         "ADMIN_MAIL_INBOX.LIST_LOAD_ERROR",
         "ADMIN_MAIL_INBOX.LOADING",
         "ADMIN_MAIL_INBOX.MAIL",
@@ -23992,10 +24001,8 @@
         "ADMIN_MAIL_INBOX.PERMALINK",
         "ADMIN_MAIL_INBOX.READ",
         "ADMIN_MAIL_INBOX.READ_FILTER",
-        "ADMIN_MAIL_INBOX.RECEIVED",
         "ADMIN_MAIL_INBOX.RECIPIENT_FILTER",
         "ADMIN_MAIL_INBOX.SENDER_FILTER",
-        "ADMIN_MAIL_INBOX.SUBJECT",
         "ADMIN_MAIL_INBOX.SUBJECT_FILTER",
         "ADMIN_MAIL_INBOX.TABLE",
         "ADMIN_MAIL_INBOX.TYPE_FILTER",
@@ -24147,18 +24154,15 @@
         "ADMIN_COMMON.EMPTY",
         "ADMIN_COMMON.LOADING",
         "ADMIN_MODERATION.COMMENT",
-        "ADMIN_MODERATION.CREATED",
         "ADMIN_MODERATION.DISMISS",
         "ADMIN_MODERATION.DISMISSED",
         "ADMIN_MODERATION.PENDING",
-        "ADMIN_MODERATION.REASON",
         "ADMIN_MODERATION.RECIPE",
         "ADMIN_MODERATION.REPORTER_ID",
         "ADMIN_MODERATION.REVIEW",
         "ADMIN_MODERATION.REVIEWED",
         "ADMIN_MODERATION.STATUS",
         "ADMIN_MODERATION.TABLE",
-        "ADMIN_MODERATION.TARGET",
         "ADMIN_MODERATION.TARGET_ID",
         "ADMIN_MODERATION.TOTAL",
         "ADMIN_MODERATION.TYPE"
@@ -24171,10 +24175,7 @@
         "ADMIN_COMMON.ALL",
         "ADMIN_COMMON.EMPTY",
         "ADMIN_COMMON.LOADING",
-        "ADMIN_MODERATION.CREATED",
-        "ADMIN_MODERATION.RECIPE",
         "ADMIN_MODERATION.STATUS",
-        "ADMIN_RECIPE_MODERATION.ATTEMPTS",
         "ADMIN_RECIPE_MODERATION.CHANGES_REQUESTED",
         "ADMIN_RECIPE_MODERATION.CHECKS",
         "ADMIN_RECIPE_MODERATION.CHECK_DELAYED",
@@ -24214,8 +24215,6 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-outgoing-emails/pages/admin-outgoing-emails.html",
       "keys": [
         "ADMIN_COMMON.RETRY",
-        "ADMIN_OUTGOING.DATE",
-        "ADMIN_OUTGOING.DETAILS",
         "ADMIN_OUTGOING.EMPTY",
         "ADMIN_OUTGOING.ERROR",
         "ADMIN_OUTGOING.LOADING",
@@ -24247,21 +24246,16 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-retention/pages/admin-retention.html",
       "keys": [
         "ADMIN_COMMON.LOADING",
-        "ADMIN_RETENTION.ACTIVATION",
         "ADMIN_RETENTION.ACTIVE",
-        "ADMIN_RETENTION.ACTIVITY_DAYS",
         "ADMIN_RETENTION.ACTIVITY_NOTE",
         "ADMIN_RETENTION.ACTIVITY_TITLE",
         "ADMIN_RETENTION.AS_OF",
-        "ADMIN_RETENTION.COHORT",
         "ADMIN_RETENTION.COHORTS_TITLE",
-        "ADMIN_RETENTION.DAY",
         "ADMIN_RETENTION.DEFINITION",
         "ADMIN_RETENTION.EMPTY",
         "ADMIN_RETENTION.HISTORY_NOTE",
         "ADMIN_RETENTION.MEAL_ENTRIES",
         "ADMIN_RETENTION.NO_ACTIVITY",
-        "ADMIN_RETENTION.REGISTERED",
         "ADMIN_RETENTION.WINDOW_NOTE"
       ]
     },
@@ -24427,14 +24421,10 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-sessions-section.html",
       "keys": [
         "ADMIN_NAV.SESSIONS",
-        "ADMIN_USER.IMPERSONATION.ADMIN",
         "ADMIN_USER.IMPERSONATION.DESCRIPTION",
         "ADMIN_USER.IMPERSONATION.EMPTY",
         "ADMIN_USER.IMPERSONATION.LOADING",
-        "ADMIN_USER.IMPERSONATION.REASON",
         "ADMIN_USER.IMPERSONATION.TABLE",
-        "ADMIN_USER.IMPERSONATION.TARGET",
-        "ADMIN_USER.IMPERSONATION.TIMESTAMP",
         "ADMIN_USER.IMPERSONATION.TOTAL"
       ]
     },
@@ -25705,6 +25695,13 @@
         "ADMIN_COMMON.UTC",
         "ADMIN_OVERVIEW.FROM",
         "ADMIN_OVERVIEW.TO"
+      ]
+    },
+    {
+      "feature": "fooddiary-admin",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.html",
+      "keys": [
+        "COMMON.TABLE_COLUMNS.OPEN"
       ]
     },
     {
@@ -28819,6 +28816,7 @@
         "feedbackCount",
         "items",
         "reasons",
+        "table",
         "totalItems"
       ],
       "outputsHandled": []
@@ -28868,7 +28866,8 @@
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-records.html",
       "occurrences": 1,
       "inputsUsed": [
-        "items"
+        "items",
+        "table"
       ],
       "outputsHandled": [
         "metadataOpen"
@@ -28892,7 +28891,8 @@
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-records.html",
       "occurrences": 1,
       "inputsUsed": [
-        "items"
+        "items",
+        "table"
       ],
       "outputsHandled": []
     },
@@ -28904,7 +28904,8 @@
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-records.html",
       "occurrences": 1,
       "inputsUsed": [
-        "items"
+        "items",
+        "table"
       ],
       "outputsHandled": [
         "metadataOpen"
@@ -29671,6 +29672,7 @@
         "page",
         "pageSize",
         "sessions",
+        "sessionsTable",
         "totalItems",
         "totalPages"
       ],
@@ -32878,6 +32880,19 @@
       "occurrences": 1,
       "inputsUsed": [
         "type"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "fooddiary-admin",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "size",
+        "variant"
       ],
       "outputsHandled": []
     },

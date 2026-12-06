@@ -13,5 +13,5 @@ public sealed record GetAdminBillingPaymentsQuery(
     string? Kind,
     string? Search,
     DateTime? FromUtc,
-    DateTime? ToUtc)
+    DateTime? ToUtc, string? Sort = null)
     : IQuery<Result<PagedResponse<AdminBillingPaymentReadModel>>>;

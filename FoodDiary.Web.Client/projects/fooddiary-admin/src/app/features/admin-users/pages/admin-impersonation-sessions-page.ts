@@ -10,6 +10,7 @@ import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, adminQueryValue, firstAdminQueryValue } from '../../../shared/period/admin-query';
+import { adminTableQuery, createAdminRoutedTable } from '../../../shared/table/admin-data-table';
 import { AdminUsersFacade } from '../lib/admin-users.facade';
 import { AdminSessionsSectionComponent } from './admin-sessions-section';
 
@@ -35,6 +36,20 @@ type SessionsRequest = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminImpersonationSessionsPageComponent {
+    protected readonly sessionsTable = createAdminRoutedTable(
+        'sessions-section',
+        'ADMIN_NAV.IMPERSONATION_SESSIONS',
+        [
+            ['started', 'ADMIN_USER.IMPERSONATION.TIMESTAMP', 'desc'],
+            ['actor', 'ADMIN_USER.IMPERSONATION.ADMIN', 'asc'],
+            ['target', 'ADMIN_USER.IMPERSONATION.TARGET', 'asc'],
+            ['reason', 'ADMIN_USER.IMPERSONATION.REASON'],
+            ['ip', 'IP'],
+        ],
+        () => this.sort(),
+    );
+
+    public readonly sort = input(undefined, { transform: firstAdminQueryValue });
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly search = input(undefined, { transform: firstAdminQueryValue });
     public readonly actorId = input(undefined, { transform: firstAdminQueryValue });
@@ -47,6 +62,7 @@ export class AdminImpersonationSessionsPageComponent {
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly queryInputs = computed(() => ({
+        sort: this.sort(),
         page: this.page(),
         search: this.search(),
         actorId: this.actorId(),
@@ -137,6 +153,10 @@ export class AdminImpersonationSessionsPageComponent {
         if (range === null) {
             return undefined;
         }
-        return { page, search: adminQueryValue(search.trim()), filters: { ...adminUtcPeriod(range), ...filters } };
+        return {
+            page,
+            search: adminQueryValue(search.trim()),
+            filters: adminTableQuery(this.sessionsTable, { ...adminUtcPeriod(range), ...filters }),
+        };
     }
 }

@@ -14,7 +14,7 @@ internal sealed class RecipeModerationAdministration(
     RecipePublicationStore store,
     IImageAssetContentService imageContent,
     TimeProvider clock) : IRecipeModerationAdministration {
-    public async Task<RecipeModerationPage> ListAsync(string? status, int page, int limit, CancellationToken cancellationToken) {
+    public async Task<RecipeModerationPage> ListAsync(string? status, int page, int limit, CancellationToken cancellationToken, string? sort = null) {
         page = Math.Clamp(page, 1, 10_000);
         limit = Math.Clamp(limit, 1, 100);
         IQueryable<RecipePublicationRevision> revisions = store.Revisions.AsNoTracking();
@@ -25,7 +25,15 @@ internal sealed class RecipeModerationAdministration(
             _ => revisions.Where(revision => revision.Status == status),
         };
         int total = await selected.CountAsync(cancellationToken);
-        List<RecipePublicationRevision> items = await selected.OrderByDescending(revision => revision.CreatedAt).ThenBy(revision => revision.Id)
+        IOrderedQueryable<RecipePublicationRevision> ordered = sort switch {
+            "status-asc" => selected.OrderBy(revision => revision.Status),
+            "status-desc" => selected.OrderByDescending(revision => revision.Status),
+            "created-asc" => selected.OrderBy(revision => revision.CreatedAt),
+            "attempts-asc" => selected.OrderBy(revision => revision.Attempts),
+            "attempts-desc" => selected.OrderByDescending(revision => revision.Attempts),
+            _ => selected.OrderByDescending(revision => revision.CreatedAt),
+        };
+        List<RecipePublicationRevision> items = await ordered.ThenBy(revision => revision.Id)
             .Skip((page - 1) * limit).Take(limit).ToListAsync(cancellationToken);
         Dictionary<string, int> counts = await revisions.Where(revision => revision.IsCurrent)
             .GroupBy(revision => revision.Status).Select(group => new { Status = group.Key, Count = group.Count() })

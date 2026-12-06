@@ -47,8 +47,25 @@ public sealed partial class AdminBillingRepository(ICompositionReadContext conte
         }
 
         int total = await query.AsNoTracking().CountAsync(cancellationToken);
-        List<AdminBillingSubscriptionReadModel> items = await query.AsNoTracking()
-            .OrderByDescending(item => item.subscription.CreatedOnUtc).ThenByDescending(item => item.subscription.Id)
+        var ordered = filter.Sort switch {
+            "email-asc" => query.OrderBy(item => item.user.Email == null).ThenBy(item => item.user.Email),
+            "email-desc" => query.OrderBy(item => item.user.Email == null).ThenByDescending(item => item.user.Email),
+            "provider-asc" => query.OrderBy(item => item.subscription.Provider),
+            "provider-desc" => query.OrderByDescending(item => item.subscription.Provider),
+            "plan-asc" => query.OrderBy(item => item.subscription.Plan == null).ThenBy(item => item.subscription.Plan),
+            "plan-desc" => query.OrderBy(item => item.subscription.Plan == null).ThenByDescending(item => item.subscription.Plan),
+            "status-asc" => query.OrderBy(item => item.subscription.Status),
+            "status-desc" => query.OrderByDescending(item => item.subscription.Status),
+            "period-asc" => query.OrderBy(item => item.subscription.CurrentPeriodStartUtc == null).ThenBy(item => item.subscription.CurrentPeriodStartUtc),
+            "period-desc" => query.OrderBy(item => item.subscription.CurrentPeriodStartUtc == null).ThenByDescending(item => item.subscription.CurrentPeriodStartUtc),
+            "next-charge-asc" => query.OrderBy(item => item.subscription.NextBillingAttemptUtc == null).ThenBy(item => item.subscription.NextBillingAttemptUtc),
+            "next-charge-desc" => query.OrderBy(item => item.subscription.NextBillingAttemptUtc == null).ThenByDescending(item => item.subscription.NextBillingAttemptUtc),
+            "updated-asc" => query.OrderBy(item => item.subscription.LastSyncedAtUtc ?? item.subscription.ModifiedOnUtc ?? item.subscription.CreatedOnUtc),
+            "updated-desc" => query.OrderByDescending(item => item.subscription.LastSyncedAtUtc ?? item.subscription.ModifiedOnUtc ?? item.subscription.CreatedOnUtc),
+            _ => query.OrderByDescending(item => item.subscription.CreatedOnUtc),
+        };
+        List<AdminBillingSubscriptionReadModel> items = await ordered
+            .ThenByDescending(item => item.subscription.Id)
             .Skip(GetSkipCount(filter))
             .Take(filter.Limit)
             .Select(item => new AdminBillingSubscriptionReadModel(
@@ -109,8 +126,23 @@ public sealed partial class AdminBillingRepository(ICompositionReadContext conte
                 EF.Functions.ILike(item.payment.ExternalSubscriptionId ?? string.Empty, term, LikeEscapeCharacter));
         }
         int total = await query.AsNoTracking().CountAsync(cancellationToken);
-        List<AdminBillingPaymentReadModel> items = await query.AsNoTracking()
-            .OrderByDescending(item => item.payment.CreatedOnUtc).ThenByDescending(item => item.payment.Id)
+        var ordered = filter.Sort switch {
+            "created-asc" => query.OrderBy(item => item.payment.CreatedOnUtc),
+            "created-desc" => query.OrderByDescending(item => item.payment.CreatedOnUtc),
+            "email-asc" => query.OrderBy(item => item.user.Email == null).ThenBy(item => item.user.Email),
+            "email-desc" => query.OrderBy(item => item.user.Email == null).ThenByDescending(item => item.user.Email),
+            "provider-asc" => query.OrderBy(item => item.payment.Provider),
+            "provider-desc" => query.OrderByDescending(item => item.payment.Provider),
+            "kind-asc" => query.OrderBy(item => item.payment.Kind),
+            "kind-desc" => query.OrderByDescending(item => item.payment.Kind),
+            "status-asc" => query.OrderBy(item => item.payment.Status),
+            "status-desc" => query.OrderByDescending(item => item.payment.Status),
+            "amount-asc" => query.OrderBy(item => item.payment.Amount == null).ThenBy(item => item.payment.Amount),
+            "amount-desc" => query.OrderBy(item => item.payment.Amount == null).ThenByDescending(item => item.payment.Amount),
+            _ => query.OrderByDescending(item => item.payment.CreatedOnUtc),
+        };
+        List<AdminBillingPaymentReadModel> items = await ordered
+            .ThenByDescending(item => item.payment.Id)
             .Skip(GetSkipCount(filter))
             .Take(filter.Limit)
             .Select(item => new AdminBillingPaymentReadModel(
@@ -173,8 +205,20 @@ public sealed partial class AdminBillingRepository(ICompositionReadContext conte
         }
 
         int total = await query.AsNoTracking().CountAsync(cancellationToken);
-        List<AdminBillingWebhookEventReadModel> items = await query.AsNoTracking()
-            .OrderByDescending(webhookEvent => webhookEvent.ReceivedAtUtc).ThenByDescending(webhookEvent => webhookEvent.Id)
+        IOrderedQueryable<BillingWebhookEvent> ordered = filter.Sort switch {
+            "processed-asc" => query.OrderBy(item => item.ProcessedAtUtc ?? item.ReceivedAtUtc),
+            "processed-desc" => query.OrderByDescending(item => item.ProcessedAtUtc ?? item.ReceivedAtUtc),
+            "provider-asc" => query.OrderBy(item => item.Provider),
+            "provider-desc" => query.OrderByDescending(item => item.Provider),
+            "event-asc" => query.OrderBy(item => item.EventType),
+            "event-desc" => query.OrderByDescending(item => item.EventType),
+            "status-asc" => query.OrderBy(item => item.Status),
+            "status-desc" => query.OrderByDescending(item => item.Status),
+            _ => query.OrderByDescending(item => item.ReceivedAtUtc),
+        };
+        List<AdminBillingWebhookEventReadModel> items = await ordered
+            .ThenByDescending(item => item.Id)
+            .AsNoTracking()
             .Skip(GetSkipCount(filter))
             .Take(filter.Limit)
             .Select(webhookEvent => new AdminBillingWebhookEventReadModel(

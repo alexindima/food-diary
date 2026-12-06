@@ -23,6 +23,7 @@
 } @else {
     <div class="admin-users fd-grid fd-gap-md">
         <fd-admin-sessions-section
+            [sessionsTable]="sessionsTable"
             [isLoading]="isSessionsLoading()"
             [totalItems]="sessionsTotalItems()"
             [sessions]="sessions()"

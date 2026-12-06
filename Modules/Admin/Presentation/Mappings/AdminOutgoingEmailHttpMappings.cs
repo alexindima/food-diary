@@ -7,7 +7,7 @@ namespace FoodDiary.Modules.Admin.Presentation.Mappings;
 
 public static class AdminOutgoingEmailHttpMappings {
     public static GetAdminOutgoingEmailsQuery ToQuery(this GetAdminOutgoingEmailsHttpQuery query) =>
-        new(query.Page, query.Limit, query.Purpose, query.Status, query.Recipient, query.FromUtc, query.ToUtc, query.Id, query.CorrelationId);
+        new(query.Page, query.Limit, query.Purpose, query.Status, query.Recipient, query.FromUtc, query.ToUtc, query.Id, query.CorrelationId, query.Sort);
 
     public static AdminOutgoingEmailPageHttpResponse ToHttpResponse(this OutgoingEmailJournalPage page) =>
         new(page.Items.Select(x => new AdminOutgoingEmailHttpResponse(x.Id, x.Status, x.Purpose, x.FromAddress, x.To,

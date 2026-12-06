@@ -12,6 +12,13 @@ import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.p
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
+import {
+    AdminDataTableComponent,
+    AdminDataTableRowComponent,
+    adminTableInstant,
+    type AdminTableValue,
+    createAdminLocalTable,
+} from '../../../shared/table/admin-data-table';
 import { AdminEmailTemplateEditDialogComponent } from '../dialogs/admin-email-template-edit-dialog';
 import { AdminEmailTemplatesFacade } from '../lib/admin-email-templates.facade';
 import type { AdminEmailTemplate } from '../models/admin-email-template.data';
@@ -19,6 +26,8 @@ import type { AdminEmailTemplate } from '../models/admin-email-template.data';
 @Component({
     selector: 'fd-admin-email-templates',
     imports: [
+        AdminDataTableComponent,
+        AdminDataTableRowComponent,
         AdminUtcDateTimePipe,
         AdminCatalogFilterComponent,
         AdminLoadErrorComponent,
@@ -31,6 +40,27 @@ import type { AdminEmailTemplate } from '../models/admin-email-template.data';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminEmailTemplatesComponent {
+    protected readonly templatesTable = createAdminLocalTable<AdminEmailTemplate>(
+        'email-templates',
+        'ADMIN_NAV.EMAIL_TEMPLATES',
+        [
+            ['key', 'ADMIN_EMAIL_TEMPLATE.KEY', 'key'],
+            ['locale', 'ADMIN_EMAIL_TEMPLATE.LOCALE', 'locale'],
+            ['subject', 'ADMIN_EMAIL_TEMPLATE.SUBJECT', 'subject'],
+            ['isActive', 'ADMIN_EMAIL_TEMPLATE.ACTIVE', 'isActive'],
+            [
+                'updated',
+                'ADMIN_EMAIL_TEMPLATE.UPDATED',
+                (row): AdminTableValue => adminTableInstant(row.updatedOnUtc ?? row.createdOnUtc),
+                'desc',
+            ],
+            ['actions', 'ADMIN_LESSONS.ACTIONS'],
+        ],
+        () => {
+            this.goToPage(0);
+        },
+    );
+
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly search = input(undefined, { transform: firstAdminQueryValue });
     public readonly locale = input(undefined, { transform: firstAdminQueryValue });
@@ -85,7 +115,7 @@ export class AdminEmailTemplatesComponent {
         Math.min(this.requestedPage(), Math.max(0, Math.ceil(this.filteredItems().length / this.pageSize) - 1)),
     );
     protected readonly pageItems = computed(() =>
-        this.filteredItems().slice(this.pageIndex() * this.pageSize, (this.pageIndex() + 1) * this.pageSize),
+        this.templatesTable.rows(this.filteredItems()).slice(this.pageIndex() * this.pageSize, (this.pageIndex() + 1) * this.pageSize),
     );
     protected readonly rangeStart = computed(() => (this.filteredItems().length === 0 ? 0 : this.pageIndex() * this.pageSize + 1));
     protected readonly rangeEnd = computed(() => Math.min((this.pageIndex() + 1) * this.pageSize, this.filteredItems().length));
