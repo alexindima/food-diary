@@ -134,14 +134,14 @@
       "name": "SigningCertificatePassword",
       "type": "string?",
       "path": "FoodDiary.Web.Api/Options/AdminMcpOptions.cs",
-      "line": 13
+      "line": 16
     },
     {
       "category": "credential",
       "name": "EncryptionCertificatePassword",
       "type": "string?",
       "path": "FoodDiary.Web.Api/Options/AdminMcpOptions.cs",
-      "line": 15
+      "line": 18
     },
     {
       "category": "credential",

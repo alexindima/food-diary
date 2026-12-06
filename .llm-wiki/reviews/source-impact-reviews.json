@@ -783,8 +783,8 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/learning-promotions.json",
-          "sha256": "7cf9a429c97d0517ecc8993daeda54fc0f8e6969667f9cdf8a113be70a158995",
-          "reviewReason": "Verified the append-only registry and the new observation from the sealed NuGet update retrospective. It adds evidence to the existing architecture-health verification-cost candidate, which remains pending and unapplied. The documented promotion steps and controls still match the source."
+          "sha256": "c07f2b3e50e92717c1e33c8daaa390399c097166547656d86331e2edefb3f3ba",
+          "reviewReason": "The sealed Admin MCP task added a cost-calibration observation to the append-only registry. learning-verify confirmed the registry and the observation is pending, with no change to approval, materialization, or rollback requirements."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -822,10 +822,10 @@
           "reviewReason": "Reviewed the empty-check telemetry and orphan cost-estimate guards against the learning contracts. No observations are invented or silently promoted; original sealing, receipt hashes and candidate review remain required. Pure calibration and real empty-check retrospective regressions retain their assertions."
         }
       ],
-      "reason": "Verified the append-only registry and the new observation from the sealed NuGet update retrospective. It adds evidence to the existing architecture-health verification-cost candidate, which remains pending and unapplied. The documented promotion steps and controls still match the source.",
-      "baseRef": "origin/master",
-      "gitHead": "854cae7cbe5f6c3a8713f058b60947ac54f758b8",
-      "reviewedAtUtc": "2026-11-30T04:43:00.1006281Z"
+      "reason": "The sealed Admin MCP task added a cost-calibration observation to the append-only registry. learning-verify confirmed the registry and the observation is pending, with no change to approval, materialization, or rollback requirements.",
+      "baseRef": "066845d04ce7d04200528e18f066dddb13905fd4",
+      "gitHead": "b0131337c39e42e2ee52eda241e917af08929418",
+      "reviewedAtUtc": "2026-12-06T13:47:29.8533488Z"
     },
     {
       "pageId": "workflow-controlled-repair-loop",
@@ -902,8 +902,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/configuration-index.json",
-          "sha256": "9d2b86c8c8f2da30223a31938589f2e8ebc341bf36b68068277274ca8a4c8d32",
-          "reviewReason": "The configuration index adds the opt-in RecipePlugin.UseAdminMcpAuthorizationServer setting. The production runbook names the required Admin MCP configuration and the Cloudflare rollback target. No dependency manifest changed."
+          "sha256": "37244b171c38cfe3d4be75778de5c1e9c5fe8e9a025b50ab04ce367adc1bf654",
+          "reviewReason": "AdminMcpOptions gains the validated numeric GrantLifetimeMinutes override. Production uses 30 days and other environments use one hour when unset. The existing rollout workflow covers configuration changes and requires no new dependency, migration or runtime component."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -916,10 +916,10 @@
           "reviewReason": "The shared backend TFM is net11.0. EF Core 10 and Npgsql 10 continue to resolve from central packages. The extractor target and in-process reader were verified by the affected index, query and audit smoke checks."
         }
       ],
-      "reason": "The configuration index adds the opt-in RecipePlugin.UseAdminMcpAuthorizationServer setting. The production runbook names the required Admin MCP configuration and the Cloudflare rollback target. No dependency manifest changed.",
-      "baseRef": "2526791536cc48917023a1ee632f9bf9c6dd8d0e",
-      "gitHead": "57199aae84b5a6e407425e051d7038569ae1158b",
-      "reviewedAtUtc": "2026-12-03T00:38:44.3714382Z"
+      "reason": "AdminMcpOptions gains the validated numeric GrantLifetimeMinutes override. Production uses 30 days and other environments use one hour when unset. The existing rollout workflow covers configuration changes and requires no new dependency, migration or runtime component.",
+      "baseRef": "HEAD",
+      "gitHead": "066845d04ce7d04200528e18f066dddb13905fd4",
+      "reviewedAtUtc": "2026-12-06T13:31:39.0487748Z"
     },
     {
       "pageId": "workflow-developer-experience",
@@ -1219,14 +1219,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "36d81029c258401899bd46cfbefb5271ae112d0a172a45db7d5649416d9e49cf",
-          "reviewReason": "Verified the registry chain and the single appended outcome for the dependency refresh. It records the sealed outcome, scoped instruction fingerprints and task signals. Instruction guidance, policy and experiment behavior are unchanged."
+          "sha256": "584d5747d032817c5110588c23868ee8d16234f966c2f40856f6e98dc8815e81",
+          "reviewReason": "The sealed Admin MCP task appended one hash-linked observation of applicable instruction versions. instruction-outcome-verify validated the chain and the workflow still describes the same recording and experiment behavior."
         }
       ],
-      "reason": "Verified the registry chain and the single appended outcome for the dependency refresh. It records the sealed outcome, scoped instruction fingerprints and task signals. Instruction guidance, policy and experiment behavior are unchanged.",
-      "baseRef": "origin/master",
-      "gitHead": "a16a413901f589960ff33dc3c756bae002e66b94",
-      "reviewedAtUtc": "2026-11-30T04:42:28.2874836Z"
+      "reason": "The sealed Admin MCP task appended one hash-linked observation of applicable instruction versions. instruction-outcome-verify validated the chain and the workflow still describes the same recording and experiment behavior.",
+      "baseRef": "066845d04ce7d04200528e18f066dddb13905fd4",
+      "gitHead": "b0131337c39e42e2ee52eda241e917af08929418",
+      "reviewedAtUtc": "2026-12-06T13:47:30.6842647Z"
     },
     {
       "pageId": "workflow-integration-scan",
@@ -1261,8 +1261,8 @@
         },
         {
           "path": ".llm-wiki/knowledge/eval-promotions.json",
-          "sha256": "dd018fb94161d9061273b05679be6d99e86dc3f8d6a8ac17fb5fdc52f3895ff9",
-          "reviewReason": "Verified the registry chain and the new retrospective cost-forecast candidate. Its observed event records the changed paths and cost signal. The candidate is pending and unapplied, so the documented approval and activation workflow remains accurate."
+          "sha256": "aead7588ebed0caba272a9e6f31a86468e4ae993c847772fa2ea559798b30e3c",
+          "reviewReason": "The sealed Admin MCP task appended one pending cost-signal eval candidate. eval-verify validated the registry and the candidate has not been applied to the active evaluation suite."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -1285,10 +1285,10 @@
           "reviewReason": "Reviewed changed evidence, review, CLI and test contracts. Canonicalization preserves real requirement/source/check drift detection and original payload integrity. Recovery validates original logs/command/checkout/fingerprints under an exclusive lease and preserves actual failure codes. UTF-8 and additive progress diagnostics do not promote silence or wrapper success into passing evidence; focused behavior, lease, canonical mapping and execution-result regressions passed."
         }
       ],
-      "reason": "Checked tool and MCP guidance against the current implementation and local configuration.",
-      "baseRef": "HEAD",
-      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
-      "reviewedAtUtc": "2026-12-02T02:21:04.6871918Z"
+      "reason": "The sealed Admin MCP task appended one pending cost-signal eval candidate. eval-verify validated the registry and the candidate has not been applied to the active evaluation suite.",
+      "baseRef": "066845d04ce7d04200528e18f066dddb13905fd4",
+      "gitHead": "b0131337c39e42e2ee52eda241e917af08929418",
+      "reviewedAtUtc": "2026-12-06T13:47:31.5048135Z"
     },
     {
       "pageId": "workflow-model-routing",
@@ -1412,8 +1412,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "db164a4e5dbd2f9d4928302069fafac702013e36f1a8203b3049a2c447f2b1f6",
-          "reviewReason": "The index added integer EmailConfirmedCount fields in the reporting types. The read-only report returns cohort counts and timestamps, with no identity values or new transfer, storage, retention, export, or logging paths. The privacy guide remains accurate."
+          "sha256": "01ed0b70047e25fb03395ff089bd7f6120ca6a754b9b6c5823cb9b908e075512",
+          "reviewReason": "The credential index changes only line coordinates for the two existing certificate password options. The grant expiration is a timestamp stored in the existing protected credential. Operator qualification and browser-session revocation remain enforced on every use."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1426,10 +1426,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "The index added integer EmailConfirmedCount fields in the reporting types. The read-only report returns cohort counts and timestamps, with no identity values or new transfer, storage, retention, export, or logging paths. The privacy guide remains accurate.",
+      "reason": "The credential index changes only line coordinates for the two existing certificate password options. The grant expiration is a timestamp stored in the existing protected credential. Operator qualification and browser-session revocation remain enforced on every use.",
       "baseRef": "HEAD",
-      "gitHead": "4faf9c9896dd353810bcd208ad52aef1c32b410e",
-      "reviewedAtUtc": "2026-12-06T12:11:38.0972816Z"
+      "gitHead": "066845d04ce7d04200528e18f066dddb13905fd4",
+      "reviewedAtUtc": "2026-12-06T13:31:39.5450982Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1605,8 +1605,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "3c04375a4f382cdb4b3d3ae7873261fadc2a6bb87c4de420ba0a24ac91a9470f",
-          "reviewReason": "The topology diff changes its freshness fingerprint and file count. This report reuses the existing Admin MCP resource and scope, the same API host and the existing database. The deployment topology is unaffected."
+          "sha256": "bb148673d0f7c5bba0822d1210d57c370260345a0d0ecd4571a157f810bdcd45",
+          "reviewReason": "Only the topology source fingerprint changes. Admin grant policy is evaluated by the existing API and authorization server without a new host, storage path, job or external provider."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1614,10 +1614,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "The topology diff changes its freshness fingerprint and file count. This report reuses the existing Admin MCP resource and scope, the same API host and the existing database. The deployment topology is unaffected.",
+      "reason": "Only the topology source fingerprint changes. Admin grant policy is evaluated by the existing API and authorization server without a new host, storage path, job or external provider.",
       "baseRef": "HEAD",
-      "gitHead": "4faf9c9896dd353810bcd208ad52aef1c32b410e",
-      "reviewedAtUtc": "2026-12-06T12:11:38.5847657Z"
+      "gitHead": "066845d04ce7d04200528e18f066dddb13905fd4",
+      "reviewedAtUtc": "2026-12-06T13:31:39.9986351Z"
     },
     {
       "pageId": "workflow-security-review",

@@ -77,7 +77,7 @@ public sealed class AdminMcpOAuthRegistrationTests {
         builder.Services.AddSingleton(applications);
         builder.Services.AddSingleton(scopes);
         builder.Services.AddSingleton(new AdminMcpOptions { Enabled = true, OperatorUserId = operatorId, RedirectUri = callback });
-        builder.Services.AddSingleton(new AdminMcpAuthorizationSettings(new Uri("https://mcp.example.test/admin"), operatorId, callback));
+        builder.Services.AddSingleton(new AdminMcpAuthorizationSettings(new Uri("https://mcp.example.test/admin"), operatorId, callback, TimeSpan.FromHours(1)));
         await using WebApplication app = builder.Build();
 
         InvalidOperationException error = await Assert.ThrowsAsync<InvalidOperationException>(() => app.InitializeAdminMcpOAuthAsync(cancellation.Token));

@@ -18,6 +18,8 @@ public sealed class AdminMcpOptionsTests {
     [InlineData("SigningCertificatePath", null, "signing and encryption certificates")]
     [InlineData("EncryptionCertificatePath", " ", "signing and encryption certificates")]
     [InlineData("Issuer", null, "require AdminMcp:Issuer")]
+    [InlineData("GrantLifetimeMinutes", "0", "between 1 and 43200")]
+    [InlineData("GrantLifetimeMinutes", "43201", "between 1 and 43200")]
     public void ProductionRejectsInvalidOrIncompleteConfiguration(string key, string? value, string message) {
         IConfiguration config = Configuration();
         config[$"AdminMcp:{key}"] = value;
@@ -69,6 +71,19 @@ public sealed class AdminMcpOptionsTests {
             () => Assert.Equal(new Uri("http://127.0.0.1:15473/callback"), options.RedirectUri),
             () => Assert.Equal("signing.pfx", options.SigningCertificatePath),
             () => Assert.Equal("encryption.pfx", options.EncryptionCertificatePath));
+    }
+
+    [Theory]
+    [InlineData(true, null, 43200)]
+    [InlineData(false, null, 60)]
+    [InlineData(true, "90", 90)]
+    public void GrantLifetimeUsesTheEnvironmentDefaultOrAnExplicitOverride(bool production, string? minutes, int expectedMinutes) {
+        IConfiguration config = Configuration();
+        config["AdminMcp:GrantLifetimeMinutes"] = minutes;
+
+        AdminMcpOptions options = Assert.IsType<AdminMcpOptions>(AdminMcpOptions.ReadEnabled(config, development: false));
+
+        Assert.Equal(TimeSpan.FromMinutes(expectedMinutes), options.ResolveGrantLifetime(production));
     }
 
     private static IConfiguration Configuration() => new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal) {

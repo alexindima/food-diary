@@ -16144,6 +16144,60 @@
       "targetId": "",
       "reason": "",
       "eventHash": "c73fefd3e50eb6377040a76d9103881092dcaf27d38112087442ba4aa0432fd5"
+    },
+    {
+      "schemaVersion": 1,
+      "sequence": 132,
+      "kind": "observed",
+      "id": "learning-f4e2669dc52781873f25",
+      "createdAtUtc": "2026-12-06T13:45:40.1434063Z",
+      "previousHash": "c73fefd3e50eb6377040a76d9103881092dcaf27d38112087442ba4aa0432fd5",
+      "observation": {
+        "workspace": ".artifacts/llm-wiki/tasks/admin-mcp-month-grant",
+        "retrospectiveHash": "1a85279836234e2aeb4719c71b7027c8fb1c45a2951a9ab115a6692f825f9dbe",
+        "completionFingerprint": "d276534d0428ab99e12c603e98d04a5c21720b3b997ea80afa7acec3bed9c74c",
+        "packetFingerprint": "8faebd3fd7b241f2be24956ebe1367255530bde2efa168c39f8dd7071675cb8e",
+        "sourceCandidateId": "cost-architecture-tests",
+        "type": "cost-calibration",
+        "target": "verification-calibration",
+        "statement": "Adjust the expected cost of 'architecture-tests'; the previous forecast overestimated actual effort.",
+        "rationale": "Expected 2040s versus 104s, error 1861.54%.",
+        "score": 70,
+        "evidence": [
+          "architecture-tests",
+          "error=1861.54%"
+        ],
+        "tags": [
+          "calibration",
+          "cost",
+          "verification"
+        ],
+        "data": {
+          "checkId": "architecture-tests",
+          "recommendedSeconds": 104.0,
+          "expectedSeconds": 2040.0,
+          "errorPercent": 1861.54
+        },
+        "changedPaths": [
+          "docs/backend/BACKEND_RUNBOOKS.md",
+          "docs/backend/BACKEND_SECURITY_HARDENING.md",
+          "FoodDiary.Web.Api/Extensions/AdminMcpOAuthExtensions.cs",
+          "FoodDiary.Web.Api/Options/AdminMcpOptions.cs",
+          "Hosts/tests/FoodDiary.Web.Api.Tests/Extensions/AdminMcpOAuthRegistrationTests.cs",
+          "Hosts/tests/FoodDiary.Web.Api.Tests/Options/AdminMcpOptionsTests.cs",
+          "Modules/Identity/Presentation/Security/AdminMcpAuthorization.cs",
+          "Modules/Identity/Presentation/Security/AdminMcpAuthorizationSettings.cs",
+          "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminMcpOAuthEndpointBoundaryTests.cs",
+          "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/RecipePluginEndpointBoundaryTests.cs"
+        ],
+        "subjectIds": [
+          "architecture-tests"
+        ]
+      },
+      "decision": null,
+      "targetId": "",
+      "reason": "",
+      "eventHash": "cb2a5bcce97164bf2645638591a27e3a9d55346afc854ffb46e36539ca8fc981"
     }
   ],
   "hashSchemaVersion": 2

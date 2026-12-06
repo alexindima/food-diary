@@ -121031,7 +121031,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminMcpOAuthEndpointBoundaryTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 6
     },
     {
       "contract": "IRefreshTokenSessionReadRepository",
@@ -138113,7 +138113,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminMcpOAuthEndpointBoundaryTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 11
     },
     {
       "contract": "IUserAchievementStore",
@@ -146901,7 +146901,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminMcpOAuthEndpointBoundaryTests.cs",
       "isTest": true,
-      "referenceCount": 5
+      "referenceCount": 7
     },
     {
       "contract": "IUserSessionPrincipalReader",

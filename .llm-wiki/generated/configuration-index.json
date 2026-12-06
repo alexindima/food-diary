@@ -45,6 +45,7 @@
         "Enabled",
         "EncryptionCertificatePassword",
         "EncryptionCertificatePath",
+        "GrantLifetimeMinutes",
         "Issuer",
         "OperatorUserId",
         "RedirectUri",

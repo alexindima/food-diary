@@ -5385,6 +5385,68 @@
       },
       "reason": "",
       "eventHash": "7061f95725c7f77d28c0ef94357294ffebe7cc7ac985a3508c382d26f47510f2"
+    },
+    {
+      "schemaVersion": 1,
+      "sequence": 35,
+      "kind": "observed",
+      "candidateId": "learned-1fa003c6e1911a8c",
+      "createdAtUtc": "2026-12-06T13:45:41.2589598Z",
+      "previousHash": "7061f95725c7f77d28c0ef94357294ffebe7cc7ac985a3508c382d26f47510f2",
+      "observation": {
+        "workspace": ".artifacts/llm-wiki/tasks/admin-mcp-month-grant",
+        "retrospectiveHash": "1a85279836234e2aeb4719c71b7027c8fb1c45a2951a9ab115a6692f825f9dbe",
+        "packetFingerprint": "8faebd3fd7b241f2be24956ebe1367255530bde2efa168c39f8dd7071675cb8e",
+        "signals": [
+          {
+            "id": "cost-architecture-tests",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'architecture-tests'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "architecture-tests",
+              "error=1861.54%"
+            ]
+          }
+        ],
+        "case": {
+          "id": "learned-1fa003c6e1911a8c",
+          "changedPaths": [
+            "docs/backend/BACKEND_RUNBOOKS.md",
+            "docs/backend/BACKEND_SECURITY_HARDENING.md",
+            "FoodDiary.Web.Api/Extensions/AdminMcpOAuthExtensions.cs",
+            "FoodDiary.Web.Api/Options/AdminMcpOptions.cs",
+            "Hosts/tests/FoodDiary.Web.Api.Tests/Extensions/AdminMcpOAuthRegistrationTests.cs",
+            "Hosts/tests/FoodDiary.Web.Api.Tests/Options/AdminMcpOptionsTests.cs",
+            "Modules/Identity/Presentation/Security/AdminMcpAuthorization.cs",
+            "Modules/Identity/Presentation/Security/AdminMcpAuthorizationSettings.cs",
+            "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminMcpOAuthEndpointBoundaryTests.cs",
+            "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/RecipePluginEndpointBoundaryTests.cs"
+          ],
+          "expectedModules": [
+            "Identity"
+          ],
+          "expectedScopes": [
+            "Api",
+            "Backend",
+            "Configuration",
+            "Documentation",
+            "Tests"
+          ],
+          "expectedRules": [
+            "backend-boundaries",
+            "configuration-contract",
+            "security-sensitive"
+          ],
+          "expectedChecks": [
+            "architecture-tests"
+          ],
+          "expectedViolationRules": []
+        },
+        "caseHash": "26db919e6d1b2dcb615580df28df00c6207934be0c53b0c70dc84c9955b7edd9"
+      },
+      "reason": "",
+      "eventHash": "a8878ab719e2e88bb2573da7135aa7ba21d8248a3ef3d8799b7c4cac607efadf"
     }
   ]
 }

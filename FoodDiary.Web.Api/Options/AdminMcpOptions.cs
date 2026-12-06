@@ -2,8 +2,11 @@ namespace FoodDiary.Web.Api.Options;
 
 internal sealed class AdminMcpOptions {
     public const string SectionName = "AdminMcp";
+    private const int DefaultGrantLifetimeMinutes = 60;
+    private const int MaximumGrantLifetimeMinutes = 30 * 24 * 60;
 
     public bool Enabled { get; init; }
+    public int? GrantLifetimeMinutes { get; init; }
     public Guid OperatorUserId { get; init; }
     public Uri? RedirectUri { get; init; }
     public Uri? AdminOrigin { get; init; }
@@ -14,10 +17,16 @@ internal sealed class AdminMcpOptions {
     public string? EncryptionCertificatePath { get; init; }
     public string? EncryptionCertificatePassword { get; init; }
 
+    public TimeSpan ResolveGrantLifetime(bool production) =>
+        TimeSpan.FromMinutes(GrantLifetimeMinutes ?? (production ? MaximumGrantLifetimeMinutes : DefaultGrantLifetimeMinutes));
+
     public static AdminMcpOptions? ReadEnabled(IConfiguration configuration, bool development) {
         AdminMcpOptions? options = configuration.GetSection(SectionName).Get<AdminMcpOptions>();
         if (options?.Enabled != true) {
             return null;
+        }
+        if (options.GrantLifetimeMinutes is <= 0 or > MaximumGrantLifetimeMinutes) {
+            throw new InvalidOperationException($"AdminMcp:GrantLifetimeMinutes must be between 1 and {MaximumGrantLifetimeMinutes}.");
         }
         if (options.OperatorUserId == Guid.Empty ||
             options.RedirectUri is not {

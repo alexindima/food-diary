@@ -5570,11 +5570,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/AdminMcpOAuthExtensions.cs",
-      "nonBlankLines": 111,
+      "nonBlankLines": 112,
       "decisionPoints": 23,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 36.72
+      "structuralRiskScore": 36.74
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiApplicationBuilderExtensions.cs",
@@ -5786,11 +5786,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Options/AdminMcpOptions.cs",
-      "nonBlankLines": 43,
-      "decisionPoints": 20,
+      "nonBlankLines": 51,
+      "decisionPoints": 22,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 30.86
+      "structuralRiskScore": 34.02
     },
     {
       "path": "FoodDiary.Web.Api/Options/ApiBuildInfoOptions.cs",
@@ -40546,11 +40546,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Security/AdminMcpAuthorization.cs",
-      "nonBlankLines": 61,
-      "decisionPoints": 19,
+      "nonBlankLines": 72,
+      "decisionPoints": 21,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 29.72
+      "structuralRiskScore": 32.94
     },
     {
       "path": "Modules/Identity/Presentation/Security/AdminMcpAuthorizationSettings.cs",

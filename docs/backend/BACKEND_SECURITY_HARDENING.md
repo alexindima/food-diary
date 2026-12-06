@@ -85,6 +85,16 @@ This document captures the current backend security baseline.
 - Residual risk:
   - any external handoff or frontend flow using the code still needs to avoid client-side persistence, analytics capture, or referrer leakage
 
+### FoodDiary Admin MCP
+
+The OAuth grant is bound to the configured operator, MCP resource, and
+confirmed browser session. New production grants expire 30 days after consent.
+Token refresh honors the original deadline and the current configured limit.
+Previously issued one-hour grants retain that deadline. The server rechecks
+the operator role, security version, and linked session during token exchange
+and MCP access. A captured credential could be used while all of these checks
+still pass. Revoking the linked browser session ends access before the deadline.
+
 ### Password Reset And Email Verification
 
 - Primary risks:

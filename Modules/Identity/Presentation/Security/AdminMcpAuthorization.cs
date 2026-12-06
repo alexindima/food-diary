@@ -18,7 +18,8 @@ public sealed class AdminMcpAuthorization(
     PrivilegedSessionService privilegedSessions, TimeProvider clock) : IAdminMcpAuthorization {
     private const string ClientClaim = "fd_admin_mcp_client";
     private const string GrantIssuedAtClaim = "fd_admin_mcp_grant_at";
-    private static readonly TimeSpan GrantLifetime = TimeSpan.FromHours(1);
+    private const string GrantExpiresAtClaim = "fd_admin_mcp_grant_expires_at";
+    private static readonly TimeSpan LegacyGrantLifetime = TimeSpan.FromHours(1);
 
     public async Task<Guid?> GetCurrentOperatorAsync(ClaimsPrincipal principal, CancellationToken cancellationToken) {
         if (principal.GetAudiences() is not [string audience] ||
@@ -40,16 +41,27 @@ public sealed class AdminMcpAuthorization(
         await privilegedSessions.IsConfirmedAsync(new UserId(settings.OperatorUserId), sessionId, allowAdminSession: false, cancellationToken);
 
     internal void StampGrant(ClaimsPrincipal principal) {
+        DateTimeOffset issued = clock.GetUtcNow();
         principal.SetClaim(ClientClaim, AdminMcpAccess.ClientId);
-        principal.SetClaim(GrantIssuedAtClaim, clock.GetUtcNow().ToString("O", CultureInfo.InvariantCulture));
-        principal.SetRefreshTokenLifetime(GrantLifetime);
+        principal.SetClaim(GrantIssuedAtClaim, issued.ToString("O", CultureInfo.InvariantCulture));
+        principal.SetClaim(GrantExpiresAtClaim, issued.Add(settings.GrantLifetime).ToString("O", CultureInfo.InvariantCulture));
+        principal.SetRefreshTokenLifetime(settings.GrantLifetime);
     }
 
     private bool IsCurrentAdminGrant(ClaimsPrincipal principal) {
         DateTimeOffset now = clock.GetUtcNow();
-        return string.Equals(principal.GetClaim(ClientClaim), AdminMcpAccess.ClientId, StringComparison.Ordinal) &&
-            DateTimeOffset.TryParseExact(principal.GetClaim(GrantIssuedAtClaim), "O", CultureInfo.InvariantCulture,
-                DateTimeStyles.None, out DateTimeOffset issued) && issued <= now && now - issued < GrantLifetime;
+        if (!string.Equals(principal.GetClaim(ClientClaim), AdminMcpAccess.ClientId, StringComparison.Ordinal) ||
+            !DateTimeOffset.TryParseExact(principal.GetClaim(GrantIssuedAtClaim), "O", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out DateTimeOffset issued) ||
+            issued > now || now - issued >= settings.GrantLifetime) {
+            return false;
+        }
+
+        string? expiration = principal.GetClaim(GrantExpiresAtClaim);
+        return expiration is null
+            ? now - issued < LegacyGrantLifetime
+            : DateTimeOffset.TryParseExact(expiration, "O", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out DateTimeOffset expiresAt) && now < expiresAt;
     }
 
     private bool TryReadCredentials(string? subject, ClaimsPrincipal principal, out Guid sessionId, out long securityVersion) {

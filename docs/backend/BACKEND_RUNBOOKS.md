@@ -743,9 +743,14 @@ callback_port = 38107
 Run `codex mcp login fooddiary-admin` after a fresh password or Google sign-in
 on the main FoodDiary site with the configured administrator account. If the
 consent screen asks you to sign in again, sign out of the main site, sign back
-in, and reload the consent screen. The OAuth grant lasts up to one hour and
-depends on that browser session. For prepared changes, open the link
-from Codex in the admin site, check the details, and confirm in the admin
+in, and reload the consent screen. Production issues new Admin MCP grants for
+up to 30 days from consent. Other environments default to one hour. Override
+the maximum with `AdminMcp__GrantLifetimeMinutes` (1 to 43200 minutes).
+Increasing the setting preserves the original expiration of existing grants.
+A lower limit applies on subsequent requests. Access also ends if the
+linked browser session expires or is revoked, or the operator loses admin
+access. For prepared changes, open the link from Codex in the admin site,
+check the details, and confirm in the admin
 session. The deadline is ten minutes for Premium and deactivation. Premium
 preparation accepts an explicit future timestamp and creates or extends the
 manual grant. Deactivation revokes the target's sessions.
