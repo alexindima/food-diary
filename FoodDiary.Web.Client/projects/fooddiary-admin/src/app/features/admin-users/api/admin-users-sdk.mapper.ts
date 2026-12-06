@@ -4,6 +4,7 @@ import type { AdminUserCreationHttpResponse } from '../../../shared/api/sdk/gene
 import type { AdminUserHttpResponse } from '../../../shared/api/sdk/generated/model/admin-user-http-response';
 import type { AdminUserLoginDeviceSummaryHttpResponse } from '../../../shared/api/sdk/generated/model/admin-user-login-device-summary-http-response';
 import type { AdminUserLoginEventHttpResponse } from '../../../shared/api/sdk/generated/model/admin-user-login-event-http-response';
+import type { AdminUserPremiumAccessHttpResponse } from '../../../shared/api/sdk/generated/model/admin-user-premium-access-http-response';
 import type { AdminUserPremiumGrantHttpResponse } from '../../../shared/api/sdk/generated/model/admin-user-premium-grant-http-response';
 import type { AdminUserRoleAuditEventHttpResponse } from '../../../shared/api/sdk/generated/model/admin-user-role-audit-event-http-response';
 import { requireSdkFields, sdkMaybe } from '../../../shared/api/sdk/sdk-response';
@@ -21,6 +22,7 @@ import type {
     AdminUserCreation,
     AdminUserLoginDeviceSummary,
     AdminUserLoginEvent,
+    AdminUserPremiumAccess,
     AdminUserPremiumGrant,
     AdminUserRoleAuditEvent,
 } from '../models/admin-user.models';
@@ -51,6 +53,25 @@ export function adminUserFromSdk(response: AdminUserHttpResponse): AdminUser {
         lastLoginAtUtc: optionalAdminUtcInstant(value.lastLoginAtUtc),
         lastActiveAtUtc: optionalAdminUtcInstant(value.lastActiveAtUtc),
         diaryActivity,
+        premiumAccess: sdkMaybe(value.premiumAccess, adminUserPremiumAccessFromSdk),
+    };
+}
+
+function adminUserPremiumAccessFromSdk(response: AdminUserPremiumAccessHttpResponse): AdminUserPremiumAccess {
+    const value = requireSdkFields(response, [
+        'hasSubscriptionAccess',
+        'hasRoleAccess',
+        'hasManualAccess',
+        'hasTrialAccess',
+        'hasTrialEnded',
+    ]);
+    return {
+        ...value,
+        subscriptionPeriodEndsAtUtc: optionalAdminUtcInstant(value.subscriptionPeriodEndsAtUtc) ?? null,
+        roleEndsAtUtc: optionalAdminUtcInstant(value.roleEndsAtUtc) ?? null,
+        manualGrantEndsAtUtc: optionalAdminUtcInstant(value.manualGrantEndsAtUtc) ?? null,
+        trialStartedAtUtc: optionalAdminUtcInstant(value.trialStartedAtUtc) ?? null,
+        trialEndsAtUtc: optionalAdminUtcInstant(value.trialEndsAtUtc) ?? null,
     };
 }
 

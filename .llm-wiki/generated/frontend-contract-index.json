@@ -4,7 +4,7 @@
     "components": 529,
     "componentsWithoutDirectSpecs": 131,
     "inputs": 1926,
-    "outputs": 579,
+    "outputs": 580,
     "apiCalls": 335,
     "templatesWithTranslations": 392,
     "translationKeys": 2514,
@@ -2062,7 +2062,12 @@
           "required": true
         }
       ],
-      "outputs": [],
+      "outputs": [
+        {
+          "name": "grantChanged",
+          "type": ""
+        }
+      ],
       "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-premium-grant.spec.ts"
     },
     {
@@ -29743,7 +29748,9 @@
       "inputsUsed": [
         "userId"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "grantChanged"
+      ]
     },
     {
       "component": "AdminUsersTableComponent",

@@ -59,7 +59,7 @@
         }}</a>
     </nav>
     @if (!account.deletedAt) {
-        <fd-admin-user-premium-grant [userId]="account.id" />
+        <fd-admin-user-premium-grant [userId]="account.id" (grantChanged)="reloadPremiumAccess()" />
     }
     <fd-ui-card>
         <div class="fd-grid fd-gap-lg">

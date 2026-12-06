@@ -42,6 +42,17 @@ public sealed class PresentationPayloadContractIntegrationTests(
             new RegisterHttpRequest(registeredEmail, "Password123!", "en"));
         registerResponse.EnsureSuccessStatusCode();
 
+        Guid registeredId;
+        DateTime trialStartedAt = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds()).UtcDateTime.AddHours(-1);
+        DateTime trialEndsAt = trialStartedAt.AddDays(7);
+        await using (AsyncServiceScope scope = testAuthFactory.Services.CreateAsyncScope()) {
+            FoodDiaryDbContext context = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+            User registered = await context.Users.SingleAsync(account => account.Email == registeredEmail);
+            registered.StartPremiumTrial(trialStartedAt, TimeSpan.FromDays(7));
+            registeredId = registered.Id.Value;
+            await context.SaveChangesAsync();
+        }
+
         client.DefaultRequestHeaders.Clear();
         client.DefaultRequestHeaders.Add(TestAuthenticationHandler.AuthenticateHeader, "true");
         client.DefaultRequestHeaders.Add(TestAuthenticationHandler.UserIdHeader, Guid.NewGuid().ToString());
@@ -55,6 +66,18 @@ public sealed class PresentationPayloadContractIntegrationTests(
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         await AssertPayloadSnapshotAsync("admin-users-list", actual);
+
+        JsonElement listed = json.RootElement.GetProperty("data").EnumerateArray().Single(user => user.GetProperty("id").GetGuid() == registeredId);
+        using HttpResponseMessage detailResponse = await client.GetAsync($"/api/v1/admin/users/{registeredId}");
+        detailResponse.EnsureSuccessStatusCode();
+        using var detail = JsonDocument.Parse(await detailResponse.Content.ReadAsStringAsync());
+        JsonElement premium = listed.GetProperty("premiumAccess");
+        Assert.Multiple(
+            () => Assert.True(premium.GetProperty("hasTrialAccess").GetBoolean()),
+            () => Assert.False(premium.GetProperty("hasRoleAccess").GetBoolean()),
+            () => Assert.Equal(trialStartedAt, premium.GetProperty("trialStartedAtUtc").GetDateTime()),
+            () => Assert.Equal(trialEndsAt, premium.GetProperty("trialEndsAtUtc").GetDateTime()),
+            () => Assert.True(JsonElement.DeepEquals(premium, detail.RootElement.GetProperty("premiumAccess"))));
     }
 
     [RequiresDockerFact]
@@ -531,6 +554,8 @@ public sealed class PresentationPayloadContractIntegrationTests(
             ["keys"] = ToJsonArray(root.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal)),
             ["dataCount"] = data.GetArrayLength(),
             ["firstUserKeys"] = ToJsonArray(firstUserKeys),
+            ["premiumAccessKeys"] = ToJsonArray(data[0].GetProperty("premiumAccess").EnumerateObject()
+                .Select(property => property.Name).Order(StringComparer.Ordinal)),
         };
     }
 

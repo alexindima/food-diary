@@ -9,12 +9,14 @@ using FoodDiary.Results;
 using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
+using FoodDiary.Modules.Admin.Application.Abstractions.Models;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Admin.Application.Queries.GetAdminUsers;
 
-public sealed class GetAdminUsersQueryHandler(ISender userReadService, IAdminUserDiaryActivityReader diaryActivity, TimeProvider clock)
+public sealed class GetAdminUsersQueryHandler(ISender userReadService, IAdminUserDiaryActivityReader diaryActivity,
+    IAdminUserPremiumAccessReader premiumAccess, TimeProvider clock)
     : IQueryHandler<GetAdminUsersQuery, Result<PagedResponse<AdminUserModel>>> {
     public async Task<Result<PagedResponse<AdminUserModel>>> Handle(
         GetAdminUsersQuery query,
@@ -22,9 +24,9 @@ public sealed class GetAdminUsersQueryHandler(ISender userReadService, IAdminUse
         int page = PaginationPolicy.NormalizePage(query.Page);
         int limit = PaginationPolicy.NormalizePageSizeOrDefault(query.Limit);
 
+        DateTime nowUtc = clock.GetUtcNow().UtcDateTime;
         UserAdministrationFilter? filter = query.Filter;
         if (query.FeedbackCandidatesOnly) {
-            DateTime nowUtc = clock.GetUtcNow().UtcDateTime;
             IReadOnlyList<UserId> candidateIds = await diaryActivity.GetFeedbackCandidateIdsAsync(
                 registeredSinceUtc: nowUtc.AddDays(-30), inactiveThroughUtc: nowUtc.AddDays(-7), minimumActiveDays: 2, cancellationToken);
             filter = (filter ?? new UserAdministrationFilter()) with { IncludedUserIds = candidateIds };
@@ -34,7 +36,14 @@ public sealed class GetAdminUsersQueryHandler(ISender userReadService, IAdminUse
             ? await userReadService.Send(new GetUsersForAdministrationQuery(Search: query.Search, Page: page, Limit: limit, Status: query.Status), cancellationToken)
             : await userReadService.Send(new GetFilteredUsersForAdministrationQuery(Search: query.Search, Page: page, Limit: limit, Status: query.Status, Filter: filter), cancellationToken);
         int totalPages = (int)Math.Ceiling(totalItems / (double)limit);
-        var response = new PagedResponse<AdminUserModel>([.. items.Select(AdminUserMappings.ToAdminModel)], page, limit, totalPages, totalItems);
+        if (items.Count == 0) {
+            return Result.Success(new PagedResponse<AdminUserModel>([], page, limit, totalPages, totalItems));
+        }
+
+        IReadOnlyDictionary<UserId, AdminUserPremiumAccessReadModel> snapshots = await premiumAccess.GetByUserIdsAsync(
+            [.. items.Select(user => new UserId(user.Id))], cancellationToken);
+        var response = new PagedResponse<AdminUserModel>([.. items.Select(user => user.ToAdminModelWithPremiumAccess(snapshots, nowUtc))],
+            page, limit, totalPages, totalItems);
         return Result.Success(response);
     }
 }

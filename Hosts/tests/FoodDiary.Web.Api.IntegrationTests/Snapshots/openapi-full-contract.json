@@ -25899,6 +25899,12 @@
           "Nullable": false
         },
         {
+          "Name": "premiumAccess",
+          "Required": false,
+          "Reference": "#/components/schemas/AdminUserPremiumAccessHttpResponse",
+          "Nullable": false
+        },
+        {
           "Name": "profileImage",
           "Required": false,
           "Type": "string",
@@ -26196,6 +26202,76 @@
           "Type": "integer",
           "Format": "int32",
           "Nullable": false
+        }
+      ]
+    },
+    {
+      "Name": "AdminUserPremiumAccessHttpResponse",
+      "Properties": [
+        {
+          "Name": "hasManualAccess",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "hasRoleAccess",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "hasSubscriptionAccess",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "hasTrialAccess",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "hasTrialEnded",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "manualGrantEndsAtUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": true
+        },
+        {
+          "Name": "roleEndsAtUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": true
+        },
+        {
+          "Name": "subscriptionPeriodEndsAtUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": true
+        },
+        {
+          "Name": "trialEndsAtUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": true
+        },
+        {
+          "Name": "trialStartedAtUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": true
         }
       ]
     },

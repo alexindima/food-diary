@@ -56,6 +56,7 @@ public static class ReadModelCompositionRegistration {
         services.AddScoped<IAdminDashboardMetricsReader, AdminDashboardMetricsReader>();
         services.AddScoped<IAdminRetentionReader, AdminRetentionReader>();
         services.AddScoped<IAdminUserDiaryActivityReader, AdminUserDiaryActivityReader>();
+        services.AddScoped<IAdminUserPremiumAccessReader, AdminUserPremiumAccessReader>();
         services.AddScoped<IAdminUserRoleAuditRepository, AdminUserRoleAuditRepository>();
         services.AddScoped<IAdminUserRoleAuditQuery>(static provider => provider.GetRequiredService<IAdminUserRoleAuditRepository>());
         services.AddScoped<IAdminBillingRepository, AdminBillingRepository>();

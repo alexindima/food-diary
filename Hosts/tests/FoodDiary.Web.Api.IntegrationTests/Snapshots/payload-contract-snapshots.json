@@ -45,6 +45,7 @@
       "latestWeightKg",
       "mondayCalories",
       "mustChangePassword",
+      "premiumAccess",
       "profileImage",
       "profileImageAssetId",
       "proteinTarget",
@@ -63,6 +64,18 @@
       "waterGoal",
       "wednesdayCalories",
       "weightKg"
+    ],
+    "premiumAccessKeys": [
+      "hasManualAccess",
+      "hasRoleAccess",
+      "hasSubscriptionAccess",
+      "hasTrialAccess",
+      "hasTrialEnded",
+      "manualGrantEndsAtUtc",
+      "roleEndsAtUtc",
+      "subscriptionPeriodEndsAtUtc",
+      "trialEndsAtUtc",
+      "trialStartedAtUtc"
     ]
   },
   "recipe-by-id": {

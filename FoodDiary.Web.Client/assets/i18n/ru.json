@@ -1858,6 +1858,29 @@
         "BRAND_SUBTITLE": "Админка"
     },
     "ADMIN_USER": {
+        "PREMIUM": {
+            "TITLE": "Премиум-доступ",
+            "ACCESS": "Текущий доступ",
+            "NO_ACCESS": "Нет активного доступа",
+            "SUBSCRIPTION": "Подписка",
+            "SUBSCRIPTION_UNTIL": "Подписка · период до {{date}}",
+            "SUBSCRIPTION_PERIOD_END": "Конец периода подписки (UTC)",
+            "MANUAL_UNTIL": "Ручной доступ до {{date}}",
+            "MANUAL_END": "Ручной доступ до (UTC)",
+            "ROLE": "Роль Premium",
+            "ROLE_PERMANENT": "Роль Premium · бессрочно",
+            "ROLE_UNTIL": "Роль Premium до {{date}}",
+            "PERMANENT": "Бессрочно",
+            "TRIAL": "Триал",
+            "TRIAL_UNTIL": "Триал до {{date}}",
+            "TRIAL_ENDED_ON": "Триал завершён {{date}}",
+            "TRIAL_ACTIVE": "Активен",
+            "TRIAL_ENDED": "Завершён",
+            "TRIAL_INACTIVE": "Неактивен",
+            "TRIAL_NOT_STARTED": "Не активирован",
+            "TRIAL_START": "Начало триала (UTC)",
+            "TRIAL_END": "Окончание триала (UTC)"
+        },
         "LIST": {
             "CREATE": "Создать пользователя",
             "SEARCH": "Поиск пользователей",

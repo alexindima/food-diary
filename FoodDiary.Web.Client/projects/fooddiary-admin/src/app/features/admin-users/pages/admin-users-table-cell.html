@@ -3,6 +3,12 @@
     {{ value.key | translate: value.params }}
 } @else if ('instant' in value) {
     {{ value.instant | adminUtcDateTime: value.format }}
+} @else if ('premium' in value) {
+    @if (value.premium.date; as date) {
+        {{ value.premium.key | translate: { date: (date | adminUtcDateTime: 'mediumDate') } }}
+    } @else {
+        {{ value.premium.key | translate }}
+    }
 } @else {
     {{ value.text }}
 }

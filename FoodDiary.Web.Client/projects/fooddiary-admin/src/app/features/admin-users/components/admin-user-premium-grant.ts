@@ -1,5 +1,5 @@
 import { formatDate } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField, FormRoot, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -33,6 +33,7 @@ const REASON_MAX_LENGTH = 500;
 })
 export class AdminUserPremiumGrantComponent {
     public readonly userId = input.required<AdminId<'user'>>();
+    public readonly grantChanged = output();
 
     private readonly users = inject(AdminUsersFacade);
     private readonly destroyRef = inject(DestroyRef);
@@ -129,6 +130,7 @@ export class AdminUserPremiumGrantComponent {
             if (!this.destroyRef.destroyed && this.grantOwner() === owner) {
                 this.grantResource.set(grant);
                 this.closeEditor();
+                this.grantChanged.emit();
             }
         } catch {
             if (!this.destroyRef.destroyed && this.grantOwner() === owner) {

@@ -20,7 +20,8 @@ public sealed class GetAdminUsersQueryHandlerTests {
         readService.Send(new GetUsersForAdministrationQuery(Search: "alex", Page: 1, Limit: 20, Status: UserAccountStatusFilter.Active), Arg.Any<CancellationToken>())
             .Returns((Array.Empty<UserAdminReadModel>(), 41));
         IAdminUserDiaryActivityReader diaryReader = Substitute.For<IAdminUserDiaryActivityReader>();
-        GetAdminUsersQueryHandler handler = new(readService, diaryReader, TimeProvider.System);
+        IAdminUserPremiumAccessReader premiumReader = Substitute.For<IAdminUserPremiumAccessReader>();
+        GetAdminUsersQueryHandler handler = new(readService, diaryReader, premiumReader, TimeProvider.System);
 
         Result<PagedResponse<AdminUserModel>> result = await handler.Handle(
             new GetAdminUsersQuery(0, 500, "alex", UserAccountStatusFilter.Active),
@@ -33,6 +34,7 @@ public sealed class GetAdminUsersQueryHandlerTests {
             () => Assert.Equal(3, response.TotalPages),
             () => Assert.Equal(41, response.TotalItems));
         Assert.Empty(diaryReader.ReceivedCalls());
+        Assert.Empty(premiumReader.ReceivedCalls());
     }
 
     [Fact]
@@ -49,7 +51,7 @@ public sealed class GetAdminUsersQueryHandlerTests {
         var expectedQuery = new GetFilteredUsersForAdministrationQuery("alex", 2, 20, UserAccountStatusFilter.All,
             filter with { IncludedUserIds = candidateIds });
         readService.Send(expectedQuery, CancellationToken.None).Returns((Array.Empty<UserAdminReadModel>(), 1));
-        var handler = new GetAdminUsersQueryHandler(readService, diaryReader, clock);
+        var handler = new GetAdminUsersQueryHandler(readService, diaryReader, Substitute.For<IAdminUserPremiumAccessReader>(), clock);
 
         Result<PagedResponse<AdminUserModel>> result = await handler.Handle(
             new GetAdminUsersQuery(2, 20, "alex", UserAccountStatusFilter.All, filter, FeedbackCandidatesOnly: true),

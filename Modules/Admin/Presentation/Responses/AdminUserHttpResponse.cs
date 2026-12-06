@@ -59,4 +59,6 @@ public sealed record AdminUserHttpResponse(
     public DateTime? LatestWeightDate { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AdminUserDiaryActivityHttpResponse? DiaryActivity { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AdminUserPremiumAccessHttpResponse? PremiumAccess { get; init; }
 }

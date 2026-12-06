@@ -60,4 +60,5 @@ public sealed record AdminUserModel(
     public double? LatestWeightKg { get; init; }
     public DateTime? LatestWeightDate { get; init; }
     public AdminUserDiaryActivity? DiaryActivity { get; init; }
+    public AdminUserPremiumAccessModel? PremiumAccess { get; init; }
 }

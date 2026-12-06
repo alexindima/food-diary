@@ -6,13 +6,13 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1862,
+    "candidateFields": 1869,
     "credential": 191,
     "identity": 231,
     "health": 836,
-    "financial": 178,
+    "financial": 185,
     "privateContent": 426,
-    "boundaryFiles": 253,
+    "boundaryFiles": 254,
     "potentialLoggingLeads": 1,
     "externalTransferLeads": 3
   },
@@ -1664,6 +1664,41 @@
     },
     {
       "category": "financial",
+      "name": "SubscriptionPeriodEndsAtUtc",
+      "type": "DateTime?",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminUserPremiumAccessReadModel.cs",
+      "line": 8
+    },
+    {
+      "category": "financial",
+      "name": "SubscriptionStatus",
+      "type": "string?",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminUserPremiumAccessReadModel.cs",
+      "line": 10
+    },
+    {
+      "category": "financial",
+      "name": "SubscriptionManagesRole",
+      "type": "bool",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminUserPremiumAccessReadModel.cs",
+      "line": 11
+    },
+    {
+      "category": "financial",
+      "name": "HasSubscriptionAccess",
+      "type": "bool",
+      "path": "Modules/Admin/Application/Models/AdminUserPremiumAccessModel.cs",
+      "line": 7
+    },
+    {
+      "category": "financial",
+      "name": "SubscriptionPeriodEndsAtUtc",
+      "type": "DateTime?",
+      "path": "Modules/Admin/Application/Models/AdminUserPremiumAccessModel.cs",
+      "line": 8
+    },
+    {
+      "category": "financial",
       "name": "HasSubscriptionAccess",
       "type": "bool",
       "path": "Modules/Admin/Contracts/Models/AdminMcpAccountSupportModel.cs",
@@ -1836,6 +1871,20 @@
       "type": "IReadOnlyList<AdminDashboardRevenuePointHttpResponse>",
       "path": "Modules/Admin/Presentation/Responses/AdminDashboardTrendHttpResponse.cs",
       "line": 4
+    },
+    {
+      "category": "financial",
+      "name": "HasSubscriptionAccess",
+      "type": "bool",
+      "path": "Modules/Admin/Presentation/Responses/AdminUserPremiumAccessHttpResponse.cs",
+      "line": 4
+    },
+    {
+      "category": "financial",
+      "name": "SubscriptionPeriodEndsAtUtc",
+      "type": "DateTime?",
+      "path": "Modules/Admin/Presentation/Responses/AdminUserPremiumAccessHttpResponse.cs",
+      "line": 5
     },
     {
       "category": "financial",
@@ -13420,6 +13469,13 @@
         "identity"
       ],
       "fieldCount": 3
+    },
+    {
+      "path": "Modules/Admin/Presentation/Responses/AdminUserPremiumAccessHttpResponse.cs",
+      "categories": [
+        "financial"
+      ],
+      "fieldCount": 2
     },
     {
       "path": "Modules/Admin/Presentation/Responses/AdminUserRoleAuditEventHttpResponse.cs",

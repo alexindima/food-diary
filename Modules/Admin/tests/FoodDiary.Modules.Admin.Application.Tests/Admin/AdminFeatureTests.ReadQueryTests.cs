@@ -66,7 +66,7 @@ public partial class AdminFeatureTests {
         repository.GetFilteredPagedReadModelsAsync("filtered", 2, 10, UserAccountStatusFilter.All, filter, cancellation.Token)
             .Returns((new[] { user.ToAdminReadModel() }, 31));
         var handler = new GetAdminUsersQueryHandler(RequestTestSender.Create(new GetFilteredUsersForAdministrationQueryHandler(repository), new GetUserForAdministrationQueryHandler(repository), new GetUsersForAdministrationQueryHandler(repository), new GetUserAdministrationSummaryQueryHandler(repository)),
-            Substitute.For<IAdminUserDiaryActivityReader>(), TimeProvider.System);
+            Substitute.For<IAdminUserDiaryActivityReader>(), EmptyPremiumReader(), TimeProvider.System);
         Result<PagedResponse<AdminUserModel>> result = await handler.Handle(new GetAdminUsersQuery(2, 10, "filtered", UserAccountStatusFilter.All, filter), cancellation.Token);
         ResultAssert.Success(result);
         AdminUserModel actual = Assert.Single(result.Value.Data);
@@ -371,7 +371,8 @@ public partial class AdminFeatureTests {
     [Fact]
     public async Task GetAdminUserQueryHandler_WithEmptyUserId_ReturnsValidationFailure() {
         User user = CreateUserWithRoles("admin@example.com", [RoleNames.Admin]);
-        var handler = new GetAdminUserQueryHandler(new InMemoryUserRepository(user, [RoleNames.Admin]), Substitute.For<IAdminUserDiaryActivityReader>());
+        var handler = new GetAdminUserQueryHandler(new InMemoryUserRepository(user, [RoleNames.Admin]),
+            Substitute.For<IAdminUserDiaryActivityReader>(), EmptyPremiumReader(), TimeProvider.System);
 
         Result<AdminUserModel> result = await handler.Handle(new GetAdminUserQuery(Guid.Empty), CancellationToken.None);
 
@@ -382,7 +383,8 @@ public partial class AdminFeatureTests {
     [Fact]
     public async Task GetAdminUserQueryHandler_WhenUserMissing_ReturnsNotFound() {
         User user = CreateUserWithRoles("admin@example.com", [RoleNames.Admin]);
-        var handler = new GetAdminUserQueryHandler(new InMemoryUserRepository(user, [RoleNames.Admin]), Substitute.For<IAdminUserDiaryActivityReader>());
+        var handler = new GetAdminUserQueryHandler(new InMemoryUserRepository(user, [RoleNames.Admin]),
+            Substitute.For<IAdminUserDiaryActivityReader>(), EmptyPremiumReader(), TimeProvider.System);
 
         Result<AdminUserModel> result = await handler.Handle(new GetAdminUserQuery(Guid.NewGuid()), CancellationToken.None);
 
@@ -400,7 +402,7 @@ public partial class AdminFeatureTests {
         IAdminUserDiaryActivityReader diaryReader = Substitute.For<IAdminUserDiaryActivityReader>();
         var diaryActivity = new AdminUserDiaryActivity(3, 2, recordedDate);
         diaryReader.GetAsync(user.Id, CancellationToken.None).Returns(diaryActivity);
-        var handler = new GetAdminUserQueryHandler(repository, diaryReader);
+        var handler = new GetAdminUserQueryHandler(repository, diaryReader, EmptyPremiumReader(), TimeProvider.System);
 
         Result<AdminUserModel> result = await handler.Handle(new GetAdminUserQuery(user.Id.Value), CancellationToken.None);
 
@@ -411,6 +413,13 @@ public partial class AdminFeatureTests {
         Assert.Equal(recordedDate, result.Value.LatestWeightDate);
         Assert.Equal(diaryActivity, result.Value.DiaryActivity);
         Assert.Contains(RoleNames.Admin, result.Value.Roles, StringComparer.Ordinal);
+    }
+
+    private static IAdminUserPremiumAccessReader EmptyPremiumReader() {
+        IAdminUserPremiumAccessReader reader = Substitute.For<IAdminUserPremiumAccessReader>();
+        reader.GetByUserIdsAsync(Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<UserId, AdminUserPremiumAccessReadModel>());
+        return reader;
     }
 
     [Fact]

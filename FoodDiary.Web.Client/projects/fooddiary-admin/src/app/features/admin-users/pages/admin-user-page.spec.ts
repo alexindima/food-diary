@@ -218,6 +218,38 @@ describe('AdminUserPageComponent avatars', () => {
     });
 });
 
+it('shows a subscription and the completed trial in Russian', async () => {
+    const { fixture } = await createContextAsync(usersService => {
+        usersService.getUser.mockReturnValueOnce(
+            of({
+                ...baseUser,
+                premiumAccess: {
+                    hasSubscriptionAccess: true,
+                    subscriptionPeriodEndsAtUtc: adminUtcInstant('2026-03-01T00:00:00Z'),
+                    hasRoleAccess: false,
+                    roleEndsAtUtc: null,
+                    hasManualAccess: false,
+                    manualGrantEndsAtUtc: null,
+                    hasTrialAccess: false,
+                    hasTrialEnded: true,
+                    trialStartedAtUtc: adminUtcInstant('2026-01-24T14:00:00Z'),
+                    trialEndsAtUtc: adminUtcInstant('2026-01-31T14:00:00Z'),
+                },
+            }),
+        );
+    });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('ru', ruCore);
+    await firstValueFrom(translate.use('ru'));
+    fixture.detectChanges();
+
+    expect(host(fixture).textContent).toContain('Премиум-доступ');
+    expect(detailField(fixture, 'Триал')).toBe('Завершён');
+    expect(detailField(fixture, 'Начало триала (UTC)')).toContain('2026');
+    expect(detailField(fixture, 'Окончание триала (UTC)')).toContain('2026');
+    expect(detailField(fixture, 'Конец периода подписки (UTC)')).toContain('2026');
+});
+
 describe('AdminUserPageComponent', () => {
     it.each([
         { mealCount: 5, activeDayCount: 2, lastMealAddedAtUtc: adminUtcInstant('2026-01-29T23:45:00Z') },

@@ -2640,6 +2640,14 @@
                     "mustChangePassword": {
                         "type": "boolean"
                     },
+                    "premiumAccess": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminUserPremiumAccessHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
                     "profileImage": {
                         "nullable": true,
                         "type": "string"
@@ -2844,6 +2852,52 @@
                     "totalPages": {
                         "format": "int32",
                         "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "AdminUserPremiumAccessHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "hasManualAccess": {
+                        "type": "boolean"
+                    },
+                    "hasRoleAccess": {
+                        "type": "boolean"
+                    },
+                    "hasSubscriptionAccess": {
+                        "type": "boolean"
+                    },
+                    "hasTrialAccess": {
+                        "type": "boolean"
+                    },
+                    "hasTrialEnded": {
+                        "type": "boolean"
+                    },
+                    "manualGrantEndsAtUtc": {
+                        "format": "date-time",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "roleEndsAtUtc": {
+                        "format": "date-time",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "subscriptionPeriodEndsAtUtc": {
+                        "format": "date-time",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "trialEndsAtUtc": {
+                        "format": "date-time",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "trialStartedAtUtc": {
+                        "format": "date-time",
+                        "nullable": true,
+                        "type": "string"
                     }
                 },
                 "type": "object"

@@ -1541,6 +1541,14 @@
       ],
       "reason": "ADR 0038: Admin-only no-tracking counts and last creation timestamp for retained meals, and an ID-only candidate selection across account state, foreground activity and diary activity. No diary content, credentials, entity materialization or writes."
     },
+    "FoodDiary.ReadModel.Composition/Admin/AdminUserPremiumAccessReader.cs": {
+      "module": "ReadModelComposition",
+      "capabilities": [
+        "entity:BillingSubscription",
+        "entity:User"
+      ],
+      "reason": "ADR 0038: Admin-only no-tracking projection of Premium dates, subscription status and billing role ownership for the requested user IDs. The left join retains accounts without subscriptions and projects no contact, payment or provider-account identifiers."
+    },
     "FoodDiary.ReadModel.Composition/Admin/AdminUserRoleAuditRepository.cs": {
       "module": "ReadModelComposition",
       "capabilities": [

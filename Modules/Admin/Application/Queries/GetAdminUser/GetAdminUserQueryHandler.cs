@@ -12,10 +12,12 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadLatestWeightEntry;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Models;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
+using FoodDiary.Modules.Admin.Application.Abstractions.Models;
 
 namespace FoodDiary.Modules.Admin.Application.Queries.GetAdminUser;
 
-public sealed class GetAdminUserQueryHandler(ISender userReadService, IAdminUserDiaryActivityReader diaryActivity)
+public sealed class GetAdminUserQueryHandler(ISender userReadService, IAdminUserDiaryActivityReader diaryActivity,
+    IAdminUserPremiumAccessReader premiumAccess, TimeProvider clock)
     : IQueryHandler<GetAdminUserQuery, Result<AdminUserModel>> {
     public async Task<Result<AdminUserModel>> Handle(
         GetAdminUserQuery query,
@@ -33,7 +35,8 @@ public sealed class GetAdminUserQueryHandler(ISender userReadService, IAdminUser
             return Result.Failure<AdminUserModel>(UserErrors.NotFound(userId));
         }
         WeightEntryModel? latestWeight = await userReadService.Send(new ReadLatestWeightEntryQuery(userId), cancellationToken);
-        return Result.Success(user.ToAdminModel() with {
+        IReadOnlyDictionary<UserId, AdminUserPremiumAccessReadModel> snapshots = await premiumAccess.GetByUserIdsAsync([userId], cancellationToken);
+        return Result.Success(user.ToAdminModelWithPremiumAccess(snapshots, clock.GetUtcNow().UtcDateTime) with {
             LatestWeightKg = latestWeight?.WeightKg,
             LatestWeightDate = latestWeight?.Date,
             DiaryActivity = await diaryActivity.GetAsync(userId, cancellationToken),

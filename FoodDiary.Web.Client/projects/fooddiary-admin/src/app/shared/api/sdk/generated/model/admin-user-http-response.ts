@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { AdminUserDiaryActivityHttpResponse } from './admin-user-diary-activity-http-response';
+import { AdminUserPremiumAccessHttpResponse } from './admin-user-premium-access-http-response';
 
 export interface AdminUserHttpResponse {
     activityLevel?: string;
@@ -47,6 +48,7 @@ export interface AdminUserHttpResponse {
     latestWeightKg?: number | null;
     mondayCalories?: number | null;
     mustChangePassword?: boolean;
+    premiumAccess?: AdminUserPremiumAccessHttpResponse | null;
     profileImage?: string | null;
     profileImageAssetId?: string | null;
     proteinTarget?: number | null;

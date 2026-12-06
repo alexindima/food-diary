@@ -1,4 +1,5 @@
-import type { AdminUser } from '../models/admin-user.models';
+import type { AdminUser, AdminUserPremiumAccess } from '../models/admin-user.models';
+import { adminTrialStatus } from './admin-user-premium-access';
 
 export type DetailField = {
     label: string;
@@ -107,6 +108,10 @@ export function buildAdminUserSections(currentUser: AdminUser, locale: string): 
             ],
         },
     ];
+    const access = currentUser.premiumAccess;
+    if (access !== null && access !== undefined) {
+        sections.splice(1, 0, premiumSection(access, locale));
+    }
     const activity = currentUser.diaryActivity;
     if (activity !== null && activity !== undefined) {
         const lastAdded = activity.lastMealAddedAtUtc;
@@ -126,6 +131,38 @@ export function buildAdminUserSections(currentUser: AdminUser, locale: string): 
         });
     }
     return sections;
+}
+
+function premiumSection(access: AdminUserPremiumAccess, locale: string): DetailSection {
+    const fields: DetailField[] = [];
+    if (access.hasSubscriptionAccess) {
+        fields.push({
+            label: 'ADMIN_USER.PREMIUM.SUBSCRIPTION_PERIOD_END',
+            value: dateTime(access.subscriptionPeriodEndsAtUtc, locale),
+        });
+    }
+    if (access.hasManualAccess) {
+        fields.push({ label: 'ADMIN_USER.PREMIUM.MANUAL_END', value: dateTime(access.manualGrantEndsAtUtc, locale) });
+    }
+    if (access.hasRoleAccess) {
+        fields.push({
+            label: 'ADMIN_USER.PREMIUM.ROLE',
+            ...(access.roleEndsAtUtc === null
+                ? { value: 'ADMIN_USER.PREMIUM.PERMANENT', translateValue: true }
+                : { value: dateTime(access.roleEndsAtUtc, locale) }),
+        });
+    }
+    if (fields.length === 0 && !access.hasTrialAccess) {
+        fields.push({ label: 'ADMIN_USER.PREMIUM.ACCESS', value: 'ADMIN_USER.PREMIUM.NO_ACCESS', translateValue: true });
+    }
+    fields.push({ label: 'ADMIN_USER.PREMIUM.TRIAL', value: adminTrialStatus(access), translateValue: true });
+    if (access.trialStartedAtUtc !== null) {
+        fields.push({ label: 'ADMIN_USER.PREMIUM.TRIAL_START', value: dateTime(access.trialStartedAtUtc, locale) });
+    }
+    if (access.trialEndsAtUtc !== null) {
+        fields.push({ label: 'ADMIN_USER.PREMIUM.TRIAL_END', value: dateTime(access.trialEndsAtUtc, locale) });
+    }
+    return { title: 'ADMIN_USER.PREMIUM.TITLE', fields };
 }
 
 function text(value: string | null | undefined): string {

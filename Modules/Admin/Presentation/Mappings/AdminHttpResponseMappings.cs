@@ -96,6 +96,11 @@ public static class AdminHttpResponseMappings {
                 DiaryActivity = model.DiaryActivity is { } activity
                     ? new AdminUserDiaryActivityHttpResponse(activity.MealCount, activity.ActiveDayCount, activity.LastMealAddedAtUtc)
                     : null,
+                PremiumAccess = model.PremiumAccess is { } premium
+                    ? new AdminUserPremiumAccessHttpResponse(premium.HasSubscriptionAccess, premium.SubscriptionPeriodEndsAtUtc,
+                        premium.HasRoleAccess, premium.RoleEndsAtUtc, premium.HasManualAccess, premium.ManualGrantEndsAtUtc,
+                        premium.HasTrialAccess, premium.HasTrialEnded, premium.TrialStartedAtUtc, premium.TrialEndsAtUtc)
+                    : null,
             };
         }
     }

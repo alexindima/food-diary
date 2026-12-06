@@ -1858,6 +1858,29 @@
         "BRAND_SUBTITLE": "Admin"
     },
     "ADMIN_USER": {
+        "PREMIUM": {
+            "TITLE": "Premium access",
+            "ACCESS": "Current access",
+            "NO_ACCESS": "No active access",
+            "SUBSCRIPTION": "Subscription",
+            "SUBSCRIPTION_UNTIL": "Subscription · period ends {{date}}",
+            "SUBSCRIPTION_PERIOD_END": "Subscription period ends (UTC)",
+            "MANUAL_UNTIL": "Manual access until {{date}}",
+            "MANUAL_END": "Manual access until (UTC)",
+            "ROLE": "Premium role",
+            "ROLE_PERMANENT": "Premium role · no expiry",
+            "ROLE_UNTIL": "Premium role until {{date}}",
+            "PERMANENT": "No expiry",
+            "TRIAL": "Trial",
+            "TRIAL_UNTIL": "Trial until {{date}}",
+            "TRIAL_ENDED_ON": "Trial ended {{date}}",
+            "TRIAL_ACTIVE": "Active",
+            "TRIAL_ENDED": "Ended",
+            "TRIAL_INACTIVE": "Inactive",
+            "TRIAL_NOT_STARTED": "Not started",
+            "TRIAL_START": "Trial started (UTC)",
+            "TRIAL_END": "Trial ends (UTC)"
+        },
         "LIST": {
             "CREATE": "Create user",
             "SEARCH": "Search users",

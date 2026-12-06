@@ -98,6 +98,10 @@ export class AdminUserPageComponent {
         this.loadVersion.update(version => version + 1);
     }
 
+    protected reloadPremiumAccess(): void {
+        this.userResource.reload();
+    }
+
     protected onAvatarError(userId: AdminUser['id'], url: string): void {
         const details = this.details();
         if (details?.account.id === userId && details.avatarUrl === url) {

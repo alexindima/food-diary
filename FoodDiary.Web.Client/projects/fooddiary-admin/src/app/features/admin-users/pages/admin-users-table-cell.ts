@@ -3,10 +3,15 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import type { AdminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
+import { type AdminPremiumLabel, summarizeAdminPremiumAccess } from '../lib/admin-user-premium-access';
 import type { AdminUser } from '../models/admin-user.models';
 import type { AdminUsersColumnId } from '../models/admin-users-table.models';
 
-type Cell = { text: string } | { key: string; params?: { id: number } } | { instant: AdminUtcInstant; format: 'medium' | 'mediumDate' };
+type Cell =
+    | { text: string }
+    | { key: string; params?: { id: number } }
+    | { instant: AdminUtcInstant; format: 'medium' | 'mediumDate' }
+    | { premium: AdminPremiumLabel };
 
 @Component({
     selector: 'td[fdAdminUsersColumn]',
@@ -30,6 +35,9 @@ export class AdminUsersTableCellComponent {
             case 'roles': {
                 return textCell(user.roles.join(', '));
             }
+            case 'premium': {
+                return premiumCell(user.premiumAccess);
+            }
             case 'lastLogin': {
                 return utcCell(user.lastLoginAtUtc);
             }
@@ -44,6 +52,10 @@ export class AdminUsersTableCellComponent {
             }
         }
     });
+}
+
+function premiumCell(access: AdminUser['premiumAccess']): Cell {
+    return access === null || access === undefined ? { text: '—' } : { premium: summarizeAdminPremiumAccess(access) };
 }
 
 function accountCell(user: AdminUser): Cell {

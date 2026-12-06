@@ -5,6 +5,19 @@ export type AdminUserPremiumGrant = {
     reason: string;
 };
 
+export type AdminUserPremiumAccess = {
+    hasSubscriptionAccess: boolean;
+    subscriptionPeriodEndsAtUtc: AdminUtcInstant | null;
+    hasRoleAccess: boolean;
+    roleEndsAtUtc: AdminUtcInstant | null;
+    hasManualAccess: boolean;
+    manualGrantEndsAtUtc: AdminUtcInstant | null;
+    hasTrialAccess: boolean;
+    hasTrialEnded: boolean;
+    trialStartedAtUtc: AdminUtcInstant | null;
+    trialEndsAtUtc: AdminUtcInstant | null;
+};
+
 export type AdminUserDiaryActivity = {
     mealCount: number;
     activeDayCount: number;
@@ -63,6 +76,7 @@ export type AdminUser = {
     lastLoginAtUtc?: AdminUtcInstant | null;
     lastActiveAtUtc?: AdminUtcInstant | null;
     diaryActivity?: AdminUserDiaryActivity | null;
+    premiumAccess?: AdminUserPremiumAccess | null;
     roles: string[];
     aiInputTokenLimit?: number;
     aiOutputTokenLimit?: number;

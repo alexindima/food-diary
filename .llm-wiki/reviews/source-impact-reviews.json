@@ -440,14 +440,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "cbf71b7ad5704d2d26f42edf7e51619d98805a36a70bb7569d7b8b7763e1bd0c",
-          "reviewReason": "Admin table endpoints gained optional Sort parameters. Accounts and Login Activity now document a maximum length of 64 for their existing finite sort enums. Every allowed enum value already fits the limit. The API export, SDK, and compact snapshots were regenerated. The compatibility workflow remains applicable without a content change."
+          "sha256": "725134f410a2d098be198fc694028309c41c4e843ce9374df327db3481a15856",
+          "reviewReason": "AdminUserHttpResponse adds the optional premiumAccess object. The real OpenAPI export, normal PostgreSQL payload snapshot assertions and compatibility check verify additive wire behavior. Existing operations, statuses and compatibility policy are unchanged."
         }
       ],
-      "reason": "Admin table endpoints gained optional Sort parameters. Accounts and Login Activity now document a maximum length of 64 for their existing finite sort enums. Every allowed enum value already fits the limit. The API export, SDK, and compact snapshots were regenerated. The compatibility workflow remains applicable without a content change.",
+      "reason": "AdminUserHttpResponse adds the optional premiumAccess object. The real OpenAPI export, normal PostgreSQL payload snapshot assertions and compatibility check verify additive wire behavior. Existing operations, statuses and compatibility policy are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "37c4c879b1732edf46c54ab74b636fdf82a115ca",
-      "reviewedAtUtc": "2026-12-06T15:33:23.3988467Z"
+      "gitHead": "4bc5546126a417d4e82956128505c2d7d5396389",
+      "reviewedAtUtc": "2026-12-06T20:12:13.4419503Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
