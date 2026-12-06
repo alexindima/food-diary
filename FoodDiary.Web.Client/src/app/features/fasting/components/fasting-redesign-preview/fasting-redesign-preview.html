@@ -60,15 +60,15 @@
                 <div class="fasting-redesign__timeline-labels">
                     <span
                         ><small>{{ 'FASTING.REDESIGN.START' | translate }}</small
-                        ><strong>{{ activeSession.startedAtUtc | date: 'HH:mm' }}</strong></span
+                        ><strong>{{ activeSession.startedAtUtc | userDateTime: 'HH:mm' }}</strong></span
                     >
                     <span class="fasting-redesign__timeline-current"
                         ><small>{{ 'FASTING.REDESIGN.NOW' | translate }}</small
-                        ><strong>{{ now() | date: 'HH:mm' }}</strong></span
+                        ><strong>{{ now() | userDateTime: 'HH:mm' }}</strong></span
                     >
                     <span
                         ><small>{{ (nextPhaseLabelKey() ? 'FASTING.REDESIGN.PHASE_CHANGE' : 'FASTING.REDESIGN.END') | translate }}</small
-                        ><strong>{{ targetAt() | date: 'HH:mm' }}</strong></span
+                        ><strong>{{ targetAt() | userDateTime: 'HH:mm' }}</strong></span
                     >
                 </div>
                 <div
@@ -217,7 +217,7 @@
                             (click)="sessionDetailsRequested.emit(item)"
                         >
                             <span class="fasting-redesign__history-session">
-                                <strong>{{ item.startedAtUtc | date: 'd MMMM y, HH:mm' : undefined : currentLocale() }}</strong>
+                                <strong>{{ item.startedAtUtc | userDateTime: 'd MMMM y, HH:mm' : currentLocale() }}</strong>
                                 <span aria-hidden="true">&middot;</span>
                                 <span>{{ historyTypeLabelKey(item) | translate }} &middot; {{ historyProtocolLabel(item) }}</span>
                             </span>

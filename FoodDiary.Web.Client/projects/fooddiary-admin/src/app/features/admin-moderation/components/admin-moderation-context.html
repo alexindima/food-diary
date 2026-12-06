@@ -11,7 +11,7 @@
     @if (report().reviewedByUserId; as reviewer) {
         <p>
             {{ 'ADMIN_MODERATION.REVIEWED_BY' | translate }}: <a [routerLink]="['/users', reviewer]">{{ reviewer }}</a> ·
-            {{ report().reviewedAtUtc | date: 'medium' }}
+            {{ report().reviewedAtUtc | adminUtcDateTime: 'medium' }}
         </p>
         <p>{{ report().adminNote }}</p>
     } @else {

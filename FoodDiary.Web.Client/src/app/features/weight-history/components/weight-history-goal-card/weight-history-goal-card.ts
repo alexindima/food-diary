@@ -62,10 +62,10 @@ export class WeightHistoryGoalCardComponent {
 
         const language = resolveTranslateLanguage(this.translateService);
         const dateOptions = { day: 'numeric', month: 'short', year: 'numeric' } as const;
-        const startDate = formatDateValue(goal.startedAtUtc, language, dateOptions);
-        const endDate = formatDateValue(goal.endedAtUtc, language, dateOptions);
+        const startDateLabel = formatDateValue(goal.startedAtUtc, language, dateOptions);
+        const endDateLabel = formatDateValue(goal.endedAtUtc, language, dateOptions);
         const change = goal.endWeightKg === null ? null : goal.endWeightKg - goal.startWeightKg;
-        return { ...goal, startDate, endDate, change };
+        return { ...goal, startDateLabel, endDateLabel, change };
     });
     protected readonly progress = computed(() => {
         const current = this.currentWeight();

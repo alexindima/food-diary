@@ -6,6 +6,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminDashboardService } from '../api/admin-dashboard.service';
 import { AdminDashboardContentComponent } from '../components/admin-dashboard-content';
 import { AdminDashboardFacade } from '../lib/admin-dashboard.facade';
@@ -13,11 +14,11 @@ import type { AdminDashboardOverview } from '../models/admin-dashboard-overview.
 import { AdminDashboardComponent } from './admin-dashboard';
 
 const overview: AdminDashboardOverview = {
-    fromUtc: '2026-09-01T00:00:00Z',
+    fromUtc: adminUtcInstant('2026-09-01T00:00:00Z'),
     toUtc: '2026-09-08T00:00:00Z',
     interval: 'day',
     period: {
-        fromUtc: '2026-09-01T00:00:00Z',
+        fromUtc: adminUtcInstant('2026-09-01T00:00:00Z'),
         toUtc: '2026-09-08T00:00:00Z',
         metrics: { registrations: 4, payingUsers: 2, aiTokens: 800, trend: [] },
         currencies: [],

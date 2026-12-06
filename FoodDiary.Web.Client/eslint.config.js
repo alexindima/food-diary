@@ -17,6 +17,7 @@ import unicornPlugin from 'eslint-plugin-unicorn';
 
 import templateComplexityBaseline from './eslint.template-complexity-baseline.json' with { type: 'json' };
 import noUnconditionalSmoothScroll from './eslint-rules/no-unconditional-smooth-scroll.js';
+import requireDateDisplayPipe from './eslint-rules/require-date-display-pipe.js';
 import { restrictImports, scopedImportRestrictions } from './scripts/scoped-import-restrictions.mjs';
 
 const securityRecommendedRules = Object.fromEntries(
@@ -849,6 +850,7 @@ const fdUiDisabledReasonRule = {
 
 const localTemplatePlugin = {
     rules: {
+        'require-date-display-pipe': requireDateDisplayPipe,
         'no-mojibake': noMojibakeRule,
         'no-component-file-suffix': noComponentFileSuffixRule,
         'action-oriented-event-handlers': actionOrientedTemplateEventHandlersRule,
@@ -2808,6 +2810,14 @@ export default [
             'local/no-label-wrapped-control': 'error',
             'local/form-requires-form-root': 'error',
         },
+    },
+    {
+        files: ['src/app/**/*.html'],
+        rules: { 'local/require-date-display-pipe': ['error', 'diary'] },
+    },
+    {
+        files: ['projects/fooddiary-admin/src/app/**/*.html'],
+        rules: { 'local/require-date-display-pipe': ['error', 'admin'] },
     },
     // Angular ESLint 22.2 exposes control-flow complexity that the previous
     // duplicated compiler instances missed. Keep the default limit of five for

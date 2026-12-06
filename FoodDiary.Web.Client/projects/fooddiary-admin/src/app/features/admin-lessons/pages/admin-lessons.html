@@ -83,7 +83,7 @@
                             <td>{{ lesson.sortOrder }}</td>
                             <td>{{ `ADMIN_LESSONS.PUBLICATION.${lesson.isPublished ?? true}` | translate }}</td>
                             <td>{{ lesson.completedCount ?? 0 }}</td>
-                            <td class="lesson-updated">{{ lesson.modifiedOnUtc || lesson.createdOnUtc }}</td>
+                            <td class="lesson-updated">{{ lesson.modifiedOnUtc || lesson.createdOnUtc | adminUtcDateTime: 'medium' }}</td>
                             <td>
                                 <div class="actions fd-row fd-gap-xs">
                                     <fd-ui-button type="button" variant="secondary" (click)="openEdit(lesson)">Edit</fd-ui-button>

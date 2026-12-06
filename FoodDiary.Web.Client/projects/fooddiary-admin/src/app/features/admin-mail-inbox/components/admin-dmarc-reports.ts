@@ -1,9 +1,9 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiDialogService } from 'fd-ui-kit';
 
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { AdminMailMessageDialogComponent } from '../dialogs/admin-mail-message-dialog';
 import type { AdminDmarcView } from '../lib/admin-dmarc-loader';
 import { DMARC_MAILBOX } from '../lib/admin-mail-inbox-preferences';
@@ -11,7 +11,7 @@ import type { AdminMailInboxMessageSummary } from '../models/admin-mail-inbox.da
 
 @Component({
     selector: 'fd-admin-dmarc-reports',
-    imports: [DatePipe, RouterLink, TranslatePipe, FdUiButtonComponent],
+    imports: [AdminUtcDateTimePipe, RouterLink, TranslatePipe, FdUiButtonComponent],
     templateUrl: './admin-dmarc-reports.html',
     styleUrl: './admin-dmarc-reports.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

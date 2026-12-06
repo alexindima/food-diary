@@ -4,6 +4,7 @@ import { ActivatedRouteSnapshot, DefaultUrlSerializer, Router, RouterStateSnapsh
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AdminAuthService } from '../features/admin-auth/contracts/admin-session';
+import { AdminLocalizationService } from '../shared/i18n/admin-localization.service';
 import { adminAuthGuard } from './admin-auth.guard';
 
 let authService: {
@@ -12,6 +13,7 @@ let authService: {
     isAdmin: ReturnType<typeof vi.fn>;
     tryUpgradeToAdminAsync: ReturnType<typeof vi.fn>;
     getUserId: ReturnType<typeof vi.fn>;
+    getUserLanguage: ReturnType<typeof vi.fn>;
     ssoRateLimited: ReturnType<typeof signal<boolean>>;
     sessionUnavailable: ReturnType<typeof signal<boolean>>;
 };
@@ -19,6 +21,7 @@ let router: {
     createUrlTree: ReturnType<typeof vi.fn>;
     parseUrl: ReturnType<typeof vi.fn>;
 };
+let applyLanguageAsync: ReturnType<typeof vi.fn>;
 let route: ActivatedRouteSnapshot;
 let state: RouterStateSnapshot;
 
@@ -29,11 +32,13 @@ beforeEach(() => {
         isAdmin: vi.fn(),
         tryUpgradeToAdminAsync: vi.fn(),
         getUserId: vi.fn(),
+        getUserLanguage: vi.fn(),
         ssoRateLimited: signal(false),
         sessionUnavailable: signal(false),
     };
     authService.applySsoFromQueryAsync.mockResolvedValue(void 0);
     authService.tryUpgradeToAdminAsync.mockResolvedValue(false);
+    applyLanguageAsync = vi.fn().mockResolvedValue(undefined);
 
     router = {
         createUrlTree: vi.fn(),
@@ -44,6 +49,7 @@ beforeEach(() => {
     TestBed.configureTestingModule({
         providers: [
             { provide: AdminAuthService, useValue: authService },
+            { provide: AdminLocalizationService, useValue: { applyLanguageAsync } },
             { provide: Router, useValue: router },
         ],
     });
@@ -83,11 +89,13 @@ describe('adminAuthGuard', () => {
     it('should allow authenticated admin', async () => {
         authService.isAuthenticated.mockReturnValue(true);
         authService.isAdmin.mockReturnValue(true);
+        authService.getUserLanguage.mockReturnValue('ru');
 
         const result = await TestBed.runInInjectionContext(async () => adminAuthGuard(route, state));
 
         expect(result).toBe(true);
         expect(authService.applySsoFromQueryAsync).toHaveBeenCalled();
+        expect(applyLanguageAsync).toHaveBeenCalledExactlyOnceWith('ru');
     });
 
     it('tries diary SSO for a missing administrative cookie', async () => {

@@ -44,7 +44,7 @@
                                 @if (task.dueAtUtc) {
                                     <span class="fd-ui-caption">
                                         {{ 'CLIENT_TASKS.DUE' | translate }}
-                                        {{ task.dueAtUtc | localizedDate: 'mediumDate' : undefined : locale() }}
+                                        {{ task.dueAtUtc | userDateTime: 'mediumDate' : locale() }}
                                         @if (task.isOverdue) {
                                             · {{ 'CLIENT_TASKS.OVERDUE' | translate }}
                                         }
@@ -133,7 +133,7 @@
                                         }
                                     </span>
                                     <span class="recommendations-page__date fd-ui-caption">
-                                        {{ recommendation.createdAtUtc | localizedDate: 'mediumDate' : undefined : locale() }}
+                                        {{ recommendation.createdAtUtc | userDateTime: 'mediumDate' : locale() }}
                                     </span>
                                 </div>
                                 <span class="recommendations-page__status fd-ui-pill fd-ui-pill--compact fd-ui-caption">

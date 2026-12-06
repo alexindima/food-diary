@@ -4,7 +4,7 @@
         <h1 class="fd-page-title">{{ 'ADMIN_NAV.ACCOUNTS' | translate }}</h1>
         <p class="fd-page-subtitle">{{ 'ADMIN_SUBTITLE.ACCOUNTS' | translate }}</p>
     </div>
-    <fd-ui-button type="button" (click)="openCreate()">Create user</fd-ui-button>
+    <fd-ui-button type="button" (click)="openCreate()">{{ 'ADMIN_USER.LIST.CREATE' | translate }}</fd-ui-button>
 </header>
 <div class="admin-users fd-grid fd-gap-md">
     <div class="admin-filter-bar">
@@ -15,9 +15,23 @@
             [periodFrom]="from()"
             [periodTo]="to()"
         />
-        <fd-ui-input label="Search users" placeholder="Email or username" [value]="draftSearch()" (valueChange)="onSearchChange($event)" />
+        <fd-ui-input
+            [label]="'ADMIN_USER.LIST.SEARCH' | translate"
+            [placeholder]="'ADMIN_USER.LIST.SEARCH_PLACEHOLDER' | translate"
+            [value]="draftSearch()"
+            (valueChange)="onSearchChange($event)"
+        />
 
-        <fd-ui-select label="User status" [options]="statusOptions" [value]="draftStatus()" (valueChange)="onStatusChange($event)" />
+        <fd-ui-select
+            [label]="'ADMIN_USER.LIST.STATUS' | translate"
+            [options]="[
+                { value: 'active', label: ('ADMIN_USER.LIST.ACTIVE' | translate) },
+                { value: 'inactive', label: ('ADMIN_USER.LIST.INACTIVE' | translate) },
+                { value: 'deleted', label: ('ADMIN_USER.LIST.DELETED' | translate) },
+            ]"
+            [value]="draftStatus()"
+            (valueChange)="onStatusChange($event)"
+        />
 
         <fd-ui-input
             [label]="'ADMIN_USER.ROLES' | translate"
@@ -58,7 +72,7 @@
     </div>
 
     @if (isLoading()) {
-        <p>Loading users...</p>
+        <p>{{ 'ADMIN_USER.LIST.LOADING' | translate }}</p>
     } @else if (loadFailed()) {
         <fd-admin-load-error (retry)="loadUsers()" />
     } @else {

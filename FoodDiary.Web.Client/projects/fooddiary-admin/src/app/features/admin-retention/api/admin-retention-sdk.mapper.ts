@@ -2,6 +2,7 @@ import type { AdminRetentionCohortHttpResponse } from '../../../shared/api/sdk/g
 import type { AdminRetentionDayHttpResponse } from '../../../shared/api/sdk/generated/model/admin-retention-day-http-response';
 import type { AdminRetentionReportHttpResponse } from '../../../shared/api/sdk/generated/model/admin-retention-report-http-response';
 import { requireSdkFields } from '../../../shared/api/sdk/sdk-response';
+import { adminCalendarDate, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import type { AdminRetentionCohort, AdminRetentionReport } from '../models/admin-retention';
 
 export function adminRetentionReportFromSdk(response: AdminRetentionReportHttpResponse): AdminRetentionReport {
@@ -18,6 +19,7 @@ export function adminRetentionReportFromSdk(response: AdminRetentionReportHttpRe
     ]);
     return {
         ...value,
+        asOfUtc: adminUtcInstant(value.asOfUtc),
         cohorts: value.cohorts.map(item => adminRetentionCohortFromSdk(item)),
         activityByDay: value.activityByDay.map(item => adminRetentionDayFromSdk(item)),
     };
@@ -27,6 +29,7 @@ export function adminRetentionCohortFromSdk(response: AdminRetentionCohortHttpRe
     const value = requireSdkFields(response, ['date', 'registered']);
     return {
         ...value,
+        date: adminCalendarDate(value.date),
         activatedWithinSevenDays: value.activatedWithinSevenDays ?? null,
         day1: value.day1 ?? null,
         day7: value.day7 ?? null,
@@ -34,11 +37,7 @@ export function adminRetentionCohortFromSdk(response: AdminRetentionCohortHttpRe
     };
 }
 
-export function adminRetentionDayFromSdk(response: AdminRetentionDayHttpResponse): {
-    date: string;
-    activeUsers: number;
-    mealEntries: number;
-} {
+export function adminRetentionDayFromSdk(response: AdminRetentionDayHttpResponse): AdminRetentionReport['activityByDay'][number] {
     const value = requireSdkFields(response, ['date', 'activeUsers', 'mealEntries']);
-    return { ...value };
+    return { ...value, date: adminCalendarDate(value.date) };
 }

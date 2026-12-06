@@ -8,7 +8,7 @@ import type { ClientSummary, DietologistPermissions } from '../../../../../share
 import type { DietologistClientGoals, DietologistRecommendation } from '../../../../../shared/models/dietologist.data';
 import type { FastingSession } from '../../../../../shared/models/fasting.data';
 import type { Meal, MealItem, MealItemResponseDto, MealResponseDto } from '../../../../../shared/models/meal.data';
-import { utcInstant } from '../../../../../shared/models/semantics/date-value';
+import { type CalendarDate, calendarDate, type UtcInstant, utcInstant } from '../../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
 import { type ClientValueFormatting, DEFAULT_CLIENT_VALUE_FORMATTING, formatClientHeight } from '../../../lib/client-value-formatting';
 import type { DietologistDashboardSnapshot } from '../../../lib/dietologist-dashboard.data';
@@ -55,14 +55,14 @@ export type ClientProfileDetail = {
 export type ClientMealView = {
     id: string;
     title: string;
-    date: string;
+    date: UtcInstant;
     calories: string;
     macros: string;
     itemSummary: string;
 };
 
 export type ClientBodyMeasurementView = {
-    date: string;
+    date: CalendarDate;
     value: string;
     delta: string | null;
 };
@@ -76,7 +76,7 @@ export type ClientHydrationView = {
 export type ClientFastingView = {
     status: string;
     protocol: string;
-    startedAtUtc: string;
+    startedAtUtc: UtcInstant;
     plannedDuration: string;
     checkInSummary: string | null;
 };
@@ -84,7 +84,7 @@ export type ClientFastingView = {
 export type ClientRecommendationView = {
     id: string;
     text: string;
-    createdAtUtc: string;
+    createdAtUtc: UtcInstant;
     statusKey: string;
 };
 
@@ -314,7 +314,7 @@ export function buildWeightView(
     }
 
     return {
-        date: snapshot.weight.latest.date,
+        date: calendarDate(snapshot.weight.latest.date),
         value: formatMeasurement(snapshot.weight.latest.weightKg, system, 'weight', formatting),
         delta: formatMeasurementDelta(
             { current: snapshot.weight.latest.weightKg, previous: snapshot.weight.previous?.weightKg },
@@ -335,7 +335,7 @@ export function buildWaistView(
     }
 
     return {
-        date: snapshot.waist.latest.date,
+        date: calendarDate(snapshot.waist.latest.date),
         value: formatMeasurement(snapshot.waist.latest.circumferenceCm, system, 'length', formatting),
         delta: formatMeasurementDelta(
             { current: snapshot.waist.latest.circumferenceCm, previous: snapshot.waist.previous?.circumferenceCm },

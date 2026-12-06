@@ -27,7 +27,7 @@
                 <tbody>
                     @for (event of events(); track event.id) {
                         <tr>
-                            <td>{{ event.loggedInAtUtc | date: 'medium' }}</td>
+                            <td>{{ event.loggedInAtUtc | adminUtcDateTime: 'medium' }}</td>
                             <td>
                                 <a queryParamsHandling="preserve" [routerLink]="['/users', event.userId]">{{ event.userEmail }}</a>
                             </td>

@@ -8,12 +8,12 @@ import {
     type FdUiLineChartReferenceLine,
 } from 'fd-ui-kit';
 
+import { CalendarDatePipe } from '../../../../shared/i18n/calendar-date.pipe';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
-import { LocalizedDatePipe } from '../../../../shared/i18n/localized-date.pipe';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
-import { parseCalendarDateUtc } from '../../../../shared/lib/local-date.utils';
 import { MeasurementUnitPipe, MeasurementValuePipe } from '../../../../shared/measurements/measurement-display.pipe';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
+import { optionalCalendarDate } from '../../../../shared/models/semantics/date-value';
 import type { WaistHistoryChartPoint } from '../../lib/waist-history-chart.mapper';
 
 @Component({
@@ -26,7 +26,7 @@ import type { WaistHistoryChartPoint } from '../../lib/waist-history-chart.mappe
         MeasurementUnitPipe,
         MeasurementValuePipe,
         LocalizedNumberPipe,
-        LocalizedDatePipe,
+        CalendarDatePipe,
         TranslatePipe,
     ],
     templateUrl: './waist-history-chart-card.html',
@@ -37,7 +37,7 @@ export class WaistHistoryChartCardComponent {
     protected readonly locale = injectCurrentLanguage();
     public readonly latestValue = input<number | null>(null);
     public readonly latestDate = input<string | null>(null);
-    protected readonly latestCalendarDate = computed(() => parseCalendarDateUtc(this.latestDate()));
+    protected readonly latestCalendarDate = computed(() => optionalCalendarDate(this.latestDate()));
     public readonly addEntry = output();
     public readonly showLatest = output();
     protected readonly measurements = inject(MeasurementSystemService);

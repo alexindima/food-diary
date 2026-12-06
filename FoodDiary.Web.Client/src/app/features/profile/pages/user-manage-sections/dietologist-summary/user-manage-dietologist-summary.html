@@ -4,9 +4,9 @@
         <div class="user-manage__dietologist-label">{{ label.key | translate: label.params }}</div>
         @if (isDietologistConnected()) {
             <div class="user-manage__dietologist-info-list fd-stack fd-gap-xxs">
-                @if (formatDate(dietologistRelationship()?.acceptedAtUtc); as acceptedDate) {
+                @if (formatDate(dietologistRelationship()?.acceptedAtUtc); as acceptedDateLabel) {
                     <div class="user-manage__dietologist-info-row">
-                        {{ 'USER_MANAGE.DIETOLOGIST_CONNECTED_DATE' | translate: { date: acceptedDate } }}
+                        {{ 'USER_MANAGE.DIETOLOGIST_CONNECTED_DATE' | translate: { date: acceptedDateLabel } }}
                     </div>
                 }
                 <div class="user-manage__dietologist-hint">{{ 'USER_MANAGE.DIETOLOGIST_CONNECTED_HINT' | translate }}</div>
@@ -56,7 +56,9 @@
             </span>
         </div>
     }
-    @if (isDietologistPending() && formatDate(dietologistRelationship()?.expiresAtUtc); as expiresDate) {
-        <div class="user-manage__dietologist-meta">{{ 'USER_MANAGE.DIETOLOGIST_PENDING_EXPIRES' | translate: { date: expiresDate } }}</div>
+    @if (isDietologistPending() && formatDate(dietologistRelationship()?.expiresAtUtc); as expiresDateLabel) {
+        <div class="user-manage__dietologist-meta">
+            {{ 'USER_MANAGE.DIETOLOGIST_PENDING_EXPIRES' | translate: { date: expiresDateLabel } }}
+        </div>
     }
 </div>

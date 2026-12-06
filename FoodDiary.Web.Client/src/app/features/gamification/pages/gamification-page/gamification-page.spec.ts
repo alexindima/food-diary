@@ -13,6 +13,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { GamificationFacade } from '../../lib/gamification.facade';
 import type { Badge, GamificationData } from '../../models/gamification.data';
 import { GamificationPageComponent } from './gamification-page';
@@ -30,16 +31,23 @@ const ROUTE_BADGES: Badge[] = [
         category: 'streak',
         threshold: CURRENT_STREAK,
         isEarned: true,
-        earnedAtUtc: '2026-05-01T12:00:00Z',
+        earnedAtUtc: utcInstant('2026-05-01T12:00:00Z'),
     },
     {
         key: 'meals_12',
         category: 'meals',
         threshold: LONGEST_STREAK,
         isEarned: true,
-        earnedAtUtc: '2026-05-02T12:00:00Z',
+        earnedAtUtc: utcInstant('2026-05-02T12:00:00Z'),
     },
-    { key: 'academy_articles_1', category: 'academy', threshold: 1, isEarned: true, icon: 'school', earnedAtUtc: '2026-05-03T12:00:00Z' },
+    {
+        key: 'academy_articles_1',
+        category: 'academy',
+        threshold: 1,
+        isEarned: true,
+        icon: 'school',
+        earnedAtUtc: utcInstant('2026-05-03T12:00:00Z'),
+    },
 ];
 const PROGRESS: GamificationData = {
     currentStreak: CURRENT_STREAK,

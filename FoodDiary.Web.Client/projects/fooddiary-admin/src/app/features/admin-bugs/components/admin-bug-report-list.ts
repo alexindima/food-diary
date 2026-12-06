@@ -1,15 +1,15 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { safeReportPullRequestUrl } from '../lib/admin-bug-presentation';
-import type { AdminBugReportPage } from '../models/admin-bug-report';
+import type { AdminBugReport, AdminBugReportPage } from '../models/admin-bug-report';
 import { AdminAuditStatusComponent } from './admin-audit-status';
 import { AdminBugReportCardComponent } from './admin-bug-report-card';
 
 @Component({
     selector: 'fd-admin-bug-report-list',
-    imports: [DatePipe, TranslatePipe, AdminAuditStatusComponent, AdminBugReportCardComponent],
+    imports: [AdminUtcDateTimePipe, TranslatePipe, AdminAuditStatusComponent, AdminBugReportCardComponent],
     templateUrl: './admin-bug-report-list.html',
     styleUrl: './admin-bug-report-list.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,7 +23,10 @@ export class AdminBugReportListComponent {
         if (this.source() !== 'logs') {
             return [{ id: 'email', fromUtc: null, toUtc: null, items: reports }];
         }
-        const groups = new Map<string, { id: string; fromUtc: string | null; toUtc: string | null; items: AdminBugReportPage['items'] }>();
+        const groups = new Map<
+            string,
+            { id: string; fromUtc: AdminBugReport['auditFromUtc']; toUtc: AdminBugReport['auditToUtc']; items: AdminBugReport[] }
+        >();
         for (const report of reports) {
             const id = report.auditRunId ?? report.id;
             let group = groups.get(id);

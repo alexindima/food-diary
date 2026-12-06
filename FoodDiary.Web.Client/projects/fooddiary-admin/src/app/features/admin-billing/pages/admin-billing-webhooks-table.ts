@@ -3,11 +3,12 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import type { AdminBillingWebhookEventViewModel } from '../models/admin-billing-view.models';
 
 @Component({
     selector: 'fd-admin-billing-webhooks-table',
-    imports: [RouterLink, FdUiButtonComponent, TranslatePipe],
+    imports: [AdminUtcDateTimePipe, RouterLink, FdUiButtonComponent, TranslatePipe],
     templateUrl: './admin-billing-webhooks-table.html',
     styleUrl: './admin-billing.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

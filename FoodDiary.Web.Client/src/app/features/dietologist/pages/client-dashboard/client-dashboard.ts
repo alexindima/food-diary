@@ -36,8 +36,8 @@ import {
 import { devDay, devEnum, devRecord, devText } from '../../../../shared/development/development-input';
 import { connectDevelopmentScreen, DevelopmentToolError } from '../../../../shared/development/development-tools';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
-import { LocalizedDatePipe } from '../../../../shared/i18n/localized-date.pipe';
 import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-language.utils';
+import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
 import { formatDateInputValue, normalizeEndOfLocalDay, parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import type {
@@ -143,7 +143,7 @@ type TaskFormModel = {
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         UpperCasePipe,
-        LocalizedDatePipe,
+        UserDateTimePipe,
         FormField,
         FdUiFormDirective,
         TranslatePipe,

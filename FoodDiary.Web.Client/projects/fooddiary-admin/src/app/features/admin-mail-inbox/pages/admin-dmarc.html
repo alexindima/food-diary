@@ -53,7 +53,7 @@
                         @for (source of summary.sources; track source.sourceIp) {
                             <tr>
                                 <th scope="row">{{ source.sourceIp || '—' }}</th>
-                                <td>{{ source.firstReportedAtUtc | date: 'mediumDate' : 'UTC' }}</td>
+                                <td>{{ source.firstReportedAtUtc | adminUtcDateTime: 'mediumDate' }}</td>
                                 <td>{{ source.messages | number }}</td>
                                 <td>{{ source.passed | number }}</td>
                                 <td [class.dmarc-failed]="source.failed > 0">{{ source.failed | number }}</td>

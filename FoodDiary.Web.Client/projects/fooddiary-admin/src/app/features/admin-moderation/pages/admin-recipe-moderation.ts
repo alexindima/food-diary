@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
     afterNextRender,
@@ -21,6 +20,7 @@ import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
 import { map } from 'rxjs';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { adminPageWithinTotal } from '../../../shared/period/admin-pagination';
 import { AdminModerationNavigationComponent } from '../components/admin-moderation-navigation';
 import { AdminRecipeModerationDetailComponent } from '../components/admin-recipe-moderation-detail';
@@ -43,7 +43,7 @@ const REVISION_CONFLICT_STATUS = 409;
         AdminLoadErrorComponent,
         AdminModerationNavigationComponent,
         AdminRecipeModerationDetailComponent,
-        DatePipe,
+        AdminUtcDateTimePipe,
         FdUiButtonComponent,
         FdUiPaginationComponent,
         FdUiSelectComponent,

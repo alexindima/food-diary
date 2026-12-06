@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -18,6 +17,7 @@ import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { environment } from '../../../../../../environments/environment';
 import { GoogleIdentityService } from '../../../../../shared/auth/google-identity.service';
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
+import { UserDateTimePipe } from '../../../../../shared/i18n/user-date-time.pipe';
 import { ActiveSessionsFacade } from '../../../lib/active-sessions.facade';
 import type { PasswordActionState } from '../../../lib/user-manage.types';
 import { UserManagePasswordMethodComponent } from './user-manage-password-method';
@@ -26,7 +26,7 @@ import { UserManageTelegramConnectionComponent } from './user-manage-telegram-co
 @Component({
     selector: 'fd-user-manage-security-card',
     imports: [
-        DatePipe,
+        UserDateTimePipe,
         TranslatePipe,
         FdUiButtonComponent,
         FdUiIconComponent,

@@ -3,7 +3,7 @@
     <div class="history-row">
         <div>
             <div>
-                <span [hidden]="version.publishedBy === null">{{ version.publishedAt | date: 'medium' }}</span>
+                <span [hidden]="version.publishedBy === null">{{ version.publishedAt | adminUtcDateTime: 'medium' }}</span>
                 <span [hidden]="version.publishedBy !== null">{{ 'ADMIN_RECIPE_MODERATION.DEFAULT_RULES' | translate }}</span>
                 · {{ version.id }}
             </div>

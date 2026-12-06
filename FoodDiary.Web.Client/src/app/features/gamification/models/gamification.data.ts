@@ -1,3 +1,5 @@
+import type { UtcInstant } from '../../../shared/models/semantics/date-value';
+
 export type GamificationData = {
     currentStreak: number;
     longestStreak: number;
@@ -15,5 +17,5 @@ export type Badge = {
     title?: string;
     description?: string;
     icon?: string;
-    earnedAtUtc?: string | null;
+    earnedAtUtc?: UtcInstant | null;
 };

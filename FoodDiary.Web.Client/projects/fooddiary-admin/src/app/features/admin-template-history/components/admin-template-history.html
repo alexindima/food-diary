@@ -8,7 +8,7 @@
     } @else {
         @for (revision of revisions(); track revision.id) {
             <details>
-                <summary>{{ revision.savedOnUtc | date: 'medium' }} · {{ revision.version ?? '—' }}</summary>
+                <summary>{{ revision.savedOnUtc | adminUtcDateTime: 'medium' }} · {{ revision.version ?? '—' }}</summary>
                 <p>{{ revision.subject }}</p>
                 <pre class="fd-ui-body-sm">{{ revision.textBody }}</pre>
                 <details>

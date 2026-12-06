@@ -26,7 +26,7 @@
             <tbody>
                 @for (item of reportList.reports; track item.message.id) {
                     <tr>
-                        <td>{{ item.message.receivedAtUtc | date: 'mediumDate' : 'UTC' }}</td>
+                        <td>{{ item.message.receivedAtUtc | adminUtcDateTime: 'mediumDate' }}</td>
                         <th scope="row">{{ item.reporter }}</th>
                         <td>{{ item.domain }}</td>
                         <td>{{ statusLabels[item.status] | translate }}</td>

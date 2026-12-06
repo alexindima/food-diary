@@ -26,7 +26,7 @@
             <tbody>
                 @for (item of items(); track item.id) {
                     <tr>
-                        <td>{{ item.requestedAtUtc | date: 'short' : 'UTC' }}</td>
+                        <td>{{ item.requestedAtUtc | adminUtcDateTime: 'short' }}</td>
                         <td>
                             <a [routerLink]="['/users', item.userId]">{{ item.userEmail || item.userId }}</a>
                         </td>
@@ -35,7 +35,7 @@
                             ><span>{{ item.externalSubscriptionId }}</span>
                         </td>
                         <td>{{ `ADMIN_BILLING.CANCELLATIONS.OUTCOMES.${item.outcome}` | translate }}</td>
-                        <td>{{ item.effectiveAtUtc | date: 'short' : 'UTC' }}</td>
+                        <td>{{ item.effectiveAtUtc | adminUtcDateTime: 'short' }}</td>
                         <td>{{ `ADMIN_BILLING.CANCELLATIONS.REASONS.${item.reasonCode || 'not_provided'}` | translate }}</td>
                         <td class="admin-billing__cancellation-comment">{{ item.comment || '—' }}</td>
                         <td>{{ `ADMIN_BILLING.CANCELLATIONS.SOURCES.${item.source}` | translate }}</td>

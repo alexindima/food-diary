@@ -4,20 +4,20 @@ export function formatGoalHistoryDates(
     start: string,
     end: string | null,
     locale: string,
-): { startDate: string; endDate: string | null; dateRange: string } {
+): { startDateLabel: string; endDateLabel: string | null; dateRange: string } {
     const startValue = parseDateValue(start);
     const endValue = parseDateValue(end);
     const full = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' });
-    const startDate = startValue === null ? '' : cleanDate(full.format(startValue));
-    const endDate = endValue === null ? null : cleanDate(full.format(endValue));
-    if (startValue === null || endValue === null || startDate === endDate) {
-        return { startDate, endDate, dateRange: startDate };
+    const startDateLabel = startValue === null ? '' : cleanDate(full.format(startValue));
+    const endDateLabel = endValue === null ? null : cleanDate(full.format(endValue));
+    if (startValue === null || endValue === null || startDateLabel === endDateLabel) {
+        return { startDateLabel, endDateLabel, dateRange: startDateLabel };
     }
     const first =
         startValue.getFullYear() === endValue.getFullYear()
             ? cleanDate(new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(startValue))
-            : startDate;
-    return { startDate, endDate, dateRange: `${first} — ${endDate}` };
+            : startDateLabel;
+    return { startDateLabel, endDateLabel, dateRange: `${first} — ${endDateLabel}` };
 }
 
 function cleanDate(value: string): string {

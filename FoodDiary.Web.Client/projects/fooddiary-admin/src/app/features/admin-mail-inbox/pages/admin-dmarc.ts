@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
+import { DecimalPipe, PercentPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -6,6 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiCardComponent, FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from 'fd-ui-kit';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { firstAdminQueryValue } from '../../../shared/period/admin-query';
 import { AdminDmarcReportsComponent } from '../components/admin-dmarc-reports';
 import { type AdminDmarcPeriod, type AdminDmarcView, loadAdminDmarcView, retryAdminDmarcAttachments } from '../lib/admin-dmarc-loader';
@@ -14,7 +15,7 @@ import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';
 @Component({
     selector: 'fd-admin-dmarc',
     imports: [
-        DatePipe,
+        AdminUtcDateTimePipe,
         DecimalPipe,
         PercentPipe,
         TranslatePipe,

@@ -1,13 +1,13 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import type { AdminUserLoginEvent, AdminUserRoleAuditEvent } from '../models/admin-user.models';
 
 @Component({
     selector: 'fd-admin-user-details-body',
-    imports: [DatePipe, TranslatePipe, AdminLoadErrorComponent],
+    imports: [AdminUtcDateTimePipe, TranslatePipe, AdminLoadErrorComponent],
     templateUrl: './admin-user-details-body.html',
     styleUrl: './admin-user-details-body.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,8 +1,8 @@
 @if (comparison(); as view) {
     @if (view.hasComparison) {
         <p>
-            {{ 'ADMIN_ACQUISITION.COMPARE' | translate }}: {{ view.report.previousFromUtc | date: 'mediumDate' : 'UTC' }} —
-            {{ view.report.fromUtc | date: 'mediumDate' : 'UTC' }} ({{ 'ADMIN_ACQUISITION.EXCLUSIVE_END' | translate }})
+            {{ 'ADMIN_ACQUISITION.COMPARE' | translate }}: {{ view.report.previousFromUtc | adminUtcDateTime: 'mediumDate' }} —
+            {{ view.report.fromUtc | adminUtcDateTime: 'mediumDate' }} ({{ 'ADMIN_ACQUISITION.EXCLUSIVE_END' | translate }})
         </p>
     }
     @for (metric of view.metrics; track metric.key) {

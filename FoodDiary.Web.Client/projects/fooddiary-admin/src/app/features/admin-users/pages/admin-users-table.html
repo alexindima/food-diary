@@ -1,12 +1,12 @@
-<div class="summary fd-ui-action-text">Total users: {{ totalItems() }}</div>
+<div class="summary fd-ui-action-text">{{ 'ADMIN_USER.LIST.TOTAL' | translate: { count: totalItems() } }}</div>
 
 <div class="users-table-scroll">
-    <table class="users-table" aria-label="User accounts">
+    <table class="users-table" [attr.aria-label]="'ADMIN_USER.LIST.TABLE' | translate">
         <thead>
             <tr>
                 <th>{{ 'ADMIN_USER.ACCOUNT' | translate }}</th>
-                <th>Username</th>
-                <th>Roles</th>
+                <th>{{ 'ADMIN_USER.LIST.USERNAME' | translate }}</th>
+                <th>{{ 'ADMIN_USER.LIST.ROLES' | translate }}</th>
                 <th>{{ 'ADMIN_USER.LAST_ACTIVE' | translate }}</th>
                 <th>{{ 'ADMIN_USER.CONFIRMED' | translate }}</th>
                 <th>{{ 'ADMIN_COMMON.REGISTERED' | translate }}</th>
@@ -27,14 +27,18 @@
                     <td>{{ user.username || '-' }}</td>
                     <td>{{ user.roles.join(', ') || '-' }}</td>
                     <td>
-                        {{ user.lastActiveAtUtc ? (user.lastActiveAtUtc | date: 'medium') : ('ADMIN_USER.ACTIVITY_UNKNOWN' | translate) }}
+                        {{
+                            user.lastActiveAtUtc
+                                ? (user.lastActiveAtUtc | adminUtcDateTime: 'medium')
+                                : ('ADMIN_USER.ACTIVITY_UNKNOWN' | translate)
+                        }}
                     </td>
                     <td>{{ user.email ? ((user.isEmailConfirmed ? 'ADMIN_USER.YES' : 'ADMIN_USER.NO') | translate) : '—' }}</td>
-                    <td>{{ user.createdOnUtc | date: 'mediumDate' }}</td>
+                    <td>{{ user.createdOnUtc | adminUtcDateTime: 'mediumDate' }}</td>
                 </tr>
             } @empty {
                 <tr>
-                    <td colspan="6">No users found.</td>
+                    <td colspan="6">{{ 'ADMIN_USER.LIST.EMPTY' | translate }}</td>
                 </tr>
             }
         </tbody>

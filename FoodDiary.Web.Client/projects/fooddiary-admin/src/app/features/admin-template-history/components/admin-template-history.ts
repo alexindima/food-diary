@@ -1,16 +1,16 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { AdminTemplateHistoryFacade } from '../lib/admin-template-history.facade';
 import type { AdminTemplateRevision } from '../models/admin-template-revision';
 
 @Component({
     selector: 'fd-admin-template-history',
-    imports: [DatePipe, TranslatePipe, FdUiButtonComponent, AdminLoadErrorComponent],
+    imports: [AdminUtcDateTimePipe, TranslatePipe, FdUiButtonComponent, AdminLoadErrorComponent],
     templateUrl: './admin-template-history.html',
     styleUrl: './admin-template-history.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

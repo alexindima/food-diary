@@ -235,7 +235,9 @@ describe('AdminUserPageComponent', () => {
         expect(detailField(fixture, 'Всего записей')).toBe(String(diaryActivity.mealCount));
         expect(detailField(fixture, 'Дней с добавлениями (UTC)')).toBe(String(diaryActivity.activeDayCount));
         expect(detailField(fixture, 'Последняя запись добавлена')).toBe(
-            diaryActivity.lastMealAddedAtUtc === null ? 'Записей ещё нет' : new Date(diaryActivity.lastMealAddedAtUtc).toLocaleString(),
+            diaryActivity.lastMealAddedAtUtc === null
+                ? 'Записей ещё нет'
+                : new Date(diaryActivity.lastMealAddedAtUtc).toLocaleString(undefined, { timeZone: 'UTC' }),
         );
         expect(host(fixture).textContent).not.toContain('\uFFFD');
     });

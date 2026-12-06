@@ -6,8 +6,8 @@
         @if (audit(); as run) {
             @if (run.completedAtUtc) {
                 <p>
-                    {{ 'ADMIN_BUGS.AUDIT_COMPLETED' | translate }}: {{ run.completedAtUtc | date: 'mediumDate' }} ·
-                    {{ run.completedAtUtc | date: 'shortTime' }}
+                    {{ 'ADMIN_BUGS.AUDIT_COMPLETED' | translate }}: {{ run.completedAtUtc | adminUtcDateTime: 'mediumDate' }} ·
+                    {{ run.completedAtUtc | adminUtcDateTime: 'shortTime' }}
                 </p>
             }
             @if (!run.contentExpired) {
@@ -16,10 +16,13 @@
             <details>
                 <summary>{{ 'ADMIN_BUGS.AUDIT_DETAILS' | translate }}</summary>
                 <div class="audit-details__expanded">
-                    <p>{{ 'ADMIN_BUGS.AUDIT_PERIOD' | translate }}: {{ run.fromUtc | date: 'short' }} – {{ run.toUtc | date: 'short' }}</p>
-                    <p>{{ 'ADMIN_BUGS.AUDIT_STARTED' | translate }}: {{ run.startedAtUtc | date: 'short' }}</p>
+                    <p>
+                        {{ 'ADMIN_BUGS.AUDIT_PERIOD' | translate }}: {{ run.fromUtc | adminUtcDateTime: 'short' }} –
+                        {{ run.toUtc | adminUtcDateTime: 'short' }}
+                    </p>
+                    <p>{{ 'ADMIN_BUGS.AUDIT_STARTED' | translate }}: {{ run.startedAtUtc | adminUtcDateTime: 'short' }}</p>
                     @if (run.lastSuccessfulAtUtc && run.lastSuccessfulAtUtc !== run.completedAtUtc) {
-                        <p>{{ 'ADMIN_BUGS.AUDIT_LAST_SUCCESS' | translate }}: {{ run.lastSuccessfulAtUtc | date: 'short' }}</p>
+                        <p>{{ 'ADMIN_BUGS.AUDIT_LAST_SUCCESS' | translate }}: {{ run.lastSuccessfulAtUtc | adminUtcDateTime: 'short' }}</p>
                     }
                     @if (!run.contentExpired && run.summary) {
                         <p class="audit-details__summary">{{ run.summary }}</p>

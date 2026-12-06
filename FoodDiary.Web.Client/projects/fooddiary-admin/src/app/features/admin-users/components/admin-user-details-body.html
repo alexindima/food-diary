@@ -13,7 +13,7 @@
                         <span>{{ event.action }}</span>
                     </div>
                     <div>
-                        <span>{{ event.occurredAtUtc | date: 'medium' }}</span>
+                        <span>{{ event.occurredAtUtc | adminUtcDateTime: 'medium' }}</span>
                         <span>{{ describeRoleActor(event) }}</span>
                     </div>
                 </div>
@@ -35,7 +35,7 @@
             @for (event of loginEvents(); track event.id) {
                 <div class="admin-user-details__login">
                     <div>
-                        <strong>{{ event.loggedInAtUtc | date: 'medium' }}</strong>
+                        <strong>{{ event.loggedInAtUtc | adminUtcDateTime: 'medium' }}</strong>
                         <span>{{ event.authProvider }}</span>
                     </div>
                     <div>

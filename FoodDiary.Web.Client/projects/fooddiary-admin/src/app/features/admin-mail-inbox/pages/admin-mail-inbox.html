@@ -93,7 +93,7 @@
                                 [fdUiActivateRole]="null"
                                 (fdUiActivated)="selectMessage(message)"
                             >
-                                <td>{{ message.receivedAtUtc | date: 'short' }}</td>
+                                <td>{{ message.receivedAtUtc | adminUtcDateTime: 'short' }}</td>
                                 <td>
                                     <span
                                         class="mail-badge fd-ui-helper-strong"

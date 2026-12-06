@@ -534,6 +534,7 @@ describe('Webhook receipt details', () => {
         const api = createBillingServiceMock();
         const receivedAtUtc = adminUtcInstant('2026-04-28T05:00:00Z');
         const createdOnUtc = adminUtcInstant('2026-04-27T05:00:00Z');
+        const nextAttemptAtUtc = adminUtcInstant('2026-04-29T05:00:00Z');
         const retry: AdminBillingWebhookEvent = {
             id: adminId<'billing-webhook-event'>('retry-row'),
             provider: 'Paddle',
@@ -544,7 +545,7 @@ describe('Webhook receipt details', () => {
             status: 'retrying',
             processedAtUtc: null,
             attemptCount: 2,
-            nextAttemptAtUtc: adminUtcInstant('2026-04-29T05:00:00Z'),
+            nextAttemptAtUtc,
             errorMessage: 'Provider timeout',
             payloadJson: '{"attempt":2}',
         };
@@ -565,10 +566,10 @@ describe('Webhook receipt details', () => {
         const host = fixture.nativeElement as HTMLElement;
         const rows = host.querySelectorAll<HTMLTableRowElement>('table[aria-label="Billing webhook events"] tbody tr');
         expect(rows).toHaveLength(2);
-        expect(rows[0].cells[0].textContent.trim()).toBe(formatDate(receivedAtUtc, 'short', 'en-US'));
-        expect(rows[1].cells[0].textContent.trim()).toBe(formatDate(createdOnUtc, 'short', 'en-US'));
+        expect(rows[0].cells[0].textContent.trim()).toBe(formatDate(receivedAtUtc, 'short', 'en-US', 'UTC'));
+        expect(rows[1].cells[0].textContent.trim()).toBe(formatDate(createdOnUtc, 'short', 'en-US', 'UTC'));
         expect(rows[0].textContent).toContain('Provider timeout');
-        expect(rows[0].textContent).toContain(retry.nextAttemptAtUtc);
+        expect(rows[0].textContent).toContain(formatDate(nextAttemptAtUtc, 'short', 'en-US', 'UTC'));
         expect(rows[1].querySelector('button')?.disabled).toBe(true);
         rows[0].querySelector('button')?.click();
         fixture.detectChanges();

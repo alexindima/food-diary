@@ -18,9 +18,9 @@
                 />
                 <div class="meal-detail__heading">
                     <h2 class="meal-detail__title">{{ 'MEAL_DETAIL.TITLE' | translate }}</h2>
-                    @if (formattedDate) {
+                    @if (meal.date | userDateTime: 'dd.MM.yyyy, HH:mm'; as dateLabel) {
                         <p class="meal-detail__subtitle">
-                            {{ formattedDate }}
+                            {{ dateLabel }}
                             @if (mealTypeLabel) {
                                 <span aria-hidden="true"> &middot; </span>
                                 <span>{{ mealTypeLabel }}</span>

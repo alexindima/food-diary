@@ -6,6 +6,7 @@ import { type Observable, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminAcquisitionFacade } from '../lib/admin-acquisition.facade';
 import type { MarketingAttributionSummary } from '../models/admin-acquisition.data';
 import type { MarketingAttributionRange } from '../models/admin-acquisition-range';
@@ -131,9 +132,9 @@ function emptyRange(params: Record<string, string | number>): MarketingAttributi
         recentEvents: [],
     };
     return {
-        fromUtc,
+        fromUtc: adminUtcInstant(fromUtc),
         toUtc,
-        previousFromUtc: new Date(Date.parse(fromUtc) - hours * HOUR_MS).toISOString(),
+        previousFromUtc: adminUtcInstant(new Date(Date.parse(fromUtc) - hours * HOUR_MS).toISOString()),
         current: summary,
         previous: summary,
         byDay: [],

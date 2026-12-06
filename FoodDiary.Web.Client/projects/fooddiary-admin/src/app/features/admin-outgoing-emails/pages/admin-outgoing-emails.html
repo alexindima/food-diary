@@ -42,7 +42,7 @@
                 <tbody>
                     @for (mail of messages(); track mail.id) {
                         <tr>
-                            <td>{{ mail.createdAtUtc | date: 'short' }}</td>
+                            <td>{{ mail.createdAtUtc | adminUtcDateTime: 'short' }}</td>
                             <td>{{ mail.to.join(', ') }}</td>
                             <td>{{ purposeLabelKey(mail.purpose) | translate }}</td>
                             <td>{{ `ADMIN_OUTGOING.STATUSES.${mail.status}` | translate }}</td>

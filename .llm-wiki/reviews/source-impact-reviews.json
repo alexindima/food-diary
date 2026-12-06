@@ -1048,14 +1048,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "77820f030118e0c77b0f40facfbcc0b920590f39ca5c558e3aa35815757c15d5",
-          "reviewReason": "Reviewed the test script inventory and current UI guidance. Chrome Storybook verifies Select keyboard choice, typeahead and focus return at 1440 and 390 pixels using the existing component evidence workflow."
+          "sha256": "50a24e56357c01140ce9f0c7756aef4115b536f52b45c3bea1f9a28ea9b22587",
+          "reviewReason": "The frontend lint command now runs the Angular date-display rule tests. The visual workflow remains accurate: real Chrome and Playwright still provide route, interaction, accessibility and screenshot evidence for the Accounts and diary rendering."
         }
       ],
-      "reason": "Reviewed the frontend visual evidence workflow against the updated QA skill. Chrome through Playwright remains the default. New owned Chrome sessions use the checked-in native WebMCP launch profile. Explicit browser choices, task ownership, visible-window requirements and built-in fallback still follow the skill.",
+      "reason": "The frontend lint command now runs the Angular date-display rule tests. The visual workflow remains accurate: real Chrome and Playwright still provide route, interaction, accessibility and screenshot evidence for the Accounts and diary rendering.",
       "baseRef": "HEAD",
-      "gitHead": "3dabe1df6f82fdb97f70081d60d40c127651dd99",
-      "reviewedAtUtc": "2026-12-01T19:33:06.0454202Z"
+      "gitHead": "ea4359ae02ed8dc0c7ac0f1b969cd90f5213338f",
+      "reviewedAtUtc": "2026-12-06T03:43:11.2170796Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",

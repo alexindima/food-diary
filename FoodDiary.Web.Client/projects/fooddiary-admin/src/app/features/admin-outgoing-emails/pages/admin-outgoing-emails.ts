@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router, RouterLink } from '@angular/router';
@@ -7,6 +6,7 @@ import { FdUiButtonComponent, FdUiInputComponent, FdUiPaginationComponent, FdUiS
 import { map } from 'rxjs';
 
 import { connectAdminDevelopmentScreen } from '../../../shared/development/admin-development-screen';
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
@@ -40,7 +40,7 @@ type OutgoingListFilters = Pick<OutgoingPageRequest, 'page' | 'purpose' | 'statu
         FdUiSelectComponent,
         FdUiPaginationComponent,
         OutgoingEmailDetailsComponent,
-        DatePipe,
+        AdminUtcDateTimePipe,
     ],
     templateUrl: './admin-outgoing-emails.html',
     styleUrl: './admin-outgoing-emails.scss',

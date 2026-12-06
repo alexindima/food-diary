@@ -13,6 +13,7 @@ import { filter, finalize, type Observable, switchMap, tap } from 'rxjs';
 
 import { AdminCatalogFilterComponent, matchesAdminCatalog } from '../../../shared/catalog/admin-catalog-filter';
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
@@ -26,6 +27,7 @@ const EXPORT_DATE_LENGTH = 10;
 @Component({
     selector: 'fd-admin-lessons',
     imports: [
+        AdminUtcDateTimePipe,
         AdminCatalogFilterComponent,
         AdminLoadErrorComponent,
         FdUiPaginationComponent,

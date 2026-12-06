@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiHintDirective } from 'fd-ui-kit';
@@ -9,6 +8,7 @@ import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.
 import { FdUiDialogHeaderDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-header.directive';
 
 import { resolveTranslateLanguage } from '../../../../../shared/i18n/translate-language.utils';
+import { UserDateTimePipe } from '../../../../../shared/i18n/user-date-time.pipe';
 import type { Meal } from '../../../../../shared/models/meal.data';
 import { ChartColorsService } from '../../../../../shared/theme/chart-colors.service';
 import { MealDetailFacade } from '../../../lib/detail/meal-detail.facade';
@@ -21,9 +21,10 @@ import { MealDetailSummaryComponent } from '../meal-detail-summary/meal-detail-s
     templateUrl: './meal-detail.html',
     styleUrls: ['./meal-detail.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [DatePipe, MealDetailFacade],
+    providers: [MealDetailFacade],
     imports: [
         TranslatePipe,
+        UserDateTimePipe,
         FdUiHintDirective,
         FdUiDialogComponent,
         FdUiDialogFooterDirective,
@@ -33,7 +34,6 @@ import { MealDetailSummaryComponent } from '../meal-detail-summary/meal-detail-s
     ],
 })
 export class MealDetailComponent {
-    private readonly datePipe = inject(DatePipe);
     private readonly translate = inject(TranslateService);
     private readonly mealDetailFacade = inject(MealDetailFacade);
 
@@ -49,7 +49,6 @@ export class MealDetailComponent {
     protected readonly carbs: number;
     protected readonly fiber: number;
     protected readonly alcohol: number;
-    protected readonly formattedDate: string | null;
     protected readonly mealTypeLabel: string | null;
     protected readonly preMealSatietyMeta: MealSatietyMeta;
     protected readonly postMealSatietyMeta: MealSatietyMeta;
@@ -82,7 +81,6 @@ export class MealDetailComponent {
         this.carbs = viewModel.carbs;
         this.fiber = viewModel.fiber;
         this.alcohol = viewModel.alcohol;
-        this.formattedDate = this.datePipe.transform(this.meal.date, 'dd.MM.yyyy, HH:mm');
         this.mealTypeLabel = viewModel.mealTypeLabel;
         this.preMealSatietyMeta = viewModel.preMealSatietyMeta;
         this.postMealSatietyMeta = viewModel.postMealSatietyMeta;

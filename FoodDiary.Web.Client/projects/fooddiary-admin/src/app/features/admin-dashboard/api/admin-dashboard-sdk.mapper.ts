@@ -9,6 +9,7 @@ import type { AdminUserHttpResponse } from '../../../shared/api/sdk/generated/mo
 import type { FastingTelemetryPresetHttpResponse } from '../../../shared/api/sdk/generated/model/fasting-telemetry-preset-http-response';
 import type { FastingTelemetrySummaryHttpResponse } from '../../../shared/api/sdk/generated/model/fasting-telemetry-summary-http-response';
 import { requireSdkFields, sdkEnum, sdkOptional } from '../../../shared/api/sdk/sdk-response';
+import { adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import type { AdminDashboardSummary, AdminDashboardUser } from '../models/admin-dashboard.data';
 import type { AdminDashboardOverview, DashboardCurrency, DashboardPeriod, DashboardTrend } from '../models/admin-dashboard-overview.data';
 import type { FastingTelemetryPresetSummary, FastingTelemetrySummary } from '../models/admin-telemetry.data';
@@ -42,6 +43,7 @@ export function adminDashboardOverviewFromSdk(response: AdminDashboardOverviewHt
     ]);
     return {
         ...value,
+        fromUtc: adminUtcInstant(value.fromUtc),
         interval: sdkEnum(value.interval, ['day', 'month'] as const),
         period: adminDashboardPeriodFromSdk(value.period),
         previous: sdkOptional(value.previous, adminDashboardPeriodFromSdk),
@@ -52,6 +54,7 @@ export function adminDashboardPeriodFromSdk(response: AdminDashboardPeriodHttpRe
     const value = requireSdkFields(response, ['fromUtc', 'toUtc', 'metrics', 'currencies']);
     return {
         ...value,
+        fromUtc: adminUtcInstant(value.fromUtc),
         metrics: adminDashboardMetricsFromSdk(value.metrics),
         currencies: value.currencies.map(item => adminBillingRevenueCurrencyFromSdk(item)),
     };

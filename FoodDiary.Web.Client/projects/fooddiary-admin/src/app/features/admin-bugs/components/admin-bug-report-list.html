@@ -12,10 +12,10 @@
             <section class="audit-group">
                 @if (source() === 'logs') {
                     <div class="audit-group__heading">
-                        <h2>{{ 'ADMIN_BUGS.AUDIT_GROUP' | translate }} · {{ group.toUtc | date: 'mediumDate' }}</h2>
+                        <h2>{{ 'ADMIN_BUGS.AUDIT_GROUP' | translate }} · {{ group.toUtc | adminUtcDateTime: 'mediumDate' }}</h2>
                         <p class="audit-group__period">
-                            {{ 'ADMIN_BUGS.AUDIT_PERIOD' | translate }}: {{ group.fromUtc | date: 'short' }} –
-                            {{ group.toUtc | date: 'short' }}
+                            {{ 'ADMIN_BUGS.AUDIT_PERIOD' | translate }}: {{ group.fromUtc | adminUtcDateTime: 'short' }} –
+                            {{ group.toUtc | adminUtcDateTime: 'short' }}
                         </p>
                     </div>
                 }

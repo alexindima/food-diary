@@ -3,11 +3,13 @@ import localeRu from '@angular/common/locales/ru';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
+import { type CalendarDate, calendarDate, type UtcInstant, utcInstant } from '../models/semantics/date-value';
+import { CalendarDatePipe } from './calendar-date.pipe';
 import { injectCurrentLanguage } from './inject-current-language';
-import { LocalizedDatePipe } from './localized-date.pipe';
+import { UserDateTimePipe } from './user-date-time.pipe';
 
 type TranslateServiceStub = {
     getCurrentLang: ReturnType<typeof vi.fn<() => string>>;
@@ -18,8 +20,8 @@ const JANUARY_INDEX = 0;
 const TEST_DAY = 15;
 const EXPECTED_CUSTOM_DATE = '2026-01-15';
 
-describe('LocalizedDatePipe', () => {
-    let pipe: LocalizedDatePipe;
+describe('UserDateTimePipe and CalendarDatePipe', () => {
+    let pipe: UserDateTimePipe;
 
     beforeEach(() => {
         const translateSpy: TranslateServiceStub = {
@@ -27,10 +29,10 @@ describe('LocalizedDatePipe', () => {
         };
 
         TestBed.configureTestingModule({
-            providers: [LocalizedDatePipe, { provide: TranslateService, useValue: translateSpy }],
+            providers: [UserDateTimePipe, CalendarDatePipe, { provide: TranslateService, useValue: translateSpy }],
         });
 
-        pipe = TestBed.inject(LocalizedDatePipe);
+        pipe = TestBed.inject(UserDateTimePipe);
     });
 
     it('should transform Date to formatted string', () => {
@@ -41,9 +43,24 @@ describe('LocalizedDatePipe', () => {
         expect(result?.length).toBeGreaterThan(0);
     });
 
-    it('formats stored calendar dates in UTC when requested', () => {
-        expect(pipe.transform('2026-01-01T00:00:00Z', 'yyyy-MM-dd', 'UTC')).toBe('2026-01-01');
-        expect(pipe.transform('2024-02-29T00:00:00Z', 'yyyy-MM-dd', 'UTC')).toBe('2024-02-29');
+    it('keeps the explicit calendar day in date-only and stored midnight values', () => {
+        const calendar = TestBed.inject(CalendarDatePipe);
+        expect(calendar.transform(calendarDate('2026-01-01'), 'yyyy-MM-dd')).toBe('2026-01-01');
+        expect(calendar.transform(calendarDate('2024-02-29T00:00:00Z'), 'yyyy-MM-dd')).toBe('2024-02-29');
+        expect(calendar.transform(calendarDate('2026-02-29'))).toBeUndefined();
+    });
+
+    it('formats UTC instants in the local timezone', () => {
+        const instant = utcInstant('2026-12-02T21:19:09Z');
+        const browserTime = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(
+            new Date(instant),
+        );
+        expect(pipe.transform(instant, 'HH:mm')).toBe(browserTime);
+    });
+
+    it('keeps the instant and calendar pipe types distinct', () => {
+        expectTypeOf<CalendarDate>().not.toExtend<Parameters<UserDateTimePipe['transform']>[0]>();
+        expectTypeOf<UtcInstant>().not.toExtend<Parameters<CalendarDatePipe['transform']>[0]>();
     });
 
     it('should return undefined for null input', () => {
@@ -54,6 +71,10 @@ describe('LocalizedDatePipe', () => {
     it('should return undefined for undefined input', () => {
         const result = pipe.transform(void 0);
         expect(result).toBeUndefined();
+    });
+
+    it('leaves an invalid instant from the API blank', () => {
+        expect(pipe.transform(utcInstant('invalid-date'))).toBeUndefined();
     });
 
     it("should use default pattern 'mediumDate'", () => {
@@ -71,12 +92,12 @@ describe('LocalizedDatePipe', () => {
 });
 
 @Component({
-    template: '<time [attr.datetime]="date">{{ date | localizedDate: "d MMMM y" : "UTC" : locale() }}</time>',
-    imports: [LocalizedDatePipe],
+    template: '<time [attr.datetime]="date">{{ date | calendarDate: "d MMMM y" : locale() }}</time>',
+    imports: [CalendarDatePipe],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class LocalizedDateHostComponent {
-    protected readonly date = '2026-08-09T00:00:00Z';
+    protected readonly date = calendarDate('2026-08-09T00:00:00Z');
     protected readonly locale = injectCurrentLanguage();
 }
 

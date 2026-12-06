@@ -14,7 +14,7 @@
                         @for (entry of history.entries; track entry.id) {
                             <li class="hydration-history__entry fd-row fd-justify-between fd-gap-sm">
                                 <time [attr.datetime]="entry.timestampUtc">{{
-                                    entry.timestampUtc | localizedDate: 'HH:mm' : undefined : language()
+                                    entry.timestampUtc | userDateTime: 'HH:mm' : language()
                                 }}</time>
                                 <span class="hydration-history__amount"
                                     >{{ entry.amountMl | localizedNumber: language() }} {{ 'GENERAL.UNITS.ML' | translate }}</span

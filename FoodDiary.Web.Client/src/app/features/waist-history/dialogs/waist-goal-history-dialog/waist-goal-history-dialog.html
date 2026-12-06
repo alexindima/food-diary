@@ -19,7 +19,7 @@
                     </div>
                     <div class="fd-ui-body-sm fd-ui-text-muted">
                         @if (goal.status === 'Active') {
-                            {{ goal.startDate }} — {{ 'WAIST_HISTORY.GOAL_NOW' | translate }}
+                            {{ goal.startDateLabel }} — {{ 'WAIST_HISTORY.GOAL_NOW' | translate }}
                         } @else {
                             {{ goal.dateRange }}
                         }

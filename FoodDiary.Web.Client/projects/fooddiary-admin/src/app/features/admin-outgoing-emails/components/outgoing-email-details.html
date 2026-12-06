@@ -7,7 +7,7 @@
     <p>{{ 'ADMIN_OUTGOING.RECIPIENT' | translate }}: {{ mail().to.join(', ') }}</p>
     <p>{{ 'ADMIN_OUTGOING.ATTEMPTS' | translate }}: {{ mail().attemptCount }} / {{ mail().maxAttempts }}</p>
     @if (mail().sentAtUtc) {
-        <p>{{ 'ADMIN_OUTGOING.SENT_AT' | translate }}: {{ mail().sentAtUtc | date: 'short' }}</p>
+        <p>{{ 'ADMIN_OUTGOING.SENT_AT' | translate }}: {{ mail().sentAtUtc | adminUtcDateTime: 'short' }}</p>
     }
     @if (mail().replyTo) {
         <p>Reply-To: {{ mail().replyTo }}</p>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import type { MarketingAttributionSummary } from '../models/admin-acquisition.data';
 import type { MarketingAttributionRange } from '../models/admin-acquisition-range';
 import { acquisitionTrend } from './admin-acquisition-trend';
@@ -54,5 +55,13 @@ function createReport(fromUtc: string, toUtc: string, byDay: MarketingAttributio
         topSources: [],
         recentEvents: [],
     };
-    return { fromUtc, toUtc, previousFromUtc: fromUtc, current: summary, previous: summary, byDay, eventTotal: 0 };
+    return {
+        fromUtc: adminUtcInstant(fromUtc),
+        toUtc,
+        previousFromUtc: adminUtcInstant(fromUtc),
+        current: summary,
+        previous: summary,
+        byDay,
+        eventTotal: 0,
+    };
 }

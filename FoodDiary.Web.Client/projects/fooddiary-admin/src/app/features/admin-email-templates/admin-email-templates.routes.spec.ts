@@ -49,6 +49,7 @@ it('pages filtered templates through the lazy route and preserves the list after
                 provide: AdminAuthService,
                 useValue: {
                     applySsoFromQueryAsync: vi.fn<AdminAuthService['applySsoFromQueryAsync']>().mockResolvedValue(undefined),
+                    getUserLanguage: (): null => null,
                     sessionUnavailable: (): boolean => false,
                     isAuthenticated: (): boolean => true,
                     isAdmin: (): boolean => true,

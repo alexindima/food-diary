@@ -1,13 +1,13 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
 
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import type { AdminImpersonationSession } from '../models/admin-user.models';
 
 @Component({
     selector: 'fd-admin-sessions-section',
-    imports: [RouterLink, DatePipe, FdUiPaginationComponent],
+    imports: [RouterLink, AdminUtcDateTimePipe, FdUiPaginationComponent],
     templateUrl: './admin-sessions-section.html',
     styleUrl: './admin-users.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

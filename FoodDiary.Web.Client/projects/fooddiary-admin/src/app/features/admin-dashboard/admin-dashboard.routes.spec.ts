@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../../../src/testing/dom-testing';
 import { provideTranslateTesting } from '../../../../../../src/testing/translate-testing.module';
+import { adminUtcInstant } from '../../shared/models/semantics/admin-meaning';
 import { AdminAuthService } from '../admin-auth/contracts/admin-session';
 import { adminDashboardRoutes } from './admin-dashboard.routes';
 import { AdminDashboardService } from './api/admin-dashboard.service';
@@ -19,11 +20,11 @@ const initialEnd = '2024-02-29';
 const editedStart = '2024-02-05';
 const epoch = '1970-01-01T00:00:00Z';
 const overview: AdminDashboardOverview = {
-    fromUtc: `${initialStart}T00:00:00Z`,
+    fromUtc: adminUtcInstant(`${initialStart}T00:00:00Z`),
     toUtc: '2024-03-01T00:00:00Z',
     interval: 'day',
     period: {
-        fromUtc: `${initialStart}T00:00:00Z`,
+        fromUtc: adminUtcInstant(`${initialStart}T00:00:00Z`),
         toUtc: '2024-03-01T00:00:00Z',
         metrics: { registrations: 1, payingUsers: 0, aiTokens: 0, trend: [] },
         currencies: [],
@@ -51,6 +52,7 @@ beforeEach(() => {
                 provide: AdminAuthService,
                 useValue: {
                     applySsoFromQueryAsync: vi.fn<AdminAuthService['applySsoFromQueryAsync']>().mockResolvedValue(undefined),
+                    getUserLanguage: (): null => null,
                     sessionUnavailable: (): boolean => false,
                     isAuthenticated: (): boolean => true,
                     isAdmin: (): boolean => true,
@@ -89,7 +91,12 @@ describe('Dashboard applied period', () => {
 
     it('keeps an all-time range valid in each rendered detail link', async () => {
         getOverview.mockReturnValueOnce(
-            of({ ...overview, fromUtc: epoch, interval: 'month', period: { ...overview.period, fromUtc: epoch } }),
+            of({
+                ...overview,
+                fromUtc: adminUtcInstant(epoch),
+                interval: 'month',
+                period: { ...overview.period, fromUtc: adminUtcInstant(epoch) },
+            }),
         );
         const harness = await RouterTestingHarness.create('/dashboard?period=all');
         expect(getOverview).toHaveBeenCalledExactlyOnceWith({ allTime: true });

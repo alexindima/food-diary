@@ -8,6 +8,7 @@ import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
 
 import { AdminCatalogFilterComponent, matchesAdminCatalog } from '../../../shared/catalog/admin-catalog-filter';
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
@@ -17,7 +18,14 @@ import type { AdminEmailTemplate } from '../models/admin-email-template.data';
 
 @Component({
     selector: 'fd-admin-email-templates',
-    imports: [AdminCatalogFilterComponent, AdminLoadErrorComponent, FdUiPaginationComponent, TranslatePipe, FdUiButtonComponent],
+    imports: [
+        AdminUtcDateTimePipe,
+        AdminCatalogFilterComponent,
+        AdminLoadErrorComponent,
+        FdUiPaginationComponent,
+        TranslatePipe,
+        FdUiButtonComponent,
+    ],
     templateUrl: './admin-email-templates.html',
     styleUrl: './admin-email-templates.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

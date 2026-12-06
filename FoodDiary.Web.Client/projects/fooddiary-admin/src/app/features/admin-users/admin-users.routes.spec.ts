@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { NavigationEnd, provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { filter as filterEvents, of, Subject, take, throwError } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import { filter as filterEvents, firstValueFrom, of, Subject, take, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import enCore from '../../../../../../assets/i18n/en/core.json';
 import { provideTranslateTesting } from '../../../../../../src/testing/translate-testing.module';
 import { ADMIN_DEVELOPMENT_SCREENS, type AdminDevelopmentScreen } from '../../shared/development/admin-development-screen';
 import { adminId, adminUtcInstant } from '../../shared/models/semantics/admin-meaning';
@@ -48,7 +50,7 @@ const historyRoutes = [
     },
 ] as const;
 
-beforeEach(() => {
+beforeEach(async () => {
     vi.resetAllMocks();
     getLoginEvents.mockReturnValue(of(EMPTY_PAGE));
     getImpersonationSessions.mockReturnValue(of(EMPTY_PAGE));
@@ -67,6 +69,7 @@ beforeEach(() => {
                 provide: AdminAuthService,
                 useValue: {
                     applySsoFromQueryAsync: vi.fn<AdminAuthService['applySsoFromQueryAsync']>().mockResolvedValue(undefined),
+                    getUserLanguage: (): null => null,
                     sessionUnavailable: (): boolean => false,
                     isAuthenticated: (): boolean => true,
                     isAdmin: (): boolean => true,
@@ -79,6 +82,9 @@ beforeEach(() => {
             },
         ],
     });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { ADMIN_USER: { LIST: enCore.ADMIN_USER.LIST } });
+    await firstValueFrom(translate.use('en'));
 });
 
 it.each([{ path: '/users', request: getUsers }, ...historyRoutes.map(({ path, request }) => ({ path, request }))])(

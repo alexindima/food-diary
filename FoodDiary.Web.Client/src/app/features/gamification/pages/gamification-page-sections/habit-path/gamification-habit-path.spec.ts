@@ -8,6 +8,7 @@ import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
+import { utcInstant } from '../../../../../shared/models/semantics/date-value';
 import type { GamificationAchievementsDialogData } from '../../../dialogs/gamification-achievements-dialog/gamification-achievements-dialog';
 import type { Badge } from '../../../models/gamification.data';
 import { GamificationHabitPathComponent } from './gamification-habit-path';
@@ -15,11 +16,18 @@ import { GamificationHabitPathComponent } from './gamification-habit-path';
 type DialogOpenCall = [component: unknown, config: { data: GamificationAchievementsDialogData; preset: string }];
 
 const BADGES: Badge[] = [
-    { key: 'streak_3', category: 'streak', threshold: 3, isEarned: true, earnedAtUtc: '2026-08-08T12:00:00Z' },
+    { key: 'streak_3', category: 'streak', threshold: 3, isEarned: true, earnedAtUtc: utcInstant('2026-08-08T12:00:00Z') },
     { key: 'streak_7', category: 'streak', threshold: 7, isEarned: false },
-    { key: 'meals_10', category: 'meals', threshold: 10, isEarned: true, earnedAtUtc: '2026-08-09T12:00:00Z' },
+    { key: 'meals_10', category: 'meals', threshold: 10, isEarned: true, earnedAtUtc: utcInstant('2026-08-09T12:00:00Z') },
     { key: 'meals_50', category: 'meals', threshold: 50, isEarned: false },
-    { key: 'academy_articles_1', category: 'academy', threshold: 1, isEarned: true, earnedAtUtc: '2026-08-07T12:00:00Z', icon: 'school' },
+    {
+        key: 'academy_articles_1',
+        category: 'academy',
+        threshold: 1,
+        isEarned: true,
+        earnedAtUtc: utcInstant('2026-08-07T12:00:00Z'),
+        icon: 'school',
+    },
     { key: 'academy_articles_5', category: 'academy', threshold: 5, isEarned: false, icon: 'school' },
 ];
 const TOTAL_MEALS_LOGGED = 37;

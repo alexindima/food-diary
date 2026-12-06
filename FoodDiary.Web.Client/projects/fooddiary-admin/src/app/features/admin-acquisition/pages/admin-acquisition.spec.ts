@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../../../../src/testing/dom-testing';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminAcquisitionFacade } from '../lib/admin-acquisition.facade';
 import type { MarketingAttributionSummary } from '../models/admin-acquisition.data';
 import type { MarketingAttributionRange } from '../models/admin-acquisition-range';
@@ -227,9 +228,9 @@ function createTiedSummary(summary: MarketingAttributionSummary): MarketingAttri
 function createRange(summary: MarketingAttributionSummary, params: Record<string, string | number>): MarketingAttributionRange {
     const events = params['channel'] === 'tracked' ? summary.recentEvents.filter(item => item.utmSource !== null) : summary.recentEvents;
     return {
-        fromUtc: String(params['fromUtc']),
+        fromUtc: adminUtcInstant(String(params['fromUtc'])),
         toUtc: String(params['toUtc']),
-        previousFromUtc: '2026-06-01T00:00:00Z',
+        previousFromUtc: adminUtcInstant('2026-06-01T00:00:00Z'),
         current: { ...summary, recentEvents: events },
         previous: summary,
         byDay: [],

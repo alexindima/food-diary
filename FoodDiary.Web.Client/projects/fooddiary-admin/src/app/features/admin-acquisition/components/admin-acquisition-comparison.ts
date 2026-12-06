@@ -1,14 +1,15 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiCardComponent, FdUiLineChartComponent } from 'fd-ui-kit';
 
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { acquisitionTrend } from '../lib/admin-acquisition-trend';
 import type { MarketingAttributionRange } from '../models/admin-acquisition-range';
 
 @Component({
     selector: 'fd-admin-acquisition-comparison',
-    imports: [DatePipe, DecimalPipe, TranslatePipe, FdUiCardComponent, FdUiLineChartComponent],
+    imports: [AdminUtcDateTimePipe, DecimalPipe, TranslatePipe, FdUiCardComponent, FdUiLineChartComponent],
     templateUrl: './admin-acquisition-comparison.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'fd-grid fd-gap-md' },

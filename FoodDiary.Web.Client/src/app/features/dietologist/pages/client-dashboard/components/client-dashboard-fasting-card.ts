@@ -3,12 +3,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
-import { LocalizedDatePipe } from '../../../../../shared/i18n/localized-date.pipe';
+import { UserDateTimePipe } from '../../../../../shared/i18n/user-date-time.pipe';
 import type { ClientFastingView } from '../client-dashboard-lib/client-dashboard.mapper';
 
 @Component({
     selector: 'fd-client-dashboard-fasting-card',
-    imports: [LocalizedDatePipe, TranslatePipe, FdUiCardComponent],
+    imports: [UserDateTimePipe, TranslatePipe, FdUiCardComponent],
     templateUrl: './client-dashboard-fasting-card.html',
     styleUrl: './client-dashboard-fasting-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

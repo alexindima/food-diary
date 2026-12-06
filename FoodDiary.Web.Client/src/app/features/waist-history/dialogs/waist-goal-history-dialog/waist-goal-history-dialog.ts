@@ -15,8 +15,8 @@ import { WaistHistoryFacade } from '../../lib/waist-history.facade';
 
 type ViewModel = WaistGoalHistoryItem & {
     dateRange: string;
-    startDate: string;
-    endDate: string | null;
+    startDateLabel: string;
+    endDateLabel: string | null;
     displayEndWaist: number;
     change: number;
     progress: number | null;

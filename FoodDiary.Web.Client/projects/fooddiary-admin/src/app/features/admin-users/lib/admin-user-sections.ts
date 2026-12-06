@@ -149,9 +149,9 @@ function boolean(value: boolean | null | undefined): string {
 }
 
 function date(value: string | null | undefined): string {
-    return value !== null && value !== undefined ? new Date(value).toLocaleDateString() : '-';
+    return value !== null && value !== undefined ? new Date(value).toLocaleDateString(undefined, { timeZone: 'UTC' }) : '-';
 }
 
 function dateTime(value: string | null | undefined): string {
-    return value !== null && value !== undefined ? new Date(value).toLocaleString() : '-';
+    return value !== null && value !== undefined ? new Date(value).toLocaleString(undefined, { timeZone: 'UTC' }) : '-';
 }

@@ -256,6 +256,7 @@ export class AdminAcquisitionComponent {
         }
 
         return new Intl.DateTimeFormat(undefined, {
+            timeZone: 'UTC',
             month: 'short',
             day: 'numeric',
             hour: '2-digit',

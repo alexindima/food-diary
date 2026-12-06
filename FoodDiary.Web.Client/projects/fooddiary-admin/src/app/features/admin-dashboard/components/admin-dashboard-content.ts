@@ -1,9 +1,10 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiCardComponent, FdUiLineChartComponent, FdUiSelectComponent } from 'fd-ui-kit';
 
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import type { AdminDashboardOverview } from '../models/admin-dashboard-overview.data';
 
 const DAY_MS = 86_400_000;
@@ -12,7 +13,7 @@ const MONTH_LENGTH = 7;
 const DATE_MONTH_START = 5;
 @Component({
     selector: 'fd-admin-dashboard-content',
-    imports: [RouterLink, TranslatePipe, FdUiCardComponent, FdUiLineChartComponent, FdUiSelectComponent, DatePipe, DecimalPipe],
+    imports: [RouterLink, TranslatePipe, FdUiCardComponent, FdUiLineChartComponent, FdUiSelectComponent, AdminUtcDateTimePipe, DecimalPipe],
     templateUrl: './admin-dashboard-content.html',
     styleUrl: '../pages/admin-dashboard.scss',
     host: { class: 'fd-grid fd-gap-md' },

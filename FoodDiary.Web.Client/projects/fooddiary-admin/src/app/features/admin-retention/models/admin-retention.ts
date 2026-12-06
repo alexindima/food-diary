@@ -1,5 +1,7 @@
+import type { AdminCalendarDate, AdminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
+
 export type AdminRetentionCohort = {
-    date: string;
+    date: AdminCalendarDate;
     registered: number;
     activatedWithinSevenDays: number | null;
     day1: number | null;
@@ -10,11 +12,11 @@ export type AdminRetentionCohort = {
 export type AdminRetentionReport = {
     fromUtc: string;
     toUtc: string;
-    asOfUtc: string;
+    asOfUtc: AdminUtcInstant;
     cohortFromUtc: string;
     cohortToUtc: string;
     mealEntriesInPeriod: number;
     activeUsersInPeriod: number;
     cohorts: AdminRetentionCohort[];
-    activityByDay: Array<{ date: string; activeUsers: number; mealEntries: number }>;
+    activityByDay: Array<{ date: AdminCalendarDate; activeUsers: number; mealEntries: number }>;
 };

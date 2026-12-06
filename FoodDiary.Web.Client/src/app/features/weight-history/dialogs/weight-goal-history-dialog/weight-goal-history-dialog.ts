@@ -15,8 +15,8 @@ import { WeightHistoryFacade } from '../../lib/weight-history.facade';
 
 type WeightGoalHistoryViewModel = WeightGoalHistoryItem & {
     dateRange: string;
-    startDate: string;
-    endDate: string | null;
+    startDateLabel: string;
+    endDateLabel: string | null;
     displayEndWeight: number;
     change: number;
     progress: number | null;

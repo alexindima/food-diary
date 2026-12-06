@@ -10,7 +10,7 @@
         <section>
             <h2>{{ 'ADMIN_RECIPE_MODERATION.ACTIVE_RULES' | translate }}</h2>
             <p>
-                <span [hidden]="current.active.publishedBy === null">{{ current.active.publishedAt | date: 'medium' }}</span>
+                <span [hidden]="current.active.publishedBy === null">{{ current.active.publishedAt | adminUtcDateTime: 'medium' }}</span>
                 <span [hidden]="current.active.publishedBy !== null">{{ 'ADMIN_RECIPE_MODERATION.DEFAULT_RULES' | translate }}</span>
                 · {{ current.active.id }}
             </p>

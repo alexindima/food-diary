@@ -101,7 +101,7 @@ describe('Waist goal history dialog', () => {
         const { fixture, component, history } = setup();
         history.update(goals => goals.map(g => ({ ...g, startedAtUtc: utcInstant('invalid') })));
         fixture.detectChanges();
-        expect(component['goals']()[0].startDate).toBe('');
+        expect(component['goals']()[0].startDateLabel).toBe('');
     });
 });
 

@@ -1,5 +1,5 @@
 import { formatDate, LowerCasePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, linkedSignal, LOCALE_ID } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, linkedSignal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -10,6 +10,7 @@ import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
 import { map } from 'rxjs';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
 import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
@@ -69,7 +70,7 @@ export class AdminModerationComponent {
     private readonly moderationFacade = inject(AdminModerationFacade);
     private readonly dialogService = inject(FdUiDialogService);
     private readonly destroyRef = inject(DestroyRef);
-    private readonly locale = inject(LOCALE_ID);
+    private readonly localization = inject(AdminLocalizationService);
 
     private readonly query = computed(() => ({
         page: this.page(),
@@ -176,7 +177,7 @@ export class AdminModerationComponent {
     }
 
     private formatDateLabel(value?: string | Date | null): string {
-        return value === null || value === undefined ? '-' : formatDate(value, 'short', this.locale);
+        return value === null || value === undefined ? '-' : formatDate(value, 'short', this.localization.getLanguage(), 'UTC');
     }
 
     private buildRequest(): ReportRequest | undefined {

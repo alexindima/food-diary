@@ -1,9 +1,10 @@
 import { formatDate } from '@angular/common';
-import { computed, inject, Injectable, LOCALE_ID, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map, type Observable } from 'rxjs';
 
+import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
 import { restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminExclusiveDatePeriod, type AdminPeriod } from '../../../shared/period/admin-period';
 import { adminQueryValue } from '../../../shared/period/admin-query';
@@ -47,7 +48,7 @@ type BillingRecords =
 @Injectable()
 export class AdminBillingFacade {
     private readonly billingService = inject(AdminBillingService);
-    private readonly locale = inject(LOCALE_ID);
+    private readonly localization = inject(AdminLocalizationService);
     private readonly router = inject(Router);
     private readonly route = inject(ActivatedRoute);
     private periodRange = { from: '', to: '' };
@@ -314,7 +315,7 @@ export class AdminBillingFacade {
     }
 
     private formatDateLabel(value?: string | Date | null, format = 'short'): string {
-        return value !== null && value !== undefined ? formatDate(value, format, this.locale) : '-';
+        return value !== null && value !== undefined ? formatDate(value, format, this.localization.getLanguage(), 'UTC') : '-';
     }
 
     private shortId(value?: string | null): string {

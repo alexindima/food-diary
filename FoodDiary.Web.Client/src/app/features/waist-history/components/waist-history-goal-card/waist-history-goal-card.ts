@@ -63,8 +63,8 @@ export class WaistHistoryGoalCardComponent {
         const change = goal.endWaistCm === null ? null : goal.endWaistCm - goal.startWaistCm;
         return {
             ...goal,
-            startDate: formatDateValue(goal.startedAtUtc, language, options),
-            endDate: formatDateValue(goal.endedAtUtc, language, options),
+            startDateLabel: formatDateValue(goal.startedAtUtc, language, options),
+            endDateLabel: formatDateValue(goal.endedAtUtc, language, options),
             change,
         };
     });

@@ -1,13 +1,13 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import type { AdminBillingCancellation, AdminBillingCancellationReason } from '../models/admin-billing.models';
 
 @Component({
     selector: 'fd-admin-billing-cancellations-table',
-    imports: [DatePipe, RouterLink, TranslatePipe],
+    imports: [AdminUtcDateTimePipe, RouterLink, TranslatePipe],
     templateUrl: './admin-billing-cancellations-table.html',
     styleUrl: './admin-billing.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

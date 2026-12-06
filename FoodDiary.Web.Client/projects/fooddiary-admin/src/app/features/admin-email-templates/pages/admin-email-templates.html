@@ -34,7 +34,7 @@
                             <td>{{ template.locale }}</td>
                             <td>{{ template.subject }}</td>
                             <td>{{ template.isActive ? 'Yes' : 'No' }}</td>
-                            <td>{{ template.updatedOnUtc || template.createdOnUtc }}</td>
+                            <td>{{ template.updatedOnUtc || template.createdOnUtc | adminUtcDateTime: 'medium' }}</td>
                             <td>
                                 <fd-ui-button type="button" variant="secondary" (click)="openEdit(template)">Edit</fd-ui-button>
                             </td>

@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, type Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -10,6 +9,7 @@ import { FdUiDialogShellComponent } from 'fd-ui-kit/dialog-shell/fd-ui-dialog-sh
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
+import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
 import type { FastingSession } from '../../../../shared/models/fasting.data';
 import type { FastingHistorySessionViewModel } from '../../lib/fasting-page.types';
 import { getFastingDurationDisplay } from '../../lib/fasting-session-state';
@@ -26,7 +26,7 @@ export type FastingHistoryDialogData = {
 @Component({
     selector: 'fd-fasting-history-dialog',
     imports: [
-        DatePipe,
+        UserDateTimePipe,
         LocalizedNumberPipe,
         TranslatePipe,
         FdUiButtonComponent,

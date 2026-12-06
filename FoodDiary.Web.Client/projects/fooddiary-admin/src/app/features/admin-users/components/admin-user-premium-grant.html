@@ -10,7 +10,7 @@
             @if (grant(); as current) {
                 <p>
                     {{ 'ADMIN_USER_PREMIUM.CURRENT_END' | translate }}
-                    <strong>{{ current.endsAtUtc | date: 'yyyy-MM-dd HH:mm' }}</strong>
+                    <strong>{{ current.endsAtUtc | adminUtcDateTime: 'yyyy-MM-dd HH:mm' }}</strong>
                 </p>
                 <p>{{ current.reason }}</p>
             } @else {
@@ -23,7 +23,7 @@
                         type="datetime-local"
                         floatLabel="always"
                         [label]="'ADMIN_USER_PREMIUM.END_INPUT' | translate"
-                        [formField]="form.endsAtLocal"
+                        [formField]="form.endsAt"
                     />
                     <fd-ui-textarea [label]="'ADMIN_USER_PREMIUM.REASON' | translate" [rows]="2" [formField]="form.reason" />
                     <div class="fd-row fd-wrap fd-gap-sm">

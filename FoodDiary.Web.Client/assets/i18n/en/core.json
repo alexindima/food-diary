@@ -1327,6 +1327,21 @@
         "DAILY_ADVICES": "Daily advices"
     },
     "ADMIN_USER": {
+        "LIST": {
+            "CREATE": "Create user",
+            "SEARCH": "Search users",
+            "SEARCH_PLACEHOLDER": "Email or username",
+            "STATUS": "User status",
+            "ACTIVE": "Active users",
+            "INACTIVE": "Inactive users",
+            "DELETED": "Deleted users",
+            "LOADING": "Loading users...",
+            "TOTAL": "Total users: {{count}}",
+            "TABLE": "User accounts",
+            "USERNAME": "Username",
+            "ROLES": "Roles",
+            "EMPTY": "No users found."
+        },
         "ACCOUNT": "Account",
         "TELEGRAM_ACCOUNT": "Telegram · {{id}}",
         "SET_PASSWORD": "Set password",
@@ -1359,8 +1374,8 @@
         "TITLE": "Manual Premium",
         "DESCRIPTION": "This access is managed separately from paid subscriptions and renewals.",
         "EMPTY": "No manual Premium grant.",
-        "CURRENT_END": "Manual access expires",
-        "END_INPUT": "Expiry date and time (local)",
+        "CURRENT_END": "Manual access expires (UTC)",
+        "END_INPUT": "Expiry date and time (UTC)",
         "REASON": "Reason",
         "GRANT": "Grant Premium until…",
         "EDIT": "Change expiry or reason",

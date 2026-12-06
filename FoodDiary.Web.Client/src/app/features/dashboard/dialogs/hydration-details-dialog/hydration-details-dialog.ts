@@ -7,13 +7,13 @@ import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
-import { LocalizedDatePipe } from '../../../../shared/i18n/localized-date.pipe';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
+import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
 import type { DashboardHydrationHistory } from '../../../../shared/models/dashboard.data';
 
 @Component({
     selector: 'fd-hydration-details-dialog',
-    imports: [TranslatePipe, LocalizedDatePipe, LocalizedNumberPipe, FdUiButtonComponent, FdUiDialogComponent, FdUiDialogFooterDirective],
+    imports: [TranslatePipe, UserDateTimePipe, LocalizedNumberPipe, FdUiButtonComponent, FdUiDialogComponent, FdUiDialogFooterDirective],
     templateUrl: './hydration-details-dialog.html',
     styleUrl: './hydration-details-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

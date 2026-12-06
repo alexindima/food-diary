@@ -54,6 +54,7 @@ function configureRoute(): ReturnType<typeof vi.fn<AdminBugsService['getPage']>>
                 provide: AdminAuthService,
                 useValue: {
                     applySsoFromQueryAsync: async (): Promise<void> => {},
+                    getUserLanguage: (): null => null,
                     isAuthenticated: (): boolean => true,
                     isAdmin: (): boolean => true,
                     sessionUnavailable: signal(false),

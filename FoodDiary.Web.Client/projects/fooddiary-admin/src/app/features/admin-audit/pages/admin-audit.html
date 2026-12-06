@@ -20,7 +20,7 @@
     @for (entry of data.items; track entry.id) {
         <article>
             <h2>{{ entry.action }}</h2>
-            <p>{{ entry.createdAtUtc | date: 'medium' }} · {{ entry.targetType }} · {{ entry.targetId }}</p>
+            <p>{{ entry.createdAtUtc | adminUtcDateTime: 'medium' }} · {{ entry.targetType }} · {{ entry.targetId }}</p>
             <p>
                 {{ 'ADMIN_AUDIT.ACTOR' | translate }}: <a [routerLink]="['/users', entry.actorUserId]">{{ entry.actorUserId }}</a>
             </p>

@@ -15,7 +15,7 @@
         [periodTo]="activity_to()"
     />
     @if (report(); as data) {
-        <p>{{ 'ADMIN_RETENTION.AS_OF' | translate }}: {{ data.asOfUtc | date: 'medium' : 'UTC' }} UTC</p>
+        <p>{{ 'ADMIN_RETENTION.AS_OF' | translate }}: {{ data.asOfUtc | adminUtcDateTime: 'medium' }} UTC</p>
         <div class="retention-summary">
             <fd-ui-card>
                 <p>{{ 'ADMIN_RETENTION.ACTIVE' | translate }}</p>
@@ -43,7 +43,7 @@
                 <tbody>
                     @for (day of data.activityByDay; track day.date) {
                         <tr>
-                            <th scope="row">{{ day.date | date: 'mediumDate' : 'UTC' }}</th>
+                            <th scope="row">{{ day.date | adminCalendarDate }}</th>
                             <td>{{ day.activeUsers }}</td>
                             <td>{{ day.mealEntries }}</td>
                         </tr>
@@ -89,7 +89,7 @@
                 <tbody>
                     @for (cohort of data.cohorts; track cohort.date) {
                         <tr>
-                            <th scope="row">{{ cohort.date | date: 'mediumDate' : 'UTC' }}</th>
+                            <th scope="row">{{ cohort.date | adminCalendarDate }}</th>
                             <td>{{ cohort.registered }}</td>
                             <td>{{ ratio(cohort.activatedWithinSevenDays, cohort.registered) }}</td>
                             <td>{{ ratio(cohort.day1, cohort.registered) }}</td>

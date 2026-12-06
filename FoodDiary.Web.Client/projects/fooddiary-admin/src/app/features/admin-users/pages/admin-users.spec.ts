@@ -9,6 +9,7 @@ import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import enCore from '../../../../../../../assets/i18n/en/core.json';
 import ruCore from '../../../../../../../assets/i18n/ru/core.json';
 import { stubScrollIntoView } from '../../../../../../../src/testing/dom-testing';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
@@ -478,6 +479,9 @@ async function setupComponentAsync(): Promise<void> {
         ],
     }).compileComponents();
 
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { ADMIN_USER: { LIST: enCore.ADMIN_USER.LIST } });
+    await firstValueFrom(translate.use('en'));
     const harness = await RouterTestingHarness.create();
     component = await harness.navigateByUrl('/', AdminUsersComponent);
     fixture = harness.fixture;

@@ -1,8 +1,8 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiCardComponent, FdUiStatusBadgeComponent } from 'fd-ui-kit';
 
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import type { AdminAuditRunSummary } from '../models/admin-bug-report';
 
 const STATUS_KEYS: ReadonlyMap<string, string> = new Map([
@@ -16,7 +16,7 @@ const STATUS_KEYS: ReadonlyMap<string, string> = new Map([
 
 @Component({
     selector: 'fd-admin-audit-status',
-    imports: [DatePipe, TranslatePipe, FdUiCardComponent, FdUiStatusBadgeComponent],
+    imports: [AdminUtcDateTimePipe, TranslatePipe, FdUiCardComponent, FdUiStatusBadgeComponent],
     templateUrl: './admin-audit-status.html',
     styleUrl: './admin-audit-status.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

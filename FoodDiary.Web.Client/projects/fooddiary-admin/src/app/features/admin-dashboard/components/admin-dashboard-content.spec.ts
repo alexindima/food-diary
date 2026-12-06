@@ -5,6 +5,7 @@ import { FdUiLineChartComponent } from 'fd-ui-kit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import type { AdminDashboardOverview, DashboardCurrency } from '../models/admin-dashboard-overview.data';
 import { AdminDashboardContentComponent } from './admin-dashboard-content';
 
@@ -13,11 +14,11 @@ function revenue(values: Pick<DashboardCurrency, 'currency' | 'gross' | 'net'>):
 }
 
 const DATA: AdminDashboardOverview = {
-    fromUtc: '2026-07-01T00:00:00Z',
+    fromUtc: adminUtcInstant('2026-07-01T00:00:00Z'),
     toUtc: '2026-08-01T00:00:00Z',
     interval: 'month',
     period: {
-        fromUtc: '2026-07-01T00:00:00Z',
+        fromUtc: adminUtcInstant('2026-07-01T00:00:00Z'),
         toUtc: '2026-08-01T00:00:00Z',
         currencies: [revenue({ currency: 'USD', gross: 32, net: 30 }), revenue({ currency: 'EUR', gross: 45, net: 43 })],
         metrics: {
@@ -31,7 +32,7 @@ const DATA: AdminDashboardOverview = {
         },
     },
     previous: {
-        fromUtc: '2026-06-01T00:00:00Z',
+        fromUtc: adminUtcInstant('2026-06-01T00:00:00Z'),
         toUtc: '2026-07-01T00:00:00Z',
         currencies: [revenue({ currency: 'USD', gross: 22, net: 20 }), revenue({ currency: 'JPY', gross: 15, net: 14 })],
         metrics: { registrations: 6, payingUsers: 1, aiTokens: 1000, trend: [] },

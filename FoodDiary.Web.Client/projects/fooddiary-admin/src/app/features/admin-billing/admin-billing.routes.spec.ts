@@ -249,6 +249,7 @@ async function openBillingRouteAsync(api: BillingApiMock, url: string): Promise<
                 provide: AdminAuthService,
                 useValue: {
                     applySsoFromQueryAsync: vi.fn<AdminAuthService['applySsoFromQueryAsync']>().mockResolvedValue(undefined),
+                    getUserLanguage: (): null => null,
                     sessionUnavailable: (): boolean => false,
                     isAuthenticated: (): boolean => true,
                     isAdmin: (): boolean => true,

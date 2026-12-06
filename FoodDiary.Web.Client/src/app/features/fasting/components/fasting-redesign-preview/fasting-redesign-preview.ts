@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -7,6 +6,7 @@ import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { FdUiProgressRingComponent } from 'fd-ui-kit/progress-ring/fd-ui-progress-ring';
 
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
+import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
 import { buildFastingTimerCardComputedState } from '../../../../shared/lib/fasting-timer-card-state';
 import { HOURS_PER_DAY, MS_PER_HOUR } from '../../../../shared/lib/time.constants';
 import type { FastingSession, FastingStats } from '../../../../shared/models/fasting.data';
@@ -40,7 +40,7 @@ const DEFAULT_CYCLIC_FAST_HOURS = 16;
 
 @Component({
     selector: 'fd-fasting-redesign-preview',
-    imports: [DatePipe, LocalizedNumberPipe, TranslatePipe, FdUiButtonComponent, FdUiIconComponent, FdUiProgressRingComponent],
+    imports: [UserDateTimePipe, LocalizedNumberPipe, TranslatePipe, FdUiButtonComponent, FdUiIconComponent, FdUiProgressRingComponent],
     templateUrl: './fasting-redesign-preview.html',
     styleUrl: './fasting-redesign-preview.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

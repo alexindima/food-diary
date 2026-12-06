@@ -25,7 +25,7 @@ export function parseCalendarDateUtc(value: string | null | undefined): Date | n
     const year = Number(match[1]);
     const month = Number(match[2]) - 1;
     const day = Number(match[3]);
-    const date = new Date(Date.UTC(year, month, day));
+    const date = new Date(`${match[1]}-${match[2]}-${match[3]}T00:00:00.000Z`);
     return date.getUTCFullYear() === year && date.getUTCMonth() === month && date.getUTCDate() === day ? date : null;
 }
 

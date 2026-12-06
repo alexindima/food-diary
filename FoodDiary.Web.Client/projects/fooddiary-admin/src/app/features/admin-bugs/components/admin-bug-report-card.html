@@ -5,7 +5,7 @@
             <fd-ui-status-badge [tone]="status().tone">{{ status().key | translate }}</fd-ui-status-badge>
         </div>
         <p class="report-card__date">
-            {{ report().receivedAtUtc | date: 'mediumDate' }} · {{ report().receivedAtUtc | date: 'shortTime' }}
+            {{ report().receivedAtUtc | adminUtcDateTime: 'mediumDate' }} · {{ report().receivedAtUtc | adminUtcDateTime: 'shortTime' }}
         </p>
         @if (report().contentExpired) {
             <p>{{ 'ADMIN_BUGS.EXPIRED' | translate }}</p>

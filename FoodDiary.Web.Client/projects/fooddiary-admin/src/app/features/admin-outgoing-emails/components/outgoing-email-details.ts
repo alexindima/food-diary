@@ -1,14 +1,14 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit';
 
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import type { OutgoingEmail } from '../models/outgoing-email';
 
 @Component({
     selector: 'fd-outgoing-email-details',
-    imports: [RouterLink, TranslatePipe, FdUiButtonComponent, DatePipe],
+    imports: [RouterLink, TranslatePipe, FdUiButtonComponent, AdminUtcDateTimePipe],
     templateUrl: './outgoing-email-details.html',
     styleUrl: './outgoing-email-details.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

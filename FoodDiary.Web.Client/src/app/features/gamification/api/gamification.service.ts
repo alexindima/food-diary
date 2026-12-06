@@ -9,6 +9,7 @@ import { createSdkConnection, sdkRequestOptions } from '../../../shared/api/sdk/
 import { requireSdkFields } from '../../../shared/api/sdk/sdk-response';
 import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
 import { rethrowApiError } from '../../../shared/lib/api-error.utils';
+import { optionalUtcInstant } from '../../../shared/models/semantics/date-value';
 import type { GamificationData } from '../models/gamification.data';
 
 @Service()
@@ -42,6 +43,7 @@ export class GamificationService {
                             const badge = requireSdkFields(badgeResponse, ['key', 'category', 'threshold', 'isEarned']);
                             return {
                                 ...badge,
+                                earnedAtUtc: optionalUtcInstant(badge.earnedAtUtc),
                                 title: badge.title ?? undefined,
                                 description: badge.description ?? undefined,
                                 icon: badge.icon ?? undefined,

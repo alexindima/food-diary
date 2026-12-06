@@ -3,11 +3,13 @@ import { type CanActivateFn, Router, type UrlTree } from '@angular/router';
 
 import { AdminAuthService } from '../features/admin-auth/contracts/admin-session';
 import { adminSignInAccount, adminSignInAccountFragment } from '../features/admin-auth/contracts/admin-sign-in-navigation';
+import { AdminLocalizationService } from '../shared/i18n/admin-localization.service';
 
 type UnauthorizedReason = 'unavailable' | 'unauthenticated' | 'forbidden';
 
 export const adminAuthGuard: CanActivateFn = async (_route, state) => {
     const authService = inject(AdminAuthService);
+    const localization = inject(AdminLocalizationService);
     const router = inject(Router);
 
     const tree = router.parseUrl(state.url);
@@ -38,15 +40,17 @@ export const adminAuthGuard: CanActivateFn = async (_route, state) => {
         return signIn();
     }
 
-    return resolveAdminRoleAsync(authService, destination, unauthorized);
+    return resolveAdminRoleAsync(authService, localization, destination, unauthorized);
 };
 
 async function resolveAdminRoleAsync(
     auth: AdminAuthService,
+    localization: AdminLocalizationService,
     destination: true | UrlTree,
     unauthorized: (reason: UnauthorizedReason) => UrlTree,
 ): Promise<true | UrlTree> {
     if (auth.isAdmin() || (await auth.tryUpgradeToAdminAsync())) {
+        await localization.applyLanguageAsync(auth.getUserLanguage());
         return destination;
     }
     return unauthorized(auth.sessionUnavailable() ? 'unavailable' : 'forbidden');

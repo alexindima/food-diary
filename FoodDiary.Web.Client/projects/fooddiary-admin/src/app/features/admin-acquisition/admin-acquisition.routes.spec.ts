@@ -8,6 +8,7 @@ import { filter, of, Subject, take } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../src/testing/translate-testing.module';
+import { adminUtcInstant } from '../../shared/models/semantics/admin-meaning';
 import { AdminAuthService } from '../admin-auth/contracts/admin-session';
 import { adminAcquisitionRoutes } from './admin-acquisition.routes';
 import { AdminAcquisitionComparisonComponent } from './components/admin-acquisition-comparison';
@@ -209,6 +210,7 @@ async function openAcquisitionRouteAsync(
                 provide: AdminAuthService,
                 useValue: {
                     applySsoFromQueryAsync: vi.fn<AdminAuthService['applySsoFromQueryAsync']>().mockResolvedValue(undefined),
+                    getUserLanguage: (): null => null,
                     sessionUnavailable: (): boolean => false,
                     isAuthenticated: (): boolean => true,
                     isAdmin: (): boolean => true,
@@ -225,9 +227,9 @@ async function openAcquisitionRouteAsync(
 
 function createRange(current: MarketingAttributionSummary, params: Record<string, string | number>): MarketingAttributionRange {
     return {
-        fromUtc: String(params['fromUtc']),
+        fromUtc: adminUtcInstant(String(params['fromUtc'])),
         toUtc: String(params['toUtc']),
-        previousFromUtc: '2024-02-25T00:00:00Z',
+        previousFromUtc: adminUtcInstant('2024-02-25T00:00:00Z'),
         current,
         previous: summary,
         byDay: [],

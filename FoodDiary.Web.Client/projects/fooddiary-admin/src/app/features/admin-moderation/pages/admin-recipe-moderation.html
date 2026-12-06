@@ -60,7 +60,7 @@
                                 <span>{{ item.recipeId }}</span>
                             </td>
                             <td>{{ statusLabels[item.status] | translate }}</td>
-                            <td>{{ item.createdAt | date: 'short' }}</td>
+                            <td>{{ item.createdAt | adminUtcDateTime: 'short' }}</td>
                             <td>{{ item.attempts }}</td>
                             <td>
                                 <fd-ui-button

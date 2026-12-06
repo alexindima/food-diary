@@ -8,19 +8,19 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 2972,
-    "symbols": 888,
+    "typescriptFiles": 2978,
+    "symbols": 892,
     "routes": 117,
     "features": 46,
-    "specs": 979,
+    "specs": 981,
     "localeFiles": 5,
     "roles": {
       "Component": 513,
       "Directive": 22,
       "Facade": 92,
       "Other": 42,
-      "Pipe": 5,
-      "Service": 214
+      "Pipe": 8,
+      "Service": 215
     }
   },
   "features": [
@@ -2384,7 +2384,7 @@
       "role": "Component",
       "selector": "fd-admin-acquisition-comparison",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-acquisition/components/admin-acquisition-comparison.ts",
-      "line": 16
+      "line": 17
     },
     {
       "name": "AdminAcquisitionLinkPreviewComponent",
@@ -2524,7 +2524,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/lib/admin-billing.facade.ts",
-      "line": 48
+      "line": 49
     },
     {
       "name": "AdminBillingCancellationsTableComponent",
@@ -2573,7 +2573,7 @@
       "role": "Component",
       "selector": "fd-admin-billing-webhooks-table",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-webhooks-table.ts",
-      "line": 15
+      "line": 16
     },
     {
       "name": "AdminBillingComponent",
@@ -2699,7 +2699,7 @@
       "role": "Component",
       "selector": "fd-admin-dashboard-content",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-dashboard/components/admin-dashboard-content.ts",
-      "line": 21
+      "line": 22
     },
     {
       "name": "AdminDashboardFacade",
@@ -2741,7 +2741,7 @@
       "role": "Component",
       "selector": "fd-admin-email-templates",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-email-templates/pages/admin-email-templates.ts",
-      "line": 25
+      "line": 33
     },
     {
       "name": "AdminLessonsService",
@@ -2769,7 +2769,7 @@
       "role": "Component",
       "selector": "fd-admin-lessons",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/pages/admin-lessons.ts",
-      "line": 40
+      "line": 42
     },
     {
       "name": "AdminMailInboxService",
@@ -2797,7 +2797,7 @@
       "role": "Component",
       "selector": "fd-admin-mail-message-dialog",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/dialogs/admin-mail-message-dialog.ts",
-      "line": 44
+      "line": 45
     },
     {
       "name": "AdminMailInboxPreferences",
@@ -2818,7 +2818,7 @@
       "role": "Component",
       "selector": "fd-admin-dmarc",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/pages/admin-dmarc.ts",
-      "line": 30
+      "line": 31
     },
     {
       "name": "AdminMailInboxComponent",
@@ -2944,7 +2944,7 @@
       "role": "Component",
       "selector": "fd-admin-moderation",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/pages/admin-moderation.ts",
-      "line": 57
+      "line": 58
     },
     {
       "name": "AdminRecipeModerationComponent",
@@ -3014,7 +3014,7 @@
       "role": "Component",
       "selector": "fd-admin-retention",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-retention/pages/admin-retention.ts",
-      "line": 24
+      "line": 32
     },
     {
       "name": "AdminTemplateHistoryService",
@@ -3056,7 +3056,7 @@
       "role": "Component",
       "selector": "fd-admin-user-premium-grant",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-premium-grant.ts",
-      "line": 33
+      "line": 34
     },
     {
       "name": "AdminUserCreateDialogComponent",
@@ -3147,7 +3147,7 @@
       "role": "Component",
       "selector": "fd-admin-users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users.ts",
-      "line": 56
+      "line": 60
     },
     {
       "name": "BaseService",
@@ -3367,11 +3367,32 @@
       "line": 11
     },
     {
+      "name": "AdminCalendarDatePipe",
+      "role": "Pipe",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/i18n/admin-calendar-date.pipe.ts",
+      "line": 8
+    },
+    {
+      "name": "AdminLocalizationService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/i18n/admin-localization.service.ts",
+      "line": 15
+    },
+    {
       "name": "AdminTranslationLoader",
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/i18n/admin-translation.loader.ts",
       "line": 11
+    },
+    {
+      "name": "AdminUtcDateTimePipe",
+      "role": "Pipe",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/i18n/admin-utc-date-time.pipe.ts",
+      "line": 8
     },
     {
       "name": "AdminPeriodControlComponent",
@@ -4876,7 +4897,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/gamification/api/gamification.service.ts",
-      "line": 15
+      "line": 16
     },
     {
       "name": "GamificationAchievementsDialogComponent",
@@ -5163,7 +5184,7 @@
       "role": "Component",
       "selector": "fd-meal-detail",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/detail/meal-detail/meal-detail.ts",
-      "line": 35
+      "line": 36
     },
     {
       "name": "FavoriteMealRowComponent",
@@ -7546,6 +7567,13 @@
       "line": 15
     },
     {
+      "name": "CalendarDatePipe",
+      "role": "Pipe",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/i18n/calendar-date.pipe.ts",
+      "line": 10
+    },
+    {
       "name": "FoodDiaryTranslationLoader",
       "role": "Service",
       "selector": null,
@@ -7560,18 +7588,18 @@
       "line": 15
     },
     {
-      "name": "LocalizedDatePipe",
-      "role": "Pipe",
-      "selector": null,
-      "path": "FoodDiary.Web.Client/src/app/shared/i18n/localized-date.pipe.ts",
-      "line": 10
-    },
-    {
       "name": "LocalizedNumberPipe",
       "role": "Pipe",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/i18n/localized-number.pipe.ts",
       "line": 8
+    },
+    {
+      "name": "UserDateTimePipe",
+      "role": "Pipe",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/i18n/user-date-time.pipe.ts",
+      "line": 11
     },
     {
       "name": "AiFoodFacade",
@@ -8559,8 +8587,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 1609,
-      "russianProperties": 1609,
+      "englishProperties": 1623,
+      "russianProperties": 1623,
       "countsMatch": true
     },
     {

@@ -15,7 +15,7 @@
                         <div class="mail-details__meta fd-ui-body-xs">
                             {{ 'ADMIN_MAIL_INBOX.TO' | translate }}: {{ message.toRecipientsLabel }}
                         </div>
-                        <div class="mail-details__meta fd-ui-body-xs">{{ message.receivedAtUtc | date: 'medium' }}</div>
+                        <div class="mail-details__meta fd-ui-body-xs">{{ message.receivedAtUtc | adminUtcDateTime: 'medium' }}</div>
                         <div class="mail-details__meta fd-ui-body-xs">{{ 'ADMIN_MAIL_INBOX.HEADER_FROM_UNVERIFIED' | translate }}</div>
                     </div>
                 </div>
@@ -85,7 +85,8 @@
                             <h3 id="mail-dmarc-title" class="fd-ui-body">DMARC report</h3>
                             <p class="fd-ui-body-xs">
                                 {{ report.domain || '-' }} | {{ report.organizationName || '-' }} |
-                                {{ report.dateRangeStartUtc | date: 'mediumDate' }} - {{ report.dateRangeEndUtc | date: 'mediumDate' }}
+                                {{ report.dateRangeStartUtc | adminUtcDateTime: 'mediumDate' }} -
+                                {{ report.dateRangeEndUtc | adminUtcDateTime: 'mediumDate' }}
                             </p>
                         </div>
                     </div>

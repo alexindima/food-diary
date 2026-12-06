@@ -7,7 +7,7 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCheckboxComponent } from 'fd-ui-kit/checkbox/fd-ui-checkbox';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { fdUiCoerceInputTextValue, FdUiInputComponent, type FdUiInputValue } from 'fd-ui-kit/input/fd-ui-input';
-import { FdUiSelectComponent, type FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
+import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 import { finalize, map } from 'rxjs';
 
 import { connectAdminDevelopmentScreen } from '../../../shared/development/admin-development-screen';
@@ -35,6 +35,10 @@ type UserListFilters = {
 };
 
 type UserListRequest = { page: number; search: string | null; filters: Record<string, string> };
+
+function adminUserStatus(value: string | null): AdminUserStatusFilter {
+    return value === 'deleted' || value === 'inactive' ? value : 'active';
+}
 
 @Component({
     selector: 'fd-admin-users',
@@ -88,7 +92,7 @@ export class AdminUsersComponent {
         return {
             page: adminPage(query.page),
             search: query.search ?? '',
-            status: query.status === 'deleted' || query.status === 'inactive' ? query.status : 'active',
+            status: adminUserStatus(query.status),
             role: query.role ?? '',
             emailConfirmed: query.emailConfirmed ?? '',
             lastActiveFrom: query.lastActiveFrom ?? '',
@@ -139,11 +143,6 @@ export class AdminUsersComponent {
     protected readonly draftLastActiveTo = linkedSignal(() => this.draftDefaults().lastActiveTo);
     protected readonly draftFeedbackCandidatesOnly = linkedSignal(() => this.draftDefaults().feedbackCandidatesOnly);
     protected readonly limit = ADMIN_USERS_PAGE_SIZE;
-    protected readonly statusOptions: Array<FdUiSelectOption<AdminUserStatusFilter>> = [
-        { value: 'active', label: 'Active users' },
-        { value: 'inactive', label: 'Inactive users' },
-        { value: 'deleted', label: 'Deleted users' },
-    ];
 
     public constructor() {
         connectAdminDevelopmentScreen({
@@ -214,8 +213,8 @@ export class AdminUsersComponent {
         this.applyFilters();
     }
 
-    protected onStatusChange(value: AdminUserStatusFilter | null): void {
-        this.draftStatus.set(value ?? 'active');
+    protected onStatusChange(value: string | null): void {
+        this.draftStatus.set(adminUserStatus(value));
         this.draftPage.set(1);
         this.applyFilters();
     }

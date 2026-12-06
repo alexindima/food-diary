@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -8,6 +7,7 @@ import { FdUiInputComponent, type FdUiInputValue } from 'fd-ui-kit/input/fd-ui-i
 import type { Observable } from 'rxjs';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { AdminModerationNavigationComponent } from '../components/admin-moderation-navigation';
 import { AdminRecipeModerationRuleCategoriesComponent } from '../components/admin-recipe-moderation-rule-categories';
 import { AdminRecipeModerationRuleHistoryComponent } from '../components/admin-recipe-moderation-rule-history';
@@ -49,7 +49,7 @@ const EMPTY_DRAFT: RulesDraft = { textReviewCategories: [], imageReviewCategorie
         AdminModerationNavigationComponent,
         AdminRecipeModerationRuleCategoriesComponent,
         AdminRecipeModerationRuleHistoryComponent,
-        DatePipe,
+        AdminUtcDateTimePipe,
         FdUiButtonComponent,
         FdUiFormErrorComponent,
         FdUiInputComponent,

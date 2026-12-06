@@ -12,13 +12,13 @@ import { AdminUserPremiumGrantComponent } from './admin-user-premium-grant';
 
 const ACCOUNT = adminId<'user'>('account-1');
 const OTHER_ACCOUNT = adminId<'user'>('account-2');
-const LOCAL_END = '2099-04-12T17:23';
+const END_INPUT = '2099-04-12T17:23';
 const NEW_GRANT: AdminUserPremiumGrant = {
-    endsAtUtc: adminUtcInstant(new Date(`${LOCAL_END}:00`).toISOString()),
+    endsAtUtc: adminUtcInstant(`${END_INPUT}:00.000Z`),
     reason: 'Support credit',
 };
 const PREVIOUS_GRANT: AdminUserPremiumGrant = {
-    endsAtUtc: adminUtcInstant(new Date(`${LOCAL_END}:48.123`).toISOString()),
+    endsAtUtc: adminUtcInstant(`${END_INPUT}:48.123Z`),
     reason: 'Previous credit',
 };
 
@@ -142,7 +142,7 @@ describe('Manual Premium grant editor', () => {
         expect(host(fixture).querySelector('[role="alert"]')?.textContent).toContain('ADMIN_USER_PREMIUM.DATE_INVALID');
         expect(users.setPremiumGrant).not.toHaveBeenCalled();
 
-        enter(fixture, 'input[type="datetime-local"]', LOCAL_END);
+        enter(fixture, 'input[type="datetime-local"]', END_INPUT);
         enter(fixture, 'textarea', '   ');
         click(fixture, 'COMMON.SAVE');
         await renderUpdateAsync(fixture);
@@ -165,7 +165,7 @@ describe('Manual Premium grant editor', () => {
         users.setPremiumGrant.mockReturnValue(of(amended));
         const fixture = await renderAsync(users);
         click(fixture, 'ADMIN_USER_PREMIUM.EDIT');
-        expect(field(fixture, 'input[type="datetime-local"]').value).toBe(LOCAL_END);
+        expect(field(fixture, 'input[type="datetime-local"]').value).toBe(END_INPUT);
         expect(field(fixture, 'textarea').value).toBe(PREVIOUS_GRANT.reason);
         enter(fixture, 'textarea', amended.reason);
         click(fixture, 'COMMON.SAVE');
@@ -182,7 +182,7 @@ describe('Manual Premium grant editor', () => {
         users.setPremiumGrant.mockReturnValueOnce(pending);
         const fixture = await renderAsync(users);
         click(fixture, 'ADMIN_USER_PREMIUM.GRANT');
-        enter(fixture, 'input[type="datetime-local"]', LOCAL_END);
+        enter(fixture, 'input[type="datetime-local"]', END_INPUT);
         enter(fixture, 'textarea', NEW_GRANT.reason);
         click(fixture, 'COMMON.SAVE');
         expect(button(fixture, 'COMMON.SAVE').disabled).toBe(true);
@@ -199,7 +199,7 @@ describe('Manual Premium grant editor', () => {
         await renderUpdateAsync(fixture);
         expect(host(fixture).querySelector('[role="alert"]')?.textContent).toContain('ADMIN_USER_PREMIUM.SAVE_ERROR');
         expect(field(fixture, 'textarea').value).toBe(NEW_GRANT.reason);
-        expect(field(fixture, 'input[type="datetime-local"]').value).toBe(LOCAL_END);
+        expect(field(fixture, 'input[type="datetime-local"]').value).toBe(END_INPUT);
         expect(button(fixture, 'COMMON.SAVE').disabled).toBe(false);
         expect(field(fixture, 'textarea').disabled).toBe(false);
 

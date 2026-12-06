@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { convertToParamMap } from '@angular/router';
@@ -6,6 +5,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiCardComponent } from 'fd-ui-kit';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminCalendarDatePipe } from '../../../shared/i18n/admin-calendar-date.pipe';
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { adminPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { firstAdminQueryValue } from '../../../shared/period/admin-query';
@@ -15,7 +16,14 @@ const PERCENT_SCALE = 100;
 
 @Component({
     selector: 'fd-admin-retention',
-    imports: [DatePipe, TranslatePipe, FdUiCardComponent, AdminPeriodControlComponent, AdminLoadErrorComponent],
+    imports: [
+        AdminCalendarDatePipe,
+        AdminUtcDateTimePipe,
+        TranslatePipe,
+        FdUiCardComponent,
+        AdminPeriodControlComponent,
+        AdminLoadErrorComponent,
+    ],
     templateUrl: './admin-retention.html',
     styleUrl: './admin-retention.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router, RouterLink } from '@angular/router';
@@ -12,6 +11,7 @@ import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 import { map } from 'rxjs';
 
 import { connectAdminDevelopmentScreen } from '../../../shared/development/admin-development-screen';
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import type { AdminId, AdminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
@@ -53,7 +53,7 @@ const DEFAULT_MAIL_INBOX_LIMIT = 50;
         FdUiSelectComponent,
         TranslatePipe,
         FdUiPaginationComponent,
-        DatePipe,
+        AdminUtcDateTimePipe,
     ],
     providers: [AdminMailInboxPreferences],
     templateUrl: './admin-mail-inbox.html',

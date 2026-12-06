@@ -11,7 +11,7 @@ import type { AuthenticationHttpResponse } from '../../../shared/api/sdk/generat
 import { createSdkConnection, sdkRequestOptions } from '../../../shared/api/sdk/sdk-connection';
 import { type AdminId, optionalAdminId } from '../../../shared/models/semantics/admin-meaning';
 
-type AdminSession = { id: string; userId: AdminId<'user'> | null; roles: readonly string[] };
+type AdminSession = { id: string; userId: AdminId<'user'> | null; language: string | null; roles: readonly string[] };
 const RESTORATION_TIMEOUT_MS = 30_000;
 const MAX_RETRY_AFTER_SECONDS = 3600;
 const MILLISECONDS_PER_SECOND = 1000;
@@ -55,6 +55,10 @@ export class AdminAuthService {
 
     public getUserId(): AdminId<'user'> | null {
         return this.session()?.userId ?? null;
+    }
+
+    public getUserLanguage(): string | null {
+        return this.session()?.language ?? null;
     }
 
     public isAdmin(): boolean {
@@ -231,7 +235,12 @@ export class AdminAuthService {
         if (value.sessionId === null || value.sessionId === undefined || value.sessionId.length === 0 || !Array.isArray(value.roles)) {
             throw new Error('Missing administrative session metadata');
         }
-        this.session.set({ id: value.sessionId, userId: optionalAdminId<'user'>(value.user?.id ?? null), roles: value.roles });
+        this.session.set({
+            id: value.sessionId,
+            userId: optionalAdminId<'user'>(value.user?.id ?? null),
+            language: value.user?.language ?? null,
+            roles: value.roles,
+        });
     }
 
     private replaceCurrentUrl(params: URLSearchParams): void {

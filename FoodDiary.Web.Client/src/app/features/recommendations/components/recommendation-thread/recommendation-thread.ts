@@ -4,7 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
-import { LocalizedDatePipe } from '../../../../shared/i18n/localized-date.pipe';
+import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
 import type { RecommendationComment } from '../../../../shared/models/dietologist.data';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { RecommendationsFacade } from '../../lib/recommendations.facade';
@@ -13,7 +13,7 @@ const COMMENT_MAX_LENGTH = 2000;
 
 @Component({
     selector: 'fd-recommendation-thread',
-    imports: [LocalizedDatePipe, TranslatePipe, FdUiButtonComponent],
+    imports: [UserDateTimePipe, TranslatePipe, FdUiButtonComponent],
     templateUrl: './recommendation-thread.html',
     styleUrl: './recommendation-thread.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

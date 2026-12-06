@@ -7,7 +7,7 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { map } from 'rxjs';
 
-import { LocalizedDatePipe } from '../../../../../shared/i18n/localized-date.pipe';
+import { UserDateTimePipe } from '../../../../../shared/i18n/user-date-time.pipe';
 import {
     GamificationAchievementsDialogComponent,
     type GamificationAchievementsDialogData,
@@ -36,7 +36,7 @@ const RECENT_ACHIEVEMENT_LIMIT = 2;
     imports: [
         UpperCasePipe,
         TranslatePipe,
-        LocalizedDatePipe,
+        UserDateTimePipe,
         FdUiButtonComponent,
         FdUiCardComponent,
         FdUiIconComponent,

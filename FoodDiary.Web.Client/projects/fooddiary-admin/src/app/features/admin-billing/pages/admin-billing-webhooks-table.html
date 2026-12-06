@@ -28,7 +28,10 @@
                         <span>{{ 'ADMIN_BILLING.WEBHOOK_INBOX.ATTEMPTS' | translate }}: {{ event.attemptCount }}</span>
                     }
                     @if (event.nextAttemptAtUtc) {
-                        <span>{{ 'ADMIN_BILLING.WEBHOOK_INBOX.NEXT_RETRY' | translate }}: {{ event.nextAttemptAtUtc }}</span>
+                        <span
+                            >{{ 'ADMIN_BILLING.WEBHOOK_INBOX.NEXT_RETRY' | translate }}:
+                            {{ event.nextAttemptAtUtc | adminUtcDateTime: 'short' }}</span
+                        >
                     }
                 </td>
                 <td>{{ event.externalObjectIdText }}</td>

@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import type { AdminAiUsageSummary } from '../../projects/fooddiary-admin/src/app/features/admin-ai-usage/models/admin-ai-usage.data';
-import type { AdminDashboardOverview } from '../../projects/fooddiary-admin/src/app/features/admin-dashboard/models/admin-dashboard-overview.data';
+import type { AdminDashboardOverviewHttpResponse } from '../../projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-dashboard-overview-http-response';
 import { inspectPage } from '../../quality/modern-web-guidance/browser.mjs';
 
 const DAY_MS = 86_400_000;
@@ -77,7 +77,11 @@ test.describe('admin sign-in', () => {
             });
             expect(route.request().headers()['x-fooddiary-client']).toBe('admin');
             await route.fulfill(
-                jsonResponse({ sessionId: '00000000-0000-4000-8000-000000000002', roles: ['Admin'], user: { id: account } }),
+                jsonResponse({
+                    sessionId: '00000000-0000-4000-8000-000000000002',
+                    roles: ['Admin'],
+                    user: { id: account, language: 'ru' },
+                }),
             );
         });
         await page.goto(`/users?page=2#account=${account}`);
@@ -87,8 +91,49 @@ test.describe('admin sign-in', () => {
         await page.getByLabel('Password').fill('Password123!');
         await page.getByRole('button', { name: 'Login', exact: true }).click();
         await expect(page.getByRole('cell', { name: 'admin@example.com', exact: true })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Аккаунты', exact: true })).toBeVisible();
+        await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
         await expect(page).toHaveURL(/\/users\?page=2$/);
         expect(attempts).toBe(1);
+    });
+});
+
+test.describe('admin localization', () => {
+    test.use({ locale: 'en-US', timezoneId: 'Asia/Tbilisi' });
+
+    test('uses the restored account language for navigation and the UTC registration date', async ({ page }) => {
+        await authenticateAdminAsync(page, 'ru');
+        await mockAdminApiAsync(page, createUsersPage('2026-12-02T21:19:09Z', '2026-12-02T21:19:09Z'));
+
+        await page.goto('/');
+        await expect(page.getByRole('heading', { name: 'Обзор', exact: true })).toBeVisible();
+        await page.getByRole('link', { name: 'Аккаунты', exact: true }).click();
+        await expect(page.getByRole('textbox', { name: 'Поиск пользователей' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Создать пользователя' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Статус пользователя' })).toHaveText(/Активные/u);
+        await expect(page.getByRole('columnheader', { name: 'Регистрация' })).toBeVisible();
+        const row = page.getByRole('row').filter({ hasText: 'admin@example.com' });
+        await expect(row.getByRole('cell', { name: /^2 дек\./u })).toHaveCount(2);
+        await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+        await page.reload();
+        await expect(page.getByRole('heading', { name: 'Аккаунты', exact: true })).toBeVisible();
+    });
+});
+
+test.describe('admin localization in a Russian browser', () => {
+    test.use({ locale: 'ru-RU' });
+
+    test('uses the browser language when signing in, then applies the account language', async ({ page }) => {
+        await authenticateAdminAsync(page, 'en');
+        await mockAdminApiAsync(page);
+
+        await page.goto('/sign-in?confirm=1');
+        await expect(page.getByRole('heading', { name: 'Вход в админку FoodDiary' })).toBeVisible();
+        await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+
+        await page.goto('/');
+        await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     });
 });
 
@@ -174,9 +219,35 @@ test.describe('admin smoke', () => {
     });
 });
 
-async function authenticateAdminAsync(page: Page): Promise<void> {
+for (const [timezoneId, instant, expectedActivity] of [
+    ['Asia/Tbilisi', '2026-12-02T21:19:09Z', 'Dec 2, 2026, 9:19:09 PM'],
+    ['America/Los_Angeles', '2026-12-02T02:19:09Z', 'Dec 2, 2026, 2:19:09 AM'],
+]) {
+    test.describe(`Accounts in ${timezoneId}`, () => {
+        test.use({ timezoneId });
+
+        test('displays registration and activity in UTC', async ({ page }) => {
+            await authenticateAdminAsync(page);
+            await mockAdminApiAsync(page, createUsersPage(instant, instant));
+
+            await page.goto('/users');
+
+            const row = page.getByRole('row').filter({ hasText: 'admin@example.com' });
+            await expect(row.getByRole('cell', { name: 'Dec 2, 2026', exact: true })).toBeVisible();
+            await expect(row.getByRole('cell', { name: expectedActivity, exact: true })).toBeVisible();
+        });
+    });
+}
+
+async function authenticateAdminAsync(page: Page, language?: 'en' | 'ru'): Promise<void> {
     await page.route('**/api/v1/auth/session', async route =>
-        route.fulfill(jsonResponse({ sessionId: '00000000-0000-4000-8000-000000000002', roles: ['Admin'] })),
+        route.fulfill(
+            jsonResponse({
+                sessionId: '00000000-0000-4000-8000-000000000002',
+                roles: ['Admin'],
+                user: { id: '00000000-0000-4000-8000-000000000003', language },
+            }),
+        ),
     );
 }
 
@@ -217,7 +288,7 @@ async function mockAdminApiAsync(page: Page, usersPage = createUsersPage()): Pro
     });
 }
 
-function createDashboardOverview(from: string, to: string): AdminDashboardOverview {
+function createDashboardOverview(from: string, to: string): AdminDashboardOverviewHttpResponse {
     const fromUtc = `${from}T00:00:00.000Z`;
     const toUtc = new Date(Date.parse(`${to}T00:00:00Z`) + DAY_MS).toISOString();
     return {
@@ -242,7 +313,7 @@ function createDashboardOverview(from: string, to: string): AdminDashboardOvervi
     };
 }
 
-function createUsersPage(): Record<string, unknown> {
+function createUsersPage(createdOnUtc = '2026-01-01T00:00:00Z', lastActiveAtUtc?: string): Record<string, unknown> {
     return {
         data: [
             {
@@ -251,7 +322,8 @@ function createUsersPage(): Record<string, unknown> {
                 username: 'alex',
                 isActive: true,
                 isEmailConfirmed: true,
-                createdOnUtc: '2026-01-01T00:00:00Z',
+                createdOnUtc,
+                lastActiveAtUtc,
                 roles: ['Admin'],
                 deletedAt: null,
             },

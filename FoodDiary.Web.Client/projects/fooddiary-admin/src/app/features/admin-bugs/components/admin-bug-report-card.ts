@@ -1,9 +1,9 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiCardComponent, FdUiStatusBadgeComponent } from 'fd-ui-kit';
 
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import {
     conciseReportSummary,
     hasReadableReportSubject,
@@ -14,7 +14,7 @@ import type { AdminBugReport } from '../models/admin-bug-report';
 import { AdminBugReportDetailsComponent } from './admin-bug-report-details';
 @Component({
     selector: 'fd-admin-bug-report-card',
-    imports: [DatePipe, RouterLink, TranslatePipe, FdUiCardComponent, FdUiStatusBadgeComponent, AdminBugReportDetailsComponent],
+    imports: [AdminUtcDateTimePipe, RouterLink, TranslatePipe, FdUiCardComponent, FdUiStatusBadgeComponent, AdminBugReportDetailsComponent],
     styleUrl: './admin-bug-report-card.scss',
     templateUrl: './admin-bug-report-card.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

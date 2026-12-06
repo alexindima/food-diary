@@ -4,6 +4,7 @@ import type { MarketingAttributionRangeHttpResponse } from '../../../shared/api/
 import type { MarketingAttributionRecentEventHttpResponse } from '../../../shared/api/sdk/generated/model/marketing-attribution-recent-event-http-response';
 import type { MarketingAttributionSummaryHttpResponse } from '../../../shared/api/sdk/generated/model/marketing-attribution-summary-http-response';
 import { requireSdkFields } from '../../../shared/api/sdk/sdk-response';
+import { adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import type {
     MarketingAttributionBreakdown,
     MarketingAttributionRecentEvent,
@@ -77,6 +78,8 @@ export function marketingAttributionRangeFromSdk(response: MarketingAttributionR
     const value = requireSdkFields(response, ['fromUtc', 'toUtc', 'previousFromUtc', 'current', 'previous', 'byDay', 'eventTotal']);
     return {
         ...value,
+        fromUtc: adminUtcInstant(value.fromUtc),
+        previousFromUtc: adminUtcInstant(value.previousFromUtc),
         current: marketingAttributionSummaryFromSdk(value.current),
         previous: marketingAttributionSummaryFromSdk(value.previous),
         byDay: value.byDay.map(item => marketingAttributionDayFromSdk(item)),

@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, maxLength } from '@angular/forms/signals';
@@ -8,6 +7,7 @@ import { FdUiButtonComponent, FdUiInputComponent } from 'fd-ui-kit';
 import { map } from 'rxjs';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
@@ -24,7 +24,7 @@ type AuditPageQuery = Record<string, string | number> & { page: number };
 @Component({
     selector: 'fd-admin-audit',
     imports: [
-        DatePipe,
+        AdminUtcDateTimePipe,
         TranslatePipe,
         RouterLink,
         FormField,

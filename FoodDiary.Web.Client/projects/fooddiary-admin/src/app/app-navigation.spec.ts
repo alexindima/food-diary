@@ -48,6 +48,7 @@ function configureAdminRoutes(isAdmin: boolean): void {
                 provide: AdminAuthService,
                 useValue: {
                     applySsoFromQueryAsync: vi.fn<AdminAuthService['applySsoFromQueryAsync']>().mockResolvedValue(undefined),
+                    getUserLanguage: (): null => null,
                     isAuthenticated: (): boolean => true,
                     isAdmin: (): boolean => isAdmin,
                     getUserId: (): null => null,

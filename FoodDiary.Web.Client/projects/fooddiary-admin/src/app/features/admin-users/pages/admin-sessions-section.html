@@ -25,7 +25,7 @@
                 <tbody>
                     @for (session of sessions(); track session.id) {
                         <tr>
-                            <td>{{ session.startedAtUtc | date: 'medium' }}</td>
+                            <td>{{ session.startedAtUtc | adminUtcDateTime: 'medium' }}</td>
                             <td>
                                 <a queryParamsHandling="preserve" [routerLink]="['/users', session.actorUserId]">{{
                                     session.actorEmail

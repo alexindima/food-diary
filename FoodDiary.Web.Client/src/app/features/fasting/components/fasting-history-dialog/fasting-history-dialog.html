@@ -17,7 +17,7 @@
                     >
                         <span class="fasting-history-dialog__session">
                             <strong>
-                                {{ historyItem.session.startedAtUtc | date: 'd MMMM y, HH:mm' : undefined : currentLocale() }}
+                                {{ historyItem.session.startedAtUtc | userDateTime: 'd MMMM y, HH:mm' : currentLocale() }}
                             </strong>
                             <span aria-hidden="true">&middot;</span>
                             <span>{{ historyItem.sessionTypeLabel }} &middot; {{ historyItem.protocolDisplay }}</span>

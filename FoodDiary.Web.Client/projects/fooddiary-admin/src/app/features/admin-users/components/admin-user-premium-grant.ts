@@ -1,4 +1,4 @@
-import { DatePipe, formatDate } from '@angular/common';
+import { formatDate } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField, FormRoot, maxLength, required } from '@angular/forms/signals';
@@ -7,18 +7,19 @@ import { FdUiButtonComponent, FdUiCardComponent, FdUiInputComponent, FdUiTextare
 import { firstValueFrom, type Observable } from 'rxjs';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { type AdminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminUsersFacade } from '../lib/admin-users.facade';
 import type { AdminUserPremiumGrant } from '../models/admin-user.models';
 
-const LOCAL_DATE_TIME_FORMAT = "yyyy-MM-dd'T'HH:mm";
+const UTC_DATE_TIME_FORMAT = "yyyy-MM-dd'T'HH:mm";
 const REASON_MAX_LENGTH = 500;
 
 @Component({
     selector: 'fd-admin-user-premium-grant',
     imports: [
         AdminLoadErrorComponent,
-        DatePipe,
+        AdminUtcDateTimePipe,
         FdUiButtonComponent,
         FdUiCardComponent,
         FdUiInputComponent,
@@ -43,7 +44,7 @@ export class AdminUserPremiumGrantComponent {
             return this.users.getPremiumGrant(params.userId);
         },
     });
-    private readonly formModel = signal({ endsAtLocal: '', reason: '' });
+    private readonly formModel = signal({ endsAt: '', reason: '' });
     protected readonly grant = computed(() => (this.grantResource.hasValue() ? this.grantResource.value() : undefined));
     protected readonly loadFailed = computed(() => this.grantResource.error() !== undefined);
     protected readonly errorKey = signal<string | null>(null);
@@ -57,7 +58,7 @@ export class AdminUserPremiumGrantComponent {
         this.formModel,
         path => {
             disabled(path, { when: () => this.saving() });
-            required(path.endsAtLocal);
+            required(path.endsAt);
             required(path.reason);
             maxLength(path.reason, REASON_MAX_LENGTH);
         },
@@ -71,7 +72,7 @@ export class AdminUserPremiumGrantComponent {
     protected edit(): void {
         const grant = this.grant();
         this.formModel.set({
-            endsAtLocal: grant === null || grant === undefined ? '' : formatDate(grant.endsAtUtc, LOCAL_DATE_TIME_FORMAT, 'en-US'),
+            endsAt: grant === null || grant === undefined ? '' : formatDate(grant.endsAtUtc, UTC_DATE_TIME_FORMAT, 'en-US', 'UTC'),
             reason: grant?.reason ?? '',
         });
         this.form().reset();
@@ -95,15 +96,15 @@ export class AdminUserPremiumGrantComponent {
     }
 
     private async saveAsync(): Promise<void> {
-        const { endsAtLocal, reason } = this.formModel();
+        const { endsAt, reason } = this.formModel();
         const current = this.grant();
         const original =
-            current !== null && current !== undefined && formatDate(current.endsAtUtc, LOCAL_DATE_TIME_FORMAT, 'en-US') === endsAtLocal;
-        const date = new Date(original ? current.endsAtUtc : endsAtLocal);
+            current !== null && current !== undefined && formatDate(current.endsAtUtc, UTC_DATE_TIME_FORMAT, 'en-US', 'UTC') === endsAt;
+        const date = new Date(original ? current.endsAtUtc : `${endsAt}Z`);
         if (
             !Number.isFinite(date.getTime()) ||
             date.getTime() <= Date.now() ||
-            formatDate(date, LOCAL_DATE_TIME_FORMAT, 'en-US') !== endsAtLocal
+            formatDate(date, UTC_DATE_TIME_FORMAT, 'en-US', 'UTC') !== endsAt
         ) {
             this.errorKey.set('ADMIN_USER_PREMIUM.DATE_INVALID');
             return;

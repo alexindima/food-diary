@@ -5,6 +5,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { adminCalendarDate,adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminRetentionService } from '../api/admin-retention.service';
 import type { AdminRetentionReport } from '../models/admin-retention';
 import { AdminRetentionComponent } from './admin-retention';
@@ -15,13 +16,15 @@ const report: AdminRetentionReport = {
     cohortToUtc: '2026-01-03T00:00:00Z',
     toUtc: '2026-01-03T00:00:00Z',
     mealEntriesInPeriod: 3,
-    asOfUtc: '2026-02-01T00:00:00Z',
+    asOfUtc: adminUtcInstant('2026-02-01T00:00:00Z'),
     activeUsersInPeriod: 0,
     activityByDay: [
-        { date: '2026-01-01T00:00:00Z', activeUsers: 1, mealEntries: 3 },
-        { date: '2026-01-02T00:00:00Z', activeUsers: 0, mealEntries: 0 },
+        { date: adminCalendarDate('2026-01-01T00:00:00Z'), activeUsers: 1, mealEntries: 3 },
+        { date: adminCalendarDate('2026-01-02T00:00:00Z'), activeUsers: 0, mealEntries: 0 },
     ],
-    cohorts: [{ date: '2026-01-01T00:00:00Z', registered: 2, activatedWithinSevenDays: 0, day1: 0, day7: 0, day30: null }],
+    cohorts: [
+        { date: adminCalendarDate('2026-01-01T00:00:00Z'), registered: 2, activatedWithinSevenDays: 0, day1: 0, day7: 0, day30: null },
+    ],
 };
 
 const RETENTION_PATH = '/analytics/retention';
