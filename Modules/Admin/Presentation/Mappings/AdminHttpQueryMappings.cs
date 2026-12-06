@@ -83,8 +83,11 @@ public static class AdminHttpQueryMappings {
     extension(GetAdminUsersHttpQuery query) {
         public GetAdminUsersQuery ToQuery() {
             UserAdministrationFilter? filter = query.From.HasValue || query.To.HasValue || query.Role is not null ||
-                query.EmailConfirmed.HasValue || query.LastLoginFrom.HasValue || query.LastLoginTo.HasValue || query.LastActiveFrom.HasValue || query.LastActiveTo.HasValue
-                ? new UserAdministrationFilter(query.From, query.To, query.Role, query.EmailConfirmed, query.LastLoginFrom, query.LastLoginTo, query.LastActiveFrom, query.LastActiveTo)
+                query.EmailConfirmed.HasValue || query.LastLoginFrom.HasValue || query.LastLoginTo.HasValue ||
+                query.LastActiveFrom.HasValue || query.LastActiveTo.HasValue || query.Sort is not null
+                ? new UserAdministrationFilter(
+                    query.From, query.To, query.Role, query.EmailConfirmed, query.LastLoginFrom, query.LastLoginTo,
+                    query.LastActiveFrom, query.LastActiveTo, Sort: ResolveUserSort(query.Sort))
                 : null;
             return new GetAdminUsersQuery(query.Page, query.Limit, query.Search, ResolveUserStatus(query), filter, query.FeedbackCandidatesOnly);
         }
@@ -113,6 +116,17 @@ public static class AdminHttpQueryMappings {
 
         return query.IncludeDeleted ? UserAccountStatusFilter.All : UserAccountStatusFilter.Active;
     }
+
+    private static UserAdministrationSort ResolveUserSort(string? sort) => sort?.ToLowerInvariant() switch {
+        GetAdminUsersHttpQuery.RegisteredAscending => UserAdministrationSort.RegisteredAscending,
+        GetAdminUsersHttpQuery.EmailAscending => UserAdministrationSort.EmailAscending,
+        GetAdminUsersHttpQuery.EmailDescending => UserAdministrationSort.EmailDescending,
+        GetAdminUsersHttpQuery.LastLoginAscending => UserAdministrationSort.LastLoginAscending,
+        GetAdminUsersHttpQuery.LastLoginDescending => UserAdministrationSort.LastLoginDescending,
+        GetAdminUsersHttpQuery.LastActiveAscending => UserAdministrationSort.LastActiveAscending,
+        GetAdminUsersHttpQuery.LastActiveDescending => UserAdministrationSort.LastActiveDescending,
+        _ => UserAdministrationSort.RegisteredDescending,
+    };
 
     extension(GetAdminUserLoginEventsHttpQuery query) {
         public GetAdminUserLoginEventsQuery ToQuery() {

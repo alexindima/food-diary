@@ -4705,6 +4705,22 @@
               "MaxLength": 128
             },
             {
+              "Name": "Sort",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Enum": [
+                "email-asc",
+                "email-desc",
+                "registered-asc",
+                "registered-desc",
+                "last-login-asc",
+                "last-login-desc",
+                "last-active-asc",
+                "last-active-desc"
+              ]
+            },
+            {
               "Name": "Status",
               "Location": "query",
               "Required": false,

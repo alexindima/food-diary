@@ -60,6 +60,7 @@ export type AdminUser = {
     isEmailConfirmed: boolean;
     createdOnUtc: AdminUtcInstant;
     deletedAt?: AdminUtcInstant | null;
+    lastLoginAtUtc?: AdminUtcInstant | null;
     lastActiveAtUtc?: AdminUtcInstant | null;
     diaryActivity?: AdminUserDiaryActivity | null;
     roles: string[];

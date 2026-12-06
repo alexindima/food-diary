@@ -1,44 +1,32 @@
 <div class="summary fd-ui-action-text">{{ 'ADMIN_USER.LIST.TOTAL' | translate: { count: totalItems() } }}</div>
 
-<div class="users-table-scroll">
+<div class="users-table-scroll" role="region" tabindex="0" [attr.aria-label]="'ADMIN_USER.LIST.TABLE' | translate">
     <table class="users-table" [attr.aria-label]="'ADMIN_USER.LIST.TABLE' | translate">
         <thead>
             <tr>
-                <th>{{ 'ADMIN_USER.ACCOUNT' | translate }}</th>
-                <th>{{ 'ADMIN_USER.LIST.USERNAME' | translate }}</th>
-                <th>{{ 'ADMIN_USER.LIST.ROLES' | translate }}</th>
-                <th>{{ 'ADMIN_USER.LAST_ACTIVE' | translate }}</th>
-                <th>{{ 'ADMIN_USER.CONFIRMED' | translate }}</th>
-                <th>{{ 'ADMIN_COMMON.REGISTERED' | translate }}</th>
+                @for (column of visibleColumns(); track column.id) {
+                    <th scope="col" [attr.aria-sort]="column.direction">
+                        @if (column.nextSort; as nextSort) {
+                            <fd-ui-button size="sm" variant="ghost" [icon]="column.icon" (click)="sortSelected.emit(nextSort)">
+                                {{ column.label | translate }}
+                            </fd-ui-button>
+                        } @else {
+                            {{ column.label | translate }}
+                        }
+                    </th>
+                }
             </tr>
         </thead>
         <tbody>
             @for (user of users(); track user.id) {
                 <tr class="users-table__row" fdUiActivate [fdUiActivateRole]="null" (fdUiActivated)="details.emit(user)">
-                    <td>
-                        @if (user.email; as email) {
-                            {{ email }}
-                        } @else if (user.telegramUserId) {
-                            {{ 'ADMIN_USER.TELEGRAM_ACCOUNT' | translate: { id: user.telegramUserId } }}
-                        } @else {
-                            —
-                        }
-                    </td>
-                    <td>{{ user.username || '-' }}</td>
-                    <td>{{ user.roles.join(', ') || '-' }}</td>
-                    <td>
-                        {{
-                            user.lastActiveAtUtc
-                                ? (user.lastActiveAtUtc | adminUtcDateTime: 'medium')
-                                : ('ADMIN_USER.ACTIVITY_UNKNOWN' | translate)
-                        }}
-                    </td>
-                    <td>{{ user.email ? ((user.isEmailConfirmed ? 'ADMIN_USER.YES' : 'ADMIN_USER.NO') | translate) : '—' }}</td>
-                    <td>{{ user.createdOnUtc | adminUtcDateTime: 'mediumDate' }}</td>
+                    @for (column of visibleColumns(); track column.id) {
+                        <td [fdAdminUsersColumn]="column.id" [user]="user"></td>
+                    }
                 </tr>
             } @empty {
                 <tr>
-                    <td colspan="6">{{ 'ADMIN_USER.LIST.EMPTY' | translate }}</td>
+                    <td [attr.colspan]="visibleColumns().length">{{ 'ADMIN_USER.LIST.EMPTY' | translate }}</td>
                 </tr>
             }
         </tbody>

@@ -165,8 +165,7 @@ public sealed class UserAdministrationReadRepository(DbSet<User> users, DbSet<Us
         }
 
         int total = await filteredQuery.CountAsync(cancellationToken);
-        List<UserId> pageIds = await filteredQuery
-            .OrderByDescending(u => u.CreatedOnUtc)
+        List<UserId> pageIds = await OrderAccounts(filteredQuery, filter.Sort)
             .ThenBy(u => u.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
@@ -186,6 +185,17 @@ public sealed class UserAdministrationReadRepository(DbSet<User> users, DbSet<Us
 
         return (items, total);
     }
+
+    private static IOrderedQueryable<User> OrderAccounts(IQueryable<User> query, UserAdministrationSort sort) => sort switch {
+        UserAdministrationSort.RegisteredAscending => query.OrderBy(user => user.CreatedOnUtc),
+        UserAdministrationSort.EmailAscending => query.OrderBy(user => user.Email == null).ThenBy(user => user.Email),
+        UserAdministrationSort.EmailDescending => query.OrderBy(user => user.Email == null).ThenByDescending(user => user.Email),
+        UserAdministrationSort.LastLoginAscending => query.OrderBy(user => user.LastLoginAtUtc == null).ThenBy(user => user.LastLoginAtUtc),
+        UserAdministrationSort.LastLoginDescending => query.OrderBy(user => user.LastLoginAtUtc == null).ThenByDescending(user => user.LastLoginAtUtc),
+        UserAdministrationSort.LastActiveAscending => query.OrderBy(user => user.Activity == null).ThenBy(user => user.Activity!.LastActiveAtUtc),
+        UserAdministrationSort.LastActiveDescending => query.OrderBy(user => user.Activity == null).ThenByDescending(user => user.Activity!.LastActiveAtUtc),
+        _ => query.OrderByDescending(user => user.CreatedOnUtc),
+    };
 
     public async Task<(IReadOnlyList<UserAdminReadModel> Items, int TotalItems)> GetPagedReadModelsAsync(
         string? search,

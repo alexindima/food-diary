@@ -22,4 +22,19 @@ public sealed record GetAdminUsersHttpQuery(
     DateOnly? LastLoginTo = null,
     DateOnly? LastActiveFrom = null,
     DateOnly? LastActiveTo = null,
-    bool FeedbackCandidatesOnly = false);
+    bool FeedbackCandidatesOnly = false,
+    [AllowedQueryValues(
+        GetAdminUsersHttpQuery.EmailAscending, GetAdminUsersHttpQuery.EmailDescending,
+        GetAdminUsersHttpQuery.RegisteredAscending, GetAdminUsersHttpQuery.RegisteredDescending,
+        GetAdminUsersHttpQuery.LastLoginAscending, GetAdminUsersHttpQuery.LastLoginDescending,
+        GetAdminUsersHttpQuery.LastActiveAscending, GetAdminUsersHttpQuery.LastActiveDescending)]
+    string? Sort = null) {
+    internal const string EmailAscending = "email-asc";
+    internal const string EmailDescending = "email-desc";
+    internal const string RegisteredAscending = "registered-asc";
+    internal const string RegisteredDescending = "registered-desc";
+    internal const string LastLoginAscending = "last-login-asc";
+    internal const string LastLoginDescending = "last-login-desc";
+    internal const string LastActiveAscending = "last-active-asc";
+    internal const string LastActiveDescending = "last-active-desc";
+}

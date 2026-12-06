@@ -253,6 +253,25 @@ public sealed class AdminHttpMappingsTests {
         Assert.True(query.FeedbackCandidatesOnly);
     }
 
+    [Theory]
+    [InlineData("EMAIL-ASC", UserAdministrationSort.EmailAscending)]
+    [InlineData("email-desc", UserAdministrationSort.EmailDescending)]
+    [InlineData("registered-asc", UserAdministrationSort.RegisteredAscending)]
+    [InlineData("registered-desc", UserAdministrationSort.RegisteredDescending)]
+    [InlineData("last-login-asc", UserAdministrationSort.LastLoginAscending)]
+    [InlineData("last-login-desc", UserAdministrationSort.LastLoginDescending)]
+    [InlineData("last-active-asc", UserAdministrationSort.LastActiveAscending)]
+    [InlineData("last-active-desc", UserAdministrationSort.LastActiveDescending)]
+    public void GetAdminUsersHttpQuery_ToQuery_MapsSortWithTheExistingFilters(string sort, UserAdministrationSort expected) {
+        GetAdminUsersQuery query = new GetAdminUsersHttpQuery(Status: "all", Role: "Support", Sort: sort).ToQuery();
+        UserAdministrationFilter filter = Assert.IsType<UserAdministrationFilter>(query.Filter);
+
+        Assert.Multiple(
+            () => Assert.Equal(expected, filter.Sort),
+            () => Assert.Equal("Support", filter.Role),
+            () => Assert.Equal(UserAccountStatusFilter.All, query.Status));
+    }
+
     [Fact]
     public void AdminUser_ToHttpResponse_MapsOptionalDiaryActivity() {
         var lastAdded = new DateTime(2032, 1, 20, 12, 0, 0, DateTimeKind.Utc);

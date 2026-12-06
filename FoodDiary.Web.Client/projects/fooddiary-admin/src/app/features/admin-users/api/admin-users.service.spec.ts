@@ -72,6 +72,8 @@ describe('AdminUsersService', () => {
                     isActive: true,
                     isEmailConfirmed: true,
                     createdOnUtc: adminUtcInstant('2026-01-01T00:00:00Z'),
+                    lastLoginAtUtc: adminUtcInstant('2026-01-04T11:00:00Z'),
+                    lastActiveAtUtc: adminUtcInstant('2026-01-06T14:00:00Z'),
                     roles: ['Admin'],
                 },
             ],
@@ -87,7 +89,7 @@ describe('AdminUsersService', () => {
             totalItems: number;
         };
 
-        service.getUsers(USERS_PAGE, USERS_LIMIT, 'alex', { status: 'inactive' }).subscribe(result => {
+        service.getUsers(USERS_PAGE, USERS_LIMIT, 'alex', { status: 'inactive', sort: 'last-login-desc' }).subscribe(result => {
             expect(result.items).toEqual(response.data);
             expect(result.page).toBe(USERS_PAGE);
             expect(result.limit).toBe(USERS_LIMIT);
@@ -104,6 +106,7 @@ describe('AdminUsersService', () => {
                 r.params.get('status') === 'inactive',
         );
         expect(req.request.method).toBe('GET');
+        expect(req.request.params.getAll('sort')).toEqual(['last-login-desc']);
         req.flush(response);
     });
 

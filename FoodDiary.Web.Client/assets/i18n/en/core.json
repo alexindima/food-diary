@@ -1441,7 +1441,8 @@
             "TABLE": "User accounts",
             "USERNAME": "Username",
             "ROLES": "Roles",
-            "EMPTY": "No users found."
+            "EMPTY": "No users found.",
+            "LAST_LOGIN": "Last sign-in"
         },
         "ACCOUNT": "Account",
         "TELEGRAM_ACCOUNT": "Telegram · {{id}}",
@@ -1617,6 +1618,15 @@
                 "TABLET": "Tablet"
             },
             "OTHER_CLIENT": "Other"
+        },
+        "TABLE_SETTINGS": {
+            "OPEN": "Configure columns",
+            "TITLE": "Account table columns",
+            "MOVE_UP": "Move {{column}} up",
+            "MOVE_DOWN": "Move {{column}} down",
+            "FIRST": "This is the first column",
+            "LAST": "This is the last column",
+            "RESET": "Reset columns"
         }
     },
     "ADMIN_USER_PREMIUM": {

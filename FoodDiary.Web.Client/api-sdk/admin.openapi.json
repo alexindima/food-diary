@@ -14072,6 +14072,23 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "Sort",
+                        "schema": {
+                            "enum": [
+                                "email-asc",
+                                "email-desc",
+                                "registered-asc",
+                                "registered-desc",
+                                "last-login-asc",
+                                "last-login-desc",
+                                "last-active-asc",
+                                "last-active-desc"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,

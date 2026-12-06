@@ -14,6 +14,8 @@ import ruCore from '../../../../../../../assets/i18n/ru/core.json';
 import { stubScrollIntoView } from '../../../../../../../src/testing/dom-testing';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
+import { AdminAuthService } from '../../admin-auth/contracts/admin-session';
+import { AdminUsersColumnsDialogComponent } from '../dialogs/admin-users-columns-dialog';
 import { AdminUsersFacade } from '../lib/admin-users.facade';
 import type { AdminUser, PagedResponse } from '../models/admin-user.models';
 import { AdminUsersComponent } from './admin-users';
@@ -25,6 +27,7 @@ const SECOND_PAGE = 2;
 const PAGE_SIZE = 20;
 const USER_TOTAL_ITEMS = 21;
 const OUT_OF_RANGE_PAGE = 99;
+const TELEGRAM_ID = 794_221;
 
 let component: AdminUsersComponent;
 let fixture: RouterTestingHarness['fixture'];
@@ -151,13 +154,27 @@ describe('AdminUsersComponent activity', () => {
         const translate = TestBed.inject(TranslateService);
         translate.setTranslation('ru', ruCore);
         await firstValueFrom(translate.use('ru'));
-        usersService.getUsers.mockReturnValueOnce(of({ ...pagedUsers, items: [{ ...pagedUsers.items[0], lastActiveAtUtc: null }] }));
+        const first = pagedUsers.items[0];
+        const items: AdminUser[] = [
+            { ...first, lastLoginAtUtc: adminUtcInstant('2026-01-02T23:50:00Z'), lastActiveAtUtc: null, isEmailConfirmed: false },
+            { ...first, id: adminId<'user'>('u2'), email: null, username: null, roles: [], telegramUserId: TELEGRAM_ID },
+            { ...first, id: adminId<'user'>('u3'), email: null },
+        ];
+        usersService.getUsers.mockReturnValueOnce(of({ ...pagedUsers, items }));
         component['loadUsers']();
         await fixture.whenStable();
         fixture.detectChanges();
         const element = fixture.nativeElement as HTMLElement;
-        expect(element.querySelectorAll('th')[3].textContent).toBe('Был активен');
-        expect(element.querySelectorAll('tbody td')[3].textContent.trim()).toBe('Нет данных');
+        const headings = [...element.querySelectorAll('th')].map(cell => cell.textContent.trim());
+        expect(headings).toEqual(
+            expect.arrayContaining([expect.stringContaining('Последний вход'), expect.stringContaining('Был активен')]),
+        );
+        const rows = [...element.querySelectorAll('tbody tr')].map(row =>
+            [...row.querySelectorAll('td')].map(cell => cell.textContent.trim()),
+        );
+        expect(rows[0]).toEqual(expect.arrayContaining([expect.stringContaining('23:50:00'), 'Нет данных', 'Нет']));
+        expect(rows[1]).toEqual(expect.arrayContaining([`Telegram · ${TELEGRAM_ID}`, '-', '—']));
+        expect(rows[2][0]).toBe('—');
         expect(element.textContent).toContain('Был активен с');
         expect(element.textContent).toContain('Был активен по');
         expect(element.textContent).toContain('Только кандидаты на письмо');
@@ -190,6 +207,79 @@ describe('AdminUsersComponent activity', () => {
             null,
             expect.objectContaining({ lastActiveFrom: '', lastActiveTo: '' }),
         );
+    });
+});
+
+describe('AdminUsersComponent table settings', () => {
+    beforeEach(async () => {
+        await setupComponentAsync();
+    });
+
+    it('keeps the layout on cancellation and applies a confirmed local layout without refetching accounts', async () => {
+        const initial = component['tablePreferences'].columns();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of(undefined) });
+        component['openColumns']();
+        await fixture.whenStable();
+        expect(component['tablePreferences'].columns()).toBe(initial);
+
+        const columns = initial.map(column => (column.id === 'roles' ? { ...column, visible: false } : column));
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of(columns) });
+        const initialLoads = usersService.getUsers.mock.calls.length;
+        component['openColumns']();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(dialogService.open).toHaveBeenLastCalledWith(AdminUsersColumnsDialogComponent, { size: 'sm', data: initial });
+        expect(component['tablePreferences'].columns()).toEqual(columns);
+        expect(usersService.getUsers).toHaveBeenCalledTimes(initialLoads);
+        const root = fixture.nativeElement as HTMLElement;
+        expect([...root.querySelectorAll('th')].some(cell => cell.textContent.includes('Roles'))).toBe(false);
+    });
+
+    it('closes the column settings when leaving Accounts', () => {
+        const closed = new Subject<undefined>();
+        const close = vi.fn();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => closed.asObservable(), close });
+        component['openColumns']();
+        fixture.destroy();
+        expect(close).toHaveBeenCalledOnce();
+    });
+
+    it('only saves sorting when navigation applies it to Accounts', async () => {
+        const router = TestBed.inject(Router);
+        vi.spyOn(router, 'navigate').mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+        await component['selectSortAsync']('email-desc');
+        await component['selectSortAsync']('last-active-asc');
+        expect(component['tablePreferences'].sort()).toBe('registered-desc');
+
+        await component['selectSortAsync']('last-login-desc');
+        await fixture.whenStable();
+        expect(component['tablePreferences'].sort()).toBe('last-login-desc');
+        expect(usersService.getUsers).toHaveBeenLastCalledWith(
+            FIRST_PAGE,
+            PAGE_SIZE,
+            null,
+            expect.objectContaining({ sort: 'last-login-desc' }),
+        );
+    });
+
+    it('toggles email order from the column heading and keeps existing filters', async () => {
+        const router = TestBed.inject(Router);
+        await router.navigate([], { queryParams: { page: SECOND_PAGE, role: 'Support' } });
+        const root = fixture.nativeElement as HTMLElement;
+        for (const direction of ['ascending', 'descending']) {
+            fixture.detectChanges();
+            findControl(root, 'th:first-child button').click();
+            await fixture.whenStable();
+            fixture.detectChanges();
+            expect(root.querySelector('th:first-child')?.getAttribute('aria-sort')).toBe(direction);
+            expect(usersService.getUsers).toHaveBeenLastCalledWith(
+                FIRST_PAGE,
+                PAGE_SIZE,
+                null,
+                expect.objectContaining({ sort: direction === 'ascending' ? 'email-asc' : 'email-desc', role: 'Support' }),
+            );
+        }
     });
 });
 
@@ -475,6 +565,7 @@ async function setupComponentAsync(): Promise<void> {
             ),
             provideTranslateTesting(),
             { provide: AdminUsersFacade, useValue: usersService },
+            { provide: AdminAuthService, useValue: { getUserId: (): null => null } },
             { provide: FdUiDialogService, useValue: dialogService },
         ],
     }).compileComponents();

@@ -435,14 +435,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "3d39da68beab19f302e6e12a937ef02f4482f3cd41b5c750298294dae15a5dc9",
-          "reviewReason": "Reviewed the regenerated full and auth/admin Swagger snapshots. The only runtime changes are an optional false-default admin users query parameter and an optional diary activity response property with a new component schema. The real-host snapshot and admin SDK checks passed, and compatibility against abec48300ad36bbc525e97ac51c5f6b0e00de94f reported five additive changes, zero breaking changes and zero behavioral restrictions. Existing compatibility guidance still applies."
+          "sha256": "685acd495f1afb51ed3c4be2e442005e8d21c47ec3787a8a5e1eef284ad440dd",
+          "reviewReason": "The Accounts endpoint adds one optional enumerated sort query parameter. The default registration order and existing response shape remain compatible. The real-host SDK export and OpenAPI compatibility comparison passed."
         }
       ],
-      "reason": "The new HTTP transport checks cover functional interceptor registration and direct Angular QUERY entry points. The selected OpenAPI scopes and contract snapshots retain the same paths, operations, request bodies and responses.",
+      "reason": "The Accounts endpoint adds one optional enumerated sort query parameter. The default registration order and existing response shape remain compatible. The real-host SDK export and OpenAPI compatibility comparison passed.",
       "baseRef": "HEAD",
-      "gitHead": "7764bb1ecf9810960ebfccbca287a8dfddf14559",
-      "reviewedAtUtc": "2026-12-01T18:16:21.1678246Z"
+      "gitHead": "dfdf293104b30aed811a5d815e9628463790d821",
+      "reviewedAtUtc": "2026-12-06T10:05:41.4433677Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

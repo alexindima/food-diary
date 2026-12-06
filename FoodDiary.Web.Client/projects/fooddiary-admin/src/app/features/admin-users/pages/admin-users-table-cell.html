@@ -1,0 +1,8 @@
+@let value = cell();
+@if ('key' in value) {
+    {{ value.key | translate: value.params }}
+} @else if ('instant' in value) {
+    {{ value.instant | adminUtcDateTime: value.format }}
+} @else {
+    {{ value.text }}
+}

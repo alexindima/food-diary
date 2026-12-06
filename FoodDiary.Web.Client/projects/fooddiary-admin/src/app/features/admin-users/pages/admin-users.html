@@ -4,7 +4,12 @@
         <h1 class="fd-page-title">{{ 'ADMIN_NAV.ACCOUNTS' | translate }}</h1>
         <p class="fd-page-subtitle">{{ 'ADMIN_SUBTITLE.ACCOUNTS' | translate }}</p>
     </div>
-    <fd-ui-button type="button" (click)="openCreate()">{{ 'ADMIN_USER.LIST.CREATE' | translate }}</fd-ui-button>
+    <div class="fd-row fd-wrap fd-gap-sm">
+        <fd-ui-button type="button" (click)="openCreate()">{{ 'ADMIN_USER.LIST.CREATE' | translate }}</fd-ui-button>
+        <fd-ui-button type="button" variant="secondary" (click)="openColumns()">{{
+            'ADMIN_USER.TABLE_SETTINGS.OPEN' | translate
+        }}</fd-ui-button>
+    </div>
 </header>
 <div class="admin-users fd-grid fd-gap-md">
     <div class="admin-filter-bar">
@@ -82,6 +87,9 @@
             [page]="draftPage()"
             [pageSize]="limit"
             [totalPages]="totalPages()"
+            [columns]="tablePreferences.columns()"
+            [sort]="selectedSort()"
+            (sortSelected)="selectSortAsync($event)"
             (details)="openDetails($event)"
             (pageChange)="goToPage($event)"
         />

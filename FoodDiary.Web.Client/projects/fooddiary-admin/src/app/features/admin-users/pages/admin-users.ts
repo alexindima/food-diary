@@ -17,8 +17,16 @@ import { adminPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, adminQueryValue, firstAdminQueryValue } from '../../../shared/period/admin-query';
 import { AdminUserCreateDialogComponent } from '../dialogs/admin-user-create-dialog';
+import { AdminUsersColumnsDialogComponent } from '../dialogs/admin-users-columns-dialog';
 import { AdminUsersFacade } from '../lib/admin-users.facade';
+import { AdminUsersTablePreferences } from '../lib/admin-users-table-preferences';
 import type { AdminUser, AdminUserStatusFilter, PagedResponse } from '../models/admin-user.models';
+import {
+    type AdminUsersColumnSetting,
+    type AdminUsersSort,
+    DEFAULT_ADMIN_USERS_SORT,
+    parseAdminUsersSort,
+} from '../models/admin-users-table.models';
 import { AdminUsersTableComponent } from './admin-users-table';
 
 const ADMIN_USERS_PAGE_SIZE = 20;
@@ -55,6 +63,7 @@ function adminUserStatus(value: string | null): AdminUserStatusFilter {
     ],
     templateUrl: './admin-users.html',
     styleUrl: './admin-users.scss',
+    providers: [AdminUsersTablePreferences],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminUsersComponent {
@@ -63,6 +72,7 @@ export class AdminUsersComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
+    protected readonly tablePreferences = inject(AdminUsersTablePreferences);
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly search = input(undefined, { transform: firstAdminQueryValue });
     public readonly status = input(undefined, { transform: firstAdminQueryValue });
@@ -74,6 +84,9 @@ export class AdminUsersComponent {
     public readonly period = input(undefined, { transform: firstAdminQueryValue });
     public readonly from = input(undefined, { transform: firstAdminQueryValue });
     public readonly to = input(undefined, { transform: firstAdminQueryValue });
+    public readonly sort = input(undefined, { transform: firstAdminQueryValue });
+
+    protected readonly selectedSort = computed(() => parseAdminUsersSort(this.sort()) ?? this.tablePreferences.sort());
 
     private readonly queryFilters = computed(() => ({
         page: this.page() ?? null,
@@ -84,6 +97,7 @@ export class AdminUsersComponent {
         lastActiveFrom: this.lastActiveFrom() ?? null,
         lastActiveTo: this.lastActiveTo() ?? null,
         feedbackCandidatesOnly: this.feedbackCandidatesOnly() ?? null,
+        sort: this.sort() ?? null,
     }));
     private readonly periodInputs = computed(() => ({ period: this.period() ?? null, from: this.from() ?? null, to: this.to() ?? null }));
     private readonly registrationPeriod = computed(() => adminPeriod(convertToParamMap(this.periodInputs())));
@@ -190,6 +204,39 @@ export class AdminUsersComponent {
         this.request.set(this.buildRequest());
     }
 
+    protected async selectSortAsync(sort: AdminUsersSort): Promise<void> {
+        const applied = await this.router.navigate([], {
+            relativeTo: this.route,
+            queryParamsHandling: 'merge',
+            queryParams: { sort, page: null },
+        });
+        if (applied && this.route.snapshot.queryParamMap.get('sort') === sort) {
+            this.tablePreferences.saveSort(sort);
+        }
+    }
+
+    protected openColumns(): void {
+        const dialogRef = this.dialogService.open<
+            AdminUsersColumnsDialogComponent,
+            readonly AdminUsersColumnSetting[],
+            readonly AdminUsersColumnSetting[]
+        >(AdminUsersColumnsDialogComponent, {
+            size: 'sm',
+            data: this.tablePreferences.columns(),
+        });
+        const unregisterCleanup = this.destroyRef.onDestroy(() => {
+            dialogRef.close();
+        });
+        dialogRef
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef), finalize(unregisterCleanup))
+            .subscribe(columns => {
+                if (columns !== undefined) {
+                    this.tablePreferences.saveColumns(columns);
+                }
+            });
+    }
+
     protected openCreate(): void {
         const dialogRef = this.dialogService.open<AdminUserCreateDialogComponent, never, boolean>(AdminUserCreateDialogComponent, {
             size: 'sm',
@@ -254,6 +301,10 @@ export class AdminUsersComponent {
             return undefined;
         }
         const requestFilters: Record<string, string> = { ...filters, ...range };
+        const sort = this.selectedSort();
+        if (sort !== DEFAULT_ADMIN_USERS_SORT) {
+            requestFilters['sort'] = sort;
+        }
         if (feedbackCandidatesOnly) {
             requestFilters['feedbackCandidatesOnly'] = 'true';
         }

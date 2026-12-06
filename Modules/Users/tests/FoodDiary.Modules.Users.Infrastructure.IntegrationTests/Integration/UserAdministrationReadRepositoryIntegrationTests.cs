@@ -16,6 +16,52 @@ namespace FoodDiary.Modules.Users.Infrastructure.IntegrationTests.Integration;
 [ExcludeFromCodeCoverage]
 public sealed class UserAdministrationReadRepositoryIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     [RequiresDockerFact]
+    public async Task FilteredPages_SortAllMatchesBeforePagingAndPutMissingValuesLast() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var alex = User.Create("alex-sort@example.test", "hash");
+        var zoe = User.Create("zoe-sort@example.test", "hash");
+        var telegram = User.CreateTelegram(123_456, "hash");
+        var inactive = User.Create("first-but-inactive@example.test", "hash");
+        inactive.Deactivate();
+        context.Users.AddRange(zoe, alex, telegram, inactive);
+
+        var date = new DateTime(2026, 8, 1, 0, 0, 0, DateTimeKind.Utc);
+        context.Entry(alex).Property(user => user.CreatedOnUtc).CurrentValue = date.AddDays(1);
+        context.Entry(zoe).Property(user => user.CreatedOnUtc).CurrentValue = date;
+        context.Entry(telegram).Property(user => user.CreatedOnUtc).CurrentValue = date.AddDays(2);
+        context.Entry(inactive).Property(user => user.CreatedOnUtc).CurrentValue = date.AddDays(3);
+        alex.RecordAuthenticationActivity(date.AddDays(6));
+        zoe.RecordAuthenticationActivity(date.AddDays(5));
+        context.Set<UserActivity>().AddRange(
+            UserActivity.Create(alex.Id, date.AddDays(3)),
+            UserActivity.Create(zoe.Id, date.AddDays(4)));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var repository = new UserAdministrationReadRepository(context.Users, context.UserRoles);
+        var cases = new (UserAdministrationSort Sort, User[] Order)[] {
+            (UserAdministrationSort.EmailAscending, [alex, zoe, telegram]),
+            (UserAdministrationSort.EmailDescending, [zoe, alex, telegram]),
+            (UserAdministrationSort.RegisteredAscending, [zoe, alex, telegram]),
+            (UserAdministrationSort.RegisteredDescending, [telegram, alex, zoe]),
+            (UserAdministrationSort.LastLoginAscending, [zoe, alex, telegram]),
+            (UserAdministrationSort.LastLoginDescending, [alex, zoe, telegram]),
+            (UserAdministrationSort.LastActiveAscending, [alex, zoe, telegram]),
+            (UserAdministrationSort.LastActiveDescending, [zoe, alex, telegram]),
+        };
+        foreach ((UserAdministrationSort sort, User[] order) in cases) {
+            for (int index = 0; index < order.Length; index++) {
+                (IReadOnlyList<UserAdminReadModel> items, int total) = await repository.GetFilteredPagedReadModelsAsync(
+                    search: null, page: index + 1, limit: 1, UserAccountStatusFilter.Active,
+                    new UserAdministrationFilter(Sort: sort), CancellationToken.None);
+                Assert.Equal(order.Length, total);
+                Assert.Equal(order[index].Id.Value, Assert.Single(items).Id);
+            }
+        }
+        Assert.Empty(context.ChangeTracker.Entries());
+    }
+
+    [RequiresDockerFact]
     public async Task AdministrationStateSynchronizesReadsAndRequiresAnExistingAccountSelector() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var active = User.Create("administration-state@example.test", "hash");

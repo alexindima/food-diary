@@ -18,10 +18,12 @@ Mail moderation statuses and sender suspension remain a separate unfinished feat
 
 ## Account activity
 
-Accounts show `lastActiveAtUtc` ("Last active" / "Был активен") and accept inclusive UTC calendar filters `lastActiveFrom` and `lastActiveTo`. This replaces the account list's last-login field and filters. Login events remain available in Login activity; authentication timestamps and session lifetimes keep their existing meaning.
+Accounts show registration, last sign-in (`lastLoginAtUtc`), and last recorded foreground activity (`lastActiveAtUtc`) in UTC. The activity filters `lastActiveFrom` and `lastActiveTo` use inclusive UTC calendar dates. Individual authentication events remain available in Login activity.
+
+`GET /api/v1/admin/users` sorts the full filtered result before pagination. The optional `sort` parameter accepts `email`, `registered`, `last-login`, and `last-active` with an `-asc` or `-desc` suffix. Registration descending is the default. Missing emails and timestamps sort last in either direction. The browser stores the chosen sort, column order, and visibility separately for each administrator.
 
 The user application records opening an authenticated visible session, returning to a visible tab, and pointer, keyboard or wheel interactions through `POST /api/v1/users/activity`. Both client attempts and persisted updates are throttled to five minutes. There is no heartbeat timer: idle tabs, hidden tabs, token renewal, HTTP polling and realtime traffic do not record activity. The endpoint derives the user from authentication and the instant from the server clock, and rejects impersonation. Administrative browsing never updates the selected account's activity.
 
 Users owns an optional `UserActivities` row, updated atomically and independently of account/profile concurrency and security state. Account purge cascades the row; session logout and session retention do not remove it. Accounts without a recorded foreground event show "No data" / "Нет данных". The migration deliberately does not backfill login timestamps. The timestamp is included in the user's personal-data archive.
 
-Apply the additive `AddUserForegroundActivity` migration and deploy the API before the new user/admin bundles. The API retains its original last-login field and filters for existing clients; the updated admin UI exclusively uses activity. Old user bundles remain usable but do not report foreground activity. Rolling back the bundles/API does not require dropping the activity table.
+Apply the additive `AddUserForegroundActivity` migration and deploy the API before the new user/admin bundles. The API retains its original last-login filters for existing clients. Old user bundles remain usable but do not report foreground activity. Rolling back the bundles/API does not require dropping the activity table.

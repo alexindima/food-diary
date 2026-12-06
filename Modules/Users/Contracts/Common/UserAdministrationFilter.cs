@@ -11,4 +11,5 @@ public sealed record UserAdministrationFilter(
     DateOnly? LastLoginTo = null,
     DateOnly? LastActiveFrom = null,
     DateOnly? LastActiveTo = null,
-    IReadOnlyList<UserId>? IncludedUserIds = null);
+    IReadOnlyList<UserId>? IncludedUserIds = null,
+    UserAdministrationSort Sort = UserAdministrationSort.RegisteredDescending);

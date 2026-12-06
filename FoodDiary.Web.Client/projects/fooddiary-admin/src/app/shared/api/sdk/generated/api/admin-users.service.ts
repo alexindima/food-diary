@@ -73,6 +73,15 @@ export interface GetAdminUsersRequestParams {
     lastActiveFrom?: string;
     lastActiveTo?: string;
     feedbackCandidatesOnly?: boolean;
+    sort?:
+        | 'email-asc'
+        | 'email-desc'
+        | 'registered-asc'
+        | 'registered-desc'
+        | 'last-login-asc'
+        | 'last-login-desc'
+        | 'last-active-asc'
+        | 'last-active-desc';
 }
 
 export interface GetAdminUsersByIdRequestParams {
@@ -303,6 +312,7 @@ export class AdminUsersSdk extends BaseService {
         const lastActiveFrom = requestParameters?.lastActiveFrom;
         const lastActiveTo = requestParameters?.lastActiveTo;
         const feedbackCandidatesOnly = requestParameters?.feedbackCandidatesOnly;
+        const sort = requestParameters?.sort;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -375,6 +385,8 @@ export class AdminUsersSdk extends BaseService {
             QueryParamStyle.Form,
             true,
         );
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Sort', <any>sort, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

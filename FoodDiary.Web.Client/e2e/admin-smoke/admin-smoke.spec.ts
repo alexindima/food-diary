@@ -276,6 +276,60 @@ test.describe('admin smoke', () => {
     });
 });
 
+test('sorts Accounts from page one and restores the table preferences for each administrator', async ({ page }) => {
+    const first = '00000000-0000-4000-8000-000000000003';
+    const second = '00000000-0000-4000-8000-000000000004';
+    let accountId = first;
+    await page.route('**/api/v1/auth/session', async route =>
+        route.fulfill(
+            jsonResponse({
+                sessionId: '00000000-0000-4000-8000-000000000002',
+                roles: ['Admin'],
+                user: { id: accountId, language: 'en' },
+            }),
+        ),
+    );
+    await page.route('**/api/v1/admin/users?**', async route => {
+        const params = new URL(route.request().url()).searchParams;
+        await route.fulfill(jsonResponse({ ...createUsersPage(), page: Number(params.get('page')), totalItems: 21, totalPages: 2 }));
+    });
+    const table = page.getByRole('table');
+    const headers = table.getByRole('columnheader');
+    const openColumns = page.getByRole('button', { name: 'Configure columns' });
+    const dialog = page.getByRole('dialog', { name: 'Account table columns' });
+
+    await page.goto('/users?page=2');
+    await expect(table.getByRole('columnheader', { name: 'Registered' })).toHaveAttribute('aria-sort', 'descending');
+    const pendingSortedPage = page.waitForRequest(request => new URL(request.url()).searchParams.get('sort') === 'email-asc');
+    await table.getByRole('button', { name: 'Account', exact: true }).click();
+    const sortedPage = await pendingSortedPage;
+    expect(new URL(sortedPage.url()).searchParams.get('page')).toBe('1');
+    await expect(table.getByRole('columnheader', { name: 'Account', exact: true })).toHaveAttribute('aria-sort', 'ascending');
+
+    await openColumns.click();
+    await dialog.getByText('Username', { exact: true }).click();
+    await expect(dialog.getByRole('checkbox', { name: 'Username', exact: true })).not.toBeChecked();
+    await dialog.getByRole('button', { name: 'Move Registered up' }).click();
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(headers).toHaveText([/Account/u, 'Roles', /Last sign-in/u, /Last active/u, /Registered/u, 'Email confirmed']);
+
+    await page.goto('/users');
+    await expect(table.getByRole('columnheader', { name: 'Account', exact: true })).toHaveAttribute('aria-sort', 'ascending');
+    await expect(headers).toHaveText([/Account/u, 'Roles', /Last sign-in/u, /Last active/u, /Registered/u, 'Email confirmed']);
+
+    accountId = second;
+    await page.goto('/users');
+    await expect(table.getByRole('columnheader', { name: 'Username' })).toBeVisible();
+    await expect(table.getByRole('columnheader', { name: 'Registered' })).toHaveAttribute('aria-sort', 'descending');
+    await table.getByRole('button', { name: 'Last sign-in' }).click();
+    await expect(table.getByRole('columnheader', { name: 'Last sign-in' })).toHaveAttribute('aria-sort', 'descending');
+
+    accountId = first;
+    await page.goto('/users');
+    await expect(table.getByRole('columnheader', { name: 'Account', exact: true })).toHaveAttribute('aria-sort', 'ascending');
+    await expect(table.getByRole('columnheader', { name: 'Username' })).toHaveCount(0);
+});
+
 test.describe('shared Admin reporting period', () => {
     test.use({ locale: 'en-US', timezoneId: 'Asia/Tbilisi' });
 

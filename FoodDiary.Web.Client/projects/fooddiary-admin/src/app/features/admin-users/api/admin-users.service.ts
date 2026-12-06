@@ -23,6 +23,7 @@ import type {
     AdminUserUpdate,
     PagedResponse,
 } from '../models/admin-user.models';
+import { parseAdminUsersSort } from '../models/admin-users-table.models';
 import {
     adminImpersonationSessionFromSdk,
     adminImpersonationStartFromSdk,
@@ -35,6 +36,7 @@ import {
 } from './admin-users-sdk.mapper';
 
 const DEFAULT_ROLE_AUDIT_LIMIT = 20;
+const SDK_ACCOUNT_FILTERS = new Set(['feedbackCandidatesOnly', 'sort']);
 
 @Service()
 export class AdminUsersService {
@@ -60,7 +62,7 @@ export class AdminUsersService {
             .set('limit', limit)
             .set('status', filters['status'] ?? 'active');
         for (const [key, value] of Object.entries(filters)) {
-            if (key !== 'feedbackCandidatesOnly' && value.length > 0) {
+            if (!SDK_ACCOUNT_FILTERS.has(key) && value.length > 0) {
                 params = params.set(key, value);
             }
         }
@@ -71,7 +73,11 @@ export class AdminUsersService {
 
         return this.sdk.client
             .getAdminUsers(
-                { version: this.sdk.version, feedbackCandidatesOnly: filters['feedbackCandidatesOnly'] === 'true' ? true : undefined },
+                {
+                    version: this.sdk.version,
+                    feedbackCandidatesOnly: filters['feedbackCandidatesOnly'] === 'true' ? true : undefined,
+                    sort: parseAdminUsersSort(filters['sort']),
+                },
                 'body',
                 false,
                 sdkRequestOptions(undefined, params),
