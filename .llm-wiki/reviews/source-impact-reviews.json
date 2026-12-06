@@ -420,8 +420,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "915c705544143e3734d128b628b776dc5c633e74bad5fac54c63e11ad0fea991",
-          "reviewReason": "The pinned setup-java upgrade retains Temurin 21, the OpenAPI generator pin, and all SDK validation commands. Java is used to run the generator, so Java compiler diagnostic annotations are not part of this contract."
+          "sha256": "7bdd0d61499cad189ce3bf69b9195995f4d56b6a6548eb2dd7a5dd90b4be6e0f",
+          "reviewReason": "Reviewed the SDK job after adding an exact-pin cache for the OpenAPI Generator JAR. Both a cached JAR and a mirror download undergo the existing SHA-256 check. User, Admin and Bot API contract export and generated-output verification still run on every SDK job."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiApiCompatibility.ps1",
@@ -449,10 +449,10 @@
           "reviewReason": "AdminUserHttpResponse adds the optional premiumAccess object. The real OpenAPI export, normal PostgreSQL payload snapshot assertions and compatibility check verify additive wire behavior. Existing operations, statuses and compatibility policy are unchanged."
         }
       ],
-      "reason": "AdminUserHttpResponse adds the optional premiumAccess object. The real OpenAPI export, normal PostgreSQL payload snapshot assertions and compatibility check verify additive wire behavior. Existing operations, statuses and compatibility policy are unchanged.",
+      "reason": "Reviewed the SDK job after adding an exact-pin cache for the OpenAPI Generator JAR. Both a cached JAR and a mirror download undergo the existing SHA-256 check. User, Admin and Bot API contract export and generated-output verification still run on every SDK job.",
       "baseRef": "HEAD",
-      "gitHead": "4bc5546126a417d4e82956128505c2d7d5396389",
-      "reviewedAtUtc": "2026-12-06T20:12:13.4419503Z"
+      "gitHead": "def697f3dd5aa989d41c7b008ce00a002b537df6",
+      "reviewedAtUtc": "2026-12-06T22:47:23.5804522Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -1063,14 +1063,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "50a24e56357c01140ce9f0c7756aef4115b536f52b45c3bea1f9a28ea9b22587",
-          "reviewReason": "The frontend lint command now runs the Angular date-display rule tests. The visual workflow remains accurate: real Chrome and Playwright still provide route, interaction, accessibility and screenshot evidence for the Accounts and diary rendering."
+          "sha256": "f95c8cb3cee78d2c2c040c10cfc96c9af302ef5023719f2fecbb33a444fb7c6e",
+          "reviewReason": "The package script adds a regression for the pinned SDK generator download to test:sdk. Frontend build, serving, browser testing, screenshots and other visual evidence commands remain accurate."
         }
       ],
-      "reason": "The frontend lint command now runs the Angular date-display rule tests. The visual workflow remains accurate: real Chrome and Playwright still provide route, interaction, accessibility and screenshot evidence for the Accounts and diary rendering.",
+      "reason": "The package script adds a regression for the pinned SDK generator download to test:sdk. Frontend build, serving, browser testing, screenshots and other visual evidence commands remain accurate.",
       "baseRef": "HEAD",
-      "gitHead": "ea4359ae02ed8dc0c7ac0f1b969cd90f5213338f",
-      "reviewedAtUtc": "2026-12-06T03:43:11.2170796Z"
+      "gitHead": "c3e92d1265200741aae4ff02c0704312991e039a",
+      "reviewedAtUtc": "2026-12-06T22:50:17.3187607Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -1194,33 +1194,18 @@
     {
       "pageId": "workflow-index-pipeline",
       "pagePath": ".llm-wiki/workflows/index-pipeline.md",
-      "pageSha256": "2b1f7e7f3d3d1fc0c47eb2898e0b7bdbd8ba5950af2d7d4dc37b078d739f37ab",
+      "pageSha256": "26c73ac69d8c473f913d2564814672441fa800073e40e20fcc7145b4d8263c18",
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "915c705544143e3734d128b628b776dc5c633e74bad5fac54c63e11ad0fea991",
-          "reviewReason": "The setup-java update is confined to the SDK generation job. The Wiki generator, CI gate and index checks retain their triggers and commands."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "dd3289b90da28b358fd00d375b0f8e6e2c2bbd73f9bf79e4921c649bd2f41d09",
-          "reviewReason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance."
-        },
-        {
-          "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
-          "sha256": "bdf989275f08b33d4ae2956cfdfecb923ff0a67e6c8f325cfa8633f6b18a7b24",
-          "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
-        },
-        {
-          "path": ".llm-wiki/wiki.ps1",
-          "sha256": "68b1dddaa57fc400a1eb4247f0b5a6e3dde5e5de987aca5f09f60257b185d594",
-          "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
+          "sha256": "7bdd0d61499cad189ce3bf69b9195995f4d56b6a6548eb2dd7a5dd90b4be6e0f",
+          "reviewReason": "The new cache applies only to the pinned Java dependency of the API SDK job. Reviewed job definitions and confirmed the Wiki jobs, gates, receipts and compiled-index pipeline are unchanged."
         }
       ],
-      "reason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance.",
+      "reason": "The new cache applies only to the pinned Java dependency of the API SDK job. Reviewed job definitions and confirmed the Wiki jobs, gates, receipts and compiled-index pipeline are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
-      "reviewedAtUtc": "2026-12-02T02:21:04.5061982Z"
+      "gitHead": "def697f3dd5aa989d41c7b008ce00a002b537df6",
+      "reviewedAtUtc": "2026-12-06T22:47:25.1516432Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1573,14 +1558,14 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "915c705544143e3734d128b628b776dc5c633e74bad5fac54c63e11ad0fea991",
-          "reviewReason": "Reviewed the SDK Java action pin against the upstream v6.3.0 tag. Exit status, generator validation, and Wiki evidence collection keep the same flow."
+          "sha256": "7bdd0d61499cad189ce3bf69b9195995f4d56b6a6548eb2dd7a5dd90b4be6e0f",
+          "reviewReason": "The workflow retains the existing CI and API compatibility result names and reporting contract. The new step restores only a checksum-verified build tool and leaves verification results and report evidence requirements intact."
         }
       ],
-      "reason": "Reviewed the SDK Java action pin against the upstream v6.3.0 tag. Exit status, generator validation, and Wiki evidence collection keep the same flow.",
+      "reason": "The workflow retains the existing CI and API compatibility result names and reporting contract. The new step restores only a checksum-verified build tool and leaves verification results and report evidence requirements intact.",
       "baseRef": "HEAD",
-      "gitHead": "54991796a95ae8e7a25cbb177e24b6df2353d811",
-      "reviewedAtUtc": "2026-12-01T04:33:47.3474911Z"
+      "gitHead": "def697f3dd5aa989d41c7b008ce00a002b537df6",
+      "reviewedAtUtc": "2026-12-06T22:47:26.5510925Z"
     },
     {
       "pageId": "workflow-risk-calibration",

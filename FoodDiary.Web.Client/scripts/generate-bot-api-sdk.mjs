@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -6,6 +5,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonicalJson } from './api-sdk-contract.mjs';
 import { botApiContract } from './bot-api-contract.mjs';
+import { ensureOpenApiGeneratorJar } from './openapi-generator-jar.mjs';
 
 const clientRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = resolve(clientRoot, '..');
@@ -61,22 +61,7 @@ if (exportApi) {
     } else await writeFile(contractPath, contract);
 }
 
-const jar = join(artifactRoot, 'tools', `openapi-generator-cli-${config.version}.jar`);
-let bytes;
-try {
-    bytes = await readFile(jar);
-} catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-    const response = await fetch(
-        `https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/${config.version}/openapi-generator-cli-${config.version}.jar`,
-    );
-    if (!response.ok) throw new Error(`Generator download failed: ${response.status}`);
-    bytes = Buffer.from(await response.arrayBuffer());
-    if (createHash('sha256').update(bytes).digest('hex') !== config.sha256) throw new Error('Bot generator checksum mismatch.');
-    await mkdir(dirname(jar), { recursive: true });
-    await writeFile(jar, bytes);
-}
-if (createHash('sha256').update(bytes).digest('hex') !== config.sha256) throw new Error('Bot generator checksum mismatch.');
+const jar = await ensureOpenApiGeneratorJar(artifactRoot, config);
 const staging = await mkdtemp(join(tmpdir(), 'fooddiary-bot-sdk-'));
 async function csFiles(root) {
     try {

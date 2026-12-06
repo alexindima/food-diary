@@ -372,6 +372,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Cache the pinned OpenAPI Generator JAR
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .artifacts/sdk/tools/openapi-generator-cli-*.jar
+          key: openapi-generator-${{ runner.os }}-${{ hashFiles('FoodDiary.Web.Client/api-sdk/generator.json') }}
       - name: Install SDK formatting dependencies
         working-directory: FoodDiary.Web.Client
         run: npm ci --ignore-scripts
