@@ -701,12 +701,14 @@ class BoundaryTests(unittest.TestCase):
             environment.pop(variable, None)
 
         with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / ".env").touch()
             rendered = subprocess.run(
                 ["docker", "compose", "--project-directory", directory, "-f", str(compose),
-                 "--profile", "*", "config", "--no-env-resolution", "--format", "json"],
-                env=environment, check=True, capture_output=True, text=True, timeout=30,
+                 "--profile", "*", "config", "--format", "json"],
+                env=environment, capture_output=True, text=True, timeout=30,
             )
 
+        self.assertEqual(0, rendered.returncode, rendered.stderr)
         self.assertEqual({"blue": [5000, 4000], "green": [5001, 4001]},
                          deployment.Deployment.ports(json.loads(rendered.stdout)))
 
