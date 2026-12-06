@@ -5,6 +5,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import re
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -660,7 +662,6 @@ class BoundaryTests(unittest.TestCase):
             worker.join(timeout=2)
 
     def test_drain_budget_exceeds_nginx_and_long_request_deadlines(self):
-        import re
         timeout = int(re.search(r"worker_shutdown_timeout (\d+)s;", (ROOT / "nginx.conf").read_text())[1])
         self.assertGreaterEqual(timeout, 190)
         self.assertGreater(deployment.DRAIN_SECONDS, timeout)
@@ -690,6 +691,24 @@ class BoundaryTests(unittest.TestCase):
                 config["services"]["client-ssr-green"]["image"] = "unmatched-client"
             with self.subTest(name=name), self.assertRaises(deployment.DeploymentError):
                 deployment.Deployment.ports(config)
+
+    @unittest.skipUnless(shutil.which("docker"), "Docker Compose CLI is required")
+    def test_production_compose_satisfies_slot_preflight(self):
+        compose = ROOT / "docker-compose.yml"
+        required = re.findall(r"\$\{([A-Za-z0-9_]+):\?", compose.read_text(encoding="utf-8"))
+        environment = {**os.environ, **dict.fromkeys(required, "synthetic-compose-test")}
+        for variable in ("API_HOST_BIND", "API_PORT", "API_GREEN_PORT", "SSR_GREEN_PORT"):
+            environment.pop(variable, None)
+
+        with tempfile.TemporaryDirectory() as directory:
+            rendered = subprocess.run(
+                ["docker", "compose", "--project-directory", directory, "-f", str(compose),
+                 "--profile", "*", "config", "--no-env-resolution", "--format", "json"],
+                env=environment, check=True, capture_output=True, text=True, timeout=30,
+            )
+
+        self.assertEqual({"blue": [5000, 4000], "green": [5001, 4001]},
+                         deployment.Deployment.ports(json.loads(rendered.stdout)))
 
     def test_memory_guard_accounts_for_swap_and_minimum_available_ram(self):
         host = deployment.Deployment("unused")

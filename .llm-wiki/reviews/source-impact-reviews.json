@@ -311,15 +311,20 @@
       "pageSha256": "7d1ad93c96ff8b16284cb6a79f29e033adff7c073820283fda38bd8ad8fa396b",
       "sources": [
         {
+          "path": ".llm-wiki/generated/runtime-topology.json",
+          "sha256": "7f09b70c592fa7a64ba91c06d294a5a4a7f661daf6b302459b743d0a68c52e19",
+          "reviewReason": "Reviewed the rendered deployment composition and the regenerated runtime inventory. Both API slots now publish the same PostgreSQL application name, restoring the existing slot-equivalence check. Service, environment-key, port, dependency and network records are unchanged. The committed Compose regression test exercises the production preflight against both slots."
+        },
+        {
           "path": "docker-compose.yml",
-          "sha256": "85b7abb80d1c9a25060deff556ca1d76563400ceee6ec81571d0b7c5b4da6687",
-          "reviewReason": "Both existing API slots use the same optional PostgreSQL GSS opt-out as Job Manager. Validated resolved Compose parity and a successful password-authenticated query with the pinned Alpine runtime. Service topology, environment key names, ports, startup ordering and caller boundaries are unchanged."
+          "sha256": "d379b8bcff227f0bc6a131ddc8b1d0e6e3450f2bbe8f01c2256db695f660a31f",
+          "reviewReason": "Reviewed the rendered deployment composition and the regenerated runtime inventory. Both API slots now publish the same PostgreSQL application name, restoring the existing slot-equivalence check. Service, environment-key, port, dependency and network records are unchanged. The committed Compose regression test exercises the production preflight against both slots."
         }
       ],
-      "reason": "Both existing API slots use the same optional PostgreSQL GSS opt-out as Job Manager. Validated resolved Compose parity and a successful password-authenticated query with the pinned Alpine runtime. Service topology, environment key names, ports, startup ordering and caller boundaries are unchanged.",
+      "reason": "Reviewed the rendered deployment composition and the regenerated runtime inventory. Both API slots now publish the same PostgreSQL application name, restoring the existing slot-equivalence check. Service, environment-key, port, dependency and network records are unchanged. The committed Compose regression test exercises the production preflight against both slots.",
       "baseRef": "HEAD",
-      "gitHead": "ae4ce53ce4f396a93ca20fab940c84521028b0ff",
-      "reviewedAtUtc": "2026-11-23T12:21:02.1569015Z"
+      "gitHead": "61c0a69ef70723c8ee929177d9cd9f8f80f007f3",
+      "reviewedAtUtc": "2026-12-06T22:26:45.8871141Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -1610,8 +1615,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "c7854951f6d6b4bf88ca7e8e0f6e60f9c2075cca0cb6f9d1074d0ac9c7882f45",
-          "reviewReason": "The complete outgoing runtime topology diff updates only its source fingerprint and file count. It adds no deployables, jobs, provider clients, webhook or runtime registration changes to the topology inventory."
+          "sha256": "7f09b70c592fa7a64ba91c06d294a5a4a7f661daf6b302459b743d0a68c52e19",
+          "reviewReason": "The regenerated runtime snapshot changes only its source fingerprint after a PostgreSQL application label was aligned between the API slots. The existing inventory, query workflow, and runtime review instructions remain accurate. The rendered production Compose passes the slot handover preflight."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1619,10 +1624,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "The complete outgoing runtime topology diff updates only its source fingerprint and file count. It adds no deployables, jobs, provider clients, webhook or runtime registration changes to the topology inventory.",
+      "reason": "The regenerated runtime snapshot changes only its source fingerprint after a PostgreSQL application label was aligned between the API slots. The existing inventory, query workflow, and runtime review instructions remain accurate. The rendered production Compose passes the slot handover preflight.",
       "baseRef": "HEAD",
-      "gitHead": "64844c331a8210ddd0fba89e64a62d6b0e481983",
-      "reviewedAtUtc": "2026-12-06T21:45:26.4678541Z"
+      "gitHead": "aa03d631f978a56c648dff5629ac2cfe8a056e03",
+      "reviewedAtUtc": "2026-12-06T22:28:55.9244687Z"
     },
     {
       "pageId": "workflow-security-review",
