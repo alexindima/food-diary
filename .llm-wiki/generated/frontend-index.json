@@ -8,14 +8,14 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 2984,
-    "symbols": 894,
+    "typescriptFiles": 2996,
+    "symbols": 898,
     "routes": 117,
     "features": 46,
-    "specs": 983,
+    "specs": 986,
     "localeFiles": 5,
     "roles": {
-      "Component": 513,
+      "Component": 517,
       "Directive": 22,
       "Facade": 92,
       "Other": 42,
@@ -451,6 +451,7 @@
       "root": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users",
       "symbols": [
         "AdminImpersonationSessionsPageComponent",
+        "AdminLoginActivityCellComponent",
         "AdminLoginActivityPageComponent",
         "AdminLoginActivitySectionComponent",
         "AdminSessionsSectionComponent",
@@ -465,6 +466,7 @@
         "AdminUsersComponent",
         "AdminUsersFacade",
         "AdminUsersService",
+        "AdminUsersTableCellComponent",
         "AdminUsersTableComponent"
       ],
       "routes": [
@@ -486,6 +488,7 @@
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-set-password-dialog.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/lib/admin-avatar-url.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/lib/admin-login-label.spec.ts",
+        "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/lib/admin-users-table-preferences.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-impersonation-sessions-page.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-page.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-user-page.spec.ts",
@@ -2269,6 +2272,20 @@
       "line": 9
     },
     {
+      "name": "FdUiTableColumnsDialogComponent",
+      "role": "Component",
+      "selector": "fd-ui-table-columns-dialog",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-columns-dialog.ts",
+      "line": 25
+    },
+    {
+      "name": "FdUiTableSortHeaderComponent",
+      "role": "Component",
+      "selector": "th[fdUiTableSort]",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-sort-header.ts",
+      "line": 17
+    },
+    {
       "name": "FdUiTabsComponent",
       "role": "Component",
       "selector": "fd-ui-tabs",
@@ -3043,7 +3060,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 40
+      "line": 43
     },
     {
       "name": "AdminUserDetailsBodyComponent",
@@ -3109,18 +3126,25 @@
       "line": 37
     },
     {
+      "name": "AdminLoginActivityCellComponent",
+      "role": "Component",
+      "selector": "td[fdAdminLoginActivityColumn]",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-cell.ts",
+      "line": 23
+    },
+    {
       "name": "AdminLoginActivityPageComponent",
       "role": "Component",
       "selector": "fd-admin-login-activity-page",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-page.ts",
-      "line": 33
+      "line": 37
     },
     {
       "name": "AdminLoginActivitySectionComponent",
       "role": "Component",
       "selector": "fd-admin-login-activity-section",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-section.ts",
-      "line": 17
+      "line": 22
     },
     {
       "name": "AdminSessionsSectionComponent",
@@ -3137,18 +3161,25 @@
       "line": 42
     },
     {
+      "name": "AdminUsersTableCellComponent",
+      "role": "Component",
+      "selector": "td[fdAdminUsersColumn]",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table-cell.ts",
+      "line": 17
+    },
+    {
       "name": "AdminUsersTableComponent",
       "role": "Component",
       "selector": "fd-admin-users-table",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table.ts",
-      "line": 16
+      "line": 18
     },
     {
       "name": "AdminUsersComponent",
       "role": "Component",
       "selector": "fd-admin-users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users.ts",
-      "line": 60
+      "line": 64
     },
     {
       "name": "BaseService",
@@ -3316,7 +3347,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-users.service.ts",
-      "line": 167
+      "line": 178
     },
     {
       "name": "Configuration",
@@ -8602,8 +8633,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 1945,
-      "russianProperties": 1945,
+      "englishProperties": 1957,
+      "russianProperties": 1957,
       "countsMatch": true
     },
     {

@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 523,
-    "componentsWithoutDirectSpecs": 128,
-    "inputs": 1901,
-    "outputs": 576,
+    "components": 528,
+    "componentsWithoutDirectSpecs": 131,
+    "inputs": 1913,
+    "outputs": 579,
     "apiCalls": 335,
-    "templatesWithTranslations": 390,
-    "translationKeys": 2583,
-    "consumerEdges": 1383,
+    "templatesWithTranslations": 391,
+    "translationKeys": 2578,
+    "consumerEdges": 1388,
     "consumedComponents": 334,
-    "unconsumedComponents": 188
+    "unconsumedComponents": 193
   },
   "components": [
     {
@@ -1692,6 +1692,28 @@
       "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-impersonation-sessions-page.spec.ts"
     },
     {
+      "class": "AdminLoginActivityCellComponent",
+      "selector": "td[fdAdminLoginActivityColumn]",
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-cell.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-cell.html",
+      "stylePaths": [],
+      "inputs": [
+        {
+          "name": "column",
+          "type": "AdminLoginEventColumn",
+          "required": true
+        },
+        {
+          "name": "event",
+          "type": "AdminUserLoginEvent",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "AdminLoginActivityPageComponent",
       "selector": "fd-admin-login-activity-page",
       "feature": "admin-users",
@@ -1738,6 +1760,11 @@
           "name": "to",
           "type": "",
           "required": false
+        },
+        {
+          "name": "sort",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [],
@@ -1782,9 +1809,23 @@
           "name": "totalPages",
           "type": "number",
           "required": true
+        },
+        {
+          "name": "columns",
+          "type": "readonly AdminLoginEventColumnSetting[]",
+          "required": true
+        },
+        {
+          "name": "sort",
+          "type": "AdminLoginEventSort",
+          "required": true
         }
       ],
       "outputs": [
+        {
+          "name": "sortSelected",
+          "type": "AdminLoginEventSort"
+        },
         {
           "name": "pageChange",
           "type": "number"
@@ -2051,10 +2092,37 @@
           "name": "to",
           "type": "",
           "required": false
+        },
+        {
+          "name": "sort",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users.spec.ts"
+    },
+    {
+      "class": "AdminUsersTableCellComponent",
+      "selector": "td[fdAdminUsersColumn]",
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table-cell.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table-cell.html",
+      "stylePaths": [],
+      "inputs": [
+        {
+          "name": "column",
+          "type": "AdminUsersColumnId",
+          "required": true
+        },
+        {
+          "name": "user",
+          "type": "AdminUser",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "AdminUsersTableComponent",
@@ -2090,12 +2158,26 @@
           "name": "totalPages",
           "type": "number",
           "required": true
+        },
+        {
+          "name": "columns",
+          "type": "readonly AdminUsersColumnSetting[]",
+          "required": true
+        },
+        {
+          "name": "sort",
+          "type": "AdminUsersSort",
+          "required": true
         }
       ],
       "outputs": [
         {
           "name": "details",
           "type": "AdminUser"
+        },
+        {
+          "name": "sortSelected",
+          "type": "AdminUsersSort"
         },
         {
           "name": "pageChange",
@@ -5593,6 +5675,17 @@
       "specPath": "FoodDiary.Web.Client/projects/fd-tour/src/lib/fd-tour-host.spec.ts"
     },
     {
+      "class": "ConfigurableTablePreviewComponent",
+      "selector": "fd-configurable-table-preview",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-configurable-table.stories.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-configurable-table.stories.html",
+      "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "DataTablePreviewComponent",
       "selector": "fd-data-table-preview",
       "feature": "fd-ui-kit",
@@ -8774,6 +8867,44 @@
         }
       ],
       "specPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/switch/fd-ui-switch.spec.ts"
+    },
+    {
+      "class": "FdUiTableColumnsDialogComponent",
+      "selector": "fd-ui-table-columns-dialog",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-columns-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-columns-dialog.html",
+      "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-columns-dialog.spec.ts"
+    },
+    {
+      "class": "FdUiTableSortHeaderComponent",
+      "selector": "th[fdUiTableSort]",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-sort-header.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-sort-header.html",
+      "stylePaths": [],
+      "inputs": [
+        {
+          "name": "direction",
+          "type": "FdUiTableSortDirection | null | undefined",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "fdUiSortSelected",
+          "type": ""
+        }
+      ],
+      "specPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-sort-header.spec.ts"
     },
     {
       "class": "FdUiTabsComponent",
@@ -19977,7 +20108,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 47,
+      "line": 50,
       "publicMethod": "createUser",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -19989,7 +20120,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 72,
+      "line": 75,
       "publicMethod": "getUsers",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20001,7 +20132,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 92,
+      "line": 99,
       "publicMethod": "updateUser",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20013,7 +20144,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/password",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 98,
+      "line": 105,
       "publicMethod": "setPassword",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20025,7 +20156,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 106,
+      "line": 113,
       "publicMethod": "getUser",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20037,7 +20168,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/premium-grant",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 110,
+      "line": 117,
       "publicMethod": "getPremiumGrant",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20049,7 +20180,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/premium-grant",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 116,
+      "line": 123,
       "publicMethod": "setPremiumGrant",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20061,7 +20192,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/premium-grant",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 122,
+      "line": 129,
       "publicMethod": "revokePremiumGrant",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20073,7 +20204,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/notifications/test",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 133,
+      "line": 140,
       "publicMethod": "scheduleTestNotification",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20085,7 +20216,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/role-audit",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 145,
+      "line": 152,
       "publicMethod": "getUserRoleAudit",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20097,7 +20228,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/impersonation",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 151,
+      "line": 158,
       "publicMethod": "startImpersonation",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20109,7 +20240,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/impersonation-sessions",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 168,
+      "line": 175,
       "publicMethod": "getImpersonationSessions",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20121,7 +20252,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/login-events",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 194,
+      "line": 202,
       "publicMethod": "getLoginEvents",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20133,7 +20264,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/login-summary",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 209,
+      "line": 222,
       "publicMethod": "getLoginSummary",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -24275,24 +24406,19 @@
       "keys": [
         "ADMIN_COMMON.APPLY",
         "ADMIN_USER.LOGIN.SEARCH",
-        "ADMIN_USER.LOGIN.SEARCH_HINT"
+        "ADMIN_USER.LOGIN.SEARCH_HINT",
+        "COMMON.TABLE_COLUMNS.OPEN"
       ]
     },
     {
       "feature": "admin-users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-section.html",
       "keys": [
-        "ADMIN_COMMON.USER",
-        "ADMIN_USER.LOGIN.BROWSER",
         "ADMIN_USER.LOGIN.DESCRIPTION",
-        "ADMIN_USER.LOGIN.DEVICE",
         "ADMIN_USER.LOGIN.EMPTY",
         "ADMIN_USER.LOGIN.HEADING",
         "ADMIN_USER.LOGIN.LOADING",
-        "ADMIN_USER.LOGIN.OS",
-        "ADMIN_USER.LOGIN.PROVIDER",
         "ADMIN_USER.LOGIN.TABLE",
-        "ADMIN_USER.LOGIN.TIMESTAMP",
         "ADMIN_USER.LOGIN.TOTAL"
       ]
     },
@@ -24337,17 +24463,9 @@
       "feature": "admin-users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table.html",
       "keys": [
-        "ADMIN_COMMON.REGISTERED",
-        "ADMIN_USER.ACCOUNT",
-        "ADMIN_USER.ACTIVITY_UNKNOWN",
-        "ADMIN_USER.CONFIRMED",
-        "ADMIN_USER.LAST_ACTIVE",
         "ADMIN_USER.LIST.EMPTY",
-        "ADMIN_USER.LIST.ROLES",
         "ADMIN_USER.LIST.TABLE",
-        "ADMIN_USER.LIST.TOTAL",
-        "ADMIN_USER.LIST.USERNAME",
-        "ADMIN_USER.TELEGRAM_ACCOUNT"
+        "ADMIN_USER.LIST.TOTAL"
       ]
     },
     {
@@ -24373,7 +24491,8 @@
         "ADMIN_USER.NO",
         "ADMIN_USER.ROLES",
         "ADMIN_USER.YES",
-        "COMMON.CLEAR"
+        "COMMON.CLEAR",
+        "COMMON.TABLE_COLUMNS.OPEN"
       ]
     },
     {
@@ -25533,6 +25652,19 @@
         "PAGINATION.LABEL",
         "PAGINATION.NEXT",
         "PAGINATION.PREVIOUS"
+      ]
+    },
+    {
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-columns-dialog.html",
+      "keys": [
+        "COMMON.CANCEL",
+        "COMMON.SAVE",
+        "COMMON.TABLE_COLUMNS.FIRST",
+        "COMMON.TABLE_COLUMNS.LAST",
+        "COMMON.TABLE_COLUMNS.MOVE_DOWN",
+        "COMMON.TABLE_COLUMNS.MOVE_UP",
+        "COMMON.TABLE_COLUMNS.RESET"
       ]
     },
     {
@@ -29185,15 +29317,18 @@
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-page.html",
       "occurrences": 1,
       "inputsUsed": [
+        "columns",
         "events",
         "isLoading",
         "page",
         "pageSize",
+        "sort",
         "totalItems",
         "totalPages"
       ],
       "outputsHandled": [
-        "pageChange"
+        "pageChange",
+        "sortSelected"
       ]
     },
     {
@@ -29616,15 +29751,18 @@
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users.html",
       "occurrences": 1,
       "inputsUsed": [
+        "columns",
         "page",
         "pageSize",
+        "sort",
         "totalItems",
         "totalPages",
         "users"
       ],
       "outputsHandled": [
         "details",
-        "pageChange"
+        "pageChange",
+        "sortSelected"
       ]
     },
     {
@@ -31957,6 +32095,49 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-configurable-table.stories.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-columns-dialog.html",
+      "occurrences": 5,
+      "inputsUsed": [
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-sort-header.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "fd-ui-kit",
       "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/week-picker/fd-ui-week-picker.html",
       "occurrences": 4,
       "inputsUsed": [
@@ -32635,8 +32816,10 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "admin-users",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-page.html",
-      "occurrences": 1,
-      "inputsUsed": [],
+      "occurrences": 2,
+      "inputsUsed": [
+        "variant"
+      ],
       "outputsHandled": []
     },
     {
@@ -32659,9 +32842,10 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "admin-users",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users.html",
-      "occurrences": 2,
+      "occurrences": 3,
       "inputsUsed": [
-        "type"
+        "type",
+        "variant"
       ],
       "outputsHandled": []
     },
@@ -37210,6 +37394,22 @@
       "component": "FdUiCheckboxComponent",
       "selector": "fd-ui-checkbox",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
+      "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-columns-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "checked",
+        "disabled",
+        "label"
+      ],
+      "outputsHandled": [
+        "checkedChange"
+      ]
+    },
+    {
+      "component": "FdUiCheckboxComponent",
+      "selector": "fd-ui-checkbox",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
       "consumerFeature": "admin-achievements",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-achievements/pages/admin-achievements.html",
       "occurrences": 1,
@@ -37802,6 +38002,18 @@
       "inputsUsed": [
         "bodyScrollInset",
         "size",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogComponent",
+      "selector": "fd-ui-dialog",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
+      "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-columns-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
         "title"
       ],
       "outputsHandled": []

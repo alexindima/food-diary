@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
 using FoodDiary.Modules.Admin.Application.Abstractions.Models;
@@ -18,11 +19,21 @@ public sealed class GetAdminRegistrationConversionQueryHandler(IAdminDashboardMe
         }
 
         AdminRegistrationPeriod period = range.Value;
+        DateTime toUtcExclusive = period.ToUtcExclusive;
+        if (request.RegisteredBeforeUtc is { } registeredBefore) {
+            DateTime cutoffUtc = registeredBefore.UtcDateTime;
+            if (cutoffUtc < period.FromUtc || cutoffUtc > observedAtUtc) {
+                return Result.Failure<AdminRegistrationConversionModel>(Errors.Validation.Invalid("registeredBeforeUtc",
+                    "Choose a cutoff between the start of the registration period and the current instant."));
+            }
+            toUtcExclusive = cutoffUtc < toUtcExclusive ? cutoffUtc : toUtcExclusive;
+        }
+
         AdminRegistrationConversionCounts counts = await metrics.GetRegistrationConversionAsync(
-            period.FromUtc, period.ToUtcExclusive, observedAtUtc, cancellationToken);
+            period.FromUtc, toUtcExclusive, observedAtUtc, cancellationToken);
         decimal? paidConversionRate = counts.RegistrationCount == 0 ? null : (decimal)counts.PayingUserCount / counts.RegistrationCount;
         return Result.Success(new AdminRegistrationConversionModel(period.From, period.To, period.TimeZoneId,
-            period.FromUtc, period.ToUtcExclusive, observedAtUtc, period.IncludesCurrentDay,
+            period.FromUtc, toUtcExclusive, observedAtUtc, period.IncludesCurrentDay,
             counts.RegistrationCount, counts.EmailConfirmedCount, counts.PayingUserCount, counts.TrialStartedCount,
             counts.ActiveManualPremiumCount, paidConversionRate));
     }

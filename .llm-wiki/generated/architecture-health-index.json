@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1708,
+    "productionProjectEdges": 1709,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 34,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 112,
+    "selectorUnreferencedComponents": 117,
     "routedStandaloneComponents": 76,
-    "componentsWithoutDirectSpecs": 128,
+    "componentsWithoutDirectSpecs": 131,
     "criticalSymbolsWithoutTestReferences": 46,
     "explicitDebtMarkers": 12
   },
@@ -941,6 +941,14 @@
       "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/dialogs/admin-moderation-action-dialog.spec.ts"
     },
     {
+      "class": "AdminLoginActivityCellComponent",
+      "selector": "td[fdAdminLoginActivityColumn]",
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-cell.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-cell.html",
+      "specPath": null
+    },
+    {
       "class": "AdminUserCreateDialogComponent",
       "selector": "fd-admin-user-create-dialog",
       "feature": "admin-users",
@@ -979,6 +987,14 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-set-password-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-set-password-dialog.html",
       "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-set-password-dialog.spec.ts"
+    },
+    {
+      "class": "AdminUsersTableCellComponent",
+      "selector": "td[fdAdminUsersColumn]",
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table-cell.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table-cell.html",
+      "specPath": null
     },
     {
       "class": "AuthDialogComponent",
@@ -1133,6 +1149,14 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-management-dialog/fasting-session-management-dialog.spec.ts"
     },
     {
+      "class": "ConfigurableTablePreviewComponent",
+      "selector": "fd-configurable-table-preview",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-configurable-table.stories.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-configurable-table.stories.html",
+      "specPath": null
+    },
+    {
       "class": "DataTablePreviewComponent",
       "selector": "fd-data-table-preview",
       "feature": "fd-ui-kit",
@@ -1227,6 +1251,22 @@
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/satiety-scale/fd-ui-satiety-scale.ts",
       "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/satiety-scale/fd-ui-satiety-scale.html",
       "specPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/satiety-scale/fd-ui-satiety-scale.spec.ts"
+    },
+    {
+      "class": "FdUiTableColumnsDialogComponent",
+      "selector": "fd-ui-table-columns-dialog",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-columns-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-columns-dialog.html",
+      "specPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-columns-dialog.spec.ts"
+    },
+    {
+      "class": "FdUiTableSortHeaderComponent",
+      "selector": "th[fdUiTableSort]",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-sort-header.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-sort-header.html",
+      "specPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-table-sort-header.spec.ts"
     },
     {
       "class": "FormValidationExample",
@@ -2213,6 +2253,28 @@
       "specPath": null
     },
     {
+      "class": "AdminLoginActivityCellComponent",
+      "selector": "td[fdAdminLoginActivityColumn]",
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-cell.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-cell.html",
+      "stylePaths": [],
+      "inputs": [
+        {
+          "name": "column",
+          "type": "AdminLoginEventColumn",
+          "required": true
+        },
+        {
+          "name": "event",
+          "type": "AdminUserLoginEvent",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "AdminLoginActivitySectionComponent",
       "selector": "fd-admin-login-activity-section",
       "feature": "admin-users",
@@ -2251,9 +2313,23 @@
           "name": "totalPages",
           "type": "number",
           "required": true
+        },
+        {
+          "name": "columns",
+          "type": "readonly AdminLoginEventColumnSetting[]",
+          "required": true
+        },
+        {
+          "name": "sort",
+          "type": "AdminLoginEventSort",
+          "required": true
         }
       ],
       "outputs": [
+        {
+          "name": "sortSelected",
+          "type": "AdminLoginEventSort"
+        },
         {
           "name": "pageChange",
           "type": "number"
@@ -2311,6 +2387,28 @@
       "specPath": null
     },
     {
+      "class": "AdminUsersTableCellComponent",
+      "selector": "td[fdAdminUsersColumn]",
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table-cell.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table-cell.html",
+      "stylePaths": [],
+      "inputs": [
+        {
+          "name": "column",
+          "type": "AdminUsersColumnId",
+          "required": true
+        },
+        {
+          "name": "user",
+          "type": "AdminUser",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "AdminUsersTableComponent",
       "selector": "fd-admin-users-table",
       "feature": "admin-users",
@@ -2344,12 +2442,26 @@
           "name": "totalPages",
           "type": "number",
           "required": true
+        },
+        {
+          "name": "columns",
+          "type": "readonly AdminUsersColumnSetting[]",
+          "required": true
+        },
+        {
+          "name": "sort",
+          "type": "AdminUsersSort",
+          "required": true
         }
       ],
       "outputs": [
         {
           "name": "details",
           "type": "AdminUser"
+        },
+        {
+          "name": "sortSelected",
+          "type": "AdminUsersSort"
         },
         {
           "name": "pageChange",
@@ -4072,6 +4184,17 @@
           "type": "IntermittentFastingProtocol"
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "ConfigurableTablePreviewComponent",
+      "selector": "fd-configurable-table-preview",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-configurable-table.stories.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-configurable-table.stories.html",
+      "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
       "specPath": null
     },
     {

@@ -743,14 +743,16 @@ callback_port = 38107
 Run `codex mcp login fooddiary-admin` after a fresh password or Google sign-in
 on the main FoodDiary site with the configured administrator account. If the
 consent screen asks you to sign in again, sign out of the main site, sign back
-in, and reload the consent screen to choose Allow. Codex keeps the MCP
-configuration after connecting. It can refresh five-minute access tokens
-while the original Admin MCP grant is valid. The grant expires one hour after
-consent and can end earlier if the linked browser session is revoked or the
-account loses administrative access. When access ends, reconnect
-`fooddiary-admin` in Codex or run `codex mcp login fooddiary-admin` again.
-For prepared changes, open the link
-from Codex in the admin site, check the details, and confirm in the admin
+in, return to the consent tab, reload it, and select Allow. Codex keeps the MCP
+configuration and refreshes five-minute access tokens while the grant is valid.
+New production grants expire 30 days after consent. Other environments default
+to one hour. Set `AdminMcp__GrantLifetimeMinutes` to 1 through 43200 minutes to
+override the default. An increase preserves the original deadline of existing
+grants. A lower limit applies on subsequent requests. Access ends early when
+the linked browser session expires or is revoked, or the operator loses admin
+access. Choose Reconnect in Codex or run `codex mcp login fooddiary-admin` to
+connect again. For prepared changes, open the link from Codex in the admin site,
+check the details, and confirm in the admin
 session. The deadline is ten minutes for Premium and deactivation. Premium
 preparation accepts an explicit future timestamp and creates or extends the
 manual grant. Deactivation revokes the target's sessions.
@@ -771,8 +773,11 @@ set on startup. Restore it before restarting an earlier API after rollback.
   accounts. It reports how many accounts have confirmed email, made a
   positive completed Premium payment since registering, started a trial, or
   still have an active manual Premium grant. Each metric counts users and the
-  groups can overlap. The registration dates select the cohort. Payment and
-  trial activity is observed through the reported `observedAtUtc`, including
+  groups can overlap. The registration dates select the cohort. Optionally
+  pass an ISO 8601 instant in `registeredBeforeUtc` to include only accounts
+  registered before that instant. The response's `toUtcExclusive` reflects
+  the effective upper bound. Payment and trial activity is observed through
+  the reported `observedAtUtc`, including
   activity after the registration dates. Paid conversion is the paying-user
   fraction from 0 to 1, or null when there are no registrations. This read-only
   tool uses the existing `admin:reports:read` scope and returns aggregates.

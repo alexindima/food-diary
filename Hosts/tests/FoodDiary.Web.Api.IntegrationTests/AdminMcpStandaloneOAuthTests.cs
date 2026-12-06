@@ -147,7 +147,8 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
             new { from = "2025-01-01", to = "2025-01-01", timeZoneId = "Asia/Tbilisi" }, AdminMcpAccess.ResourcePath);
         JsonElement stats = (await ReadMcpResultAsync(statsResponse)).GetProperty("structuredContent");
         using HttpResponseMessage conversionResponse = await SendMcpAsync(oauth, access, "get_registration_conversion",
-            new { from = "2025-01-01", to = "2025-01-01", timeZoneId = "Asia/Tbilisi" }, AdminMcpAccess.ResourcePath);
+            new { from = "2025-01-01", to = "2025-01-01", timeZoneId = "Asia/Tbilisi", registeredBeforeUtc = "2025-01-01T09:00:00Z" },
+            AdminMcpAccess.ResourcePath);
         JsonElement conversion = (await ReadMcpResultAsync(conversionResponse)).GetProperty("structuredContent");
         using HttpResponseMessage smokeResponse = await SendMcpAsync(oauth, access, "run_dashboard_smoke_check",
             new { }, AdminMcpAccess.ResourcePath);
@@ -164,6 +165,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
             () => Assert.Equal(new DateTimeOffset(2024, 12, 31, 20, 0, 0, TimeSpan.Zero), stats.GetProperty("fromUtc").GetDateTimeOffset()),
             () => Assert.Equal(new DateTimeOffset(2025, 1, 1, 20, 0, 0, TimeSpan.Zero), stats.GetProperty("toUtcExclusive").GetDateTimeOffset()),
             () => Assert.Equal(stats.GetProperty("fromUtc").GetDateTimeOffset(), conversion.GetProperty("fromUtc").GetDateTimeOffset()),
+            () => Assert.Equal(new DateTimeOffset(2025, 1, 1, 9, 0, 0, TimeSpan.Zero), conversion.GetProperty("toUtcExclusive").GetDateTimeOffset()),
             () => Assert.Equal(stats.GetProperty("registrationCount").GetInt32(), conversion.GetProperty("registrationCount").GetInt32()),
             () => Assert.Equal(0, conversion.GetProperty("payingUserCount").GetInt32()),
             () => Assert.Equal(JsonValueKind.Null, conversion.GetProperty("paidConversionRate").ValueKind),

@@ -91,7 +91,7 @@ public sealed class RecipePluginEndpointBoundaryTests {
         var issuer = new Uri("https://admin.example.test/");
         var webOrigin = new Uri("https://app.example.test/");
         var callback = new Uri("http://127.0.0.1:38107/callback");
-        var settings = new AdminMcpAuthorizationSettings(new Uri(issuer, AdminMcpAccess.ResourcePath), Guid.NewGuid(), callback);
+        var settings = new AdminMcpAuthorizationSettings(new Uri(issuer, AdminMcpAccess.ResourcePath), Guid.NewGuid(), callback, TimeSpan.FromHours(1));
         IAuthenticationService authentication = Substitute.For<IAuthenticationService>();
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         builder.Services.AddSingleton(authentication);

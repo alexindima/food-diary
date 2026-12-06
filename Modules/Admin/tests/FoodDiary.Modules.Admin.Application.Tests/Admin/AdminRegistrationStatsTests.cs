@@ -118,6 +118,27 @@ public sealed class AdminRegistrationStatsTests {
     }
 
     [Fact]
+    public async Task Conversion_CutoffLimitsRegistrationWithoutLimitingPaymentObservation() {
+        var clock = new Clock();
+        DateTime observedAt = clock.GetUtcNow().UtcDateTime;
+        DateTime from = new(2026, 11, 1, 20, 0, 0, DateTimeKind.Utc);
+        DateTime cutoffUtc = from.AddMinutes(30);
+        DateTimeOffset cutoff = new(2026, 11, 2, 0, 30, 0, TimeSpan.FromHours(4));
+        _metrics.GetRegistrationConversionAsync(from, cutoffUtc, observedAt, CancellationToken.None)
+            .Returns(new AdminRegistrationConversionCounts(6, 3, 1, 2, 0));
+        var handler = new GetAdminRegistrationConversionQueryHandler(_metrics, clock);
+
+        AdminRegistrationConversionModel report = ResultAssert.Success(
+            await handler.Handle(new GetAdminRegistrationConversionQuery(RegisteredBeforeUtc: cutoff), CancellationToken.None));
+
+        Assert.Multiple(
+            () => Assert.Equal(cutoffUtc, report.ToUtcExclusive),
+            () => Assert.Equal(observedAt, report.ObservedAtUtc),
+            () => Assert.Equal(6, report.RegistrationCount),
+            () => Assert.Equal(1, report.PayingUserCount));
+    }
+
+    [Fact]
     public async Task Conversion_EmptyCohortHasNoRateAndInvalidDatesDoNotRead() {
         var clock = new Clock();
         DateTime observedAt = clock.GetUtcNow().UtcDateTime;
@@ -135,6 +156,10 @@ public sealed class AdminRegistrationStatsTests {
         await _metrics.Received(1).GetRegistrationConversionAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>());
         _metrics.ClearReceivedCalls();
         ResultAssert.Failure(await handler.Handle(new GetAdminRegistrationConversionQuery(TimeZoneId: "Mars/Olympus"), CancellationToken.None));
+        ResultAssert.Failure(await handler.Handle(
+            new GetAdminRegistrationConversionQuery(RegisteredBeforeUtc: new DateTimeOffset(observedAt.AddSeconds(1))), CancellationToken.None));
+        ResultAssert.Failure(await handler.Handle(
+            new GetAdminRegistrationConversionQuery(RegisteredBeforeUtc: new DateTimeOffset(from.AddSeconds(-1))), CancellationToken.None));
         await _metrics.DidNotReceive().GetRegistrationConversionAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>());
     }
 

@@ -183,7 +183,114 @@ public sealed class AdminMcpOAuthEndpointBoundaryTests {
         _ = principals.DidNotReceiveWithAnyArgs().GetCurrentAsync(default, default, default);
     }
 
-    private static AdminMcpAuthorizationSettings CreateSettings() => new(Resource, Guid.NewGuid(), Callback);
+    [Fact]
+    public async Task MonthlyGrantEndsAtItsAbsoluteDeadlineAndStillRequiresAnActiveBrowserSession() {
+        DateTimeOffset issued = new(2026, 12, 6, 13, 0, 0, TimeSpan.Zero);
+        var clock = new GrantClock(issued);
+        AdminMcpAuthorizationSettings settings = CreateSettings(TimeSpan.FromDays(30));
+        IUserAccessTokenSessionReader sessions = Substitute.For<IUserAccessTokenSessionReader>();
+        sessions.IsActiveAsync(settings.OperatorUserId, Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(returnThis: true);
+        (AdminMcpAuthorization authorization, ClaimsPrincipal principal) = await CreateGrantAsync(settings, settings.GrantLifetime, clock, sessions);
+
+        Assert.Equal(TimeSpan.FromDays(30), principal.GetRefreshTokenLifetime());
+
+        clock.UtcNow = issued.AddDays(30).AddSeconds(-1);
+        Assert.Equal(settings.OperatorUserId, await authorization.GetCurrentOperatorAsync(principal, CancellationToken.None));
+
+        sessions.IsActiveAsync(settings.OperatorUserId, Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(returnThis: false);
+        Assert.Null(await authorization.GetCurrentOperatorAsync(principal, CancellationToken.None));
+
+        sessions.IsActiveAsync(settings.OperatorUserId, Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(returnThis: true);
+        clock.UtcNow = issued.AddDays(30);
+        Assert.Null(await authorization.GetCurrentOperatorAsync(principal, CancellationToken.None));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task IncreasingThePolicyDoesNotExtendAnExistingOneHourGrant(bool legacy) {
+        DateTimeOffset issued = new(2026, 12, 6, 13, 0, 0, TimeSpan.Zero);
+        var clock = new GrantClock(issued);
+        AdminMcpAuthorizationSettings settings = CreateSettings(TimeSpan.FromDays(30));
+        IUserAccessTokenSessionReader sessions = Substitute.For<IUserAccessTokenSessionReader>();
+        sessions.IsActiveAsync(settings.OperatorUserId, Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(returnThis: true);
+        (AdminMcpAuthorization authorization, ClaimsPrincipal principal) = await CreateGrantAsync(settings, TimeSpan.FromHours(1), clock, sessions);
+        if (legacy) {
+            _ = principal.SetClaim("fd_admin_mcp_grant_expires_at", (string?)null);
+        }
+
+        clock.UtcNow = issued.AddMinutes(59);
+        Assert.Equal(settings.OperatorUserId, await authorization.GetCurrentOperatorAsync(principal, CancellationToken.None));
+
+        clock.UtcNow = issued.AddHours(1);
+        Assert.Null(await authorization.GetCurrentOperatorAsync(principal, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task DecreasingThePolicyCapsAnExistingLongerGrant() {
+        DateTimeOffset issued = new(2026, 12, 6, 13, 0, 0, TimeSpan.Zero);
+        var clock = new GrantClock(issued);
+        AdminMcpAuthorizationSettings settings = CreateSettings(TimeSpan.FromHours(1));
+        IUserAccessTokenSessionReader sessions = Substitute.For<IUserAccessTokenSessionReader>();
+        sessions.IsActiveAsync(settings.OperatorUserId, Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(returnThis: true);
+        (AdminMcpAuthorization authorization, ClaimsPrincipal principal) = await CreateGrantAsync(settings, TimeSpan.FromDays(30), clock, sessions);
+
+        clock.UtcNow = issued.AddMinutes(59);
+        Assert.Equal(settings.OperatorUserId, await authorization.GetCurrentOperatorAsync(principal, CancellationToken.None));
+
+        clock.UtcNow = issued.AddHours(1);
+        Assert.Null(await authorization.GetCurrentOperatorAsync(principal, CancellationToken.None));
+    }
+
+    private static async Task<(AdminMcpAuthorization Authorization, ClaimsPrincipal Principal)> CreateGrantAsync(
+        AdminMcpAuthorizationSettings settings, TimeSpan issuingLifetime, TimeProvider clock, IUserAccessTokenSessionReader sessions) {
+        var operatorId = new UserId(settings.OperatorUserId);
+        DateTime now = clock.GetUtcNow().UtcDateTime;
+        var session = UserRefreshTokenSession.Create(RefreshTokenSessionId.New(), operatorId, "fixture", rememberMe: false,
+            "password", ipAddress: null, userAgent: null, now.AddMinutes(-1), now.AddDays(31));
+        IUserSessionPrincipalReader principals = Substitute.For<IUserSessionPrincipalReader>();
+        principals.GetCurrentAsync(operatorId, Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Success(new UserSessionPrincipalModel(operatorId, "operator@example.test", [RoleNames.Admin], AccessTokenCapUtc: null, SecurityVersion: 1)));
+        IRefreshTokenSessionReadRepository refreshSessions = Substitute.For<IRefreshTokenSessionReadRepository>();
+        refreshSessions.GetByIdAsync(session.Id, Arg.Any<CancellationToken>()).Returns(session);
+        var privilegedSessions = new PrivilegedSessionService(refreshSessions, clock);
+        var browser = new ClaimsPrincipal(new ClaimsIdentity([
+            new Claim(ClaimTypes.NameIdentifier, operatorId.Value.ToString("D")),
+            new Claim(JwtSecurityClaimNames.RefreshSessionId, session.Id.Value.ToString("D")),
+            new Claim(JwtSecurityClaimNames.SecurityVersion, "1"),
+        ], BrowserSessionCookieService.Scheme));
+        IAuthenticationService authentication = Substitute.For<IAuthenticationService>();
+        authentication.AuthenticateAsync(Arg.Any<HttpContext>(), BrowserSessionCookieService.Scheme)
+            .Returns(AuthenticateResult.Success(new AuthenticationTicket(browser, BrowserSessionCookieService.Scheme)));
+        ClaimsPrincipal? principal = null;
+        _ = authentication.SignInAsync(Arg.Any<HttpContext>(), ServerScheme,
+            Arg.Do<ClaimsPrincipal>(granted => principal = granted), Arg.Any<AuthenticationProperties>()).Returns(Task.CompletedTask);
+
+        AdminMcpAuthorizationSettings issuingSettings = settings with { GrantLifetime = issuingLifetime };
+        var issuingAuthorization = new AdminMcpAuthorization(issuingSettings, principals, sessions, privilegedSessions, clock);
+        await using WebApplication app = CreateApp(authentication, Substitute.For<IAntiforgery>(), issuingSettings, issuingAuthorization);
+        OpenIddictRequest request = CreateRequest(Resource);
+        request.Scope = string.Join(' ', AdminMcpAccess.Scopes);
+        DefaultHttpContext context = CreateContext(app, request, HttpMethods.Post);
+        context.Request.Form = new FormCollection(new Dictionary<string, StringValues>(StringComparer.Ordinal) {
+            ["fooddiary_decision"] = "approve",
+        });
+        await DispatchAsync(app, context, RecipePluginAccess.AuthorizationPath);
+
+        Assert.NotNull(principal);
+        _ = principal.SetAudiences(settings.Resource.AbsoluteUri);
+        return (new AdminMcpAuthorization(settings, principals, sessions, privilegedSessions, clock), principal);
+    }
+
+    private static AdminMcpAuthorizationSettings CreateSettings(TimeSpan? grantLifetime = null) =>
+        new(Resource, Guid.NewGuid(), Callback, grantLifetime ?? TimeSpan.FromHours(1));
+
+    [ExcludeFromCodeCoverage]
+    private sealed class GrantClock(DateTimeOffset initial) : TimeProvider {
+        public DateTimeOffset UtcNow { get; set; } = initial;
+
+        public override DateTimeOffset GetUtcNow() => UtcNow;
+    }
 
     private static WebApplication CreateApp(IAuthenticationService authentication, IAntiforgery antiforgery,
         AdminMcpAuthorizationSettings? settings = null, AdminMcpAuthorization? authorization = null, bool standalone = true) {

@@ -121,10 +121,13 @@ public sealed class AdminDashboardMetricsIntegrationTests(PostgresDatabaseFixtur
         var reader = new AdminDashboardMetricsReader(context);
 
         AdminRegistrationConversionCounts counts = await reader.GetRegistrationConversionAsync(start, end, observedAt, CancellationToken.None);
+        AdminRegistrationConversionCounts partial = await reader.GetRegistrationConversionAsync(
+            start, start.AddMinutes(1), observedAt, CancellationToken.None);
         AdminRegistrationConversionCounts empty = await reader.GetRegistrationConversionAsync(
             observedAt.AddDays(1), observedAt.AddDays(2), observedAt.AddDays(2), CancellationToken.None);
 
         Assert.Equal(new AdminRegistrationConversionCounts(4, 2, 1, 2, 1), counts);
+        Assert.Equal(new AdminRegistrationConversionCounts(1, 1, 1, 1, 0), partial);
         Assert.Equal(new AdminRegistrationConversionCounts(0, 0, 0, 0, 0), empty);
         Assert.Empty(context.ChangeTracker.Entries());
     }

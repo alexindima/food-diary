@@ -97,8 +97,10 @@ public sealed class AdminMcpTools(ISender sender, IHttpContextAccessor http, Adm
         [Description("First registration date, YYYY-MM-DD.")] DateOnly? from = null,
         [Description("Last registration date, YYYY-MM-DD. A single supplied date counts that day.")] DateOnly? to = null,
         [Description("IANA time zone. Defaults to Asia/Tbilisi.")] string? timeZoneId = null,
+        [Description("Optional exclusive cutoff for account registration, as an ISO 8601 instant with UTC offset. Later payments can still count.")] DateTimeOffset? registeredBeforeUtc = null,
         CancellationToken cancellationToken = default) {
-        Result<AdminRegistrationConversionModel> result = await sender.Send(new GetAdminRegistrationConversionQuery(from, to, timeZoneId), cancellationToken);
+        Result<AdminRegistrationConversionModel> result = await sender.Send(
+            new GetAdminRegistrationConversionQuery(from, to, timeZoneId, registeredBeforeUtc), cancellationToken);
         return result.IsSuccess ? Reply(result.Value) : Error(result.Error.Message);
     }
 

@@ -29,7 +29,8 @@ internal static class AdminMcpOAuthExtensions {
 
             Uri resource = new(issuer, AdminMcpAccess.ResourcePath);
             services.AddSingleton(options);
-            services.AddSingleton(new AdminMcpAuthorizationSettings(resource, options.OperatorUserId, options.RedirectUri!));
+            services.AddSingleton(new AdminMcpAuthorizationSettings(resource, options.OperatorUserId, options.RedirectUri!,
+                options.ResolveGrantLifetime(production: environment?.IsProduction() == true)));
             services.AddSingleton(new AdminMcpLinks(options.AdminOrigin!));
             services.AddScoped<AdminMcpAuthorization>();
             services.AddScoped<IAdminMcpAuthorization>(provider => provider.GetRequiredService<AdminMcpAuthorization>());

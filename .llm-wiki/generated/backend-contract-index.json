@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 1462,
+    "contracts": 1463,
     "ambiguousContracts": 34,
-    "consumerEdges": 12006,
-    "productionConsumerEdges": 6664,
-    "testConsumerEdges": 5342,
-    "consumedContracts": 1462,
+    "consumerEdges": 12012,
+    "productionConsumerEdges": 6669,
+    "testConsumerEdges": 5343,
+    "consumedContracts": 1463,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -6565,6 +6565,23 @@
       ],
       "definitionPaths": [
         "Modules/Admin/Presentation/Requests/GetAdminRecipeModerationHttpQuery.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "GetAdminRegistrationConversionQuery",
+      "roles": [
+        "Query"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Contracts/Queries/GetAdminRegistrationConversion/GetAdminRegistrationConversionQuery.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -49576,6 +49593,45 @@
       "referenceCount": 2
     },
     {
+      "contract": "GetAdminRegistrationConversionQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Contracts/Queries/GetAdminRegistrationConversion/GetAdminRegistrationConversionQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Queries/GetAdminRegistrationConversion/GetAdminRegistrationConversionQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "GetAdminRegistrationConversionQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Contracts/Queries/GetAdminRegistrationConversion/GetAdminRegistrationConversionQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/McpIntegration/Presentation/Admin/AdminMcpTools.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "GetAdminRegistrationConversionQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Contracts/Queries/GetAdminRegistrationConversion/GetAdminRegistrationConversionQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminRegistrationStatsTests.cs",
+      "isTest": true,
+      "referenceCount": 6
+    },
+    {
       "contract": "GetAdminRegistrationStatsQuery",
       "roles": [
         "Query"
@@ -49820,7 +49876,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Presentation/Mappings/AdminHttpQueryMappings.cs",
       "isTest": false,
-      "referenceCount": 1
+      "referenceCount": 8
     },
     {
       "contract": "GetAdminUserLoginEventsHttpQuery",
@@ -50275,7 +50331,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Presentation/Mappings/AdminHttpQueryMappings.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 9
     },
     {
       "contract": "GetAdminUsersHttpQuery",
@@ -50301,7 +50357,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminHttpMappingsTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 5
     },
     {
       "contract": "GetAdminUsersHttpQuery",
@@ -50392,7 +50448,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminHttpMappingsTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "GetAiPromptRevisionsQuery",
@@ -63912,6 +63968,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminDashboardOverview/GetAdminDashboardOverviewQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IAdminDashboardMetricsReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application.Abstractions/Common/IAdminDashboardMetricsReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Queries/GetAdminRegistrationConversion/GetAdminRegistrationConversionQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -120962,7 +121031,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminMcpOAuthEndpointBoundaryTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 6
     },
     {
       "contract": "IRefreshTokenSessionReadRepository",
@@ -121715,6 +121784,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Contracts/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQuery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/IRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Contracts/Queries/GetAdminRegistrationConversion/GetAdminRegistrationConversionQuery.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -124627,6 +124709,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IRequestHandler",
+      "roles": [
+        "Handler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/IRequestHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Queries/GetAdminRegistrationConversion/GetAdminRegistrationConversionQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -138018,7 +138113,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminMcpOAuthEndpointBoundaryTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 11
     },
     {
       "contract": "IUserAchievementStore",
@@ -146806,7 +146901,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminMcpOAuthEndpointBoundaryTests.cs",
       "isTest": true,
-      "referenceCount": 5
+      "referenceCount": 7
     },
     {
       "contract": "IUserSessionPrincipalReader",
@@ -179291,7 +179386,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.IntegrationTests/Integration/UserLoginEventRepositoryIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 8
+      "referenceCount": 13
     },
     {
       "contract": "UserLoginEvent",
@@ -179356,7 +179451,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.IntegrationTests/Integration/UserLoginEventRepositoryIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 5
+      "referenceCount": 6
     },
     {
       "contract": "UserLoginEventQuery",

@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5008,
-    "symbols": 4981,
+    "sourceFiles": 5015,
+    "symbols": 4988,
     "interfaceImplementationLinks": 227,
     "dependencyInjectionRegistrations": 81,
     "kinds": {
-      "class": 2572,
-      "enum": 81,
+      "class": 2573,
+      "enum": 83,
       "interface": 447,
-      "record": 1722,
+      "record": 1726,
       "record class": 5,
       "record struct": 144,
       "struct": 1,
@@ -35,9 +35,9 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2111,
-      "Query": 322,
-      "QueryHandler": 235,
+      "Other": 2116,
+      "Query": 323,
+      "QueryHandler": 236,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
@@ -3299,6 +3299,13 @@
       "line": 4
     },
     {
+      "name": "AdminRegistrationConversionCounts",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminRegistrationConversionCounts.cs",
+      "line": 2
+    },
+    {
       "name": "AdminRetentionCohort",
       "kind": "record",
       "role": "Other",
@@ -3814,6 +3821,13 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Admin/Application/Common/AdminLessonValueParser.cs",
+      "line": 6
+    },
+    {
+      "name": "AdminRegistrationPeriod",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Application/Common/AdminRegistrationPeriod.cs",
       "line": 6
     },
     {
@@ -4510,11 +4524,18 @@
       "line": 4
     },
     {
+      "name": "GetAdminRegistrationConversionQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminRegistrationConversion/GetAdminRegistrationConversionQueryHandler.cs",
+      "line": 11
+    },
+    {
       "name": "GetAdminRegistrationStatsQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminRegistrationStats/GetAdminRegistrationStatsQueryHandler.cs",
-      "line": 10
+      "line": 9
     },
     {
       "name": "GetAdminRetentionQuery",
@@ -4570,7 +4591,7 @@
       "kind": "record",
       "role": "Query",
       "path": "Modules/Admin/Application/Queries/GetAdminUserLoginEvents/GetAdminUserLoginEventsQuery.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "GetAdminUserLoginEventsQueryHandler",
@@ -4846,6 +4867,13 @@
       "line": 2
     },
     {
+      "name": "AdminRegistrationConversionModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminRegistrationConversionModel.cs",
+      "line": 2
+    },
+    {
       "name": "AdminRegistrationStatsModel",
       "kind": "record",
       "role": "Other",
@@ -4879,6 +4907,13 @@
       "role": "Query",
       "path": "Modules/Admin/Contracts/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQuery.cs",
       "line": 6
+    },
+    {
+      "name": "GetAdminRegistrationConversionQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Admin/Contracts/Queries/GetAdminRegistrationConversion/GetAdminRegistrationConversionQuery.cs",
+      "line": 8
     },
     {
       "name": "GetAdminRegistrationStatsQuery",
@@ -5340,7 +5375,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Admin/Presentation/Mappings/AdminHttpQueryMappings.cs",
-      "line": 28
+      "line": 29
     },
     {
       "name": "AdminHttpResponseMappings",
@@ -18279,6 +18314,13 @@
       "line": 2
     },
     {
+      "name": "UserLoginEventSort",
+      "kind": "enum",
+      "role": "Other",
+      "path": "Modules/Identity/Contracts/Authentication/Models/UserLoginEventSort.cs",
+      "line": 2
+    },
+    {
       "name": "GetLoginDeviceSummaryQuery",
       "kind": "record",
       "role": "Query",
@@ -19221,7 +19263,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "line": 261
+      "line": 262
     },
     {
       "name": "RefreshTokenCookieService",
@@ -20600,7 +20642,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/McpIntegration/Presentation/Admin/AdminMcpTools.cs",
-      "line": 25
+      "line": 26
     },
     {
       "name": "McpIntegrationPresentationExtensions",
@@ -28980,6 +29022,13 @@
       "role": "Other",
       "path": "Modules/Users/Contracts/Common/UserAdministrationFilter.cs",
       "line": 4
+    },
+    {
+      "name": "UserAdministrationSort",
+      "kind": "enum",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/UserAdministrationSort.cs",
+      "line": 2
     },
     {
       "name": "UserAuthenticationErrors",
