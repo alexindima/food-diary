@@ -13,9 +13,13 @@ public sealed class AdminUserPremiumAccessTests {
     [Fact]
     public void SubscriptionAndManualGrantPreserveExpiredTrialHistory() {
         AdminUserPremiumAccessReadModel data = Empty with {
-            TrialStartedAtUtc = Now.AddDays(-7), TrialEndsAtUtc = Now,
-            ManualGrantEndsAtUtc = Now.AddDays(8), SubscriptionPeriodEndsAtUtc = Now.AddDays(20),
-            SubscriptionProvider = "paddle", SubscriptionStatus = "active", SubscriptionManagesRole = true,
+            TrialStartedAtUtc = Now.AddDays(-7),
+            TrialEndsAtUtc = Now,
+            ManualGrantEndsAtUtc = Now.AddDays(8),
+            SubscriptionPeriodEndsAtUtc = Now.AddDays(20),
+            SubscriptionProvider = "paddle",
+            SubscriptionStatus = "active",
+            SubscriptionManagesRole = true,
         };
 
         var access = AdminUserPremiumAccessModel.Evaluate(data, canAccess: true, hasAssignedRole: true, Now);
@@ -43,7 +47,9 @@ public sealed class AdminUserPremiumAccessTests {
     [Fact]
     public void InactiveAccountRetainsTrialDatesWithoutGrantingAccess() {
         AdminUserPremiumAccessReadModel data = Empty with {
-            TrialStartedAtUtc = Now, TrialEndsAtUtc = Now.AddDays(7), ManualGrantEndsAtUtc = Now.AddDays(10),
+            TrialStartedAtUtc = Now,
+            TrialEndsAtUtc = Now.AddDays(7),
+            ManualGrantEndsAtUtc = Now.AddDays(10),
         };
 
         var access = AdminUserPremiumAccessModel.Evaluate(data, canAccess: false, hasAssignedRole: true, Now);

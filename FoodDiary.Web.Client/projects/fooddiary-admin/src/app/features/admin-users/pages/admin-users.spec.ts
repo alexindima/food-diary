@@ -17,7 +17,7 @@ import { provideTranslateTesting } from '../../../../../../../src/testing/transl
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminAuthService } from '../../admin-auth/contracts/admin-session';
 import { AdminUsersFacade } from '../lib/admin-users.facade';
-import type { AdminUser, PagedResponse } from '../models/admin-user.models';
+import type { AdminUser, AdminUserPremiumAccess, PagedResponse } from '../models/admin-user.models';
 import { ADMIN_USERS_TABLE } from '../models/admin-users-table.models';
 import { AdminUsersComponent } from './admin-users';
 
@@ -55,6 +55,63 @@ const pagedUsers: PagedResponse<AdminUser> = {
     totalPages: SECOND_PAGE,
     totalItems: USER_TOTAL_ITEMS,
 };
+
+const TABLE_PREMIUM_END = adminUtcInstant('2030-03-14T06:00:00Z');
+const NO_PREMIUM_ACCESS: AdminUserPremiumAccess = {
+    hasSubscriptionAccess: false,
+    subscriptionPeriodEndsAtUtc: null,
+    hasRoleAccess: false,
+    roleEndsAtUtc: null,
+    hasManualAccess: false,
+    manualGrantEndsAtUtc: null,
+    hasTrialAccess: false,
+    hasTrialEnded: false,
+    trialStartedAtUtc: null,
+    trialEndsAtUtc: null,
+};
+
+const PREMIUM_TABLE_CASES = [
+    {
+        access: { hasSubscriptionAccess: true, subscriptionPeriodEndsAtUtc: TABLE_PREMIUM_END },
+        text: 'Subscription · period ends Mar 14, 2030',
+    },
+    { access: { hasSubscriptionAccess: true, hasTrialAccess: true, trialEndsAtUtc: TABLE_PREMIUM_END }, text: 'Subscription' },
+    { access: { hasManualAccess: true, manualGrantEndsAtUtc: TABLE_PREMIUM_END }, text: 'Manual access until Mar 14, 2030' },
+    { access: { hasManualAccess: true, hasRoleAccess: true }, text: 'Premium role · no expiry' },
+    { access: { hasRoleAccess: true, roleEndsAtUtc: TABLE_PREMIUM_END }, text: 'Premium role until Mar 14, 2030' },
+    { access: { hasTrialAccess: true, trialEndsAtUtc: TABLE_PREMIUM_END }, text: 'Trial until Mar 14, 2030' },
+    { access: { hasTrialEnded: true, trialEndsAtUtc: TABLE_PREMIUM_END }, text: 'Trial ended Mar 14, 2030' },
+    { access: { hasTrialAccess: true }, text: 'No active access' },
+    { access: { hasTrialEnded: true }, text: 'No active access' },
+    { access: {}, text: 'No active access' },
+    { access: null, text: '—' },
+] satisfies Array<{ access: Partial<AdminUserPremiumAccess> | null; text: string }>;
+
+it('renders Premium sources and dates in the Accounts column, including incomplete and earlier API responses', async () => {
+    await setupComponentAsync();
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', enCore);
+    await firstValueFrom(translate.use('en'));
+    const first = pagedUsers.items[0];
+    const items = [
+        ...PREMIUM_TABLE_CASES.map(({ access }, index) => ({
+            ...first,
+            id: adminId<'user'>(`premium-${index}`),
+            premiumAccess: access === null ? null : { ...NO_PREMIUM_ACCESS, ...access },
+        })),
+        first,
+    ];
+    usersService.getUsers.mockReturnValueOnce(of({ ...pagedUsers, items }));
+    component['loadUsers']();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    const column = [...element.querySelectorAll('th')].findIndex(cell => cell.textContent.trim() === 'Premium access');
+    expect(column).toBeGreaterThanOrEqual(0);
+    const labels = [...element.querySelectorAll<HTMLTableRowElement>('tbody tr')].map(row => row.cells.item(column)?.textContent.trim());
+    expect(labels).toEqual([...PREMIUM_TABLE_CASES.map(({ text }) => text), '—']);
+});
 
 describe('AdminUsersComponent', () => {
     beforeEach(async () => {

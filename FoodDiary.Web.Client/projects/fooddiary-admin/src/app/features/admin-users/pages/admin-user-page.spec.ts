@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, provideRouter, UrlSegment } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit';
@@ -10,11 +11,18 @@ import ruCore from '../../../../../../../assets/i18n/ru/core.json';
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { adminCalendarDate, adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminUsersService } from '../api/admin-users.service';
+import { AdminUserPremiumGrantComponent } from '../components/admin-user-premium-grant';
 import { AdminUserEditDialogComponent } from '../dialogs/admin-user-edit-dialog';
 import { AdminUserImpersonationDialogComponent } from '../dialogs/admin-user-impersonation-dialog';
 import { AdminUserNotificationDialogComponent } from '../dialogs/admin-user-notification-dialog';
 import { AdminUserSetPasswordDialogComponent } from '../dialogs/admin-user-set-password-dialog';
-import type { AdminUser, AdminUserLoginEvent, AdminUserRoleAuditEvent, PagedResponse } from '../models/admin-user.models';
+import type {
+    AdminUser,
+    AdminUserLoginEvent,
+    AdminUserPremiumAccess,
+    AdminUserRoleAuditEvent,
+    PagedResponse,
+} from '../models/admin-user.models';
 import { AdminUserPageComponent } from './admin-user-page';
 
 const EXPECTED_ACTION_COUNT = 3;
@@ -218,19 +226,30 @@ describe('AdminUserPageComponent avatars', () => {
     });
 });
 
+const INACTIVE_PREMIUM_ACCESS: AdminUserPremiumAccess = {
+    hasSubscriptionAccess: false,
+    subscriptionPeriodEndsAtUtc: null,
+    hasRoleAccess: false,
+    roleEndsAtUtc: null,
+    hasManualAccess: false,
+    manualGrantEndsAtUtc: null,
+    hasTrialAccess: false,
+    hasTrialEnded: false,
+    trialStartedAtUtc: null,
+    trialEndsAtUtc: null,
+};
+const TRIAL_START = adminUtcInstant('2030-03-07T06:00:00Z');
+const ACCESS_END = adminUtcInstant('2030-03-14T06:00:00Z');
+
 it('shows a subscription and the completed trial in Russian', async () => {
     const { fixture } = await createContextAsync(usersService => {
         usersService.getUser.mockReturnValueOnce(
             of({
                 ...baseUser,
                 premiumAccess: {
+                    ...INACTIVE_PREMIUM_ACCESS,
                     hasSubscriptionAccess: true,
                     subscriptionPeriodEndsAtUtc: adminUtcInstant('2026-03-01T00:00:00Z'),
-                    hasRoleAccess: false,
-                    roleEndsAtUtc: null,
-                    hasManualAccess: false,
-                    manualGrantEndsAtUtc: null,
-                    hasTrialAccess: false,
                     hasTrialEnded: true,
                     trialStartedAtUtc: adminUtcInstant('2026-01-24T14:00:00Z'),
                     trialEndsAtUtc: adminUtcInstant('2026-01-31T14:00:00Z'),
@@ -248,6 +267,62 @@ it('shows a subscription and the completed trial in Russian', async () => {
     expect(detailField(fixture, 'Начало триала (UTC)')).toContain('2026');
     expect(detailField(fixture, 'Окончание триала (UTC)')).toContain('2026');
     expect(detailField(fixture, 'Конец периода подписки (UTC)')).toContain('2026');
+});
+
+it.each([
+    { name: 'unused trial', access: {}, trialLabel: 'Не активирован', hasNoAccess: true },
+    { name: 'trial missing its end date', access: { trialStartedAtUtc: TRIAL_START }, trialLabel: 'Неактивен', hasNoAccess: true },
+    {
+        name: 'running trial',
+        access: { hasTrialAccess: true, trialStartedAtUtc: TRIAL_START, trialEndsAtUtc: ACCESS_END },
+        trialLabel: 'Активен',
+        hasNoAccess: false,
+    },
+])('shows $name and the current access state on the card', async ({ access, trialLabel, hasNoAccess }) => {
+    const account = { ...baseUser, premiumAccess: { ...INACTIVE_PREMIUM_ACCESS, ...access } };
+    const { fixture } = await createContextAsync(service => service.getUser.mockReturnValue(of(account)));
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('ru', ruCore);
+    await firstValueFrom(translate.use('ru'));
+    fixture.detectChanges();
+
+    expect(detailField(fixture, 'Триал')).toBe(trialLabel);
+    expect(detailField(fixture, 'Текущий доступ')).toBe(hasNoAccess ? 'Нет активного доступа' : undefined);
+});
+
+it.each([
+    { name: 'indefinite', date: null, label: 'Бессрочно' },
+    { name: 'time-limited', date: ACCESS_END, label: '2030' },
+])('shows both a manual grant and the $name assigned role', async ({ date, label }) => {
+    const premiumAccess = {
+        ...INACTIVE_PREMIUM_ACCESS,
+        hasRoleAccess: true,
+        roleEndsAtUtc: date,
+        hasManualAccess: true,
+        manualGrantEndsAtUtc: ACCESS_END,
+    };
+    const { fixture } = await createContextAsync(service => service.getUser.mockReturnValue(of({ ...baseUser, premiumAccess })));
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('ru', ruCore);
+    await firstValueFrom(translate.use('ru'));
+    fixture.detectChanges();
+
+    expect(detailField(fixture, 'Ручной доступ до (UTC)')).toContain('2030');
+    expect(detailField(fixture, 'Роль Premium')).toContain(label);
+});
+
+it('refreshes the account details after the manual grant component reports a saved change', async () => {
+    const { fixture, usersService } = await createContextAsync();
+    const grantPanel = fixture.debugElement.query(By.directive(AdminUserPremiumGrantComponent))
+        .componentInstance as AdminUserPremiumGrantComponent;
+    const premiumAccess = { ...INACTIVE_PREMIUM_ACCESS, hasManualAccess: true, manualGrantEndsAtUtc: ACCESS_END };
+    usersService.getUser.mockReturnValueOnce(of({ ...baseUser, premiumAccess }));
+    grantPanel.grantChanged.emit();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(usersService.getUser.mock.calls).toEqual([[baseUser.id], [baseUser.id]]);
+    expect(host(fixture).textContent).toContain('2030');
 });
 
 describe('AdminUserPageComponent', () => {

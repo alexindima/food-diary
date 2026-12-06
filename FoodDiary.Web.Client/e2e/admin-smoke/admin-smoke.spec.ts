@@ -413,6 +413,7 @@ test('sorts Accounts from page one and restores the table preferences for each a
     });
     const table = page.getByRole('table');
     const headers = table.getByRole('columnheader');
+    const configuredHeaders = [/Account/u, 'Roles', 'Premium access', /Last sign-in/u, /Last active/u, /Registered/u, 'Email confirmed'];
     const openColumns = page.getByRole('button', { name: 'Configure columns' });
     const dialog = page.getByRole('dialog', { name: 'Account table columns' });
 
@@ -429,11 +430,11 @@ test('sorts Accounts from page one and restores the table preferences for each a
     await expect(dialog.getByRole('checkbox', { name: 'Username', exact: true })).not.toBeChecked();
     await dialog.getByRole('button', { name: 'Move Registered up' }).click();
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect(headers).toHaveText([/Account/u, 'Roles', /Last sign-in/u, /Last active/u, /Registered/u, 'Email confirmed']);
+    await expect(headers).toHaveText(configuredHeaders);
 
     await page.goto('/users');
     await expect(table.getByRole('columnheader', { name: 'Account', exact: true })).toHaveAttribute('aria-sort', 'ascending');
-    await expect(headers).toHaveText([/Account/u, 'Roles', /Last sign-in/u, /Last active/u, /Registered/u, 'Email confirmed']);
+    await expect(headers).toHaveText(configuredHeaders);
 
     accountId = second;
     await page.goto('/users');

@@ -248,6 +248,46 @@ describe('AdminUsersService', () => {
         expect(diaryActivity).toEqual({ mealCount: 0, activeDayCount: 0, lastMealAddedAtUtc: null });
     });
 
+    it.each([
+        { name: 'provided', date: '2030-03-14T06:00:00Z' },
+        { name: 'omitted', date: undefined },
+    ])('maps $name Premium access instants from the account response', async ({ date }) => {
+        const result = firstValueFrom(service.getUser(adminId<'user'>('u1')));
+        const flags = {
+            hasSubscriptionAccess: false,
+            hasRoleAccess: false,
+            hasManualAccess: false,
+            hasTrialAccess: false,
+            hasTrialEnded: false,
+        };
+        httpMock.expectOne(`${baseUrl}/u1`).flush({
+            id: 'u1',
+            isActive: true,
+            isEmailConfirmed: true,
+            createdOnUtc: '2026-01-01T00:00:00Z',
+            roles: [],
+            premiumAccess: {
+                ...flags,
+                subscriptionPeriodEndsAtUtc: date,
+                roleEndsAtUtc: date,
+                manualGrantEndsAtUtc: date,
+                trialStartedAtUtc: date,
+                trialEndsAtUtc: date,
+            },
+        });
+
+        const expected = date === undefined ? null : adminUtcInstant(date);
+        const user = await result;
+        expect(user.premiumAccess).toEqual({
+            ...flags,
+            subscriptionPeriodEndsAtUtc: expected,
+            roleEndsAtUtc: expected,
+            manualGrantEndsAtUtc: expected,
+            trialStartedAtUtc: expected,
+            trialEndsAtUtc: expected,
+        });
+    });
+
     it('sends a single server sort while filtering login events by user id', () => {
         service.getLoginEvents(LOGIN_EVENTS_PAGE, LOGIN_EVENTS_LIMIT, null, { userId: 'u1', sort: 'device-desc' }).subscribe(result => {
             expect(result.items).toEqual([]);
