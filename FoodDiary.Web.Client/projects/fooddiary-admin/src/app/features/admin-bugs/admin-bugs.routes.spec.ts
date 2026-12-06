@@ -115,7 +115,7 @@ describe('Admin bug journal route', () => {
         expect(harness.routeNativeElement?.textContent).not.toContain('ADMIN_BUGS.BACK');
     });
 
-    it('restores a stale page, preserves filters through pagination, and lets the operator apply and reset them', async () => {
+    it('restores a stale page and lets the operator reset search filters while keeping the reporting period', async () => {
         const getPage = configureRoute();
         const harness = await RouterTestingHarness.create(
             '/bugs?source=logs&page=9&status=failed&search=reported&period=custom&from=2026-10-11&to=2026-10-12',
@@ -152,8 +152,16 @@ describe('Admin bug journal route', () => {
         button(harness.routeNativeElement, 'ADMIN_BUGS.RESET_FILTERS').click();
         await updateViewAsync(harness);
         const reset = router.parseUrl(router.url).queryParamMap;
-        expect(reset.keys.sort()).toEqual(['page', 'source']);
-        expect(getPage).toHaveBeenLastCalledWith({ source: 'logs', page: 1, search: '', status: '', limit: 25 });
+        expect(reset.keys.sort()).toEqual(['from', 'page', 'period', 'source', 'to']);
+        expect(getPage).toHaveBeenLastCalledWith({
+            source: 'logs',
+            page: 1,
+            search: '',
+            status: '',
+            limit: 25,
+            fromUtc: '2026-10-11T00:00:00Z',
+            toUtc: '2026-10-13T00:00:00.000Z',
+        });
     });
 
     it('shows the status identifier when a translation is a structured value', async () => {

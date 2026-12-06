@@ -1,6 +1,6 @@
 <div class="admin-billing fd-grid fd-gap-md">
     <div class="admin-billing__header fd-row fd-justify-end">
-        <fd-ui-button type="button" variant="secondary" (click)="loadPeriod()"> Refresh </fd-ui-button>
+        <fd-ui-button type="button" variant="secondary" (click)="loadPeriod()"> {{ 'ADMIN_OVERVIEW.REFRESH' | translate }} </fd-ui-button>
     </div>
 
     <fd-ui-tabs
@@ -8,9 +8,9 @@
         appearance="wrap-compact"
         [ariaLabel]="'ADMIN_NAV.BILLING' | translate"
         [tabs]="[
-            { value: 'subscriptions', label: 'Subscriptions' },
-            { value: 'payments', label: 'Payments' },
-            { value: 'webhook-events', label: 'Webhooks' },
+            { value: 'subscriptions', label: 'ADMIN_BILLING.TABS.SUBSCRIPTIONS' | translate },
+            { value: 'payments', label: 'ADMIN_BILLING.TABS.PAYMENTS' | translate },
+            { value: 'webhook-events', label: 'ADMIN_BILLING.TABS.WEBHOOKS' | translate },
             { value: 'cancellations', label: 'ADMIN_BILLING.CANCELLATIONS.TITLE' | translate },
         ]"
         [selectedValue]="billing.activeTab()"
@@ -101,11 +101,13 @@
     }
 
     @if (billing.isLoading()) {
-        <p>Loading billing records...</p>
+        <p>{{ 'ADMIN_BILLING.TABLE.LOADING' | translate }}</p>
     } @else if (billing.recordsFailed()) {
         <fd-admin-load-error (retry)="billing.retryRecords()" />
     } @else {
-        <div class="admin-billing__summary fd-ui-action-text">Total records: {{ billing.totalItems() }}</div>
+        <div class="admin-billing__summary fd-ui-action-text">
+            {{ 'ADMIN_BILLING.TABLE.TOTAL' | translate: { count: billing.totalItems() } }}
+        </div>
 
         <fd-admin-billing-records />
 

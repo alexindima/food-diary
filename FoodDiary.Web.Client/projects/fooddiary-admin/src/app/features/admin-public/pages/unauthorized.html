@@ -10,15 +10,15 @@
             <h1>{{ 'ADMIN_AUTH.RATE_LIMITED_TITLE' | translate }}</h1>
             <p role="alert">{{ 'ADMIN_AUTH.RATE_LIMITED_MESSAGE' | translate }}</p>
         } @else {
-            <h1>Access denied</h1>
+            <h1>{{ 'ADMIN_AUTH.ACCESS_DENIED' | translate }}</h1>
             <p>
                 @if (effectiveReason() === 'unauthenticated') {
-                    Your admin session is missing or expired.
+                    {{ 'ADMIN_AUTH.SESSION_EXPIRED' | translate }}
                 } @else {
-                    You do not have permission to access this area.
+                    {{ 'ADMIN_AUTH.ACCESS_FORBIDDEN' | translate }}
                 }
             </p>
         }
-        <fd-ui-button type="button" (click)="goToLogin()">Go to login</fd-ui-button>
+        <fd-ui-button type="button" (click)="goToLogin()">{{ 'ADMIN_AUTH.GO_TO_LOGIN' | translate }}</fd-ui-button>
     }
 </section>

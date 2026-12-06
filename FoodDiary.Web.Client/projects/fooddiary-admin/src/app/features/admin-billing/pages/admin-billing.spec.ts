@@ -5,7 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminBillingService } from '../api/admin-billing.service';
 import { AdminBillingFacade } from '../lib/admin-billing.facade';
@@ -47,7 +47,7 @@ async function setupBillingAsync(billingApi: BillingApiMock = createBillingServi
                 [{ path: '', component: AdminBillingComponent }],
                 withComponentInputBinding({ unmatchedInputBehavior: 'undefinedIfStale' }),
             ),
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             { provide: AdminBillingService, useValue: billingApi },
         ],
     }).compileComponents();
@@ -424,7 +424,7 @@ describe('Billing record and revenue failures', () => {
     it.each([
         ['payments', 'getPayments', 'No payments found.'],
         ['webhook-events', 'getWebhookEvents', 'No webhook events found.'],
-        ['cancellations', 'getCancellations', 'ADMIN_BILLING.CANCELLATIONS.EMPTY'],
+        ['cancellations', 'getCancellations', 'No cancellations in the selected period.'],
     ] as const)('retries the failed %s list without refreshing revenue or using unapplied filters', async (tab, request, empty) => {
         const { billingApi, billing, fixture } = await setupBillingAsync();
         const router = TestBed.inject(Router);
@@ -438,7 +438,7 @@ describe('Billing record and revenue failures', () => {
         await fixture.whenStable();
         fixture.detectChanges();
 
-        expect(host.querySelector('[role="alert"]:not([hidden])')?.textContent).toContain('ADMIN_COMMON.LOAD_ERROR');
+        expect(host.querySelector('[role="alert"]:not([hidden])')?.textContent).toContain('Could not load data. Please try again.');
         expect(host.textContent).not.toContain(empty);
         expect(host.querySelector('.admin-billing__summary')).toBeNull();
         const failedRequest = billingApi[request].mock.lastCall;

@@ -8,7 +8,7 @@ import { filter, type Observable, of, Subject, take, throwError } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../../../../src/testing/dom-testing';
-import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { ADMIN_DEVELOPMENT_SCREENS, type AdminDevelopmentScreen } from '../../../shared/development/admin-development-screen';
 import { type AdminId, adminId, adminUtcInstant, optionalAdminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminAuthService } from '../../admin-auth/contracts/admin-session';
@@ -23,7 +23,7 @@ describe('AdminMailInboxComponent row activation', () => {
         await TestBed.configureTestingModule({
             imports: [AdminMailInboxComponent],
             providers: [
-                ...provideTranslateTesting(),
+                ...provideAdminTranslateTesting(),
                 provideRouter([]),
                 { provide: AdminAuthService, useValue: { getUserId: (): null => null } },
                 { provide: FdUiDialogService, useValue: { open } },
@@ -113,7 +113,7 @@ async function setupInboxAsync(
     const open = vi.fn<OpenMessage>();
     await TestBed.configureTestingModule({
         providers: [
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             provideRouter(
                 [
                     { path: 'mail-inbox', component: AdminMailInboxComponent },
@@ -167,7 +167,7 @@ describe('admin inbox recipient preferences', () => {
         );
         expect(element.querySelector('tbody')?.textContent).toContain(supportMessage.subject);
 
-        requireNamedButton(element, 'ADMIN_MAIL_INBOX.MAILBOX_PREFERENCES').click();
+        requireNamedButton(element, 'Inbox preferences').click();
         await renderInboxAsync(harness);
         const support = [...element.querySelectorAll('fd-ui-checkbox label')].find(
             label => label.textContent.trim() === 'support@fooddiary.club',
@@ -195,7 +195,7 @@ describe('admin inbox recipient preferences', () => {
             expect.objectContaining({ recipient: 'support@fooddiary.club', excludeRecipients: undefined }),
         );
 
-        requireNamedButton(element, 'ADMIN_MAIL_INBOX.MAIN_INBOX').click();
+        requireNamedButton(element, 'Main inbox').click();
         await renderInboxAsync(harness);
         expect(router.parseUrl(router.url).queryParamMap.has('recipient')).toBe(false);
         await harness.navigateByUrl(`${INBOX}?category=all`);
@@ -263,7 +263,7 @@ describe('admin inbox requests', () => {
         expect(element.querySelector('tbody')?.textContent).not.toContain('Stale result');
         expect(element.querySelector('.mail-badge')?.textContent.trim()).toBe('DMARC');
 
-        const subject = element.querySelector<HTMLInputElement>('input[aria-label="ADMIN_MAIL_INBOX.SUBJECT_FILTER"]');
+        const subject = element.querySelector<HTMLInputElement>('input[aria-label="Subject contains"]');
         if (subject === null) {
             throw new Error('Expected the inbox subject filter');
         }
@@ -311,14 +311,14 @@ describe('admin inbox request recovery', () => {
         const { element, harness, router } = await setupInboxAsync(`${INBOX}?period=custom&from=2026-10-07&to=2026-10-06`, getMessagePage);
         requireNamedButton(element, 'Refresh').click();
         expect(getMessagePage).not.toHaveBeenCalled();
-        expect(element.textContent).toContain('ADMIN_COMMON.INVALID_PERIOD');
+        expect(element.textContent).toContain('Choose a valid period ending no later than today (up to 10 years).');
         expect(element.textContent).not.toContain('No inbound messages found.');
         expect(element.querySelector('fd-ui-pagination')).toBeNull();
 
         await harness.navigateByUrl(`${INBOX}?fromAddress=sender@example.test&category=general`);
         await renderInboxAsync(harness);
-        expect(element.querySelector('[role="alert"]')?.textContent).toContain('ADMIN_MAIL_INBOX.LIST_LOAD_ERROR');
-        const sender = element.querySelector<HTMLInputElement>('input[aria-label="ADMIN_MAIL_INBOX.SENDER_FILTER"]');
+        expect(element.querySelector('[role="alert"]')?.textContent).toContain('Unable to load messages. Try refreshing the list.');
+        const sender = element.querySelector<HTMLInputElement>('input[aria-label="Sender address"]');
         if (sender === null) {
             throw new Error('Expected the inbox sender filter');
         }
@@ -378,9 +378,7 @@ describe('admin inbox navigation', () => {
         await renderInboxAsync(harness);
         expect(getMessagePage).toHaveBeenLastCalledWith(PAGE_TWO, PAGE_SIZE, expect.objectContaining({ search: 'Current' }));
 
-        const category = [...element.querySelectorAll('fd-ui-select')].find(select =>
-            select.textContent.includes('ADMIN_MAIL_INBOX.TYPE_FILTER'),
-        );
+        const category = [...element.querySelectorAll('fd-ui-select')].find(select => select.textContent.includes('Type'));
         const trigger = category?.querySelector<HTMLButtonElement>('button[aria-haspopup="listbox"]');
         expect(trigger).toBeTruthy();
         trigger?.click();
@@ -400,9 +398,9 @@ describe('admin inbox navigation', () => {
         );
 
         for (const [label, categoryFilter] of [
-            ['ADMIN_MAIL_INBOX.MAIL', 'general'],
-            ['ADMIN_MAIL_INBOX.ALL', ''],
-            ['ADMIN_MAIL_INBOX.DEFAULT_CATEGORY', ''],
+            ['Mail', 'general'],
+            ['All', ''],
+            ['Default', ''],
         ]) {
             trigger?.click();
             await renderInboxAsync(harness);
@@ -423,7 +421,7 @@ describe('admin inbox navigation', () => {
 
         expect(router.parseUrl(router.url).queryParamMap.get('page')).toBe('2');
         expect(getMessagePage).toHaveBeenLastCalledWith(PAGE_TWO, PAGE_SIZE, expect.objectContaining({ search: 'Current' }));
-        requireNamedButton(element, 'ADMIN_MAIL_INBOX.READ: 1').click();
+        requireNamedButton(element, 'Read: 1').click();
         await renderInboxAsync(harness);
 
         const params = router.parseUrl(router.url).queryParamMap;

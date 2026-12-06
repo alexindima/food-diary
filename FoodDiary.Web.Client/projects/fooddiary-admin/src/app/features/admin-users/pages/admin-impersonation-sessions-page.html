@@ -1,8 +1,8 @@
 <div class="admin-filter-bar">
     <fd-admin-period [inline]="true" [period]="period()" [periodFrom]="from()" [periodTo]="to()" />
     <fd-ui-input
-        label="Search impersonation sessions"
-        placeholder="User, admin or reason"
+        [label]="'ADMIN_USER.IMPERSONATION.SEARCH' | translate"
+        [placeholder]="'ADMIN_USER.IMPERSONATION.SEARCH_HINT' | translate"
         [value]="sessionsSearch()"
         (valueChange)="onSessionsSearchChange($event?.toString() ?? '')"
     />

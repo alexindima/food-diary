@@ -5,9 +5,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import enCore from '../../../../../../../assets/i18n/en/core.json';
-import ruCore from '../../../../../../../assets/i18n/ru/core.json';
-import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { AdminUsersService } from '../api/admin-users.service';
 import { AdminUserSetPasswordDialogComponent } from './admin-user-set-password-dialog';
 
@@ -34,16 +32,13 @@ beforeEach(async () => {
     await TestBed.configureTestingModule({
         imports: [AdminUserSetPasswordDialogComponent],
         providers: [
-            provideTranslateTesting({ lang: 'en' }),
+            provideAdminTranslateTesting(),
             { provide: AdminUsersService, useValue: usersService },
             { provide: FdUiDialogRef, useValue: dialogRef },
             { provide: FD_UI_DIALOG_DATA, useValue: user },
         ],
     }).compileComponents();
 
-    const translate = TestBed.inject(TranslateService);
-    translate.setTranslation('en', { FORM_ERRORS: enCore.FORM_ERRORS });
-    translate.setTranslation('ru', { FORM_ERRORS: ruCore.FORM_ERRORS });
     fixture = TestBed.createComponent(AdminUserSetPasswordDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -83,7 +78,7 @@ describe('AdminUserSetPasswordDialogComponent', () => {
         component['submit']();
 
         expect(usersService.setPassword).not.toHaveBeenCalled();
-        expect(component['newPasswordError']()).toBe('New password is required.');
+        expect(component['newPasswordError']()).toBe('ADMIN_USER.PASSWORD.REQUIRED');
     });
 
     it('should validate minimum password length', () => {
@@ -92,7 +87,7 @@ describe('AdminUserSetPasswordDialogComponent', () => {
         component['submit']();
 
         expect(usersService.setPassword).not.toHaveBeenCalled();
-        expect(component['newPasswordError']()).toBe('New password must be at least 6 characters.');
+        expect(component['newPasswordError']()).toBe('ADMIN_USER.PASSWORD.TOO_SHORT');
     });
 
     it('should validate password confirmation', () => {
@@ -101,7 +96,7 @@ describe('AdminUserSetPasswordDialogComponent', () => {
         component['submit']();
 
         expect(usersService.setPassword).not.toHaveBeenCalled();
-        expect(component['confirmPasswordError']()).toBe('Passwords must match.');
+        expect(component['confirmPasswordError']()).toBe('ADMIN_USER.PASSWORD.MISMATCH');
     });
 
     it('should set password and close with success', async () => {
@@ -140,7 +135,7 @@ describe('AdminUserSetPasswordDialogComponent', () => {
 
         expect(dialogRef.close).not.toHaveBeenCalled();
         await vi.waitFor(() => {
-            expect(component['submitError']()).toBe('Could not set password. Please try again.');
+            expect(component['submitError']()).toBe('ADMIN_USER.PASSWORD.ERROR');
         });
         expect(component['isSubmitting']()).toBe(false);
     });

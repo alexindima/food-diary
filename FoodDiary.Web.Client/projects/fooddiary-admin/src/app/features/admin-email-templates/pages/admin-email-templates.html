@@ -4,13 +4,13 @@
         <p class="fd-page-subtitle">{{ 'ADMIN_SUBTITLE.TEMPLATES' | translate }}</p>
     </div>
     <div class="fd-row fd-wrap fd-gap-sm">
-        <fd-ui-button type="button" (click)="openCreate()">Create template</fd-ui-button>
+        <fd-ui-button type="button" (click)="openCreate()">{{ 'ADMIN_EMAIL_TEMPLATE.CREATE' | translate }}</fd-ui-button>
     </div>
 </header>
 <fd-admin-catalog-filter [appliedFilters]="appliedFilters()" [categories]="categories()" [showState]="true" />
 <div class="admin-email-templates fd-grid fd-gap-md">
     @if (isLoading()) {
-        <p>Loading templates...</p>
+        <p>{{ 'ADMIN_EMAIL_TEMPLATE.LOADING' | translate }}</p>
     } @else if (loadFailed()) {
         <fd-admin-load-error (retry)="loadTemplates()" />
     }
@@ -19,11 +19,11 @@
             <table class="templates-table">
                 <thead>
                     <tr>
-                        <th>Key</th>
-                        <th>Locale</th>
-                        <th>Subject</th>
-                        <th>Active</th>
-                        <th>Updated</th>
+                        <th>{{ 'ADMIN_EMAIL_TEMPLATE.KEY' | translate }}</th>
+                        <th>{{ 'ADMIN_EMAIL_TEMPLATE.LOCALE' | translate }}</th>
+                        <th>{{ 'ADMIN_EMAIL_TEMPLATE.SUBJECT' | translate }}</th>
+                        <th>{{ 'ADMIN_EMAIL_TEMPLATE.ACTIVE' | translate }}</th>
+                        <th>{{ 'ADMIN_EMAIL_TEMPLATE.UPDATED' | translate }}</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -33,15 +33,17 @@
                             <td>{{ template.key }}</td>
                             <td>{{ template.locale }}</td>
                             <td>{{ template.subject }}</td>
-                            <td>{{ template.isActive ? 'Yes' : 'No' }}</td>
+                            <td>{{ (template.isActive ? 'ADMIN_USER.YES' : 'ADMIN_USER.NO') | translate }}</td>
                             <td>{{ template.updatedOnUtc || template.createdOnUtc | adminUtcDateTime: 'medium' }}</td>
                             <td>
-                                <fd-ui-button type="button" variant="secondary" (click)="openEdit(template)">Edit</fd-ui-button>
+                                <fd-ui-button type="button" variant="secondary" (click)="openEdit(template)">{{
+                                    'ADMIN_EMAIL_TEMPLATE.EDIT' | translate
+                                }}</fd-ui-button>
                             </td>
                         </tr>
                     } @empty {
                         <tr>
-                            <td colspan="6">No email templates found.</td>
+                            <td colspan="6">{{ 'ADMIN_EMAIL_TEMPLATE.EMPTY' | translate }}</td>
                         </tr>
                     }
                 </tbody>

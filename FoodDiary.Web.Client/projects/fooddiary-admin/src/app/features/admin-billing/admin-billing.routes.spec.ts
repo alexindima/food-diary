@@ -7,7 +7,7 @@ import { FdUiTabsComponent } from 'fd-ui-kit';
 import { filter, of, Subject, take } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
-import { provideTranslateTesting } from '../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../testing/admin-translate-testing';
 import { adminId, adminUtcInstant } from '../../shared/models/semantics/admin-meaning';
 import { AdminAuthService } from '../admin-auth/contracts/admin-session';
 import { adminBillingRoutes } from './admin-billing.routes';
@@ -79,7 +79,7 @@ describe('Protected billing route and filters', () => {
         await harness.fixture.whenStable();
         expect(api.getSubscriptions).toHaveBeenLastCalledWith(1, PAGE_SIZE, expect.objectContaining({ search: 'owned@example.test' }));
 
-        clickBillingButton(host, 'ADMIN_BILLING.CANCELLATIONS.TITLE');
+        clickBillingButton(host, 'Cancellations');
         await harness.fixture.whenStable();
         expect(api.getCancellations).toHaveBeenLastCalledWith(
             1,
@@ -243,7 +243,7 @@ async function openBillingRouteAsync(api: BillingApiMock, url: string): Promise<
                 ],
                 withComponentInputBinding({ unmatchedInputBehavior: 'undefinedIfStale' }),
             ),
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             { provide: AdminBillingService, useValue: api },
             {
                 provide: AdminAuthService,

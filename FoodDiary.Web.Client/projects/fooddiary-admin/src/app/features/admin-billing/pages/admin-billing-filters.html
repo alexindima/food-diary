@@ -1,16 +1,30 @@
 <section class="admin-filter-bar">
     <ng-content />
     <fd-ui-input
-        label="Search billing records"
-        placeholder="Email or external ID"
+        [label]="'ADMIN_BILLING.TABLE.SEARCH' | translate"
+        [placeholder]="'ADMIN_BILLING.TABLE.SEARCH_HINT' | translate"
         [value]="search()"
         (valueChange)="search.set(getControlTextValue($event))"
     />
-    <fd-ui-input label="Provider" [value]="provider()" (valueChange)="provider.set(getControlTextValue($event))" />
-    <fd-ui-input label="Status" [value]="status()" (valueChange)="status.set(getControlTextValue($event))" />
+    <fd-ui-input
+        [label]="'ADMIN_BILLING.TABLE.PROVIDER' | translate"
+        [value]="provider()"
+        (valueChange)="provider.set(getControlTextValue($event))"
+    />
+    <fd-ui-input
+        [label]="'ADMIN_BILLING.TABLE.STATUS' | translate"
+        [value]="status()"
+        (valueChange)="status.set(getControlTextValue($event))"
+    />
     @if (activeTab() === 'payments') {
-        <fd-ui-input label="Payment kind" [value]="kind()" (valueChange)="kind.set(getControlTextValue($event))" />
+        <fd-ui-input
+            [label]="'ADMIN_BILLING.TABLE.PAYMENT_KIND' | translate"
+            [value]="kind()"
+            (valueChange)="kind.set(getControlTextValue($event))"
+        />
     }
-    <fd-ui-button type="button" (click)="filtersApply.emit()"> Apply </fd-ui-button>
-    <fd-ui-button type="button" variant="secondary" (click)="filtersReset.emit()"> Reset </fd-ui-button>
+    <fd-ui-button type="button" (click)="filtersApply.emit()"> {{ 'ADMIN_COMMON.APPLY' | translate }} </fd-ui-button>
+    <fd-ui-button type="button" variant="secondary" (click)="filtersReset.emit()">
+        {{ 'ADMIN_BILLING.TABLE.RESET' | translate }}
+    </fd-ui-button>
 </section>

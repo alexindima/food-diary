@@ -7,7 +7,7 @@ import { BehaviorSubject, firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import ruCore from '../../../../../../../assets/i18n/ru/core.json';
-import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { adminCalendarDate, adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminUsersService } from '../api/admin-users.service';
 import { AdminUserEditDialogComponent } from '../dialogs/admin-user-edit-dialog';
@@ -155,7 +155,7 @@ async function createContextAsync(configure?: (usersService: UsersServiceMock) =
     await TestBed.configureTestingModule({
         imports: [AdminUserPageComponent],
         providers: [
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             { provide: AdminUsersService, useValue: usersService },
             provideRouter([]),
             { provide: FdUiDialogService, useValue: dialogs },
@@ -237,7 +237,7 @@ describe('AdminUserPageComponent', () => {
         expect(detailField(fixture, 'Последняя запись добавлена')).toBe(
             diaryActivity.lastMealAddedAtUtc === null
                 ? 'Записей ещё нет'
-                : new Date(diaryActivity.lastMealAddedAtUtc).toLocaleString(undefined, { timeZone: 'UTC' }),
+                : new Date(diaryActivity.lastMealAddedAtUtc).toLocaleString('ru', { timeZone: 'UTC' }),
         );
         expect(host(fixture).textContent).not.toContain('\uFFFD');
     });
@@ -316,7 +316,7 @@ describe('Admin account activity preview failures', () => {
             const failedRequest = usersService[request].mock.lastCall;
 
             expect(detailField(fixture, 'Email')).toBe(baseUser.email);
-            expect(failedSection?.querySelector('[role="alert"]')?.textContent ?? '').toContain('ADMIN_COMMON.LOAD_ERROR');
+            expect(failedSection?.querySelector('[role="alert"]')?.textContent ?? '').toContain('Could not load data. Please try again.');
             expect(siblingSection?.textContent).toContain(content);
             expect(siblingSection?.querySelector('fd-admin-load-error')).toBeNull();
             failedSection?.querySelector<HTMLButtonElement>('fd-admin-load-error button')?.click();
@@ -398,7 +398,7 @@ describe('AdminUserPageComponent account ownership', () => {
         await vi.waitFor(() => {
             expect(pendingLogins.observed).toBe(true);
         });
-        expect(host(fixture).querySelector('[role="status"]')?.textContent).toContain('ADMIN_COMMON.LOADING');
+        expect(host(fixture).querySelector('[role="status"]')?.textContent).toContain('Loading…');
         expect(host(fixture).querySelector('.admin-user-details__audit-list')?.textContent).toContain(roleAuditEvent.roleName);
         const nextUser = { ...baseUser, id: 'user-2', email: 'second@example.com' };
         usersService.getUser.mockReturnValueOnce(of(nextUser));
@@ -458,7 +458,7 @@ describe('Admin account detail fallback fields', () => {
 describe('Admin account detail action results', () => {
     it('ignores a click on a stale impersonation button while changing to an admin account', async () => {
         const { fixture, dialogs, usersService, routeSegments } = await createContextAsync();
-        const action = [...host(fixture).querySelectorAll('button')].find(button => button.textContent.trim() === 'ADMIN_USER.IMPERSONATE');
+        const action = [...host(fixture).querySelectorAll('button')].find(button => button.textContent.trim() === 'Impersonate');
         if (action === undefined) {
             throw new Error('Expected the impersonation action.');
         }
@@ -476,8 +476,8 @@ describe('Admin account detail action results', () => {
     });
 
     it.each([
-        { label: 'ADMIN_USER.EDIT', dialog: AdminUserEditDialogComponent },
-        { label: 'ADMIN_USER.SET_PASSWORD', dialog: AdminUserSetPasswordDialogComponent },
+        { label: 'Edit account', dialog: AdminUserEditDialogComponent },
+        { label: 'Set password', dialog: AdminUserSetPasswordDialogComponent },
     ])('reloads the visible account after a successful $label but keeps it on cancellation', async ({ label, dialog }) => {
         const { fixture, dialogs, usersService } = await createContextAsync();
         const action = [...host(fixture).querySelectorAll('button')].find(button => button.textContent.trim() === label);
@@ -493,7 +493,7 @@ describe('Admin account detail action results', () => {
         dialogs.open.mockReturnValueOnce({ afterClosed: () => of(true) });
         action.click();
         fixture.detectChanges();
-        expect(host(fixture).querySelector('[role="status"]')?.textContent).toContain('ADMIN_COMMON.LOADING');
+        expect(host(fixture).querySelector('[role="status"]')?.textContent).toContain('Loading…');
 
         pending.next({ ...baseUser, email: 'updated@example.test' });
         pending.complete();
@@ -512,7 +512,7 @@ describe('Admin account detail action results', () => {
             users.getUser.mockReturnValueOnce(of(account));
         });
         const root = host(fixture);
-        for (const label of ['ADMIN_NOTIFICATION.TITLE', 'ADMIN_USER.IMPERSONATE']) {
+        for (const label of ['Test notification', 'Impersonate']) {
             const action = [...root.querySelectorAll('button')].find(button => button.textContent.trim() === label);
             if (action === undefined) {
                 throw new Error(`Expected the ${label} action.`);

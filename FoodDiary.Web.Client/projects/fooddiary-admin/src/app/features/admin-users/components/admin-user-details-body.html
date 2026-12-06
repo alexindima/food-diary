@@ -1,5 +1,5 @@
 <section class="admin-user-details__section" aria-labelledby="admin-user-role-history">
-    <h3 id="admin-user-role-history">Role history</h3>
+    <h3 id="admin-user-role-history">{{ 'ADMIN_USER.DETAIL.ROLE_HISTORY' | translate }}</h3>
     @if (roleAuditLoading()) {
         <p role="status">{{ 'ADMIN_COMMON.LOADING' | translate }}</p>
     } @else if (roleAuditFailed()) {
@@ -18,14 +18,14 @@
                     </div>
                 </div>
             } @empty {
-                <p>No role changes recorded.</p>
+                <p>{{ 'ADMIN_USER.DETAIL.NO_ROLE_CHANGES' | translate }}</p>
             }
         </div>
     }
 </section>
 
 <section class="admin-user-details__section" aria-labelledby="admin-user-last-logins">
-    <h3 id="admin-user-last-logins">Last logins</h3>
+    <h3 id="admin-user-last-logins">{{ 'ADMIN_USER.DETAIL.LAST_LOGINS' | translate }}</h3>
     @if (loginEventsLoading()) {
         <p role="status">{{ 'ADMIN_COMMON.LOADING' | translate }}</p>
     } @else if (loginEventsFailed()) {
@@ -36,16 +36,19 @@
                 <div class="admin-user-details__login">
                     <div>
                         <strong>{{ event.loggedInAtUtc | adminUtcDateTime: 'medium' }}</strong>
-                        <span>{{ event.authProvider }}</span>
+                        <span>{{ adminLoginLabelKey(event.authProvider, 'provider') | translate }}</span>
                     </div>
                     <div>
-                        <span>{{ event.browserName || '-' }} {{ event.browserVersion || '' }}</span>
-                        <span>{{ event.operatingSystem || '-' }} / {{ event.deviceType || '-' }}</span>
+                        <span>{{ adminLoginLabelKey(event.browserName, 'client') | translate }} {{ event.browserVersion || '' }}</span>
+                        <span
+                            >{{ adminLoginLabelKey(event.operatingSystem, 'client') | translate }} /
+                            {{ adminLoginLabelKey(event.deviceType, 'device') | translate }}</span
+                        >
                         <span>{{ event.maskedIpAddress || '-' }}</span>
                     </div>
                 </div>
             } @empty {
-                <p>No login events found.</p>
+                <p>{{ 'ADMIN_USER.DETAIL.NO_LOGIN_EVENTS' | translate }}</p>
             }
         </div>
     }

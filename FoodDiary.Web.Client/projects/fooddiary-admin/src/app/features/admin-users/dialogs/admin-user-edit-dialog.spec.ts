@@ -4,7 +4,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { NEVER, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { AdminUsersService } from '../api/admin-users.service';
 import { AdminUserEditDialogComponent } from './admin-user-edit-dialog';
 
@@ -31,7 +31,7 @@ async function setupDialogAsync(account: Omit<typeof user, 'language'> & { langu
     await TestBed.configureTestingModule({
         imports: [AdminUserEditDialogComponent],
         providers: [
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             { provide: AdminUsersService, useValue: usersService },
             { provide: FdUiDialogRef, useValue: dialogRef },
             { provide: FD_UI_DIALOG_DATA, useValue: account },
@@ -123,7 +123,9 @@ describe('AdminUserEditDialogComponent', () => {
         expect(dialogRef.close).not.toHaveBeenCalled();
         expect(component['isSaving']()).toBe(false);
         expect(component['hasRole']('Support')).toBe(true);
-        expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain('ADMIN_USER.SAVE_ERROR');
+        expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain(
+            'Could not save the account. Your edits are preserved. Try again.',
+        );
 
         component['save']();
         expect(usersService.updateUser).toHaveBeenLastCalledWith('u1', expect.objectContaining({ roles: ['Admin', 'Support'] }));

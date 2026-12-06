@@ -6,7 +6,7 @@ import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../../../../src/testing/dom-testing';
-import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminAcquisitionFacade } from '../lib/admin-acquisition.facade';
 import type { MarketingAttributionSummary } from '../models/admin-acquisition.data';
@@ -135,7 +135,7 @@ describe('Acquisition reporting boundaries', () => {
         await fixture.fixture.whenStable();
         fixture.detectChanges();
         const host = fixture.routeNativeElement as HTMLElement;
-        const next = Array.from(host.querySelectorAll('button')).find(button => button.textContent.includes('ADMIN_COMMON.NEXT'));
+        const next = Array.from(host.querySelectorAll('button')).find(button => button.textContent.includes('Next'));
         expect(next).toBeDefined();
         next?.click();
         await fixture.fixture.whenStable();
@@ -147,7 +147,7 @@ describe('Acquisition reporting boundaries', () => {
         expect(journal?.querySelectorAll('tbody tr')).toHaveLength(1);
         expect(journal?.textContent).toContain('partner.example.test / referral / none');
         expect(journal?.textContent).toContain('Premium');
-        const finalNext = Array.from(host.querySelectorAll('button')).find(button => button.textContent.includes('ADMIN_COMMON.NEXT'));
+        const finalNext = Array.from(host.querySelectorAll('button')).find(button => button.textContent.includes('Next'));
         expect(finalNext?.disabled).toBe(true);
     });
 });
@@ -200,7 +200,7 @@ async function createReportingFixtureAsync(getRange: ReturnType<typeof vi.fn>): 
                 [{ path: '', component: AdminAcquisitionComponent }],
                 withComponentInputBinding({ unmatchedInputBehavior: 'undefinedIfStale' }),
             ),
-            ...provideTranslateTesting(),
+            ...provideAdminTranslateTesting(),
             { provide: AdminAcquisitionFacade, useValue: { getRange } },
         ],
     });

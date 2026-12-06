@@ -3,6 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
+import { adminLoginLabelKey } from '../lib/admin-login-label';
 import type { AdminUserLoginEvent, AdminUserRoleAuditEvent } from '../models/admin-user.models';
 
 @Component({
@@ -13,6 +14,7 @@ import type { AdminUserLoginEvent, AdminUserRoleAuditEvent } from '../models/adm
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminUserDetailsBodyComponent {
+    protected readonly adminLoginLabelKey = adminLoginLabelKey;
     public readonly loginEventsLoading = input(false);
     public readonly loginEventsFailed = input(false);
     public readonly roleAuditLoading = input(false);

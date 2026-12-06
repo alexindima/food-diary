@@ -1,15 +1,15 @@
-<table class="admin-billing__table" aria-label="Billing payments" tabindex="0">
+<table class="admin-billing__table" tabindex="0" [attr.aria-label]="'ADMIN_BILLING.TABLE.PAYMENTS' | translate">
     <thead>
         <tr>
-            <th>Date</th>
-            <th>User</th>
-            <th>Provider</th>
-            <th>Kind</th>
-            <th>Status</th>
-            <th>Amount</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.DATE' | translate }}</th>
+            <th>{{ 'ADMIN_COMMON.USER' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.PROVIDER' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.KIND' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.STATUS' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.AMOUNT' | translate }}</th>
             <th>{{ 'ADMIN_BILLING.PAYMENT_BREAKDOWN.TITLE' | translate }}</th>
-            <th>External ids</th>
-            <th>Metadata</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.EXTERNAL_IDS' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.METADATA' | translate }}</th>
         </tr>
     </thead>
     <tbody>
@@ -36,9 +36,9 @@
                     >
                 </td>
                 <td>
-                    <span>Payment: {{ payment.externalPaymentIdText }}</span>
-                    <span>Customer: {{ payment.externalCustomerIdText }}</span>
-                    <span>Webhook: {{ payment.webhookEventIdText }}</span>
+                    <span>{{ 'ADMIN_BILLING.TABLE.PAYMENT_ID' | translate: { id: payment.externalPaymentIdText } }}</span>
+                    <span>{{ 'ADMIN_BILLING.TABLE.CUSTOMER_ID' | translate: { id: payment.externalCustomerIdText } }}</span>
+                    <span>{{ 'ADMIN_BILLING.TABLE.WEBHOOK_ID' | translate: { id: payment.webhookEventIdText } }}</span>
                     <div class="fd-grid fd-gap-xxs">
                         <a routerLink="/billing" [queryParams]="{ tab: 'payments', search: payment.id }">{{
                             'ADMIN_BILLING.RECORD_LINK' | translate
@@ -62,16 +62,16 @@
                         type="button"
                         variant="secondary"
                         [disabled]="!payment.providerMetadataJson"
-                        [disabledReason]="!payment.providerMetadataJson ? 'No provider metadata is available.' : null"
+                        [disabledReason]="!payment.providerMetadataJson ? ('ADMIN_BILLING.TABLE.METADATA_UNAVAILABLE' | translate) : null"
                         (click)="metadataOpen.emit(payment.providerMetadataJson)"
                     >
-                        View
+                        {{ 'ADMIN_OUTGOING.OPEN' | translate }}
                     </fd-ui-button>
                 </td>
             </tr>
         } @empty {
             <tr>
-                <td colspan="9">No payments found.</td>
+                <td colspan="9">{{ 'ADMIN_BILLING.TABLE.PAYMENT_EMPTY' | translate }}</td>
             </tr>
         }
     </tbody>

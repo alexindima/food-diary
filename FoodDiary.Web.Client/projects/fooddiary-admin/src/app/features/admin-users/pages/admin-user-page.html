@@ -46,9 +46,7 @@
         <a routerLink="/billing" queryParamsHandling="merge" [queryParams]="{ search: account.email }">{{
             'ADMIN_NAV.BILLING' | translate
         }}</a>
-        <a routerLink="/outgoing-emails" queryParamsHandling="merge" [queryParams]="{ recipient: account.email }">{{
-            'ADMIN_OUTGOING.OUTGOING' | translate
-        }}</a>
+        <a routerLink="/outgoing-emails" [queryParams]="{ recipient: account.email }">{{ 'ADMIN_OUTGOING.OUTGOING' | translate }}</a>
         <a routerLink="/users/login-activity" queryParamsHandling="merge" [queryParams]="{ userId: account.id, search: account.email }">{{
             'ADMIN_NAV.LOGINS' | translate
         }}</a>
@@ -67,11 +65,11 @@
         <div class="fd-grid fd-gap-lg">
             @for (section of detail.sections; track section.title) {
                 <section class="admin-user-details__section fd-grid fd-gap-sm">
-                    <h3>{{ section.translateLabels ? (section.title | translate) : section.title }}</h3>
+                    <h3>{{ section.title | translate }}</h3>
                     <dl class="admin-user-details__grid fd-grid fd-gap-sm">
                         @for (field of section.fields; track field.label) {
                             <div>
-                                <dt>{{ section.translateLabels ? (field.label | translate) : field.label }}</dt>
+                                <dt>{{ field.label | translate }}</dt>
                                 <dd>{{ field.translateValue ? (field.value | translate) : field.value }}</dd>
                             </div>
                         }

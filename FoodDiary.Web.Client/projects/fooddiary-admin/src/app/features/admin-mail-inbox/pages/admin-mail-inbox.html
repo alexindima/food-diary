@@ -64,24 +64,24 @@
             (valueChange)="loadMessages(true)"
         />
         <fd-ui-button (click)="loadMessages(true)">{{ 'ADMIN_COMMON.APPLY' | translate }}</fd-ui-button>
-        <fd-ui-button type="button" variant="secondary" (click)="loadMessages()">Refresh</fd-ui-button>
+        <fd-ui-button type="button" variant="secondary" (click)="loadMessages()">{{ 'ADMIN_OVERVIEW.REFRESH' | translate }}</fd-ui-button>
     </div>
 
     <div class="mail-layout fd-grid fd-gap-md fd-align-start">
-        <section class="mail-list" aria-label="Inbound mail messages">
+        <section class="mail-list" [attr.aria-label]="'ADMIN_MAIL_INBOX.TABLE' | translate">
             @if (isLoading()) {
-                <p>Loading messages...</p>
+                <p>{{ 'ADMIN_MAIL_INBOX.LOADING' | translate }}</p>
             } @else if (loadFailed()) {
                 <p role="alert">{{ 'ADMIN_MAIL_INBOX.LIST_LOAD_ERROR' | translate }}</p>
             } @else if (pageResult()) {
                 <table class="mail-table">
                     <thead>
                         <tr>
-                            <th>Received</th>
-                            <th>Type</th>
+                            <th>{{ 'ADMIN_MAIL_INBOX.RECEIVED' | translate }}</th>
+                            <th>{{ 'ADMIN_MAIL_INBOX.TYPE_FILTER' | translate }}</th>
                             <th>{{ 'ADMIN_MAIL_INBOX.HEADER_FROM' | translate }}</th>
-                            <th>Subject</th>
-                            <th>Read</th>
+                            <th>{{ 'ADMIN_MAIL_INBOX.SUBJECT' | translate }}</th>
+                            <th>{{ 'ADMIN_MAIL_INBOX.READ' | translate }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -108,7 +108,7 @@
                                 </td>
                                 <td>
                                     <span class="mail-subject">
-                                        {{ message.subject || '(no subject)' }}
+                                        {{ message.subject || ('ADMIN_MAIL_INBOX.NO_SUBJECT' | translate) }}
                                     </span>
                                     <a
                                         queryParamsHandling="merge"
@@ -130,7 +130,7 @@
                             </tr>
                         } @empty {
                             <tr>
-                                <td colspan="5">No inbound messages found.</td>
+                                <td colspan="5">{{ 'ADMIN_MAIL_INBOX.EMPTY' | translate }}</td>
                             </tr>
                         }
                     </tbody>

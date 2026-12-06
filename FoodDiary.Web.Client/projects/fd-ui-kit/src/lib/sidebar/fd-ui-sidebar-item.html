@@ -4,7 +4,7 @@
         routerLinkActive="is-active"
         fdUiHintPosition="right"
         [routerLink]="entry.route"
-        [routerLinkActiveOptions]="{ exact: entry.exact ?? false }"
+        [routerLinkActiveOptions]="entry.activeMatchOptions ?? { exact: entry.exact ?? false }"
         [class]="itemClasses(entry)"
         [class.is-pending]="isPending()"
         [class.fd-ui-sidebar__link--collapsed]="collapsed()"

@@ -5,7 +5,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { type Observable, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminEmailTemplatesService } from '../api/admin-email-templates.service';
 import type { AdminEmailTemplate } from '../models/admin-email-template.data';
@@ -44,7 +44,7 @@ describe('AdminEmailTemplatesComponent', () => {
             imports: [AdminEmailTemplatesComponent],
             providers: [
                 provideRouter([]),
-                ...provideTranslateTesting(),
+                ...provideAdminTranslateTesting(),
                 { provide: AdminEmailTemplatesService, useValue: templatesService },
                 { provide: FdUiDialogService, useValue: dialogService },
             ],
@@ -241,7 +241,7 @@ async function configureRenderedTemplatesAsync(
                 [{ path: 'email-templates', component: AdminEmailTemplatesComponent }],
                 withComponentInputBinding({ unmatchedInputBehavior: 'undefinedIfStale' }),
             ),
-            ...provideTranslateTesting(),
+            ...provideAdminTranslateTesting(),
             { provide: AdminEmailTemplatesService, useValue: { getAll } },
             { provide: FdUiDialogService, useValue: { open: (): { afterClosed: typeof closed } => ({ afterClosed: closed }) } },
         ],

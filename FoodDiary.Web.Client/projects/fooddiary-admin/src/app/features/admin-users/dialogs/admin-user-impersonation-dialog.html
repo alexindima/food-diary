@@ -1,31 +1,31 @@
-<fd-ui-dialog title="Start impersonation" size="sm" [disableClose]="isSubmitting()">
+<fd-ui-dialog size="sm" [title]="'ADMIN_USER.IMPERSONATION.START' | translate" [disableClose]="isSubmitting()">
     <form method="post" class="admin-user-impersonation-dialog fd-grid fd-gap-md" [formRoot]="form">
-        <p>Target user: {{ targetEmail }}</p>
+        <p>{{ 'ADMIN_USER.IMPERSONATION.TARGET_EMAIL' | translate: { email: targetEmail } }}</p>
 
         <fd-ui-textarea
-            label="Reason"
-            placeholder="Describe why support needs access..."
+            [label]="'ADMIN_USER.IMPERSONATION.REASON' | translate"
+            [placeholder]="'ADMIN_USER.IMPERSONATION.REASON_HINT' | translate"
             [formField]="form.reason"
             [rows]="4"
-            [error]="reasonError()"
+            [error]="reasonError() | translate"
         />
 
         @if (submitError()) {
-            <p class="admin-user-impersonation-dialog__error">{{ submitError() }}</p>
+            <p class="admin-user-impersonation-dialog__error">{{ submitError() | translate }}</p>
         }
 
         <div fdUiDialogFooter>
             <fd-ui-button
                 type="button"
                 variant="secondary"
-                disabledReason="Impersonation is already in progress."
+                [disabledReason]="'ADMIN_USER.IMPERSONATION.RUNNING' | translate"
                 [disabled]="isSubmitting()"
                 (click)="close()"
             >
-                Cancel
+                {{ 'COMMON.CANCEL' | translate }}
             </fd-ui-button>
-            <fd-ui-button type="submit" disabledReason="Impersonation is already in progress." [disabled]="isSubmitting()">
-                {{ submitLabel() }}
+            <fd-ui-button type="submit" [disabledReason]="'ADMIN_USER.IMPERSONATION.RUNNING' | translate" [disabled]="isSubmitting()">
+                {{ submitLabel() | translate }}
             </fd-ui-button>
         </div>
     </form>

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField, FormRoot, maxLengthError, minLengthError, required, validate } from '@angular/forms/signals';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
@@ -22,7 +23,7 @@ const PASSWORD_MAX_LENGTH = 256;
 
 @Component({
     selector: 'fd-admin-user-set-password-dialog',
-    imports: [FormField, FormRoot, FdUiButtonComponent, FdUiDialogComponent, FdUiDialogFooterDirective, FdUiInputComponent],
+    imports: [TranslatePipe, FormField, FormRoot, FdUiButtonComponent, FdUiDialogComponent, FdUiDialogFooterDirective, FdUiInputComponent],
     templateUrl: './admin-user-set-password-dialog.html',
     styleUrl: './admin-user-set-password-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,16 +75,16 @@ export class AdminUserSetPasswordDialogComponent {
 
         const errors = field.errors();
         if (errors.some(error => error.kind === 'required')) {
-            return 'Confirm password is required.';
+            return 'ADMIN_USER.PASSWORD.CONFIRM_REQUIRED';
         }
 
         if (errors.some(error => error.kind === 'matchField')) {
-            return 'Passwords must match.';
+            return 'ADMIN_USER.PASSWORD.MISMATCH';
         }
 
         return null;
     });
-    protected readonly submitLabel = computed(() => (this.isSubmitting() ? 'Saving...' : 'Set password'));
+    protected readonly submitLabel = computed(() => (this.isSubmitting() ? 'ADMIN_COMMON.SAVING' : 'ADMIN_USER.SET_PASSWORD'));
 
     protected close(): void {
         if (this.isSubmitting()) {
@@ -113,7 +114,7 @@ export class AdminUserSetPasswordDialogComponent {
             );
             this.dialogRef.close(true);
         } catch {
-            this.submitError.set('Could not set password. Please try again.');
+            this.submitError.set('ADMIN_USER.PASSWORD.ERROR');
             this.isSubmitting.set(false);
         }
     }
@@ -126,11 +127,11 @@ export class AdminUserSetPasswordDialogComponent {
 
         const errors = field.errors();
         if (errors.some(error => error.kind === 'required')) {
-            return 'New password is required.';
+            return 'ADMIN_USER.PASSWORD.REQUIRED';
         }
 
         if (errors.some(error => error.kind === 'minLength')) {
-            return 'New password must be at least 6 characters.';
+            return 'ADMIN_USER.PASSWORD.TOO_SHORT';
         }
 
         return null;

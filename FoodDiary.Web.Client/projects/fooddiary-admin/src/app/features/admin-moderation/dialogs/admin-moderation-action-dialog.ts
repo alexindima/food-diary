@@ -48,14 +48,14 @@ export class AdminModerationActionDialogComponent {
     protected readonly viewState = computed((): AdminModerationActionDialogViewState =>
         this.data.action === 'review'
             ? {
-                  title: 'Review Report',
+                  title: 'ADMIN_MODERATION.DIALOG.REVIEW',
                   confirmVariant: 'secondary',
-                  confirmLabel: 'Mark Reviewed',
+                  confirmLabel: 'ADMIN_MODERATION.DIALOG.MARK_REVIEWED',
               }
             : {
-                  title: 'Dismiss Report',
+                  title: 'ADMIN_MODERATION.DIALOG.DISMISS',
                   confirmVariant: 'secondary',
-                  confirmLabel: 'Dismiss',
+                  confirmLabel: 'ADMIN_MODERATION.DISMISS',
               },
     );
 

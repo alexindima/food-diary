@@ -9,108 +9,101 @@ export type DetailField = {
 export type DetailSection = {
     title: string;
     fields: DetailField[];
-    translateLabels?: true;
 };
 
 // eslint-disable-next-line max-lines-per-function -- Static account field metadata is kept together for review.
-export function buildAdminUserSections(
-    currentUser: AdminUser,
-    passwordChangeLabel: string,
-    lastActiveLabel: string,
-    unknownActivityLabel: string,
-): DetailSection[] {
+export function buildAdminUserSections(currentUser: AdminUser, locale: string): DetailSection[] {
     const sections: DetailSection[] = [
         {
-            title: 'Account',
+            title: 'ADMIN_USER.DETAIL.ACCOUNT_TITLE',
             fields: [
-                { label: 'User ID', value: currentUser.id },
-                { label: 'Email', value: text(currentUser.email) },
-                { label: 'Username', value: text(currentUser.username) },
-                { label: 'Roles', value: text(currentUser.roles.join(', ')) },
-                { label: 'Active', value: boolean(currentUser.isActive) },
-                { label: 'Email confirmed', value: boolean(currentUser.isEmailConfirmed) },
-                { label: 'Has password', value: boolean(currentUser.hasPassword) },
-                { label: passwordChangeLabel, value: boolean(currentUser.mustChangePassword) },
-                { label: 'Telegram user ID', value: number(currentUser.telegramUserId) },
+                { label: 'ADMIN_USER.DETAIL.USER_ID', value: currentUser.id },
+                { label: 'AUTH.LOGIN.EMAIL', value: text(currentUser.email) },
+                { label: 'ADMIN_USER.LIST.USERNAME', value: text(currentUser.username) },
+                { label: 'ADMIN_USER.LIST.ROLES', value: text(currentUser.roles.join(', ')) },
+                { label: 'ADMIN_USER.DETAIL.ACTIVE', ...booleanField(currentUser.isActive) },
+                { label: 'ADMIN_USER.CONFIRMED', ...booleanField(currentUser.isEmailConfirmed) },
+                { label: 'ADMIN_USER.DETAIL.HAS_PASSWORD', ...booleanField(currentUser.hasPassword) },
+                { label: 'ADMIN_USER.PASSWORD_CHANGE_REQUIRED', ...booleanField(currentUser.mustChangePassword) },
+                { label: 'ADMIN_USER.DETAIL.TELEGRAM_ID', value: number(currentUser.telegramUserId) },
             ],
         },
         {
-            title: 'Profile',
+            title: 'ADMIN_USER.DETAIL.PROFILE_TITLE',
             fields: [
-                { label: 'First name', value: text(currentUser.firstName) },
-                { label: 'Last name', value: text(currentUser.lastName) },
-                { label: 'Birth date', value: date(currentUser.birthDate) },
-                { label: 'Gender', value: text(currentUser.gender) },
-                { label: 'Height', value: number(currentUser.heightCm) },
-                { label: 'Latest recorded weight (kg)', value: number(currentUser.latestWeightKg) },
-                { label: 'Weight recorded on', value: date(currentUser.latestWeightDate) },
-                { label: 'Profile weight (legacy)', value: number(currentUser.weightKg) },
-                { label: 'Desired weight', value: number(currentUser.desiredWeightKg) },
-                { label: 'Desired waist', value: number(currentUser.desiredWaistCm) },
-                { label: 'Activity level', value: text(currentUser.activityLevel) },
+                { label: 'ADMIN_USER.FORM.FIRST_NAME', value: text(currentUser.firstName) },
+                { label: 'ADMIN_USER.FORM.LAST_NAME', value: text(currentUser.lastName) },
+                { label: 'ADMIN_USER.DETAIL.BIRTH_DATE', value: date(currentUser.birthDate, locale) },
+                { label: 'ADMIN_USER.DETAIL.GENDER', value: text(currentUser.gender) },
+                { label: 'ADMIN_USER.DETAIL.HEIGHT', value: number(currentUser.heightCm) },
+                { label: 'ADMIN_USER.DETAIL.LATEST_WEIGHT', value: number(currentUser.latestWeightKg) },
+                { label: 'ADMIN_USER.DETAIL.WEIGHT_RECORDED', value: date(currentUser.latestWeightDate, locale) },
+                { label: 'ADMIN_USER.DETAIL.LEGACY_WEIGHT', value: number(currentUser.weightKg) },
+                { label: 'ADMIN_USER.DETAIL.DESIRED_WEIGHT', value: number(currentUser.desiredWeightKg) },
+                { label: 'ADMIN_USER.DETAIL.DESIRED_WAIST', value: number(currentUser.desiredWaistCm) },
+                { label: 'ADMIN_USER.DETAIL.ACTIVITY_LEVEL', value: text(currentUser.activityLevel) },
             ],
         },
         {
-            title: 'Goals',
+            title: 'ADMIN_USER.DETAIL.GOALS_TITLE',
             fields: [
-                { label: 'Daily calories', value: number(currentUser.dailyCalorieTarget) },
-                { label: 'Protein target', value: number(currentUser.proteinTarget) },
-                { label: 'Fat target', value: number(currentUser.fatTarget) },
-                { label: 'Carb target', value: number(currentUser.carbTarget) },
-                { label: 'Fiber target', value: number(currentUser.fiberTarget) },
-                { label: 'Water goal', value: number(currentUser.waterGoal) },
-                { label: 'Hydration goal', value: number(currentUser.hydrationGoal) },
-                { label: 'Step goal', value: number(currentUser.stepGoal) },
-                { label: 'Calorie cycling', value: boolean(currentUser.calorieCyclingEnabled) },
+                { label: 'ADMIN_USER.DETAIL.DAILY_CALORIES', value: number(currentUser.dailyCalorieTarget) },
+                { label: 'ADMIN_USER.DETAIL.PROTEIN_TARGET', value: number(currentUser.proteinTarget) },
+                { label: 'ADMIN_USER.DETAIL.FAT_TARGET', value: number(currentUser.fatTarget) },
+                { label: 'ADMIN_USER.DETAIL.CARB_TARGET', value: number(currentUser.carbTarget) },
+                { label: 'ADMIN_USER.DETAIL.FIBER_TARGET', value: number(currentUser.fiberTarget) },
+                { label: 'ADMIN_USER.DETAIL.WATER_GOAL', value: number(currentUser.waterGoal) },
+                { label: 'ADMIN_USER.DETAIL.HYDRATION_GOAL', value: number(currentUser.hydrationGoal) },
+                { label: 'ADMIN_USER.DETAIL.STEP_GOAL', value: number(currentUser.stepGoal) },
+                { label: 'ADMIN_USER.DETAIL.CALORIE_CYCLING', ...booleanField(currentUser.calorieCyclingEnabled) },
             ],
         },
         {
-            title: 'Calorie cycling',
+            title: 'ADMIN_USER.DETAIL.CALORIE_CYCLING',
             fields: [
-                { label: 'Monday', value: number(currentUser.mondayCalories) },
-                { label: 'Tuesday', value: number(currentUser.tuesdayCalories) },
-                { label: 'Wednesday', value: number(currentUser.wednesdayCalories) },
-                { label: 'Thursday', value: number(currentUser.thursdayCalories) },
-                { label: 'Friday', value: number(currentUser.fridayCalories) },
-                { label: 'Saturday', value: number(currentUser.saturdayCalories) },
-                { label: 'Sunday', value: number(currentUser.sundayCalories) },
+                { label: 'ADMIN_USER.DETAIL.MONDAY', value: number(currentUser.mondayCalories) },
+                { label: 'ADMIN_USER.DETAIL.TUESDAY', value: number(currentUser.tuesdayCalories) },
+                { label: 'ADMIN_USER.DETAIL.WEDNESDAY', value: number(currentUser.wednesdayCalories) },
+                { label: 'ADMIN_USER.DETAIL.THURSDAY', value: number(currentUser.thursdayCalories) },
+                { label: 'ADMIN_USER.DETAIL.FRIDAY', value: number(currentUser.fridayCalories) },
+                { label: 'ADMIN_USER.DETAIL.SATURDAY', value: number(currentUser.saturdayCalories) },
+                { label: 'ADMIN_USER.DETAIL.SUNDAY', value: number(currentUser.sundayCalories) },
             ],
         },
         {
-            title: 'Settings',
+            title: 'ADMIN_USER.DETAIL.SETTINGS_TITLE',
             fields: [
-                { label: 'Language', value: text(currentUser.language) },
-                { label: 'Theme', value: text(currentUser.theme) },
-                { label: 'UI style', value: text(currentUser.uiStyle) },
-                { label: 'Push notifications', value: boolean(currentUser.pushNotificationsEnabled) },
-                { label: 'Fasting notifications', value: boolean(currentUser.fastingPushNotificationsEnabled) },
-                { label: 'Social notifications', value: boolean(currentUser.socialPushNotificationsEnabled) },
-                { label: 'Fasting reminder hours', value: number(currentUser.fastingCheckInReminderHours) },
-                { label: 'Fasting follow-up hours', value: number(currentUser.fastingCheckInFollowUpReminderHours) },
-                { label: 'Dashboard layout JSON', value: text(currentUser.dashboardLayoutJson) },
+                { label: 'ADMIN_USER.FORM.LANGUAGE', value: text(currentUser.language) },
+                { label: 'ADMIN_USER.DETAIL.THEME', value: text(currentUser.theme) },
+                { label: 'ADMIN_USER.DETAIL.UI_STYLE', value: text(currentUser.uiStyle) },
+                { label: 'ADMIN_USER.DETAIL.PUSH_NOTIFICATIONS', ...booleanField(currentUser.pushNotificationsEnabled) },
+                { label: 'ADMIN_USER.DETAIL.FASTING_NOTIFICATIONS', ...booleanField(currentUser.fastingPushNotificationsEnabled) },
+                { label: 'ADMIN_USER.DETAIL.SOCIAL_NOTIFICATIONS', ...booleanField(currentUser.socialPushNotificationsEnabled) },
+                { label: 'ADMIN_USER.DETAIL.FASTING_REMINDER', value: number(currentUser.fastingCheckInReminderHours) },
+                { label: 'ADMIN_USER.DETAIL.FASTING_FOLLOWUP', value: number(currentUser.fastingCheckInFollowUpReminderHours) },
+                { label: 'ADMIN_USER.DETAIL.DASHBOARD_LAYOUT', value: text(currentUser.dashboardLayoutJson) },
             ],
         },
         {
-            title: 'AI',
+            title: 'ADMIN_USER.DETAIL.AI_TITLE',
             fields: [
-                { label: 'Input token limit', value: number(currentUser.aiInputTokenLimit) },
-                { label: 'Output token limit', value: number(currentUser.aiOutputTokenLimit) },
-                { label: 'Consent accepted', value: dateTime(currentUser.aiConsentAcceptedAt) },
+                { label: 'ADMIN_USER.DETAIL.INPUT_TOKEN_LIMIT', value: number(currentUser.aiInputTokenLimit) },
+                { label: 'ADMIN_USER.DETAIL.OUTPUT_TOKEN_LIMIT', value: number(currentUser.aiOutputTokenLimit) },
+                { label: 'ADMIN_USER.DETAIL.CONSENT_ACCEPTED', value: dateTime(currentUser.aiConsentAcceptedAt, locale) },
             ],
         },
         {
-            title: 'Audit',
+            title: 'ADMIN_USER.DETAIL.AUDIT_TITLE',
             fields: [
-                { label: 'Created', value: dateTime(currentUser.createdOnUtc) },
-                { label: 'Deleted', value: dateTime(currentUser.deletedAt) },
+                { label: 'ADMIN_USER.DETAIL.CREATED', value: dateTime(currentUser.createdOnUtc, locale) },
+                { label: 'ADMIN_USER.DETAIL.DELETED', value: dateTime(currentUser.deletedAt, locale) },
                 {
-                    label: lastActiveLabel,
-                    value:
-                        currentUser.lastActiveAtUtc !== null && currentUser.lastActiveAtUtc !== undefined
-                            ? dateTime(currentUser.lastActiveAtUtc)
-                            : unknownActivityLabel,
+                    label: 'ADMIN_USER.LAST_ACTIVE',
+                    ...(currentUser.lastActiveAtUtc !== null && currentUser.lastActiveAtUtc !== undefined
+                        ? { value: dateTime(currentUser.lastActiveAtUtc, locale) }
+                        : { value: 'ADMIN_USER.ACTIVITY_UNKNOWN', translateValue: true }),
                 },
-                { label: 'Profile image asset ID', value: text(currentUser.profileImageAssetId) },
+                { label: 'ADMIN_USER.DETAIL.PROFILE_IMAGE_ASSET', value: text(currentUser.profileImageAssetId) },
             ],
         },
     ];
@@ -119,7 +112,6 @@ export function buildAdminUserSections(
         const lastAdded = activity.lastMealAddedAtUtc;
         sections.push({
             title: 'ADMIN_USER.DIARY_ACTIVITY.TITLE',
-            translateLabels: true,
             fields: [
                 { label: 'ADMIN_USER.DIARY_ACTIVITY.MEAL_COUNT', value: String(activity.mealCount) },
                 { label: 'ADMIN_USER.DIARY_ACTIVITY.ACTIVE_DAY_COUNT', value: String(activity.activeDayCount) },
@@ -129,7 +121,7 @@ export function buildAdminUserSections(
                           value: 'ADMIN_USER.DIARY_ACTIVITY.NEVER_ADDED',
                           translateValue: true,
                       }
-                    : { label: 'ADMIN_USER.DIARY_ACTIVITY.LAST_ADDED', value: dateTime(lastAdded) },
+                    : { label: 'ADMIN_USER.DIARY_ACTIVITY.LAST_ADDED', value: dateTime(lastAdded, locale) },
             ],
         });
     }
@@ -144,14 +136,14 @@ function number(value: number | null | undefined): string {
     return value !== null && value !== undefined ? String(value) : '-';
 }
 
-function boolean(value: boolean | null | undefined): string {
-    return value === true ? 'Yes' : 'No';
+function booleanField(value: boolean | null | undefined): Pick<DetailField, 'value' | 'translateValue'> {
+    return { value: value === true ? 'ADMIN_USER.YES' : 'ADMIN_USER.NO', translateValue: true };
 }
 
-function date(value: string | null | undefined): string {
-    return value !== null && value !== undefined ? new Date(value).toLocaleDateString(undefined, { timeZone: 'UTC' }) : '-';
+function date(value: string | null | undefined, locale: string): string {
+    return value !== null && value !== undefined ? new Date(value).toLocaleDateString(locale, { timeZone: 'UTC' }) : '-';
 }
 
-function dateTime(value: string | null | undefined): string {
-    return value !== null && value !== undefined ? new Date(value).toLocaleString(undefined, { timeZone: 'UTC' }) : '-';
+function dateTime(value: string | null | undefined, locale: string): string {
+    return value !== null && value !== undefined ? new Date(value).toLocaleString(locale, { timeZone: 'UTC' }) : '-';
 }

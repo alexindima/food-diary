@@ -41,10 +41,6 @@ export class AdminUserEditDialogComponent {
     protected readonly roles = ['Admin', 'Premium', 'Support', 'Dietologist'];
     protected readonly isSaving = signal(false);
     protected readonly saveFailed = signal(false);
-    protected readonly languages: ReadonlyArray<{ value: 'en' | 'ru'; label: string }> = [
-        { value: 'en', label: 'English' },
-        { value: 'ru', label: 'Russian' },
-    ];
     protected readonly formModel = signal<AdminUserFormModel>({
         isActive: this.data.isActive,
         isEmailConfirmed: this.data.isEmailConfirmed,

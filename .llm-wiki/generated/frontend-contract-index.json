@@ -6,8 +6,8 @@
     "inputs": 1901,
     "outputs": 576,
     "apiCalls": 335,
-    "templatesWithTranslations": 382,
-    "translationKeys": 2378,
+    "templatesWithTranslations": 390,
+    "translationKeys": 2583,
     "consumerEdges": 1383,
     "consumedComponents": 334,
     "unconsumedComponents": 188
@@ -837,9 +837,9 @@
           "required": true
         },
         {
-          "name": "allTime",
-          "type": "",
-          "required": false
+          "name": "periodParams",
+          "type": "AdminReportingPeriod",
+          "required": true
         }
       ],
       "outputs": [],
@@ -23193,16 +23193,70 @@
     },
     {
       "feature": "admin-acquisition",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-acquisition/components/admin-acquisition-link-preview.html",
+      "keys": [
+        "ADMIN_ACQUISITION.BUILDER.GENERATED"
+      ]
+    },
+    {
+      "feature": "admin-acquisition",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-acquisition/pages/admin-acquisition.html",
       "keys": [
+        "ADMIN_ACQUISITION.BUILDER.BASE_URL",
+        "ADMIN_ACQUISITION.BUILDER.CONTENT",
+        "ADMIN_ACQUISITION.BUILDER.DESCRIPTION",
+        "ADMIN_ACQUISITION.BUILDER.HINT",
+        "ADMIN_ACQUISITION.BUILDER.TERM",
+        "ADMIN_ACQUISITION.BUILDER.TITLE",
+        "ADMIN_ACQUISITION.CAMPAIGNS.EMPTY",
+        "ADMIN_ACQUISITION.CAMPAIGNS.HINT",
+        "ADMIN_ACQUISITION.CAMPAIGNS.NAME",
+        "ADMIN_ACQUISITION.CAMPAIGNS.SOURCE_MEDIUM",
+        "ADMIN_ACQUISITION.CAMPAIGNS.TITLE",
+        "ADMIN_ACQUISITION.CAMPAIGNS.VISIT_TO_SIGNUP",
+        "ADMIN_ACQUISITION.CHANNELS.CONVERSION",
+        "ADMIN_ACQUISITION.CHANNELS.EMPTY",
+        "ADMIN_ACQUISITION.CHANNELS.HINT",
+        "ADMIN_ACQUISITION.CHANNELS.MEDIUM",
+        "ADMIN_ACQUISITION.CHANNELS.SESSIONS",
+        "ADMIN_ACQUISITION.CHANNELS.SOURCE",
+        "ADMIN_ACQUISITION.CHANNELS.TITLE",
+        "ADMIN_ACQUISITION.CHANNELS.VISITORS",
         "ADMIN_ACQUISITION.CONSENT_COVERAGE",
+        "ADMIN_ACQUISITION.EVENTS.ALL",
+        "ADMIN_ACQUISITION.EVENTS.ALL_TRAFFIC",
+        "ADMIN_ACQUISITION.EVENTS.ATTRIBUTION",
+        "ADMIN_ACQUISITION.EVENTS.CREATIVE_TERM",
+        "ADMIN_ACQUISITION.EVENTS.DIRECT",
+        "ADMIN_ACQUISITION.EVENTS.EMPTY",
+        "ADMIN_ACQUISITION.EVENTS.EVENT",
+        "ADMIN_ACQUISITION.EVENTS.LANDING_PAGE",
+        "ADMIN_ACQUISITION.EVENTS.TIME",
+        "ADMIN_ACQUISITION.EVENTS.TITLE",
+        "ADMIN_ACQUISITION.EVENTS.TRACKED",
         "ADMIN_ACQUISITION.EVENT_TOTAL",
+        "ADMIN_ACQUISITION.LOADING",
+        "ADMIN_ACQUISITION.LOAD_ERROR",
+        "ADMIN_ACQUISITION.OVERVIEW.META",
+        "ADMIN_ACQUISITION.OVERVIEW.MOST_UNATTRIBUTED",
+        "ADMIN_ACQUISITION.OVERVIEW.NO_ATTRIBUTION",
+        "ADMIN_ACQUISITION.OVERVIEW.RATE_OF_SIGNUPS",
+        "ADMIN_ACQUISITION.OVERVIEW.RATE_OF_VISITS",
+        "ADMIN_ACQUISITION.OVERVIEW.SUBTITLE",
+        "ADMIN_ACQUISITION.OVERVIEW.TAG_LINKS",
+        "ADMIN_ACQUISITION.OVERVIEW.TITLE",
+        "ADMIN_ACQUISITION.OVERVIEW.TRACKED_VISITS",
+        "ADMIN_ACQUISITION.OVERVIEW.TRAFFIC_COUNTS",
+        "ADMIN_ACQUISITION.OVERVIEW.UNATTRIBUTED_COUNT",
+        "ADMIN_ACQUISITION.OVERVIEW.VISITOR_COUNTS",
         "ADMIN_COMMON.APPLY",
         "ADMIN_COMMON.FIRST_PAGE",
         "ADMIN_COMMON.LAST_PAGE",
         "ADMIN_COMMON.NEXT",
         "ADMIN_COMMON.PREVIOUS",
-        "ADMIN_COMMON.SEARCH"
+        "ADMIN_COMMON.RETRY",
+        "ADMIN_COMMON.SEARCH",
+        "ADMIN_OVERVIEW.REFRESH"
       ]
     },
     {
@@ -23343,6 +23397,27 @@
     },
     {
       "feature": "admin-billing",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-filters.html",
+      "keys": [
+        "ADMIN_BILLING.TABLE.PAYMENT_KIND",
+        "ADMIN_BILLING.TABLE.PROVIDER",
+        "ADMIN_BILLING.TABLE.RESET",
+        "ADMIN_BILLING.TABLE.SEARCH",
+        "ADMIN_BILLING.TABLE.SEARCH_HINT",
+        "ADMIN_BILLING.TABLE.STATUS",
+        "ADMIN_COMMON.APPLY"
+      ]
+    },
+    {
+      "feature": "admin-billing",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-metadata-panel.html",
+      "keys": [
+        "ADMIN_BILLING.TABLE.PROVIDER_METADATA",
+        "COMMON.CLOSE"
+      ]
+    },
+    {
+      "feature": "admin-billing",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-payments-table.html",
       "keys": [
         "ADMIN_BILLING.PAYMENT_BREAKDOWN.EARNINGS",
@@ -23352,7 +23427,22 @@
         "ADMIN_BILLING.PAYMENT_BREAKDOWN.TITLE",
         "ADMIN_BILLING.RECORD_LINK",
         "ADMIN_BILLING.SUBSCRIPTION_LINK",
-        "ADMIN_BILLING.WEBHOOK_LINK"
+        "ADMIN_BILLING.TABLE.AMOUNT",
+        "ADMIN_BILLING.TABLE.CUSTOMER_ID",
+        "ADMIN_BILLING.TABLE.DATE",
+        "ADMIN_BILLING.TABLE.EXTERNAL_IDS",
+        "ADMIN_BILLING.TABLE.KIND",
+        "ADMIN_BILLING.TABLE.METADATA",
+        "ADMIN_BILLING.TABLE.METADATA_UNAVAILABLE",
+        "ADMIN_BILLING.TABLE.PAYMENTS",
+        "ADMIN_BILLING.TABLE.PAYMENT_EMPTY",
+        "ADMIN_BILLING.TABLE.PAYMENT_ID",
+        "ADMIN_BILLING.TABLE.PROVIDER",
+        "ADMIN_BILLING.TABLE.STATUS",
+        "ADMIN_BILLING.TABLE.WEBHOOK_ID",
+        "ADMIN_BILLING.WEBHOOK_LINK",
+        "ADMIN_COMMON.USER",
+        "ADMIN_OUTGOING.OPEN"
       ]
     },
     {
@@ -23360,7 +23450,21 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-subscriptions-table.html",
       "keys": [
         "ADMIN_BILLING.PAYMENTS_LINK",
-        "ADMIN_BILLING.RECORD_LINK"
+        "ADMIN_BILLING.RECORD_LINK",
+        "ADMIN_BILLING.TABLE.CANCELING",
+        "ADMIN_BILLING.TABLE.CUSTOMER_ID",
+        "ADMIN_BILLING.TABLE.EXTERNAL_IDS",
+        "ADMIN_BILLING.TABLE.NEXT_CHARGE",
+        "ADMIN_BILLING.TABLE.PAYMENT_METHOD_ID",
+        "ADMIN_BILLING.TABLE.PLAN",
+        "ADMIN_BILLING.TABLE.PROVIDER",
+        "ADMIN_BILLING.TABLE.STATUS",
+        "ADMIN_BILLING.TABLE.SUBSCRIPTIONS",
+        "ADMIN_BILLING.TABLE.SUBSCRIPTION_EMPTY",
+        "ADMIN_BILLING.TABLE.SUBSCRIPTION_ID",
+        "ADMIN_BILLING.TABLE.UPDATED",
+        "ADMIN_COMMON.USER",
+        "COMMON.PERIOD"
       ]
     },
     {
@@ -23368,8 +23472,19 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-webhooks-table.html",
       "keys": [
         "ADMIN_BILLING.RECORD_LINK",
+        "ADMIN_BILLING.TABLE.ERROR",
+        "ADMIN_BILLING.TABLE.EVENT",
+        "ADMIN_BILLING.TABLE.EXTERNAL_OBJECT",
+        "ADMIN_BILLING.TABLE.PAYLOAD",
+        "ADMIN_BILLING.TABLE.PAYLOAD_UNAVAILABLE",
+        "ADMIN_BILLING.TABLE.PROCESSED",
+        "ADMIN_BILLING.TABLE.PROVIDER",
+        "ADMIN_BILLING.TABLE.STATUS",
+        "ADMIN_BILLING.TABLE.WEBHOOKS",
+        "ADMIN_BILLING.TABLE.WEBHOOK_EMPTY",
         "ADMIN_BILLING.WEBHOOK_INBOX.ATTEMPTS",
-        "ADMIN_BILLING.WEBHOOK_INBOX.NEXT_RETRY"
+        "ADMIN_BILLING.WEBHOOK_INBOX.NEXT_RETRY",
+        "ADMIN_OUTGOING.OPEN"
       ]
     },
     {
@@ -23392,7 +23507,13 @@
         "ADMIN_BILLING.REVENUE.TAX",
         "ADMIN_BILLING.REVENUE.TITLE",
         "ADMIN_BILLING.SCHEDULED_CANCELLATIONS",
-        "ADMIN_NAV.BILLING"
+        "ADMIN_BILLING.TABLE.LOADING",
+        "ADMIN_BILLING.TABLE.TOTAL",
+        "ADMIN_BILLING.TABS.PAYMENTS",
+        "ADMIN_BILLING.TABS.SUBSCRIPTIONS",
+        "ADMIN_BILLING.TABS.WEBHOOKS",
+        "ADMIN_NAV.BILLING",
+        "ADMIN_OVERVIEW.REFRESH"
       ]
     },
     {
@@ -23551,14 +23672,43 @@
       "feature": "admin-email-templates",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-email-templates/dialogs/admin-email-template-edit-dialog.html",
       "keys": [
+        "ADMIN_COMMON.REQUIRED_FIELDS",
+        "ADMIN_EMAIL_TEMPLATE.ACTIVE",
+        "ADMIN_EMAIL_TEMPLATE.EDITOR",
+        "ADMIN_EMAIL_TEMPLATE.HTML_BODY",
+        "ADMIN_EMAIL_TEMPLATE.KEY",
+        "ADMIN_EMAIL_TEMPLATE.LOCALE",
+        "ADMIN_EMAIL_TEMPLATE.METADATA",
+        "ADMIN_EMAIL_TEMPLATE.PREVIEW",
+        "ADMIN_EMAIL_TEMPLATE.PREVIEW_FRAME",
+        "ADMIN_EMAIL_TEMPLATE.PREVIEW_MODE",
+        "ADMIN_EMAIL_TEMPLATE.SAMPLE_TOKENS",
+        "ADMIN_EMAIL_TEMPLATE.SUBJECT",
+        "ADMIN_EMAIL_TEMPLATE.SUBTITLE",
+        "ADMIN_EMAIL_TEMPLATE.TEST_ERROR",
+        "ADMIN_EMAIL_TEMPLATE.TEST_RECIPIENT",
+        "ADMIN_EMAIL_TEMPLATE.TEST_SENT",
+        "ADMIN_EMAIL_TEMPLATE.TEXT",
+        "ADMIN_EMAIL_TEMPLATE.TEXT_BODY",
         "ADMIN_TEMPLATES.SAVE_ERROR",
-        "ADMIN_TEMPLATES.VARIABLES_HELP"
+        "ADMIN_TEMPLATES.VARIABLES_HELP",
+        "COMMON.CANCEL",
+        "COMMON.SAVE"
       ]
     },
     {
       "feature": "admin-email-templates",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-email-templates/pages/admin-email-templates.html",
       "keys": [
+        "ADMIN_EMAIL_TEMPLATE.ACTIVE",
+        "ADMIN_EMAIL_TEMPLATE.CREATE",
+        "ADMIN_EMAIL_TEMPLATE.EDIT",
+        "ADMIN_EMAIL_TEMPLATE.EMPTY",
+        "ADMIN_EMAIL_TEMPLATE.KEY",
+        "ADMIN_EMAIL_TEMPLATE.LOADING",
+        "ADMIN_EMAIL_TEMPLATE.LOCALE",
+        "ADMIN_EMAIL_TEMPLATE.SUBJECT",
+        "ADMIN_EMAIL_TEMPLATE.UPDATED",
         "ADMIN_NAV.TEMPLATES",
         "ADMIN_PAGINATION.RANGE",
         "ADMIN_SUBTITLE.TEMPLATES"
@@ -23568,11 +23718,22 @@
       "feature": "admin-lessons",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/dialogs/admin-lesson-edit-dialog.html",
       "keys": [
+        "ADMIN_COMMON.REQUIRED_FIELDS",
+        "ADMIN_LESSONS.CATEGORY",
+        "ADMIN_LESSONS.CHARACTERS",
+        "ADMIN_LESSONS.DIFFICULTY",
+        "ADMIN_LESSONS.HTML_CONTENT",
+        "ADMIN_LESSONS.LOCALE",
         "ADMIN_LESSONS.PUBLICATION_HELP",
         "ADMIN_LESSONS.PUBLISHED",
+        "ADMIN_LESSONS.READ_MINUTES",
         "ADMIN_LESSONS.READ_MINUTES_VALIDATION",
         "ADMIN_LESSONS.SAVING_HINT",
-        "ADMIN_LESSONS.SORT_ORDER_VALIDATION"
+        "ADMIN_LESSONS.SORT_ORDER",
+        "ADMIN_LESSONS.SORT_ORDER_VALIDATION",
+        "ADMIN_LESSONS.SUMMARY",
+        "ADMIN_LESSONS.TITLE",
+        "COMMON.CANCEL"
       ]
     },
     {
@@ -23582,11 +23743,26 @@
         "ADMIN_COMMON.LOADING",
         "ADMIN_COMMON.LOAD_ERROR",
         "ADMIN_LESSONS.ACTIONS",
+        "ADMIN_LESSONS.CATEGORY",
         "ADMIN_LESSONS.COMPLETED",
+        "ADMIN_LESSONS.CREATE_DIALOG_TITLE",
+        "ADMIN_LESSONS.DIFFICULTY",
+        "ADMIN_LESSONS.EDIT",
+        "ADMIN_LESSONS.EMPTY",
+        "ADMIN_LESSONS.EXPORT",
+        "ADMIN_LESSONS.EXPORT_EMPTY",
+        "ADMIN_LESSONS.IMPORT_IN_PROGRESS",
+        "ADMIN_LESSONS.LOADING",
+        "ADMIN_LESSONS.LOCALE",
+        "ADMIN_LESSONS.ORDER",
         "ADMIN_LESSONS.PUBLICATION_TITLE",
+        "ADMIN_LESSONS.READ_MIN",
+        "ADMIN_LESSONS.TITLE",
+        "ADMIN_LESSONS.UPDATED",
         "ADMIN_NAV.LESSONS",
         "ADMIN_PAGINATION.RANGE",
-        "ADMIN_SUBTITLE.LESSONS"
+        "ADMIN_SUBTITLE.LESSONS",
+        "COMMON.DELETE"
       ]
     },
     {
@@ -23621,7 +23797,13 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/dialogs/admin-mail-message-dialog.html",
       "keys": [
         "ADMIN_COMMON.RETRY",
+        "ADMIN_DMARC.SOURCE_IP",
         "ADMIN_MAIL_INBOX.BODY_VIEW",
+        "ADMIN_MAIL_INBOX.COUNT",
+        "ADMIN_MAIL_INBOX.DISPOSITION",
+        "ADMIN_MAIL_INBOX.DMARC_EMPTY",
+        "ADMIN_MAIL_INBOX.DMARC_REPORT",
+        "ADMIN_MAIL_INBOX.DMARC_SUMMARY",
         "ADMIN_MAIL_INBOX.DMARC_UNVERIFIED_WARNING",
         "ADMIN_MAIL_INBOX.ENVELOPE_FROM",
         "ADMIN_MAIL_INBOX.HEADER_FROM",
@@ -23670,18 +23852,25 @@
         "ADMIN_MAIL_INBOX.ALL",
         "ADMIN_MAIL_INBOX.ALL_MESSAGES",
         "ADMIN_MAIL_INBOX.DEFAULT_CATEGORY",
+        "ADMIN_MAIL_INBOX.EMPTY",
         "ADMIN_MAIL_INBOX.HEADER_FROM",
         "ADMIN_MAIL_INBOX.LIST_LOAD_ERROR",
+        "ADMIN_MAIL_INBOX.LOADING",
         "ADMIN_MAIL_INBOX.MAIL",
+        "ADMIN_MAIL_INBOX.NO_SUBJECT",
         "ADMIN_MAIL_INBOX.PERMALINK",
         "ADMIN_MAIL_INBOX.READ",
         "ADMIN_MAIL_INBOX.READ_FILTER",
+        "ADMIN_MAIL_INBOX.RECEIVED",
         "ADMIN_MAIL_INBOX.RECIPIENT_FILTER",
         "ADMIN_MAIL_INBOX.SENDER_FILTER",
+        "ADMIN_MAIL_INBOX.SUBJECT",
         "ADMIN_MAIL_INBOX.SUBJECT_FILTER",
+        "ADMIN_MAIL_INBOX.TABLE",
         "ADMIN_MAIL_INBOX.TYPE_FILTER",
         "ADMIN_MAIL_INBOX.UNREAD",
         "ADMIN_MAIL_INBOX.UNVERIFIED_SHORT",
+        "ADMIN_OVERVIEW.REFRESH",
         "ADMIN_PAGINATION.RANGE"
       ]
     },
@@ -23791,7 +23980,13 @@
       "feature": "admin-moderation",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/dialogs/admin-moderation-action-dialog.html",
       "keys": [
-        "ADMIN_MODERATION.ACTION_ERROR"
+        "ADMIN_MODERATION.ACTION_ERROR",
+        "ADMIN_MODERATION.DIALOG.IN_PROGRESS",
+        "ADMIN_MODERATION.DIALOG.NOTE",
+        "ADMIN_MODERATION.DIALOG.NOTE_PLACEHOLDER",
+        "ADMIN_MODERATION.DIALOG.REASON",
+        "ADMIN_MODERATION.DIALOG.TARGET",
+        "COMMON.CANCEL"
       ]
     },
     {
@@ -23831,6 +24026,7 @@
         "ADMIN_MODERATION.REVIEW",
         "ADMIN_MODERATION.REVIEWED",
         "ADMIN_MODERATION.STATUS",
+        "ADMIN_MODERATION.TABLE",
         "ADMIN_MODERATION.TARGET",
         "ADMIN_MODERATION.TARGET_ID",
         "ADMIN_MODERATION.TOTAL",
@@ -23871,6 +24067,7 @@
         "ADMIN_OUTGOING.HIDDEN",
         "ADMIN_OUTGOING.RECIPIENT",
         "ADMIN_OUTGOING.REFERENCE",
+        "ADMIN_OUTGOING.REPLY_TO",
         "ADMIN_OUTGOING.SENT_AT"
       ]
     },
@@ -23903,8 +24100,12 @@
       "feature": "admin-public",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-public/pages/unauthorized.html",
       "keys": [
+        "ADMIN_AUTH.ACCESS_DENIED",
+        "ADMIN_AUTH.ACCESS_FORBIDDEN",
+        "ADMIN_AUTH.GO_TO_LOGIN",
         "ADMIN_AUTH.RATE_LIMITED_MESSAGE",
         "ADMIN_AUTH.RATE_LIMITED_TITLE",
+        "ADMIN_AUTH.SESSION_EXPIRED",
         "ADMIN_AUTH.SESSION_UNAVAILABLE_MESSAGE",
         "ADMIN_AUTH.SESSION_UNAVAILABLE_TITLE",
         "SESSION_RECOVERY.RETRY"
@@ -23948,7 +24149,11 @@
       "feature": "admin-users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-details-body.html",
       "keys": [
-        "ADMIN_COMMON.LOADING"
+        "ADMIN_COMMON.LOADING",
+        "ADMIN_USER.DETAIL.LAST_LOGINS",
+        "ADMIN_USER.DETAIL.NO_LOGIN_EVENTS",
+        "ADMIN_USER.DETAIL.NO_ROLE_CHANGES",
+        "ADMIN_USER.DETAIL.ROLE_HISTORY"
       ]
     },
     {
@@ -23972,9 +24177,58 @@
     },
     {
       "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-create-dialog.html",
+      "keys": [
+        "ADMIN_USER.CONFIRMED",
+        "ADMIN_USER.CREATE.CREATED",
+        "ADMIN_USER.CREATE.CREDENTIALS_QUEUED",
+        "ADMIN_USER.CREATE.DONE",
+        "ADMIN_USER.CREATE.GENERATE_PASSWORD",
+        "ADMIN_USER.CREATE.PASSWORD_MIN",
+        "ADMIN_USER.CREATE.REQUIRED",
+        "ADMIN_USER.CREATE.REQUIRE_CHANGE",
+        "ADMIN_USER.CREATE.RUNNING",
+        "ADMIN_USER.CREATE.SEND_CREDENTIALS",
+        "ADMIN_USER.CREATE.SHARE_PASSWORD",
+        "ADMIN_USER.CREATE.TEMP_PASSWORD",
+        "ADMIN_USER.FORM.ENGLISH",
+        "ADMIN_USER.FORM.FIRST_NAME",
+        "ADMIN_USER.FORM.LANGUAGE",
+        "ADMIN_USER.FORM.LAST_NAME",
+        "ADMIN_USER.FORM.RUSSIAN",
+        "ADMIN_USER.LIST.CREATE",
+        "ADMIN_USER.LIST.ROLES",
+        "AUTH.LOGIN.EMAIL",
+        "COMMON.CANCEL"
+      ]
+    },
+    {
+      "feature": "admin-users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-edit-dialog.html",
       "keys": [
-        "ADMIN_USER.SAVE_ERROR"
+        "ADMIN_COMMON.SAVE_IN_PROGRESS",
+        "ADMIN_USER.CONFIRMED",
+        "ADMIN_USER.FORM.ACTIVE",
+        "ADMIN_USER.FORM.EDIT_TITLE",
+        "ADMIN_USER.FORM.ENGLISH",
+        "ADMIN_USER.FORM.LANGUAGE",
+        "ADMIN_USER.FORM.RUSSIAN",
+        "ADMIN_USER.LIST.ROLES",
+        "ADMIN_USER.SAVE_ERROR",
+        "COMMON.CANCEL",
+        "COMMON.SAVE"
+      ]
+    },
+    {
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-impersonation-dialog.html",
+      "keys": [
+        "ADMIN_USER.IMPERSONATION.REASON",
+        "ADMIN_USER.IMPERSONATION.REASON_HINT",
+        "ADMIN_USER.IMPERSONATION.RUNNING",
+        "ADMIN_USER.IMPERSONATION.START",
+        "ADMIN_USER.IMPERSONATION.TARGET_EMAIL",
+        "COMMON.CANCEL"
       ]
     },
     {
@@ -23994,16 +24248,68 @@
     },
     {
       "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-set-password-dialog.html",
+      "keys": [
+        "ADMIN_COMMON.SAVE_IN_PROGRESS",
+        "ADMIN_USER.IMPERSONATION.TARGET_EMAIL",
+        "ADMIN_USER.PASSWORD.CONFIRM",
+        "ADMIN_USER.PASSWORD.ENTER",
+        "ADMIN_USER.PASSWORD.NEW",
+        "ADMIN_USER.PASSWORD.REPEAT",
+        "ADMIN_USER.PASSWORD.TITLE",
+        "COMMON.CANCEL"
+      ]
+    },
+    {
+      "feature": "admin-users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-impersonation-sessions-page.html",
       "keys": [
-        "ADMIN_COMMON.APPLY"
+        "ADMIN_COMMON.APPLY",
+        "ADMIN_USER.IMPERSONATION.SEARCH",
+        "ADMIN_USER.IMPERSONATION.SEARCH_HINT"
       ]
     },
     {
       "feature": "admin-users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-page.html",
       "keys": [
-        "ADMIN_COMMON.APPLY"
+        "ADMIN_COMMON.APPLY",
+        "ADMIN_USER.LOGIN.SEARCH",
+        "ADMIN_USER.LOGIN.SEARCH_HINT"
+      ]
+    },
+    {
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-section.html",
+      "keys": [
+        "ADMIN_COMMON.USER",
+        "ADMIN_USER.LOGIN.BROWSER",
+        "ADMIN_USER.LOGIN.DESCRIPTION",
+        "ADMIN_USER.LOGIN.DEVICE",
+        "ADMIN_USER.LOGIN.EMPTY",
+        "ADMIN_USER.LOGIN.HEADING",
+        "ADMIN_USER.LOGIN.LOADING",
+        "ADMIN_USER.LOGIN.OS",
+        "ADMIN_USER.LOGIN.PROVIDER",
+        "ADMIN_USER.LOGIN.TABLE",
+        "ADMIN_USER.LOGIN.TIMESTAMP",
+        "ADMIN_USER.LOGIN.TOTAL"
+      ]
+    },
+    {
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-sessions-section.html",
+      "keys": [
+        "ADMIN_NAV.SESSIONS",
+        "ADMIN_USER.IMPERSONATION.ADMIN",
+        "ADMIN_USER.IMPERSONATION.DESCRIPTION",
+        "ADMIN_USER.IMPERSONATION.EMPTY",
+        "ADMIN_USER.IMPERSONATION.LOADING",
+        "ADMIN_USER.IMPERSONATION.REASON",
+        "ADMIN_USER.IMPERSONATION.TABLE",
+        "ADMIN_USER.IMPERSONATION.TARGET",
+        "ADMIN_USER.IMPERSONATION.TIMESTAMP",
+        "ADMIN_USER.IMPERSONATION.TOTAL"
       ]
     },
     {
@@ -25233,6 +25539,7 @@
       "feature": "fooddiary-admin",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.html",
       "keys": [
+        "ADMIN_NAV.BRAND_SUBTITLE",
         "ADMIN_NAV.SECTIONS",
         "ADMIN_OUTGOING.MAIL",
         "COMMON.SKIP_TO_MAIN_CONTENT"
@@ -28562,8 +28869,8 @@
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-dashboard/pages/admin-dashboard.html",
       "occurrences": 1,
       "inputsUsed": [
-        "allTime",
-        "data"
+        "data",
+        "periodParams"
       ],
       "outputsHandled": []
     },

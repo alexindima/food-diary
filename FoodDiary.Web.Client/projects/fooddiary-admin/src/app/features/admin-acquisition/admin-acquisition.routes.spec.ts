@@ -7,7 +7,7 @@ import { FdUiInputComponent, FdUiLineChartComponent, FdUiSelectComponent } from 
 import { filter, of, Subject, take } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { provideTranslateTesting } from '../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../testing/admin-translate-testing';
 import { adminUtcInstant } from '../../shared/models/semantics/admin-meaning';
 import { AdminAuthService } from '../admin-auth/contracts/admin-session';
 import { adminAcquisitionRoutes } from './admin-acquisition.routes';
@@ -144,7 +144,7 @@ describe('Acquisition bound filters', () => {
 it('removes the comparison charts when a refreshed report is unavailable', () => {
     TestBed.configureTestingModule({
         imports: [AdminAcquisitionComparisonComponent],
-        providers: [provideTranslateTesting()],
+        providers: [provideAdminTranslateTesting()],
     });
     const fixture = TestBed.createComponent(AdminAcquisitionComparisonComponent);
     fixture.componentRef.setInput('report', createRange(summary, { fromUtc: '2024-02-28T00:00:00Z', toUtc: '2024-03-02T00:00:00Z' }));
@@ -204,7 +204,7 @@ async function openAcquisitionRouteAsync(
                 [{ path: 'acquisition', children: adminAcquisitionRoutes }],
                 withComponentInputBinding({ unmatchedInputBehavior: 'undefinedIfStale' }),
             ),
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             { provide: AdminAcquisitionFacade, useValue: { getRange } },
             {
                 provide: AdminAuthService,

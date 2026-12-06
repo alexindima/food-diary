@@ -1,26 +1,26 @@
 <section class="admin-users__section fd-grid fd-gap-md">
     <div class="admin-users__section-header fd-row fd-align-start fd-justify-between fd-gap-md">
         <div>
-            <h2 class="fd-ui-title-sm">Login activity</h2>
-            <p class="fd-ui-body-xs">Successful authentication events with masked IP and parsed client details.</p>
+            <h2 class="fd-ui-title-sm">{{ 'ADMIN_USER.LOGIN.HEADING' | translate }}</h2>
+            <p class="fd-ui-body-xs">{{ 'ADMIN_USER.LOGIN.DESCRIPTION' | translate }}</p>
         </div>
     </div>
 
     @if (isLoading()) {
-        <p>Loading login activity...</p>
+        <p>{{ 'ADMIN_USER.LOGIN.LOADING' | translate }}</p>
     } @else {
-        <div class="summary fd-ui-action-text">Total login events: {{ totalItems() }}</div>
+        <div class="summary fd-ui-action-text">{{ 'ADMIN_USER.LOGIN.TOTAL' | translate: { count: totalItems() } }}</div>
 
         <div class="users-table-scroll">
-            <table class="users-table" aria-label="User login activity">
+            <table class="users-table" [attr.aria-label]="'ADMIN_USER.LOGIN.TABLE' | translate">
                 <thead>
                     <tr>
-                        <th>Logged in</th>
-                        <th>User</th>
-                        <th>Provider</th>
-                        <th>Device</th>
-                        <th>Browser</th>
-                        <th>OS</th>
+                        <th>{{ 'ADMIN_USER.LOGIN.TIMESTAMP' | translate }}</th>
+                        <th>{{ 'ADMIN_COMMON.USER' | translate }}</th>
+                        <th>{{ 'ADMIN_USER.LOGIN.PROVIDER' | translate }}</th>
+                        <th>{{ 'ADMIN_USER.LOGIN.DEVICE' | translate }}</th>
+                        <th>{{ 'ADMIN_USER.LOGIN.BROWSER' | translate }}</th>
+                        <th>{{ 'ADMIN_USER.LOGIN.OS' | translate }}</th>
                         <th>IP</th>
                     </tr>
                 </thead>
@@ -31,15 +31,15 @@
                             <td>
                                 <a queryParamsHandling="preserve" [routerLink]="['/users', event.userId]">{{ event.userEmail }}</a>
                             </td>
-                            <td>{{ event.authProvider }}</td>
-                            <td>{{ event.deviceType || '-' }}</td>
-                            <td>{{ event.browserName || '-' }} {{ event.browserVersion || '' }}</td>
-                            <td>{{ event.operatingSystem || '-' }}</td>
+                            <td>{{ adminLoginLabelKey(event.authProvider, 'provider') | translate }}</td>
+                            <td>{{ adminLoginLabelKey(event.deviceType, 'device') | translate }}</td>
+                            <td>{{ adminLoginLabelKey(event.browserName, 'client') | translate }} {{ event.browserVersion || '' }}</td>
+                            <td>{{ adminLoginLabelKey(event.operatingSystem, 'client') | translate }}</td>
                             <td>{{ event.maskedIpAddress || '-' }}</td>
                         </tr>
                     } @empty {
                         <tr>
-                            <td colspan="7">No login activity found.</td>
+                            <td colspan="7">{{ 'ADMIN_USER.LOGIN.EMPTY' | translate }}</td>
                         </tr>
                     }
                 </tbody>

@@ -64,6 +64,7 @@ async function setupAsync(data: AdminDashboardOverview): Promise<ContentFixture>
     }).compileComponents();
     const fixture = TestBed.createComponent(AdminDashboardContentComponent);
     fixture.componentRef.setInput('data', data);
+    fixture.componentRef.setInput('periodParams', { period: 'custom', from: '2026-07-01', to: '2026-07-31' });
     fixture.detectChanges();
     return fixture;
 }

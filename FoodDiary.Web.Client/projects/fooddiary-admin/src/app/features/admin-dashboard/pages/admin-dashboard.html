@@ -7,6 +7,7 @@
                 { value: 'today', label: 'ADMIN_OVERVIEW.TODAY' | translate },
                 { value: '7d', label: 'ADMIN_OVERVIEW.DAYS7' | translate },
                 { value: '30d', label: 'ADMIN_OVERVIEW.DAYS30' | translate },
+                { value: '90d', label: 'ADMIN_COMMON.PERIOD_90d' | translate },
                 { value: 'month', label: 'ADMIN_OVERVIEW.MONTH' | translate },
                 { value: 'all', label: 'ADMIN_OVERVIEW.ALL' | translate },
                 { value: 'custom', label: 'ADMIN_OVERVIEW.CUSTOM' | translate },
@@ -29,6 +30,6 @@
     } @else if (failed()) {
         <p role="alert">{{ 'ADMIN_OVERVIEW.ERROR' | translate }}</p>
     } @else if (data(); as overview) {
-        <fd-admin-dashboard-content [data]="overview" [allTime]="allTime()" />
+        <fd-admin-dashboard-content [data]="overview" [periodParams]="periodParams()" />
     }
 </div>

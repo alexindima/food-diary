@@ -6,7 +6,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { AdminModerationFacade } from '../lib/admin-moderation.facade';
 import { AdminModerationActionDialogComponent } from './admin-moderation-action-dialog';
 
@@ -17,7 +17,7 @@ describe('AdminModerationActionDialogComponent failure recovery', () => {
         await TestBed.configureTestingModule({
             imports: [AdminModerationActionDialogComponent],
             providers: [
-                provideTranslateTesting(),
+                provideAdminTranslateTesting(),
                 {
                     provide: FD_UI_DIALOG_DATA,
                     useValue: {
@@ -34,7 +34,9 @@ describe('AdminModerationActionDialogComponent failure recovery', () => {
         fixture.componentInstance['onConfirm']();
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('[role="alert"]')?.textContent).toContain('ADMIN_MODERATION.ACTION_ERROR');
+        expect(host.querySelector('[role="alert"]')?.textContent).toContain(
+            'Could not save the moderation decision. Your note has been kept. Try again.',
+        );
         expect(host.querySelector('textarea')?.value).toBe('  Retained QA note  ');
         expect(dialogRef.close).not.toHaveBeenCalled();
 
@@ -74,7 +76,7 @@ function renderModerationAction(action: 'review' | 'dismiss'): { host: HTMLEleme
     TestBed.configureTestingModule({
         imports: [AdminModerationActionDialogComponent],
         providers: [
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             provideHttpClient(),
             provideHttpClientTesting(),
             {

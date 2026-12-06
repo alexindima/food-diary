@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiCardComponent, FdUiLineChartComponent, FdUiSelectComponent } from 'fd-ui-kit';
 
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
+import type { AdminReportingPeriod } from '../../../shared/period/admin-reporting-period';
 import type { AdminDashboardOverview } from '../models/admin-dashboard-overview.data';
 
 const DAY_MS = 86_400_000;
@@ -21,12 +22,7 @@ const DATE_MONTH_START = 5;
 })
 export class AdminDashboardContentComponent {
     public readonly data = input.required<AdminDashboardOverview>();
-    public readonly allTime = input(false);
-    protected readonly periodParams = computed(() =>
-        this.allTime()
-            ? { period: 'all' }
-            : { period: 'custom', from: this.data().fromUtc.slice(0, DATE_LENGTH), to: this.lastDate(this.data().toUtc) },
-    );
+    public readonly periodParams = input.required<AdminReportingPeriod>();
     protected readonly currency = signal<string | null>(null);
     protected readonly currencyOptions = computed(() =>
         [...new Set([...this.data().period.currencies, ...(this.data().previous?.currencies ?? [])].map(item => item.currency))]

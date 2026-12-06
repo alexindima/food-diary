@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import type { AdminUserRoleAuditEvent } from '../models/admin-user.models';
 import { AdminUserDetailsBodyComponent } from './admin-user-details-body';
@@ -17,7 +18,7 @@ const roleAuditEvent: AdminUserRoleAuditEvent = {
 };
 
 function createComponent(): AdminUserDetailsBodyComponent {
-    TestBed.configureTestingModule({ imports: [AdminUserDetailsBodyComponent] });
+    TestBed.configureTestingModule({ imports: [AdminUserDetailsBodyComponent], providers: [provideAdminTranslateTesting()] });
     return TestBed.createComponent(AdminUserDetailsBodyComponent).componentInstance;
 }
 

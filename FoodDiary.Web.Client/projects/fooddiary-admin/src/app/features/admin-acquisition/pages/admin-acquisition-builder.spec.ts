@@ -94,8 +94,7 @@ describe('AdminAcquisition generated-link ingestion boundaries', () => {
         fillBuilder(fixture, { 'base-url': `https://fooddiary.club/ru?padding=${'p'.repeat(PATH_LIMIT)}` });
         const alert = builderAlert(fixture);
         expect(alert).not.toBeNull();
-        const messages: Readonly<Record<string, string>> = ruCore.ADMIN_ACQUISITION;
-        expect(alert?.textContent.trim()).toBe(messages['LINK_PATH_LIMIT'].replace('{{max}}', String(PATH_LIMIT)));
+        expect(alert?.textContent.trim()).toBe(ruCore.ADMIN_ACQUISITION.LINK_PATH_LIMIT.replace('{{max}}', String(PATH_LIMIT)));
         expect(alert?.textContent).not.toMatch(/[\uFFFD\u00D0\u00D1]/u);
     });
 });

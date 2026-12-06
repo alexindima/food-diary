@@ -4,8 +4,8 @@
     @if (!isSignIn()) {
         <fd-ui-sidebar
             brandTitle="FoodDiary"
-            brandSubtitle="Admin"
             logoText="FD"
+            [brandSubtitle]="'ADMIN_NAV.BRAND_SUBTITLE' | translate"
             [sections]="sidebarSections()"
             (sectionToggled)="onSidebarSectionToggled($event.section.id)"
         />

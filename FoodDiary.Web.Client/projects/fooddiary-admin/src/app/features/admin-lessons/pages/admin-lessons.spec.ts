@@ -6,7 +6,7 @@ import { type FdUiDialogConfig, FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui
 import { type Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
-import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminLessonEditDialogComponent } from '../dialogs/admin-lesson-edit-dialog';
 import { AdminLessonsFacade } from '../lib/admin-lessons.facade';
@@ -42,7 +42,7 @@ describe('AdminLessonsComponent dialog names', () => {
             imports: [AdminLessonsComponent],
             providers: [
                 provideRouter([]),
-                ...provideTranslateTesting(),
+                ...provideAdminTranslateTesting(),
                 { provide: AdminLessonsFacade, useValue: { getAll: (): Observable<AdminLesson[]> => of([LESSON]) } },
                 { provide: FdUiDialogService, useValue: { open } },
             ],
@@ -77,7 +77,7 @@ describe('AdminLessonsComponent deletion recovery', () => {
             imports: [AdminLessonsComponent],
             providers: [
                 provideRouter([]),
-                provideTranslateTesting(),
+                provideAdminTranslateTesting(),
                 { provide: AdminLessonsFacade, useValue: { getAll, delete: remove } },
                 {
                     provide: FdUiDialogService,
@@ -91,7 +91,7 @@ describe('AdminLessonsComponent deletion recovery', () => {
         fixture.componentInstance['deleteLesson'](LESSON);
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('[role="alert"]')?.textContent).toContain('ADMIN_LESSONS.DELETE_ERROR');
+        expect(host.querySelector('[role="alert"]')?.textContent).toContain('Could not delete the lesson. Please try again.');
         expect(host.textContent).toContain(LESSON.title);
         expect(getAll).toHaveBeenCalledTimes(1);
 
@@ -123,7 +123,7 @@ describe('AdminLessonsComponent dialog ownership', () => {
             imports: [AdminLessonsComponent],
             providers: [
                 provideRouter([]),
-                provideTranslateTesting(),
+                provideAdminTranslateTesting(),
                 { provide: AdminLessonsFacade, useValue: { getAll, delete: remove } },
                 {
                     provide: FdUiDialogService,
@@ -160,7 +160,7 @@ describe('AdminLessonsComponent dialog ownership', () => {
             imports: [AdminLessonsComponent],
             providers: [
                 provideRouter([]),
-                provideTranslateTesting(),
+                provideAdminTranslateTesting(),
                 { provide: AdminLessonsFacade, useValue: { getAll: (): Observable<AdminLesson[]> => of([LESSON]) } },
                 {
                     provide: FdUiDialogService,
@@ -192,7 +192,7 @@ describe('AdminLessonsComponent refresh ordering', () => {
             imports: [AdminLessonsComponent],
             providers: [
                 provideRouter([]),
-                provideTranslateTesting(),
+                provideAdminTranslateTesting(),
                 { provide: AdminLessonsFacade, useValue: { getAll } },
                 {
                     provide: FdUiDialogService,
@@ -232,7 +232,7 @@ it('refreshes the rendered lesson after its edit dialog reports a completed save
         imports: [AdminLessonsComponent],
         providers: [
             provideRouter([]),
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             { provide: AdminLessonsFacade, useValue: { getAll } },
             {
                 provide: FdUiDialogService,
@@ -268,7 +268,7 @@ it('shows a lesson list error and loads the available rows after Retry', async (
         imports: [AdminLessonsComponent],
         providers: [
             provideRouter([]),
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             { provide: AdminLessonsFacade, useValue: { getAll } },
             { provide: FdUiDialogService, useValue: {} },
         ],
@@ -331,7 +331,7 @@ async function setupImportAsync(): Promise<{
         imports: [AdminLessonsComponent],
         providers: [
             provideRouter([]),
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             { provide: AdminLessonsFacade, useValue: { getAll, importLessons } },
             { provide: FdUiDialogService, useValue: {} },
         ],
@@ -430,7 +430,7 @@ async function verifyExportAfterDeletionAsync(): Promise<void> {
         imports: [AdminLessonsComponent],
         providers: [
             provideRouter([]),
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             { provide: AdminLessonsFacade, useValue: { getAll, delete: remove } },
             {
                 provide: FdUiDialogService,
@@ -499,7 +499,7 @@ describe('AdminLessonsComponent filtered JSON export', () => {
                     [{ path: 'lessons', component: AdminLessonsComponent }],
                     withComponentInputBinding({ unmatchedInputBehavior: 'undefinedIfStale' }),
                 ),
-                provideTranslateTesting(),
+                provideAdminTranslateTesting(),
                 { provide: AdminLessonsFacade, useValue: { getAll } },
                 { provide: FdUiDialogService, useValue: {} },
             ],

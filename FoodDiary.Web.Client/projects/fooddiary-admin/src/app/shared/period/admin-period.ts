@@ -7,6 +7,12 @@ const MAX_RANGE_DAYS = 3660;
 const PRESET_DAYS: ReadonlyMap<string, number> = new Map(Object.entries({ '7d': 7, '30d': 30, '90d': 90 }));
 export type AdminPeriod = { from?: string; to?: string };
 
+export function adminPeriodInputDate(value: string | Date | null): string | null {
+    return value instanceof Date
+        ? `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`
+        : value;
+}
+
 export function adminExclusiveDatePeriod(range: AdminPeriod, now = new Date()): { from: string; to: string } {
     const lastDay = range.to ?? now.toISOString().slice(0, ADMIN_DATE_TEXT_LENGTH);
     return {

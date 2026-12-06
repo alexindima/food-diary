@@ -43,7 +43,7 @@
     } @else if (reportPage(); as reports) {
         <div class="summary">{{ 'ADMIN_MODERATION.TOTAL' | translate }} {{ reports.totalItems }}</div>
 
-        <table class="reports-table" aria-label="Moderation reports" tabindex="0">
+        <table class="reports-table" tabindex="0" [attr.aria-label]="'ADMIN_MODERATION.TABLE' | translate">
             <thead>
                 <tr>
                     <th>{{ 'ADMIN_MODERATION.TARGET' | translate }}</th>

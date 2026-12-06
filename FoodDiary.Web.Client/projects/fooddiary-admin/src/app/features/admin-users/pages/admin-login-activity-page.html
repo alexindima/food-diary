@@ -1,8 +1,8 @@
 <div class="admin-filter-bar">
     <fd-admin-period [inline]="true" [period]="period()" [periodFrom]="from()" [periodTo]="to()" />
     <fd-ui-input
-        label="Search login activity"
-        placeholder="Email, IP or client"
+        [label]="'ADMIN_USER.LOGIN.SEARCH' | translate"
+        [placeholder]="'ADMIN_USER.LOGIN.SEARCH_HINT' | translate"
         [value]="loginEventsSearch()"
         (valueChange)="onLoginEventsSearchChange($event?.toString() ?? '')"
     />

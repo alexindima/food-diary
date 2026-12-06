@@ -1,24 +1,24 @@
 <section class="admin-users__section fd-grid fd-gap-md">
     <div class="admin-users__section-header fd-row fd-align-start fd-justify-between fd-gap-md">
         <div>
-            <h2 class="fd-ui-title-sm">Impersonation sessions</h2>
-            <p class="fd-ui-body-xs">Recent admin access sessions started on behalf of users.</p>
+            <h2 class="fd-ui-title-sm">{{ 'ADMIN_NAV.SESSIONS' | translate }}</h2>
+            <p class="fd-ui-body-xs">{{ 'ADMIN_USER.IMPERSONATION.DESCRIPTION' | translate }}</p>
         </div>
     </div>
 
     @if (isLoading()) {
-        <p>Loading sessions...</p>
+        <p>{{ 'ADMIN_USER.IMPERSONATION.LOADING' | translate }}</p>
     } @else {
-        <div class="summary fd-ui-action-text">Total sessions: {{ totalItems() }}</div>
+        <div class="summary fd-ui-action-text">{{ 'ADMIN_USER.IMPERSONATION.TOTAL' | translate: { count: totalItems() } }}</div>
 
         <div class="users-table-scroll">
-            <table class="users-table" aria-label="User impersonation sessions">
+            <table class="users-table" [attr.aria-label]="'ADMIN_USER.IMPERSONATION.TABLE' | translate">
                 <thead>
                     <tr>
-                        <th>Started</th>
-                        <th>Admin</th>
-                        <th>Target user</th>
-                        <th>Reason</th>
+                        <th>{{ 'ADMIN_USER.IMPERSONATION.TIMESTAMP' | translate }}</th>
+                        <th>{{ 'ADMIN_USER.IMPERSONATION.ADMIN' | translate }}</th>
+                        <th>{{ 'ADMIN_USER.IMPERSONATION.TARGET' | translate }}</th>
+                        <th>{{ 'ADMIN_USER.IMPERSONATION.REASON' | translate }}</th>
                         <th>IP</th>
                     </tr>
                 </thead>
@@ -41,7 +41,7 @@
                         </tr>
                     } @empty {
                         <tr>
-                            <td colspan="5">No impersonation sessions found.</td>
+                            <td colspan="5">{{ 'ADMIN_USER.IMPERSONATION.EMPTY' | translate }}</td>
                         </tr>
                     }
                 </tbody>

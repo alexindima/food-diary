@@ -7,19 +7,19 @@
         <fd-ui-checkbox [formField]="form.isPublished">{{ 'ADMIN_LESSONS.PUBLISHED' | translate }}</fd-ui-checkbox>
         <p>{{ 'ADMIN_LESSONS.PUBLICATION_HELP' | translate }}</p>
         <div class="form-row">
-            <fd-ui-input label="Title" [formField]="form.title" />
+            <fd-ui-input [label]="'ADMIN_LESSONS.TITLE' | translate" [formField]="form.title" />
         </div>
 
         <div class="form-row form-row--inline fd-row fd-gap-md">
-            <fd-ui-select label="Locale" [formField]="form.locale" [options]="localeOptions" />
-            <fd-ui-select label="Category" [formField]="form.category" [options]="categoryOptions" />
-            <fd-ui-select label="Difficulty" [formField]="form.difficulty" [options]="difficultyOptions" />
+            <fd-ui-select [label]="'ADMIN_LESSONS.LOCALE' | translate" [formField]="form.locale" [options]="localeOptions" />
+            <fd-ui-select [label]="'ADMIN_LESSONS.CATEGORY' | translate" [formField]="form.category" [options]="categoryOptions" />
+            <fd-ui-select [label]="'ADMIN_LESSONS.DIFFICULTY' | translate" [formField]="form.difficulty" [options]="difficultyOptions" />
         </div>
 
         <div class="form-row form-row--inline fd-row fd-gap-md">
             <fd-ui-input
-                label="Read minutes"
                 type="number"
+                [label]="'ADMIN_LESSONS.READ_MINUTES' | translate"
                 [formField]="form.estimatedReadMinutes"
                 [error]="
                     form.estimatedReadMinutes().touched() && form.estimatedReadMinutes().invalid()
@@ -28,8 +28,8 @@
                 "
             />
             <fd-ui-input
-                label="Sort order"
                 type="number"
+                [label]="'ADMIN_LESSONS.SORT_ORDER' | translate"
                 [formField]="form.sortOrder"
                 [error]="
                     form.sortOrder().touched() && form.sortOrder().invalid() ? ('ADMIN_LESSONS.SORT_ORDER_VALIDATION' | translate) : null
@@ -38,23 +38,31 @@
         </div>
 
         <div class="form-row">
-            <fd-ui-textarea label="Summary" [formField]="form.summary" />
+            <fd-ui-textarea [label]="'ADMIN_LESSONS.SUMMARY' | translate" [formField]="form.summary" />
         </div>
 
         <div class="form-row">
-            <fd-ui-textarea label="HTML Content" [formField]="form.content" />
+            <fd-ui-textarea [label]="'ADMIN_LESSONS.HTML_CONTENT' | translate" [formField]="form.content" />
             <div
                 class="content-counter"
                 [class.content-counter--warning]="contentRemaining() < 1000"
                 [class.content-counter--danger]="contentRemaining() < 0"
             >
-                {{ contentLength() | number }} / {{ contentMaxLength | number }} ({{ contentRemaining() | number }} remaining)
+                {{
+                    'ADMIN_LESSONS.CHARACTERS'
+                        | translate
+                            : {
+                                  used: (contentLength() | number),
+                                  max: (contentMaxLength | number),
+                                  remaining: (contentRemaining() | number),
+                              }
+                }}
             </div>
         </div>
 
         <div class="preview-toggle fd-row fd-gap-sm">
             <fd-ui-button type="button" variant="secondary" (click)="togglePreview()">
-                {{ showPreview() ? 'Hide preview' : 'Show preview' }}
+                {{ (showPreview() ? 'ADMIN_LESSONS.HIDE_PREVIEW' : 'ADMIN_LESSONS.SHOW_PREVIEW') | translate }}
             </fd-ui-button>
         </div>
 
@@ -71,15 +79,15 @@
                 [disabled]="isSaving()"
                 [disabledReason]="'ADMIN_LESSONS.SAVING_HINT' | translate"
                 (click)="onCancel()"
-                >Cancel</fd-ui-button
+                >{{ 'COMMON.CANCEL' | translate }}</fd-ui-button
             >
             <fd-ui-button
                 type="button"
                 [disabled]="form().invalid() || isSaving()"
-                [disabledReason]="form().invalid() ? 'Complete the required fields first.' : null"
+                [disabledReason]="form().invalid() ? ('ADMIN_COMMON.REQUIRED_FIELDS' | translate) : null"
                 (click)="onSave()"
             >
-                {{ isNew ? 'Create' : 'Save' }}
+                {{ (isNew ? 'ADMIN_LESSONS.CREATE' : 'COMMON.SAVE') | translate }}
             </fd-ui-button>
         </div>
     </div>

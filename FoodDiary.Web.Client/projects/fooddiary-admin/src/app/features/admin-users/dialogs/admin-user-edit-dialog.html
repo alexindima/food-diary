@@ -1,16 +1,20 @@
 <!-- eslint-disable @angular-eslint/template/prefer-static-string-properties -- Bind control IDs to avoid duplicate host IDs and preserve label associations. -->
-<fd-ui-dialog title="Edit user" [disableClose]="isSaving()">
+<fd-ui-dialog [title]="'ADMIN_USER.FORM.EDIT_TITLE' | translate" [disableClose]="isSaving()">
     <div class="admin-user-edit-dialog fd-grid fd-gap-md">
         <div>
-            <fd-ui-checkbox label="Active" [id]="'admin-user-edit-is-active'" [formField]="form.isActive" />
+            <fd-ui-checkbox [label]="'ADMIN_USER.FORM.ACTIVE' | translate" [id]="'admin-user-edit-is-active'" [formField]="form.isActive" />
         </div>
 
         <div>
-            <fd-ui-checkbox label="Email confirmed" [id]="'admin-user-edit-is-email-confirmed'" [formField]="form.isEmailConfirmed" />
+            <fd-ui-checkbox
+                [label]="'ADMIN_USER.CONFIRMED' | translate"
+                [id]="'admin-user-edit-is-email-confirmed'"
+                [formField]="form.isEmailConfirmed"
+            />
         </div>
 
         <div class="roles fd-grid fd-gap-xs">
-            <div class="roles__title">Roles</div>
+            <div class="roles__title">{{ 'ADMIN_USER.LIST.ROLES' | translate }}</div>
             @for (role of roles; track role) {
                 <div>
                     <fd-ui-checkbox
@@ -25,7 +29,15 @@
         </div>
 
         <div class="fd-grid fd-gap-xxs">
-            <fd-ui-select label="Language" [id]="'admin-user-edit-language'" [formField]="form.language" [options]="[...languages]" />
+            <fd-ui-select
+                [label]="'ADMIN_USER.FORM.LANGUAGE' | translate"
+                [id]="'admin-user-edit-language'"
+                [formField]="form.language"
+                [options]="[
+                    { value: 'en', label: ('ADMIN_USER.FORM.ENGLISH' | translate) },
+                    { value: 'ru', label: ('ADMIN_USER.FORM.RUSSIAN' | translate) },
+                ]"
+            />
         </div>
         @if (saveFailed()) {
             <p class="fd-ui-error-text" role="alert">{{ 'ADMIN_USER.SAVE_ERROR' | translate }}</p>
@@ -36,14 +48,18 @@
         <fd-ui-button
             type="button"
             variant="secondary"
-            disabledReason="Save is already in progress."
+            [disabledReason]="'ADMIN_COMMON.SAVE_IN_PROGRESS' | translate"
             [disabled]="isSaving()"
             (click)="close()"
         >
-            Cancel
+            {{ 'COMMON.CANCEL' | translate }}
         </fd-ui-button>
-        <fd-ui-button type="button" disabledReason="Save is already in progress." [disabled]="isSaving()" (click)="save()"
-            >Save</fd-ui-button
+        <fd-ui-button
+            type="button"
+            [disabledReason]="'ADMIN_COMMON.SAVE_IN_PROGRESS' | translate"
+            [disabled]="isSaving()"
+            (click)="save()"
+            >{{ 'COMMON.SAVE' | translate }}</fd-ui-button
         >
     </div>
 </fd-ui-dialog>

@@ -2,12 +2,13 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiCardComponent, FdUiDialogService } from 'fd-ui-kit';
 import { map } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
 import { adminId } from '../../../shared/models/semantics/admin-meaning';
 import { AdminUserDetailsBodyComponent } from '../components/admin-user-details-body';
 import { AdminUserPremiumGrantComponent } from '../components/admin-user-premium-grant';
@@ -63,12 +64,9 @@ export class AdminUserPageComponent {
         params: this.activityRequest,
         stream: ({ params }) => this.users.getUserRoleAudit(params.id),
     });
-    private readonly translate = inject(TranslateService);
+    private readonly localization = inject(AdminLocalizationService);
     protected readonly loginEvents = computed(() => (this.loginEventsResource.hasValue() ? this.loginEventsResource.value().items : []));
     protected readonly roleAuditEvents = computed(() => (this.roleAuditResource.hasValue() ? this.roleAuditResource.value() : []));
-    private readonly passwordChangeLabel = toSignal(this.translate.stream('ADMIN_USER.PASSWORD_CHANGE_REQUIRED'), { initialValue: '' });
-    private readonly lastActiveLabel = toSignal(this.translate.stream('ADMIN_USER.LAST_ACTIVE'), { initialValue: '' });
-    private readonly unknownActivityLabel = toSignal(this.translate.stream('ADMIN_USER.ACTIVITY_UNKNOWN'), { initialValue: '' });
     private readonly avatarLoadFailure = linkedSignal({
         source: this.userRequest,
         computation: (): { userId: AdminUser['id']; url: string } | null => null,
@@ -84,12 +82,7 @@ export class AdminUserPageComponent {
             account,
             avatarUrl: failure?.userId === account.id && failure.url === url ? null : url,
             initials: this.buildInitials(account),
-            sections: buildAdminUserSections(
-                account,
-                String(this.passwordChangeLabel()),
-                String(this.lastActiveLabel()),
-                String(this.unknownActivityLabel()),
-            ),
+            sections: buildAdminUserSections(account, this.localization.getLanguage()),
         };
     });
     protected readonly canImpersonate = computed(() => {

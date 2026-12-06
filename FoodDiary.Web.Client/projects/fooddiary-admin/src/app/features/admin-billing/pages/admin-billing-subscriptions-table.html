@@ -1,14 +1,14 @@
-<table class="admin-billing__table" aria-label="Billing subscriptions" tabindex="0">
+<table class="admin-billing__table" tabindex="0" [attr.aria-label]="'ADMIN_BILLING.TABLE.SUBSCRIPTIONS' | translate">
     <thead>
         <tr>
-            <th>User</th>
-            <th>Provider</th>
-            <th>Plan</th>
-            <th>Status</th>
-            <th>Period</th>
-            <th>Next charge</th>
-            <th>External ids</th>
-            <th>Updated</th>
+            <th>{{ 'ADMIN_COMMON.USER' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.PROVIDER' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.PLAN' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.STATUS' | translate }}</th>
+            <th>{{ 'COMMON.PERIOD' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.NEXT_CHARGE' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.EXTERNAL_IDS' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.UPDATED' | translate }}</th>
         </tr>
     </thead>
     <tbody>
@@ -23,7 +23,9 @@
                 <td>
                     <span class="admin-billing__badge">{{ subscription.status }}</span>
                     @if (subscription.cancelAtPeriodEnd) {
-                        <span class="admin-billing__badge admin-billing__badge--warn">canceling</span>
+                        <span class="admin-billing__badge admin-billing__badge--warn">{{
+                            'ADMIN_BILLING.TABLE.CANCELING' | translate
+                        }}</span>
                     }
                 </td>
                 <td>
@@ -32,8 +34,8 @@
                 </td>
                 <td>{{ subscription.nextBillingAttemptText }}</td>
                 <td>
-                    <span>Customer: {{ subscription.externalCustomerIdText }}</span>
-                    <span>Sub: {{ subscription.externalSubscriptionIdText }}</span>
+                    <span>{{ 'ADMIN_BILLING.TABLE.CUSTOMER_ID' | translate: { id: subscription.externalCustomerIdText } }}</span>
+                    <span>{{ 'ADMIN_BILLING.TABLE.SUBSCRIPTION_ID' | translate: { id: subscription.externalSubscriptionIdText } }}</span>
                     <div class="fd-grid fd-gap-xxs">
                         <a routerLink="/billing" [queryParams]="{ tab: 'subscriptions', search: subscription.id }">{{
                             'ADMIN_BILLING.RECORD_LINK' | translate
@@ -42,13 +44,13 @@
                             'ADMIN_BILLING.PAYMENTS_LINK' | translate
                         }}</a>
                     </div>
-                    <span>PM: {{ subscription.externalPaymentMethodIdText }}</span>
+                    <span>{{ 'ADMIN_BILLING.TABLE.PAYMENT_METHOD_ID' | translate: { id: subscription.externalPaymentMethodIdText } }}</span>
                 </td>
                 <td>{{ subscription.updatedText }}</td>
             </tr>
         } @empty {
             <tr>
-                <td colspan="8">No subscriptions found.</td>
+                <td colspan="8">{{ 'ADMIN_BILLING.TABLE.SUBSCRIPTION_EMPTY' | translate }}</td>
             </tr>
         }
     </tbody>

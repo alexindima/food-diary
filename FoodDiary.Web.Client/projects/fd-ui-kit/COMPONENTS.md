@@ -1001,6 +1001,8 @@ Reusable section wrapper for `content`, `loading`, `empty`, and `error` states i
 
 The sidebar exposes one navigation landmark named by `brandTitle`. Its visual sections group links inside that landmark, so unnamed sections do not create duplicate navigation landmarks.
 
+Route items can supply `activeMatchOptions` for Angular's active-link comparison. A report link can match its path exactly while ignoring filter query parameters.
+
 #### `fd-ui-menu`, `fd-ui-menu-item`, `fd-ui-menu-trigger`, `fd-ui-menu-divider`
 
 Tab and Shift+Tab dismiss the portal and let the browser continue from the native trigger in document order. Escape and item selection return focus to that trigger. A projected search field can use `fdUiFocusWhen` to focus after attachment on each opening; see **Components/Menu/WithSearch**.

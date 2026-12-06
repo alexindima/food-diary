@@ -1,35 +1,39 @@
 <fd-ui-dialog
-    subtitle="Manage localized subjects, bodies, and the rendered preview."
     size="xl"
     bodyScrollInset="edge"
+    [subtitle]="'ADMIN_EMAIL_TEMPLATE.SUBTITLE' | translate"
     [disableClose]="isSaving()"
-    [title]="isNew ? 'Create email template' : 'Edit email template'"
+    [title]="(isNew ? 'ADMIN_EMAIL_TEMPLATE.CREATE_TITLE' : 'ADMIN_EMAIL_TEMPLATE.EDIT_TITLE') | translate"
 >
     <form method="post" class="email-template-edit-dialog fd-grid fd-gap-md" [formRoot]="form">
-        <section class="template-meta fd-grid fd-gap-md fd-align-center" aria-label="Template metadata">
-            <fd-ui-input label="Key" [formField]="form.key" />
-            <fd-ui-input label="Locale" [formField]="form.locale" />
-            <fd-ui-checkbox [formField]="form.isActive">Active</fd-ui-checkbox>
+        <section class="template-meta fd-grid fd-gap-md fd-align-center" [attr.aria-label]="'ADMIN_EMAIL_TEMPLATE.METADATA' | translate">
+            <fd-ui-input [label]="'ADMIN_EMAIL_TEMPLATE.KEY' | translate" [formField]="form.key" />
+            <fd-ui-input [label]="'ADMIN_EMAIL_TEMPLATE.LOCALE' | translate" [formField]="form.locale" />
+            <fd-ui-checkbox [formField]="form.isActive">{{ 'ADMIN_EMAIL_TEMPLATE.ACTIVE' | translate }}</fd-ui-checkbox>
         </section>
 
         <div class="template-workspace fd-grid fd-gap-md">
-            <section class="template-editor fd-grid fd-gap-md" aria-label="Template editor">
-                <fd-ui-input label="Subject" [formField]="form.subject" />
+            <section class="template-editor fd-grid fd-gap-md" [attr.aria-label]="'ADMIN_EMAIL_TEMPLATE.EDITOR' | translate">
+                <fd-ui-input [label]="'ADMIN_EMAIL_TEMPLATE.SUBJECT' | translate" [formField]="form.subject" />
 
                 <div class="editor-grid fd-grid fd-gap-md">
-                    <fd-ui-textarea label="HTML body" [rows]="18" [formField]="form.htmlBody" />
-                    <fd-ui-textarea label="Text body" [rows]="18" [formField]="form.textBody" />
+                    <fd-ui-textarea [label]="'ADMIN_EMAIL_TEMPLATE.HTML_BODY' | translate" [rows]="18" [formField]="form.htmlBody" />
+                    <fd-ui-textarea [label]="'ADMIN_EMAIL_TEMPLATE.TEXT_BODY' | translate" [rows]="18" [formField]="form.textBody" />
                 </div>
             </section>
 
-            <aside class="template-preview fd-grid" aria-label="Template preview">
+            <aside class="template-preview fd-grid" [attr.aria-label]="'ADMIN_EMAIL_TEMPLATE.PREVIEW_FRAME' | translate">
                 <div class="preview-header fd-row fd-justify-between fd-gap-md">
                     <div>
-                        <h3 class="preview-title">Preview</h3>
-                        <p class="preview-subtitle">Tokens use sample values.</p>
+                        <h3 class="preview-title">{{ 'ADMIN_EMAIL_TEMPLATE.PREVIEW' | translate }}</h3>
+                        <p class="preview-subtitle">{{ 'ADMIN_EMAIL_TEMPLATE.SAMPLE_TOKENS' | translate }}</p>
                     </div>
 
-                    <div class="preview-mode fd-row fd-gap-sm" role="group" aria-label="Preview mode">
+                    <div
+                        class="preview-mode fd-row fd-gap-sm"
+                        role="group"
+                        [attr.aria-label]="'ADMIN_EMAIL_TEMPLATE.PREVIEW_MODE' | translate"
+                    >
                         <fd-ui-button
                             type="button"
                             [variant]="previewMode() === 'html' ? 'primary' : 'secondary'"
@@ -42,7 +46,7 @@
                             [variant]="previewMode() === 'text' ? 'primary' : 'secondary'"
                             (click)="setPreviewMode('text')"
                         >
-                            Text
+                            {{ 'ADMIN_EMAIL_TEMPLATE.TEXT' | translate }}
                         </fd-ui-button>
                     </div>
                 </div>
@@ -55,20 +59,22 @@
                 </div>
 
                 <div class="test-send fd-grid fd-gap-sm fd-align-center">
-                    <fd-ui-input label="Send test to" [formField]="testEmailForm.email" />
+                    <fd-ui-input [label]="'ADMIN_EMAIL_TEMPLATE.TEST_RECIPIENT' | translate" [formField]="testEmailForm.email" />
                     <fd-ui-button
                         type="button"
                         variant="secondary"
                         [disabled]="form().invalid() || testEmailForm().invalid() || isSendingTest() || isSaving()"
-                        [disabledReason]="form().invalid() || testEmailForm().invalid() ? 'Complete the required fields first.' : null"
+                        [disabledReason]="
+                            form().invalid() || testEmailForm().invalid() ? ('ADMIN_COMMON.REQUIRED_FIELDS' | translate) : null
+                        "
                         (click)="onSendTest()"
                     >
-                        {{ isSendingTest() ? 'Sending...' : 'Send test' }}
+                        {{ (isSendingTest() ? 'ADMIN_EMAIL_TEMPLATE.SENDING_TEST' : 'ADMIN_EMAIL_TEMPLATE.SEND_TEST') | translate }}
                     </fd-ui-button>
                     @if (testSendStatus() === 'sent') {
-                        <p class="test-send__status test-send__status--sent">Test email sent.</p>
+                        <p class="test-send__status test-send__status--sent">{{ 'ADMIN_EMAIL_TEMPLATE.TEST_SENT' | translate }}</p>
                     } @else if (testSendStatus() === 'failed') {
-                        <p class="test-send__status test-send__status--failed">Failed to send test email.</p>
+                        <p class="test-send__status test-send__status--failed">{{ 'ADMIN_EMAIL_TEMPLATE.TEST_ERROR' | translate }}</p>
                     }
                 </div>
 
@@ -95,13 +101,15 @@
             <p class="fd-ui-error-text" role="alert">{{ 'ADMIN_TEMPLATES.SAVE_ERROR' | translate }}</p>
         }
         <div fdUiDialogFooter class="actions fd-row fd-gap-sm fd-justify-end">
-            <fd-ui-button type="button" variant="secondary" [loading]="isSaving()" (click)="onCancel()">Cancel</fd-ui-button>
+            <fd-ui-button type="button" variant="secondary" [loading]="isSaving()" (click)="onCancel()">{{
+                'COMMON.CANCEL' | translate
+            }}</fd-ui-button>
             <fd-ui-button
                 type="submit"
                 [disabled]="form().invalid() || isSaving()"
-                [disabledReason]="form().invalid() ? 'Complete the required fields first.' : null"
+                [disabledReason]="form().invalid() ? ('ADMIN_COMMON.REQUIRED_FIELDS' | translate) : null"
             >
-                Save
+                {{ 'COMMON.SAVE' | translate }}
             </fd-ui-button>
         </div>
     </form>

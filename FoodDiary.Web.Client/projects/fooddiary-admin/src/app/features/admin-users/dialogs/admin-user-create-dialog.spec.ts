@@ -3,6 +3,7 @@ import { FdUiDialogRef } from 'fd-ui-kit';
 import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminUsersService } from '../api/admin-users.service';
 import { AdminUserCreateDialogComponent } from './admin-user-create-dialog';
@@ -16,6 +17,7 @@ describe('AdminUserCreateDialogComponent credential options', () => {
         await TestBed.configureTestingModule({
             imports: [AdminUserCreateDialogComponent],
             providers: [
+                provideAdminTranslateTesting(),
                 { provide: FdUiDialogRef, useValue: { close: vi.fn() } },
                 { provide: AdminUsersService, useValue: {} },
             ],
@@ -93,6 +95,7 @@ describe('AdminUserCreateDialogComponent manual password maximum', () => {
         await TestBed.configureTestingModule({
             imports: [AdminUserCreateDialogComponent],
             providers: [
+                provideAdminTranslateTesting(),
                 { provide: FdUiDialogRef, useValue: { close: vi.fn() } },
                 { provide: AdminUsersService, useValue: { createUser } },
             ],
@@ -125,6 +128,7 @@ describe('AdminUserCreateDialogComponent pending creation', () => {
         await TestBed.configureTestingModule({
             imports: [AdminUserCreateDialogComponent],
             providers: [
+                provideAdminTranslateTesting(),
                 { provide: FdUiDialogRef, useValue: { close } },
                 { provide: AdminUsersService, useValue: { createUser } },
             ],
@@ -165,6 +169,7 @@ async function renderAccountCreationAsync(): Promise<{
     await TestBed.configureTestingModule({
         imports: [AdminUserCreateDialogComponent],
         providers: [
+            provideAdminTranslateTesting(),
             { provide: FdUiDialogRef, useValue: { close } },
             { provide: AdminUsersService, useValue: { createUser } },
         ],

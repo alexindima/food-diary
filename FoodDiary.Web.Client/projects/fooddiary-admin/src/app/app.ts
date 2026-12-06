@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { isActive, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { isActive, type IsActiveMatchOptions, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiSelectComponent, FdUiSidebarComponent, type FdUiSidebarSection, FdUiTabsComponent } from 'fd-ui-kit';
 
@@ -9,6 +9,8 @@ type AdminPageHeader = {
     title: string;
     subtitle: string;
 };
+
+const exactAdminPath: IsActiveMatchOptions = { paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' };
 
 const ADMIN_PAGE_HEADERS: Readonly<Record<string, AdminPageHeader>> = {
     '/': { title: 'ADMIN_NAV.DASHBOARD', subtitle: 'ADMIN_SUBTITLE.DASHBOARD' },
@@ -106,7 +108,7 @@ export class AppComponent {
                         icon: 'dashboard',
                         label: String(this.translate.instant('ADMIN_NAV.DASHBOARD')),
                         route: '/',
-                        exact: true,
+                        activeMatchOptions: exactAdminPath,
                     },
                 ],
             },
@@ -122,7 +124,7 @@ export class AppComponent {
                         icon: 'group',
                         label: String(this.translate.instant('ADMIN_NAV.ACCOUNTS')),
                         route: '/users',
-                        exact: true,
+                        activeMatchOptions: exactAdminPath,
                     },
                     {
                         id: 'users-login-activity',

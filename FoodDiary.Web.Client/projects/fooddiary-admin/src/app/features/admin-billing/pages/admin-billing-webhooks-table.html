@@ -1,13 +1,13 @@
-<table class="admin-billing__table" aria-label="Billing webhook events" tabindex="0">
+<table class="admin-billing__table" tabindex="0" [attr.aria-label]="'ADMIN_BILLING.TABLE.WEBHOOKS' | translate">
     <thead>
         <tr>
-            <th>Processed</th>
-            <th>Provider</th>
-            <th>Event</th>
-            <th>Status</th>
-            <th>External object</th>
-            <th>Error</th>
-            <th>Payload</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.PROCESSED' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.PROVIDER' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.EVENT' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.STATUS' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.EXTERNAL_OBJECT' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.ERROR' | translate }}</th>
+            <th>{{ 'ADMIN_BILLING.TABLE.PAYLOAD' | translate }}</th>
         </tr>
     </thead>
     <tbody>
@@ -41,16 +41,16 @@
                         type="button"
                         variant="secondary"
                         [disabled]="!event.payloadJson"
-                        [disabledReason]="!event.payloadJson ? 'No payload is available.' : null"
+                        [disabledReason]="!event.payloadJson ? ('ADMIN_BILLING.TABLE.PAYLOAD_UNAVAILABLE' | translate) : null"
                         (click)="metadataOpen.emit(event.payloadJson)"
                     >
-                        View
+                        {{ 'ADMIN_OUTGOING.OPEN' | translate }}
                     </fd-ui-button>
                 </td>
             </tr>
         } @empty {
             <tr>
-                <td colspan="7">No webhook events found.</td>
+                <td colspan="7">{{ 'ADMIN_BILLING.TABLE.WEBHOOK_EMPTY' | translate }}</td>
             </tr>
         }
     </tbody>

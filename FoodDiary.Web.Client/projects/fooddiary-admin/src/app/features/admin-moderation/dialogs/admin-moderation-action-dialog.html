@@ -1,12 +1,16 @@
 @let dialog = viewState();
 
-<fd-ui-dialog size="sm" [title]="dialog.title" [disableClose]="isSubmitting()">
-    <p><strong>Target:</strong> {{ data.report.targetType }} ({{ data.report.targetId }})</p>
-    <p><strong>Reason:</strong> {{ data.report.reason }}</p>
+<fd-ui-dialog size="sm" [title]="dialog.title | translate" [disableClose]="isSubmitting()">
+    <p>
+        <strong>{{ 'ADMIN_MODERATION.DIALOG.TARGET' | translate }}</strong> {{ data.report.targetType }} ({{ data.report.targetId }})
+    </p>
+    <p>
+        <strong>{{ 'ADMIN_MODERATION.DIALOG.REASON' | translate }}</strong> {{ data.report.reason }}
+    </p>
 
     <fd-ui-textarea
-        label="Admin note (optional)"
-        placeholder="Add an admin note..."
+        [label]="'ADMIN_MODERATION.DIALOG.NOTE' | translate"
+        [placeholder]="'ADMIN_MODERATION.DIALOG.NOTE_PLACEHOLDER' | translate"
         [rows]="3"
         [disabled]="isSubmitting()"
         [value]="adminNote()"
@@ -23,21 +27,21 @@
             variant="secondary"
             fill="text"
             size="sm"
-            disabledReason="Action is already in progress."
+            [disabledReason]="'ADMIN_MODERATION.DIALOG.IN_PROGRESS' | translate"
             [disabled]="isSubmitting()"
             (click)="onCancel()"
         >
-            Cancel
+            {{ 'COMMON.CANCEL' | translate }}
         </fd-ui-button>
         <fd-ui-button
             type="button"
             size="sm"
-            disabledReason="Action is already in progress."
+            [disabledReason]="'ADMIN_MODERATION.DIALOG.IN_PROGRESS' | translate"
             [variant]="dialog.confirmVariant"
             [disabled]="isSubmitting()"
             (click)="onConfirm()"
         >
-            {{ dialog.confirmLabel }}
+            {{ dialog.confirmLabel | translate }}
         </fd-ui-button>
     </div>
 </fd-ui-dialog>

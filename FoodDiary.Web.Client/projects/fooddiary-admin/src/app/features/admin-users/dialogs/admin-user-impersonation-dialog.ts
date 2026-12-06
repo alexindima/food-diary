@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField, FormRoot, maxLength, minLengthError, required, validate } from '@angular/forms/signals';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
@@ -21,7 +22,15 @@ const REASON_MIN_LENGTH = 10;
 
 @Component({
     selector: 'fd-admin-user-impersonation-dialog',
-    imports: [FormField, FormRoot, FdUiButtonComponent, FdUiDialogComponent, FdUiDialogFooterDirective, FdUiTextareaComponent],
+    imports: [
+        TranslatePipe,
+        FormField,
+        FormRoot,
+        FdUiButtonComponent,
+        FdUiDialogComponent,
+        FdUiDialogFooterDirective,
+        FdUiTextareaComponent,
+    ],
     templateUrl: './admin-user-impersonation-dialog.html',
     styleUrl: './admin-user-impersonation-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,21 +76,23 @@ export class AdminUserImpersonationDialogComponent {
 
         const errors = state.errors();
         if (errors.some(error => error.kind === 'required')) {
-            return 'Reason is required.';
+            return 'ADMIN_USER.IMPERSONATION.REQUIRED';
         }
 
         if (errors.some(error => error.kind === 'minLength')) {
-            return 'Reason must be at least 10 characters.';
+            return 'ADMIN_USER.IMPERSONATION.TOO_SHORT';
         }
 
         if (errors.some(error => error.kind === 'maxLength')) {
-            return 'Reason must be 500 characters or fewer.';
+            return 'ADMIN_USER.IMPERSONATION.TOO_LONG';
         }
 
         return null;
     });
 
-    protected readonly submitLabel = computed(() => (this.isSubmitting() ? 'Starting...' : 'Start'));
+    protected readonly submitLabel = computed(() =>
+        this.isSubmitting() ? 'ADMIN_USER.IMPERSONATION.STARTING' : 'ADMIN_USER.IMPERSONATION.START_BUTTON',
+    );
 
     protected close(): void {
         if (!this.isSubmitting()) {
@@ -109,7 +120,7 @@ export class AdminUserImpersonationDialogComponent {
             );
             this.dialogRef.close(response);
         } catch {
-            this.submitError.set('Could not start impersonation. Please try again.');
+            this.submitError.set('ADMIN_USER.IMPERSONATION.ERROR');
             this.isSubmitting.set(false);
         }
     }

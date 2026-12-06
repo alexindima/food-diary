@@ -10,7 +10,7 @@
         <p>{{ 'ADMIN_OUTGOING.SENT_AT' | translate }}: {{ mail().sentAtUtc | adminUtcDateTime: 'short' }}</p>
     }
     @if (mail().replyTo) {
-        <p>Reply-To: {{ mail().replyTo }}</p>
+        <p>{{ 'ADMIN_OUTGOING.REPLY_TO' | translate: { email: mail().replyTo } }}</p>
     }
     @if (mail().correlationId) {
         <p>{{ 'ADMIN_OUTGOING.REFERENCE' | translate }}: {{ mail().correlationId }}</p>

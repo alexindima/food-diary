@@ -118,6 +118,63 @@ test.describe('admin localization', () => {
         await page.reload();
         await expect(page.getByRole('heading', { name: 'Аккаунты', exact: true })).toBeVisible();
     });
+
+    test('localizes login history while keeping UTC timestamps and API filter values', async ({ page }) => {
+        await authenticateAdminAsync(page, 'ru');
+        const endpoint = '**/api/v1/admin/users/login-events**';
+        const event = {
+            id: '00000000-0000-4000-8000-000000000001',
+            userId: '00000000-0000-4000-8000-000000000003',
+            userEmail: 'admin@example.com',
+            loggedInAtUtc: '2026-12-02T21:19:09Z',
+            authProvider: 'password',
+            deviceType: 'Desktop',
+            browserName: 'Opera',
+            browserVersion: '141',
+            operatingSystem: 'Other',
+            maskedIpAddress: '192.0.2.0',
+        };
+        await page.route(endpoint, async route => {
+            const filtered = new URL(route.request().url()).searchParams.get('provider') === 'password';
+            await route.fulfill(
+                jsonResponse({ data: filtered ? [] : [event], page: 1, limit: 20, totalItems: filtered ? 0 : 1, totalPages: 1 }),
+            );
+        });
+
+        await page.goto('/users/login-activity');
+        await expect(page.getByRole('textbox', { name: 'Поиск по истории входов' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'События входа' })).toBeVisible();
+        await expect(page.getByText('Успешные входы с маскированными IP-адресами и данными устройства.')).toBeVisible();
+        await expect(page.getByText('Всего входов: 1')).toBeVisible();
+        const table = page.getByRole('table', { name: 'История входов пользователей' });
+        await expect(table.getByRole('columnheader')).toHaveText([
+            'Время входа',
+            'Пользователь',
+            'Способ входа',
+            'Устройство',
+            'Браузер',
+            'ОС',
+            'IP',
+        ]);
+        const row = table.getByRole('row').filter({ hasText: event.userEmail });
+        await expect(row.getByRole('cell')).toHaveText([
+            /^2 дек\..*21:19:09/u,
+            event.userEmail,
+            'Пароль',
+            'Компьютер',
+            'Opera 141',
+            'Другое',
+            event.maskedIpAddress,
+        ]);
+
+        await page.getByRole('textbox', { name: 'Способ входа' }).fill('password');
+        const pendingRequest = page.waitForRequest(request => new URL(request.url()).pathname.endsWith('/login-events'));
+        await page.getByRole('button', { name: 'Применить' }).click();
+        const request = await pendingRequest;
+        expect(new URL(request.url()).searchParams.get('provider')).toBe('password');
+        await expect(page.getByText('Всего входов: 0')).toBeVisible();
+        await expect(table.getByText('Входы не найдены.')).toBeVisible();
+    });
 });
 
 test.describe('admin localization in a Russian browser', () => {
@@ -202,12 +259,12 @@ test.describe('admin smoke', () => {
         await expect(page.getByText('Total accounts', { exact: true })).toBeVisible();
 
         await page.getByRole('link', { name: 'Accounts', exact: true }).click();
-        await expect(page).toHaveURL(/\/users$/);
+        await expect(page).toHaveURL(/\/users\?period=month$/);
         await expect(page.getByRole('textbox', { name: 'Search users' })).toBeVisible();
         await expect(page.getByText('Total users: 1')).toBeVisible();
 
         await page.getByRole('link', { name: 'AI usage', exact: true }).click();
-        await expect(page).toHaveURL(/\/ai-usage$/);
+        await expect(page).toHaveURL(/\/ai-usage\?period=month$/);
         await expect(page.locator('span').filter({ hasText: /^Total tokens$/ })).toBeVisible();
         await expect(page.getByText('12,345', { exact: true })).toBeVisible();
 
@@ -216,6 +273,60 @@ test.describe('admin smoke', () => {
         await expect(page.getByRole('button', { name: 'Create template' })).toBeVisible();
         await expect(page.getByText('Verify your email')).toBeVisible();
         expect(consoleErrors).toEqual([]);
+    });
+});
+
+test.describe('shared Admin reporting period', () => {
+    test.use({ locale: 'en-US', timezoneId: 'Asia/Tbilisi' });
+
+    test('shares reporting periods across pages and leaves mail independent', async ({ page }) => {
+        await page.clock.setFixedTime(new Date('2026-12-06T22:05:00Z'));
+        await authenticateAdminAsync(page, 'en');
+        await mockAdminApiAsync(page);
+        await page.route('**/api/v1/admin/mail-inbox/messages/page**', async route =>
+            route.fulfill(jsonResponse({ data: [], page: 1, limit: 20, totalItems: 0, totalPages: 1 })),
+        );
+        const navigation = page.getByRole('navigation', { name: 'FoodDiary' });
+        const dashboard = navigation.getByRole('link', { name: 'Dashboard', exact: true });
+        const accounts = navigation.getByRole('link', { name: 'Accounts', exact: true });
+        const dashboardPeriod = page.getByRole('button', { name: 'Period', exact: true });
+        const accountsPeriod = page.getByRole('button', { name: 'Registration period', exact: true });
+
+        await page.goto('/?period=30d');
+        await dashboardPeriod.click();
+        await page.getByRole('option', { name: 'This month', exact: true }).click();
+        await expect(page.getByRole('link', { name: 'Open accounts' })).toHaveAttribute('href', '/users?period=month');
+        const pendingAccounts = page.waitForRequest(request => new URL(request.url()).pathname === '/api/v1/admin/users');
+        await accounts.click();
+        const accountsRequest = await pendingAccounts;
+        const accountsParams = new URL(accountsRequest.url()).searchParams;
+        expect(accountsParams.get('from')).toBe('2026-12-01');
+        expect(accountsParams.get('to')).toBe('2026-12-06');
+        await expect(accountsPeriod).toHaveText(/This month/u);
+        await expect(accounts).toHaveClass(/\bis-active\b/u);
+
+        await accountsPeriod.click();
+        await page.getByRole('option', { name: 'Last 7 days', exact: true }).click();
+        await expect(page).toHaveURL(/\/users\?period=7d$/u);
+
+        await navigation.getByRole('link', { name: 'Mail', exact: true }).click();
+        const mailPeriod = page.getByRole('button', { name: 'Reporting period', exact: true });
+        await expect(mailPeriod).toHaveText(/All time/u);
+        await mailPeriod.click();
+        await page.getByRole('option', { name: 'Today', exact: true }).click();
+        await expect(page).toHaveURL(/\/mail-inbox\?period=today$/u);
+
+        const pendingOverview = page.waitForRequest(request => new URL(request.url()).pathname === '/api/v1/admin/dashboard/overview');
+        await dashboard.click();
+        const overviewRequest = await pendingOverview;
+        const overviewParams = new URL(overviewRequest.url()).searchParams;
+        expect(overviewParams.get('from')).toBe('2026-11-30');
+        expect(overviewParams.get('to')).toBe('2026-12-06');
+        await expect(dashboardPeriod).toHaveText(/Last 7 days/u);
+        await expect(dashboard).toHaveClass(/\bis-active\b/u);
+
+        await page.reload();
+        await expect(dashboardPeriod).toHaveText(/Last 7 days/u);
     });
 });
 

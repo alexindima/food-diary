@@ -4,7 +4,7 @@ import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiDateInputComponent, FdUiSelectComponent } from 'fd-ui-kit';
 
-import { adminPeriod } from './admin-period';
+import { adminPeriod, adminPeriodInputDate } from './admin-period';
 import { ADMIN_DATE_TEXT_LENGTH } from './admin-query';
 
 @Component({
@@ -60,7 +60,12 @@ export class AdminPeriodControlComponent {
     }
 
     protected apply(): void {
-        const queryParams = { period: this.preset(), from: this.date(this.from()), to: this.date(this.to()), page: null };
+        const queryParams = {
+            period: this.preset(),
+            from: adminPeriodInputDate(this.from()),
+            to: adminPeriodInputDate(this.to()),
+            page: null,
+        };
         if (this.preset() !== 'custom') {
             queryParams.from = null;
             queryParams.to = null;
@@ -69,11 +74,5 @@ export class AdminPeriodControlComponent {
             Object.entries(queryParams).map(([key, value]) => [key === 'page' ? key : `${this.queryPrefix()}${key}`, value]),
         );
         void this.router.navigate([], { relativeTo: this.route, queryParams: scopedParams, queryParamsHandling: 'merge' });
-    }
-
-    private date(value: string | Date | null): string | null {
-        return value instanceof Date
-            ? `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`
-            : value;
     }
 }

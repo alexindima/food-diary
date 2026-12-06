@@ -4,7 +4,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { AdminUsersService } from '../api/admin-users.service';
 import { AdminUserImpersonationDialogComponent } from './admin-user-impersonation-dialog';
 
@@ -37,7 +37,7 @@ beforeEach(async () => {
     await TestBed.configureTestingModule({
         imports: [AdminUserImpersonationDialogComponent],
         providers: [
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             { provide: AdminUsersService, useValue: usersService },
             { provide: FdUiDialogRef, useValue: dialogRef },
             { provide: FD_UI_DIALOG_DATA, useValue: user },
@@ -80,7 +80,7 @@ describe('AdminUserImpersonationDialogComponent', () => {
         component['submit']();
 
         expect(usersService.startImpersonation).not.toHaveBeenCalled();
-        expect(component['reasonError']()).toBe('Reason is required.');
+        expect(component['reasonError']()).toBe('ADMIN_USER.IMPERSONATION.REQUIRED');
     });
 
     it('should validate minimum reason length', () => {
@@ -88,7 +88,7 @@ describe('AdminUserImpersonationDialogComponent', () => {
         component['submit']();
 
         expect(usersService.startImpersonation).not.toHaveBeenCalled();
-        expect(component['reasonError']()).toBe('Reason must be at least 10 characters.');
+        expect(component['reasonError']()).toBe('ADMIN_USER.IMPERSONATION.TOO_SHORT');
     });
 
     it('should start impersonation and close with response', async () => {
@@ -124,7 +124,7 @@ describe('AdminUserImpersonationDialogComponent', () => {
 
         expect(dialogRef.close).not.toHaveBeenCalled();
         await vi.waitFor(() => {
-            expect(component['submitError']()).toBe('Could not start impersonation. Please try again.');
+            expect(component['submitError']()).toBe('ADMIN_USER.IMPERSONATION.ERROR');
         });
         expect(component['isSubmitting']()).toBe(false);
     });

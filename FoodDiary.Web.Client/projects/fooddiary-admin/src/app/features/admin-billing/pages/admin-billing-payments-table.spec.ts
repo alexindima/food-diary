@@ -2,7 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import type { AdminBillingPaymentViewModel } from '../models/admin-billing-view.models';
 import { AdminBillingPaymentsTableComponent } from './admin-billing-payments-table';
@@ -63,7 +63,7 @@ describe('AdminBillingPaymentsTableComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [AdminBillingPaymentsTableComponent],
-            providers: [provideRouter([]), provideTranslateTesting()],
+            providers: [provideRouter([]), provideAdminTranslateTesting()],
         }).compileComponents();
     });
 

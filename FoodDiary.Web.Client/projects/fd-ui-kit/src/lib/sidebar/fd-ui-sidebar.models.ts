@@ -1,9 +1,12 @@
+import type { IsActiveMatchOptions } from '@angular/router';
+
 export type FdUiSidebarRouteItem = {
     id: string;
     icon: string;
     label: string;
     route: string;
     exact?: boolean;
+    activeMatchOptions?: IsActiveMatchOptions;
     badge?: number;
     tone?: FdUiSidebarItemTone;
 };

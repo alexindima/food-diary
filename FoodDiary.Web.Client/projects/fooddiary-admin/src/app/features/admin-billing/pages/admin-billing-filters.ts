@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { fdUiCoerceInputTextValue, FdUiInputComponent, type FdUiInputValue } from 'fd-ui-kit/input/fd-ui-input';
 
@@ -6,7 +7,7 @@ import type { AdminBillingTab } from '../models/admin-billing.models';
 
 @Component({
     selector: 'fd-admin-billing-filters',
-    imports: [FdUiButtonComponent, FdUiInputComponent],
+    imports: [TranslatePipe, FdUiButtonComponent, FdUiInputComponent],
     templateUrl: './admin-billing-filters.html',
     styleUrl: './admin-billing.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

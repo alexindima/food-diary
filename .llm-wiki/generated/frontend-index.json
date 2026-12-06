@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 2978,
-    "symbols": 892,
+    "typescriptFiles": 2984,
+    "symbols": 894,
     "routes": 117,
     "features": 46,
-    "specs": 981,
+    "specs": 983,
     "localeFiles": 5,
     "roles": {
       "Component": 513,
@@ -20,7 +20,7 @@
       "Facade": 92,
       "Other": 42,
       "Pipe": 8,
-      "Service": 215
+      "Service": 217
     }
   },
   "features": [
@@ -485,6 +485,7 @@
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-notification-dialog.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-set-password-dialog.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/lib/admin-avatar-url.spec.ts",
+        "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/lib/admin-login-label.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-impersonation-sessions-page.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-page.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-user-page.spec.ts",
@@ -2349,7 +2350,7 @@
       "role": "Component",
       "selector": "app-root",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.ts",
-      "line": 64
+      "line": 66
     },
     {
       "name": "AdminAchievementsService",
@@ -2405,7 +2406,7 @@
       "role": "Component",
       "selector": "fd-admin-acquisition",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-acquisition/pages/admin-acquisition.ts",
-      "line": 57
+      "line": 58
     },
     {
       "name": "AdminAiPromptsService",
@@ -2538,14 +2539,14 @@
       "role": "Component",
       "selector": "fd-admin-billing-filters",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-filters.ts",
-      "line": 14
+      "line": 15
     },
     {
       "name": "AdminBillingMetadataPanelComponent",
       "role": "Component",
       "selector": "fd-admin-billing-metadata-panel",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-metadata-panel.ts",
-      "line": 11
+      "line": 12
     },
     {
       "name": "AdminBillingPaymentsTableComponent",
@@ -2699,7 +2700,7 @@
       "role": "Component",
       "selector": "fd-admin-dashboard-content",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-dashboard/components/admin-dashboard-content.ts",
-      "line": 22
+      "line": 23
     },
     {
       "name": "AdminDashboardFacade",
@@ -2713,7 +2714,7 @@
       "role": "Component",
       "selector": "fd-admin-dashboard",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-dashboard/pages/admin-dashboard.ts",
-      "line": 29
+      "line": 25
     },
     {
       "name": "AdminEmailTemplatesService",
@@ -3049,7 +3050,7 @@
       "role": "Component",
       "selector": "fd-admin-user-details-body",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-details-body.ts",
-      "line": 15
+      "line": 16
     },
     {
       "name": "AdminUserPremiumGrantComponent",
@@ -3063,7 +3064,7 @@
       "role": "Component",
       "selector": "fd-admin-user-create-dialog",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-create-dialog.ts",
-      "line": 47
+      "line": 49
     },
     {
       "name": "AdminUserEditDialogComponent",
@@ -3077,7 +3078,7 @@
       "role": "Component",
       "selector": "fd-admin-user-impersonation-dialog",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-impersonation-dialog.ts",
-      "line": 29
+      "line": 38
     },
     {
       "name": "AdminUserNotificationDialogComponent",
@@ -3091,7 +3092,7 @@
       "role": "Component",
       "selector": "fd-admin-user-set-password-dialog",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-set-password-dialog.ts",
-      "line": 30
+      "line": 31
     },
     {
       "name": "AdminUsersFacade",
@@ -3119,21 +3120,21 @@
       "role": "Component",
       "selector": "fd-admin-login-activity-section",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-login-activity-section.ts",
-      "line": 15
+      "line": 17
     },
     {
       "name": "AdminSessionsSectionComponent",
       "role": "Component",
       "selector": "fd-admin-sessions-section",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-sessions-section.ts",
-      "line": 15
+      "line": 16
     },
     {
       "name": "AdminUserPageComponent",
       "role": "Component",
       "selector": "fd-admin-user-page",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-user-page.ts",
-      "line": 41
+      "line": 42
     },
     {
       "name": "AdminUsersTableComponent",
@@ -3399,6 +3400,20 @@
       "role": "Component",
       "selector": "fd-admin-period",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/period/admin-period-control.ts",
+      "line": 18
+    },
+    {
+      "name": "AdminReportingRoute",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/period/admin-reporting-period.ts",
+      "line": 9
+    },
+    {
+      "name": "AdminReportingPeriodState",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/period/admin-reporting-period.ts",
       "line": 18
     },
     {
@@ -8111,7 +8126,7 @@
     {
       "path": "",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-acquisition/admin-acquisition.routes.ts",
-      "line": 6
+      "line": 8
     },
     {
       "path": "",
@@ -8121,17 +8136,17 @@
     {
       "path": "",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-ai-usage/admin-ai-usage.routes.ts",
-      "line": 6
+      "line": 7
     },
     {
       "path": "",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-audit/admin-audit.routes.ts",
-      "line": 7
+      "line": 8
     },
     {
       "path": "",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/admin-billing.routes.ts",
-      "line": 7
+      "line": 8
     },
     {
       "path": "",
@@ -8146,7 +8161,7 @@
     {
       "path": "",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-dashboard/admin-dashboard.routes.ts",
-      "line": 8
+      "line": 10
     },
     {
       "path": "",
@@ -8181,17 +8196,17 @@
     {
       "path": "recipes",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/admin-moderation.routes.ts",
-      "line": 7
+      "line": 8
     },
     {
       "path": "rules",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/admin-moderation.routes.ts",
-      "line": 12
+      "line": 13
     },
     {
       "path": "",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/admin-moderation.routes.ts",
-      "line": 17
+      "line": 18
     },
     {
       "path": "",
@@ -8201,27 +8216,27 @@
     {
       "path": "",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-retention/admin-retention.routes.ts",
-      "line": 7
+      "line": 9
     },
     {
       "path": "",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/admin-users.routes.ts",
-      "line": 6
+      "line": 7
     },
     {
       "path": "login-activity",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/admin-users.routes.ts",
-      "line": 11
+      "line": 12
     },
     {
       "path": "impersonation-sessions",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/admin-users.routes.ts",
-      "line": 16
+      "line": 17
     },
     {
       "path": ":id",
       "source": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/admin-users.routes.ts",
-      "line": 21
+      "line": 22
     },
     {
       "path": "privacy-settings",
@@ -8587,8 +8602,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 1623,
-      "russianProperties": 1623,
+      "englishProperties": 1945,
+      "russianProperties": 1945,
       "countsMatch": true
     },
     {

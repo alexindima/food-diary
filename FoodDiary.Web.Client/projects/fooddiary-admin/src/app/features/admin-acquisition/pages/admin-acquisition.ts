@@ -2,13 +2,14 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiInputComponent, FdUiSelectComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { map } from 'rxjs';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
 import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
@@ -55,6 +56,8 @@ type CampaignUrlBuilderModel = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminAcquisitionComponent {
+    private readonly translate = inject(TranslateService);
+    private readonly localization = inject(AdminLocalizationService);
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly search = input(undefined, { transform: firstAdminQueryValue });
     public readonly eventType = input(undefined, { transform: firstAdminQueryValue });
@@ -211,13 +214,13 @@ export class AdminAcquisitionComponent {
     protected formatEventType(value: string): string {
         switch (value) {
             case 'page_landing': {
-                return 'Visit';
+                return 'ADMIN_ACQUISITION.EVENTS.VISIT';
             }
             case 'signup_completed': {
-                return 'Signup';
+                return 'ADMIN_ACQUISITION.EVENTS.SIGNUP';
             }
             case 'premium_started': {
-                return 'Premium';
+                return 'ADMIN_ACQUISITION.EVENTS.PREMIUM';
             }
             default: {
                 return value;
@@ -226,12 +229,12 @@ export class AdminAcquisitionComponent {
     }
 
     protected formatWindow(hours: number): string {
-        if (hours < HOURS_PER_DAY) {
-            return `${hours} hours`;
+        if (hours <= HOURS_PER_DAY) {
+            return String(this.translate.instant('ADMIN_ACQUISITION.OVERVIEW.HOURS', { count: hours }));
         }
 
         const days = hours / HOURS_PER_DAY;
-        return days === 1 ? '24 hours' : `${days} days`;
+        return String(this.translate.instant('ADMIN_ACQUISITION.OVERVIEW.DAYS', { count: days }));
     }
 
     protected formatRate(value: number): string {
@@ -255,7 +258,7 @@ export class AdminAcquisitionComponent {
             return '-';
         }
 
-        return new Intl.DateTimeFormat(undefined, {
+        return new Intl.DateTimeFormat(this.localization.getLanguage(), {
             timeZone: 'UTC',
             month: 'short',
             day: 'numeric',

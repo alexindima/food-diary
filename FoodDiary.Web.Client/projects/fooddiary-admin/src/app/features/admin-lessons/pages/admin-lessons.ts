@@ -174,9 +174,9 @@ export class AdminLessonsComponent {
         const dialogRef = this.dialogService.open(FdUiConfirmDialogComponent, {
             size: 'sm',
             data: {
-                title: 'Delete lesson',
-                message: `Delete "${lesson.title}"?`,
-                confirmLabel: 'Delete',
+                title: String(this.translate.instant('ADMIN_LESSONS.DELETE_TITLE')),
+                message: String(this.translate.instant('ADMIN_LESSONS.DELETE_CONFIRM', { title: lesson.title })),
+                confirmLabel: String(this.translate.instant('COMMON.DELETE')),
                 danger: true,
             },
         });
@@ -239,7 +239,7 @@ export class AdminLessonsComponent {
         try {
             const payload = JSON.parse(await file.text()) as unknown;
             if (!this.isImportPayload(payload)) {
-                this.importMessage.set('Import file has an invalid lesson format.');
+                this.importMessage.set(String(this.translate.instant('ADMIN_LESSONS.IMPORT_INVALID_FORMAT')));
                 this.isImporting.set(false);
                 fileInput.value = '';
                 return;
@@ -250,19 +250,19 @@ export class AdminLessonsComponent {
                 .pipe(takeUntilDestroyed(this.destroyRef))
                 .subscribe({
                     next: response => {
-                        this.importMessage.set(`Imported ${response.importedCount} lessons.`);
+                        this.importMessage.set(String(this.translate.instant('ADMIN_LESSONS.IMPORTED', { count: response.importedCount })));
                         this.isImporting.set(false);
                         fileInput.value = '';
                         this.loadLessons();
                     },
                     error: () => {
-                        this.importMessage.set('Lesson import failed.');
+                        this.importMessage.set(String(this.translate.instant('ADMIN_LESSONS.IMPORT_FAILED')));
                         this.isImporting.set(false);
                         fileInput.value = '';
                     },
                 });
         } catch {
-            this.importMessage.set('Import file is not valid JSON.');
+            this.importMessage.set(String(this.translate.instant('ADMIN_LESSONS.IMPORT_INVALID_JSON')));
             this.isImporting.set(false);
             fileInput.value = '';
         }

@@ -6,8 +6,8 @@ import { ActivatedRoute, provideRouter, Router, withComponentInputBinding } from
 import { RouterTestingHarness } from '@angular/router/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { environment } from '../../../../environments/environment';
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { adminAuthGuard } from '../../../guards/admin-auth.guard';
 import { AdminAuthService } from '../../admin-auth/contracts/admin-session';
 import { UnauthorizedComponent } from './unauthorized';
@@ -43,7 +43,7 @@ describe('UnauthorizedComponent', () => {
         await TestBed.configureTestingModule({
             imports: [UnauthorizedComponent],
             providers: [
-                provideTranslateTesting(),
+                provideAdminTranslateTesting(),
                 { provide: AdminAuthService, useValue: authService },
                 { provide: Router, useValue: router },
                 { provide: ActivatedRoute, useValue: { snapshot: { fragment: null } } },
@@ -73,7 +73,7 @@ describe('UnauthorizedComponent', () => {
         fixture.detectChanges();
         const element = fixture.nativeElement as HTMLElement;
         expect(element.querySelector('h1')?.textContent, 'An outage must offer session recovery instead of permission denial').toContain(
-            'ADMIN_AUTH.SESSION_UNAVAILABLE_TITLE',
+            'Could not check your admin session',
         );
         let complete = (): void => {};
         authService.restoreSessionAsync.mockReturnValue(
@@ -131,7 +131,7 @@ function createRateFeedback(reason: string): HTMLElement {
     TestBed.configureTestingModule({
         imports: [UnauthorizedComponent],
         providers: [
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             {
                 provide: AdminAuthService,
                 useValue: { ssoRateLimited: signal(true), sessionUnavailable: signal(false), tryApplySsoFromReturnUrlAsync: vi.fn() },
@@ -150,8 +150,10 @@ function createRateFeedback(reason: string): HTMLElement {
 describe('UnauthorizedComponent throttling feedback', () => {
     it('announces throttling as a temporary sign-in problem', () => {
         const element = createRateFeedback('unauthenticated');
-        expect(element.querySelector('h1')?.textContent).toContain('ADMIN_AUTH.RATE_LIMITED_TITLE');
-        expect(element.querySelector('[role="alert"]')?.textContent).toContain('ADMIN_AUTH.RATE_LIMITED_MESSAGE');
+        expect(element.querySelector('h1')?.textContent).toContain('Sign-in is temporarily paused');
+        expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+            'There have been too many sign-in requests. Wait a moment and try signing in again.',
+        );
         expect(element.textContent).not.toContain('permission');
     });
 
@@ -176,7 +178,7 @@ const RESTORE_ENDPOINT = `${environment.apiUrls.auth}/session`;
 function configureRecoveryRoutes(): void {
     TestBed.configureTestingModule({
         providers: [
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             provideHttpClient(),
             provideHttpClientTesting(),
             provideRouter(
@@ -239,7 +241,7 @@ describe('Native Admin recovery with the protected account guard', () => {
         await navigation;
 
         const button = recoveryButton(harness);
-        expect(button.textContent).toContain(reason === 'unavailable' ? 'SESSION_RECOVERY.RETRY' : 'Go to login');
+        expect(button.textContent).toContain(reason === 'unavailable' ? 'Try again' : 'Go to login');
         const result = router.parseUrl(router.url);
         expect(result.fragment).toBe(ACCOUNT_FRAGMENT);
         expect(result.queryParamMap.get('returnUrl')).toBe(RETURN_URL);
@@ -278,7 +280,7 @@ describe('Native Admin recovery after another failed retry', () => {
             expect(recoveryButton(harness).disabled).toBe(false);
         });
         expect(harness.routeNativeElement?.querySelector('[role="status"]')?.textContent).toContain(
-            'ADMIN_AUTH.SESSION_UNAVAILABLE_MESSAGE',
+            'The session check is temporarily unavailable. Check your connection and try again. If you have made several attempts, wait a moment before retrying.',
         );
 
         recoveryButton(harness).click();

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { applyWhen, disabled, email, form, FormField, FormRoot, maxLength, required, validate } from '@angular/forms/signals';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiCheckboxComponent, FdUiSelectComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
@@ -31,6 +32,7 @@ type AdminUserCreateFormModel = {
 @Component({
     selector: 'fd-admin-user-create-dialog',
     imports: [
+        TranslatePipe,
         FdUiSelectComponent,
         FdUiCheckboxComponent,
         FormField,
@@ -81,7 +83,7 @@ export class AdminUserCreateDialogComponent {
             },
         );
     });
-    protected readonly submitLabel = computed(() => (this.isSubmitting() ? 'Creating...' : 'Create user'));
+    protected readonly submitLabel = computed(() => (this.isSubmitting() ? 'ADMIN_USER.CREATE.CREATING' : 'ADMIN_USER.LIST.CREATE'));
 
     protected close(): void {
         if (!this.isSubmitting()) {
@@ -144,7 +146,7 @@ export class AdminUserCreateDialogComponent {
             const result = await firstValueFrom(this.usersFacade.createUser(payload).pipe(takeUntilDestroyed(this.destroyRef)));
             this.created.set(result);
         } catch {
-            this.submitError.set('Could not create the user. Check the email and try again.');
+            this.submitError.set('ADMIN_USER.CREATE.ERROR');
         } finally {
             this.isSubmitting.set(false);
         }

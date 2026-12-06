@@ -4,7 +4,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import type { AdminTemplateRevision } from '../../admin-template-history/contracts/history';
 import { AdminTemplateHistoryFacade } from '../../admin-template-history/lib/admin-template-history.facade';
@@ -47,7 +47,7 @@ async function setupEmailTemplateDialogAsync(
     await TestBed.configureTestingModule({
         imports: [AdminEmailTemplateEditDialogComponent],
         providers: [
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             { provide: AdminEmailTemplatesService, useValue: service },
             {
                 provide: AdminTemplateHistoryFacade,
@@ -151,7 +151,7 @@ it('requires a valid recipient before sending an edited test email', async () =>
     fixture.detectChanges();
     expect(send.disabled).toBe(true);
     expect(service.sendTest).not.toHaveBeenCalled();
-    expect(root.querySelector('.test-send [role="alert"]')?.textContent).toContain('FORM_ERRORS.EMAIL');
+    expect(root.querySelector('.test-send [role="alert"]')?.textContent).toContain('Incorrect email');
 
     setEmailField(root, 'Subject', 'Current draft');
     setEmailField(root, 'Send test to', 'editor@example.test');
@@ -183,7 +183,7 @@ describe('Email template revision restoration', () => {
         await fixture.whenStable();
         fixture.detectChanges();
         root.querySelector<HTMLElement>('fd-admin-template-history details > summary')?.click();
-        emailButton(root, 'ADMIN_TEMPLATE_HISTORY.RESTORE').click();
+        emailButton(root, 'Restore into editor').click();
         fixture.detectChanges();
         expect(emailField(root, 'Subject').value).toBe(subject ?? '');
         expect(emailField(root, 'HTML body').value).toBe(htmlBody ?? '');
@@ -317,7 +317,9 @@ describe('AdminEmailTemplateEditDialogComponent saving', () => {
         await fixture.whenStable();
         fixture.detectChanges();
         expect(dialogRef.close).not.toHaveBeenCalled();
-        expect(root.querySelector('[role="alert"]')?.textContent).toContain('ADMIN_TEMPLATES.SAVE_ERROR');
+        expect(root.querySelector('[role="alert"]')?.textContent).toContain(
+            'Could not save the template. Your edits are preserved. Try again.',
+        );
         expect(emailField(root, 'Subject').value).toBe('Unsaved draft');
 
         emailButton(root, 'Save').click();
@@ -382,7 +384,7 @@ describe('AdminEmailTemplateEditDialogComponent pending saves', () => {
         fixture.detectChanges();
         const save = emailButton(element, 'Save');
         const cancel = emailButton(element, 'Cancel');
-        const restore = emailButton(element, 'ADMIN_TEMPLATE_HISTORY.RESTORE');
+        const restore = emailButton(element, 'Restore into editor');
         const send = emailButton(element, 'Send test');
 
         save.click();
@@ -402,7 +404,9 @@ describe('AdminEmailTemplateEditDialogComponent pending saves', () => {
         pending.error(new Error('offline'));
         await vi.waitFor(() => {
             fixture.detectChanges();
-            expect(element.querySelector('[role="alert"]')?.textContent).toContain('ADMIN_TEMPLATES.SAVE_ERROR');
+            expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+                'Could not save the template. Your edits are preserved. Try again.',
+            );
             expect(save.disabled).toBe(false);
         });
         expect(element.querySelector<HTMLTextAreaElement>('textarea')?.disabled).toBe(false);

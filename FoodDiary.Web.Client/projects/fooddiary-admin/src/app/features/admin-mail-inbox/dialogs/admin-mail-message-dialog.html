@@ -76,13 +76,13 @@
             </details>
 
             @if (message.dmarcReport; as report) {
-                <section class="dmarc-report fd-grid fd-gap-sm" aria-label="DMARC report summary">
+                <section class="dmarc-report fd-grid fd-gap-sm" [attr.aria-label]="'ADMIN_MAIL_INBOX.DMARC_SUMMARY' | translate">
                     <p class="dmarc-report__warning" role="alert" [hidden]="report.isSourceVerified === true">
                         {{ 'ADMIN_MAIL_INBOX.DMARC_UNVERIFIED_WARNING' | translate }}
                     </p>
                     <div class="dmarc-report__header fd-row fd-align-start fd-justify-between fd-gap-md">
                         <div>
-                            <h3 id="mail-dmarc-title" class="fd-ui-body">DMARC report</h3>
+                            <h3 id="mail-dmarc-title" class="fd-ui-body">{{ 'ADMIN_MAIL_INBOX.DMARC_REPORT' | translate }}</h3>
                             <p class="fd-ui-body-xs">
                                 {{ report.domain || '-' }} | {{ report.organizationName || '-' }} |
                                 {{ report.dateRangeStartUtc | adminUtcDateTime: 'mediumDate' }} -
@@ -95,12 +95,12 @@
                         <table class="dmarc-report__table">
                             <thead>
                                 <tr>
-                                    <th>Source IP</th>
-                                    <th>Count</th>
-                                    <th>Disposition</th>
+                                    <th>{{ 'ADMIN_DMARC.SOURCE_IP' | translate }}</th>
+                                    <th>{{ 'ADMIN_MAIL_INBOX.COUNT' | translate }}</th>
+                                    <th>{{ 'ADMIN_MAIL_INBOX.DISPOSITION' | translate }}</th>
                                     <th>DKIM</th>
                                     <th>SPF</th>
-                                    <th>Header from</th>
+                                    <th>{{ 'ADMIN_MAIL_INBOX.HEADER_FROM' | translate }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -115,7 +115,7 @@
                                     </tr>
                                 } @empty {
                                     <tr>
-                                        <td colspan="6">No DMARC records found.</td>
+                                        <td colspan="6">{{ 'ADMIN_MAIL_INBOX.DMARC_EMPTY' | translate }}</td>
                                     </tr>
                                 }
                             </tbody>

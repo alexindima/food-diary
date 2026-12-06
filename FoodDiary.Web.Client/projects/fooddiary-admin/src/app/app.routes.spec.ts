@@ -20,6 +20,7 @@ import { adminModerationRoutes } from './features/admin-moderation/admin-moderat
 import { adminOutgoingEmailsRoutes } from './features/admin-outgoing-emails/admin-outgoing-emails.routes';
 import { adminRetentionRoutes } from './features/admin-retention/admin-retention.routes';
 import { adminUsersRoutes } from './features/admin-users/admin-users.routes';
+import { adminAuthGuard } from './guards/admin-auth.guard';
 
 const protectedFeatureRoutes: Routes[] = [
     adminMealPlansRoutes,
@@ -61,7 +62,7 @@ describe('admin routes', () => {
             for (const route of featureRoutes) {
                 expect(route.loadComponent).toBeTypeOf('function');
                 expect(route.component).toBeUndefined();
-                expect(route.canActivate).toHaveLength(1);
+                expect(route.canActivate).toContain(adminAuthGuard);
             }
         }
     });

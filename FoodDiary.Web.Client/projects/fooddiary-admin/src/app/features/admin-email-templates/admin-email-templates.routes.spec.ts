@@ -5,7 +5,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { type Observable, of } from 'rxjs';
 import { expect, it, vi } from 'vitest';
 
-import { provideTranslateTesting } from '../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../testing/admin-translate-testing';
 import { adminId, adminUtcInstant } from '../../shared/models/semantics/admin-meaning';
 import { AdminAuthService } from '../admin-auth/contracts/admin-session';
 import { adminEmailTemplatesRoutes } from './admin-email-templates.routes';
@@ -42,7 +42,7 @@ it('pages filtered templates through the lazy route and preserves the list after
                 [{ path: 'email-templates', children: adminEmailTemplatesRoutes }],
                 withComponentInputBinding({ unmatchedInputBehavior: 'undefinedIfStale' }),
             ),
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             { provide: AdminEmailTemplatesFacade, useValue: { getAll } },
             { provide: FdUiDialogService, useValue: { open: (): { afterClosed: typeof afterClosed } => ({ afterClosed }) } },
             {
@@ -74,7 +74,7 @@ it('pages filtered templates through the lazy route and preserves the list after
     expect(afterClosed).toHaveBeenCalledTimes(2);
     expect(getAll).toHaveBeenCalledOnce();
 
-    clickButton(root, 'PAGINATION.PREVIOUS');
+    clickButton(root, 'Previous');
     await vi.waitFor(() => {
         expect(router.parseUrl(router.url).queryParams).toEqual({ search: 'Notice', page: '1' });
     });

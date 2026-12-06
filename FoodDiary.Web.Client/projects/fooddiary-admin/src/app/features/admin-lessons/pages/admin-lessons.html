@@ -20,21 +20,21 @@
                     ? ('ADMIN_COMMON.LOADING' | translate)
                     : loadFailed()
                       ? ('ADMIN_COMMON.LOAD_ERROR' | translate)
-                      : 'No lessons to export.'
+                      : ('ADMIN_LESSONS.EXPORT_EMPTY' | translate)
             "
             (click)="exportLessons()"
-            >Export JSON</fd-ui-button
+            >{{ 'ADMIN_LESSONS.EXPORT' | translate }}</fd-ui-button
         >
         <fd-ui-button
             type="button"
             variant="secondary"
-            disabledReason="Import is already in progress."
+            [disabledReason]="'ADMIN_LESSONS.IMPORT_IN_PROGRESS' | translate"
             [disabled]="isImporting()"
             (click)="lessonImportInput.click()"
         >
-            {{ isImporting() ? 'Importing...' : 'Import JSON' }}
+            {{ (isImporting() ? 'ADMIN_LESSONS.IMPORTING' : 'ADMIN_LESSONS.IMPORT') | translate }}
         </fd-ui-button>
-        <fd-ui-button type="button" (click)="openCreate()">Create lesson</fd-ui-button>
+        <fd-ui-button type="button" (click)="openCreate()">{{ 'ADMIN_LESSONS.CREATE_DIALOG_TITLE' | translate }}</fd-ui-button>
     </div>
 </header>
 <fd-admin-catalog-filter
@@ -52,7 +52,7 @@
         <p class="import-message">{{ message }}</p>
     }
     @if (isLoading()) {
-        <p>Loading lessons...</p>
+        <p>{{ 'ADMIN_LESSONS.LOADING' | translate }}</p>
     } @else if (loadFailed()) {
         <fd-admin-load-error (retry)="loadLessons()" />
     } @else {
@@ -60,15 +60,15 @@
             <table class="lessons-table" [attr.aria-label]="'ADMIN_NAV.LESSONS' | translate">
                 <thead>
                     <tr>
-                        <th>Title</th>
-                        <th>Locale</th>
-                        <th>Category</th>
-                        <th>Difficulty</th>
-                        <th>Read min</th>
-                        <th>Order</th>
+                        <th>{{ 'ADMIN_LESSONS.TITLE' | translate }}</th>
+                        <th>{{ 'ADMIN_LESSONS.LOCALE' | translate }}</th>
+                        <th>{{ 'ADMIN_LESSONS.CATEGORY' | translate }}</th>
+                        <th>{{ 'ADMIN_LESSONS.DIFFICULTY' | translate }}</th>
+                        <th>{{ 'ADMIN_LESSONS.READ_MIN' | translate }}</th>
+                        <th>{{ 'ADMIN_LESSONS.ORDER' | translate }}</th>
                         <th>{{ 'ADMIN_LESSONS.PUBLICATION_TITLE' | translate }}</th>
                         <th>{{ 'ADMIN_LESSONS.COMPLETED' | translate }}</th>
-                        <th>Updated</th>
+                        <th>{{ 'ADMIN_LESSONS.UPDATED' | translate }}</th>
                         <th>{{ 'ADMIN_LESSONS.ACTIONS' | translate }}</th>
                     </tr>
                 </thead>
@@ -86,14 +86,18 @@
                             <td class="lesson-updated">{{ lesson.modifiedOnUtc || lesson.createdOnUtc | adminUtcDateTime: 'medium' }}</td>
                             <td>
                                 <div class="actions fd-row fd-gap-xs">
-                                    <fd-ui-button type="button" variant="secondary" (click)="openEdit(lesson)">Edit</fd-ui-button>
-                                    <fd-ui-button type="button" variant="secondary" (click)="deleteLesson(lesson)">Delete</fd-ui-button>
+                                    <fd-ui-button type="button" variant="secondary" (click)="openEdit(lesson)">{{
+                                        'ADMIN_LESSONS.EDIT' | translate
+                                    }}</fd-ui-button>
+                                    <fd-ui-button type="button" variant="secondary" (click)="deleteLesson(lesson)">{{
+                                        'COMMON.DELETE' | translate
+                                    }}</fd-ui-button>
                                 </div>
                             </td>
                         </tr>
                     } @empty {
                         <tr>
-                            <td colspan="10">No lessons found.</td>
+                            <td colspan="10">{{ 'ADMIN_LESSONS.EMPTY' | translate }}</td>
                         </tr>
                     }
                 </tbody>

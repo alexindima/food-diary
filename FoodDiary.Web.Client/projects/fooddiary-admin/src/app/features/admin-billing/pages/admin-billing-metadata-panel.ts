@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit';
 
 @Component({
     selector: 'fd-admin-billing-metadata-panel',
-    imports: [FdUiButtonComponent],
+    imports: [TranslatePipe, FdUiButtonComponent],
     templateUrl: './admin-billing-metadata-panel.html',
     styleUrl: './admin-billing.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

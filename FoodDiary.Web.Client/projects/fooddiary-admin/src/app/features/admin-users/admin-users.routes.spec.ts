@@ -5,8 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { filter as filterEvents, firstValueFrom, of, Subject, take, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import enCore from '../../../../../../assets/i18n/en/core.json';
-import { provideTranslateTesting } from '../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../testing/admin-translate-testing';
 import { ADMIN_DEVELOPMENT_SCREENS, type AdminDevelopmentScreen } from '../../shared/development/admin-development-screen';
 import { adminId, adminUtcInstant } from '../../shared/models/semantics/admin-meaning';
 import { AdminAuthService } from '../admin-auth/contracts/admin-session';
@@ -35,7 +34,7 @@ const historyRoutes = [
     {
         path: '/users/login-activity',
         searchLabel: 'Search login activity',
-        firstFilter: { key: 'provider', label: 'ADMIN_ACTIVITY.provider' },
+        firstFilter: { key: 'provider', label: 'Authentication provider' },
         filters: { userId: 'selected-user', provider: 'Google', device: 'mobile' },
         emptyText: 'No login activity found.',
         request: getLoginEvents,
@@ -43,7 +42,7 @@ const historyRoutes = [
     {
         path: '/users/impersonation-sessions',
         searchLabel: 'Search impersonation sessions',
-        firstFilter: { key: 'actorId', label: 'ADMIN_ACTIVITY.actorId' },
+        firstFilter: { key: 'actorId', label: 'Admin user ID' },
         filters: { actorId: 'audit-admin', targetId: 'selected-user' },
         emptyText: 'No impersonation sessions found.',
         request: getImpersonationSessions,
@@ -60,7 +59,7 @@ beforeEach(async () => {
     attachScreen.mockReturnValue(detachScreen);
     TestBed.configureTestingModule({
         providers: [
-            provideTranslateTesting(),
+            provideAdminTranslateTesting(),
             provideRouter(
                 [{ path: 'users', children: adminUsersRoutes }],
                 withComponentInputBinding({ unmatchedInputBehavior: 'undefinedIfStale' }),
@@ -83,7 +82,6 @@ beforeEach(async () => {
         ],
     });
     const translate = TestBed.inject(TranslateService);
-    translate.setTranslation('en', { ADMIN_USER: { LIST: enCore.ADMIN_USER.LIST } });
     await firstValueFrom(translate.use('en'));
 });
 
