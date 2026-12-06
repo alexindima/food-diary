@@ -554,6 +554,11 @@
           "reviewReason": "The affected corpus now points to the active Signal Forms resolver after the retired app helper was removed. The current and baseline SQLite checks agree on all 30 probe-three ranks and all 40 probe-seven ranks. The graph execution and acceptance thresholds remain as described."
         },
         {
+          "path": ".llm-wiki/evals/context-search-probe-4.json",
+          "sha256": "779871c1be6c3cc5371f3040ab9302d7316f7f4939dfe7ef5ab182ccae2eed1e",
+          "reviewReason": "The diary date-pipe owner and selected calendar suites were renamed. The retrieval fixture points to the live implementation, the frontend contract runs its new spec, and formatting follows the CI command."
+        },
+        {
           "path": ".llm-wiki/evals/context-search-probe-7.json",
           "sha256": "7cfd5121ec962d6fe040854799ff62cedb178ab87014790c37621babc1054795",
           "reviewReason": "Follow the real browser credential value read to AuthLoginFormComponent after helper removal and the pending report transition to the ContentReports owner command after module extraction. Ambiguous substitution wording no longer expands globally to renderer terms, and generic transformation-utility ranking excludes browser autofill intent. Explicit write queries rank write-repository file roles ahead of read-only candidates. Both rules stay within the existing ranking budget and retrieval quality thresholds."
@@ -614,10 +619,10 @@
           "reviewReason": "Reviewed the normalization parity fixture with optional keys under the full runner strict mode."
         }
       ],
-      "reason": "Reviewed the normalization parity fixture with optional keys under the full runner strict mode.",
+      "reason": "The diary date-pipe owner and selected calendar suites were renamed. The retrieval fixture points to the live implementation, the frontend contract runs its new spec, and formatting follows the CI command.",
       "baseRef": "HEAD",
-      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
-      "reviewedAtUtc": "2026-12-02T02:47:02.9137775Z"
+      "gitHead": "9d1173b0a764263397e353796e167595b687e5eb",
+      "reviewedAtUtc": "2026-12-06T07:33:36.7427282Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -1953,43 +1958,18 @@
     {
       "pageId": "workflow.query-context",
       "pagePath": ".llm-wiki/workflows/query-context.md",
-      "pageSha256": "98244933c7b6b26b334a70e9f48cf9ab7de08833f5465d8935de859219f810ef",
+      "pageSha256": "95757085a38760dab54b2b38515b6bcb2b49b88eb90e53892b2c122ba1389317",
       "sources": [
         {
-          "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "014f29e31424c5756cce6bd3315d6e4abd6a49946ec45f766b0912f9de3cd15f",
-          "reviewReason": "Reproduced the two owner retrieval misses and verified their corrected rank against unchanged expectations. The full 22-corpus evaluation and the existing normalization budget passed."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-          "sha256": "18664ac31e1629c2ba54bf3db346600473d0f81326b51c6ff39f1f1c0a654f43",
-          "reviewReason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "a307f82e153026b4da2c2156aead62bc3f760e4941ffc482f836f975c4d50fda",
-          "reviewReason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiDiffContextQueries.ps1",
-          "sha256": "2a79fc6ac58404474b0956121a21cad72d973aefddf3806da68f7360ff19b6e2",
-          "reviewReason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiTaskBriefQueries.ps1",
-          "sha256": "5eddd0392e0930da4369f799950aae08b59bdaec4f33ac4949a6910fd91ecc1a",
-          "reviewReason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-          "sha256": "ef19fd9380d7c4cf5346ce83a85840936e698d5915839e875a48e2f170f5ef01",
-          "reviewReason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control."
+          "path": ".llm-wiki/evals/context-search-probe-4.json",
+          "sha256": "779871c1be6c3cc5371f3040ab9302d7316f7f4939dfe7ef5ab182ccae2eed1e",
+          "reviewReason": "The diary date-pipe owner and selected calendar suites were renamed. The retrieval fixture points to the live implementation, the frontend contract runs its new spec, and formatting follows the CI command."
         }
       ],
-      "reason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control.",
+      "reason": "The diary date-pipe owner and selected calendar suites were renamed. The retrieval fixture points to the live implementation, the frontend contract runs its new spec, and formatting follows the CI command.",
       "baseRef": "HEAD",
-      "gitHead": "4d22864e96bf882e94969ce7054cbbd020563a80",
-      "reviewedAtUtc": "2026-12-01T19:54:20.8752158Z"
+      "gitHead": "9d1173b0a764263397e353796e167595b687e5eb",
+      "reviewedAtUtc": "2026-12-06T07:33:36.9388064Z"
     },
     {
       "pageId": "workflow.review-diff",

@@ -5,7 +5,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
-import { adminCalendarDate,adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
+import { adminCalendarDate, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminRetentionService } from '../api/admin-retention.service';
 import type { AdminRetentionReport } from '../models/admin-retention';
 import { AdminRetentionComponent } from './admin-retention';

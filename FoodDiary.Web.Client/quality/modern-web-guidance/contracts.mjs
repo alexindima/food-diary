@@ -17,7 +17,7 @@ const groups = {
             '**/*calendar-timezone.spec.ts',
             '**/meal-date-input.utils.spec.ts',
             '**/user-manage-date.mapper.spec.ts',
-            '**/localized-date.pipe.spec.ts',
+            '**/date-display-pipes.spec.ts',
         ],
     },
     'contracts:app-platform': {

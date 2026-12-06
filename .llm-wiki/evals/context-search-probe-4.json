@@ -144,10 +144,10 @@
       "expectedPaths": ["FoodDiary.Web.Client/src/app/shared/lib/collection-touched-state.utils.ts"]
     },
     {
-      "id": "localized-date-pipe-probe-4",
-      "query": "Angular pipe renders a date using the active locale",
+      "id": "user-date-time-pipe-probe-4",
+      "query": "Angular pipe formats a diary timestamp in the browser time zone using the active locale",
       "changeType": "Frontend",
-      "expectedPaths": ["FoodDiary.Web.Client/src/app/shared/i18n/localized-date.pipe.ts"]
+      "expectedPaths": ["FoodDiary.Web.Client/src/app/shared/i18n/user-date-time.pipe.ts"]
     },
     {
       "id": "translation-loader-probe-4",
