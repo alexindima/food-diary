@@ -161,14 +161,59 @@ describe('AdminUsersService', () => {
         await expect(result).resolves.toEqual({ ...expected, items });
     });
 
-    it('sends the feedback candidates parameter together with the existing list filters', async () => {
-        const filters = { role: 'Support', feedbackCandidatesOnly: 'true' };
+    it('combines both feedback filters with the existing account filters', async () => {
+        const filters = { role: 'Support', feedbackCandidatesOnly: 'true', expiredTrialWithoutSubscriptionOnly: 'true' };
         const result = firstValueFrom(service.getUsers(USERS_PAGE, USERS_LIMIT, null, filters));
         const request = httpMock.expectOne(candidate => candidate.url === baseUrl);
         expect(request.request.params.get('role')).toBe(filters.role);
         expect(request.request.params.getAll('feedbackCandidatesOnly')).toEqual(['true']);
+        expect(request.request.params.getAll('expiredTrialWithoutSubscriptionOnly')).toEqual(['true']);
         request.flush({ data: [], page: USERS_PAGE, limit: USERS_LIMIT, totalPages: 1, totalItems: 0 });
         await expect(result).resolves.toMatchObject({ items: [] });
+    });
+
+    it('reads the approved email content and confirms using only its token for the selected account', async () => {
+        const userId = adminId<'user'>('feedback-user');
+        const path = `${baseUrl}/${userId}/diary-feedback`;
+        const draft = {
+            status: 'ready',
+            recipient: 'feedback@example.com',
+            language: 'ru',
+            subject: 'Вопрос о дневнике',
+            htmlBody: '<p>Как вам дневник?</p>',
+            textBody: 'Как вам дневник?',
+            confirmationToken: 'preview-token',
+        };
+        const preview = firstValueFrom(service.getDiaryFeedbackPreview(userId));
+        httpMock.expectOne({ method: 'GET', url: path }).flush(draft);
+        await expect(preview).resolves.toEqual(draft);
+
+        const confirmation = firstValueFrom(service.queueDiaryFeedback(userId, draft.confirmationToken));
+        const request = httpMock.expectOne({ method: 'POST', url: path });
+        expect(request.request.body).toEqual({ confirmationToken: draft.confirmationToken });
+        request.flush(null, { status: 204, statusText: 'No Content' });
+        await expect(confirmation).resolves.toBeNull();
+    });
+
+    it.each([{ status: 'queued' }, { status: 'recipient_unavailable' }, { status: 'template_unavailable', language: 'en' }])(
+        'preserves the server preview state $status',
+        async payload => {
+            const userId = adminId<'user'>('feedback-user');
+            const preview = firstValueFrom(service.getDiaryFeedbackPreview(userId));
+            httpMock.expectOne({ method: 'GET', url: `${baseUrl}/${userId}/diary-feedback` }).flush(payload);
+            await expect(preview).resolves.toEqual(payload);
+        },
+    );
+
+    it.each([
+        { body: { status: 'unexpected', language: 'en' }, error: 'Unknown diary feedback preview status.' },
+        { body: { status: 'ready', language: 'en' }, error: 'API response is missing required field: recipient.' },
+    ])('rejects malformed feedback preview $body.status', async ({ body, error }) => {
+        const userId = adminId<'user'>('feedback-user');
+        const preview = firstValueFrom(service.getDiaryFeedbackPreview(userId));
+        const rejection = expect(preview).rejects.toThrow(error);
+        httpMock.expectOne({ method: 'GET', url: `${baseUrl}/${userId}/diary-feedback` }).flush(body);
+        await rejection;
     });
 
     it('should patch user update payload', () => {

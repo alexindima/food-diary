@@ -12,6 +12,7 @@ import { provideAdminTranslateTesting } from '../../../../testing/admin-translat
 import { adminCalendarDate, adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminUsersService } from '../api/admin-users.service';
 import { AdminUserPremiumGrantComponent } from '../components/admin-user-premium-grant';
+import { AdminDiaryFeedbackDialogComponent } from '../dialogs/admin-diary-feedback-dialog';
 import { AdminUserEditDialogComponent } from '../dialogs/admin-user-edit-dialog';
 import { AdminUserImpersonationDialogComponent } from '../dialogs/admin-user-impersonation-dialog';
 import { AdminUserNotificationDialogComponent } from '../dialogs/admin-user-notification-dialog';
@@ -437,6 +438,42 @@ describe('Admin account activity preview failures', () => {
             expect(failedSection?.querySelector('fd-admin-load-error')).toBeNull();
         },
     );
+});
+
+describe('Account page diary feedback', () => {
+    it('shows the queued status only after confirming the current user’s feedback email', async () => {
+        const { fixture, dialogs } = await createContextAsync();
+        const open = (): HTMLButtonElement | undefined =>
+            [...host(fixture).querySelectorAll('button')].find(button => button.textContent.includes('Request diary feedback'));
+        dialogs.open.mockReturnValueOnce({ afterClosed: () => of(false) });
+        open()?.click();
+        fixture.detectChanges();
+        expect(open()).toBeDefined();
+
+        dialogs.open.mockReturnValueOnce({ afterClosed: () => of(true) });
+        open()?.click();
+        fixture.detectChanges();
+        expect(dialogs.open).toHaveBeenLastCalledWith(AdminDiaryFeedbackDialogComponent, { size: 'md', data: baseUser.id });
+        expect(host(fixture).textContent).toContain('Feedback email queued');
+    });
+
+    it('ignores a feedback confirmation for the previous account after navigation', async () => {
+        const { fixture, dialogs, routeSegments, usersService } = await createContextAsync();
+        const closed = new Subject<boolean>();
+        dialogs.open.mockReturnValueOnce({ afterClosed: () => closed });
+        const open = [...host(fixture).querySelectorAll('button')].find(button => button.textContent.includes('Request diary feedback'));
+        expect(open).toBeDefined();
+        open?.click();
+        const next = { ...baseUser, id: adminId<'user'>('other-account'), email: 'other@example.com' };
+        usersService.getUser.mockReturnValueOnce(of(next));
+        routeSegments.next([new UrlSegment(next.id, {})]);
+        closed.next(true);
+        closed.complete();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(host(fixture).textContent).toContain(next.email);
+        expect(host(fixture).textContent).not.toContain('Feedback email queued');
+    });
 });
 
 describe('AdminUserPageComponent actions and navigation', () => {

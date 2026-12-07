@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "summary": {
     "components": 530,
-    "componentsWithoutDirectSpecs": 132,
+    "componentsWithoutDirectSpecs": 131,
     "inputs": 1927,
     "outputs": 580,
     "apiCalls": 337,
@@ -1695,7 +1695,7 @@
       ],
       "inputs": [],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.spec.ts"
     },
     {
       "class": "AdminImpersonationSessionsPageComponent",

@@ -440,11 +440,43 @@ describe('AdminUsersComponent dialogs', () => {
     });
 });
 
+it('applies the expired-trial filter alongside diary candidates and preserves the latter when cleared', async () => {
+    await setupComponentAsync();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/?feedbackCandidatesOnly=true&role=Support');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const checkbox = [...root.querySelectorAll<HTMLInputElement>('fd-ui-checkbox input')].find(
+        input => input.labels?.item(0).textContent.includes('ADMIN_USER.EXPIRED_TRIAL_WITHOUT_SUBSCRIPTION_ONLY') === true,
+    );
+    expect(checkbox).toBeDefined();
+    const apply = findControl(root, '.admin-filter-bar > fd-ui-button button');
+    checkbox?.click();
+    apply.click();
+    await fixture.whenStable();
+    expect(router.parseUrl(router.url).queryParams).toMatchObject({
+        feedbackCandidatesOnly: 'true',
+        expiredTrialWithoutSubscriptionOnly: 'true',
+    });
+    expect(usersService.getUsers).toHaveBeenLastCalledWith(
+        FIRST_PAGE,
+        PAGE_SIZE,
+        null,
+        expect.objectContaining({ feedbackCandidatesOnly: 'true', expiredTrialWithoutSubscriptionOnly: 'true' }),
+    );
+
+    checkbox?.click();
+    apply.click();
+    await fixture.whenStable();
+    expect(router.url).not.toContain('expiredTrialWithoutSubscriptionOnly');
+    expect(router.parseUrl(router.url).queryParams).toMatchObject({ feedbackCandidatesOnly: 'true', role: 'Support' });
+});
+
 describe('Admin users feedback candidates', () => {
     beforeEach(async () => {
         await setupComponentAsync();
     });
-
     it('applies and clears the feedback candidates filter, preserving the remaining URL filters', async () => {
         const router = TestBed.inject(Router);
         await router.navigate([], { queryParams: { page: SECOND_PAGE, role: 'Support' } });

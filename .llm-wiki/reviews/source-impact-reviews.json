@@ -466,8 +466,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "c6e8e1cc57e2e4f7a2a3c6078f2523bd3a2dd3d7d9f3c7f9fce4f88af11a9b28",
-          "reviewReason": "The new dialog is opened from the user page through the dialog service. The symbol-reference gaps are covered through the browser scenario and PostgreSQL HTTP test, and the dependency matrix reports no violations."
+          "sha256": "faa86f21bcd92223a1d57ba7aa6b0421d37c7c859178411717a112e53b099914",
+          "reviewReason": "The generated index now links AdminDiaryFeedbackDialogComponent to its direct spec. The account page, HTTP adapter and dialog tests verify confirmation states and the admin coverage command passes at 100 percent. No production project dependency changed."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
@@ -490,10 +490,10 @@
           "reviewReason": "The matrix records the direct Admin Presentation reference to Identity Contracts used for login activity. The regenerated index records the Admin table selectors as investigation candidates and reports zero dependency violations. The existing review procedure applies to both changes."
         }
       ],
-      "reason": "The new dialog is opened from the user page through the dialog service. The symbol-reference gaps are covered through the browser scenario and PostgreSQL HTTP test, and the dependency matrix reports no violations.",
+      "reason": "The generated index now links AdminDiaryFeedbackDialogComponent to its direct spec. The account page, HTTP adapter and dialog tests verify confirmation states and the admin coverage command passes at 100 percent. No production project dependency changed.",
       "baseRef": "origin/master",
-      "gitHead": "fba132f25f59e82ab20fa6f82686a73b64804117",
-      "reviewedAtUtc": "2026-12-07T12:47:18.2071762Z"
+      "gitHead": "308bf8f882e79de74bc0b1c30aece1beae9471b6",
+      "reviewedAtUtc": "2026-12-07T12:59:37.5719257Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

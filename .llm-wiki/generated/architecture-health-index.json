@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 119,
     "routedStandaloneComponents": 76,
-    "componentsWithoutDirectSpecs": 132,
+    "componentsWithoutDirectSpecs": 131,
     "criticalSymbolsWithoutTestReferences": 49,
     "explicitDebtMarkers": 12
   },
@@ -946,7 +946,7 @@
       "feature": "admin-users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.html",
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.spec.ts"
     },
     {
       "class": "AdminLoginActivityCellComponent",
@@ -2271,19 +2271,6 @@
           "type": "string"
         }
       ],
-      "specPath": null
-    },
-    {
-      "class": "AdminDiaryFeedbackDialogComponent",
-      "selector": "fd-admin-diary-feedback-dialog",
-      "feature": "admin-users",
-      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
       "specPath": null
     },
     {

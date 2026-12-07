@@ -15,6 +15,7 @@ using FoodDiary.Modules.Users.Contracts.Queries.GetUserForAdministration;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUsersForAdministration;
 using FoodDiary.Testing;
 using FoodDiary.Modules.Users.Contracts.Models;
+using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Services;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Models;
 using FoodDiary.Modules.Admin.Application.Commands.MarkAdminMailInboxMessageRead;
@@ -878,6 +879,14 @@ public partial class AdminFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class InMemoryEmailTemplateRepository(params EmailTemplate[] templates) : IEmailTemplateRepository {
+        public Task<EmailTemplateContent?> GetExactActiveContentAsync(string key, string locale, CancellationToken cancellationToken) =>
+            Task.FromResult(templates
+                .Where(template => template.IsActive &&
+                    string.Equals(template.Key, key, StringComparison.Ordinal) &&
+                    string.Equals(template.Locale, locale, StringComparison.Ordinal))
+                .Select(template => new EmailTemplateContent(template.Subject, template.HtmlBody, template.TextBody))
+                .SingleOrDefault());
+
         public Task<IReadOnlyList<EmailTemplateRevisionReadModel>> GetRevisionsAsync(string key, string locale, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<EmailTemplateRevisionReadModel>>([]);
         public Task<EmailTemplate> UpsertAsync(
