@@ -32,7 +32,13 @@ public sealed class SharedAdminContextCompositionIntegrationTests(PostgresDataba
         await using FoodDiaryDbContext central = await databaseFixture.CreateDbContextAsync();
         await using ServiceProvider provider = CreateProvider(central);
         AdminDbContext owned = provider.GetRequiredService<AdminDbContext>();
-        Type[] expectedOwnedTypes = [typeof(AdminImpersonationSession), typeof(AdminMcpOperation), typeof(AdminMcpQaAccount), typeof(BugAcknowledgementReceipt)];
+        Type[] expectedOwnedTypes = [
+            typeof(AdminImpersonationSession),
+            typeof(AdminMcpOperation),
+            typeof(AdminMcpQaAccount),
+            typeof(BugAcknowledgementReceipt),
+            typeof(DiaryFeedbackReceipt),
+        ];
         Assert.Equal(expectedOwnedTypes, owned.Model.GetEntityTypes().Select(entity => entity.ClrType).OrderBy(type => type.Name, StringComparer.Ordinal));
         Assert.Same(central.Database.GetDbConnection(), owned.Database.GetDbConnection());
         var actor = User.Create($"admin-context-{Guid.NewGuid():N}@example.com", "hash");
@@ -50,15 +56,18 @@ public sealed class SharedAdminContextCompositionIntegrationTests(PostgresDataba
         IAdminMcpQaAccountRepository qaAccounts = provider.GetRequiredService<IAdminMcpQaAccountRepository>();
         qaAccount.Apply(target.Id, now);
         await qaAccounts.AddAsync(qaAccount, CancellationToken.None);
+        owned.DiaryFeedbackReceipts.Add(new DiaryFeedbackReceipt { UserId = target.Id, QueuedAtUtc = now.UtcDateTime });
         Assert.Empty(central.ChangeTracker.Entries<AdminImpersonationSession>());
         Assert.Empty(central.ChangeTracker.Entries<AdminMcpOperation>());
         Assert.Empty(central.ChangeTracker.Entries<AdminMcpQaAccount>());
+        Assert.Empty(central.ChangeTracker.Entries<DiaryFeedbackReceipt>());
         Assert.Same(draft, Assert.Single(owned.ChangeTracker.Entries<AdminMcpOperation>()).Entity);
         Assert.Same(qaAccount, Assert.Single(owned.ChangeTracker.Entries<AdminMcpQaAccount>()).Entity);
         await provider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
         Assert.Equal(1, (await provider.GetRequiredService<IAdminImpersonationSessionQuery>().GetPagedAsync(1, 10, search: null)).TotalItems);
         Assert.NotNull(await operations.FindAsync(actor.Id, draft.Id, CancellationToken.None));
         Assert.Equal(target.Id, (await qaAccounts.FindAsync(actor.Id, qaAccount.OperationId, CancellationToken.None))?.UserId);
+        Assert.True(await owned.DiaryFeedbackReceipts.AnyAsync(receipt => receipt.UserId == target.Id));
         await using (IDbContextTransaction transaction = await central.Database.BeginTransactionAsync()) {
             foreach (IUserDataPurgeParticipant participant in provider.GetServices<IUserDataPurgeParticipant>()) {
                 await participant.PurgeAsync(target.Id, reassignTarget: null, CancellationToken.None);
@@ -71,6 +80,7 @@ public sealed class SharedAdminContextCompositionIntegrationTests(PostgresDataba
         Assert.False(await read.AdminImpersonationSessions.AnyAsync());
         Assert.False(await read.Set<AdminMcpOperation>().AnyAsync(item => item.Id == draft.Id));
         Assert.False(await read.Set<AdminMcpQaAccount>().AnyAsync(item => item.OperationId == qaAccount.OperationId));
+        Assert.False(await read.Set<DiaryFeedbackReceipt>().AnyAsync(receipt => receipt.UserId == target.Id));
         Assert.False(await read.Users.AnyAsync(user => user.Id == target.Id));
     }
 
