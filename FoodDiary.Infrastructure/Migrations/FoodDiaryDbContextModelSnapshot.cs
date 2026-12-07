@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261207115543_AddDiaryFeedbackEmail";
+        public override string LastMigrationId => "20261207195622_StyleDiaryFeedbackEmail";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
