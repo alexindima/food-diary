@@ -152,7 +152,7 @@
         "rxjs": "^7.8.2",
         "tslib": "^2.9.1",
         "web-vitals": "6.2.3",
-        "webmcp-types": "0.1.11"
+        "webmcp-types": "0.2.1"
     },
     "devDependencies": {
         "@analogjs/vite-plugin-angular": "^3.0.0",
