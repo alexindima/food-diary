@@ -8,14 +8,14 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3002,
-    "symbols": 900,
+    "typescriptFiles": 3006,
+    "symbols": 901,
     "routes": 117,
     "features": 46,
     "specs": 987,
     "localeFiles": 5,
     "roles": {
-      "Component": 519,
+      "Component": 520,
       "Directive": 22,
       "Facade": 92,
       "Other": 42,
@@ -450,6 +450,7 @@
       "name": "admin-users",
       "root": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users",
       "symbols": [
+        "AdminDiaryFeedbackDialogComponent",
         "AdminImpersonationSessionsPageComponent",
         "AdminLoginActivityCellComponent",
         "AdminLoginActivityPageComponent",
@@ -3060,7 +3061,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 43
+      "line": 49
     },
     {
       "name": "AdminUserDetailsBodyComponent",
@@ -3075,6 +3076,13 @@
       "selector": "fd-admin-user-premium-grant",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-premium-grant.ts",
       "line": 34
+    },
+    {
+      "name": "AdminDiaryFeedbackDialogComponent",
+      "role": "Component",
+      "selector": "fd-admin-diary-feedback-dialog",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.ts",
+      "line": 30
     },
     {
       "name": "AdminUserCreateDialogComponent",
@@ -3116,7 +3124,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/lib/admin-users.facade.ts",
-      "line": 23
+      "line": 24
     },
     {
       "name": "AdminImpersonationSessionsPageComponent",
@@ -3158,7 +3166,7 @@
       "role": "Component",
       "selector": "fd-admin-user-page",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-user-page.ts",
-      "line": 42
+      "line": 43
     },
     {
       "name": "AdminUsersTableCellComponent",
@@ -3179,7 +3187,7 @@
       "role": "Component",
       "selector": "fd-admin-users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users.ts",
-      "line": 64
+      "line": 65
     },
     {
       "name": "BaseService",
@@ -3347,7 +3355,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-users.service.ts",
-      "line": 179
+      "line": 195
     },
     {
       "name": "Configuration",
@@ -8647,8 +8655,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 1979,
-      "russianProperties": 1979,
+      "englishProperties": 2001,
+      "russianProperties": 2001,
       "countsMatch": true
     },
     {

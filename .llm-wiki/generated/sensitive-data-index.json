@@ -6,13 +6,13 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1869,
-    "credential": 191,
+    "candidateFields": 1872,
+    "credential": 194,
     "identity": 231,
     "health": 836,
     "financial": 185,
     "privateContent": 426,
-    "boundaryFiles": 254,
+    "boundaryFiles": 256,
     "potentialLoggingLeads": 1,
     "externalTransferLeads": 3
   },
@@ -215,6 +215,13 @@
     },
     {
       "category": "credential",
+      "name": "ConfirmationToken",
+      "type": "string",
+      "path": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommand.cs",
+      "line": 6
+    },
+    {
+      "category": "credential",
       "name": "NewPassword",
       "type": "string",
       "path": "Modules/Admin/Application/Commands/SetAdminUserPassword/SetAdminUserPasswordCommand.cs",
@@ -250,6 +257,13 @@
     },
     {
       "category": "credential",
+      "name": "ConfirmationToken",
+      "type": "string",
+      "path": "Modules/Admin/Presentation/Requests/AdminDiaryFeedbackConfirmHttpRequest.cs",
+      "line": 6
+    },
+    {
+      "category": "credential",
       "name": "TemporaryPassword",
       "type": "string?",
       "path": "Modules/Admin/Presentation/Requests/AdminUserCreateHttpRequest.cs",
@@ -261,6 +275,13 @@
       "type": "string",
       "path": "Modules/Admin/Presentation/Requests/AdminUserSetPasswordHttpRequest.cs",
       "line": 7
+    },
+    {
+      "category": "credential",
+      "name": "ConfirmationToken",
+      "type": "string?",
+      "path": "Modules/Admin/Presentation/Responses/AdminDiaryFeedbackPreviewHttpResponse.cs",
+      "line": 4
     },
     {
       "category": "credential",
@@ -13323,6 +13344,13 @@
       "fieldCount": 1
     },
     {
+      "path": "Modules/Admin/Presentation/Requests/AdminDiaryFeedbackConfirmHttpRequest.cs",
+      "categories": [
+        "credential"
+      ],
+      "fieldCount": 1
+    },
+    {
       "path": "Modules/Admin/Presentation/Requests/AdminEmailTemplateTestHttpRequest.cs",
       "categories": [
         "identity"
@@ -13429,6 +13457,13 @@
       "path": "Modules/Admin/Presentation/Responses/AdminDashboardTrendHttpResponse.cs",
       "categories": [
         "financial"
+      ],
+      "fieldCount": 1
+    },
+    {
+      "path": "Modules/Admin/Presentation/Responses/AdminDiaryFeedbackPreviewHttpResponse.cs",
+      "categories": [
+        "credential"
       ],
       "fieldCount": 1
     },

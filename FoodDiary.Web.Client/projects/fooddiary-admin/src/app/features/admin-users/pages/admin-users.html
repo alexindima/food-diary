@@ -71,6 +71,11 @@
             [checked]="draftFeedbackCandidatesOnly()"
             (checkedChange)="draftFeedbackCandidatesOnly.set($event)"
         />
+        <fd-ui-checkbox
+            [label]="'ADMIN_USER.EXPIRED_TRIAL_WITHOUT_SUBSCRIPTION_ONLY' | translate"
+            [checked]="draftExpiredTrialOnly()"
+            (checkedChange)="draftExpiredTrialOnly.set($event)"
+        />
         <fd-ui-button (click)="draftPage.set(1); applyFilters()">{{ 'ADMIN_COMMON.APPLY' | translate }}</fd-ui-button>
     </div>
 

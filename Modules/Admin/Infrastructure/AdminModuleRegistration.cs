@@ -31,6 +31,7 @@ public static class AdminModuleRegistration {
         services.AddScoped<IAdminMcpOperationRepository>(static provider => new AdminMcpOperationRepository(
             provider.GetRequiredService<AdminDbContext>().AdminMcpOperations));
         services.AddScoped<IAdminMcpQaAccountRepository, AdminMcpQaAccountRepository>();
+        services.AddScoped<IDiaryFeedbackReceipts, DiaryFeedbackReceipts>();
         services.AddSingleton<IAdminImpersonationHandoffService, AdminImpersonationHandoffService>();
         return services;
     }

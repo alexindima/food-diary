@@ -29,7 +29,11 @@ public sealed class GetAdminUsersQueryHandler(ISender userReadService, IAdminUse
         if (query.FeedbackCandidatesOnly) {
             IReadOnlyList<UserId> candidateIds = await diaryActivity.GetFeedbackCandidateIdsAsync(
                 registeredSinceUtc: nowUtc.AddDays(-30), inactiveThroughUtc: nowUtc.AddDays(-7), minimumActiveDays: 2, cancellationToken);
-            filter = (filter ?? new UserAdministrationFilter()) with { IncludedUserIds = candidateIds };
+            filter = IncludeUsers(filter, candidateIds);
+        }
+        if (query.ExpiredTrialWithoutSubscriptionOnly) {
+            IReadOnlyList<UserId> userIds = await premiumAccess.GetExpiredTrialWithoutSubscriptionIdsAsync(nowUtc, filter?.IncludedUserIds, cancellationToken);
+            filter = IncludeUsers(filter, userIds);
         }
 
         (IReadOnlyList<UserAdminReadModel> items, int totalItems) = filter is null
@@ -46,4 +50,9 @@ public sealed class GetAdminUsersQueryHandler(ISender userReadService, IAdminUse
             page, limit, totalPages, totalItems);
         return Result.Success(response);
     }
+
+    private static UserAdministrationFilter IncludeUsers(UserAdministrationFilter? filter, IReadOnlyList<UserId> userIds) =>
+        (filter ?? new UserAdministrationFilter()) with {
+            IncludedUserIds = filter?.IncludedUserIds is { } included ? [.. included.Intersect(userIds)] : userIds,
+        };
 }

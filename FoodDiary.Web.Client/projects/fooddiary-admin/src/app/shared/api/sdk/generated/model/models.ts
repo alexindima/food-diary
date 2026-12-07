@@ -42,6 +42,8 @@ export * from './admin-dashboard-period-http-response';
 export * from './admin-dashboard-revenue-point-http-response';
 export * from './admin-dashboard-summary-http-response';
 export * from './admin-dashboard-trend-http-response';
+export * from './admin-diary-feedback-confirm-http-request';
+export * from './admin-diary-feedback-preview-http-response';
 export * from './admin-email-template-http-response';
 export * from './admin-email-template-test-http-request';
 export * from './admin-email-template-upsert-http-request';

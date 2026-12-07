@@ -8,6 +8,7 @@ import { AdminUsersSdk } from '../../../shared/api/sdk/generated/api/admin-users
 import { createSdkConnection, sdkRequestOptions } from '../../../shared/api/sdk/sdk-connection';
 import { sdkPage } from '../../../shared/api/sdk/sdk-response';
 import type { AdminId } from '../../../shared/models/semantics/admin-meaning';
+import type { AdminDiaryFeedbackPreview } from '../models/admin-diary-feedback';
 import { parseLoginEventSort } from '../models/admin-login-activity-table.models';
 import type { AdminTestNotification } from '../models/admin-test-notification';
 import type {
@@ -34,10 +35,15 @@ import {
     adminUserLoginEventFromSdk,
     adminUserPremiumGrantFromSdk,
     adminUserRoleAuditEventFromSdk,
+    diaryFeedbackPreviewFromSdk,
 } from './admin-users-sdk.mapper';
 
 const DEFAULT_ROLE_AUDIT_LIMIT = 20;
-const SDK_ACCOUNT_FILTERS = new Set(['feedbackCandidatesOnly', 'sort']);
+const SDK_ACCOUNT_FILTERS = new Set(['expiredTrialWithoutSubscriptionOnly', 'feedbackCandidatesOnly', 'sort']);
+
+function enabledAccountFilter(value: string | undefined): true | undefined {
+    return value === 'true' ? true : undefined;
+}
 
 @Service()
 export class AdminUsersService {
@@ -76,7 +82,8 @@ export class AdminUsersService {
             .getAdminUsers(
                 {
                     version: this.sdk.version,
-                    feedbackCandidatesOnly: filters['feedbackCandidatesOnly'] === 'true' ? true : undefined,
+                    feedbackCandidatesOnly: enabledAccountFilter(filters['feedbackCandidatesOnly']),
+                    expiredTrialWithoutSubscriptionOnly: enabledAccountFilter(filters['expiredTrialWithoutSubscriptionOnly']),
                     sort: parseAdminUsersSort(filters['sort']),
                 },
                 'body',
@@ -145,6 +152,20 @@ export class AdminUsersService {
                 scheduleTestNotificationHttpRequest: payload,
             })
             .pipe(map(noop));
+    }
+
+    public getDiaryFeedbackPreview(userId: AdminId<'user'>): Observable<AdminDiaryFeedbackPreview> {
+        return this.sdk.client
+            .getAdminUsersByIdDiaryFeedback({ version: this.sdk.version, id: userId })
+            .pipe(map(diaryFeedbackPreviewFromSdk));
+    }
+
+    public queueDiaryFeedback(userId: AdminId<'user'>, confirmationToken: string): Observable<void> {
+        return this.sdk.client.postAdminUsersByIdDiaryFeedback({
+            version: this.sdk.version,
+            id: userId,
+            adminDiaryFeedbackConfirmHttpRequest: { confirmationToken },
+        });
     }
 
     public getUserRoleAudit(userId: AdminId<'user'>, limit = DEFAULT_ROLE_AUDIT_LIMIT): Observable<AdminUserRoleAuditEvent[]> {

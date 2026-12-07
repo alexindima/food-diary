@@ -75,6 +75,7 @@ public sealed class UserDataLifecycleGuardrailTests {
             "BillingSubscription(UserId):Cascade",
             "ContentReport(UserId):Cascade",
             "CycleProfile(UserId):Cascade",
+            "DiaryFeedbackReceipt(UserId):Cascade",
             "DietologistInvitation(ClientUserId):Cascade",
             "ExerciseEntry(UserId):Cascade",
             "FastingCheckIn(UserId):Cascade",

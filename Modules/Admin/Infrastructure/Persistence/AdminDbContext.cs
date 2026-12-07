@@ -9,6 +9,7 @@ public sealed class AdminDbContext(DbContextOptions<AdminDbContext> options) : D
     public DbSet<AdminMcpOperation> AdminMcpOperations => Set<AdminMcpOperation>();
     public DbSet<AdminMcpQaAccount> AdminMcpQaAccounts => Set<AdminMcpQaAccount>();
     public DbSet<BugAcknowledgementReceipt> BugAcknowledgementReceipts => Set<BugAcknowledgementReceipt>();
+    public DbSet<DiaryFeedbackReceipt> DiaryFeedbackReceipts => Set<DiaryFeedbackReceipt>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) {
         modelBuilder.ApplyAdminPersistenceModel();

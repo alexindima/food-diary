@@ -10,6 +10,8 @@ The optional Admin acknowledgement worker polls persisted MailInbox exports inde
 
 The worker ignores empty/mismatched envelope senders, system senders, FoodDiary senders, mailing lists, automated mail, multipart delivery reports, and messages with reply/thread headers. It never quotes the untrusted report. Replies remain available in MailInbox; this change does not merge BugTriage reports or add a human reply composer.
 
+An administrator can request diary feedback from an individual user's account page. The preview shows the active `diary_feedback` template in the recipient's profile language. Confirmation checks that the address, language and content match the preview. The receipt and application outbox entry commit together, with one receipt per user. The outgoing journal lists the `diary_feedback` purpose, and replies go to the Feedback inbox at `feedback@fooddiary.club`.
+
 MailRelay deduplicates using a hash of normalized recipient and original Message-ID (stored ID when absent). After enqueue succeeds, Admin records only the opaque incoming ID in `BugAcknowledgementReceipts`. A crash before recording is safe to retry. A receipt write failure propagates; duplicate receipt inserts are detached and verified. These technical saves run inside a dedicated background scope with no foreign aggregate mutations. Receipt fingerprints and persistence capability inventory document that ownership. Polling revisits retained mail with a descending cursor; a ten-minute scan timeout bounds a run. Expired MailInbox content cannot be acknowledged.
 
 ## Rollout

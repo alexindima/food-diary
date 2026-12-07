@@ -97,12 +97,17 @@
           "path": "docs/BACKEND_MODULE_MAP.md",
           "sha256": "ae906e398791f446dacee973a09164ae9074c2ea03c60f6529cbea5ea0c6af42",
           "reviewReason": "The backend module map adds one primary API transport. MailRelay and MailInbox boundaries and their dependencies remain as documented."
+        },
+        {
+          "path": "docs/backend/OUTGOING_MAIL.md",
+          "sha256": "4e0effd73457d28cb458314ffe1fcf3344efa1c223c805ee1f9ff0f84986d999",
+          "reviewReason": "The single-account Admin action commits one recipient receipt with the existing application outbox and uses Identity templates and the existing Feedback reply route. The MailRelay and MailInbox service boundaries are unchanged."
         }
       ],
-      "reason": "The backend module map adds one primary API transport. MailRelay and MailInbox boundaries and their dependencies remain as documented.",
-      "baseRef": "b4a5cfa2be194b99b98052ca5f1549c7d6e44661",
-      "gitHead": "b4a5cfa2be194b99b98052ca5f1549c7d6e44661",
-      "reviewedAtUtc": "2026-11-17T18:41:02.7785822Z"
+      "reason": "The single-account Admin action commits one recipient receipt with the existing application outbox and uses Identity templates and the existing Feedback reply route. The MailRelay and MailInbox service boundaries are unchanged.",
+      "baseRef": "origin/master",
+      "gitHead": "fba132f25f59e82ab20fa6f82686a73b64804117",
+      "reviewedAtUtc": "2026-12-07T12:47:17.0049056Z"
     },
     {
       "pageId": "module.primary-backend",
@@ -445,14 +450,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "725134f410a2d098be198fc694028309c41c4e843ce9374df327db3481a15856",
-          "reviewReason": "AdminUserHttpResponse adds the optional premiumAccess object. The real OpenAPI export, normal PostgreSQL payload snapshot assertions and compatibility check verify additive wire behavior. Existing operations, statuses and compatibility policy are unchanged."
+          "sha256": "c3542566fda4d5716e8284c0d6fcfe27193f1e042aa00b8390a931b1bba0bb4b",
+          "reviewReason": "The full snapshot adds the Admin preview and confirmation routes and one optional trial filter. The generated admin client and live contract snapshots passed, and compatibility reported zero breaking changes."
         }
       ],
-      "reason": "Reviewed the SDK job after adding an exact-pin cache for the OpenAPI Generator JAR. Both a cached JAR and a mirror download undergo the existing SHA-256 check. User, Admin and Bot API contract export and generated-output verification still run on every SDK job.",
-      "baseRef": "HEAD",
-      "gitHead": "def697f3dd5aa989d41c7b008ce00a002b537df6",
-      "reviewedAtUtc": "2026-12-06T22:47:23.5804522Z"
+      "reason": "The full snapshot adds the Admin preview and confirmation routes and one optional trial filter. The generated admin client and live contract snapshots passed, and compatibility reported zero breaking changes.",
+      "baseRef": "origin/master",
+      "gitHead": "fba132f25f59e82ab20fa6f82686a73b64804117",
+      "reviewedAtUtc": "2026-12-07T12:47:17.5982614Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -461,8 +466,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "b8832f3db1d97f7276957d25dc157a0dfafdab5835900340ffe79e9f3d4008d1",
-          "reviewReason": "The matrix records the direct Admin Presentation reference to Identity Contracts used for login activity. The regenerated index records the Admin table selectors as investigation candidates and reports zero dependency violations. The existing review procedure applies to both changes."
+          "sha256": "c6e8e1cc57e2e4f7a2a3c6078f2523bd3a2dd3d7d9f3c7f9fce4f88af11a9b28",
+          "reviewReason": "The new dialog is opened from the user page through the dialog service. The symbol-reference gaps are covered through the browser scenario and PostgreSQL HTTP test, and the dependency matrix reports no violations."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
@@ -485,10 +490,10 @@
           "reviewReason": "The matrix records the direct Admin Presentation reference to Identity Contracts used for login activity. The regenerated index records the Admin table selectors as investigation candidates and reports zero dependency violations. The existing review procedure applies to both changes."
         }
       ],
-      "reason": "The matrix records the direct Admin Presentation reference to Identity Contracts used for login activity. The regenerated index records the Admin table selectors as investigation candidates and reports zero dependency violations. The existing review procedure applies to both changes.",
+      "reason": "The new dialog is opened from the user page through the dialog service. The symbol-reference gaps are covered through the browser scenario and PostgreSQL HTTP test, and the dependency matrix reports no violations.",
       "baseRef": "origin/master",
-      "gitHead": "c12811acf4488ab46b347e744ff4dc735a97c5a7",
-      "reviewedAtUtc": "2026-12-06T19:31:15.9547362Z"
+      "gitHead": "fba132f25f59e82ab20fa6f82686a73b64804117",
+      "reviewedAtUtc": "2026-12-07T12:47:18.2071762Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1407,8 +1412,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "4475451f5f38cc474e574a60b05c87f3927b3b8d8d793b6dbb65965f14747606",
-          "reviewReason": "The regenerated sensitive-data index adds only classification leads for the Admin Premium access response and its read models. The new Admin-authorized scalar projection reads existing dates and billing status. It introduces no payment identifiers, external transfers, logging, persistence or retention changes."
+          "sha256": "5cf051b672a78d3816836238c2b2f9e4cd9c545b99975d7867bacbdb665bdb84",
+          "reviewReason": "The indexed ConfirmationToken is a digest of the reviewed draft under existing Admin authorization. The address stays in the preview and existing outbox, and the user-linked receipt cascades on purge."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1421,10 +1426,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "The regenerated sensitive-data index adds only classification leads for the Admin Premium access response and its read models. The new Admin-authorized scalar projection reads existing dates and billing status. It introduces no payment identifiers, external transfers, logging, persistence or retention changes.",
-      "baseRef": "HEAD",
-      "gitHead": "64844c331a8210ddd0fba89e64a62d6b0e481983",
-      "reviewedAtUtc": "2026-12-06T21:45:25.9882110Z"
+      "reason": "The indexed ConfirmationToken is a digest of the reviewed draft under existing Admin authorization. The address stays in the preview and existing outbox, and the user-linked receipt cascades on purge.",
+      "baseRef": "origin/master",
+      "gitHead": "fba132f25f59e82ab20fa6f82686a73b64804117",
+      "reviewedAtUtc": "2026-12-07T12:47:18.7840875Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1600,8 +1605,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "7f09b70c592fa7a64ba91c06d294a5a4a7f661daf6b302459b743d0a68c52e19",
-          "reviewReason": "The regenerated runtime snapshot changes only its source fingerprint after a PostgreSQL application label was aligned between the API slots. The existing inventory, query workflow, and runtime review instructions remain accurate. The rendered production Compose passes the slot handover preflight."
+          "sha256": "9a11c3bf6f529737da4c3583987877f53f10f61d766e5666bf58fb51a890a26a",
+          "reviewReason": "The topology diff refreshes the source fingerprint and file count. The Admin operation reuses the application outbox worker and MailRelay. Existing service topology and background registrations are preserved."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1609,10 +1614,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "The regenerated runtime snapshot changes only its source fingerprint after a PostgreSQL application label was aligned between the API slots. The existing inventory, query workflow, and runtime review instructions remain accurate. The rendered production Compose passes the slot handover preflight.",
-      "baseRef": "HEAD",
-      "gitHead": "aa03d631f978a56c648dff5629ac2cfe8a056e03",
-      "reviewedAtUtc": "2026-12-06T22:28:55.9244687Z"
+      "reason": "The topology diff refreshes the source fingerprint and file count. The Admin operation reuses the application outbox worker and MailRelay. Existing service topology and background registrations are preserved.",
+      "baseRef": "origin/master",
+      "gitHead": "fba132f25f59e82ab20fa6f82686a73b64804117",
+      "reviewedAtUtc": "2026-12-07T12:47:33.6577924Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1962,14 +1967,14 @@
         },
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "6448b7bdee72231557e30c7350bac22691b68d7e30a7b3f278256a7a68352d0e",
-          "reviewReason": "The repository catalog adds the observed Admin Presentation reference to the owning Identity Contracts project. The existing reference discovery and query-context route still apply."
+          "sha256": "21860bd21c126a4eba9929107dc9b83da158efb99b668b26cc49d87c35f7ba0b",
+          "reviewReason": "The repository catalog adds the two Admin feedback operations and accounts for their controller line shifts. Query ranking, the catalog schema, and its reader contract are preserved."
         }
       ],
-      "reason": "The repository catalog adds the observed Admin Presentation reference to the owning Identity Contracts project. The existing reference discovery and query-context route still apply.",
-      "baseRef": "b9bf913e13e7196462694fdfa14f0ac050942989",
-      "gitHead": "fb1e7767e7db9bdd3661136feb315774c8751549",
-      "reviewedAtUtc": "2026-12-06T13:56:50.2241946Z"
+      "reason": "The repository catalog adds the two Admin feedback operations and accounts for their controller line shifts. Query ranking, the catalog schema, and its reader contract are preserved.",
+      "baseRef": "origin/master",
+      "gitHead": "fba132f25f59e82ab20fa6f82686a73b64804117",
+      "reviewedAtUtc": "2026-12-07T12:47:19.4822912Z"
     },
     {
       "pageId": "workflow.review-diff",

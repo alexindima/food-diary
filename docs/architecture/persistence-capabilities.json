@@ -327,7 +327,7 @@
         "tracked:AdminMcpOperation"
       ],
       "reason": "Admin composition supplies the owned impersonation session and MCP operation sets to their adapters. Impersonation reads use the existing composed query port, and MCP status uses a no-tracking projection.",
-      "technicalSourceSha256": "3b2e8294b83bcdc03a2dfd2a15fde6fb6c31b77fc137984b1f0f57a0a02ca88c"
+      "technicalSourceSha256": "4d77d84a13bb09792b23eba0fc2dc8ff191c0f07e19c554d0c1be18dbc3d0174"
     },
     "Modules/Admin/Infrastructure/Persistence/AdminImpersonationSessionRepository.cs": {
       "module": "Admin",
@@ -357,6 +357,15 @@
       ],
       "reason": "The adapter locks the bounded QA account slot pool within the caller's transaction and stages changes in the Admin context for the shared unit of work. The owning operator reads status through a no-tracking scalar projection.",
       "technicalSourceSha256": "ed6e47069d487f3da0810a68003f063a0cf8e7b45908b5ebabe4112364caa870"
+    },
+    "Modules/Admin/Infrastructure/Persistence/DiaryFeedbackReceipts.cs": {
+      "module": "Admin",
+      "capabilities": [
+        "context:Database",
+        "context:DiaryFeedbackReceipts"
+      ],
+      "reason": "The adapter checks the receipt by recipient ID and uses a parameterized conflict-safe insert on its owned table. The insert runs inside the same caller transaction as the email outbox, so competing confirmations cannot queue a second email.",
+      "technicalSourceSha256": "7d319047fcc362c1d8cb208f58af20d63d60dccaad254eac89dec507994a4a23"
     },
     "Modules/Admin/Infrastructure/Persistence/AdminUserDataPurgeParticipant.cs": {
       "module": "Admin",
@@ -1545,9 +1554,10 @@
       "module": "ReadModelComposition",
       "capabilities": [
         "entity:BillingSubscription",
+        "entity:Role",
         "entity:User"
       ],
-      "reason": "ADR 0038: Admin-only no-tracking projection of Premium dates, subscription status and billing role ownership for the requested user IDs. The left join retains accounts without subscriptions and projects no contact, payment or provider-account identifiers."
+      "reason": "ADR 0038: Admin-only no-tracking projection of Premium dates, subscription status and billing role ownership. The expired-trial filter also checks the assigned Premium role for billing-managed subscriptions. The left join retains accounts without subscriptions and projects no contact, payment or provider-account identifiers."
     },
     "FoodDiary.ReadModel.Composition/Admin/AdminUserRoleAuditRepository.cs": {
       "module": "ReadModelComposition",

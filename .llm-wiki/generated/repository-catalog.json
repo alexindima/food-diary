@@ -20,7 +20,7 @@
     "extractedApplicationModules": 34,
     "backendBusinessModules": 34,
     "controllers": 117,
-    "endpoints": 393,
+    "endpoints": 395,
     "agentGuides": 298,
     "documentationPages": 255
   },
@@ -15654,42 +15654,52 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/users",
-            "line": 18
+            "line": 20
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/users/{id:guid}",
-            "line": 24
+            "line": 26
+          },
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/admin/users/{id:guid}/diary-feedback",
+            "line": 33
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/admin/users/{id:guid}/diary-feedback",
+            "line": 42
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/users/{id:guid}/role-audit",
-            "line": 31
+            "line": 50
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/users/impersonation-sessions",
-            "line": 38
+            "line": 57
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/users/login-events",
-            "line": 44
+            "line": 63
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/users/login-summary",
-            "line": 50
+            "line": 69
           },
           {
             "verb": "PATCH",
             "route": "/api/v{version:apiVersion}/admin/users/{id:guid}",
-            "line": 56
+            "line": 75
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/admin/users/{id:guid}/impersonation",
-            "line": 66
+            "line": 85
           }
         ]
       },

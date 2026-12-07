@@ -12,6 +12,11 @@ public static class AdminPersistenceModelRegistration {
             entity.ToTable("BugAcknowledgementReceipts");
             entity.HasKey(x => x.InboxId);
         });
+        modelBuilder.Entity<DiaryFeedbackReceipt>(entity => {
+            entity.ToTable("DiaryFeedbackReceipts");
+            entity.HasKey(x => x.UserId);
+            entity.Property(x => x.UserId).HasConversion(id => id.Value, value => new(value)).ValueGeneratedNever();
+        });
         return modelBuilder;
     }
 }

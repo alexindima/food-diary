@@ -3,6 +3,8 @@ using FoodDiary.Presentation.Api.Controllers;
 using FoodDiary.Modules.Admin.Presentation.Mappings;
 using FoodDiary.Modules.Admin.Presentation.Requests;
 using FoodDiary.Modules.Admin.Presentation.Responses;
+using FoodDiary.Modules.Admin.Application.Commands.QueueAdminDiaryFeedback;
+using FoodDiary.Modules.Admin.Application.Queries.GetAdminDiaryFeedbackPreview;
 using FoodDiary.Presentation.Api.Responses;
 using FoodDiary.Mediator;
 using Microsoft.AspNetCore.Authorization;
@@ -27,6 +29,23 @@ public sealed class AdminUsersController(ISender mediator) : BaseApiController(m
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     public Task<IActionResult> GetUser(Guid id) =>
         HandleOk(id.ToAdminUserQuery(), static value => value.ToHttpResponse());
+
+    [HttpGet("{id:guid}/diary-feedback")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [ProducesResponseType<AdminDiaryFeedbackPreviewHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    public Task<IActionResult> GetDiaryFeedbackPreview(Guid id) =>
+        HandleOk(new GetAdminDiaryFeedbackPreviewQuery(id), static preview => new AdminDiaryFeedbackPreviewHttpResponse(
+            preview.Status, preview.Recipient, preview.Language, preview.Subject, preview.HtmlBody, preview.TextBody, preview.ConfirmationToken));
+
+    [HttpPost("{id:guid}/diary-feedback")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> QueueDiaryFeedback(Guid id, [FromCurrentUser] Guid actorUserId, [FromBody] AdminDiaryFeedbackConfirmHttpRequest request) =>
+        HandleNoContent(new QueueAdminDiaryFeedbackCommand(id, actorUserId, request.ConfirmationToken));
 
     [HttpGet("{id:guid}/role-audit")]
     [ProducesResponseType<IReadOnlyList<AdminUserRoleAuditEventHttpResponse>>(StatusCodes.Status200OK)]

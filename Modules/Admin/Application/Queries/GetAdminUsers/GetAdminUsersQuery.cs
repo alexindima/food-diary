@@ -12,5 +12,6 @@ public sealed record GetAdminUsersQuery(
     string? Search,
     UserAccountStatusFilter Status,
     UserAdministrationFilter? Filter = null,
-    bool FeedbackCandidatesOnly = false)
+    bool FeedbackCandidatesOnly = false,
+    bool ExpiredTrialWithoutSubscriptionOnly = false)
     : IQuery<Result<PagedResponse<AdminUserModel>>>;

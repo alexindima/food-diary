@@ -36,6 +36,7 @@ type UserListFilters = {
     lastActiveFrom: string;
     lastActiveTo: string;
     feedbackCandidatesOnly: boolean;
+    expiredTrialWithoutSubscriptionOnly: boolean;
 };
 
 type UserListRequest = { page: number; search: string | null; filters: Record<string, string> };
@@ -78,6 +79,7 @@ export class AdminUsersComponent {
     public readonly lastActiveFrom = input(undefined, { transform: firstAdminQueryValue });
     public readonly lastActiveTo = input(undefined, { transform: firstAdminQueryValue });
     public readonly feedbackCandidatesOnly = input(undefined, { transform: firstAdminQueryValue });
+    public readonly expiredTrialWithoutSubscriptionOnly = input(undefined, { transform: firstAdminQueryValue });
     public readonly period = input(undefined, { transform: firstAdminQueryValue });
     public readonly from = input(undefined, { transform: firstAdminQueryValue });
     public readonly to = input(undefined, { transform: firstAdminQueryValue });
@@ -85,6 +87,10 @@ export class AdminUsersComponent {
 
     protected readonly selectedSort = computed(() => parseAdminUsersSort(this.sort()) ?? this.tablePreferences.sort());
 
+    private readonly feedbackQueryFilters = computed(() => ({
+        feedbackCandidatesOnly: this.feedbackCandidatesOnly() ?? null,
+        expiredTrialWithoutSubscriptionOnly: this.expiredTrialWithoutSubscriptionOnly() ?? null,
+    }));
     private readonly queryFilters = computed(() => ({
         page: this.page() ?? null,
         search: this.search() ?? null,
@@ -93,7 +99,7 @@ export class AdminUsersComponent {
         emailConfirmed: this.emailConfirmed() ?? null,
         lastActiveFrom: this.lastActiveFrom() ?? null,
         lastActiveTo: this.lastActiveTo() ?? null,
-        feedbackCandidatesOnly: this.feedbackCandidatesOnly() ?? null,
+        ...this.feedbackQueryFilters(),
         sort: this.sort() ?? null,
     }));
     private readonly periodInputs = computed(() => ({ period: this.period() ?? null, from: this.from() ?? null, to: this.to() ?? null }));
@@ -109,6 +115,7 @@ export class AdminUsersComponent {
             lastActiveFrom: query.lastActiveFrom ?? '',
             lastActiveTo: query.lastActiveTo ?? '',
             feedbackCandidatesOnly: query.feedbackCandidatesOnly === 'true',
+            expiredTrialWithoutSubscriptionOnly: query.expiredTrialWithoutSubscriptionOnly === 'true',
         };
     });
     private readonly request = linkedSignal(() => this.buildRequest());
@@ -153,6 +160,7 @@ export class AdminUsersComponent {
     protected readonly draftLastActiveFrom = linkedSignal(() => this.draftDefaults().lastActiveFrom);
     protected readonly draftLastActiveTo = linkedSignal(() => this.draftDefaults().lastActiveTo);
     protected readonly draftFeedbackCandidatesOnly = linkedSignal(() => this.draftDefaults().feedbackCandidatesOnly);
+    protected readonly draftExpiredTrialOnly = linkedSignal(() => this.draftDefaults().expiredTrialWithoutSubscriptionOnly);
     protected readonly limit = ADMIN_USERS_PAGE_SIZE;
 
     public constructor() {
@@ -192,6 +200,7 @@ export class AdminUsersComponent {
                 lastActiveFrom: adminQueryValue(this.draftLastActiveFrom()),
                 lastActiveTo: adminQueryValue(this.draftLastActiveTo()),
                 feedbackCandidatesOnly: this.draftFeedbackCandidatesOnly() ? 'true' : null,
+                expiredTrialWithoutSubscriptionOnly: this.draftExpiredTrialOnly() ? 'true' : null,
                 page: this.draftPage(),
             },
         });
@@ -263,7 +272,7 @@ export class AdminUsersComponent {
     }
 
     private buildRequest(): UserListRequest | undefined {
-        const { page, search, feedbackCandidatesOnly, ...filters } = this.appliedFilters();
+        const { page, search, feedbackCandidatesOnly, expiredTrialWithoutSubscriptionOnly, ...filters } = this.appliedFilters();
         const range = this.registrationPeriod();
         if (range === null) {
             return undefined;
@@ -275,6 +284,9 @@ export class AdminUsersComponent {
         }
         if (feedbackCandidatesOnly) {
             requestFilters['feedbackCandidatesOnly'] = 'true';
+        }
+        if (expiredTrialWithoutSubscriptionOnly) {
+            requestFilters['expiredTrialWithoutSubscriptionOnly'] = 'true';
         }
         return { page, search: adminQueryValue(search.trim()), filters: requestFilters };
     }

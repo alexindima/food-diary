@@ -12,6 +12,7 @@ import { AdminLocalizationService } from '../../../shared/i18n/admin-localizatio
 import { adminId } from '../../../shared/models/semantics/admin-meaning';
 import { AdminUserDetailsBodyComponent } from '../components/admin-user-details-body';
 import { AdminUserPremiumGrantComponent } from '../components/admin-user-premium-grant';
+import { AdminDiaryFeedbackDialogComponent } from '../dialogs/admin-diary-feedback-dialog';
 import { AdminUserEditDialogComponent } from '../dialogs/admin-user-edit-dialog';
 import { AdminUserImpersonationDialogComponent } from '../dialogs/admin-user-impersonation-dialog';
 import { AdminUserNotificationDialogComponent } from '../dialogs/admin-user-notification-dialog';
@@ -93,6 +94,10 @@ export class AdminUserPageComponent {
         const user = this.user();
         return user !== null && user.isActive && (user.deletedAt === null || user.deletedAt === undefined);
     });
+    protected readonly diaryFeedbackQueuedFor = linkedSignal({
+        source: this.accountId,
+        computation: (): AdminUser['id'] | null => null,
+    });
 
     protected reload(): void {
         this.loadVersion.update(version => version + 1);
@@ -137,6 +142,21 @@ export class AdminUserPageComponent {
         if (this.canNotify()) {
             this.dialogs.open(AdminUserNotificationDialogComponent, { size: 'sm', data: user });
         }
+    }
+
+    protected openDiaryFeedback(user: AdminUser): void {
+        this.dialogs
+            .open<AdminDiaryFeedbackDialogComponent, AdminUser['id'], boolean>(AdminDiaryFeedbackDialogComponent, {
+                size: 'md',
+                data: user.id,
+            })
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(queued => {
+                if (queued === true && this.accountId() === user.id) {
+                    this.diaryFeedbackQueuedFor.set(user.id);
+                }
+            });
     }
 
     private buildInitials(user: AdminUser): string {

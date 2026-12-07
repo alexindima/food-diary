@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 1465,
+    "contracts": 1471,
     "ambiguousContracts": 34,
-    "consumerEdges": 12021,
-    "productionConsumerEdges": 6676,
+    "consumerEdges": 12046,
+    "productionConsumerEdges": 6701,
     "testConsumerEdges": 5345,
-    "consumedContracts": 1465,
+    "consumedContracts": 1471,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -890,6 +890,40 @@
       ],
       "definitionPaths": [
         "Modules/Admin/Presentation/Responses/AdminDashboardTrendHttpResponse.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "AdminDiaryFeedbackConfirmHttpRequest",
+      "roles": [
+        "Request"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Presentation/Requests/AdminDiaryFeedbackConfirmHttpRequest.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "AdminDiaryFeedbackPreviewHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Presentation/Responses/AdminDiaryFeedbackPreviewHttpResponse.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -5873,6 +5907,23 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "GetActiveEmailTemplateQuery",
+      "roles": [
+        "Query"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Contracts/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQuery.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "GetActiveSessionsHttpQuery",
       "roles": [
         "Query"
@@ -6310,6 +6361,23 @@
       ],
       "definitionPaths": [
         "Modules/Admin/Application/Queries/GetAdminDashboardSummary/GetAdminDashboardSummaryQuery.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "GetAdminDiaryFeedbackPreviewQuery",
+      "roles": [
+        "Query"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application/Queries/GetAdminDiaryFeedbackPreview/GetAdminDiaryFeedbackPreviewQuery.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -11520,6 +11588,23 @@
       ],
       "definitionPaths": [
         "Modules/Identity/Contracts/Authentication/Common/IDelegatedAccessTokenValidator.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "IDiaryFeedbackReceipts",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "interface"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application.Abstractions/Common/IDiaryFeedbackReceipts.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -19913,6 +19998,23 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "QueueAdminDiaryFeedbackCommand",
+      "roles": [
+        "Command"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommand.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "QueueSubscriptionCancellationEmailCommand",
       "roles": [
         "Command"
@@ -27444,6 +27546,32 @@
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminDashboardOverviewTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "AdminDiaryFeedbackConfirmHttpRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Presentation/Requests/AdminDiaryFeedbackConfirmHttpRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminUsersController.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "AdminDiaryFeedbackPreviewHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Presentation/Responses/AdminDiaryFeedbackPreviewHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminUsersController.cs",
+      "isTest": false,
+      "referenceCount": 2
     },
     {
       "contract": "AdminEmailTemplateHttpResponse",
@@ -47300,6 +47428,32 @@
       "referenceCount": 1
     },
     {
+      "contract": "GetActiveEmailTemplateQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Contracts/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Services/AdminDiaryFeedbackDrafts.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "GetActiveEmailTemplateQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Contracts/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/Application/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
       "contract": "GetActiveSessionsHttpQuery",
       "roles": [
         "Query"
@@ -48688,6 +48842,32 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminHttpMappingsTests.cs",
       "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "GetAdminDiaryFeedbackPreviewQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application/Queries/GetAdminDiaryFeedbackPreview/GetAdminDiaryFeedbackPreviewQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Queries/GetAdminDiaryFeedbackPreview/GetAdminDiaryFeedbackPreviewQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "GetAdminDiaryFeedbackPreviewQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application/Queries/GetAdminDiaryFeedbackPreview/GetAdminDiaryFeedbackPreviewQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminUsersController.cs",
+      "isTest": false,
       "referenceCount": 1
     },
     {
@@ -60545,6 +60725,19 @@
         "Modules/Users/Contracts/Queries/GetUserForAdministration/GetUserForAdministrationQuery.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Services/AdminDiaryFeedbackDrafts.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "GetUserForAdministrationQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Queries/GetUserForAdministration/GetUserForAdministrationQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/Application/Queries/GetUserForAdministration/GetUserForAdministrationQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
@@ -66367,6 +66560,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IAtomicCommand.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IAtomicCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IAtomicCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Contracts/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommand.cs",
       "isTest": false,
       "referenceCount": 1
@@ -67161,6 +67367,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/CreateAdminUser/CreateAdminUserCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IAuditLogger",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Audit.Contracts/Common/Abstractions/Audit/IAuditLogger.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -71502,6 +71721,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/ReviewContentReport/ReviewContentReportCommand.cs",
       "isTest": false,
       "referenceCount": 1
@@ -74090,6 +74322,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommandHandler",
+      "roles": [
+        "CommandHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -82401,6 +82646,58 @@
       "referenceCount": 4
     },
     {
+      "contract": "IDiaryFeedbackReceipts",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application.Abstractions/Common/IDiaryFeedbackReceipts.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IDiaryFeedbackReceipts",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application.Abstractions/Common/IDiaryFeedbackReceipts.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Services/AdminDiaryFeedbackDrafts.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IDiaryFeedbackReceipts",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application.Abstractions/Common/IDiaryFeedbackReceipts.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Infrastructure/AdminModuleRegistration.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IDiaryFeedbackReceipts",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application.Abstractions/Common/IDiaryFeedbackReceipts.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Infrastructure/Persistence/DiaryFeedbackReceipts.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
       "contract": "IDiaryPdfGenerator",
       "roles": [
         "Other"
@@ -85594,6 +85891,19 @@
         "Shared/FoodDiary.Email.Contracts/Email/Common/IEmailOutbox.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IEmailOutbox",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Email.Contracts/Email/Common/IEmailOutbox.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Services/DietologistEmailSender.cs",
       "isTest": false,
       "referenceCount": 1
@@ -86219,6 +86529,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateRepository.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IEmailTemplateReadModelRepository",
+      "roles": [
+        "ReadModelRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateReadModelRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/Application/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -109636,6 +109959,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IPostCommitActionQueue.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IPostCommitActionQueue",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IPostCommitActionQueue.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/SetAdminUserPremiumGrant/SetAdminUserPremiumGrantCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -112145,6 +112481,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQuery.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Queries/GetAdminDiaryFeedbackPreview/GetAdminDiaryFeedbackPreviewQuery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminEmailTemplates/GetAdminEmailTemplatesQuery.cs",
       "isTest": false,
       "referenceCount": 1
@@ -114382,6 +114731,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminDashboardSummary/GetAdminDashboardSummaryQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IQueryHandler",
+      "roles": [
+        "QueryHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQueryHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Queries/GetAdminDiaryFeedbackPreview/GetAdminDiaryFeedbackPreviewQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -122714,6 +123076,19 @@
         "Shared/FoodDiary.Mediator/IRequest.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/Contracts/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQuery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/IRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/Contracts/Email/Queries/GetEmailTemplateRevisions/GetEmailTemplateRevisionsQuery.cs",
       "isTest": false,
       "referenceCount": 1
@@ -125678,6 +126053,19 @@
         "Shared/FoodDiary.Mediator/IRequestHandler.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/Application/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IRequestHandler",
+      "roles": [
+        "Handler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/IRequestHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/Application/Email/Queries/GetEmailTemplateRevisions/GetEmailTemplateRevisionsQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -127746,6 +128134,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Services/AdminDashboardReadService.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Services/AdminDiaryFeedbackDrafts.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -159732,6 +160133,32 @@
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/Development/OwnedFixtureCleanupTests.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "QueueAdminDiaryFeedbackCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "QueueAdminDiaryFeedbackCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminUsersController.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "QueueSubscriptionCancellationEmailCommand",

@@ -34,6 +34,9 @@
         >
             {{ 'ADMIN_NOTIFICATION.TITLE' | translate }}
         </fd-ui-button>
+        <fd-ui-button variant="secondary" (click)="openDiaryFeedback(account)">
+            {{ (diaryFeedbackQueuedFor() === account.id ? 'ADMIN_DIARY_FEEDBACK.QUEUED' : 'ADMIN_DIARY_FEEDBACK.ACTION') | translate }}
+        </fd-ui-button>
         <fd-ui-button
             variant="secondary"
             [disabled]="!canImpersonate()"

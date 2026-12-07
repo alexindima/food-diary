@@ -8,23 +8,23 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5020,
-    "symbols": 4993,
-    "interfaceImplementationLinks": 228,
+    "sourceFiles": 5033,
+    "symbols": 5007,
+    "interfaceImplementationLinks": 229,
     "dependencyInjectionRegistrations": 81,
     "kinds": {
-      "class": 2574,
+      "class": 2580,
       "enum": 83,
-      "interface": 448,
-      "record": 1729,
+      "interface": 449,
+      "record": 1736,
       "record class": 5,
       "record struct": 144,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 260,
-      "CommandHandler": 254,
+      "Command": 261,
+      "CommandHandler": 255,
       "Configuration": 112,
       "Controller": 120,
       "Entity": 114,
@@ -35,14 +35,14 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2120,
-      "Query": 323,
-      "QueryHandler": 236,
+      "Other": 2126,
+      "Query": 325,
+      "QueryHandler": 238,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
-      "Request": 190,
-      "Response": 287,
+      "Request": 191,
+      "Response": 288,
       "Service": 183,
       "Validator": 240,
       "ValueObject": 183,
@@ -545,7 +545,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Infrastructure/Persistence/Composition/AdminCrossModuleRelationships.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "AiCrossModuleRelationships",
@@ -1707,7 +1707,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserPremiumAccessReader.cs",
-      "line": 8
+      "line": 11
     },
     {
       "name": "AdminUserRoleAuditRepository",
@@ -3145,6 +3145,13 @@
       "line": 2
     },
     {
+      "name": "IDiaryFeedbackReceipts",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Admin/Application.Abstractions/Common/IDiaryFeedbackReceipts.cs",
+      "line": 4
+    },
+    {
       "name": "AdminAuditRunSummary",
       "kind": "record",
       "role": "Other",
@@ -3614,6 +3621,20 @@
       "line": 13
     },
     {
+      "name": "QueueAdminDiaryFeedbackCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommand.cs",
+      "line": 5
+    },
+    {
+      "name": "QueueAdminDiaryFeedbackCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommandHandler.cs",
+      "line": 13
+    },
+    {
       "name": "ReviewContentReportCommand",
       "kind": "record",
       "role": "Command",
@@ -4069,6 +4090,13 @@
       "line": 2
     },
     {
+      "name": "AdminDiaryFeedbackPreview",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Application/Models/AdminDiaryFeedbackPreview.cs",
+      "line": 2
+    },
+    {
       "name": "AdminEmailTemplateModel",
       "kind": "record",
       "role": "Other",
@@ -4389,6 +4417,20 @@
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminDashboardSummary/GetAdminDashboardSummaryQueryHandler.cs",
       "line": 7
+    },
+    {
+      "name": "GetAdminDiaryFeedbackPreviewQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Admin/Application/Queries/GetAdminDiaryFeedbackPreview/GetAdminDiaryFeedbackPreviewQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetAdminDiaryFeedbackPreviewQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminDiaryFeedbackPreview/GetAdminDiaryFeedbackPreviewQueryHandler.cs",
+      "line": 10
     },
     {
       "name": "GetAdminEmailTemplatesQuery",
@@ -4755,6 +4797,20 @@
       "line": 12
     },
     {
+      "name": "AdminDiaryFeedbackDrafts",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Application/Services/AdminDiaryFeedbackDrafts.cs",
+      "line": 17
+    },
+    {
+      "name": "Draft",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Application/Services/AdminDiaryFeedbackDrafts.cs",
+      "line": 47
+    },
+    {
       "name": "CleanupAdminMcpDraftsCommand",
       "kind": "record",
       "role": "Command",
@@ -5105,6 +5161,13 @@
       "line": 7
     },
     {
+      "name": "DiaryFeedbackReceipts",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Infrastructure/Persistence/DiaryFeedbackReceipts.cs",
+      "line": 6
+    },
+    {
       "name": "AdminPersistenceModelRegistration",
       "kind": "class",
       "role": "Other",
@@ -5138,6 +5201,13 @@
       "role": "Configuration",
       "path": "Modules/Admin/PersistenceModel/Configurations/AdminMcpQaAccountConfiguration.cs",
       "line": 7
+    },
+    {
+      "name": "DiaryFeedbackReceipt",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/PersistenceModel/DiaryFeedbackReceipt.cs",
+      "line": 4
     },
     {
       "name": "AdminAchievementDefinitionsController",
@@ -5291,7 +5361,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Admin/Presentation/Controllers/AdminUsersController.cs",
-      "line": 17
+      "line": 19
     },
     {
       "name": "AdminMcpConfirmationEndpoints",
@@ -5523,6 +5593,13 @@
       "role": "Request",
       "path": "Modules/Admin/Presentation/Requests/AdminDailyAdvicesImportHttpRequest.cs",
       "line": 2
+    },
+    {
+      "name": "AdminDiaryFeedbackConfirmHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Admin/Presentation/Requests/AdminDiaryFeedbackConfirmHttpRequest.cs",
+      "line": 4
     },
     {
       "name": "AdminEmailTemplateTestHttpRequest",
@@ -6019,6 +6096,13 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/Admin/Presentation/Responses/AdminDashboardTrendHttpResponse.cs",
+      "line": 2
+    },
+    {
+      "name": "AdminDiaryFeedbackPreviewHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Admin/Presentation/Responses/AdminDiaryFeedbackPreviewHttpResponse.cs",
       "line": 2
     },
     {
@@ -16778,7 +16862,7 @@
       "kind": "interface",
       "role": "ReadModelRepository",
       "path": "Modules/Identity/Application.Abstractions/Admin/Common/IEmailTemplateReadModelRepository.cs",
-      "line": 4
+      "line": 5
     },
     {
       "name": "IEmailTemplateReadRepository",
@@ -18160,6 +18244,13 @@
       "line": 11
     },
     {
+      "name": "GetActiveEmailTemplateQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Identity/Application/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQueryHandler.cs",
+      "line": 7
+    },
+    {
       "name": "GetEmailTemplateRevisionsQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -18391,6 +18482,13 @@
       "line": 8
     },
     {
+      "name": "GetActiveEmailTemplateQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Identity/Contracts/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQuery.cs",
+      "line": 5
+    },
+    {
       "name": "GetEmailTemplateRevisionsQuery",
       "kind": "record",
       "role": "Query",
@@ -18549,7 +18647,7 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Identity/Infrastructure/Persistence/Admin/EmailTemplateRepository.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "IdentityUserDataPurgeParticipant",
@@ -35302,6 +35400,13 @@
       "interfacePath": "Modules/Identity/Contracts/Authentication/Common/IDelegatedAccessTokenValidator.cs",
       "implementation": "DelegatedAccessTokenValidator",
       "implementationPath": "Modules/Identity/Presentation/Security/DelegatedAccessTokenValidator.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IDiaryFeedbackReceipts",
+      "interfacePath": "Modules/Admin/Application.Abstractions/Common/IDiaryFeedbackReceipts.cs",
+      "implementation": "DiaryFeedbackReceipts",
+      "implementationPath": "Modules/Admin/Infrastructure/Persistence/DiaryFeedbackReceipts.cs",
       "confidence": "naming-convention"
     },
     {

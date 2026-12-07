@@ -16,6 +16,10 @@ import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 import { AdminAuditEntryHttpResponse } from '../model/admin-audit-entry-http-response';
 
+import { AdminDiaryFeedbackConfirmHttpRequest } from '../model/admin-diary-feedback-confirm-http-request';
+
+import { AdminDiaryFeedbackPreviewHttpResponse } from '../model/admin-diary-feedback-preview-http-response';
+
 import { AdminImpersonationSessionHttpResponsePagedHttpResponse } from '../model/admin-impersonation-session-http-response-paged-http-response';
 
 import { AdminImpersonationStartHttpRequest } from '../model/admin-impersonation-start-http-request';
@@ -82,9 +86,15 @@ export interface GetAdminUsersRequestParams {
         | 'last-login-desc'
         | 'last-active-asc'
         | 'last-active-desc';
+    expiredTrialWithoutSubscriptionOnly?: boolean;
 }
 
 export interface GetAdminUsersByIdRequestParams {
+    id: string;
+    version: string;
+}
+
+export interface GetAdminUsersByIdDiaryFeedbackRequestParams {
     id: string;
     version: string;
 }
@@ -153,6 +163,12 @@ export interface PatchAdminUsersByIdPasswordRequestParams {
 export interface PostAdminUsersRequestParams {
     version: string;
     adminUserCreateHttpRequest?: AdminUserCreateHttpRequest;
+}
+
+export interface PostAdminUsersByIdDiaryFeedbackRequestParams {
+    id: string;
+    version: string;
+    adminDiaryFeedbackConfirmHttpRequest?: AdminDiaryFeedbackConfirmHttpRequest;
 }
 
 export interface PostAdminUsersByIdImpersonationRequestParams {
@@ -316,6 +332,7 @@ export class AdminUsersSdk extends BaseService {
         const lastActiveTo = requestParameters?.lastActiveTo;
         const feedbackCandidatesOnly = requestParameters?.feedbackCandidatesOnly;
         const sort = requestParameters?.sort;
+        const expiredTrialWithoutSubscriptionOnly = requestParameters?.expiredTrialWithoutSubscriptionOnly;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -390,6 +407,14 @@ export class AdminUsersSdk extends BaseService {
         );
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Sort', <any>sort, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'ExpiredTrialWithoutSubscriptionOnly',
+            <any>expiredTrialWithoutSubscriptionOnly,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -504,6 +529,87 @@ export class AdminUsersSdk extends BaseService {
         let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/admin/users/${this.configuration.encodeParam({ name: 'id', value: id, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: 'uuid' })}`;
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<AdminUserHttpResponse>('get', `${basePath}${localVarPath}`, {
+            context: localVarHttpContext,
+            responseType: <any>responseType_,
+            ...(withCredentials ? { withCredentials } : {}),
+            headers: localVarHeaders,
+            observe: observe,
+            ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+            reportProgress: reportProgress,
+        });
+    }
+
+    /**
+     * @endpoint get /api/v{version}/admin/users/{id}/diary-feedback
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public getAdminUsersByIdDiaryFeedback(
+        requestParameters: GetAdminUsersByIdDiaryFeedbackRequestParams,
+        observe?: 'body',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<AdminDiaryFeedbackPreviewHttpResponse>;
+    public getAdminUsersByIdDiaryFeedback(
+        requestParameters: GetAdminUsersByIdDiaryFeedbackRequestParams,
+        observe?: 'response',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpResponse<AdminDiaryFeedbackPreviewHttpResponse>>;
+    public getAdminUsersByIdDiaryFeedback(
+        requestParameters: GetAdminUsersByIdDiaryFeedbackRequestParams,
+        observe?: 'events',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpEvent<AdminDiaryFeedbackPreviewHttpResponse>>;
+    public getAdminUsersByIdDiaryFeedback(
+        requestParameters: GetAdminUsersByIdDiaryFeedbackRequestParams,
+        observe: any = 'body',
+        reportProgress: boolean = false,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<any> {
+        const id = requestParameters?.id;
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling getAdminUsersByIdDiaryFeedback.');
+        }
+        const version = requestParameters?.version;
+        if (version === null || version === undefined) {
+            throw new Error('Required parameter version was null or undefined when calling getAdminUsersByIdDiaryFeedback.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (AdminSession) required
+
+        // authentication (Bearer) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('Bearer', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined =
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/admin/users/${this.configuration.encodeParam({ name: 'id', value: id, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: 'uuid' })}/diary-feedback`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<AdminDiaryFeedbackPreviewHttpResponse>('get', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
@@ -1328,6 +1434,96 @@ export class AdminUsersSdk extends BaseService {
         return this.httpClient.request<AdminUserCreationHttpResponse>('post', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: adminUserCreateHttpRequest,
+            responseType: <any>responseType_,
+            ...(withCredentials ? { withCredentials } : {}),
+            headers: localVarHeaders,
+            observe: observe,
+            ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+            reportProgress: reportProgress,
+        });
+    }
+
+    /**
+     * @endpoint post /api/v{version}/admin/users/{id}/diary-feedback
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public postAdminUsersByIdDiaryFeedback(
+        requestParameters: PostAdminUsersByIdDiaryFeedbackRequestParams,
+        observe?: 'body',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<void>;
+    public postAdminUsersByIdDiaryFeedback(
+        requestParameters: PostAdminUsersByIdDiaryFeedbackRequestParams,
+        observe?: 'response',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpResponse<void>>;
+    public postAdminUsersByIdDiaryFeedback(
+        requestParameters: PostAdminUsersByIdDiaryFeedbackRequestParams,
+        observe?: 'events',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpEvent<void>>;
+    public postAdminUsersByIdDiaryFeedback(
+        requestParameters: PostAdminUsersByIdDiaryFeedbackRequestParams,
+        observe: any = 'body',
+        reportProgress: boolean = false,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<any> {
+        const id = requestParameters?.id;
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling postAdminUsersByIdDiaryFeedback.');
+        }
+        const version = requestParameters?.version;
+        if (version === null || version === undefined) {
+            throw new Error('Required parameter version was null or undefined when calling postAdminUsersByIdDiaryFeedback.');
+        }
+        const adminDiaryFeedbackConfirmHttpRequest = requestParameters?.adminDiaryFeedbackConfirmHttpRequest;
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (AdminSession) required
+
+        // authentication (Bearer) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('Bearer', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined =
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        // to determine the Content-Type header
+        const consumes: string[] = ['application/*+json', 'application/json', 'text/json'];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/admin/users/${this.configuration.encodeParam({ name: 'id', value: id, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: 'uuid' })}/diary-feedback`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<any>('post', `${basePath}${localVarPath}`, {
+            context: localVarHttpContext,
+            body: adminDiaryFeedbackConfirmHttpRequest,
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Admin.Domain.Entities;
+using FoodDiary.Modules.Admin.PersistenceModel;
 using FoodDiary.Modules.Users.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,6 +7,11 @@ namespace FoodDiary.Infrastructure.Persistence.Composition;
 
 internal static class AdminCrossModuleRelationships {
     internal static void Configure(ModelBuilder modelBuilder) {
+        modelBuilder.Entity<DiaryFeedbackReceipt>().HasOne<User>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         modelBuilder.Entity<AdminImpersonationSession>().HasOne<User>()
             .WithMany()
             .HasForeignKey(x => x.ActorUserId)

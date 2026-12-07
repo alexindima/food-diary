@@ -1744,7 +1744,8 @@
             "bug_report_received": "Bug acknowledgement",
             "dietologist_invitation": "Dietologist invitation",
             "template_test": "Template test",
-            "subscription_cancellation": "Subscription cancellation"
+            "subscription_cancellation": "Subscription cancellation",
+            "diary_feedback": "Diary feedback request"
         },
         "STATUSES": {
             "pending": "Queued",
@@ -1914,6 +1915,7 @@
             "NEVER_ADDED": "No entries yet"
         },
         "FEEDBACK_CANDIDATES_ONLY": "Feedback email candidates only",
+        "EXPIRED_TRIAL_WITHOUT_SUBSCRIPTION_ONLY": "Expired trial, no active subscription",
         "PROFILE": "Full profile",
         "EDIT": "Edit account",
         "RELATED": "Related records",
@@ -2094,6 +2096,28 @@
         "DATE_INVALID": "Choose a valid date and time in the future.",
         "REASON_INVALID": "Enter a reason for the grant.",
         "SAVE_ERROR": "Could not update manual Premium. Please try again."
+    },
+    "ADMIN_DIARY_FEEDBACK": {
+        "ACTION": "Request diary feedback",
+        "TITLE": "Review diary feedback email",
+        "RECIPIENT": "To",
+        "LANGUAGE": "Language",
+        "SUBJECT": "Subject",
+        "HTML_VERSION": "Formatted email preview",
+        "CONFIRM": "Confirm and send",
+        "SENDING": "Queueing email",
+        "CLOSE": "Close",
+        "QUEUED": "Feedback email queued",
+        "RECIPIENT_UNAVAILABLE": "This account needs to be active and have a confirmed email address.",
+        "TEMPLATE_UNAVAILABLE": "There is no active feedback email template in the recipient's language.",
+        "PREVIEW_FAILED": "Could not load the email preview.",
+        "RETRY": "Try again",
+        "CHANGED": "The email or recipient changed. Review the current preview before confirming.",
+        "QUEUE_FAILED": "Could not queue the email. You can try again.",
+        "LANGUAGES": {
+            "en": "English",
+            "ru": "Русский"
+        }
     },
     "ADMIN_NOTIFICATION": {
         "TITLE": "Test notification",

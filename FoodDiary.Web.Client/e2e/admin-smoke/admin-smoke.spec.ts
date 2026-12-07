@@ -9,6 +9,80 @@ const HTTP_UNAUTHORIZED = 401;
 const GUIDANCE_MOBILE_WIDTH = 390;
 const GUIDANCE_DESKTOP_WIDTH = 1440;
 const GUIDANCE_TIMEOUT_MS = 120_000;
+const FEEDBACK_TOKEN = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+
+test('reviews a localized diary feedback email before confirming and shows the queued state', async ({ page }) => {
+    const userId = '00000000-0000-4000-8000-000000000105';
+    const recipient = 'feedback-qa@example.com';
+    const subject = 'Как вам было начать вести дневник в FoodDiary?';
+    const text = 'Как вам было вести дневник питания в FoodDiary в первые дни?';
+    const token = FEEDBACK_TOKEN;
+    let confirmations = 0;
+    await authenticateAdminAsync(page, 'en');
+    await page.route('**/api/v1/admin/users/**', async route => {
+        const path = new URL(route.request().url()).pathname;
+        if (path.endsWith('/diary-feedback')) {
+            if (route.request().method() === 'POST') {
+                expect(route.request().postDataJSON()).toEqual({ confirmationToken: token });
+                confirmations++;
+                await route.fulfill({ status: 204 });
+                return;
+            }
+            await route.fulfill(
+                jsonResponse(
+                    confirmations > 0
+                        ? { status: 'queued' }
+                        : {
+                              status: 'ready',
+                              recipient,
+                              language: 'ru',
+                              subject,
+                              htmlBody: `<p>${text}</p>`,
+                              textBody: text,
+                              confirmationToken: token,
+                          },
+                ),
+            );
+            return;
+        }
+        if (path.endsWith(userId)) {
+            await route.fulfill(
+                jsonResponse({
+                    id: userId,
+                    email: recipient,
+                    isActive: true,
+                    isEmailConfirmed: true,
+                    language: 'ru',
+                    createdOnUtc: '2026-01-01T00:00:00Z',
+                    roles: ['User'],
+                }),
+            );
+            return;
+        }
+        await route.fulfill(
+            jsonResponse(path.endsWith('/role-audit') ? [] : { data: [], page: 1, limit: 3, totalItems: 0, totalPages: 0 }),
+        );
+    });
+
+    await page.goto(`/users/${userId}`);
+    const open = page.getByRole('button', { name: 'Request diary feedback' });
+    await open.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText(subject)).toBeVisible();
+    await expect(dialog.locator('p[lang="ru"]')).toHaveText(text);
+    await expect(dialog.getByText(recipient)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(open).toBeFocused();
+    expect(confirmations).toBe(0);
+
+    await open.click();
+    await dialog.getByRole('button', { name: 'Confirm and send' }).click();
+    await expect(dialog.getByRole('status')).toHaveText('Feedback email queued');
+    expect(confirmations).toBe(1);
+    await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
+    await expect(page.getByRole('button', { name: 'Feedback email queued' })).toBeVisible();
+});
 
 test.describe('admin guidance accessibility', () => {
     for (const width of [GUIDANCE_MOBILE_WIDTH, GUIDANCE_DESKTOP_WIDTH]) {

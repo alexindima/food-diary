@@ -1,0 +1,38 @@
+<fd-ui-dialog size="md" [title]="'ADMIN_DIARY_FEEDBACK.TITLE' | translate" [disableClose]="submitting()">
+    @if (draft(); as email) {
+        <dl class="feedback-fields">
+            <dt>{{ 'ADMIN_DIARY_FEEDBACK.RECIPIENT' | translate }}</dt>
+            <dd>{{ email.recipient }}</dd>
+            <dt>{{ 'ADMIN_DIARY_FEEDBACK.LANGUAGE' | translate }}</dt>
+            <dd [attr.lang]="email.language">{{ email.languageLabel | translate }}</dd>
+            <dt>{{ 'ADMIN_DIARY_FEEDBACK.SUBJECT' | translate }}</dt>
+            <dd [attr.lang]="email.language">{{ email.subject }}</dd>
+        </dl>
+        <p class="feedback-text" [attr.lang]="email.language">{{ email.textBody }}</p>
+        <details>
+            <summary>{{ 'ADMIN_DIARY_FEEDBACK.HTML_VERSION' | translate }}</summary>
+            <div class="feedback-body" inert [attr.lang]="email.language" [innerHTML]="email.htmlBody"></div>
+        </details>
+    } @else if (notice(); as message) {
+        <p role="status">{{ message | translate }}</p>
+    }
+    @if (preview.error()) {
+        <fd-ui-button variant="secondary" (click)="preview.reload()">{{ 'ADMIN_DIARY_FEEDBACK.RETRY' | translate }}</fd-ui-button>
+    }
+    @if (failureMessage(); as failure) {
+        <p class="fd-ui-error-text" role="alert">{{ failure | translate }}</p>
+    }
+    <div fdUiDialogFooter class="fd-row fd-wrap fd-justify-end fd-gap-sm">
+        <fd-ui-button
+            variant="secondary"
+            [disabled]="submitting()"
+            [disabledReason]="'ADMIN_DIARY_FEEDBACK.SENDING' | translate"
+            (click)="close()"
+        >
+            {{ 'ADMIN_DIARY_FEEDBACK.CLOSE' | translate }}
+        </fd-ui-button>
+        @if (draft()) {
+            <fd-ui-button [loading]="submitting()" (click)="confirmAsync()">{{ 'ADMIN_DIARY_FEEDBACK.CONFIRM' | translate }}</fd-ui-button>
+        }
+    </div>
+</fd-ui-dialog>

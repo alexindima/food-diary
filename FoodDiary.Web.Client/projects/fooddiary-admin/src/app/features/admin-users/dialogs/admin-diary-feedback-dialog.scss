@@ -1,0 +1,21 @@
+.feedback-fields {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--fd-space-xs) var(--fd-space-md);
+    margin-block: 0 var(--fd-space-md);
+
+    dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+.feedback-body {
+    margin-block: var(--fd-space-md);
+    overflow-wrap: anywhere;
+}
+
+.feedback-text {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}

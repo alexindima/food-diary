@@ -3,6 +3,7 @@ import type { Observable } from 'rxjs';
 
 import type { AdminId } from '../../../shared/models/semantics/admin-meaning';
 import { AdminUsersService } from '../api/admin-users.service';
+import type { AdminDiaryFeedbackPreview } from '../models/admin-diary-feedback';
 import type { AdminTestNotification } from '../models/admin-test-notification';
 import type {
     AdminImpersonationSession,
@@ -46,6 +47,14 @@ export class AdminUsersFacade {
 
     public scheduleTestNotification(userId: AdminId<'user'>, payload: AdminTestNotification): Observable<void> {
         return this.usersService.scheduleTestNotification(userId, payload);
+    }
+
+    public getDiaryFeedbackPreview(userId: AdminId<'user'>): Observable<AdminDiaryFeedbackPreview> {
+        return this.usersService.getDiaryFeedbackPreview(userId);
+    }
+
+    public queueDiaryFeedback(userId: AdminId<'user'>, confirmationToken: string): Observable<void> {
+        return this.usersService.queueDiaryFeedback(userId, confirmationToken);
     }
 
     public getUser(userId: AdminId<'user'>): Observable<AdminUser> {

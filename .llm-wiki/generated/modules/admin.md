@@ -207,6 +207,8 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 
 - `GET /api/v{version:apiVersion}/admin/users`
 - `GET /api/v{version:apiVersion}/admin/users/{id:guid}`
+- `GET /api/v{version:apiVersion}/admin/users/{id:guid}/diary-feedback`
+- `POST /api/v{version:apiVersion}/admin/users/{id:guid}/diary-feedback`
 - `GET /api/v{version:apiVersion}/admin/users/{id:guid}/role-audit`
 - `GET /api/v{version:apiVersion}/admin/users/impersonation-sessions`
 - `GET /api/v{version:apiVersion}/admin/users/login-events`
@@ -220,14 +222,14 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: assembly-isolated
 - Declared owned entities: AdminImpersonationSession
-- Public contract files: 80
+- Public contract files: 81
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 80
-- Interfaces: 17
+- Public contract types: 81
+- Interfaces: 18
 - DTO/read-model/projection types: 25
 - Enums: 3
 - Exported repository-shaped contracts: 5
@@ -256,13 +258,13 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - `interface IAdminUserRoleAuditRepository`
 - `interface IBugAcknowledgementReceipts`
 - `interface IBugAcknowledgementSource`
+- `interface IDiaryFeedbackReceipts`
 - `record AdminAuditRunSummary`
 - `record AdminBillingCancellationReadModel`
 - `record AdminBillingCancellationReasonReadModel`
 - `record AdminBillingCancellationReportReadModel`
 - `record AdminBillingListFilter`
-- `record AdminBillingPaymentReadModel`
-- ... 50 more type(s)
+- ... 51 more type(s)
 
 ## Focused Tests
 
@@ -270,6 +272,7 @@ Test paths below are discovery evidence, not proof that a boundary assertion exe
 
 - [behavioral-or-text-match] `Hosts/tests/FoodDiary.JobManager.Tests/AdminMcpDraftCleanupJobTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminAiPromptWorkbenchIntegrationTests.cs`
+- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminDiaryFeedbackApiTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMailTransportTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMcpConfirmationTransportTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMcpStandaloneOAuthTests.cs`
@@ -297,7 +300,6 @@ Test paths below are discovery evidence, not proof that a boundary assertion exe
 - [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs`
 - [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpReadTests.cs`
 - [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminRegistrationStatsTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminTemplateHistoryTests.cs`
 
 ## Working Rule
 

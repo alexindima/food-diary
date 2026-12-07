@@ -93,7 +93,8 @@ public static class AdminHttpQueryMappings {
                     query.From, query.To, query.Role, query.EmailConfirmed, query.LastLoginFrom, query.LastLoginTo,
                     query.LastActiveFrom, query.LastActiveTo, Sort: ResolveUserSort(query.Sort))
                 : null;
-            return new GetAdminUsersQuery(query.Page, query.Limit, query.Search, ResolveUserStatus(query), filter, query.FeedbackCandidatesOnly);
+            return new GetAdminUsersQuery(query.Page, query.Limit, query.Search, ResolveUserStatus(query), filter, query.FeedbackCandidatesOnly,
+                query.ExpiredTrialWithoutSubscriptionOnly);
         }
     }
 

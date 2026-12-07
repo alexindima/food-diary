@@ -12,6 +12,7 @@ public static class DependencyInjection {
             configuration.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly));
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
         services.AddScoped<IAdminDashboardReadService, AdminDashboardReadService>();
+        services.AddScoped<AdminDiaryFeedbackDrafts>();
         return services;
     }
 }

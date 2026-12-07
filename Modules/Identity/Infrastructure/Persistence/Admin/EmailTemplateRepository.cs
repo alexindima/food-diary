@@ -1,11 +1,22 @@
 using FoodDiary.Modules.Identity.Application.Abstractions.Admin.Common;
 using FoodDiary.Modules.Identity.Contracts.Admin.Models;
+using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Modules.Identity.Domain.Entities.Content;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.Modules.Identity.Infrastructure.Persistence.Admin;
 
 public sealed class EmailTemplateRepository(DbSet<EmailTemplate> emailTemplates, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IEmailTemplateRepository {
+    public async Task<EmailTemplateContent?> GetExactActiveContentAsync(string key, string locale, CancellationToken cancellationToken) {
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+        return await emailTemplates.AsNoTracking()
+            .Where(template => template.Key == key && template.Locale == locale && template.IsActive)
+            .Select(template => new EmailTemplateContent(template.Subject, template.HtmlBody, template.TextBody))
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<EmailTemplateRevisionReadModel>> GetRevisionsAsync(string key, string locale, CancellationToken cancellationToken) {
         if (synchronizeTransactionAsync is not null) {
             await synchronizeTransactionAsync(cancellationToken);

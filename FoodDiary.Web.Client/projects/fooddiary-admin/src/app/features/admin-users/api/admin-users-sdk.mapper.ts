@@ -1,3 +1,4 @@
+import type { AdminDiaryFeedbackPreviewHttpResponse } from '../../../shared/api/sdk/generated/model/admin-diary-feedback-preview-http-response';
 import type { AdminImpersonationSessionHttpResponse } from '../../../shared/api/sdk/generated/model/admin-impersonation-session-http-response';
 import type { AdminImpersonationStartHttpResponse } from '../../../shared/api/sdk/generated/model/admin-impersonation-start-http-response';
 import type { AdminUserCreationHttpResponse } from '../../../shared/api/sdk/generated/model/admin-user-creation-http-response';
@@ -7,7 +8,7 @@ import type { AdminUserLoginEventHttpResponse } from '../../../shared/api/sdk/ge
 import type { AdminUserPremiumAccessHttpResponse } from '../../../shared/api/sdk/generated/model/admin-user-premium-access-http-response';
 import type { AdminUserPremiumGrantHttpResponse } from '../../../shared/api/sdk/generated/model/admin-user-premium-grant-http-response';
 import type { AdminUserRoleAuditEventHttpResponse } from '../../../shared/api/sdk/generated/model/admin-user-role-audit-event-http-response';
-import { requireSdkFields, sdkMaybe } from '../../../shared/api/sdk/sdk-response';
+import { requireSdkFields, sdkEnum, sdkMaybe } from '../../../shared/api/sdk/sdk-response';
 import {
     adminId,
     adminUtcInstant,
@@ -15,6 +16,7 @@ import {
     optionalAdminId,
     optionalAdminUtcInstant,
 } from '../../../shared/models/semantics/admin-meaning';
+import type { AdminDiaryFeedbackPreview } from '../models/admin-diary-feedback';
 import type {
     AdminImpersonationSession,
     AdminImpersonationStart,
@@ -128,4 +130,24 @@ export function adminUserLoginEventFromSdk(response: AdminUserLoginEventHttpResp
 export function adminUserLoginDeviceSummaryFromSdk(response: AdminUserLoginDeviceSummaryHttpResponse): AdminUserLoginDeviceSummary {
     const value = requireSdkFields(response, ['key', 'count', 'lastSeenAtUtc']);
     return { ...value, lastSeenAtUtc: adminUtcInstant(value.lastSeenAtUtc) };
+}
+export function diaryFeedbackPreviewFromSdk(response: AdminDiaryFeedbackPreviewHttpResponse): AdminDiaryFeedbackPreview {
+    if (response.status === 'recipient_unavailable' || response.status === 'queued') {
+        return { status: response.status };
+    }
+    const language = sdkEnum(requireSdkFields(response, ['language']).language, ['en', 'ru'] as const);
+    if (response.status === 'template_unavailable') {
+        return { status: response.status, language };
+    }
+    if (response.status === 'ready') {
+        const { recipient, subject, htmlBody, textBody, confirmationToken } = requireSdkFields(response, [
+            'recipient',
+            'subject',
+            'htmlBody',
+            'textBody',
+            'confirmationToken',
+        ]);
+        return { status: response.status, language, recipient, subject, htmlBody, textBody, confirmationToken };
+    }
+    throw new Error('Unknown diary feedback preview status.');
 }

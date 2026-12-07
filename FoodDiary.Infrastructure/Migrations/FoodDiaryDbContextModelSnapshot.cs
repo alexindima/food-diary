@@ -15,11 +15,13 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
+        public override string LastMigrationId => "20261207115543_AddDiaryFeedbackEmail";
+
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "11.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
@@ -306,6 +308,19 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasKey("InboxId");
 
                     b.ToTable("BugAcknowledgementReceipts", (string)null);
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.Admin.PersistenceModel.DiaryFeedbackReceipt", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("QueuedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("DiaryFeedbackReceipts", (string)null);
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Ai.Domain.Entities.AiPromptTemplate", b =>
@@ -5821,6 +5836,15 @@ namespace FoodDiary.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.Admin.PersistenceModel.DiaryFeedbackReceipt", b =>
+                {
+                    b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Ai.Domain.Entities.AiPromptTemplate", b =>

@@ -10,10 +10,10 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 34,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 118,
+    "selectorUnreferencedComponents": 119,
     "routedStandaloneComponents": 76,
-    "componentsWithoutDirectSpecs": 131,
-    "criticalSymbolsWithoutTestReferences": 46,
+    "componentsWithoutDirectSpecs": 132,
+    "criticalSymbolsWithoutTestReferences": 49,
     "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
@@ -939,6 +939,14 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/dialogs/admin-moderation-action-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/dialogs/admin-moderation-action-dialog.html",
       "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/dialogs/admin-moderation-action-dialog.spec.ts"
+    },
+    {
+      "class": "AdminDiaryFeedbackDialogComponent",
+      "selector": "fd-admin-diary-feedback-dialog",
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.html",
+      "specPath": null
     },
     {
       "class": "AdminLoginActivityCellComponent",
@@ -2263,6 +2271,19 @@
           "type": "string"
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "AdminDiaryFeedbackDialogComponent",
+      "selector": "fd-admin-diary-feedback-dialog",
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
       "specPath": null
     },
     {
@@ -6101,6 +6122,16 @@
       "coveredThrough": []
     },
     {
+      "name": "QueueAdminDiaryFeedbackCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommandHandler.cs",
+      "line": 13,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "RequestTelegramBackupEmailCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Authentication/Commands/RequestTelegramBackupEmail/RequestTelegramBackupEmailCommandHandler.cs",
@@ -6211,6 +6242,16 @@
       "coveredThrough": []
     },
     {
+      "name": "GetActiveEmailTemplateQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Identity/Application/Email/Queries/GetActiveEmailTemplate/GetActiveEmailTemplateQueryHandler.cs",
+      "line": 7,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "GetAdminAiPromptScenariosQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminAiPromptScenarios/GetAdminAiPromptScenariosQueryHandler.cs",
@@ -6234,6 +6275,16 @@
       "name": "GetAdminDailyAdvicesQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminDailyAdvices/GetAdminDailyAdvicesQueryHandler.cs",
+      "line": 10,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
+      "name": "GetAdminDiaryFeedbackPreviewQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminDiaryFeedbackPreview/GetAdminDiaryFeedbackPreviewQueryHandler.cs",
       "line": 10,
       "testReferenceCount": 0,
       "testReferences": [],

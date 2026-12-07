@@ -29,7 +29,8 @@ public sealed record GetAdminUsersHttpQuery(
         GetAdminUsersHttpQuery.RegisteredAscending, GetAdminUsersHttpQuery.RegisteredDescending,
         GetAdminUsersHttpQuery.LastLoginAscending, GetAdminUsersHttpQuery.LastLoginDescending,
         GetAdminUsersHttpQuery.LastActiveAscending, GetAdminUsersHttpQuery.LastActiveDescending)]
-    string? Sort = null) {
+    string? Sort = null,
+    bool ExpiredTrialWithoutSubscriptionOnly = false) {
     internal const string EmailAscending = "email-asc";
     internal const string EmailDescending = "email-desc";
     internal const string RegisteredAscending = "registered-asc";

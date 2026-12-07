@@ -885,6 +885,13 @@
               "Type": "boolean"
             },
             {
+              "Name": "ExpiredTrialWithoutSubscriptionOnly",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
+            },
+            {
               "Name": "FeedbackCandidatesOnly",
               "Location": "query",
               "Required": false,

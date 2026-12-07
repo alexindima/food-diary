@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 529,
-    "componentsWithoutDirectSpecs": 131,
-    "inputs": 1926,
+    "components": 530,
+    "componentsWithoutDirectSpecs": 132,
+    "inputs": 1927,
     "outputs": 580,
-    "apiCalls": 335,
-    "templatesWithTranslations": 392,
-    "translationKeys": 2514,
-    "consumerEdges": 1389,
+    "apiCalls": 337,
+    "templatesWithTranslations": 393,
+    "translationKeys": 2524,
+    "consumerEdges": 1391,
     "consumedComponents": 334,
-    "unconsumedComponents": 194
+    "unconsumedComponents": 195
   },
   "components": [
     {
@@ -1685,6 +1685,19 @@
       "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-template-history/components/admin-template-history.spec.ts"
     },
     {
+      "class": "AdminDiaryFeedbackDialogComponent",
+      "selector": "fd-admin-diary-feedback-dialog",
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "AdminImpersonationSessionsPageComponent",
       "selector": "fd-admin-impersonation-sessions-page",
       "feature": "admin-users",
@@ -2130,6 +2143,11 @@
         },
         {
           "name": "feedbackCandidatesOnly",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "expiredTrialWithoutSubscriptionOnly",
           "type": "",
           "required": false
         },
@@ -20192,7 +20210,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 50,
+      "line": 56,
       "publicMethod": "createUser",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20204,7 +20222,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 75,
+      "line": 81,
       "publicMethod": "getUsers",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20216,7 +20234,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 99,
+      "line": 106,
       "publicMethod": "updateUser",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20228,7 +20246,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/password",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 105,
+      "line": 112,
       "publicMethod": "setPassword",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20240,7 +20258,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 113,
+      "line": 120,
       "publicMethod": "getUser",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20252,7 +20270,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/premium-grant",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 117,
+      "line": 124,
       "publicMethod": "getPremiumGrant",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20264,7 +20282,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/premium-grant",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 123,
+      "line": 130,
       "publicMethod": "setPremiumGrant",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20276,7 +20294,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/premium-grant",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 129,
+      "line": 136,
       "publicMethod": "revokePremiumGrant",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20288,7 +20306,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/notifications/test",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 140,
+      "line": 147,
       "publicMethod": "scheduleTestNotification",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20298,9 +20316,33 @@
       "feature": "admin-users",
       "method": "GET",
       "responseType": null,
+      "urlExpression": "/api/v{version}/admin/users/{id}/diary-feedback",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
+      "line": 158,
+      "publicMethod": "getDiaryFeedbackPreview",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
+      "resolvedUrlExpression": "/api/v{version}/admin/users/{id}/diary-feedback"
+    },
+    {
+      "feature": "admin-users",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/admin/users/{id}/diary-feedback",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
+      "line": 164,
+      "publicMethod": "queueDiaryFeedback",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
+      "resolvedUrlExpression": "/api/v{version}/admin/users/{id}/diary-feedback"
+    },
+    {
+      "feature": "admin-users",
+      "method": "GET",
+      "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/role-audit",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 152,
+      "line": 173,
       "publicMethod": "getUserRoleAudit",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20312,7 +20354,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/{id}/impersonation",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 158,
+      "line": 179,
       "publicMethod": "startImpersonation",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20324,7 +20366,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/impersonation-sessions",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 175,
+      "line": 196,
       "publicMethod": "getImpersonationSessions",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20336,7 +20378,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/login-events",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 202,
+      "line": 223,
       "publicMethod": "getLoginEvents",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20348,7 +20390,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/users/login-summary",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/api/admin-users.service.ts",
-      "line": 222,
+      "line": 243,
       "publicMethod": "getLoginSummary",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/users`",
@@ -20394,18 +20436,6 @@
       "feature": "auth",
       "method": "POST",
       "responseType": null,
-      "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link",
-      "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
-      "line": 41,
-      "publicMethod": "beginMiniApp",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
-      "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link"
-    },
-    {
-      "feature": "auth",
-      "method": "POST",
-      "responseType": null,
       "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin",
       "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
       "line": 41,
@@ -20413,6 +20443,18 @@
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
       "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin"
+    },
+    {
+      "feature": "auth",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
+      "line": 41,
+      "publicMethod": "beginMiniApp",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
+      "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link"
     },
     {
       "feature": "auth",
@@ -24307,6 +24349,21 @@
     },
     {
       "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.html",
+      "keys": [
+        "ADMIN_DIARY_FEEDBACK.CLOSE",
+        "ADMIN_DIARY_FEEDBACK.CONFIRM",
+        "ADMIN_DIARY_FEEDBACK.HTML_VERSION",
+        "ADMIN_DIARY_FEEDBACK.LANGUAGE",
+        "ADMIN_DIARY_FEEDBACK.RECIPIENT",
+        "ADMIN_DIARY_FEEDBACK.RETRY",
+        "ADMIN_DIARY_FEEDBACK.SENDING",
+        "ADMIN_DIARY_FEEDBACK.SUBJECT",
+        "ADMIN_DIARY_FEEDBACK.TITLE"
+      ]
+    },
+    {
+      "feature": "admin-users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-create-dialog.html",
       "keys": [
         "ADMIN_USER.CONFIRMED",
@@ -24474,6 +24531,7 @@
         "ADMIN_USER.ACTIVE_FROM",
         "ADMIN_USER.ACTIVE_TO",
         "ADMIN_USER.CONFIRMED",
+        "ADMIN_USER.EXPIRED_TRIAL_WITHOUT_SUBSCRIPTION_ONLY",
         "ADMIN_USER.FEEDBACK_CANDIDATES_ONLY",
         "ADMIN_USER.LIST.ACTIVE",
         "ADMIN_USER.LIST.CREATE",
@@ -32737,6 +32795,21 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "admin-users",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "disabled",
+        "disabledReason",
+        "loading",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "admin-users",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-create-dialog.html",
       "occurrences": 3,
       "inputsUsed": [
@@ -32837,7 +32910,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "admin-users",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-user-page.html",
-      "occurrences": 4,
+      "occurrences": 5,
       "inputsUsed": [
         "disabled",
         "disabledReason",
@@ -37557,7 +37630,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
       "consumerFeature": "admin-users",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "checked",
         "label"
@@ -38089,6 +38162,20 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
       "consumerFeature": "admin-moderation",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/dialogs/admin-moderation-action-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "disableClose",
+        "size",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogComponent",
+      "selector": "fd-ui-dialog",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
+      "consumerFeature": "admin-users",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
         "disableClose",
