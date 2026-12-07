@@ -1720,7 +1720,8 @@ async function renderMiniAppBackupEmailProfileAsync(): Promise<{
 }
 
 async function expectMiniAppBackupEmailRequestAsync(http: HttpTestingController): Promise<TestRequest> {
-    const backup = await vi.waitFor(() => http.expectOne({ method: 'POST', url: `${environment.apiUrls.auth}/telegram/backup-email` }));
+    await vi.dynamicImportSettled();
+    const backup = http.expectOne({ method: 'POST', url: `${environment.apiUrls.auth}/telegram/backup-email` });
     expect(backup.request.body).toEqual({ email: MINI_APP_BACKUP_EMAIL, initData: MINI_APP_INIT_DATA });
     return backup;
 }
