@@ -3,8 +3,8 @@
   "summary": {
     "contracts": 1471,
     "ambiguousContracts": 34,
-    "consumerEdges": 12046,
-    "productionConsumerEdges": 6701,
+    "consumerEdges": 12049,
+    "productionConsumerEdges": 6704,
     "testConsumerEdges": 5345,
     "consumedContracts": 1471,
     "unconsumedContracts": 0
@@ -27556,7 +27556,20 @@
         "Modules/Admin/Presentation/Requests/AdminDiaryFeedbackConfirmHttpRequest.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminUsersController.cs",
+      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminUserDiaryFeedbackController.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "AdminDiaryFeedbackConfirmHttpRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Presentation/Requests/AdminDiaryFeedbackConfirmHttpRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Presentation/Mappings/AdminDiaryFeedbackHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -27569,9 +27582,22 @@
         "Modules/Admin/Presentation/Responses/AdminDiaryFeedbackPreviewHttpResponse.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminUsersController.cs",
+      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminUserDiaryFeedbackController.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 1
+    },
+    {
+      "contract": "AdminDiaryFeedbackPreviewHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Presentation/Responses/AdminDiaryFeedbackPreviewHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Presentation/Mappings/AdminDiaryFeedbackHttpMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "AdminEmailTemplateHttpResponse",
@@ -48866,7 +48892,7 @@
         "Modules/Admin/Application/Queries/GetAdminDiaryFeedbackPreview/GetAdminDiaryFeedbackPreviewQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminUsersController.cs",
+      "consumerPath": "Modules/Admin/Presentation/Mappings/AdminDiaryFeedbackHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -128406,6 +128432,19 @@
         "Shared/FoodDiary.Mediator/ISender.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminUserDiaryFeedbackController.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Presentation/Controllers/AdminUserPasswordController.cs",
       "isTest": false,
       "referenceCount": 1
@@ -160156,7 +160195,7 @@
         "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminUsersController.cs",
+      "consumerPath": "Modules/Admin/Presentation/Mappings/AdminDiaryFeedbackHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },

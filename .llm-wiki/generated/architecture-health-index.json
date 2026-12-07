@@ -13,7 +13,7 @@
     "selectorUnreferencedComponents": 119,
     "routedStandaloneComponents": 76,
     "componentsWithoutDirectSpecs": 131,
-    "criticalSymbolsWithoutTestReferences": 49,
+    "criticalSymbolsWithoutTestReferences": 50,
     "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
@@ -6153,6 +6153,16 @@
       "role": "Controller",
       "path": "Modules/Admin/Presentation/Controllers/AdminDailyAdvicesController.cs",
       "line": 20,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
+      "name": "AdminUserDiaryFeedbackController",
+      "role": "Controller",
+      "path": "Modules/Admin/Presentation/Controllers/AdminUserDiaryFeedbackController.cs",
+      "line": 17,
       "testReferenceCount": 0,
       "testReferences": [],
       "coverageKind": "none",

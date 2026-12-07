@@ -187,6 +187,13 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUserCreationController.cs`
 
 - `POST /api/v{version:apiVersion}/admin/users`
 
+### AdminUserDiaryFeedbackController
+
+Source: `Modules/Admin/Presentation/Controllers/AdminUserDiaryFeedbackController.cs`
+
+- `GET /api/v{version:apiVersion}/admin/users/{id:guid}/diary-feedback`
+- `POST /api/v{version:apiVersion}/admin/users/{id:guid}/diary-feedback`
+
 ### AdminUserPasswordController
 
 Source: `Modules/Admin/Presentation/Controllers/AdminUserPasswordController.cs`
@@ -207,8 +214,6 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 
 - `GET /api/v{version:apiVersion}/admin/users`
 - `GET /api/v{version:apiVersion}/admin/users/{id:guid}`
-- `GET /api/v{version:apiVersion}/admin/users/{id:guid}/diary-feedback`
-- `POST /api/v{version:apiVersion}/admin/users/{id:guid}/diary-feedback`
 - `GET /api/v{version:apiVersion}/admin/users/{id:guid}/role-audit`
 - `GET /api/v{version:apiVersion}/admin/users/impersonation-sessions`
 - `GET /api/v{version:apiVersion}/admin/users/login-events`

@@ -19,7 +19,7 @@
     "applicationModules": 0,
     "extractedApplicationModules": 34,
     "backendBusinessModules": 34,
-    "controllers": 117,
+    "controllers": 118,
     "endpoints": 395,
     "agentGuides": 298,
     "documentationPages": 255
@@ -15613,6 +15613,23 @@
         ]
       },
       {
+        "name": "AdminUserDiaryFeedbackController",
+        "path": "Modules/Admin/Presentation/Controllers/AdminUserDiaryFeedbackController.cs",
+        "routePrefix": "api/v{version:apiVersion}/admin/users/{id:guid}/diary-feedback",
+        "endpoints": [
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/admin/users/{id:guid}/diary-feedback",
+            "line": 18
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/admin/users/{id:guid}/diary-feedback",
+            "line": 26
+          }
+        ]
+      },
+      {
         "name": "AdminUserPasswordController",
         "path": "Modules/Admin/Presentation/Controllers/AdminUserPasswordController.cs",
         "routePrefix": "api/v{version:apiVersion}/admin/users/{id:guid}/password",
@@ -15654,52 +15671,42 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/users",
-            "line": 20
+            "line": 18
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/users/{id:guid}",
-            "line": 26
-          },
-          {
-            "verb": "GET",
-            "route": "/api/v{version:apiVersion}/admin/users/{id:guid}/diary-feedback",
-            "line": 33
-          },
-          {
-            "verb": "POST",
-            "route": "/api/v{version:apiVersion}/admin/users/{id:guid}/diary-feedback",
-            "line": 42
+            "line": 24
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/users/{id:guid}/role-audit",
-            "line": 50
+            "line": 31
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/users/impersonation-sessions",
-            "line": 57
+            "line": 38
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/users/login-events",
-            "line": 63
+            "line": 44
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/users/login-summary",
-            "line": 69
+            "line": 50
           },
           {
             "verb": "PATCH",
             "route": "/api/v{version:apiVersion}/admin/users/{id:guid}",
-            "line": 75
+            "line": 56
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/admin/users/{id:guid}/impersonation",
-            "line": 85
+            "line": 66
           }
         ]
       },

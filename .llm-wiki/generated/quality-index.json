@@ -5,12 +5,12 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7284,
+    "productionFiles": 7286,
     "wikiToolFiles": 227,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1081,
+    "criticalSymbols": 1082,
     "criticalSymbolsWithTestReferences": 1032,
-    "criticalSymbolsWithoutTestReferences": 49,
+    "criticalSymbolsWithoutTestReferences": 50,
     "debtMarkers": 12
   },
   "hotspots": [
@@ -24849,6 +24849,14 @@
       "structuralRiskScore": 2.52
     },
     {
+      "path": "Modules/Admin/Presentation/Controllers/AdminUserDiaryFeedbackController.cs",
+      "nonBlankLines": 30,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 1,
+      "structuralRiskScore": 7.6
+    },
+    {
       "path": "Modules/Admin/Presentation/Controllers/AdminUserPasswordController.cs",
       "nonBlankLines": 24,
       "decisionPoints": 0,
@@ -24866,11 +24874,11 @@
     },
     {
       "path": "Modules/Admin/Presentation/Controllers/AdminUsersController.cs",
-      "nonBlankLines": 91,
+      "nonBlankLines": 74,
       "decisionPoints": 0,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.82
+      "structuralRiskScore": 3.48
     },
     {
       "path": "Modules/Admin/Presentation/Extensions/AdminMcpConfirmationEndpoints.cs",
@@ -24975,6 +24983,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.36
+    },
+    {
+      "path": "Modules/Admin/Presentation/Mappings/AdminDiaryFeedbackHttpMappings.cs",
+      "nonBlankLines": 13,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.26
     },
     {
       "path": "Modules/Admin/Presentation/Mappings/AdminHttpMappings.cs",
@@ -62690,6 +62706,16 @@
       "coveredThrough": []
     },
     {
+      "name": "AdminUserDiaryFeedbackController",
+      "role": "Controller",
+      "path": "Modules/Admin/Presentation/Controllers/AdminUserDiaryFeedbackController.cs",
+      "line": 17,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "AdminUserPasswordController",
       "role": "Controller",
       "path": "Modules/Admin/Presentation/Controllers/AdminUserPasswordController.cs",
@@ -62715,7 +62741,7 @@
       "name": "AdminUsersController",
       "role": "Controller",
       "path": "Modules/Admin/Presentation/Controllers/AdminUsersController.cs",
-      "line": 19,
+      "line": 17,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminControllersCoverageTests.cs",

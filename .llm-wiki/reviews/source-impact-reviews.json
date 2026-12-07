@@ -466,8 +466,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "faa86f21bcd92223a1d57ba7aa6b0421d37c7c859178411717a112e53b099914",
-          "reviewReason": "The generated index now links AdminDiaryFeedbackDialogComponent to its direct spec. The account page, HTTP adapter and dialog tests verify confirmation states and the admin coverage command passes at 100 percent. No production project dependency changed."
+          "sha256": "ff621d98b568915999ca6a3d06fb6f28160be6fda6bb8ddf387fee6b584688c5",
+          "reviewReason": "The diary feedback controller contains two actions and delegates API conversion to the presentation mapping. All 361 presentation tests passed and there are no new project dependencies."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
@@ -490,10 +490,10 @@
           "reviewReason": "The matrix records the direct Admin Presentation reference to Identity Contracts used for login activity. The regenerated index records the Admin table selectors as investigation candidates and reports zero dependency violations. The existing review procedure applies to both changes."
         }
       ],
-      "reason": "The generated index now links AdminDiaryFeedbackDialogComponent to its direct spec. The account page, HTTP adapter and dialog tests verify confirmation states and the admin coverage command passes at 100 percent. No production project dependency changed.",
+      "reason": "The diary feedback controller contains two actions and delegates API conversion to the presentation mapping. All 361 presentation tests passed and there are no new project dependencies.",
       "baseRef": "origin/master",
-      "gitHead": "308bf8f882e79de74bc0b1c30aece1beae9471b6",
-      "reviewedAtUtc": "2026-12-07T12:59:37.5719257Z"
+      "gitHead": "a08d08948719f61929a303f35acab4906b494ce3",
+      "reviewedAtUtc": "2026-12-07T13:12:45.0796712Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1605,8 +1605,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "9a11c3bf6f529737da4c3583987877f53f10f61d766e5666bf58fb51a890a26a",
-          "reviewReason": "The topology diff refreshes the source fingerprint and file count. The Admin operation reuses the application outbox worker and MailRelay. Existing service topology and background registrations are preserved."
+          "sha256": "68504ddd7a73c0b57c9c04a0da28d82059d1879757bd3d00594d582a51f7b3ea",
+          "reviewReason": "The topology index changes only source freshness metadata for the split. The existing deployed services and background worker topology are preserved."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1614,10 +1614,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "The topology diff refreshes the source fingerprint and file count. The Admin operation reuses the application outbox worker and MailRelay. Existing service topology and background registrations are preserved.",
+      "reason": "The topology index changes only source freshness metadata for the split. The existing deployed services and background worker topology are preserved.",
       "baseRef": "origin/master",
-      "gitHead": "fba132f25f59e82ab20fa6f82686a73b64804117",
-      "reviewedAtUtc": "2026-12-07T12:47:33.6577924Z"
+      "gitHead": "a08d08948719f61929a303f35acab4906b494ce3",
+      "reviewedAtUtc": "2026-12-07T13:12:50.2576145Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1967,14 +1967,14 @@
         },
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "21860bd21c126a4eba9929107dc9b83da158efb99b668b26cc49d87c35f7ba0b",
-          "reviewReason": "The repository catalog adds the two Admin feedback operations and accounts for their controller line shifts. Query ranking, the catalog schema, and its reader contract are preserved."
+          "sha256": "84315bff3b29e3aaeaeac726e3136bfb176e365f5edc31cee7cef0d8e8e827dc",
+          "reviewReason": "The same two diary-feedback operations now point to AdminUserDiaryFeedbackController in the repository catalog. The catalog query contract is preserved."
         }
       ],
-      "reason": "The repository catalog adds the two Admin feedback operations and accounts for their controller line shifts. Query ranking, the catalog schema, and its reader contract are preserved.",
+      "reason": "The same two diary-feedback operations now point to AdminUserDiaryFeedbackController in the repository catalog. The catalog query contract is preserved.",
       "baseRef": "origin/master",
-      "gitHead": "fba132f25f59e82ab20fa6f82686a73b64804117",
-      "reviewedAtUtc": "2026-12-07T12:47:19.4822912Z"
+      "gitHead": "a08d08948719f61929a303f35acab4906b494ce3",
+      "reviewedAtUtc": "2026-12-07T13:12:48.1376355Z"
     },
     {
       "pageId": "workflow.review-diff",
