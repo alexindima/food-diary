@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { isActive, NavigationCancel, NavigationEnd, NavigationError, Router } from '@angular/router';
+import { ChildrenOutletContexts, isActive, NavigationCancel, NavigationEnd, NavigationError, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiConfirmDialogComponent } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
 import { type FdUiDialogConfig, FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -16,6 +16,7 @@ import { AuthService } from '../../services/auth.service';
 import { UnsavedChangesService } from '../../services/unsaved-changes.service';
 import { NotificationService } from '../../shared/notifications/notification.service';
 import { BrowserWindowService } from '../../shared/platform/browser-window.service';
+import { confirmRoutedEditorDepartureAsync } from '../app-lib/routed-editor-departure';
 import { AdminPanelLauncherService } from './admin-panel-launcher.service';
 import { SidebarFacade } from './sidebar.facade';
 import { SidebarDesktopComponent } from './sidebar-desktop/sidebar-desktop';
@@ -54,6 +55,7 @@ export class SidebarComponent {
     private readonly unsavedChangesService = inject(UnsavedChangesService);
     private readonly notificationService = inject(NotificationService);
     private readonly router = inject(Router);
+    private readonly outletContexts = inject(ChildrenOutletContexts);
     private readonly mobileViewportQuery = inject(SIDEBAR_MOBILE_VIEWPORT_QUERY);
 
     protected isAuthenticated = this.authService.isAuthenticated;
@@ -253,8 +255,7 @@ export class SidebarComponent {
             return;
         }
 
-        const canLogout = await this.confirmUnsavedChangesAsync();
-        if (!canLogout) {
+        if (!(await confirmRoutedEditorDepartureAsync(this.outletContexts)) || !(await this.confirmUnsavedChangesAsync())) {
             return;
         }
 

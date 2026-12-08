@@ -49,8 +49,8 @@ import { PushNotificationReadSyncService } from '../shared/notifications/push-no
 import { BrowserWindowService } from '../shared/platform/browser-window.service';
 import { PwaInstallPromotionService } from '../shared/service-worker/pwa-install-promotion.service';
 import { ThemeService } from '../shared/theme/theme.service';
-import { confirmRoutedEditorsReloadAsync } from './app-lib/app-reload.utils';
 import { parseRouteSeoData } from './app-lib/app-seo-data.utils';
+import { confirmRoutedEditorDepartureAsync } from './app-lib/routed-editor-departure';
 import { SidebarComponent } from './sidebar/sidebar';
 
 const SESSION_ROUTE_PENDING_CLASS = 'fd-session-route-pending';
@@ -118,7 +118,7 @@ export class AppComponent {
         return path === '/' || path === '/dashboard';
     });
     protected readonly confirmAppReloadAsync = async (): Promise<boolean> => {
-        return confirmRoutedEditorsReloadAsync(this.outletContexts);
+        return confirmRoutedEditorDepartureAsync(this.outletContexts);
     };
     protected readonly showInstallPromotion = computed(
         () =>

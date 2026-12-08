@@ -5,7 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { UnsavedEditor } from '../../shared/forms/unsaved-editor';
-import { confirmRoutedEditorsReloadAsync } from './app-reload.utils';
+import { confirmRoutedEditorDepartureAsync } from './routed-editor-departure';
 
 @Component({
     selector: 'fd-test-reload-container',
@@ -20,7 +20,7 @@ class ReloadEditorComponent implements UnsavedEditor {
     public readonly canLeaveAsync = vi.fn<() => Promise<boolean>>().mockResolvedValue(false);
 }
 
-describe('confirmRoutedEditorsReloadAsync', () => {
+describe('confirmRoutedEditorDepartureAsync', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
@@ -45,12 +45,12 @@ describe('confirmRoutedEditorsReloadAsync', () => {
         }
         page.canLeaveAsync.mockResolvedValue(allowed);
 
-        expect(await confirmRoutedEditorsReloadAsync(contexts)).toBe(allowed);
+        expect(await confirmRoutedEditorDepartureAsync(contexts)).toBe(allowed);
         expect(page.canLeaveAsync).toHaveBeenCalledOnce();
     });
 
     it('allows reloading ordinary pages without an editor contract', async () => {
         await RouterTestingHarness.create('/plain');
-        expect(await confirmRoutedEditorsReloadAsync(TestBed.inject(ChildrenOutletContexts))).toBe(true);
+        expect(await confirmRoutedEditorDepartureAsync(TestBed.inject(ChildrenOutletContexts))).toBe(true);
     });
 });

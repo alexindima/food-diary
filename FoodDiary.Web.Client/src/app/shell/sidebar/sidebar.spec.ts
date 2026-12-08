@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -19,6 +20,11 @@ import type { DesktopSectionId, MobileSheetId, SidebarActionItem, SidebarRouteIt
 
 @Component({ template: '', changeDetection: ChangeDetectionStrategy.OnPush })
 class SidebarRouteStubComponent {}
+
+@Component({ template: 'Draft', changeDetection: ChangeDetectionStrategy.OnPush })
+class SidebarEditorStubComponent {
+    public readonly canLeaveAsync = vi.fn<() => Promise<boolean>>().mockResolvedValue(false);
+}
 
 type SidebarHarness = {
     closeMobileMenus: () => void;
@@ -125,6 +131,21 @@ describe('SidebarComponent mobile behavior', () => {
 describe('SidebarComponent logout behavior', () => {
     beforeEach(setupSidebarTestEnvironment);
     afterEach(cleanupSidebarTestEnvironment);
+
+    it.each([false, true])('honors the active routed editor decision before ending the session: %s', async allowed => {
+        const { authService, component, dialogService, unsavedHandler } = createComponent();
+        const routerHarness = await RouterTestingHarness.create();
+        const editor = await routerHarness.navigateByUrl('/editor', SidebarEditorStubComponent);
+        const sidebar = component as unknown as SidebarHarness;
+        unsavedHandler.hasChanges.mockReturnValue(false);
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of(true) });
+        editor.canLeaveAsync.mockResolvedValue(allowed);
+
+        await sidebar.logoutAsync();
+
+        expect(editor.canLeaveAsync).toHaveBeenCalledOnce();
+        expect(authService.onLogoutAsync).toHaveBeenCalledTimes(allowed ? 1 : 0);
+    });
 
     it('does not logout when unsaved changes confirmation is cancelled', async () => {
         const { authService, component, dialogService } = createComponent();
@@ -284,7 +305,10 @@ function createComponent(options: SidebarViewportOptions = {}): {
             { provide: FdUiDialogService, useValue: dialogService },
             { provide: FdUiToastService, useValue: toastService },
             { provide: TranslateService, useValue: { instant: (key: string): string => key } },
-            provideRouter([{ path: '**', component: SidebarRouteStubComponent }]),
+            provideRouter([
+                { path: 'editor', component: SidebarEditorStubComponent },
+                { path: '**', component: SidebarRouteStubComponent },
+            ]),
             { provide: SIDEBAR_MOBILE_VIEWPORT_QUERY, useValue: '(max-width: 767px)' },
         ],
     });
