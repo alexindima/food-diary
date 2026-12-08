@@ -17,7 +17,7 @@ import { LocalizedTourDefinitionService } from '../../../../shared/tours/localiz
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { buildLessonListItems, buildLessonProgress } from '../../lib/lesson-view.mapper';
 import { LessonListFacade } from '../../lib/list/lesson-list.facade';
-import { readLessonListQuery } from '../../lib/list/lesson-list-query';
+import { readLessonListQuery, writeLessonListQuery } from '../../lib/list/lesson-list-query';
 import { LESSON_LIST_QUERY_STATE } from '../../lib/list/lesson-list-query-state';
 import { LessonListRouteStateFacade } from '../../lib/list/lesson-list-route-state.facade';
 import { LessonsListFiltersComponent } from './lessons-list-sections/lessons-list-filters/lessons-list-filters';
@@ -64,6 +64,7 @@ export class LessonsListPageComponent {
     public readonly sort = input(undefined, { transform: firstQueryValue });
 
     private readonly router = inject(Router);
+    private readonly routeState = inject(LessonListRouteStateFacade);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly translateService = inject(TranslateService);
@@ -115,7 +116,7 @@ export class LessonsListPageComponent {
                 }),
             ),
         );
-        inject(LessonListRouteStateFacade).bind(routeQuery);
+        this.routeState.bind(routeQuery);
     }
 
     protected filterByCategory(category: string | null): void {
@@ -139,7 +140,7 @@ export class LessonsListPageComponent {
     }
 
     protected openLesson(id: LessonId): void {
-        void this.router.navigate(['/lessons', id]);
+        void this.router.navigate(['/lessons', id], { queryParams: writeLessonListQuery(this.routeState.current()) });
     }
 
     protected startLessonsListTour(force = true): void {

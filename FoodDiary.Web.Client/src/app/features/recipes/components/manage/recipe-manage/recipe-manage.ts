@@ -423,13 +423,8 @@ export class RecipeManageComponent implements UnsavedEditor {
 
         this.recipeSignalForm().markAsTouched();
         this.stepsTouched.set(true);
-
-        if (this.nutritionFormManager.hasInvalidSubmittedMacros()) {
-            return;
-        }
-
-        if (this.recipeSignalForm().invalid() || !this.areStepsValid()) {
-            this.recipeManageFacade.setGlobalError('FORM_ERRORS.UNKNOWN');
+        if (this.nutritionFormManager.hasInvalidSubmittedMacros() || this.recipeSignalForm().invalid() || !this.areStepsValid()) {
+            this.recipeManageFacade.clearGlobalError();
             return;
         }
 

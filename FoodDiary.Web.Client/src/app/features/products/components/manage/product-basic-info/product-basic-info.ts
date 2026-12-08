@@ -4,7 +4,12 @@ import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiAutocompleteComponent, type FdUiAutocompleteOption } from 'fd-ui-kit/autocomplete/fd-ui-autocomplete';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
-import { FD_VALIDATION_ERRORS, type FdValidationErrors, resolveSignalFormFieldError } from 'fd-ui-kit/form-error/fd-ui-form-error';
+import {
+    FD_VALIDATION_ERRORS,
+    FdUiFormErrorComponent,
+    type FdValidationErrors,
+    resolveSignalFormFieldError,
+} from 'fd-ui-kit/form-error/fd-ui-form-error';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { FdUiSelectComponent, type FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
 import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
@@ -48,6 +53,7 @@ type FieldErrors = Record<ErrorField, string | null>;
         TranslatePipe,
         FdUiAutocompleteComponent,
         FdUiInputComponent,
+        FdUiFormErrorComponent,
         FdUiTextareaComponent,
         FdUiSelectComponent,
         FdUiCardComponent,
@@ -60,6 +66,7 @@ export class ProductBasicInfoComponent {
     private readonly languageChange = toSignal(this.translateService.onLangChange);
 
     public readonly form = input.required<FieldTree<ProductFormValues>>();
+    public readonly barcodeScanRejected = input(false);
     public readonly photoOwnerId = input<ProductId | null>(null);
     public readonly photosUploading = output<boolean>();
     protected readonly productPhotos = computed(() => {

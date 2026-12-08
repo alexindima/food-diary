@@ -5910,6 +5910,7 @@
         "IMAGE": "Image",
         "IMAGE_DESCRIPTION": "Upload a product photo. Supported: JPG, PNG, GIF, WebP up to 20 MB",
         "SCAN_BARCODE": "Scan barcode",
+        "SCAN_BARCODE_TOO_LONG": "This code exceeds the {{ maxLength }}-character limit. Scan another code or enter it manually.",
         "CALORIES": "Calories",
         "PROTEINS": "P",
         "FATS": "F",

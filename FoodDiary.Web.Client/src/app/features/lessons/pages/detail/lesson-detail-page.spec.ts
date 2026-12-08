@@ -1,6 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import {
+    ActivatedRoute,
+    convertToParamMap,
+    type NavigationExtras,
+    provideRouter,
+    Router,
+    withComponentInputBinding,
+} from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -71,14 +78,15 @@ describe('LessonDetailPageComponent', () => {
         expect(facade.markRead).not.toHaveBeenCalled();
     });
 
-    it('navigates back to lessons list', () => {
+    it('navigates back to the filtered list without forwarding unrelated parameters', () => {
         const facade = createFacadeStub(createDetail());
         const router = createRouterStub();
-        const component = createComponent(facade, 'lesson-1', router);
+        const filters = { search: 'Water', page: '2', category: 'Hydration', difficulty: 'Beginner', sort: 'shortest' };
+        const component = createComponent(facade, 'lesson-1', router, { ...filters, from: 'notice' });
 
         component['goBack']();
 
-        expect(router.navigate).toHaveBeenCalledWith(['/lessons']);
+        expect(router.navigate).toHaveBeenCalledWith(['/lessons'], { queryParams: filters });
     });
 });
 
@@ -89,10 +97,18 @@ type FacadeStub = {
     markRead: ReturnType<typeof vi.fn<(id: string) => void>>;
 };
 
-function createComponent(facade: FacadeStub, routeId: string | null, router = createRouterStub()): LessonDetailPageComponent {
+function createComponent(
+    facade: FacadeStub,
+    routeId: string | null,
+    router = createRouterStub(),
+    queryParams: Record<string, string> = {},
+): LessonDetailPageComponent {
     TestBed.configureTestingModule({
         imports: [LessonDetailPageComponent],
-        providers: [{ provide: Router, useValue: router }],
+        providers: [
+            { provide: Router, useValue: router },
+            { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } } },
+        ],
     });
     TestBed.overrideComponent(LessonDetailPageComponent, {
         set: { providers: [{ provide: LessonFacade, useValue: facade }], template: '' },
@@ -103,7 +119,7 @@ function createComponent(facade: FacadeStub, routeId: string | null, router = cr
     return fixture.componentInstance;
 }
 
-function createRouterStub(): { navigate: ReturnType<typeof vi.fn<(commands: string[]) => Promise<boolean>>> } {
+function createRouterStub(): { navigate: ReturnType<typeof vi.fn<(commands: string[], extras?: NavigationExtras) => Promise<boolean>>> } {
     return {
         navigate: vi.fn(async () => {
             await waitForAsyncTasksAsync();

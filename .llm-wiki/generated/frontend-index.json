@@ -5106,7 +5106,7 @@
       "role": "Component",
       "selector": "fd-lesson-detail-page",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-page.ts",
-      "line": 34
+      "line": 35
     },
     {
       "name": "LessonDetailContentComponent",
@@ -5701,7 +5701,7 @@
       "role": "Component",
       "selector": "fd-product-basic-info",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-basic-info/product-basic-info.ts",
-      "line": 57
+      "line": 63
     },
     {
       "name": "ProductManageFormComponent",
@@ -8648,8 +8648,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4239,
-      "russianProperties": 4239,
+      "englishProperties": 4240,
+      "russianProperties": 4240,
       "countsMatch": true
     },
     {

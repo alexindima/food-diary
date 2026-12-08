@@ -60,6 +60,9 @@
                     [suffixButtonAriaLabel]="'PRODUCT_MANAGE.SCAN_BARCODE' | translate"
                     (suffixButtonClicked)="openBarcodeScanner.emit()"
                 />
+                @if (barcodeScanRejected()) {
+                    <fd-ui-form-error [error]="'PRODUCT_MANAGE.SCAN_BARCODE_TOO_LONG' | translate: { maxLength: barcodeMaxLength }" />
+                }
             </div>
         </div>
         <div class="product-manage__hero-field product-manage__description fd-stack fd-gap-xs">

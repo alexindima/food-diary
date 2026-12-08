@@ -335,12 +335,14 @@ describe('RecipeManageComponent submission', () => {
         expect(facade.addRecipe).not.toHaveBeenCalled();
     });
 
-    it('should set a global error and skip submit when the form is invalid', async () => {
+    it('keeps the field and step validation visible without reporting a failed save', async () => {
         const { component, facade } = await setupComponentAsync();
 
         component['onSubmit']();
 
-        expect(facade.setGlobalError).toHaveBeenCalledWith('FORM_ERRORS.UNKNOWN');
+        expect(component['recipeSignalForm'].name().touched()).toBe(true);
+        expect(component['stepsTouched']()).toBe(true);
+        expect(facade.setGlobalError).not.toHaveBeenCalled();
         expect(facade.addRecipe).not.toHaveBeenCalled();
         expect(facade.updateRecipe).not.toHaveBeenCalled();
     });

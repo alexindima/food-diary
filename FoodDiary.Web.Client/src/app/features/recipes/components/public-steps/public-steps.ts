@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit';
 
@@ -16,7 +16,10 @@ import { PublicRecipeGalleryComponent } from '../public-gallery/public-gallery';
 export class PublicStepsComponent {
     public readonly recipe = input.required<PublicRecipe>();
     protected readonly cooking = signal(false);
-    protected readonly stepIndex = signal(0);
+    protected readonly stepIndex = linkedSignal({
+        source: () => this.recipe().id,
+        computation: () => 0,
+    });
     protected readonly visibleSteps = computed(() =>
         this.cooking() ? this.recipe().steps.slice(this.stepIndex(), this.stepIndex() + 1) : this.recipe().steps,
     );

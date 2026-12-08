@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { publicRecipeFixture } from '../../lib/public-recipe.test-helper';
 import { PublicStepsComponent } from './public-steps';
 
@@ -33,5 +34,14 @@ describe('public cooking mode', () => {
         fixture.detectChanges();
         expect(element.querySelector('article')?.textContent).toContain('Serve');
         expect(element.querySelectorAll<HTMLButtonElement>('.step-navigation button')[1].disabled).toBe(true);
+
+        const nested = publicRecipeFixture();
+        nested.id = entityId<'recipe'>('nested-recipe');
+        nested.steps[0].instruction = 'Stir gently';
+        fixture.componentRef.setInput('recipe', nested);
+        fixture.detectChanges();
+
+        expect(element.querySelector('.step-navigation')?.textContent).toContain('1 / 1');
+        expect(element.querySelector('article')?.textContent).toContain('Stir gently');
     });
 });

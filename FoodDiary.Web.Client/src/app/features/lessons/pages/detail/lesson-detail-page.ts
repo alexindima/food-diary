@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiHintDirective } from 'fd-ui-kit';
@@ -12,6 +12,7 @@ import { LocalizedTourDefinitionService } from '../../../../shared/tours/localiz
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { LessonFacade } from '../../lib/lesson.facade';
 import { buildLessonDetailView } from '../../lib/lesson-view.mapper';
+import { readLessonListQuery, writeLessonListQuery } from '../../lib/list/lesson-list-query';
 import { LessonDetailContentComponent } from './lesson-detail-sections/lesson-detail-content/lesson-detail-content';
 import { LESSON_DETAIL_TOUR } from './lesson-detail-tour';
 
@@ -35,6 +36,7 @@ export class LessonDetailPageComponent {
     public readonly id = input<string>();
 
     private readonly router = inject(Router);
+    private readonly route = inject(ActivatedRoute);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     protected readonly facade = inject(LessonFacade);
@@ -57,7 +59,8 @@ export class LessonDetailPageComponent {
     }
 
     protected goBack(): void {
-        void this.router.navigate(['/lessons']);
+        const filters = readLessonListQuery(this.route.snapshot.queryParamMap);
+        void this.router.navigate(['/lessons'], { queryParams: writeLessonListQuery(filters) });
     }
 
     protected startLessonDetailTour(force = true): void {

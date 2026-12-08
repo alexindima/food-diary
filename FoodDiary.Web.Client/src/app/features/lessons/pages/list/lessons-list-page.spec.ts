@@ -1,13 +1,13 @@
 import { type Signal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { convertToParamMap, type NavigationExtras, Router } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { LessonListFacade } from '../../lib/list/lesson-list.facade';
-import type { LessonListQuery } from '../../lib/list/lesson-list-query';
+import { type LessonListQuery, readLessonListQuery } from '../../lib/list/lesson-list-query';
 import { LessonListRouteStateFacade } from '../../lib/list/lesson-list-route-state.facade';
 import type { LessonSummary } from '../../models/lesson.data';
 import { LessonsListPageComponent } from './lessons-list-page';
@@ -66,14 +66,15 @@ describe('LessonsListPageComponent', () => {
         expect(facade.resetPage).toHaveBeenCalledOnce();
     });
 
-    it('navigates to selected lesson detail', () => {
+    it('carries the committed filters and page into the selected lesson URL', () => {
         const facade = createFacadeStub();
         const router = createRouterStub();
-        const component = createComponent(facade, router);
+        const filters = { search: 'Water', page: '2', category: 'Hydration', difficulty: 'Beginner', sort: 'shortest' };
+        const component = createComponent(facade, router, readLessonListQuery(convertToParamMap(filters)));
 
         component['openLesson'](entityId<'lesson'>('lesson-1'));
 
-        expect(router.navigate).toHaveBeenCalledWith(['/lessons', 'lesson-1']);
+        expect(router.navigate).toHaveBeenCalledWith(['/lessons', 'lesson-1'], { queryParams: filters });
     });
 });
 
@@ -100,12 +101,16 @@ type FacadeStub = {
     resetPage: ReturnType<typeof vi.fn<() => void>>;
 };
 
-function createComponent(facade: FacadeStub, router = createRouterStub()): LessonsListPageComponent {
+function createComponent(
+    facade: FacadeStub,
+    router = createRouterStub(),
+    query = readLessonListQuery(convertToParamMap({})),
+): LessonsListPageComponent {
     TestBed.configureTestingModule({
         providers: [
             provideTranslateTesting(),
             { provide: LessonListFacade, useValue: facade },
-            { provide: LessonListRouteStateFacade, useValue: { bind: vi.fn() } },
+            { provide: LessonListRouteStateFacade, useValue: { bind: vi.fn(), current: signal(query) } },
             { provide: Router, useValue: router },
         ],
     });
@@ -113,7 +118,7 @@ function createComponent(facade: FacadeStub, router = createRouterStub()): Lesso
     return TestBed.runInInjectionContext(() => new LessonsListPageComponent());
 }
 
-function createRouterStub(): { navigate: ReturnType<typeof vi.fn<(commands: string[]) => Promise<boolean>>> } {
+function createRouterStub(): { navigate: ReturnType<typeof vi.fn<(commands: string[], extras?: NavigationExtras) => Promise<boolean>>> } {
     return {
         navigate: vi.fn(async () => {
             await waitForAsyncTasksAsync();

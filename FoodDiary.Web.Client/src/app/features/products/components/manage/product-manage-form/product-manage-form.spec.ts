@@ -42,6 +42,7 @@ import type {
 import { ProductExternalFoodFacade } from '../../../lib/manage/product-external-food.facade';
 import { ProductAiRecognitionFacade } from '../../../lib/product-ai-recognition.facade';
 import {
+    PRODUCT_BARCODE_MAX_LENGTH,
     PRODUCT_BRAND_MAX_LENGTH,
     PRODUCT_MAX_PHOTOS,
     PRODUCT_MAX_PIECE_AMOUNT,
@@ -340,6 +341,25 @@ describe('ProductManageFormComponent prefill behavior', () => {
         expect(productValues(component).barcode).toBe(OFF_PRODUCT.barcode);
         expect(component['productForm'].barcode().dirty()).toBe(true);
         expect(externalFoodFacade.searchByBarcode).toHaveBeenCalledWith(OFF_PRODUCT.barcode);
+    });
+
+    it('preserves the draft value and skips lookup when the scanned code exceeds the field limit', async () => {
+        const { component, dialogService, externalFoodFacade, el } = await setupComponentAsync();
+        patchProductForm(component, { barcode: OFF_PRODUCT.barcode });
+        TestBed.tick();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of('0'.repeat(PRODUCT_BARCODE_MAX_LENGTH + 1)) });
+
+        component['openBarcodeScanner']();
+        TestBed.tick();
+
+        expect(productValues(component).barcode).toBe(OFF_PRODUCT.barcode);
+        expect(component['productForm'].barcode().dirty()).toBe(false);
+        expect(externalFoodFacade.searchByBarcode).not.toHaveBeenCalled();
+        expect(el.querySelector('fd-product-basic-info fd-ui-form-error')?.textContent).toContain('PRODUCT_MANAGE.SCAN_BARCODE_TOO_LONG');
+
+        component['productForm'].barcode().value.set('another-barcode');
+        TestBed.tick();
+        expect(el.querySelector('fd-product-basic-info fd-ui-form-error')).toBeNull();
     });
 });
 

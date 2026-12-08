@@ -3,12 +3,12 @@
   "summary": {
     "components": 530,
     "componentsWithoutDirectSpecs": 131,
-    "inputs": 1927,
+    "inputs": 1928,
     "outputs": 580,
     "apiCalls": 337,
     "templatesWithTranslations": 393,
-    "translationKeys": 2524,
-    "consumerEdges": 1391,
+    "translationKeys": 2525,
+    "consumerEdges": 1392,
     "consumedComponents": 334,
     "unconsumedComponents": 195
   },
@@ -11962,6 +11962,11 @@
           "name": "form",
           "type": "FieldTree<ProductFormValues>",
           "required": true
+        },
+        {
+          "name": "barcodeScanRejected",
+          "type": "",
+          "required": false
         },
         {
           "name": "photoOwnerId",
@@ -26536,6 +26541,7 @@
         "PRODUCT_MANAGE.PRODUCT_TYPE",
         "PRODUCT_MANAGE.PRODUCT_TYPE_PLACEHOLDER",
         "PRODUCT_MANAGE.SCAN_BARCODE",
+        "PRODUCT_MANAGE.SCAN_BARCODE_TOO_LONG",
         "PRODUCT_MANAGE.VISIBILITY"
       ]
     },
@@ -39519,6 +39525,18 @@
       "selector": "fd-ui-form-error",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-basic-info/product-basic-info.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "error"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiFormErrorComponent",
+      "selector": "fd-ui-form-error",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
+      "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-manage-form/product-manage-form.html",
       "occurrences": 2,
       "inputsUsed": [
@@ -47797,6 +47815,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-manage-form/product-manage-form.html",
       "occurrences": 1,
       "inputsUsed": [
+        "barcodeScanRejected",
         "expandAdditional",
         "form",
         "isNameSearchLoading",

@@ -128,6 +128,10 @@ export class ProductManageFormComponent implements UnsavedEditor {
     public readonly saved = output<Product>();
     public readonly cancelled = output();
     protected readonly globalError = signal<string | null>(null);
+    protected readonly barcodeScanRejected = linkedSignal({
+        source: () => this.productForm.barcode().value(),
+        computation: () => false,
+    });
     protected readonly photoImportLimitReached = signal(false);
     private appliedPrefillKey: string | null = null;
     private readonly externalPrefill = signal<ExternalPrefillRequest | undefined>(undefined);
@@ -354,10 +358,16 @@ export class ProductManageFormComponent implements UnsavedEditor {
     protected openBarcodeScanner(): void {
         const dialog = this.fdDialogService.open<BarcodeScannerComponent, null, string | null>(BarcodeScannerComponent, { size: 'lg' });
         this.afterEditorDialogClosed(dialog).subscribe(barcode => {
-            if (barcode !== null && barcode !== undefined && barcode.length > 0) {
-                this.setBarcodeFromUserAction(barcode);
-                this.lookupOpenFoodFacts(barcode);
+            if (barcode === null || barcode === undefined || barcode.length === 0) {
+                return;
             }
+            if (barcode.length > PRODUCT_BARCODE_MAX_LENGTH) {
+                this.barcodeScanRejected.set(true);
+                return;
+            }
+            this.barcodeScanRejected.set(false);
+            this.setBarcodeFromUserAction(barcode);
+            this.lookupOpenFoodFacts(barcode);
         });
     }
 

@@ -42,6 +42,7 @@
                         [expandAdditional]="!!product()?.comment?.trim()"
                         [nameOptions]="nameSearch.options()"
                         [isNameSearchLoading]="nameSearch.isLoading()"
+                        [barcodeScanRejected]="barcodeScanRejected()"
                         (photosUploading)="photosUploading.set($event)"
                         (openBarcodeScanner)="openBarcodeScanner()"
                         (openAiRecognition)="openAiRecognitionDialog()"
