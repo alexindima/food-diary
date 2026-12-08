@@ -465,6 +465,11 @@
       "pageSha256": "20d3e15e2bb4fde9b589aafd6671e66c2285642e4cc94f00ffa9e46457598140",
       "sources": [
         {
+          "path": ".llm-wiki/generated/architecture-health-index.json",
+          "sha256": "634912f7164c836a7a033564a3149999c9c0c2a796d23f0fe76464da6a7b64b4",
+          "reviewReason": "Reviewed the regenerated graph and exact project matrix. The MCP presentation uses owner contracts for meals, hydration and privacy. The combined OAuth, Admin MCP and diary correction integration suite passed 37 tests."
+        },
+        {
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
           "sha256": "4b953d81c7099333bc0fd1ada8692cfebd8a631857e690fabbaf10d43540fa8e",
           "reviewReason": "Reviewed conservative removal diagnostics: retained JSON projection inputs are never marked removable solely by a limited text scan. This agrees with the existing dynamic-consumer and behavior-proof guidance; dependency drift enforcement and SQLite query contracts are unchanged."
@@ -482,13 +487,13 @@
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
           "sha256": "eb9f53d165d95a32827a83c574b60aeeb69981e1809ac7df907276c8046e15d9",
-          "reviewReason": "Reviewed the opt-in diary MCP reads and correction boundaries. Existing owner queries resolve the local date, writes preserve meal items and hydration rows, and the added scopes are enforced independently of the existing directory package."
+          "reviewReason": "Reviewed the regenerated graph and exact project matrix. The MCP presentation uses owner contracts for meals, hydration and privacy. The combined OAuth, Admin MCP and diary correction integration suite passed 37 tests."
         }
       ],
-      "reason": "Reviewed the opt-in diary MCP reads and correction boundaries. Existing owner queries resolve the local date, writes preserve meal items and hydration rows, and the added scopes are enforced independently of the existing directory package.",
-      "baseRef": "HEAD",
-      "gitHead": "c57fe0af76480e41b85d6654cc19d740cd872e5e",
-      "reviewedAtUtc": "2026-12-08T15:52:07.3330598Z"
+      "reason": "Reviewed the regenerated graph and exact project matrix. The MCP presentation uses owner contracts for meals, hydration and privacy. The combined OAuth, Admin MCP and diary correction integration suite passed 37 tests.",
+      "baseRef": "origin/master",
+      "gitHead": "b6f350de971a564d0240d0312850f2f5c1e16591",
+      "reviewedAtUtc": "2026-12-08T17:26:33.3593473Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -912,8 +917,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/configuration-index.json",
-          "sha256": "3563d9de29f6eff6dc39d166549b826a85c8e66528f72b188c3eb434ce24d017",
-          "reviewReason": "The configuration index adds one optional exact RecipePlugin callback. The backend runbook records the production setting and activation order; the existing rollout workflow still applies."
+          "sha256": "8726b9587e8e6e40fd56323c4319fec95a9a43dadd824e80782467d44c9b3410",
+          "reviewReason": "Reviewed the configuration-index delta. RecipePlugin EnableDiaryTools is opt-in and has a false default. Public MCP scopes and admin authorization remain independently enforced."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -926,10 +931,10 @@
           "reviewReason": "The shared backend TFM is net11.0. EF Core 10 and Npgsql 10 continue to resolve from central packages. The extractor target and in-process reader were verified by the affected index, query and audit smoke checks."
         }
       ],
-      "reason": "The configuration index adds one optional exact RecipePlugin callback. The backend runbook records the production setting and activation order; the existing rollout workflow still applies.",
-      "baseRef": "HEAD",
-      "gitHead": "a693cc3486b77d3484b7a3f9327f6d590d413b11",
-      "reviewedAtUtc": "2026-12-08T10:44:36.8627919Z"
+      "reason": "Reviewed the configuration-index delta. RecipePlugin EnableDiaryTools is opt-in and has a false default. Public MCP scopes and admin authorization remain independently enforced.",
+      "baseRef": "origin/master",
+      "gitHead": "b6f350de971a564d0240d0312850f2f5c1e16591",
+      "reviewedAtUtc": "2026-12-08T17:26:33.6925059Z"
     },
     {
       "pageId": "workflow-developer-experience",
@@ -969,8 +974,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "4b317d24d88873a39cdc2d5968f53e6bbe1e6a27cdf2ea9187a9db8ccd24234d",
-          "reviewReason": "Reviewed the domain-data diff against EmailAddress.Create. One shared invalid-format throw now covers failed parsing and mismatched canonical addresses, preserving validation and the public exception. No persistence mapping, index or relationship changed."
+          "sha256": "5d8f2dbfca5fbdae720701bb32118aa6e650bfba74b5e0eab3bbe4239ffcc92a",
+          "reviewReason": "Reviewed the persisted schema and domain delta. ProductUnknownNutrients adds a defaulted mask without removing existing nutrition data. Diary corrections preserve entry identity, retained snapshots and unrelated fields."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -978,10 +983,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "Reviewed the domain-data diff against EmailAddress.Create. One shared invalid-format throw now covers failed parsing and mismatched canonical addresses, preserving validation and the public exception. No persistence mapping, index or relationship changed.",
-      "baseRef": "HEAD",
-      "gitHead": "025404de7d43d238dc438231fd1cb31e1bf40f75",
-      "reviewedAtUtc": "2026-11-29T19:48:30.6027808Z"
+      "reason": "Reviewed the persisted schema and domain delta. ProductUnknownNutrients adds a defaulted mask without removing existing nutrition data. Diary corrections preserve entry identity, retained snapshots and unrelated fields.",
+      "baseRef": "origin/master",
+      "gitHead": "b6f350de971a564d0240d0312850f2f5c1e16591",
+      "reviewedAtUtc": "2026-12-08T17:26:34.0994466Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1407,8 +1412,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "4cec0bf50f1624f127424f15b8152d1a6f2b632117d1d68e1c1f6d5e45d48d6f",
-          "reviewReason": "The credential index updates source line anchors for the existing certificate password fields. No password fields, disclosure destinations, or logging paths were added."
+          "sha256": "dc6d6067f217861bb5c3bc2c719d25acb73755a401c9ac3717cdc87e26d48319",
+          "reviewReason": "Reviewed the sensitive-data index and delegated flows. Diary calls require current health consent and estimate corrections require AI consent. The public package omits the diary scopes. File imports use private image assets."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1421,10 +1426,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "The credential index updates source line anchors for the existing certificate password fields. No password fields, disclosure destinations, or logging paths were added.",
-      "baseRef": "HEAD",
-      "gitHead": "a693cc3486b77d3484b7a3f9327f6d590d413b11",
-      "reviewedAtUtc": "2026-12-08T10:44:37.7095986Z"
+      "reason": "Reviewed the sensitive-data index and delegated flows. Diary calls require current health consent and estimate corrections require AI consent. The public package omits the diary scopes. File imports use private image assets.",
+      "baseRef": "origin/master",
+      "gitHead": "b6f350de971a564d0240d0312850f2f5c1e16591",
+      "reviewedAtUtc": "2026-12-08T17:26:34.5690532Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1600,8 +1605,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "36182a7de29aa51ebf095f94c93d1200a0de45fbd73bc3c18bdca0eb67ac5562",
-          "reviewReason": "The runtime index diff changes only the source fingerprint. The existing OAuth browser renderer now links the two existing same-origin icon assets. Routing, service topology, issuer settings, security headers and deployment behavior are unchanged."
+          "sha256": "8465b6e04a2acbe633089c9424dfc2737bdac03b5bcab3e14c4c481ef6942fb1",
+          "reviewReason": "Reviewed the combined runtime topology. Web API composes the new MCP tools only for the diary pilot and continues to serve the distinct Admin MCP resource. Production deployment checks the selected API and SSR revisions."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1609,10 +1614,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "The runtime index diff changes only the source fingerprint. The existing OAuth browser renderer now links the two existing same-origin icon assets. Routing, service topology, issuer settings, security headers and deployment behavior are unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "129820cbaec7bc2b8eb8fbd6bb599ebc24fd9076",
-      "reviewedAtUtc": "2026-12-08T13:25:22.9482211Z"
+      "reason": "Reviewed the combined runtime topology. Web API composes the new MCP tools only for the diary pilot and continues to serve the distinct Admin MCP resource. Production deployment checks the selected API and SSR revisions.",
+      "baseRef": "origin/master",
+      "gitHead": "b6f350de971a564d0240d0312850f2f5c1e16591",
+      "reviewedAtUtc": "2026-12-08T17:26:35.6995244Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1967,14 +1972,14 @@
         },
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "84315bff3b29e3aaeaeac726e3136bfb176e365f5edc31cee7cef0d8e8e827dc",
-          "reviewReason": "The same two diary-feedback operations now point to AdminUserDiaryFeedbackController in the repository catalog. The catalog query contract is preserved."
+          "sha256": "b1a8317e4f77d6cb2c50bfa650d4701eab6257b46115d7a18ac54755d91cf332",
+          "reviewReason": "Reviewed catalog additions for module-owned diary reads and edits, private image ingress and the linked tests. The query workflow and authoritative source links remain valid with the rebuilt catalog."
         }
       ],
-      "reason": "The same two diary-feedback operations now point to AdminUserDiaryFeedbackController in the repository catalog. The catalog query contract is preserved.",
+      "reason": "Reviewed catalog additions for module-owned diary reads and edits, private image ingress and the linked tests. The query workflow and authoritative source links remain valid with the rebuilt catalog.",
       "baseRef": "origin/master",
-      "gitHead": "a08d08948719f61929a303f35acab4906b494ce3",
-      "reviewedAtUtc": "2026-12-07T13:12:48.1376355Z"
+      "gitHead": "b6f350de971a564d0240d0312850f2f5c1e16591",
+      "reviewedAtUtc": "2026-12-08T17:26:35.0829363Z"
     },
     {
       "pageId": "workflow.review-diff",
