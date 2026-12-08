@@ -6,4 +6,5 @@ public sealed record GamificationHttpResponse(
     int TotalMealsLogged,
     int HealthScore,
     double WeeklyAdherence,
-    IReadOnlyList<BadgeHttpResponse> Badges);
+    IReadOnlyList<BadgeHttpResponse> Badges,
+    WeeklyCalorieGoalProgressHttpResponse? WeeklyGoalProgress = null);

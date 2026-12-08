@@ -15,14 +15,13 @@ import { environment } from '../../../../../environments/environment';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { GamificationFacade } from '../../lib/gamification.facade';
-import type { Badge, GamificationData } from '../../models/gamification.data';
+import type { Badge, GamificationData, WeeklyGoalProgress } from '../../models/gamification.data';
 import { GamificationPageComponent } from './gamification-page';
 
 const CURRENT_STREAK = 3;
 const LONGEST_STREAK = 12;
 const TOTAL_MEALS_LOGGED = 48;
 const HEALTH_SCORE = 76;
-const WEEKLY_ADHERENCE = 86;
 const WEEKLY_ADHERENCE_FRACTION = 0.86;
 const BADGES: Badge[] = [{ key: 'streak_3', category: 'streak', threshold: 3, isEarned: true }];
 const ROUTE_BADGES: Badge[] = [
@@ -309,7 +308,7 @@ type GamificationFacadeMock = {
     longestStreak: ReturnType<typeof signal<number>>;
     totalMealsLogged: ReturnType<typeof signal<number>>;
     healthScore: ReturnType<typeof signal<number>>;
-    weeklyAdherence: ReturnType<typeof signal<number>>;
+    weeklyGoalProgress: ReturnType<typeof signal<WeeklyGoalProgress | null>>;
     badges: ReturnType<typeof signal<Badge[]>>;
     initialize: ReturnType<typeof vi.fn>;
 };
@@ -322,7 +321,7 @@ function createFacadeMock(): GamificationFacadeMock {
         longestStreak: signal(LONGEST_STREAK),
         totalMealsLogged: signal(TOTAL_MEALS_LOGGED),
         healthScore: signal(HEALTH_SCORE),
-        weeklyAdherence: signal(WEEKLY_ADHERENCE),
+        weeklyGoalProgress: signal<WeeklyGoalProgress | null>({ metDays: 1, goalDays: 1 }),
         badges: signal(BADGES),
         initialize: vi.fn(),
     };

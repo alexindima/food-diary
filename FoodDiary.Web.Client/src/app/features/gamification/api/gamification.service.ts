@@ -37,8 +37,11 @@ export class GamificationService {
                         'weeklyAdherence',
                         'badges',
                     ]);
+                    const progress = value.weeklyGoalProgress;
                     return {
                         ...value,
+                        weeklyGoalProgress:
+                            progress === undefined || progress === null ? undefined : requireSdkFields(progress, ['metDays', 'goalDays']),
                         badges: value.badges.map(badgeResponse => {
                             const badge = requireSdkFields(badgeResponse, ['key', 'category', 'threshold', 'isEarned']);
                             return {

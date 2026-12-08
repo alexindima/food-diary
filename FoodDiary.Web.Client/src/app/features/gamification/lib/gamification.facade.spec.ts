@@ -11,8 +11,7 @@ const CURRENT_STREAK = 4;
 const LONGEST_STREAK = 15;
 const TOTAL_MEALS_LOGGED = 72;
 const HEALTH_SCORE = 81;
-const WEEKLY_ADHERENCE = 0.875;
-const WEEKLY_ADHERENCE_PERCENT = 88;
+const WEEKLY_ADHERENCE = 1;
 const WAIT_ATTEMPTS = 20;
 const MOCK_DATA: GamificationData = {
     currentStreak: CURRENT_STREAK,
@@ -20,6 +19,7 @@ const MOCK_DATA: GamificationData = {
     totalMealsLogged: TOTAL_MEALS_LOGGED,
     healthScore: HEALTH_SCORE,
     weeklyAdherence: WEEKLY_ADHERENCE,
+    weeklyGoalProgress: { metDays: 1, goalDays: 1 },
     badges: [{ key: 'streak_3', category: 'streak', threshold: 3, isEarned: true }],
 };
 
@@ -45,11 +45,11 @@ describe('GamificationFacade', () => {
         expect(facade.longestStreak()).toBe(0);
         expect(facade.totalMealsLogged()).toBe(0);
         expect(facade.healthScore()).toBe(0);
-        expect(facade.weeklyAdherence()).toBe(0);
+        expect(facade.weeklyGoalProgress()).toBeNull();
         expect(facade.badges()).toEqual([]);
     });
 
-    it('loads gamification data and maps adherence to percent', async () => {
+    it('loads gamification data and forwards the actual weekly goal counts', async () => {
         facade.initialize();
         await waitForAsync(() => facade.data() !== null);
 
@@ -59,7 +59,7 @@ describe('GamificationFacade', () => {
         expect(facade.longestStreak()).toBe(LONGEST_STREAK);
         expect(facade.totalMealsLogged()).toBe(TOTAL_MEALS_LOGGED);
         expect(facade.healthScore()).toBe(HEALTH_SCORE);
-        expect(facade.weeklyAdherence()).toBe(WEEKLY_ADHERENCE_PERCENT);
+        expect(facade.weeklyGoalProgress()).toEqual(MOCK_DATA.weeklyGoalProgress);
         expect(facade.badges()).toEqual(MOCK_DATA.badges);
     });
 

@@ -13,7 +13,7 @@ import {
     type GamificationAchievementsDialogData,
 } from '../../../dialogs/gamification-achievements-dialog/gamification-achievements-dialog';
 import { badgeIcon, badgeNameKey } from '../../../lib/gamification-badge-view';
-import type { Badge } from '../../../models/gamification.data';
+import type { Badge, WeeklyGoalProgress } from '../../../models/gamification.data';
 
 type RewardFilter = 'all' | 'habits' | 'nutrition' | 'academy';
 
@@ -61,7 +61,7 @@ export class GamificationHabitPathComponent {
     public readonly longestStreak = input.required<number>();
     public readonly totalMealsLogged = input.required<number>();
     public readonly healthScore = input.required<number>();
-    public readonly weeklyAdherence = input.required<number>();
+    public readonly weeklyGoalProgress = input<WeeklyGoalProgress | null>(null);
     public readonly badges = input.required<Badge[]>();
 
     protected readonly activeFilter = signal<RewardFilter>('all');
@@ -79,10 +79,23 @@ export class GamificationHabitPathComponent {
         const activeFilter = this.activeFilter();
         return this.badges().filter(badge => activeFilter === 'all' || this.badgeFilter(badge) === activeFilter);
     });
+    private readonly weeklyGoal = computed(() => {
+        const progress = this.weeklyGoalProgress();
+        if (progress === null || progress.goalDays === 0) {
+            return null;
+        }
+        return this.createGoal({
+            key: 'weekly_goal',
+            icon: 'event_available',
+            current: progress.metDays,
+            target: progress.goalDays,
+            category: 'habits',
+        });
+    });
     protected readonly goals = computed<ProgressGoal[]>(() => {
         const nextStreak = this.nextBadge('streak');
         const nextMeals = this.nextBadge('meals');
-        const adheredDays = Math.round((this.weeklyAdherence() / PERCENT_MAX) * WEEK_DAYS);
+        const weeklyGoal = this.weeklyGoal();
 
         return [
             this.createGoal({
@@ -99,7 +112,7 @@ export class GamificationHabitPathComponent {
                 target: nextMeals?.threshold ?? DEFAULT_MEALS_TARGET,
                 category: 'nutrition',
             }),
-            this.createGoal({ key: 'weekly_goal', icon: 'event_available', current: adheredDays, target: WEEK_DAYS, category: 'habits' }),
+            ...(weeklyGoal === null ? [] : [weeklyGoal]),
         ];
     });
     protected readonly nextReward = computed(

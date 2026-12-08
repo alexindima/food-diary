@@ -1,5 +1,6 @@
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using System.Globalization;
+using System.IO.Compression;
 using System.Net;
 using System.Text.Json;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -242,6 +243,43 @@ public sealed class PostgresCriticalApiFlowTests(PostgresApiWebApplicationFactor
         Assert.Equal(HttpStatusCode.Conflict, duplicateResponse.StatusCode);
         Assert.NotNull(payload);
         Assert.Equal("WeightEntry.AlreadyExists", payload.Error);
+    }
+
+    [RequiresDockerFact]
+    public async Task PersonalDataArchive_IncludesShoppingItemsFromTheAuthenticatedOwnersLists() {
+        using HttpClient owner = factory.CreateClient();
+        using HttpClient otherUser = factory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(owner, await RegisterAndGetBrowserSessionAsync(owner));
+        AuthenticationResponseCookies.ApplyBrowserSession(otherUser, await RegisterAndGetBrowserSessionAsync(otherUser));
+        ShoppingListPayload ownList = await CreateListAsync(owner, "Oats");
+        await CreateListAsync(otherUser, "Foreign item");
+
+        using HttpResponseMessage response = await owner.GetAsync("/api/v1/export/personal-data");
+        await AssertStatusCodeAsync(HttpStatusCode.OK, response);
+        await using Stream content = await response.Content.ReadAsStreamAsync();
+        await using var zip = new ZipArchive(content, ZipArchiveMode.Read);
+        ZipArchiveEntry? shoppingEntry = zip.GetEntry("ShoppingListItem.json");
+        Assert.NotNull(shoppingEntry);
+        await using Stream section = await shoppingEntry.OpenAsync(CancellationToken.None);
+        using JsonDocument shopping = await JsonDocument.ParseAsync(section);
+        JsonElement item = Assert.Single(shopping.RootElement.EnumerateArray());
+        Assert.Equal(ownList.Id, item.GetProperty("shoppingListId").GetProperty("value").GetGuid());
+        Assert.Equal("Oats", item.GetProperty("name").GetString());
+        Assert.Equal(275.5, item.GetProperty("amount").GetDouble());
+        Assert.Equal("For breakfast", item.GetProperty("note").GetString());
+        Assert.True(item.GetProperty("isChecked").GetBoolean());
+
+        static async Task<ShoppingListPayload> CreateListAsync(HttpClient client, string name) {
+            using HttpResponseMessage created = await client.PostAsJsonAsync("/api/v1/shopping-lists",
+                new CreateShoppingListHttpRequest("Archive shopping list", [
+                    new ShoppingListItemHttpRequest(Id: null, ProductId: null, name, Amount: 275.5, Unit: "g",
+                        Category: null, Aisle: null, Note: "For breakfast", IsChecked: true, CheckedOnUtc: null, SortOrder: 0),
+                ]));
+            await AssertStatusCodeAsync(HttpStatusCode.Created, created);
+            ShoppingListPayload? list = await created.Content.ReadFromJsonAsync<ShoppingListPayload>(JsonOptions);
+            Assert.NotNull(list);
+            return list;
+        }
     }
 
     [RequiresDockerFact]

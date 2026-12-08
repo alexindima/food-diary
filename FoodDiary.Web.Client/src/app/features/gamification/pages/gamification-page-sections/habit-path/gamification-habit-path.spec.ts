@@ -59,6 +59,25 @@ describe('GamificationHabitPathComponent', () => {
         expect(element.querySelectorAll('.habit-path__badge')).toHaveLength(BADGES.length);
     });
 
+    it('shows completed goal days out of the actual configured days', () => {
+        const fixture = createComponent();
+        fixture.componentRef.setInput('weeklyGoalProgress', { metDays: 1, goalDays: 1 });
+        fixture.detectChanges();
+        const weekly = Array.from(getElement(fixture).querySelectorAll('.habit-path__goal')).find(goal =>
+            goal.textContent.includes('GAMIFICATION.HABIT_PATH.WEEKLY_GOAL'),
+        );
+
+        expect(weekly?.textContent).toContain('1 / 1');
+    });
+
+    it('shows no weekly goal card when no goals were configured', () => {
+        const fixture = createComponent();
+        fixture.componentRef.setInput('weeklyGoalProgress', { metDays: 0, goalDays: 0 });
+        fixture.detectChanges();
+
+        expect(getElement(fixture).textContent).not.toContain('GAMIFICATION.HABIT_PATH.WEEKLY_GOAL');
+    });
+
     /* eslint-disable @typescript-eslint/no-magic-numbers -- These counts cover English and Russian plural boundaries. */
     it.each([
         ['en', 1, 'ONE'],
@@ -175,7 +194,6 @@ function createComponent(): ComponentFixture<GamificationHabitPathComponent> {
     fixture.componentRef.setInput('longestStreak', LONGEST_STREAK);
     fixture.componentRef.setInput('totalMealsLogged', TOTAL_MEALS_LOGGED);
     fixture.componentRef.setInput('healthScore', HEALTH_SCORE);
-    fixture.componentRef.setInput('weeklyAdherence', 0);
     fixture.componentRef.setInput('badges', BADGES);
     fixture.detectChanges();
     return fixture;

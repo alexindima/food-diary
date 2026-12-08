@@ -3781,6 +3781,14 @@
                     "weeklyAdherence": {
                         "format": "double",
                         "type": "number"
+                    },
+                    "weeklyGoalProgress": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/WeeklyCalorieGoalProgressHttpResponse"
+                            }
+                        ],
+                        "nullable": true
                     }
                 },
                 "type": "object"
@@ -9471,6 +9479,20 @@
                         "format": "double",
                         "nullable": true,
                         "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "WeeklyCalorieGoalProgressHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "goalDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "metDays": {
+                        "format": "int32",
+                        "type": "integer"
                     }
                 },
                 "type": "object"

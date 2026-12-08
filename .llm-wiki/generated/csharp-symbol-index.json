@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5053,
-    "symbols": 5027,
+    "sourceFiles": 5055,
+    "symbols": 5029,
     "interfaceImplementationLinks": 229,
     "dependencyInjectionRegistrations": 81,
     "kinds": {
       "class": 2589,
       "enum": 83,
       "interface": 449,
-      "record": 1747,
+      "record": 1749,
       "record class": 5,
       "record struct": 144,
       "struct": 1,
@@ -35,14 +35,14 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2134,
+      "Other": 2135,
       "Query": 328,
       "QueryHandler": 241,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
       "Request": 191,
-      "Response": 291,
+      "Response": 292,
       "Service": 183,
       "Validator": 242,
       "ValueObject": 183,
@@ -16200,6 +16200,13 @@
       "line": 2
     },
     {
+      "name": "WeeklyCalorieGoalProgress",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Gamification/Application/Models/WeeklyCalorieGoalProgress.cs",
+      "line": 2
+    },
+    {
       "name": "GetAchievementDefinitionsForAdministrationQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -16456,6 +16463,13 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/Gamification/Presentation/Responses/GamificationHttpResponse.cs",
+      "line": 2
+    },
+    {
+      "name": "WeeklyCalorieGoalProgressHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Gamification/Presentation/Responses/WeeklyCalorieGoalProgressHttpResponse.cs",
       "line": 2
     },
     {

@@ -171,6 +171,38 @@ describe('Weight goal keyboard submission', () => {
     });
 });
 
+describe('Weight goal dialog during a page refresh', () => {
+    it('keeps the rendered draft and submits it after the background summary is delivered', () => {
+        const { close, fixture, formElement, http, input } = openRealGoalDialog('metric');
+        TestBed.inject(WeightHistoryFacade).initialize();
+        TestBed.tick();
+        const summary = http.expectOne(request => request.url === `${environment.apiUrls.weights}/page-summary`);
+
+        input.value = '74,5';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+        summary.flush({ entries: [], summary: [], goal: { desiredWeightKg: FIXTURE_TARGET_MEASUREMENT }, goalHistory: [] });
+        fixture.detectChanges();
+
+        expect(input.value).toBe('74,5');
+        formElement.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        const request = http.expectOne({ method: 'PUT', url: `${environment.apiUrls.users}/desired-weight` });
+        const savedGoal = { desiredWeightKg: 74.5 };
+        expect(request.request.body).toEqual(savedGoal);
+        request.flush(savedGoal);
+        TestBed.tick();
+        http.expectOne(candidate => candidate.url === `${environment.apiUrls.weights}/page-summary`).flush({
+            entries: [],
+            summary: [],
+            goal: savedGoal,
+            goalHistory: [],
+        });
+        fixture.detectChanges();
+        expect(close).toHaveBeenCalledOnce();
+        http.verify();
+    });
+});
+
 describe('Weight goal dialog with the real measurement facade', () => {
     it('shows a restored invalid target only after interaction and sends the corrected target in kilograms', () => {
         const { close, fixture, formElement, host, http, input } = openRealGoalDialog('metric', '0');

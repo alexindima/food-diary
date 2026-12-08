@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 1477,
+    "contracts": 1478,
     "ambiguousContracts": 34,
-    "consumerEdges": 12078,
-    "productionConsumerEdges": 6731,
-    "testConsumerEdges": 5347,
-    "consumedContracts": 1477,
+    "consumerEdges": 12081,
+    "productionConsumerEdges": 6733,
+    "testConsumerEdges": 5348,
+    "consumedContracts": 1478,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -25004,6 +25004,23 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "WeeklyCalorieGoalProgressHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Gamification/Presentation/Responses/WeeklyCalorieGoalProgressHttpResponse.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "WeeklyCheckInHttpResponse",
       "roles": [
         "Response"
@@ -39636,7 +39653,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PostgresCriticalApiFlowTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "CreateShoppingListHttpRequest",
@@ -171310,7 +171327,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PostgresCriticalApiFlowTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "ShoppingListItemHttpRequest",
@@ -181983,6 +182000,45 @@
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Presentation.Tests/NotificationPushControllerTests.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "WeeklyCalorieGoalProgressHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Gamification/Presentation/Responses/WeeklyCalorieGoalProgressHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Gamification/Presentation/Mappings/GamificationHttpMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "WeeklyCalorieGoalProgressHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Gamification/Presentation/Responses/WeeklyCalorieGoalProgressHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Gamification/Presentation/Responses/GamificationHttpResponse.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "WeeklyCalorieGoalProgressHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Gamification/Presentation/Responses/WeeklyCalorieGoalProgressHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Gamification/tests/FoodDiary.Modules.Gamification.Presentation.Tests/GamificationHttpMappingsTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "WeeklyCheckInHttpResponse",

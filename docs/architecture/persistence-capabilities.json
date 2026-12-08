@@ -2055,6 +2055,7 @@
         "entity:RecipeLike",
         "entity:RecipeStep",
         "entity:ShoppingList",
+        "entity:ShoppingListItem",
         "entity:User",
         "entity:UserAchievement",
         "entity:UserActivity",

@@ -6,7 +6,13 @@ export type GamificationData = {
     totalMealsLogged: number;
     healthScore: number;
     weeklyAdherence: number;
+    weeklyGoalProgress?: WeeklyGoalProgress;
     badges: Badge[];
+};
+
+export type WeeklyGoalProgress = {
+    metDays: number;
+    goalDays: number;
 };
 
 export type Badge = {

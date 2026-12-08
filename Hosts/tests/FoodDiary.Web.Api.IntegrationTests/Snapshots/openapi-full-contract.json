@@ -32885,6 +32885,12 @@
           "Type": "number",
           "Format": "double",
           "Nullable": false
+        },
+        {
+          "Name": "weeklyGoalProgress",
+          "Required": false,
+          "Reference": "#/components/schemas/WeeklyCalorieGoalProgressHttpResponse",
+          "Nullable": false
         }
       ]
     },
@@ -41482,6 +41488,25 @@
           "Type": "number",
           "Format": "double",
           "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "WeeklyCalorieGoalProgressHttpResponse",
+      "Properties": [
+        {
+          "Name": "goalDays",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "metDays",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
         }
       ]
     },

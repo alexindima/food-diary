@@ -1,7 +1,6 @@
 import { computed, inject, Service } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
-import { PERCENT_MULTIPLIER } from '../../../shared/lib/nutrition.constants';
 import { GamificationService } from '../api/gamification.service';
 
 @Service()
@@ -19,7 +18,7 @@ export class GamificationFacade {
     public readonly longestStreak = computed(() => this.data()?.longestStreak ?? 0);
     public readonly totalMealsLogged = computed(() => this.data()?.totalMealsLogged ?? 0);
     public readonly healthScore = computed(() => this.data()?.healthScore ?? 0);
-    public readonly weeklyAdherence = computed(() => Math.round((this.data()?.weeklyAdherence ?? 0) * PERCENT_MULTIPLIER));
+    public readonly weeklyGoalProgress = computed(() => this.data()?.weeklyGoalProgress ?? null);
     public readonly badges = computed(() => this.data()?.badges ?? []);
 
     public initialize(): void {

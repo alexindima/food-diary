@@ -407,6 +407,37 @@ describe('WeightHistoryFacade ranges', () => {
 });
 
 describe('WeightHistoryFacade desired weight', () => {
+    it('keeps an edited goal when the pending summary returns and saves the draft', () => {
+        const draftWeightKg = 74.5;
+        const pending = new Subject<ReturnType<typeof createWeightPageSummary>>();
+        weightEntriesService.getPageSummary.mockReturnValue(pending);
+        facade.initialize();
+        TestBed.tick();
+
+        facade.desiredWeightForm.weight().value.set('74,5');
+        facade.desiredWeightForm.weight().markAsDirty();
+        pending.next(createWeightPageSummary());
+        pending.complete();
+        TestBed.tick();
+
+        expect(facade.desiredWeightKg()).toBe(TARGET_WEIGHT);
+        expect(facade.desiredWeightForm.weight().value()).toBe('74,5');
+        facade.saveDesiredWeight();
+        expect(userService.updateWeightGoal).toHaveBeenCalledWith(draftWeightKg);
+    });
+
+    it('starts a reopened editor from the saved goal and clears discarded field state', () => {
+        facade.initialize();
+        TestBed.tick();
+        facade.desiredWeightForm.weight().value.set('74,5');
+        facade.desiredWeightForm.weight().markAsDirty();
+
+        facade.resetDesiredWeightDraft();
+
+        expect(facade.desiredWeightForm.weight().value()).toBe(String(TARGET_WEIGHT));
+        expect(facade.desiredWeightForm().dirty()).toBe(false);
+    });
+
     it('saves desired weight after validation', () => {
         weightEntriesService.getPageSummary.mockReturnValue(
             of({

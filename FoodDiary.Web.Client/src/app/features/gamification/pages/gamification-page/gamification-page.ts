@@ -39,7 +39,7 @@ export class GamificationPageComponent {
     protected readonly longestStreak = this.facade.longestStreak;
     protected readonly totalMealsLogged = this.facade.totalMealsLogged;
     protected readonly healthScore = this.facade.healthScore;
-    protected readonly weeklyAdherence = this.facade.weeklyAdherence;
+    protected readonly weeklyGoalProgress = this.facade.weeklyGoalProgress;
     protected readonly badges = this.facade.badges;
 
     public constructor() {

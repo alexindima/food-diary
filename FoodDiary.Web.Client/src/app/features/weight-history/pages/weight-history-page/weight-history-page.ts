@@ -204,6 +204,7 @@ export class WeightHistoryPageComponent {
     }
 
     protected openGoalDialog(): void {
+        this.facade.resetDesiredWeightDraft();
         this.dialogService.open(WeightHistoryGoalDialogComponent, {
             size: 'sm',
             autoFocus: 'fd-ui-input input',

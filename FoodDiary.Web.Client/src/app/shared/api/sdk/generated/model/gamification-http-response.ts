@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { BadgeHttpResponse } from './badge-http-response';
+import { WeeklyCalorieGoalProgressHttpResponse } from './weekly-calorie-goal-progress-http-response';
 
 export interface GamificationHttpResponse {
     badges?: Array<BadgeHttpResponse>;
@@ -16,4 +17,5 @@ export interface GamificationHttpResponse {
     longestStreak?: number;
     totalMealsLogged?: number;
     weeklyAdherence?: number;
+    weeklyGoalProgress?: WeeklyCalorieGoalProgressHttpResponse | null;
 }

@@ -6,4 +6,6 @@ public sealed record GamificationModel(
     int TotalMealsLogged,
     int HealthScore,
     double WeeklyAdherence,
-    IReadOnlyList<BadgeModel> Badges);
+    IReadOnlyList<BadgeModel> Badges) {
+    public WeeklyCalorieGoalProgress? WeeklyGoalProgress { get; init; }
+}

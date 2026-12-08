@@ -8,7 +8,7 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3011,
+    "typescriptFiles": 3012,
     "symbols": 902,
     "routes": 117,
     "features": 46,
@@ -4988,7 +4988,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/gamification/lib/gamification.facade.ts",
-      "line": 8
+      "line": 7
     },
     {
       "name": "GamificationHabitPathComponent",

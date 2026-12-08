@@ -23,7 +23,9 @@ public sealed class GamificationHttpMappingsTests {
             new("streak_7", "Streaks", 7, IsEarned: true),
             new("meals_100", "Meals", 100, IsEarned: false),
         };
-        var model = new GamificationModel(5, 12, 85, 72, 0.85, badges);
+        var model = new GamificationModel(5, 12, 85, 72, 1.0, badges) {
+            WeeklyGoalProgress = new WeeklyCalorieGoalProgress(MetDays: 1, GoalDays: 1, Adherence: 1.0),
+        };
 
         GamificationHttpResponse response = model.ToHttpResponse();
 
@@ -32,7 +34,8 @@ public sealed class GamificationHttpMappingsTests {
             () => Assert.Equal(12, response.LongestStreak),
             () => Assert.Equal(85, response.TotalMealsLogged),
             () => Assert.Equal(72, response.HealthScore),
-            () => Assert.Equal(0.85, response.WeeklyAdherence),
+            () => Assert.Equal(1.0, response.WeeklyAdherence),
+            () => Assert.Equal(new WeeklyCalorieGoalProgressHttpResponse(MetDays: 1, GoalDays: 1), response.WeeklyGoalProgress),
             () => Assert.Equal(2, response.Badges.Count),
             () => Assert.Equal("streak_7", response.Badges[0].Key),
             () => Assert.True(response.Badges[0].IsEarned),

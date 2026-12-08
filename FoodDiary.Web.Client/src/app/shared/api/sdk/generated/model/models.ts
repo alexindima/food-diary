@@ -281,6 +281,7 @@ export * from './web-push-configuration-http-response';
 export * from './web-push-subscription-http-response';
 export * from './week-summary-http-response';
 export * from './week-trend-http-response';
+export * from './weekly-calorie-goal-progress-http-response';
 export * from './weekly-check-in-http-response';
 export * from './weekly-goal-http-response';
 export * from './weight-entry-http-response';

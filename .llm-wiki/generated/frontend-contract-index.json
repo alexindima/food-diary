@@ -9686,9 +9686,9 @@
           "required": true
         },
         {
-          "name": "weeklyAdherence",
-          "type": "number",
-          "required": true
+          "name": "weeklyGoalProgress",
+          "type": "WeeklyGoalProgress | null",
+          "required": false
         },
         {
           "name": "badges",
@@ -45589,7 +45589,7 @@
         "healthScore",
         "longestStreak",
         "totalMealsLogged",
-        "weeklyAdherence"
+        "weeklyGoalProgress"
       ],
       "outputsHandled": []
     },

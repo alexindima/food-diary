@@ -27,7 +27,10 @@ public static class GamificationHttpMappings {
                         IsRussianCulture() ? b.TitleRu : b.TitleEn,
                         IsRussianCulture() ? b.DescriptionRu : b.DescriptionEn,
                         b.Icon,
-                        b.EarnedAtUtc)).ToList());
+                        b.EarnedAtUtc)).ToList(),
+                    model.WeeklyGoalProgress is { } progress
+                        ? new WeeklyCalorieGoalProgressHttpResponse(progress.MetDays, progress.GoalDays)
+                        : null);
     }
 
     private static bool IsRussianCulture() =>

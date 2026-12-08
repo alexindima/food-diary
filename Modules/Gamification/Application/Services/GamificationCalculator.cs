@@ -89,7 +89,7 @@ public static class GamificationCalculator {
         return (int)Math.Round(streakScore + adherenceScore + activityScore, MidpointRounding.ToEven);
     }
 
-    public static double CalculateWeeklyAdherence(
+    public static WeeklyCalorieGoalProgress CalculateWeeklyAdherence(
         IReadOnlyDictionary<DateTime, double> dailyCalories,
         Func<DateTime, double?> getCalorieTarget,
         DateTime today) {
@@ -118,10 +118,8 @@ public static class GamificationCalculator {
             }
         }
 
-        if (daysWithGoal > 0) {
-            return (double)metDays / daysWithGoal;
-        }
-
-        return dailyCalories.Count > 0 ? 1.0 : 0.0;
+        double noGoalAdherence = dailyCalories.Count > 0 ? 1.0 : 0.0;
+        double adherence = daysWithGoal > 0 ? (double)metDays / daysWithGoal : noGoalAdherence;
+        return new WeeklyCalorieGoalProgress(metDays, daysWithGoal, adherence);
     }
 }

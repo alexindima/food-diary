@@ -320,6 +320,10 @@ export class WeightHistoryFacade {
             });
     }
 
+    public resetDesiredWeightDraft(): void {
+        this.desiredWeightForm().reset({ weight: this.formatDisplayWeight(this.desiredWeightKg()) });
+    }
+
     public saveDesiredWeight(): void {
         if (this.isDesiredWeightSaving()) {
             return;
@@ -344,7 +348,7 @@ export class WeightHistoryFacade {
                 next: goal => {
                     this.invalidation.reportGoalMutation();
                     this.weightGoal.set(goal);
-                    this.desiredWeightModel.set({ weight: this.formatDisplayWeight(goal.desiredWeightKg) });
+                    this.resetDesiredWeightDraft();
                     this.desiredWeightSaveVersion.update(version => version + 1);
                     this.loadPageSummary();
                 },
@@ -372,7 +376,7 @@ export class WeightHistoryFacade {
                 next: goal => {
                     this.invalidation.reportGoalMutation();
                     this.weightGoal.set(goal);
-                    this.desiredWeightModel.set({ weight: '' });
+                    this.resetDesiredWeightDraft();
                     this.desiredWeightSaveVersion.update(version => version + 1);
                     this.loadPageSummary();
                 },
@@ -488,7 +492,9 @@ export class WeightHistoryFacade {
                     this.userHeightCm.set(page.heightCm);
                     this.weightGoal.set(page.goal);
                     this.weightGoalHistory.set(page.goalHistory);
-                    this.desiredWeightModel.set({ weight: this.formatDisplayWeight(page.goal.desiredWeightKg) });
+                    if (!this.desiredWeightForm().dirty()) {
+                        this.desiredWeightModel.set({ weight: this.formatDisplayWeight(page.goal.desiredWeightKg) });
+                    }
                     if (!this.isEditing()) {
                         this.form.weight().value.set(this.formatDisplayWeight(latestEntry?.weightKg ?? null));
                     }

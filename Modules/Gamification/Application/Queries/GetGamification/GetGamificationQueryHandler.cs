@@ -75,7 +75,7 @@ public sealed class GetGamificationQueryHandler(
         }
 
         UserGamificationProfileModel userProfile = userProfileResult.Value;
-        double weeklyAdherence = GamificationCalculator.CalculateWeeklyAdherence(
+        WeeklyCalorieGoalProgress weeklyGoalProgress = GamificationCalculator.CalculateWeeklyAdherence(
             ToDailyCalories(weeklyCaloriesResult.Value, timeZone), userProfile.GetCalorieTargetForDate, today);
 
         IReadOnlyList<BadgeModel> badges = await achievementAwardService
@@ -83,15 +83,17 @@ public sealed class GetGamificationQueryHandler(
                 userId,
                 new AchievementMetricSnapshot(longestStreak, totalMeals, totalAcademyArticlesRead),
                 cancellationToken);
-        int healthScore = GamificationCalculator.CalculateHealthScore(currentStreak, weeklyAdherence, totalMeals);
+        int healthScore = GamificationCalculator.CalculateHealthScore(currentStreak, weeklyGoalProgress.Adherence, totalMeals);
 
         return Result.Success(new GamificationModel(
             currentStreak,
             longestStreak,
             totalMeals,
             healthScore,
-            weeklyAdherence,
-            badges));
+            weeklyGoalProgress.Adherence,
+            badges) {
+            WeeklyGoalProgress = weeklyGoalProgress,
+        });
     }
 
     private static IReadOnlyDictionary<DateTime, double> ToDailyCalories(IReadOnlyList<MealNutritionStatisticsBucket> buckets, TimeZoneInfo timeZone) =>
