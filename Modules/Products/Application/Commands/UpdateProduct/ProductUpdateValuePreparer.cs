@@ -55,6 +55,11 @@ internal static class ProductUpdateValuePreparer {
             return Result.Failure<ProductUpdateValues>(productTypeResult.Error);
         }
 
+        Result<ProductNutrient?> unknownNutrients = ProductUnknownNutrients.Parse(command.UnknownNutrients);
+        if (unknownNutrients.IsFailure) {
+            return Result.Failure<ProductUpdateValues>(unknownNutrients.Error);
+        }
+
         Result<ProductImageAssetResolution> imageAssetResult = await ProductImageAssetResolver.ResolveOptionalAsync(
             command.ImageAssetId,
             nameof(command.ImageAssetId),
@@ -77,7 +82,7 @@ internal static class ProductUpdateValuePreparer {
             productTypeResult.Value,
             imageAssetResult.Value.ImageAssetId,
             imageAssetResult.Value.ImageUrl,
-            imageAssetResult.Value.HasResolvedImageAsset) { Images = gallery.Value });
+            imageAssetResult.Value.HasResolvedImageAsset) { Images = gallery.Value, UnknownNutrients = unknownNutrients.Value });
     }
 
     private static async Task<Result<UserId>> ResolveUserIdAsync(

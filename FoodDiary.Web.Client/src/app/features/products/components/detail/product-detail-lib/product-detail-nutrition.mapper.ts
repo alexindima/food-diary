@@ -2,7 +2,7 @@ import type { NutritionFormModel, NutritionMacroState } from '../../../../../com
 import { CHART_COLORS, type ChartColorPalette } from '../../../../../constants/chart-colors';
 import { PERCENT_MULTIPLIER } from '../../../../../shared/lib/nutrition.constants';
 import { calculateMacroBarState } from '../../../../../shared/lib/nutrition-form.utils';
-import type { Product } from '../../../../../shared/models/product.data';
+import { type Product, readProductNutrient } from '../../../../../shared/models/product.data';
 
 const MACRO_SUMMARY_LIMIT = 3;
 const MIN_MACRO_BAR_PERCENT = 4;
@@ -10,7 +10,7 @@ const MIN_MACRO_REFERENCE_VALUE = 1;
 
 export type ProductDetailMacroBlock = {
     labelKey: string;
-    value: number;
+    value: number | null;
     unitKey: string;
     color: string;
     percent: number;
@@ -29,11 +29,16 @@ export function buildProductDetailNutritionViewModel(
 ): ProductDetailNutritionViewModel {
     const macroReferenceValues = [product.proteinsPerBase, product.fatsPerBase, product.carbsPerBase];
     const macroBlocks: ProductDetailMacroBlock[] = [
-        buildMacroBlock('GENERAL.NUTRIENTS.PROTEIN', product.proteinsPerBase, colors.proteins, macroReferenceValues),
-        buildMacroBlock('GENERAL.NUTRIENTS.FAT', product.fatsPerBase, colors.fats, macroReferenceValues),
-        buildMacroBlock('GENERAL.NUTRIENTS.CARB', product.carbsPerBase, colors.carbs, macroReferenceValues),
-        buildMacroBlock('GENERAL.NUTRIENTS.FIBER', product.fiberPerBase, colors.fiber, macroReferenceValues),
-        buildMacroBlock('GENERAL.NUTRIENTS.ALCOHOL', product.alcoholPerBase, colors.alcohol, macroReferenceValues),
+        buildMacroBlock(
+            'GENERAL.NUTRIENTS.PROTEIN',
+            readProductNutrient(product, 'proteinsPerBase'),
+            colors.proteins,
+            macroReferenceValues,
+        ),
+        buildMacroBlock('GENERAL.NUTRIENTS.FAT', readProductNutrient(product, 'fatsPerBase'), colors.fats, macroReferenceValues),
+        buildMacroBlock('GENERAL.NUTRIENTS.CARB', readProductNutrient(product, 'carbsPerBase'), colors.carbs, macroReferenceValues),
+        buildMacroBlock('GENERAL.NUTRIENTS.FIBER', readProductNutrient(product, 'fiberPerBase'), colors.fiber, macroReferenceValues),
+        buildMacroBlock('GENERAL.NUTRIENTS.ALCOHOL', readProductNutrient(product, 'alcoholPerBase'), colors.alcohol, macroReferenceValues),
     ];
 
     return {
@@ -46,22 +51,22 @@ export function buildProductDetailNutritionViewModel(
 
 function buildNutritionModel(product: Product): NutritionFormModel {
     return {
-        calories: product.caloriesPerBase,
-        proteins: product.proteinsPerBase,
-        fats: product.fatsPerBase,
-        carbs: product.carbsPerBase,
-        fiber: product.fiberPerBase,
-        alcohol: product.alcoholPerBase,
+        calories: readProductNutrient(product, 'caloriesPerBase'),
+        proteins: readProductNutrient(product, 'proteinsPerBase'),
+        fats: readProductNutrient(product, 'fatsPerBase'),
+        carbs: readProductNutrient(product, 'carbsPerBase'),
+        fiber: readProductNutrient(product, 'fiberPerBase'),
+        alcohol: readProductNutrient(product, 'alcoholPerBase'),
     };
 }
 
-function buildMacroBlock(labelKey: string, value: number, color: string, referenceValues: number[]): ProductDetailMacroBlock {
+function buildMacroBlock(labelKey: string, value: number | null, color: string, referenceValues: number[]): ProductDetailMacroBlock {
     return {
         labelKey,
         value,
         unitKey: 'GENERAL.UNITS.G',
         color,
-        percent: resolveMacroPercent(value, referenceValues),
+        percent: value === null ? 0 : resolveMacroPercent(value, referenceValues),
     };
 }
 

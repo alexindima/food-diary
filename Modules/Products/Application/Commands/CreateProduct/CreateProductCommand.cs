@@ -27,5 +27,6 @@ public record CreateProductCommand(
     string Visibility
 ) : ICommand<Result<ProductModel>>, IUserRequest {
     internal Guid? CatalogImportId { get; init; }
+    public IReadOnlyList<string>? UnknownNutrients { get; init; }
     public IReadOnlyList<Guid>? ImageAssetIds { get; init; }
 }

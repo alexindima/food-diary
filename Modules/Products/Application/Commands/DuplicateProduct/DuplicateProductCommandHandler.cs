@@ -71,7 +71,8 @@ public sealed class DuplicateProductCommandHandler(
             isOwnedByCurrentUser ? original.Comment : null,
             original.ImageUrl,
             imageAssetId: null,
-            original.Visibility);
+            original.Visibility,
+            unknownNutrients: original.UnknownNutrients);
 
         if (isOwnedByCurrentUser && original.Images.Count > 0) { duplicate.ReplaceImages(original.Images.OrderBy(image => image.Position).ToList()); }
 

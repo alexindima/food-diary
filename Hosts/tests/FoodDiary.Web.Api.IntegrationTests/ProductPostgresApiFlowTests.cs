@@ -17,6 +17,37 @@ public sealed class ProductPostgresApiFlowTests(PostgresApiWebApplicationFactory
     };
 
     [RequiresDockerFact]
+    public async Task UnknownNutrients_SurviveReadAndPartialUpdatesWithoutConflatingExplicitZero() {
+        using HttpClient client = factory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAndGetBrowserSessionAsync(client));
+        using HttpResponseMessage created = await client.PostAsJsonAsync("/api/v1/products", new {
+            name = "Availability fixture", productType = "Unknown", baseUnit = "G", baseAmount = 100,
+            defaultPortionAmount = 100, caloriesPerBase = 100, proteinsPerBase = 5, fatsPerBase = 0,
+            carbsPerBase = 20, fiberPerBase = 0, alcoholPerBase = 0, visibility = "Private",
+            unknownNutrients = new[] { "fatsPerBase", "alcoholPerBase" },
+        });
+        await AssertStatusCodeAsync(HttpStatusCode.Created, created);
+        JsonElement initial = await created.Content.ReadFromJsonAsync<JsonElement>();
+        string path = $"/api/v1/products/{initial.GetProperty("id").GetGuid()}";
+        JsonElement saved = await client.GetFromJsonAsync<JsonElement>(path);
+        Assert.Equal(new[] { "fatsPerBase", "alcoholPerBase" }, ReadUnknownNutrients(saved));
+        Assert.Equal(0d, saved.GetProperty("fiberPerBase").GetDouble());
+        Assert.Equal(100d, saved.GetProperty("caloriesPerBase").GetDouble());
+
+        using HttpResponseMessage revised = await client.PatchAsJsonAsync(path, new {
+            fatsPerBase = 0, expectedRevision = saved.GetProperty("revision").GetString(),
+        });
+        await AssertStatusCodeAsync(HttpStatusCode.OK, revised);
+        JsonElement current = await client.GetFromJsonAsync<JsonElement>(path);
+        Assert.Equal(new[] { "alcoholPerBase" }, ReadUnknownNutrients(current));
+        Assert.Equal(0d, current.GetProperty("fatsPerBase").GetDouble());
+        Assert.NotEqual(saved.GetProperty("revision").GetString(), current.GetProperty("revision").GetString(), StringComparer.Ordinal);
+    }
+
+    private static string?[] ReadUnknownNutrients(JsonElement product) =>
+        [.. product.GetProperty("unknownNutrients").EnumerateArray().Select(value => value.GetString())];
+
+    [RequiresDockerFact]
     public async Task StaleProductUpdate_PreservesTheFirstEditorsChanges() {
         using HttpClient client = factory.CreateClient();
         string session = await RegisterAndGetBrowserSessionAsync(client);

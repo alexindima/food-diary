@@ -28,5 +28,6 @@ export interface CreateProductHttpRequest {
     name?: string;
     productType?: string;
     proteinsPerBase?: number;
+    unknownNutrients?: Array<string> | null;
     visibility?: string;
 }

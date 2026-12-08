@@ -107,8 +107,23 @@ describe('product manage request mapping', () => {
             carbsPerBase: 40,
             fiberPerBase: 2,
             alcoholPerBase: 1,
+            unknownNutrients: [],
             visibility: ProductVisibility.Public,
         });
+    });
+
+    it('keeps unknown fat separate from labeled zero fiber through reopening and saving', () => {
+        const saved = { ...PRODUCT, fatsPerBase: 0, fiberPerBase: 0, unknownNutrients: ['fatsPerBase' as const] };
+        const reopened = { ...createProductForm(), ...buildProductFormPatch(saved) };
+
+        expect(reopened.fatsPerBase).toBeNull();
+        expect(reopened.fiberPerBase).toBe(0);
+        expect(buildProductData(reopened, 'base')).toMatchObject({
+            fatsPerBase: 0,
+            fiberPerBase: 0,
+            unknownNutrients: ['fatsPerBase'],
+        });
+        expect(buildProductData({ ...reopened, fatsPerBase: 0 }, 'base').unknownNutrients).toEqual([]);
     });
 
     it('should build edit patch and normalize legacy product nutrition to the current base amount', () => {

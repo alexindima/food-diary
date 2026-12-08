@@ -47,6 +47,19 @@ describe('buildProductDetailNutritionViewModel', () => {
         });
     });
 
+    it('keeps a missing macro distinct from a known zero in the product summary', () => {
+        const viewModel = buildProductDetailNutritionViewModel(
+            createProduct({
+                fatsPerBase: 0,
+                alcoholPerBase: 0,
+                unknownNutrients: ['fatsPerBase'],
+            }),
+        );
+
+        expect(viewModel.nutritionModel.fats).toBeNull();
+        expect(viewModel.nutritionModel.alcohol).toBe(0);
+    });
+
     it('should keep tiny macro block percentages visible', () => {
         const viewModel = buildProductDetailNutritionViewModel(createProduct({ proteinsPerBase: 0 }));
 

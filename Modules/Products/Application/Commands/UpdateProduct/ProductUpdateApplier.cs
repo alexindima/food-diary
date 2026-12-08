@@ -54,7 +54,7 @@ internal static class ProductUpdateApplier {
             command.FatsPerBase.HasValue ||
             command.CarbsPerBase.HasValue ||
             command.FiberPerBase.HasValue ||
-            command.AlcoholPerBase.HasValue) {
+            command.AlcoholPerBase.HasValue || values.UnknownNutrients.HasValue) {
             MeasurementUnit unit = values.Unit ?? product.BaseUnit;
             ProductMeasurementBasis? basis = null;
             if (command.BaseAmount is { } baseAmount) {
@@ -70,7 +70,8 @@ internal static class ProductUpdateApplier {
                 FatsPerBase: command.FatsPerBase,
                 CarbsPerBase: command.CarbsPerBase,
                 FiberPerBase: command.FiberPerBase,
-                AlcoholPerBase: command.AlcoholPerBase));
+                AlcoholPerBase: command.AlcoholPerBase,
+                UnknownNutrients: values.UnknownNutrients));
         }
     }
 

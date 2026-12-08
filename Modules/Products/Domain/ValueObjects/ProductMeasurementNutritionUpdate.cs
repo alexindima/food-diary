@@ -13,4 +13,13 @@ public readonly record struct ProductMeasurementNutritionUpdate(
     double? FatsPerBase = null,
     double? CarbsPerBase = null,
     double? FiberPerBase = null,
-    double? AlcoholPerBase = null);
+    double? AlcoholPerBase = null,
+    ProductNutrient? UnknownNutrients = null) {
+    internal ProductNutrient SpecifiedNutrients =>
+        (CaloriesPerBase.HasValue ? ProductNutrient.Calories : ProductNutrient.None) |
+        (ProteinsPerBase.HasValue ? ProductNutrient.Proteins : ProductNutrient.None) |
+        (FatsPerBase.HasValue ? ProductNutrient.Fats : ProductNutrient.None) |
+        (CarbsPerBase.HasValue ? ProductNutrient.Carbs : ProductNutrient.None) |
+        (FiberPerBase.HasValue ? ProductNutrient.Fiber : ProductNutrient.None) |
+        (AlcoholPerBase.HasValue ? ProductNutrient.Alcohol : ProductNutrient.None);
+}

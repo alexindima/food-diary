@@ -8,9 +8,11 @@
     <span class="fd-ui-meta-text"
         >{{ 'PRODUCT_FAVORITES.NUTRITION_BASE' | translate }} {{ product().baseAmount }} {{ baseUnitKey() | translate }}</span
     >
-    <strong class="product-detail__hero-value"
-        >{{ calories() | localizedNumber: locale() : 0 : 0 }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong
-    >
+    @let displayCalories = product().unknownNutrients?.includes('caloriesPerBase') ? null : calories();
+    <strong class="product-detail__hero-value">
+        {{ displayCalories | localizedNumber: locale() : 0 : 0 }}
+        {{ (displayCalories === null ? 'PRODUCT_FAVORITES.NUTRITION_UNKNOWN' : 'GENERAL.UNITS.KCAL') | translate }}
+    </strong>
     <dl class="product-detail__macro-summary">
         @for (macro of macroSummaryBlocks(); track macro.labelKey) {
             <div>
@@ -18,7 +20,10 @@
                     <span class="product-detail__nutrient-dot" aria-hidden="true" [style.background]="macro.color"></span
                     >{{ macro.labelKey | translate }}
                 </dt>
-                <dd>{{ macro.value | localizedNumber: locale() : 0 : 1 }} {{ macro.unitKey | translate }}</dd>
+                <dd>
+                    {{ macro.value | localizedNumber: locale() : 0 : 1 }}
+                    {{ (macro.value === null ? 'PRODUCT_FAVORITES.NUTRITION_UNKNOWN' : macro.unitKey) | translate }}
+                </dd>
             </div>
         }
     </dl>

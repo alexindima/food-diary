@@ -27,6 +27,7 @@ public sealed record UpdateProductHttpRequest(
     double? FiberPerBase,
     double? AlcoholPerBase,
     string? Visibility) {
+    public IReadOnlyList<string>? UnknownNutrients { get; init; }
     public IReadOnlyList<Guid>? ImageAssetIds { get; init; }
     public string? ExpectedRevision { get; init; }
 }

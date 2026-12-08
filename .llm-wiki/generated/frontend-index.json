@@ -7789,7 +7789,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/models/product.data.ts",
-      "line": 89
+      "line": 106
     },
     {
       "name": "UpdateUserDto",
@@ -8664,8 +8664,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4243,
-      "russianProperties": 4243,
+      "englishProperties": 4244,
+      "russianProperties": 4244,
       "countsMatch": true
     },
     {

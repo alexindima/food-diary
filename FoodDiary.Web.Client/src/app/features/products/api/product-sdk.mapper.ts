@@ -9,6 +9,7 @@ import {
     type FavoriteProduct,
     MeasurementUnit,
     type Product,
+    PRODUCT_NUTRIENT_FIELDS,
     type ProductOverview,
     ProductType,
     ProductVisibility,
@@ -21,7 +22,7 @@ import { normalizeProductUnit } from './product-unit.mapper';
 const QUALITY_GRADES = ['green', 'yellow', 'red'] as const;
 
 export function productFromSdk(response: ProductHttpResponse): Product {
-    const value = requireSdkFields(response, [
+    const { unknownNutrients, ...value } = requireSdkFields(response, [
         'id',
         'name',
         'baseUnit',
@@ -40,8 +41,10 @@ export function productFromSdk(response: ProductHttpResponse): Product {
         'qualityScore',
         'qualityGrade',
     ]);
+    const unknownFields = unknownNutrients ?? [];
     return {
         ...value,
+        ...(unknownFields.length > 0 ? { unknownNutrients: PRODUCT_NUTRIENT_FIELDS.filter(field => unknownFields.includes(field)) } : {}),
         baseUnit: sdkEnum(value.baseUnit.toUpperCase(), Object.values(MeasurementUnit)),
         visibility: sdkEnum(value.visibility, Object.values(ProductVisibility)),
         productType: sdkMaybe(value.productType, type => sdkEnum(type, Object.values(ProductType), ProductType.Unknown)),

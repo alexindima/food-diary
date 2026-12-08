@@ -4356,7 +4356,8 @@
         "ADD": "Добавить",
         "ADDING": "Добавляем продукт…",
         "ADD_ERROR": "Не удалось добавить продукт. Попробуйте ещё раз.",
-        "NUTRITION_BASE": "На"
+        "NUTRITION_BASE": "На",
+        "NUTRITION_UNKNOWN": "Не указано"
     },
     "PUBLIC_RECIPES": {
         "SHOPPING_ADD_CONFIRM": "Добавить",

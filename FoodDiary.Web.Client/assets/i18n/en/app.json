@@ -4356,7 +4356,8 @@
         "ADD": "Add",
         "ADDING": "Adding product…",
         "ADD_ERROR": "Could not add the product. Please try again.",
-        "NUTRITION_BASE": "Per"
+        "NUTRITION_BASE": "Per",
+        "NUTRITION_UNKNOWN": "Unknown"
     },
     "PUBLIC_RECIPES": {
         "SHOPPING_ADD_CONFIRM": "Add",

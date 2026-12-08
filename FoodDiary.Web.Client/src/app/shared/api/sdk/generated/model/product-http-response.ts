@@ -37,6 +37,7 @@ export interface ProductHttpResponse {
     qualityGrade?: string;
     qualityScore?: number;
     revision?: string | null;
+    unknownNutrients?: Array<string> | null;
     usageCount?: number;
     usdaFdcId?: number | null;
     visibility?: string;

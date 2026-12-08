@@ -7,8 +7,10 @@ import {
     type CreateProductRequest,
     MeasurementUnit,
     type Product,
+    PRODUCT_NUTRIENT_FIELDS,
     ProductType,
     ProductVisibility,
+    readProductNutrient,
 } from '../../../../../shared/models/product.data';
 import type { ProductAiRecognitionResult } from '../../../dialogs/product-ai-recognition-dialog/product-ai-recognition-dialog.types';
 import { PRODUCT_MAX_PHOTOS, PRODUCT_NUTRIENT_ROUNDING_FACTOR } from '../../../lib/product-manage.constants';
@@ -34,14 +36,7 @@ export type ProductNutritionValues = {
 
 export type NutritionField = keyof NutritionValues;
 
-export const PRODUCT_NUTRITION_FIELDS: readonly NutritionField[] = [
-    'caloriesPerBase',
-    'proteinsPerBase',
-    'fatsPerBase',
-    'carbsPerBase',
-    'fiberPerBase',
-    'alcoholPerBase',
-];
+export const PRODUCT_NUTRITION_FIELDS: readonly NutritionField[] = PRODUCT_NUTRIENT_FIELDS;
 
 export function createProductForm(): ProductFormValues {
     return {
@@ -97,8 +92,13 @@ export function buildProductData(values: ProductFormValues, nutritionMode: Nutri
         defaultPortionAmount,
         baseUnit: values.baseUnit,
         ...nutritionValues,
+        unknownNutrients: PRODUCT_NUTRIENT_FIELDS.filter(field => isEmptyNutrient(values[field])),
         visibility: values.visibility,
     };
+}
+
+function isEmptyNutrient(value: number | string | null): boolean {
+    return value === null || (typeof value === 'string' && value.trim().length === 0);
 }
 
 function buildGalleryPatch(images: ProductFormValues['images']): Pick<CreateProductRequest, 'imageAssetIds'> {
@@ -114,7 +114,7 @@ export function buildConvertedNutritionPatch(values: ProductFormValues, factor: 
     const patch: Partial<ProductFormValues> = {};
     PRODUCT_NUTRITION_FIELDS.forEach(field => {
         const rawValue = values[field];
-        if (rawValue === null) {
+        if (isEmptyNutrient(rawValue)) {
             return;
         }
 
@@ -130,12 +130,12 @@ export function buildProductFormPatch(product: Product): Partial<ProductFormValu
     const targetBaseAmount = getDefaultProductBaseAmount(product.baseUnit);
     const normalizedNutrition = normalizeProductNutritionValues(
         {
-            caloriesPerBase: product.caloriesPerBase,
-            proteinsPerBase: product.proteinsPerBase,
-            fatsPerBase: product.fatsPerBase,
-            carbsPerBase: product.carbsPerBase,
-            fiberPerBase: product.fiberPerBase,
-            alcoholPerBase: product.alcoholPerBase,
+            caloriesPerBase: readProductNutrient(product, 'caloriesPerBase'),
+            proteinsPerBase: readProductNutrient(product, 'proteinsPerBase'),
+            fatsPerBase: readProductNutrient(product, 'fatsPerBase'),
+            carbsPerBase: readProductNutrient(product, 'carbsPerBase'),
+            fiberPerBase: readProductNutrient(product, 'fiberPerBase'),
+            alcoholPerBase: readProductNutrient(product, 'alcoholPerBase'),
         },
         product.baseAmount,
         targetBaseAmount,

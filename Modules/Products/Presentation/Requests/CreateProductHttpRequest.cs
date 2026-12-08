@@ -21,5 +21,6 @@ public sealed record CreateProductHttpRequest(
     double AlcoholPerBase,
     string Visibility
 ) {
+    public IReadOnlyList<string>? UnknownNutrients { get; init; }
     public IReadOnlyList<Guid>? ImageAssetIds { get; init; }
 }

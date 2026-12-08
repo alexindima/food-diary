@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using System.Runtime.InteropServices;
 
 namespace FoodDiary.Modules.Products.Domain.ValueObjects;
@@ -68,6 +69,21 @@ public readonly record struct ProductNutrition {
             alcoholPerBase.HasValue
                 ? EnsureNonNegative(alcoholPerBase.Value, nameof(alcoholPerBase))
                 : AlcoholPerBase);
+    }
+
+    internal ProductNutrition WithoutUnknownValues(ProductNutrient unknown) {
+        const ProductNutrient supported = ProductNutrient.Calories | ProductNutrient.Proteins | ProductNutrient.Fats |
+            ProductNutrient.Carbs | ProductNutrient.Fiber | ProductNutrient.Alcohol;
+        if ((unknown & ~supported) != ProductNutrient.None) {
+            throw new ArgumentOutOfRangeException(nameof(unknown));
+        }
+        return With(
+            caloriesPerBase: unknown.HasFlag(ProductNutrient.Calories) ? 0 : null,
+            proteinsPerBase: unknown.HasFlag(ProductNutrient.Proteins) ? 0 : null,
+            fatsPerBase: unknown.HasFlag(ProductNutrient.Fats) ? 0 : null,
+            carbsPerBase: unknown.HasFlag(ProductNutrient.Carbs) ? 0 : null,
+            fiberPerBase: unknown.HasFlag(ProductNutrient.Fiber) ? 0 : null,
+            alcoholPerBase: unknown.HasFlag(ProductNutrient.Alcohol) ? 0 : null);
     }
 
     public bool IsCloseTo(ProductNutrition other, double epsilon) {

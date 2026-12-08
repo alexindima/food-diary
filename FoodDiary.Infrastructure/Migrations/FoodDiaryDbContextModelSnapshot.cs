@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261207195622_StyleDiaryFeedbackEmail";
+        public override string LastMigrationId => "20261208162815_ProductUnknownNutrients";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -4002,6 +4002,11 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.Property<double>("ProteinsPerBase")
                         .HasColumnType("double precision");
+
+                    b.Property<int>("UnknownNutrients")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.Property<string>("UsdaEnglishName")
                         .HasMaxLength(512)

@@ -1,3 +1,5 @@
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
+
 namespace FoodDiary.Modules.Products.Domain.ValueObjects;
 
 public sealed record ProductMeasurementNutritionChanges(
@@ -8,4 +10,5 @@ public sealed record ProductMeasurementNutritionChanges(
     double? FatsPerBase = null,
     double? CarbsPerBase = null,
     double? FiberPerBase = null,
-    double? AlcoholPerBase = null);
+    double? AlcoholPerBase = null,
+    ProductNutrient? UnknownNutrients = null);

@@ -36,5 +36,6 @@ export interface UpdateProductHttpRequest {
     name?: string | null;
     productType?: string | null;
     proteinsPerBase?: number | null;
+    unknownNutrients?: Array<string> | null;
     visibility?: string | null;
 }

@@ -16,5 +16,6 @@ internal sealed record ProductUpdateValues(
     ImageAssetId? ImageAssetId,
     string? ImageUrl,
     bool HasResolvedImageAsset) {
+    public ProductNutrient? UnknownNutrients { get; init; }
     public IReadOnlyList<ProductImage>? Images { get; init; }
 }

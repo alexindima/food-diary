@@ -29236,6 +29236,13 @@
           "Nullable": false
         },
         {
+          "Name": "unknownNutrients",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "string"
+        },
+        {
           "Name": "visibility",
           "Required": false,
           "Type": "string",
@@ -35417,6 +35424,13 @@
           "Nullable": true
         },
         {
+          "Name": "unknownNutrients",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "string"
+        },
+        {
           "Name": "usageCount",
           "Required": false,
           "Type": "integer",
@@ -39821,6 +39835,13 @@
           "Type": "number",
           "Format": "double",
           "Nullable": true
+        },
+        {
+          "Name": "unknownNutrients",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "string"
         },
         {
           "Name": "visibility",

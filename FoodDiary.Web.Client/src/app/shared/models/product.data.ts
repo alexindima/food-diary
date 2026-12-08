@@ -3,6 +3,17 @@ import type { QualityGrade } from './quality-grade.data';
 import type { UtcInstant } from './semantics/date-value';
 import type { FavoriteProductId, ImageAssetId, ProductId } from './semantics/entity-id';
 
+export const PRODUCT_NUTRIENT_FIELDS = [
+    'caloriesPerBase',
+    'proteinsPerBase',
+    'fatsPerBase',
+    'carbsPerBase',
+    'fiberPerBase',
+    'alcoholPerBase',
+] as const;
+
+export type ProductNutrient = (typeof PRODUCT_NUTRIENT_FIELDS)[number];
+
 export type Product = {
     id: ProductId; // Guid
     barcode?: string | null;
@@ -24,6 +35,7 @@ export type Product = {
     carbsPerBase: number;
     fiberPerBase: number;
     alcoholPerBase: number;
+    unknownNutrients?: ProductNutrient[];
     usageCount: number;
     visibility: ProductVisibility;
     createdAt: Date;
@@ -35,6 +47,10 @@ export type Product = {
     favoriteProductId?: FavoriteProductId | null;
     revision?: string | null;
 };
+
+export function readProductNutrient(product: Product, field: ProductNutrient): number | null {
+    return product.unknownNutrients?.includes(field) === true ? null : product[field];
+}
 
 export type ProductSearchSuggestionSource = 'openFoodFacts' | 'usda';
 
@@ -73,6 +89,7 @@ export type CreateProductRequest = {
     carbsPerBase: number;
     fiberPerBase: number;
     alcoholPerBase: number;
+    unknownNutrients?: ProductNutrient[];
     visibility: ProductVisibility;
 };
 

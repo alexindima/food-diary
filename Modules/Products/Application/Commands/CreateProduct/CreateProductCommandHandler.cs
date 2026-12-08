@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.ValueObjects;
 using FoodDiary.Modules.Products.Application.Mappings;
@@ -58,6 +59,7 @@ public sealed class CreateProductCommandHandler(
             imageUrl: values.ImageUrl,
             imageAssetId: values.ImageAssetId,
             visibility: values.Visibility,
-            importId: command.CatalogImportId is { } id ? new ProductId(id) : null
+            importId: command.CatalogImportId is { } id ? new ProductId(id) : null,
+            unknownNutrients: values.UnknownNutrients ?? ProductNutrient.None
         );
 }

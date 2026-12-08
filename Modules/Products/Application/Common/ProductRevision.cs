@@ -41,6 +41,9 @@ internal static class ProductRevision {
             product.Visibility,
             product.UsdaFdcId,
         };
-        return Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(editableSnapshot, SerializationOptions)));
+        byte[] payload = product.UnknownNutrients is { Count: > 0 } unknownNutrients
+            ? JsonSerializer.SerializeToUtf8Bytes(new { editableSnapshot, unknownNutrients }, SerializationOptions)
+            : JsonSerializer.SerializeToUtf8Bytes(editableSnapshot, SerializationOptions);
+        return Convert.ToHexStringLower(SHA256.HashData(payload));
     }
 }

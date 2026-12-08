@@ -1320,6 +1320,13 @@
                         "format": "double",
                         "type": "number"
                     },
+                    "unknownNutrients": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true,
+                        "type": "array"
+                    },
                     "visibility": {
                         "type": "string"
                     }
@@ -5374,6 +5381,13 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "unknownNutrients": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true,
+                        "type": "array"
+                    },
                     "usageCount": {
                         "format": "int32",
                         "type": "integer"
@@ -8287,6 +8301,13 @@
                         "format": "double",
                         "nullable": true,
                         "type": "number"
+                    },
+                    "unknownNutrients": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true,
+                        "type": "array"
                     },
                     "visibility": {
                         "nullable": true,

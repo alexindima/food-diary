@@ -103,7 +103,7 @@ public sealed class UpdateProductCommandHandler(
         ImageAssetId: null, ClearImageAssetId: false, ImageAssetIds: null,
         BaseUnit: null, BaseAmount: null, DefaultPortionAmount: null,
         CaloriesPerBase: null, ProteinsPerBase: null, FatsPerBase: null,
-        CarbsPerBase: null, FiberPerBase: null, AlcoholPerBase: null,
+        CarbsPerBase: null, FiberPerBase: null, AlcoholPerBase: null, UnknownNutrients: null,
     };
 
 }

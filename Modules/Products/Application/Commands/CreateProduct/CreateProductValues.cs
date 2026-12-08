@@ -13,5 +13,6 @@ internal sealed record CreateProductValues(
     ProductType ProductType,
     ImageAssetId? ImageAssetId,
     string? ImageUrl) {
+    public ProductNutrient? UnknownNutrients { get; init; }
     public IReadOnlyList<ProductImage>? Images { get; init; }
 }

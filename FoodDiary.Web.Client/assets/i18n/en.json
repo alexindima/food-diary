@@ -8045,6 +8045,7 @@
             "BODY_TITLE": "Body measurements",
             "BODY_RANGE": "Enter a value from 0 to {{max}} {{unit}}. Use 0 to clear the target.",
             "NUMBER_RANGE": "Enter a number greater than or equal to 0.",
+            "WEEKLY_TOTAL_TOO_LARGE": "The weekly calorie total is too large. Reduce one or more daily goals.",
             "INVALID_VALUES": "Correct the invalid goal values.",
             "BODY_HINT": "Set the body targets you want to track.",
             "CYCLING_HINT": "Use different calorie targets for individual days of the week.",
@@ -9058,7 +9059,8 @@
         "ADD": "Add",
         "ADDING": "Adding product…",
         "ADD_ERROR": "Could not add the product. Please try again.",
-        "NUTRITION_BASE": "Per"
+        "NUTRITION_BASE": "Per",
+        "NUTRITION_UNKNOWN": "Unknown"
     },
     "PUBLIC_RECIPES": {
         "SHOPPING_ADD_CONFIRM": "Add",

@@ -50,6 +50,7 @@ public static class ProductHttpResponseMappings {
                 model.FavoriteProductId
             ) {
                 UsdaFdcId = model.UsdaFdcId,
+                UnknownNutrients = model.UnknownNutrients,
                 Revision = model.Revision,
                 Images = model.Images.Select(image => new ProductImageHttpResponse(image.ImageAssetId, image.ImageUrl)).ToList(),
             };

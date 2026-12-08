@@ -5,7 +5,7 @@ import { provideTranslateTesting } from '../../../../../../testing/translate-tes
 import { CHART_COLORS } from '../../../../../constants/chart-colors';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../../shared/models/product.data';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
-import type { ProductDetailMacroBlock } from '../product-detail-lib/product-detail-nutrition.mapper';
+import { buildProductDetailNutritionViewModel, type ProductDetailMacroBlock } from '../product-detail-lib/product-detail-nutrition.mapper';
 import { ProductDetailSummaryComponent } from './product-detail-summary';
 
 const PRODUCT_CALORIES = 120;
@@ -30,6 +30,18 @@ describe('ProductDetailSummaryComponent', () => {
     it('keeps barcode section hidden when product has no barcode', () => {
         const { fixture } = setupComponent(createProduct({ barcode: null }));
         expect(getText(fixture)).not.toContain('PRODUCT_DETAIL.SUMMARY.BARCODE');
+    });
+
+    it('renders a missing macro as unknown and a measured zero in grams', () => {
+        const product = createProduct({ fatsPerBase: 0, carbsPerBase: 0, unknownNutrients: ['fatsPerBase'] });
+        const { fixture } = setupComponent(product);
+        fixture.componentRef.setInput('macroSummaryBlocks', buildProductDetailNutritionViewModel(product).macroSummaryBlocks);
+        fixture.detectChanges();
+
+        const values = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.product-detail__macro-summary dd'), item =>
+            item.textContent.trim(),
+        );
+        expect(values).toEqual([`${PRODUCT_PROTEINS} GENERAL.UNITS.G`, 'PRODUCT_FAVORITES.NUTRITION_UNKNOWN', '0 GENERAL.UNITS.G']);
     });
 });
 

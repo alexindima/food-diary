@@ -42,7 +42,7 @@ public static class ProductMappings {
             product.UsdaFdcId,
             isFavorite,
             favoriteProductId
-        ) { Images = GetImages(product) }.WithRevision();
+        ) { Images = GetImages(product), UnknownNutrients = ProductUnknownNutrients.Format(product.UnknownNutrients) }.WithRevision();
     }
     private static IReadOnlyList<ProductImageModel> GetImages(Product product) {
         if (product.Images.Count > 0) {

@@ -33,6 +33,7 @@ public record UpdateProductCommand(
     double? FiberPerBase,
     double? AlcoholPerBase,
     string? Visibility) : ICommand<Result<ProductModel>>, IUserRequest {
+    public IReadOnlyList<string>? UnknownNutrients { get; init; }
     public IReadOnlyList<Guid>? ImageAssetIds { get; init; }
     public string? ExpectedRevision { get; init; }
 }

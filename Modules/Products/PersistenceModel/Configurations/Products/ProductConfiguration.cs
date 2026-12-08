@@ -38,6 +38,7 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product> {
 
         builder.Property(e => e.Visibility).HasDefaultValue(Visibility.Public);
         builder.Property(e => e.ProductType).HasDefaultValue(ProductType.Unknown);
+        builder.Property(e => e.UnknownNutrients).HasDefaultValue(ProductNutrient.None);
         builder.HasIndex(e => new { e.UserId, e.CreatedOnUtc });
         builder.HasIndex(e => new { e.Visibility, e.CreatedOnUtc });
         builder.HasIndex(e => e.UsdaFdcId);

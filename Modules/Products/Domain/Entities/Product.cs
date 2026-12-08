@@ -54,6 +54,7 @@ public sealed class Product : AggregateRoot<ProductId> {
     public MeasurementUnit BaseUnit { get; private set; }
     public double BaseAmount { get; private set; }
     public double DefaultPortionAmount { get; private set; }
+    public ProductNutrient UnknownNutrients { get; private set; }
     public double CaloriesPerBase { get; private set; }
     public double ProteinsPerBase { get; private set; }
     public double FatsPerBase { get; private set; }
@@ -75,7 +76,8 @@ public sealed class Product : AggregateRoot<ProductId> {
         double fiberPerBase, double alcoholPerBase, string? barcode = null, string? brand = null,
         ProductType productType = ProductType.Unknown, string? category = null, string? description = null,
         string? comment = null, string? imageUrl = null, ImageAssetId? imageAssetId = null,
-        Visibility visibility = Visibility.Public, ProductId? importId = null) {
+        Visibility visibility = Visibility.Public, ProductId? importId = null,
+        ProductNutrient unknownNutrients = ProductNutrient.None) {
         EnsureUserId(userId);
         ArgumentNullException.ThrowIfNull(basis);
         if (defaultPortion is not null && defaultPortion.Unit != basis.Unit) {
@@ -83,7 +85,7 @@ public sealed class Product : AggregateRoot<ProductId> {
         }
         return Create(userId, name, basis.Unit, basis.Amount, defaultPortion?.Amount,
             caloriesPerBase, proteinsPerBase, fatsPerBase, carbsPerBase, fiberPerBase, alcoholPerBase,
-            barcode, brand, productType, category, description, comment, imageUrl, imageAssetId, visibility, importId);
+            barcode, brand, productType, category, description, comment, imageUrl, imageAssetId, visibility, importId, unknownNutrients);
     }
 
     public static Product Create(
@@ -106,7 +108,8 @@ public sealed class Product : AggregateRoot<ProductId> {
         string? comment = null,
         string? imageUrl = null,
         ImageAssetId? imageAssetId = null,
-        Visibility visibility = Visibility.Public, ProductId? importId = null) {
+        Visibility visibility = Visibility.Public, ProductId? importId = null,
+        ProductNutrient unknownNutrients = ProductNutrient.None) {
         EnsureUserId(userId);
         DomainGuard.Defined(baseUnit, nameof(baseUnit));
         DomainGuard.Defined(productType, nameof(productType));
@@ -114,13 +117,13 @@ public sealed class Product : AggregateRoot<ProductId> {
         string normalizedName = NormalizeRequiredName(name);
         double normalizedBaseAmount = NormalizeBaseAmount(baseUnit, baseAmount, nameof(baseAmount));
         double normalizedDefaultPortionAmount = NormalizeDefaultPortionAmount(baseUnit, defaultPortionAmount ?? normalizedBaseAmount, nameof(defaultPortionAmount));
-        var nutrition = ProductNutrition.Create(
+        ProductNutrition nutrition = ProductNutrition.Create(
             caloriesPerBase,
             proteinsPerBase,
             fatsPerBase,
             carbsPerBase,
             fiberPerBase,
-            alcoholPerBase);
+            alcoholPerBase).WithoutUnknownValues(unknownNutrients);
         EnsureNutritionWithinLimit(baseUnit, nutrition);
         string? normalizedBarcode = NormalizeOptionalText(barcode, BarcodeMaxLength, nameof(barcode));
         string? normalizedBrand = NormalizeOptionalText(brand, BrandMaxLength, nameof(brand));
@@ -150,6 +153,7 @@ public sealed class Product : AggregateRoot<ProductId> {
             normalizedImageUrl,
             imageAssetId));
         product.ApplyNutrition(nutrition);
+        product.UnknownNutrients = unknownNutrients;
         product.SetCreated();
         return product;
     }
@@ -326,7 +330,8 @@ public sealed class Product : AggregateRoot<ProductId> {
             DefaultPortionAmount: changes.DefaultPortion?.Amount,
             CaloriesPerBase: changes.CaloriesPerBase, ProteinsPerBase: changes.ProteinsPerBase,
             FatsPerBase: changes.FatsPerBase, CarbsPerBase: changes.CarbsPerBase,
-            FiberPerBase: changes.FiberPerBase, AlcoholPerBase: changes.AlcoholPerBase));
+            FiberPerBase: changes.FiberPerBase, AlcoholPerBase: changes.AlcoholPerBase,
+            UnknownNutrients: changes.UnknownNutrients));
     }
 
     public void UpdateMeasurementAndNutrition(ProductMeasurementNutritionUpdate update) {
@@ -355,6 +360,7 @@ public sealed class Product : AggregateRoot<ProductId> {
             updatedMeasurement = updatedMeasurement with { DefaultPortionAmount = normalizedDefaultPortionAmount };
         }
 
+        ProductNutrient unknownNutrients = update.UnknownNutrients ?? (UnknownNutrients & ~update.SpecifiedNutrients);
         ProductNutrition currentNutrition = GetNutrition();
         ProductNutrition updatedNutrition = currentNutrition.With(
             caloriesPerBase: update.CaloriesPerBase,
@@ -362,7 +368,7 @@ public sealed class Product : AggregateRoot<ProductId> {
             fatsPerBase: update.FatsPerBase,
             carbsPerBase: update.CarbsPerBase,
             fiberPerBase: update.FiberPerBase,
-            alcoholPerBase: update.AlcoholPerBase);
+            alcoholPerBase: update.AlcoholPerBase).WithoutUnknownValues(unknownNutrients);
         EnsureDefaultPortionAmountWithinLimit(
             targetUnit,
             updatedMeasurement.DefaultPortionAmount,
@@ -373,7 +379,7 @@ public sealed class Product : AggregateRoot<ProductId> {
             currentMeasurement.BaseUnit != updatedMeasurement.BaseUnit ||
             !AreClose(currentMeasurement.BaseAmount, updatedMeasurement.BaseAmount) ||
             !AreClose(currentMeasurement.DefaultPortionAmount, updatedMeasurement.DefaultPortionAmount);
-        bool nutritionChanged = !currentNutrition.IsCloseTo(updatedNutrition, ComparisonEpsilon);
+        bool nutritionChanged = unknownNutrients != UnknownNutrients || !currentNutrition.IsCloseTo(updatedNutrition, ComparisonEpsilon);
 
         if (!measurementChanged && !nutritionChanged) {
             return;
@@ -384,6 +390,7 @@ public sealed class Product : AggregateRoot<ProductId> {
         }
         if (nutritionChanged) {
             ApplyNutrition(updatedNutrition);
+            UnknownNutrients = unknownNutrients;
         }
         SetModified();
     }
