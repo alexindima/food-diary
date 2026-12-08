@@ -25,9 +25,9 @@ public static class RecipePluginOAuthEndpoints {
 
     public static IEndpointRouteBuilder MapRecipePluginOAuth(
         this IEndpointRouteBuilder endpoints, Uri recipeOrigin, Uri webOrigin, AdminMcpAuthorizationSettings? admin = null,
-        Uri? authorizationIssuer = null, Uri? primaryTokenOrigin = null, RecipePluginDraftClient? draftClient = null) =>
+        Uri? authorizationIssuer = null, Uri? primaryTokenOrigin = null, RecipePluginDraftClient? draftClient = null, bool enableDiaryTools = false) =>
         MapOAuth(endpoints, authorizationIssuer ?? recipeOrigin, webOrigin, new Uri(recipeOrigin, RecipePluginAccess.ResourcePath),
-            admin, primaryTokenOrigin, draftClient);
+            admin, primaryTokenOrigin, draftClient, enableDiaryTools);
 
     public static IEndpointRouteBuilder MapAdminMcpOAuth(
         this IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin, AdminMcpAuthorizationSettings admin) =>
@@ -35,10 +35,12 @@ public static class RecipePluginOAuthEndpoints {
 
     private static IEndpointRouteBuilder MapOAuth(
         IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin, Uri? recipeResource, AdminMcpAuthorizationSettings? admin,
-        Uri? primaryTokenOrigin = null, RecipePluginDraftClient? draftClient = null) {
+        Uri? primaryTokenOrigin = null, RecipePluginDraftClient? draftClient = null, bool enableDiaryTools = false) {
+        string[] recipeScopes = [.. RecipePluginAccess.Scopes.Where(scope => enableDiaryTools || !RecipePluginAccess.IsDiaryScope(scope))];
+        HashSet<string> allowedRecipeScopes = recipeScopes.ToHashSet(StringComparer.Ordinal);
         endpoints.MapMethods(RecipePluginAccess.AuthorizationPath, ["GET", "POST"],
                 (HttpContext context, IAntiforgery antiforgery) =>
-                    AuthorizeAsync(context, antiforgery, recipeResource, webOrigin, admin, draftClient))
+                    AuthorizeAsync(context, antiforgery, recipeResource, webOrigin, admin, draftClient, allowedRecipeScopes))
             .RequireHost(webOrigin.Authority)
             .WithMetadata(new ConsentEndpoint())
             .ExcludeFromDescription()
@@ -51,7 +53,7 @@ public static class RecipePluginOAuthEndpoints {
             .AllowAnonymous();
         if (recipeResource is not null) {
             MapResourceMetadata(endpoints, issuer, RecipePluginAccess.ResourceMetadataPath, recipeResource,
-                RecipePluginAccess.Scopes);
+                recipeScopes);
         }
         if (admin is not null) {
             MapResourceMetadata(endpoints, issuer, AdminMcpAccess.ResourceMetadataPath, admin.Resource, AdminMcpAccess.Scopes);
@@ -72,7 +74,7 @@ public static class RecipePluginOAuthEndpoints {
 
     private static async Task<IResult> AuthorizeAsync(
         HttpContext context, IAntiforgery antiforgery, Uri? recipeResource, Uri webOrigin, AdminMcpAuthorizationSettings? admin,
-        RecipePluginDraftClient? draftClient) {
+        RecipePluginDraftClient? draftClient, IReadOnlySet<string> recipeScopes) {
         if (context.GetOpenIddictServerRequest() is not { } request) {
             return HttpResults.NotFound();
         }
@@ -89,7 +91,8 @@ public static class RecipePluginOAuthEndpoints {
         }
 
         ImmutableArray<string> scopes = request.GetScopes();
-        if (!scopes.Any(IsRecipePluginScope) || scopes.Any(static scope => !IsRecipePluginScope(scope) && scope is not Scopes.OfflineAccess)) {
+        if (!scopes.Any(recipeScopes.Contains) ||
+            scopes.Any(scope => !recipeScopes.Contains(scope) && scope is not Scopes.OfflineAccess)) {
             return Reject(Errors.InvalidScope);
         }
 
@@ -263,8 +266,6 @@ public static class RecipePluginOAuthEndpoints {
 
     private static bool HasResource(OpenIddictRequest request, Uri resource) =>
         request.GetResources() is [string requested] && string.Equals(requested, resource.AbsoluteUri, StringComparison.Ordinal);
-
-    private static bool IsRecipePluginScope(string scope) => RecipePluginAccess.Scopes.Contains(scope, StringComparer.Ordinal);
 
     private static IResult Reject(string error, string? description = null) => HttpResults.Forbid(new AuthenticationProperties(new Dictionary<string, string?>(StringComparer.Ordinal) {
         [OpenIddictServerAspNetCoreConstants.Properties.Error] = error,

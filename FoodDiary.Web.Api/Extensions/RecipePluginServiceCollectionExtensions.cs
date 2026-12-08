@@ -1,6 +1,12 @@
 using FoodDiary.Modules.McpIntegration.Presentation.Extensions;
+using FoodDiary.Modules.McpIntegration.Presentation.Diary;
 using FoodDiary.Modules.MealPlanning.Presentation.ShoppingLists.Plugin;
+using FoodDiary.Modules.Recipes.Infrastructure;
 using FoodDiary.Modules.Recipes.Presentation.Plugin;
+using FoodDiary.Modules.Products.Presentation.Plugin;
+using FoodDiary.Modules.Meals.Presentation.Plugin;
+using FoodDiary.Modules.Hydration.Presentation.Plugin;
+using FoodDiary.Modules.Dashboard.Presentation.Plugin;
 using FoodDiary.Presentation.Api.Policies;
 using FoodDiary.Web.Api.Options;
 using OpenIddict.Abstractions;
@@ -19,6 +25,8 @@ internal static class RecipePluginServiceCollectionExtensions {
             Uri webOrigin = options.WebOrigin!;
             services.AddSingleton(options);
             services.AddSingleton(new RecipePluginLinks(webOrigin));
+            services.AddRecipeCoverFileReader();
+            services.AddScoped<IPluginImageImporter, PluginImageImporter>();
 
             IMcpServerBuilder mcp;
             if (options.UseAdminMcpAuthorizationServer) {
@@ -26,18 +34,22 @@ internal static class RecipePluginServiceCollectionExtensions {
                 if (admin?.Issuer is not { } adminIssuer || admin.WebOrigin != webOrigin || adminIssuer == issuer) {
                     throw new InvalidOperationException("RecipePlugin requires a separate MCP origin and the same web origin as the standalone AdminMcp authorization server.");
                 }
-                mcp = services.AddMcpIntegrationPresentation(issuer, adminIssuer);
+                mcp = services.AddMcpIntegrationPresentation(issuer, adminIssuer, options.EnableDiaryTools);
             } else {
                 string resource = new Uri(issuer, RecipePluginAccess.ResourcePath).AbsoluteUri;
                 var oauth = new McpOAuthServerSettings(issuer, webOrigin, options.SigningCertificatePath, options.SigningCertificatePassword,
                     options.EncryptionCertificatePath, options.EncryptionCertificatePassword);
                 mcp = services.AddMcpOAuthServer(oauth, [resource], [.. RecipePluginAccess.Scopes], development)
-                    .AddMcpIntegrationPresentation(issuer);
+                    .AddMcpIntegrationPresentation(issuer, enableDiaryTools: options.EnableDiaryTools);
             }
-            return mcp
-                .WithTools<RecipePluginTools>()
+            mcp.WithTools<RecipePluginTools>()
                 .WithTools<ShoppingListPluginTools>()
-                .Services;
+                .WithTools<ProductPluginTools>();
+            if (options.EnableDiaryTools) {
+                mcp.WithTools<MealDiaryPluginTools>().WithTools<HydrationPluginTools>().WithTools<DiarySummaryPluginTools>()
+                    .WithTools<DiaryEntryPluginTools>();
+            }
+            return mcp.Services;
         }
     }
 
@@ -100,11 +112,9 @@ internal static class RecipePluginServiceCollectionExtensions {
         if (!resourceIsCurrent) {
             ReplaceResourcePermission(updated, resourcePermission);
         }
-        updated.Permissions.UnionWith([
-            Permissions.Prefixes.Scope + RecipePluginAccess.ReadRecipesScope,
-            Permissions.Prefixes.Scope + RecipePluginAccess.ReadShoppingListsScope,
-            Permissions.Prefixes.Scope + RecipePluginAccess.UpdateShoppingListsScope,
-        ]);
+        updated.Permissions.UnionWith(RecipePluginAccess.Scopes
+            .Where(static scope => scope is not (RecipePluginAccess.RecipeScope or RecipePluginAccess.ShoppingListScope))
+            .Select(static scope => Permissions.Prefixes.Scope + scope));
         if (!client.Permissions.SetEquals(updated.Permissions) || !client.Requirements.SetEquals(updated.Requirements) ||
             !string.Equals(updated.ClientType, ClientTypes.Public, StringComparison.Ordinal)) {
             throw new InvalidOperationException("The registered RecipePlugin client differs from the configured OAuth client.");

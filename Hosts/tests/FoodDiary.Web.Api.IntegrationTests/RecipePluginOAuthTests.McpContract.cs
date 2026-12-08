@@ -327,7 +327,8 @@ public sealed partial class RecipePluginOAuthTests {
         ["io.modelcontextprotocol/clientCapabilities"] = new { },
     };
 
-    private static void AssertTool(JsonElement tool, string name, string scope, string[] required, bool readOnly = false, bool destructive = false) {
+    private static void AssertTool(JsonElement tool, string name, string scope, string[] required,
+        bool readOnly = false, bool destructive = false, bool openWorld = false) {
         JsonElement annotations = tool.GetProperty("annotations");
         JsonElement inputSchema = tool.GetProperty("inputSchema");
         JsonElement security = Assert.Single(tool.GetProperty("_meta").GetProperty("securitySchemes").EnumerateArray());
@@ -335,7 +336,7 @@ public sealed partial class RecipePluginOAuthTests {
             () => Assert.Equal(name, tool.GetProperty("name").GetString()),
             () => Assert.Equal(readOnly, annotations.GetProperty("readOnlyHint").GetBoolean()),
             () => Assert.Equal(destructive, annotations.GetProperty("destructiveHint").GetBoolean()),
-            () => Assert.False(annotations.GetProperty("openWorldHint").GetBoolean()),
+            () => Assert.Equal(openWorld, annotations.GetProperty("openWorldHint").GetBoolean()),
             () => Assert.Equal("object", inputSchema.GetProperty("type").GetString()),
             () => Assert.Equal(required, inputSchema.TryGetProperty("required", out JsonElement fields)
                 ? fields.EnumerateArray().Select(value => value.GetString()).Order(StringComparer.Ordinal).ToArray() : []),

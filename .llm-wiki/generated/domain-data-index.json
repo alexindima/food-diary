@@ -4637,7 +4637,7 @@
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"SessionId is required.\", nameof(sessionId))",
       "path": "Modules/Meals/Domain/Entities/MealAiItem.cs",
-      "line": 77
+      "line": 95
     },
     {
       "area": "FoodDiary",

@@ -372,7 +372,7 @@ public class LayeringTests {
                     Assert.Contains(".AddRecipePlugin(configuration, environment)", compositionSource, StringComparison.Ordinal);
                     string pluginCompositionSource = File.ReadAllText(Path.Combine(root, "FoodDiary.Web.Api", "Extensions",
                         "RecipePluginServiceCollectionExtensions.cs"));
-                    Assert.Contains(".AddMcpIntegrationPresentation(issuer)", pluginCompositionSource, StringComparison.Ordinal);
+                    Assert.Contains(".AddMcpIntegrationPresentation(issuer, enableDiaryTools: options.EnableDiaryTools)", pluginCompositionSource, StringComparison.Ordinal);
                     return;
                 }
                 Assert.Contains($".Add{module}Presentation()", compositionSource, StringComparison.Ordinal);

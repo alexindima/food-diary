@@ -12,6 +12,7 @@ public static class DependencyInjection {
         services.AddScoped<IImageAssetAccessService, ImageAssetAccessService>();
         services.AddScoped<IImageAssetCleanupService, ImageAssetCleanupService>();
         services.AddScoped<IRecipeImagePromotionService, RecipeImagePromotionService>();
+        services.AddScoped<IPrivateImageUploadService, PrivateImageUploadService>();
         return services;
     }
 }

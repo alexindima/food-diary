@@ -152,14 +152,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "0a9a68ec84471f8b0fe340a6ae3e0b5280272642441e927190973537e36311fa",
-          "reviewReason": "Admin Presentation reads the Identity-owned UserLoginEventSort contract. The explicit reference uses the owner Contracts project and grants no access to Identity application, persistence or writes."
+          "sha256": "eb9f53d165d95a32827a83c574b60aeeb69981e1809ac7df907276c8046e15d9",
+          "reviewReason": "Reviewed the opt-in diary MCP reads and correction boundaries. Existing owner queries resolve the local date, writes preserve meal items and hydration rows, and the added scopes are enforced independently of the existing directory package."
         }
       ],
-      "reason": "Admin Presentation reads the Identity-owned UserLoginEventSort contract. The explicit reference uses the owner Contracts project and grants no access to Identity application, persistence or writes.",
+      "reason": "Reviewed the opt-in diary MCP reads and correction boundaries. Existing owner queries resolve the local date, writes preserve meal items and hydration rows, and the added scopes are enforced independently of the existing directory package.",
       "baseRef": "HEAD",
-      "gitHead": "498e80e74cc5216f5957d8e49ae2e14c0519ee8a",
-      "reviewedAtUtc": "2026-12-06T12:27:49.5831076Z"
+      "gitHead": "c57fe0af76480e41b85d6654cc19d740cd872e5e",
+      "reviewedAtUtc": "2026-12-08T15:52:07.1777065Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -465,11 +465,6 @@
       "pageSha256": "20d3e15e2bb4fde9b589aafd6671e66c2285642e4cc94f00ffa9e46457598140",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "e63b19c387aa43230ad4a2a1545b95508843935871f7e2c7251407dcbb147955",
-          "reviewReason": "Reviewed Admin-owned diary feedback receipt query and existing Users and Meals read capabilities. The scoped read operation adds no dependency edges, writes or transaction. All 2293 architecture tests passed."
-        },
-        {
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
           "sha256": "4b953d81c7099333bc0fd1ada8692cfebd8a631857e690fabbaf10d43540fa8e",
           "reviewReason": "Reviewed conservative removal diagnostics: retained JSON projection inputs are never marked removable solely by a limited text scan. This agrees with the existing dynamic-consumer and behavior-proof guidance; dependency drift enforcement and SQLite query contracts are unchanged."
@@ -486,14 +481,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "0a9a68ec84471f8b0fe340a6ae3e0b5280272642441e927190973537e36311fa",
-          "reviewReason": "The matrix records the direct Admin Presentation reference to Identity Contracts used for login activity. The regenerated index records the Admin table selectors as investigation candidates and reports zero dependency violations. The existing review procedure applies to both changes."
+          "sha256": "eb9f53d165d95a32827a83c574b60aeeb69981e1809ac7df907276c8046e15d9",
+          "reviewReason": "Reviewed the opt-in diary MCP reads and correction boundaries. Existing owner queries resolve the local date, writes preserve meal items and hydration rows, and the added scopes are enforced independently of the existing directory package."
         }
       ],
-      "reason": "Reviewed Admin-owned diary feedback receipt query and existing Users and Meals read capabilities. The scoped read operation adds no dependency edges, writes or transaction. All 2293 architecture tests passed.",
-      "baseRef": "HEAD^",
-      "gitHead": "952e4b4ee063d59d26727938ef4e9a5b3df67ec5",
-      "reviewedAtUtc": "2026-12-08T08:37:50.0025030Z"
+      "reason": "Reviewed the opt-in diary MCP reads and correction boundaries. Existing owner queries resolve the local date, writes preserve meal items and hydration rows, and the added scopes are enforced independently of the existing directory package.",
+      "baseRef": "HEAD",
+      "gitHead": "c57fe0af76480e41b85d6654cc19d740cd872e5e",
+      "reviewedAtUtc": "2026-12-08T15:52:07.3330598Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

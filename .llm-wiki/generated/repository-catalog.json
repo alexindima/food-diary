@@ -3741,6 +3741,10 @@
           {
             "name": "Asp.Versioning.Mvc",
             "version": null
+          },
+          {
+            "name": "ModelContextProtocol",
+            "version": null
           }
         ]
       },
@@ -5949,6 +5953,10 @@
           {
             "name": "Asp.Versioning.Mvc",
             "version": null
+          },
+          {
+            "name": "ModelContextProtocol",
+            "version": null
           }
         ]
       },
@@ -7589,7 +7597,12 @@
         "projectReferences": [
           "FoodDiary.Presentation.Api/FoodDiary.Presentation.Api.csproj",
           "Modules/Admin/Contracts/FoodDiary.Modules.Admin.Contracts.csproj",
+          "Modules/Hydration/Contracts/FoodDiary.Modules.Hydration.Contracts.csproj",
           "Modules/Identity/Contracts/FoodDiary.Modules.Identity.Contracts.csproj",
+          "Modules/Meals/Service.Contracts/FoodDiary.Modules.Meals.Service.Contracts.csproj",
+          "Modules/Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj",
+          "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
           "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
         ],
@@ -8173,6 +8186,10 @@
         "packageReferences": [
           {
             "name": "Asp.Versioning.Mvc",
+            "version": null
+          },
+          {
+            "name": "ModelContextProtocol",
             "version": null
           }
         ]
@@ -9315,6 +9332,10 @@
           {
             "name": "Asp.Versioning.Mvc",
             "version": null
+          },
+          {
+            "name": "ModelContextProtocol",
+            "version": null
           }
         ]
       },
@@ -10239,6 +10260,8 @@
           "Modules/Favorites/Domain.Contracts/FoodDiary.Modules.Favorites.Domain.Contracts.csproj",
           "Modules/Favorites/Presentation.Contracts/FoodDiary.Modules.Favorites.Presentation.Contracts.csproj",
           "Modules/Favorites/Presentation.Mappings/FoodDiary.Modules.Favorites.Presentation.Mappings.csproj",
+          "Modules/Images/Contracts/FoodDiary.Modules.Images.Contracts.csproj",
+          "Modules/Images/Service.Contracts/FoodDiary.Modules.Images.Service.Contracts.csproj",
           "Modules/Recipes/Application.Abstractions/FoodDiary.Modules.Recipes.Application.Abstractions.csproj",
           "Modules/Recipes/Application/FoodDiary.Modules.Recipes.Application.csproj",
           "Modules/Recipes/Contracts/FoodDiary.Modules.Recipes.Contracts.csproj",

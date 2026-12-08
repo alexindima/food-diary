@@ -6,13 +6,13 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1876,
+    "candidateFields": 1878,
     "credential": 194,
     "identity": 234,
-    "health": 836,
+    "health": 838,
     "financial": 186,
     "privateContent": 426,
-    "boundaryFiles": 256,
+    "boundaryFiles": 258,
     "potentialLoggingLeads": 1,
     "externalTransferLeads": 3
   },
@@ -176,14 +176,14 @@
       "name": "SigningCertificatePassword",
       "type": "string?",
       "path": "FoodDiary.Web.Api/Options/RecipePluginOptions.cs",
-      "line": 15
+      "line": 16
     },
     {
       "category": "credential",
       "name": "EncryptionCertificatePassword",
       "type": "string?",
       "path": "FoodDiary.Web.Api/Options/RecipePluginOptions.cs",
-      "line": 17
+      "line": 18
     },
     {
       "category": "credential",
@@ -5689,6 +5689,13 @@
     },
     {
       "category": "health",
+      "name": "CaloriesKcal",
+      "type": "double?",
+      "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
+      "line": 173
+    },
+    {
+      "category": "health",
       "name": "Calories",
       "type": "double",
       "path": "Modules/Meals/Presentation/Requests/MealAiItemHttpRequest.cs",
@@ -5959,6 +5966,13 @@
       "type": "double",
       "path": "Modules/Products/Domain/ValueObjects/ProductNutrition.cs",
       "line": 7
+    },
+    {
+      "category": "health",
+      "name": "CaloriesKcal",
+      "type": "double?",
+      "path": "Modules/Products/Presentation/Plugin/ProductPluginTools.cs",
+      "line": 117
     },
     {
       "category": "health",
@@ -11845,21 +11859,21 @@
       "name": "ImageAssetId",
       "type": "Guid?",
       "path": "Modules/Meals/Service.Contracts/Models/MealAiSessionModel.cs",
-      "line": 6
+      "line": 9
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/Meals/Service.Contracts/Models/MealAiSessionModel.cs",
-      "line": 7
+      "line": 10
     },
     {
       "category": "privateContent",
       "name": "Notes",
       "type": "string?",
       "path": "Modules/Meals/Service.Contracts/Models/MealAiSessionModel.cs",
-      "line": 11
+      "line": 14
     },
     {
       "category": "privateContent",
@@ -14371,6 +14385,13 @@
       "fieldCount": 4
     },
     {
+      "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 1
+    },
+    {
       "path": "Modules/Meals/Presentation/Requests/CreateMealHttpRequest.cs",
       "categories": [
         "privateContent"
@@ -14433,6 +14454,13 @@
         "privateContent"
       ],
       "fieldCount": 2
+    },
+    {
+      "path": "Modules/Products/Presentation/Plugin/ProductPluginTools.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 1
     },
     {
       "path": "Modules/Products/Presentation/Requests/CatalogProductHttpRequest.cs",

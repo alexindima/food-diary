@@ -18,33 +18,62 @@ using ModelContextProtocol.Server;
 namespace FoodDiary.Modules.Recipes.Presentation.Plugin;
 
 [McpServerToolType]
-public sealed class RecipePluginTools(ISender sender, IHttpContextAccessor http, RecipePluginLinks links) {
+public sealed class RecipePluginTools(ISender sender, IHttpContextAccessor http, RecipePluginLinks links,
+    IPluginImageImporter images) {
     private const string ReadSecurity = "[{\"type\":\"oauth2\",\"scopes\":[\"" + RecipePluginAccess.ReadRecipesScope + "\"]}]";
 
     [McpServerTool(Name = RecipePluginAccess.RecipeTool, Title = "Save private recipe", ReadOnly = false, Destructive = false, OpenWorld = false)]
     [McpMeta("securitySchemes", JsonValue = "[{\"type\":\"oauth2\",\"scopes\":[\"" + RecipePluginAccess.RecipeScope + "\"]}]")]
     [Description("Save a private recipe to the connected FoodDiary account after the user asks to save it.")]
-    public async Task<CallToolResult> SavePrivateRecipeAsync(
-        string name, int servings, IReadOnlyList<PluginRecipeStep> steps, CancellationToken cancellationToken) {
+    public Task<CallToolResult> SavePrivateRecipeAsync(
+        string name, int servings, IReadOnlyList<PluginRecipeStep> steps, CancellationToken cancellationToken) =>
+        SaveRecipeAsync(name, servings, steps, cover: null, cancellationToken);
+
+    [McpServerTool(Name = RecipePluginAccess.RecipeWithCoverTool, Title = "Save private recipe with cover",
+        ReadOnly = false, Destructive = false, OpenWorld = true, Idempotent = true)]
+    [McpMeta("securitySchemes", JsonValue = "[{\"type\":\"oauth2\",\"scopes\":[\"" + RecipePluginAccess.CreateRecipesWithCoverScope + "\"]}]")]
+    [McpMeta("openai/fileParams", JsonValue = "[\"cover\"]")]
+    [Description("Save a new private recipe and its selected cover image from this ChatGPT conversation into FoodDiary after the user asks.")]
+    public Task<CallToolResult> SavePrivateRecipeWithCoverAsync(
+        string name, int servings, IReadOnlyList<PluginRecipeStep> steps, PluginImageFile cover, CancellationToken cancellationToken) =>
+        cover is null ? Task.FromResult(Error("Choose an image file for the recipe cover.")) :
+            SaveRecipeAsync(name, servings, steps, cover, cancellationToken);
+
+    private async Task<CallToolResult> SaveRecipeAsync(
+        string name, int servings, IReadOnlyList<PluginRecipeStep> steps, PluginImageFile? cover, CancellationToken cancellationToken) {
         if (string.IsNullOrWhiteSpace(name) || servings <= 0 ||
             steps is not { Count: > 0 } || steps.Count > 30 ||
             steps.Any(static step => step?.Ingredients is null ||
-                step.Ingredients.Any(static ingredient => ingredient is null || string.IsNullOrWhiteSpace(ingredient.Name)))) {
+                step.Ingredients.Any(static ingredient => ingredient?.IsValid() != true))) {
             return Error("Provide a recipe name, servings, and cooking steps with valid ingredient names.");
         }
 
+        Guid owner = RecipePluginAccess.GetOwner(http.HttpContext!.User);
+        Guid? imageAssetId = null;
+        if (cover is not null && (imageAssetId = await images.ImportAsync(owner, cover, cancellationToken)) is null) {
+            return Error("FoodDiary could not save the selected recipe cover. Choose a JPEG, PNG, or WebP file and retry.");
+        }
+
         var webRequest = new CreateRecipeHttpRequest(
-            name, Description: null, Comment: null, Category: null, ImageUrl: null, ImageAssetId: null,
+            name, Description: null, Comment: null, Category: null, ImageUrl: null, ImageAssetId: imageAssetId,
             PrepTime: null, CookTime: null, servings, "Private", CalculateNutritionAutomatically: true,
             ManualCalories: null, ManualProteins: null, ManualFats: null, ManualCarbs: null,
             ManualFiber: null, ManualAlcohol: null, steps.Select(ToHttpStep).ToArray());
-        Guid owner = RecipePluginAccess.GetOwner(http.HttpContext!.User);
         Result<RecipeModel> result = await sender.Send(webRequest.ToCommand(owner), cancellationToken);
         if (result.IsFailure) {
             return Error("FoodDiary could not save this recipe. Check the name, portions, steps, and ingredient details.");
         }
 
         RecipeModel recipe = result.Value;
+        if (cover is not null) {
+            return Reply(new {
+                id = recipe.Id,
+                name = recipe.Name,
+                visibility = "Private",
+                hasCover = recipe.ImageAssetId.HasValue,
+                editUrl = links.Recipe(recipe.Id).AbsoluteUri,
+            });
+        }
         return Reply(new {
             id = recipe.Id,
             name = recipe.Name,
@@ -148,8 +177,8 @@ public sealed class RecipePluginTools(ISender sender, IHttpContextAccessor http,
 
     private static RecipeStepHttpRequest ToHttpStep(PluginRecipeStep step) => new(
         Title: null, step.Description, step.Ingredients.Select(static ingredient =>
-            new RecipeIngredientHttpRequest(ProductId: null, NestedRecipeId: null, Amount: 0) {
-                TextName = ingredient.Name,
+            new RecipeIngredientHttpRequest(ingredient.ProductId, NestedRecipeId: null, ingredient.Amount ?? 0) {
+                TextName = ingredient.ProductId is null ? ingredient.Name : null,
                 AmountText = ingredient.AmountText,
             }).ToArray(), ImageUrl: null, ImageAssetId: null);
 
@@ -159,5 +188,11 @@ public sealed class RecipePluginTools(ISender sender, IHttpContextAccessor http,
     };
 
     public sealed record PluginRecipeStep(string Description, IReadOnlyList<PluginRecipeIngredient> Ingredients);
-    public sealed record PluginRecipeIngredient(string Name, string? AmountText = null);
+    public sealed record PluginRecipeIngredient(string? Name = null, string? AmountText = null,
+        [property: Description("An accessible FoodDiary product ID returned by search_products.")] Guid? ProductId = null,
+        [property: Description("Quantity in the product's own unit, g, ml or pcs. Required with productId.")] double? Amount = null) {
+        internal bool IsValid() => ProductId is { } id
+            ? id != Guid.Empty && Amount is > 0 and <= 1_000_000 && string.IsNullOrWhiteSpace(AmountText)
+            : Amount is null && !string.IsNullOrWhiteSpace(Name);
+    }
 }

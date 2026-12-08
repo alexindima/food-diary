@@ -3,6 +3,7 @@ namespace FoodDiary.Web.Api.Options;
 internal sealed class RecipePluginOptions {
     public const string SectionName = "RecipePlugin";
     public bool Enabled { get; init; }
+    public bool EnableDiaryTools { get; init; }
     public bool UseAdminMcpAuthorizationServer { get; init; }
     public Uri? Issuer { get; init; }
     public Uri? WebOrigin { get; init; }

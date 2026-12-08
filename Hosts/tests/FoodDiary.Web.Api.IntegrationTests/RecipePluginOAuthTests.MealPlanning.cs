@@ -17,7 +17,7 @@ public sealed partial class RecipePluginOAuthTests {
         string reader = (await ConnectAsync(browser, oauth, readScopes)).GetProperty("access_token").GetString()!;
         string otherReader = (await ConnectAsync(otherBrowser, oauth, readScopes + " " + RecipePluginAccess.UpdateShoppingListsScope))
             .GetProperty("access_token").GetString()!;
-        string full = (await ConnectAsync(browser, oauth, string.Join(' ', RecipePluginAccess.Scopes)))
+        string full = (await ConnectAsync(browser, oauth, legacyScopes + " " + readScopes + " " + RecipePluginAccess.UpdateShoppingListsScope))
             .GetProperty("access_token").GetString()!;
 
         using HttpRequestMessage listTools = CreateMcpRequest(full, "tools/list", new { _meta = McpClientMetadata() });
@@ -65,7 +65,10 @@ public sealed partial class RecipePluginOAuthTests {
         var stale = new { listId, itemId, expectedRevision = revision, isChecked = true };
         Assert.False(IsToolSuccess(await CallAsync(oauth, full, RecipePluginAccess.SetShoppingItemCheckedTool, stale)));
         JsonElement checkedList = Payload(await CallAsync(oauth, full, RecipePluginAccess.SetShoppingItemCheckedTool, new {
-            listId, itemId, expectedRevision = added.GetProperty("revision").GetString(), isChecked = true,
+            listId,
+            itemId,
+            expectedRevision = added.GetProperty("revision").GetString(),
+            isChecked = true,
         }));
         JsonElement snapshot = Payload(await CallAsync(oauth, reader, RecipePluginAccess.GetShoppingListTool, new { listId }));
         Assert.Equal(checkedList.GetProperty("revision").GetString(), snapshot.GetProperty("revision").GetString());
@@ -80,7 +83,10 @@ public sealed partial class RecipePluginOAuthTests {
                 Assert.False(limes.GetProperty("isChecked").GetBoolean());
             });
         _ = Payload(await CallAsync(oauth, full, RecipePluginAccess.SetShoppingItemCheckedTool, new {
-            listId, itemId, expectedRevision = snapshot.GetProperty("revision").GetString(), isChecked = false,
+            listId,
+            itemId,
+            expectedRevision = snapshot.GetProperty("revision").GetString(),
+            isChecked = false,
         }));
         JsonElement uncheckedList = Payload(await CallAsync(oauth, reader, RecipePluginAccess.GetShoppingListTool, new { listId }));
         Assert.False(uncheckedList.GetProperty("items")[0].GetProperty("isChecked").GetBoolean());

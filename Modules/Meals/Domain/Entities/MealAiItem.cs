@@ -72,6 +72,24 @@ public sealed class MealAiItem : Entity<MealAiItemId> {
         return item;
     }
 
+    public bool TryScalePortion(double amount) {
+        double ratio = amount / Amount;
+        if (!MealAiItemData.TryCreate(NameEn, NameLocal, amount, Unit, Calories * ratio, Proteins * ratio,
+                Fats * ratio, Carbs * ratio, Fiber * ratio, Alcohol * ratio, Confidence, Resolution, out MealAiItemData? data, out _)) {
+            return false;
+        }
+
+        Amount = data!.Amount;
+        Calories = data.Calories;
+        Proteins = data.Proteins;
+        Fats = data.Fats;
+        Carbs = data.Carbs;
+        Fiber = data.Fiber;
+        Alcohol = data.Alcohol;
+        SetModified();
+        return true;
+    }
+
     internal void AttachToSession(MealAiSessionId sessionId) {
         if (sessionId == MealAiSessionId.Empty) {
             throw new ArgumentException("SessionId is required.", nameof(sessionId));

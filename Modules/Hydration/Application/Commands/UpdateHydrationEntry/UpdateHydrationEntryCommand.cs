@@ -8,4 +8,6 @@ public record UpdateHydrationEntryCommand(
     Guid? UserId,
     Guid HydrationEntryId,
     DateTime? TimestampUtc,
-    int? AmountMl) : ICommand<Result<HydrationEntryModel>>, IUserRequest;
+    int? AmountMl) : ICommand<Result<HydrationEntryModel>>, IAtomicCommand, IUserRequest {
+    public (DateTime TimestampUtc, int AmountMl)? Observed { get; init; }
+}

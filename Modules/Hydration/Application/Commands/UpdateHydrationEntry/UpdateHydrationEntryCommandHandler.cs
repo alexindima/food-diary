@@ -48,6 +48,10 @@ public sealed class UpdateHydrationEntryCommandHandler(
             return Result.Failure<HydrationEntryModel>(HydrationEntryErrors.NotAccessible(command.HydrationEntryId));
         }
 
+        if (command.Observed is { } observed && (observed.TimestampUtc != entry.Timestamp || observed.AmountMl != entry.AmountMl)) {
+            return Result.Failure<HydrationEntryModel>(new Error("Hydration.EntryChanged", "Reload the water entry before correcting it.", ErrorKind.Conflict));
+        }
+
         if (command.AmountMl.HasValue) {
             Result validation = HydrationValidators.ValidateAmount(command.AmountMl.Value);
             if (validation.IsFailure) {

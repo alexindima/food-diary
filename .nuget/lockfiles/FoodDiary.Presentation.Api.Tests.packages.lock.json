@@ -722,7 +722,8 @@
           "FoodDiary.Modules.Tdee.Presentation.Mappings": "[1.0.0, )",
           "FoodDiary.Modules.Users.Presentation.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Users.Presentation.Mappings": "[1.0.0, )",
-          "FoodDiary.Presentation.Api": "[1.0.0, )"
+          "FoodDiary.Presentation.Api": "[1.0.0, )",
+          "ModelContextProtocol": "[2.4.0, )"
         }
       },
       "fooddiary.modules.dashboard.presentation.contracts": {
@@ -1147,7 +1148,8 @@
           "FoodDiary.Modules.Hydration.Domain": "[1.0.0, )",
           "FoodDiary.Modules.Hydration.Presentation.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Hydration.Presentation.Mappings": "[1.0.0, )",
-          "FoodDiary.Presentation.Api": "[1.0.0, )"
+          "FoodDiary.Presentation.Api": "[1.0.0, )",
+          "ModelContextProtocol": "[2.4.0, )"
         }
       },
       "fooddiary.modules.hydration.presentation.contracts": {
@@ -1512,7 +1514,8 @@
           "FoodDiary.Modules.Meals.Presentation.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Meals.Presentation.Mappings": "[1.0.0, )",
           "FoodDiary.Modules.Meals.Service.Contracts": "[1.0.0, )",
-          "FoodDiary.Presentation.Api": "[1.0.0, )"
+          "FoodDiary.Presentation.Api": "[1.0.0, )",
+          "ModelContextProtocol": "[2.4.0, )"
         }
       },
       "fooddiary.modules.meals.presentation.contracts": {
@@ -1713,7 +1716,8 @@
           "FoodDiary.Modules.Products.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Products.Domain": "[1.0.0, )",
           "FoodDiary.Modules.Products.Domain.Contracts": "[1.0.0, )",
-          "FoodDiary.Presentation.Api": "[1.0.0, )"
+          "FoodDiary.Presentation.Api": "[1.0.0, )",
+          "ModelContextProtocol": "[2.4.0, )"
         }
       },
       "fooddiary.modules.recentitems.contracts": {
@@ -1841,6 +1845,8 @@
           "FoodDiary.Modules.Favorites.Domain.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Favorites.Presentation.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Favorites.Presentation.Mappings": "[1.0.0, )",
+          "FoodDiary.Modules.Images.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.Images.Service.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Recipes.Application": "[1.0.0, )",
           "FoodDiary.Modules.Recipes.Application.Abstractions": "[1.0.0, )",
           "FoodDiary.Modules.Recipes.Contracts": "[1.0.0, )",

@@ -5,12 +5,12 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7295,
+    "productionFiles": 7313,
     "wikiToolFiles": 227,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1084,
+    "criticalSymbols": 1085,
     "criticalSymbolsWithTestReferences": 1032,
-    "criticalSymbolsWithoutTestReferences": 52,
+    "criticalSymbolsWithoutTestReferences": 53,
     "debtMarkers": 12
   },
   "hotspots": [
@@ -679,6 +679,14 @@
       "structuralRiskScore": 115.1
     },
     {
+      "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
+      "nonBlankLines": 258,
+      "decisionPoints": 73,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 114.66
+    },
+    {
       "path": "Modules/Billing/Application/Commands/CreateCheckoutSession/CreateCheckoutSessionCommandHandler.cs",
       "nonBlankLines": 263,
       "decisionPoints": 71,
@@ -701,14 +709,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 113.32
-    },
-    {
-      "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "nonBlankLines": 256,
-      "decisionPoints": 72,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 113.12
     },
     {
       "path": ".llm-wiki/tools/Measure-LlmWikiSqlContextEvaluation.ps1",
@@ -4281,12 +4281,28 @@
       "structuralRiskScore": 3.3
     },
     {
+      "path": "FoodDiary.Presentation.Api/Policies/IPluginImageImporter.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
+    },
+    {
       "path": "FoodDiary.Presentation.Api/Policies/OpenApiNumericRangeAttribute.cs",
       "nonBlankLines": 10,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.2
+    },
+    {
+      "path": "FoodDiary.Presentation.Api/Policies/PluginImageFile.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
     },
     {
       "path": "FoodDiary.Presentation.Api/Policies/PresentationPolicyNames.cs",
@@ -4322,19 +4338,27 @@
     },
     {
       "path": "FoodDiary.Presentation.Api/Policies/RecipePluginAccess.cs",
-      "nonBlankLines": 36,
-      "decisionPoints": 2,
+      "nonBlankLines": 78,
+      "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.72
+      "structuralRiskScore": 15.06
     },
     {
-      "path": "FoodDiary.Presentation.Api/Policies/RecipePluginLinks.cs",
-      "nonBlankLines": 5,
+      "path": "FoodDiary.Presentation.Api/Policies/RecipePluginDiaryConsent.cs",
+      "nonBlankLines": 2,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.1
+      "structuralRiskScore": 0.04
+    },
+    {
+      "path": "FoodDiary.Presentation.Api/Policies/RecipePluginLinks.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
     },
     {
       "path": "FoodDiary.Presentation.Api/Requests/CursorPaginationHttpQuery.cs",
@@ -5586,11 +5610,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiApplicationBuilderExtensions.cs",
-      "nonBlankLines": 85,
+      "nonBlankLines": 86,
       "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.2
+      "structuralRiskScore": 12.22
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiAuthenticationServiceCollectionExtensions.cs",
@@ -5730,11 +5754,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/RecipePluginServiceCollectionExtensions.cs",
-      "nonBlankLines": 118,
-      "decisionPoints": 23,
+      "nonBlankLines": 128,
+      "decisionPoints": 24,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 36.86
+      "structuralRiskScore": 38.56
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/RequestObservabilityMiddleware.cs",
@@ -5922,11 +5946,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Options/RecipePluginOptions.cs",
-      "nonBlankLines": 43,
+      "nonBlankLines": 44,
       "decisionPoints": 20,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 30.86
+      "structuralRiskScore": 30.88
     },
     {
       "path": "FoodDiary.Web.Api/Program.cs",
@@ -32073,6 +32097,14 @@
       "structuralRiskScore": 0.6
     },
     {
+      "path": "Modules/Dashboard/Presentation/Plugin/DiarySummaryPluginTools.cs",
+      "nonBlankLines": 63,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 5.76
+    },
+    {
       "path": "Modules/Dashboard/Presentation/Requests/GetDailyAdviceHttpQuery.cs",
       "nonBlankLines": 6,
       "decisionPoints": 0,
@@ -37690,19 +37722,19 @@
     },
     {
       "path": "Modules/Hydration/Application/Commands/UpdateHydrationEntry/UpdateHydrationEntryCommand.cs",
-      "nonBlankLines": 9,
+      "nonBlankLines": 11,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.18
+      "structuralRiskScore": 0.22
     },
     {
       "path": "Modules/Hydration/Application/Commands/UpdateHydrationEntry/UpdateHydrationEntryCommandHandler.cs",
-      "nonBlankLines": 58,
-      "decisionPoints": 6,
+      "nonBlankLines": 61,
+      "decisionPoints": 9,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.16
+      "structuralRiskScore": 16.72
     },
     {
       "path": "Modules/Hydration/Application/Commands/UpdateHydrationEntry/UpdateHydrationEntryCommandValidator.cs",
@@ -38079,6 +38111,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.28
+    },
+    {
+      "path": "Modules/Hydration/Presentation/Plugin/HydrationPluginTools.cs",
+      "nonBlankLines": 81,
+      "decisionPoints": 13,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 21.12
     },
     {
       "path": "Modules/Hydration/Presentation/Requests/CreateHydrationEntryHttpRequest.cs",
@@ -40810,11 +40850,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/RecipePluginConsentPage.cs",
-      "nonBlankLines": 279,
-      "decisionPoints": 26,
+      "nonBlankLines": 306,
+      "decisionPoints": 35,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 44.58
+      "structuralRiskScore": 58.62
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/TelegramAuthenticationIntentHttpResponse.cs",
@@ -40994,11 +41034,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "nonBlankLines": 256,
-      "decisionPoints": 72,
+      "nonBlankLines": 258,
+      "decisionPoints": 73,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 113.12
+      "structuralRiskScore": 114.66
     },
     {
       "path": "Modules/Identity/Presentation/Security/RefreshTokenCookieService.cs",
@@ -41114,11 +41154,11 @@
     },
     {
       "path": "Modules/Images/Application.Abstractions/Common/IImageStorageService.cs",
-      "nonBlankLines": 21,
+      "nonBlankLines": 23,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.42
+      "structuralRiskScore": 0.46
     },
     {
       "path": "Modules/Images/Application.Abstractions/Common/ImageErrors.cs",
@@ -41250,11 +41290,11 @@
     },
     {
       "path": "Modules/Images/Application/DependencyInjection.cs",
-      "nonBlankLines": 15,
+      "nonBlankLines": 16,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.3
+      "structuralRiskScore": 0.32
     },
     {
       "path": "Modules/Images/Application/Queries/GetOwnedImageContent/GetOwnedImageContentQuery.cs",
@@ -41287,6 +41327,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 5.04
+    },
+    {
+      "path": "Modules/Images/Application/Services/PrivateImageUploadService.cs",
+      "nonBlankLines": 39,
+      "decisionPoints": 4,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 6.78
     },
     {
       "path": "Modules/Images/Application/Services/RecipeImagePromotionService.cs",
@@ -41466,11 +41514,11 @@
     },
     {
       "path": "Modules/Images/Infrastructure/Providers/Services/S3ImageStorageService.cs",
-      "nonBlankLines": 229,
-      "decisionPoints": 37,
+      "nonBlankLines": 235,
+      "decisionPoints": 40,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 60.08
+      "structuralRiskScore": 64.7
     },
     {
       "path": "Modules/Images/Infrastructure/Providers/Services/S3ObjectStorageClient.cs",
@@ -41663,6 +41711,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.14
+    },
+    {
+      "path": "Modules/Images/Service.Contracts/Common/IPrivateImageUploadService.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
     },
     {
       "path": "Modules/Images/Service.Contracts/Common/IRecipeImagePromotionService.cs",
@@ -42553,12 +42609,20 @@
       "structuralRiskScore": 33.94
     },
     {
-      "path": "Modules/McpIntegration/Presentation/Extensions/McpIntegrationPresentationExtensions.cs",
-      "nonBlankLines": 170,
-      "decisionPoints": 26,
+      "path": "Modules/McpIntegration/Presentation/Diary/DiaryEntryPluginTools.cs",
+      "nonBlankLines": 116,
+      "decisionPoints": 14,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 42.4
+      "structuralRiskScore": 23.32
+    },
+    {
+      "path": "Modules/McpIntegration/Presentation/Extensions/McpIntegrationPresentationExtensions.cs",
+      "nonBlankLines": 199,
+      "decisionPoints": 37,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 59.48
     },
     {
       "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanCatalogRecipeReader.cs",
@@ -43970,11 +44034,11 @@
     },
     {
       "path": "Modules/Meals/Application.Abstractions/Common/MealErrors.cs",
-      "nonBlankLines": 12,
+      "nonBlankLines": 13,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.24
+      "structuralRiskScore": 0.26
     },
     {
       "path": "Modules/Meals/Application.Abstractions/Models/MealDaySummary.cs",
@@ -43994,6 +44058,30 @@
     },
     {
       "path": "Modules/Meals/Application/AssemblyInfo.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommand.cs",
+      "nonBlankLines": 13,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.26
+    },
+    {
+      "path": "Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs",
+      "nonBlankLines": 92,
+      "decisionPoints": 26,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 1,
+      "structuralRiskScore": 47.84
+    },
+    {
+      "path": "Modules/Meals/Application/Commands/CorrectMeal/MealAmountCorrection.cs",
       "nonBlankLines": 2,
       "decisionPoints": 0,
       "criticalSymbols": 0,
@@ -44730,11 +44818,11 @@
     },
     {
       "path": "Modules/Meals/Domain/Entities/MealAiItem.cs",
-      "nonBlankLines": 76,
-      "decisionPoints": 2,
+      "nonBlankLines": 92,
+      "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.52
+      "structuralRiskScore": 6.34
     },
     {
       "path": "Modules/Meals/Domain/Entities/MealAiItemData.cs",
@@ -45033,6 +45121,14 @@
       "structuralRiskScore": 0.24
     },
     {
+      "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
+      "nonBlankLines": 165,
+      "decisionPoints": 43,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 67.8
+    },
+    {
       "path": "Modules/Meals/Presentation/Requests/CreateMealFromRecognitionHttpRequest.cs",
       "nonBlankLines": 2,
       "decisionPoints": 0,
@@ -45146,11 +45242,11 @@
     },
     {
       "path": "Modules/Meals/Service.Contracts/Models/MealAiSessionModel.cs",
-      "nonBlankLines": 23,
+      "nonBlankLines": 25,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.46
+      "structuralRiskScore": 0.5
     },
     {
       "path": "Modules/Meals/Service.Contracts/Models/MealItemModel.cs",
@@ -47625,6 +47721,14 @@
       "structuralRiskScore": 4.36
     },
     {
+      "path": "Modules/Products/Presentation/Plugin/ProductPluginTools.cs",
+      "nonBlankLines": 111,
+      "decisionPoints": 21,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 33.72
+    },
+    {
       "path": "Modules/Products/Presentation/ProductSuggestionRequestLimits.cs",
       "nonBlankLines": 7,
       "decisionPoints": 0,
@@ -48329,6 +48433,14 @@
       "structuralRiskScore": 0.08
     },
     {
+      "path": "Modules/Recipes/Application.Abstractions/Common/IRecipeCoverFileReader.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
+    },
+    {
       "path": "Modules/Recipes/Application.Abstractions/Common/IRecipeMutationTransactionRunner.cs",
       "nonBlankLines": 6,
       "decisionPoints": 0,
@@ -48383,6 +48495,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.14
+    },
+    {
+      "path": "Modules/Recipes/Application.Abstractions/Common/RecipeCoverFileContent.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
     },
     {
       "path": "Modules/Recipes/Application.Abstractions/Moderation/IRecipeModerationProvider.cs",
@@ -49609,6 +49729,14 @@
       "structuralRiskScore": 7.12
     },
     {
+      "path": "Modules/Recipes/Infrastructure/RecipeCoverProviderRegistration.cs",
+      "nonBlankLines": 16,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.32
+    },
+    {
       "path": "Modules/Recipes/Infrastructure/RecipesModuleRegistration.cs",
       "nonBlankLines": 48,
       "decisionPoints": 1,
@@ -49631,6 +49759,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.28
+    },
+    {
+      "path": "Modules/Recipes/Infrastructure/Services/RecipeCoverFileReader.cs",
+      "nonBlankLines": 37,
+      "decisionPoints": 12,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 18.74
     },
     {
       "path": "Modules/Recipes/Infrastructure/Services/RecipeLookupService.cs",
@@ -49793,12 +49929,20 @@
       "structuralRiskScore": 2.18
     },
     {
-      "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
-      "nonBlankLines": 149,
-      "decisionPoints": 22,
+      "path": "Modules/Recipes/Presentation/Plugin/PluginImageImporter.cs",
+      "nonBlankLines": 16,
+      "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 35.98
+      "structuralRiskScore": 4.82
+    },
+    {
+      "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
+      "nonBlankLines": 181,
+      "decisionPoints": 29,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 47.12
     },
     {
       "path": "Modules/Recipes/Presentation/Requests/CatalogRecipeHttpRequest.cs",
@@ -59687,6 +59831,16 @@
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "CorrectMealCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs",
+      "line": 18,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
       "coveredThrough": []
     },
     {

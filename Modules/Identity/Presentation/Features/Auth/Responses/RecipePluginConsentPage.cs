@@ -242,6 +242,33 @@ internal static class RecipePluginConsentPage {
         if (request.HasScope(RecipePluginAccess.RecipeScope)) {
             AppendPermission(page, russian ? "Сохранять личные рецепты" : "Save private recipes");
         }
+        if (request.HasScope(RecipePluginAccess.CreateRecipesWithCoverScope)) {
+            AppendPermission(page, russian ? "Сохранять личные рецепты с выбранными изображениями" : "Save private recipes with selected images");
+        }
+        if (request.HasScope(RecipePluginAccess.ReadProductsScope)) {
+            AppendPermission(page, russian ? "Искать продукты в вашем каталоге и общем каталоге" : "Search your products and the public product catalog");
+        }
+        if (request.HasScope(RecipePluginAccess.CreateProductsScope)) {
+            AppendPermission(page, russian ? "Создавать личные продукты" : "Create private products");
+        }
+        if (request.HasScope(RecipePluginAccess.LogMealsScope)) {
+            AppendPermission(page, russian ? "Записывать приёмы пищи в ваш дневник" : "Log meals in your diary");
+        }
+        if (request.HasScope(RecipePluginAccess.LogWaterScope)) {
+            AppendPermission(page, russian ? "Записывать воду в ваш дневник" : "Log water in your diary");
+        }
+        if (request.HasScope(RecipePluginAccess.ReadDiaryEntriesScope)) {
+            AppendPermission(page, russian ? "Читать записи еды и воды в вашем дневнике" : "Read food and water entries in your diary");
+        }
+        if (request.HasScope(RecipePluginAccess.UpdateMealsScope)) {
+            AppendPermission(page, russian ? "Исправлять записи о приёмах пищи" : "Correct meals in your diary");
+        }
+        if (request.HasScope(RecipePluginAccess.UpdateWaterScope)) {
+            AppendPermission(page, russian ? "Исправлять записи о воде" : "Correct water entries in your diary");
+        }
+        if (request.HasScope(RecipePluginAccess.ReadDaySummaryScope)) {
+            AppendPermission(page, russian ? "Читать дневную сводку питания и воды" : "Read daily food and water totals");
+        }
         if (request.HasScope(RecipePluginAccess.ShoppingListScope)) {
             AppendPermission(page, russian ? "Создавать списки покупок" : "Create shopping lists");
         }

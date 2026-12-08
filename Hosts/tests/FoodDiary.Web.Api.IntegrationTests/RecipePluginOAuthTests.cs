@@ -156,15 +156,18 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
         if (admin) {
             Assert.Contains(russian ? "Подключить Codex к админке FoodDiary" : "Connect Codex to FoodDiary Admin", page, StringComparison.Ordinal);
         } else {
-            Assert.Equal(scopes.Contains(RecipePluginAccess.RecipeScope, StringComparison.Ordinal),
-                page.Contains("Сохранять личные рецепты", StringComparison.Ordinal));
-            Assert.Equal(scopes.Contains(RecipePluginAccess.ShoppingListScope, StringComparison.Ordinal),
+            string[] requested = scopes.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            Assert.Equal(requested.Contains(RecipePluginAccess.RecipeScope, StringComparer.Ordinal),
+                page.Contains("Сохранять личные рецепты</li>", StringComparison.Ordinal));
+            Assert.Equal(requested.Contains(RecipePluginAccess.CreateRecipesWithCoverScope, StringComparer.Ordinal),
+                page.Contains("Сохранять личные рецепты с выбранными изображениями", StringComparison.Ordinal));
+            Assert.Equal(requested.Contains(RecipePluginAccess.ShoppingListScope, StringComparer.Ordinal),
                 page.Contains("Создавать списки покупок", StringComparison.Ordinal));
-            Assert.Equal(scopes.Contains(RecipePluginAccess.ReadRecipesScope, StringComparison.Ordinal),
+            Assert.Equal(requested.Contains(RecipePluginAccess.ReadRecipesScope, StringComparer.Ordinal),
                 page.Contains("Читать ваши рецепты", StringComparison.Ordinal));
-            Assert.Equal(scopes.Contains(RecipePluginAccess.ReadShoppingListsScope, StringComparison.Ordinal),
+            Assert.Equal(requested.Contains(RecipePluginAccess.ReadShoppingListsScope, StringComparer.Ordinal),
                 page.Contains("Читать ваши списки покупок", StringComparison.Ordinal));
-            Assert.Equal(scopes.Contains(RecipePluginAccess.UpdateShoppingListsScope, StringComparison.Ordinal),
+            Assert.Equal(requested.Contains(RecipePluginAccess.UpdateShoppingListsScope, StringComparer.Ordinal),
                 page.Contains("Добавлять и отмечать позиции в ваших списках покупок", StringComparison.Ordinal));
         }
         Match antiforgery = FormToken().Match(page);
