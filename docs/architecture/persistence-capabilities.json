@@ -2157,14 +2157,15 @@
       "capabilities": [
         "call:RecipePublicationRevision.AddImage",
         "context:ExecuteSerializableAsync",
+        "entity:RecipePublicationImageReference",
         "entity:RecipePublicationPolicy",
         "entity:RecipePublicationRevision",
         "tracked:RecipePublicationPolicy",
         "tracked:RecipePublicationRevision",
         "write:RecipePublicationRevision"
       ],
-      "reason": "Reads and writes only Recipes-owned version and policy tables. The persistence session binds submission, supersession and completion to the shared transaction. Publication completes only with the matching unexpired approval lease. Snapshot text and asset pointers are immutable once stored.",
-      "technicalSourceSha256": "d86196b037277acf2817f81793b11c4c4afd5d9eb925d31c35541e3994483d3f"
+      "reason": "Reads and writes only Recipes-owned version and policy tables. Published image references are read without tracking for the same owner and recipe, with candidate IDs filtered in SQL. The shared transaction still binds submission, supersession and completion to the matching unexpired approval lease. Snapshot text and asset pointers are immutable once stored.",
+      "technicalSourceSha256": "c9918279cca9ab6452dc9e7eb3634c4b5efce352e17658d6116e69288112c989"
     },
     "Modules/Recipes/Infrastructure/Moderation/RecipeModerationProcessor.cs": {
       "module": "Recipes",

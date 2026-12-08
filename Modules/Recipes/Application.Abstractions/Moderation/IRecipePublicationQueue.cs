@@ -11,6 +11,8 @@ public interface IRecipePublicationQueue {
     Task<RecipePublicationState?> GetCurrentAsync(RecipeId recipeId, CancellationToken cancellationToken);
     Task<IReadOnlyDictionary<RecipeId, RecipePublicationState>> GetCurrentAsync(
         IReadOnlyCollection<RecipeId> recipeIds, CancellationToken cancellationToken);
+    Task<Guid[]> GetPublishedImageIdsAsync(
+        RecipeId recipeId, UserId ownerId, IReadOnlyCollection<Guid> imageIds, CancellationToken cancellationToken);
     Task CancelAsync(RecipeId recipeId, CancellationToken cancellationToken);
     Task<bool> CanApplyAsync(RecipeId recipeId, RecipePublicationClaim claim, CancellationToken cancellationToken);
     Task<bool> CompleteAsync(RecipeId recipeId, RecipePublicationClaim claim, CancellationToken cancellationToken);

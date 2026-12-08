@@ -20,15 +20,11 @@ internal static class RecipePublicationPhotos {
         IReadOnlySet<Guid>? retained,
         CancellationToken cancellationToken) {
         foreach (Guid id in AssetIds(content)) {
-            if (retained?.Contains(id) == true) {
-                continue;
-            }
-
             Result<ImageAssetReadModel?> image = await imageAccess.ResolveOptionalAsync((ImageAssetId)id, ownerId, cancellationToken);
             if (image.IsFailure) {
                 return Result.Failure(image.Error);
             }
-            if (image.Value?.IsPrivate != true) {
+            if (image.Value is null || (!image.Value.IsPrivate && retained?.Contains(id) != true)) {
                 return Result.Failure(RecipeErrors.PublicationImageRequiresPrivateUpload);
             }
         }
@@ -36,7 +32,9 @@ internal static class RecipePublicationPhotos {
         return Result.Success();
     }
 
-    public static IReadOnlySet<Guid> GetRetainedAssets(Recipe recipe, RecipePublicationDraft? previous) {
+    public static async Task<IReadOnlySet<Guid>> GetRetainedAssetsAsync(
+        Recipe recipe, RecipePublicationDraft? previous, RecipeModerationContent proposed,
+        IRecipePublicationQueue queue, CancellationToken cancellationToken) {
         var retained = new HashSet<Guid>();
         if (recipe.Visibility == Visibility.Public) {
             retained.UnionWith(AssetIds(RecipePublicationDraft.BuildContent(recipe)));
@@ -47,6 +45,11 @@ internal static class RecipePublicationPhotos {
             foreach (RecipeStepInput step in change.Steps ?? []) {
                 AddIds(retained, step.ImageAssetId, step.ImageAssetIds);
             }
+        }
+
+        Guid[] candidateIds = [.. AssetIds(proposed).Except(retained)];
+        if (recipe.Visibility == Visibility.Private && candidateIds.Length > 0) {
+            retained.UnionWith(await queue.GetPublishedImageIdsAsync(recipe.Id, recipe.UserId, candidateIds, cancellationToken));
         }
 
         return retained;

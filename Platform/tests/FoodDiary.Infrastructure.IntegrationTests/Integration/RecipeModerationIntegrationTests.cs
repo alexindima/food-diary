@@ -203,11 +203,12 @@ public sealed partial class RecipeModerationIntegrationTests(PostgresDatabaseFix
     }
 
     private static async Task<RecipeModel> ReplacePendingAsync(
-        ServiceProvider provider, UserId owner, Guid recipeId, string name, IReadOnlyList<Guid>? imageIds = null) {
+        ServiceProvider provider, UserId owner, Guid recipeId, string name, IReadOnlyList<Guid>? imageIds = null,
+        Visibility visibility = Visibility.Public) {
         var command = new UpdateRecipeCommand(
             owner.Value, recipeId, name, Description: null, ClearDescription: false, Comment: null, ClearComment: false,
             Category: null, ClearCategory: false, ImageUrl: null, ClearImageUrl: false, ImageAssetId: null, ClearImageAssetId: false,
-            PrepTime: null, CookTime: null, Servings: null, nameof(Visibility.Public), CalculateNutritionAutomatically: true,
+            PrepTime: null, CookTime: null, Servings: null, visibility.ToString(), CalculateNutritionAutomatically: true,
             ManualCalories: null, ManualProteins: null, ManualFats: null, ManualCarbs: null, ManualFiber: null, ManualAlcohol: null,
             Steps: CreateSteps()) { Language = "en", ImageAssetIds = imageIds };
         await using AsyncServiceScope scope = provider.CreateAsyncScope();

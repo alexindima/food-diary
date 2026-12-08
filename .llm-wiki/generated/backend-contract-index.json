@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1478,
     "ambiguousContracts": 34,
-    "consumerEdges": 12081,
-    "productionConsumerEdges": 6733,
-    "testConsumerEdges": 5348,
+    "consumerEdges": 12083,
+    "productionConsumerEdges": 6734,
+    "testConsumerEdges": 5349,
     "consumedContracts": 1478,
     "unconsumedContracts": 0
   },
@@ -94148,6 +94148,19 @@
         "Modules/Images/Service.Contracts/Common/IImageAssetAccessService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/RecipeModerationIntegrationTests.Promotion.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IImageAssetAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Images/Service.Contracts/Common/IImageAssetAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -118218,7 +118231,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/RecipeModerationIntegrationTests.Promotion.cs",
       "isTest": true,
-      "referenceCount": 8
+      "referenceCount": 10
     },
     {
       "contract": "IRecipeImagePromotionService",
@@ -118933,7 +118946,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/RecipeModerationIntegrationTests.Promotion.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 5
     },
     {
       "contract": "IRecipeModerationProvider",
@@ -119623,6 +119636,19 @@
       "consumerPath": "Modules/Recipes/Application/Services/RecipePublicationDraft.cs",
       "isTest": false,
       "referenceCount": 2
+    },
+    {
+      "contract": "IRecipePublicationQueue",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Application.Abstractions/Moderation/IRecipePublicationQueue.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Recipes/Application/Services/RecipePublicationPhotos.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "IRecipePublicationQueue",

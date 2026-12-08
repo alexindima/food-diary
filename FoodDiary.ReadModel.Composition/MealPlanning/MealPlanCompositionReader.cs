@@ -62,7 +62,7 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
         while (frontier.Length > 0) {
             IReadOnlyList<RecipeShoppingData> batch = await LoadRecipeBatchAsync(frontier, viewerId, cancellationToken);
             foreach (RecipeShoppingData recipe in batch) {
-                recipes.Add(recipe.Snapshot.Id, recipe);
+                recipes.Add(recipe.Id, recipe);
             }
             frontier = [.. batch.SelectMany(recipe => recipe.NestedRecipes)
                 .Select(ingredient => ingredient.Id)
@@ -72,7 +72,9 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
         return ids.Distinct().Where(recipes.ContainsKey).ToDictionary(id => id, id => {
             var ingredients = new List<MealPlanRecipeIngredientSnapshot>();
             AppendIngredients(id, 1, recipes, [], ingredients, cancellationToken);
-            return recipes[id].Snapshot with { Ingredients = ingredients.ToArray() };
+            RecipeShoppingData recipe = recipes[id];
+            return new MealPlanRecipeSnapshot(recipe.Id, recipe.Name, recipe.Servings, [.. ingredients],
+                recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs);
         });
     }
 
@@ -114,8 +116,8 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
             .Where(item => item.NestedRecipeId.HasValue)
             .ToLookup(item => item.RecipeId, item => new NestedRecipeServing(item.NestedRecipeId!.Value, item.Amount));
         return [.. recipes.Select(recipe => new RecipeShoppingData(
-            new MealPlanRecipeSnapshot(recipe.Id, recipe.Name, recipe.Servings, [.. byRecipe[recipe.Id]],
-                recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs),
+            recipe.Id, recipe.Name, recipe.Servings, recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs,
+            [.. byRecipe[recipe.Id]],
             [.. nestedByRecipe[recipe.Id]]))];
     }
 
@@ -127,19 +129,21 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
             return;
         }
 
-        foreach (MealPlanRecipeIngredientSnapshot ingredient in recipe.Snapshot.Ingredients) {
+        foreach (MealPlanRecipeIngredientSnapshot ingredient in recipe.Ingredients) {
             ingredients.Add(ingredient.IsText ? ingredient : ingredient with { Amount = ingredient.Amount * factor });
         }
         foreach (NestedRecipeServing nested in recipe.NestedRecipes) {
             if (recipes.TryGetValue(nested.Id, out RecipeShoppingData? child)) {
-                double childServings = Math.Max(1, child.Snapshot.Servings);
+                double childServings = Math.Max(1, child.Servings);
                 AppendIngredients(nested.Id, factor * nested.Servings / childServings, recipes, path, ingredients, cancellationToken);
             }
         }
         path.Remove(id);
     }
 
-    private sealed record RecipeShoppingData(MealPlanRecipeSnapshot Snapshot, NestedRecipeServing[] NestedRecipes);
+    private sealed record RecipeShoppingData(
+        RecipeId Id, string Name, int Servings, double? TotalCalories, double? TotalProteins, double? TotalFats, double? TotalCarbs,
+        MealPlanRecipeIngredientSnapshot[] Ingredients, NestedRecipeServing[] NestedRecipes);
 
     private sealed record NestedRecipeServing(RecipeId Id, double Servings);
 

@@ -1,6 +1,8 @@
+using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Images.Domain.Entities.Assets;
 using FoodDiary.Modules.Images.Service.Contracts.Common;
+using FoodDiary.Modules.Images.Service.Contracts.Models;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Modules.Recipes.Application.Models;
 using FoodDiary.Modules.Recipes.Contracts.Moderation;
@@ -14,6 +16,41 @@ using Microsoft.Extensions.DependencyInjection;
 namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 public sealed partial class RecipeModerationIntegrationTests {
+    [RequiresDockerFact]
+    public async Task WithdrawnRecipeCanRepublishItsPreviouslyPublishedPhotoAsync() {
+        await using FoodDiaryDbContext database = await databaseFixture.CreateDbContextAsync();
+        var author = User.Create("republish-photo-author@example.com", "hash");
+        var reader = User.Create("republish-photo-reader@example.com", "hash");
+        var recipe = Recipe.Create(author.Id, "Bean soup", servings: 2, visibility: Visibility.Private);
+        recipe.AddStep(1, "Cook.");
+        var photo = ImageAsset.Create(author.Id, "moderation/bean-soup.jpg", "https://cdn.example.com/bean-soup.jpg", keepPrivate: true);
+        database.AddRange(author, reader, recipe, photo);
+        await database.SaveChangesAsync();
+
+        IRecipeModerationProvider openAi = CreateProviderStub("OpenAi");
+        openAi.CheckAsync(Arg.Any<RecipeModerationContent>(), Arg.Any<CancellationToken>()).Returns(Check(flagged: false));
+        IRecipeImagePromotionService promotion = Substitute.For<IRecipeImagePromotionService>();
+        promotion.PromoteAsync(photo.Id, author.Id, Arg.Any<CancellationToken>()).Returns(Result.Success());
+        await using ServiceProvider provider = CreateProvider(database.Database.GetConnectionString()!, openAi,
+            photoPromotion: promotion, privateAssets: [photo]);
+        RecipeModel initial = await ReplacePendingAsync(provider, author.Id, recipe.Id.Value, recipe.Name, [photo.Id.Value]);
+        Assert.True(await ProcessAsync(provider));
+        Assert.True(await ProcessAsync(provider));
+        Assert.Equal(RecipePublicationStatuses.Published, (await GetItemAsync(provider, GetRevisionId(initial))).Status);
+
+        provider.GetRequiredService<IImageAssetAccessService>().ResolveOptionalAsync(photo.Id, author.Id, Arg.Any<CancellationToken>())
+            .Returns(Result.Success<ImageAssetReadModel?>(new ImageAssetReadModel(photo.Id, photo.Url, IsPrivate: false)));
+        await ReplacePendingAsync(provider, author.Id, recipe.Id.Value, recipe.Name, [photo.Id.Value], Visibility.Private);
+        Assert.Null(await ReadRecipeAsync(provider, recipe.Id, reader.Id));
+
+        RecipeModel pending = await ReplacePendingAsync(provider, author.Id, recipe.Id.Value, recipe.Name, [photo.Id.Value]);
+        Assert.NotEqual(GetRevisionId(initial), GetRevisionId(pending));
+        Assert.Equal(RecipePublicationStatuses.Pending, pending.PublicationStatus);
+        Assert.True(await ProcessAsync(provider));
+        Assert.True(await ProcessAsync(provider));
+        Assert.Equal(photo.Id, (await ReadRecipeAsync(provider, recipe.Id, reader.Id))?.ImageAssetId);
+    }
+
     [RequiresDockerFact]
     public async Task PromotionWaitsForDurableApprovalAndKeepsCurrentPublicationDuringRetriesAsync() {
         await using FoodDiaryDbContext database = await databaseFixture.CreateDbContextAsync();

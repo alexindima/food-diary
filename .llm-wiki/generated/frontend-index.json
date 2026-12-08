@@ -8,8 +8,8 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3012,
-    "symbols": 902,
+    "typescriptFiles": 3013,
+    "symbols": 903,
     "routes": 117,
     "features": 46,
     "specs": 989,
@@ -20,7 +20,7 @@
       "Facade": 92,
       "Other": 42,
       "Pipe": 8,
-      "Service": 218
+      "Service": 219
     }
   },
   "features": [
@@ -759,6 +759,7 @@
         "ExplorePageComponent",
         "ExploreService",
         "LikeService",
+        "RecipeReportDialogService",
         "ReportDialogComponent",
         "ReportService"
       ],
@@ -4330,7 +4331,7 @@
       "role": "Component",
       "selector": "fd-cycle-tracking-page",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.ts",
-      "line": 134
+      "line": 136
     },
     {
       "name": "DashboardService",
@@ -4765,6 +4766,13 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/explore/api/report.service.ts",
       "line": 13
+    },
+    {
+      "name": "RecipeReportDialogService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/explore/contracts/recipe-report.ts",
+      "line": 8
     },
     {
       "name": "ReportDialogComponent",
@@ -5751,7 +5759,7 @@
       "role": "Component",
       "selector": "fd-product-ai-recognition-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-dialog.ts",
-      "line": 58
+      "line": 62
     },
     {
       "name": "ProductAiRecognitionResultComponent",
@@ -5975,7 +5983,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.ts",
-      "line": 34
+      "line": 36
     },
     {
       "name": "PrivacySettingsComponent",
@@ -6402,7 +6410,7 @@
       "role": "Component",
       "selector": "fd-public-recipe-navigation",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/public-navigation/public-navigation.ts",
-      "line": 39
+      "line": 40
     },
     {
       "name": "PublicNutritionComponent",
@@ -6584,7 +6592,7 @@
       "role": "Component",
       "selector": "fd-public-recipe-detail",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-detail/public-detail.ts",
-      "line": 45
+      "line": 46
     },
     {
       "name": "ClientTasksService",
@@ -8012,7 +8020,7 @@
       "role": "Component",
       "selector": "fd-root",
       "path": "FoodDiary.Web.Client/src/app/shell/app.ts",
-      "line": 80
+      "line": 82
     },
     {
       "name": "AdminPanelLauncherService",
@@ -8656,8 +8664,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4242,
-      "russianProperties": 4242,
+      "englishProperties": 4243,
+      "russianProperties": 4243,
       "countsMatch": true
     },
     {

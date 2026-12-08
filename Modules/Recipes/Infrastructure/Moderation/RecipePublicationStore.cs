@@ -1,4 +1,5 @@
 using System.Text.Json;
+using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Modules.Recipes.Contracts.Moderation;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
@@ -79,6 +80,18 @@ internal sealed class RecipePublicationStore(
             .ExecuteUpdateAsync(update => update
                 .SetProperty(revision => revision.ShadowNextAttemptAt, (DateTimeOffset?)null)
                 .SetProperty(revision => revision.ShadowLeaseToken, (Guid?)null), cancellationToken);
+    }
+
+    public async Task<Guid[]> GetPublishedImageIdsAsync(
+        RecipeId recipeId, UserId ownerId, IReadOnlyCollection<Guid> imageIds, CancellationToken cancellationToken) {
+        ImageAssetId[] candidates = [.. imageIds.Select(id => (ImageAssetId)id)];
+        ImageAssetId[] published = await Revisions.AsNoTracking()
+            .Where(revision => revision.RecipeId == recipeId && revision.OwnerId == ownerId.Value &&
+                revision.Status == RecipePublicationStatuses.Published)
+            .SelectMany(revision => revision.Images)
+            .Where(image => Enumerable.Contains(candidates, image.AssetId))
+            .Select(image => image.AssetId).Distinct().ToArrayAsync(cancellationToken);
+        return [.. published.Select(id => id.Value)];
     }
 
     public Task<bool> CanApplyAsync(RecipeId recipeId, RecipePublicationClaim claim, CancellationToken cancellationToken) =>

@@ -19088,7 +19088,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Presentation/Features/Auth/Mappings/AuthHttpResponseMappings.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "TelegramDiaryHttpMappings",
@@ -26865,7 +26865,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Infrastructure/Moderation/RecipePublicationStore.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "EfRecipeMutationTransactionRunner",

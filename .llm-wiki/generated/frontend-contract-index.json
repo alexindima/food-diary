@@ -7,7 +7,7 @@
     "outputs": 580,
     "apiCalls": 338,
     "templatesWithTranslations": 393,
-    "translationKeys": 2527,
+    "translationKeys": 2529,
     "consumerEdges": 1394,
     "consumedComponents": 334,
     "unconsumedComponents": 195
@@ -25856,7 +25856,8 @@
         "GOALS_PAGE.EDITOR.REPEAT_WEEKDAYS",
         "GOALS_PAGE.EDITOR.RESET_DAYS",
         "GOALS_PAGE.EDITOR.WEEKLY_AVERAGE",
-        "GOALS_PAGE.EDITOR.WEEKLY_TOTAL"
+        "GOALS_PAGE.EDITOR.WEEKLY_TOTAL",
+        "GOALS_PAGE.EDITOR.WEEKLY_TOTAL_TOO_LARGE"
       ]
     },
     {
@@ -26608,6 +26609,7 @@
       "feature": "products",
       "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-dialog.html",
       "keys": [
+        "AI_CONSENT.TITLE",
         "AI_RECOGNITION.BACK",
         "AI_RECOGNITION.RETENTION_HELP",
         "AI_RECOGNITION.RETENTION_HINT",
@@ -26619,7 +26621,8 @@
         "PRODUCT_AI_DIALOG.DESCRIPTION_PLACEHOLDER",
         "PRODUCT_AI_DIALOG.DETAILS",
         "PRODUCT_AI_DIALOG.PHOTOS_HINT",
-        "PRODUCT_AI_DIALOG.TITLE"
+        "PRODUCT_AI_DIALOG.TITLE",
+        "USER_MANAGE.UPDATE_ERROR"
       ]
     },
     {
@@ -27603,7 +27606,8 @@
         "PUBLIC_RECIPES.SAVED",
         "PUBLIC_RECIPES.SHARE",
         "PUBLIC_RECIPES.SHOW_QR",
-        "PUBLIC_RECIPES.UNAVAILABLE_HINT"
+        "PUBLIC_RECIPES.UNAVAILABLE_HINT",
+        "REPORT.TITLE"
       ]
     },
     {
@@ -32245,6 +32249,7 @@
         "fullWidth",
         "icon",
         "size",
+        "stretchContent",
         "variant"
       ],
       "outputsHandled": []
@@ -35143,7 +35148,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-dialog.html",
-      "occurrences": 7,
+      "occurrences": 8,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
@@ -35152,6 +35157,7 @@
         "fill",
         "icon",
         "iconSize",
+        "loading",
         "size",
         "type",
         "variant"
@@ -35975,7 +35981,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-detail/public-detail.html",
-      "occurrences": 6,
+      "occurrences": 7,
       "inputsUsed": [
         "ariaHasPopup",
         "ariaLabel",
@@ -39489,7 +39495,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "goals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "error"
       ],

@@ -143,8 +143,10 @@ public sealed class UpdateRecipeCommandHandler(
         RecipePublicationState? state = current;
         if (!unchanged) {
             RecipeModerationContent content = RecipePublicationDraft.BuildContent(proposed);
+            IReadOnlySet<Guid> retained = await RecipePublicationPhotos.GetRetainedAssetsAsync(
+                recipe, existing, content, queue, cancellationToken);
             Result photos = await RecipePublicationPhotos.EnsurePrivateUploadsAsync(
-                content, recipe.UserId, imageAssetAccessService, RecipePublicationPhotos.GetRetainedAssets(recipe, existing), cancellationToken);
+                content, recipe.UserId, imageAssetAccessService, retained, cancellationToken);
             if (photos.IsFailure) {
                 return Result.Failure<RecipeModel>(photos.Error);
             }
