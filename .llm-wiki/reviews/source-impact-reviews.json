@@ -1605,8 +1605,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "68504ddd7a73c0b57c9c04a0da28d82059d1879757bd3d00594d582a51f7b3ea",
-          "reviewReason": "The topology index changes only source freshness metadata for the split. The existing deployed services and background worker topology are preserved."
+          "sha256": "15d5b90b116bff684e95ed8741992359da42323bc784ad5184b3b9d1f4017926",
+          "reviewReason": "Regenerated the runtime topology after updating public OAuth client startup. The topology diff changes only its source fingerprint; the host, worker, integration and job inventory in this workflow remains accurate."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1614,10 +1614,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "The topology index changes only source freshness metadata for the split. The existing deployed services and background worker topology are preserved.",
-      "baseRef": "origin/master",
-      "gitHead": "a08d08948719f61929a303f35acab4906b494ce3",
-      "reviewedAtUtc": "2026-12-07T13:12:50.2576145Z"
+      "reason": "Regenerated the runtime topology after updating public OAuth client startup. The topology diff changes only its source fingerprint; the host, worker, integration and job inventory in this workflow remains accurate.",
+      "baseRef": "57f9fd98bcfe89d4f346c4438b5695e6323ae10f",
+      "gitHead": "3a05e54053dbdd49918f9ada2b68b7d96713f03f",
+      "reviewedAtUtc": "2026-12-08T02:43:36.9631671Z"
     },
     {
       "pageId": "workflow-security-review",

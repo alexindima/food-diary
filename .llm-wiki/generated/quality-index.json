@@ -5730,11 +5730,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/RecipePluginServiceCollectionExtensions.cs",
-      "nonBlankLines": 78,
-      "decisionPoints": 12,
+      "nonBlankLines": 100,
+      "decisionPoints": 19,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 19.56
+      "structuralRiskScore": 30.5
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/RequestObservabilityMiddleware.cs",
