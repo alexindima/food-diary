@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5035,
-    "symbols": 5009,
+    "sourceFiles": 5040,
+    "symbols": 5014,
     "interfaceImplementationLinks": 229,
     "dependencyInjectionRegistrations": 81,
     "kinds": {
-      "class": 2582,
+      "class": 2584,
       "enum": 83,
       "interface": 449,
-      "record": 1736,
+      "record": 1739,
       "record class": 5,
       "record struct": 144,
       "struct": 1,
@@ -35,9 +35,9 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2127,
-      "Query": 325,
-      "QueryHandler": 238,
+      "Other": 2130,
+      "Query": 326,
+      "QueryHandler": 239,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
@@ -3264,6 +3264,13 @@
       "line": 2
     },
     {
+      "name": "AdminDiaryFeedbackAccount",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminDiaryFeedbackAccount.cs",
+      "line": 4
+    },
+    {
       "name": "AdminImpersonationSessionReadModel",
       "kind": "record",
       "role": "Other",
@@ -4559,6 +4566,13 @@
       "line": 8
     },
     {
+      "name": "GetAdminMcpDiaryFeedbackQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminMcpDiaryFeedback/GetAdminMcpDiaryFeedbackQueryHandler.cs",
+      "line": 16
+    },
+    {
       "name": "GetAdminMcpOperationQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -4731,7 +4745,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminUsers/GetAdminUsersQueryHandler.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "GetAdminUsersQueryValidator",
@@ -4795,6 +4809,13 @@
       "role": "Service",
       "path": "Modules/Admin/Application/Services/AdminDashboardReadService.cs",
       "line": 12
+    },
+    {
+      "name": "AdminDiaryFeedbackCandidateCriteria",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Application/Services/AdminDiaryFeedbackCandidateCriteria.cs",
+      "line": 5
     },
     {
       "name": "AdminDiaryFeedbackDrafts",
@@ -4916,6 +4937,13 @@
       "line": 2
     },
     {
+      "name": "AdminMcpDiaryFeedbackModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminMcpDiaryFeedbackModel.cs",
+      "line": 2
+    },
+    {
       "name": "AdminMcpOperationKind",
       "kind": "enum",
       "role": "Other",
@@ -4977,6 +5005,13 @@
       "role": "Query",
       "path": "Modules/Admin/Contracts/Queries/GetAdminMcpAuditStatus/GetAdminMcpAuditStatusQuery.cs",
       "line": 5
+    },
+    {
+      "name": "GetAdminMcpDiaryFeedbackQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Admin/Contracts/Queries/GetAdminMcpDiaryFeedback/GetAdminMcpDiaryFeedbackQuery.cs",
+      "line": 6
     },
     {
       "name": "GetAdminMcpOperationQuery",
@@ -20789,7 +20824,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/McpIntegration/Presentation/Admin/AdminMcpTools.cs",
-      "line": 26
+      "line": 27
     },
     {
       "name": "McpIntegrationPresentationExtensions",

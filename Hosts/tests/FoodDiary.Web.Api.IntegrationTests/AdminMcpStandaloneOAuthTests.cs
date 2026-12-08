@@ -93,7 +93,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
         using HttpResponseMessage listResponse = await oauth.SendAsync(list);
         JsonElement tools = await ReadMcpResultAsync(listResponse);
         Assert.Equal(new[] {
-                LookupTool, "get_account_support_summary", "get_admin_operation_status", "get_production_audit_status",
+                DiaryFeedbackTool, LookupTool, "get_account_support_summary", "get_admin_operation_status", "get_production_audit_status",
                 "get_qa_account_operation_status", "get_registration_conversion", "get_registration_stats", "prepare_manual_premium_extension",
                 "prepare_qa_account_creation", "prepare_user_deactivation", "run_dashboard_smoke_check",
             },
@@ -119,6 +119,10 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
         JsonElement limitedTools = await ReadMcpResultAsync(limitedListResponse);
         Assert.DoesNotContain(limitedTools.GetProperty("tools").EnumerateArray(),
             tool => string.Equals(tool.GetProperty("name").GetString(), "get_registration_conversion", StringComparison.Ordinal));
+        Assert.DoesNotContain(limitedTools.GetProperty("tools").EnumerateArray(),
+            tool => string.Equals(tool.GetProperty("name").GetString(), DiaryFeedbackTool, StringComparison.Ordinal));
+        await AssertMissingToolResultAsync(oauth, limitedAccess, DiaryFeedbackTool, new { email = target.Email },
+            "This operation needs additional FoodDiary permission.");
         using HttpResponseMessage limitedReport = await SendMcpAsync(oauth, limitedAccess, "get_registration_conversion", new { }, AdminMcpAccess.ResourcePath);
         Assert.True((await ReadMcpResultAsync(limitedReport)).GetProperty("isError").GetBoolean());
 

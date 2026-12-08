@@ -4,6 +4,7 @@ using FoodDiary.Modules.Users.Contracts.Queries.GetUsersForAdministration;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Admin.Application.Mappings;
 using FoodDiary.Modules.Admin.Application.Models;
+using FoodDiary.Modules.Admin.Application.Services;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
 using FoodDiary.Application.Contracts.Common.Models;
@@ -27,8 +28,8 @@ public sealed class GetAdminUsersQueryHandler(ISender userReadService, IAdminUse
         DateTime nowUtc = clock.GetUtcNow().UtcDateTime;
         UserAdministrationFilter? filter = query.Filter;
         if (query.FeedbackCandidatesOnly) {
-            IReadOnlyList<UserId> candidateIds = await diaryActivity.GetFeedbackCandidateIdsAsync(
-                registeredSinceUtc: nowUtc.AddDays(-30), inactiveThroughUtc: nowUtc.AddDays(-7), minimumActiveDays: 2, cancellationToken);
+            IReadOnlyList<UserId> candidateIds = await AdminDiaryFeedbackCandidateCriteria.GetActivityQualifiedIdsAsync(
+                diaryActivity, nowUtc, cancellationToken);
             filter = IncludeUsers(filter, candidateIds);
         }
         if (query.ExpiredTrialWithoutSubscriptionOnly) {

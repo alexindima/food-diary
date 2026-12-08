@@ -103,11 +103,13 @@ internal static class AdminMcpOAuthExtensions {
             }
 
             var previousPermissions = new HashSet<string>(client.Permissions, StringComparer.Ordinal);
+            previousPermissions.Remove(Permissions.Prefixes.Scope + AdminMcpAccess.ReadFeedbackScope);
+            bool isPreviousRegistration = previousPermissions.SetEquals(registeredPermissions);
             previousPermissions.ExceptWith(new[] {
                 AdminMcpAccess.ReadSupportScope, AdminMcpAccess.ReadReportsScope,
                 AdminMcpAccess.RunSmokeScope, AdminMcpAccess.CreateQaAccountScope,
             }.Select(name => Permissions.Prefixes.Scope + name));
-            if (!previousPermissions.SetEquals(registeredPermissions)) {
+            if (!isPreviousRegistration && !previousPermissions.SetEquals(registeredPermissions)) {
                 throw new InvalidOperationException("The registered AdminMcp client differs from the configured OAuth client.");
             }
 

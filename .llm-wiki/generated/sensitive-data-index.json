@@ -6,11 +6,11 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1872,
+    "candidateFields": 1876,
     "credential": 194,
-    "identity": 231,
+    "identity": 234,
     "health": 836,
-    "financial": 185,
+    "financial": 186,
     "privateContent": 426,
     "boundaryFiles": 256,
     "potentialLoggingLeads": 1,
@@ -1745,6 +1745,13 @@
       "type": "bool",
       "path": "Modules/Admin/Contracts/Models/AdminMcpAccountSupportModel.cs",
       "line": 6
+    },
+    {
+      "category": "financial",
+      "name": "ExpiredTrialWithoutSubscription",
+      "type": "bool",
+      "path": "Modules/Admin/Contracts/Models/AdminMcpDiaryFeedbackModel.cs",
+      "line": 9
     },
     {
       "category": "financial",
@@ -8643,6 +8650,13 @@
     },
     {
       "category": "identity",
+      "name": "Email",
+      "type": "string?",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminDiaryFeedbackAccount.cs",
+      "line": 7
+    },
+    {
+      "category": "identity",
       "name": "ActorEmail",
       "type": "string?",
       "path": "Modules/Admin/Application.Abstractions/Models/AdminImpersonationSessionReadModel.cs",
@@ -8812,6 +8826,13 @@
     {
       "category": "identity",
       "name": "Email",
+      "type": "string?",
+      "path": "Modules/Admin/Contracts/Models/AdminMcpDiaryFeedbackModel.cs",
+      "line": 5
+    },
+    {
+      "category": "identity",
+      "name": "Email",
       "type": "string",
       "path": "Modules/Admin/Contracts/Models/AdminMcpQaAccountModel.cs",
       "line": 6
@@ -8835,6 +8856,13 @@
       "name": "Email",
       "type": "string",
       "path": "Modules/Admin/Contracts/Queries/GetAdminMcpAccountSupport/GetAdminMcpAccountSupportQuery.cs",
+      "line": 7
+    },
+    {
+      "category": "identity",
+      "name": "Email",
+      "type": "string?",
+      "path": "Modules/Admin/Contracts/Queries/GetAdminMcpDiaryFeedback/GetAdminMcpDiaryFeedbackQuery.cs",
       "line": 7
     },
     {

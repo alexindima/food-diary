@@ -466,8 +466,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "ff621d98b568915999ca6a3d06fb6f28160be6fda6bb8ddf387fee6b584688c5",
-          "reviewReason": "The diary feedback controller contains two actions and delegates API conversion to the presentation mapping. All 361 presentation tests passed and there are no new project dependencies."
+          "sha256": "e63b19c387aa43230ad4a2a1545b95508843935871f7e2c7251407dcbb147955",
+          "reviewReason": "Reviewed Admin-owned diary feedback receipt query and existing Users and Meals read capabilities. The scoped read operation adds no dependency edges, writes or transaction. All 2293 architecture tests passed."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
@@ -490,10 +490,10 @@
           "reviewReason": "The matrix records the direct Admin Presentation reference to Identity Contracts used for login activity. The regenerated index records the Admin table selectors as investigation candidates and reports zero dependency violations. The existing review procedure applies to both changes."
         }
       ],
-      "reason": "The diary feedback controller contains two actions and delegates API conversion to the presentation mapping. All 361 presentation tests passed and there are no new project dependencies.",
-      "baseRef": "origin/master",
-      "gitHead": "a08d08948719f61929a303f35acab4906b494ce3",
-      "reviewedAtUtc": "2026-12-07T13:12:45.0796712Z"
+      "reason": "Reviewed Admin-owned diary feedback receipt query and existing Users and Meals read capabilities. The scoped read operation adds no dependency edges, writes or transaction. All 2293 architecture tests passed.",
+      "baseRef": "HEAD^",
+      "gitHead": "952e4b4ee063d59d26727938ef4e9a5b3df67ec5",
+      "reviewedAtUtc": "2026-12-08T08:37:50.0025030Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1412,8 +1412,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "5cf051b672a78d3816836238c2b2f9e4cd9c545b99975d7867bacbdb665bdb84",
-          "reviewReason": "The indexed ConfirmationToken is a digest of the reviewed draft under existing Admin authorization. The address stays in the preview and existing outbox, and the user-linked receipt cascades on purge."
+          "sha256": "6c7100ba217642de656ef32ea9f9a2bced146d2e65ed4a19a667c37ddac9153f",
+          "reviewReason": "Reviewed dedicated admin:feedback:read access, operator authorization and consent. Results contain limited contact details, language, aggregate usage, trial and outreach status. The change adds no meal contents, payment identifiers, writes, response logging or email sends. Integration tests cover scope isolation and unchanged existing grants."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1426,10 +1426,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "The indexed ConfirmationToken is a digest of the reviewed draft under existing Admin authorization. The address stays in the preview and existing outbox, and the user-linked receipt cascades on purge.",
-      "baseRef": "origin/master",
-      "gitHead": "fba132f25f59e82ab20fa6f82686a73b64804117",
-      "reviewedAtUtc": "2026-12-07T12:47:18.7840875Z"
+      "reason": "Reviewed dedicated admin:feedback:read access, operator authorization and consent. Results contain limited contact details, language, aggregate usage, trial and outreach status. The change adds no meal contents, payment identifiers, writes, response logging or email sends. Integration tests cover scope isolation and unchanged existing grants.",
+      "baseRef": "HEAD^",
+      "gitHead": "952e4b4ee063d59d26727938ef4e9a5b3df67ec5",
+      "reviewedAtUtc": "2026-12-08T08:37:50.6502045Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1605,8 +1605,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "15d5b90b116bff684e95ed8741992359da42323bc784ad5184b3b9d1f4017926",
-          "reviewReason": "Regenerated the runtime topology after updating public OAuth client startup. The topology diff changes only its source fingerprint; the host, worker, integration and job inventory in this workflow remains accurate."
+          "sha256": "cfe70e90271c4b5c830a315e23ac0d175859d976ba2e6a9e3883f68c8c7a32be",
+          "reviewReason": "Reviewed scoped read operation on the existing Admin MCP endpoint and startup reconciliation for the two known earlier OAuth registrations. Existing grants stay unchanged. No new route, service, job or migration. Host integration tests cover authorization, refresh, lookup and candidate filtering. The runbook records how to restore the earlier client permissions for rollback."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1614,10 +1614,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Regenerated the runtime topology after updating public OAuth client startup. The topology diff changes only its source fingerprint; the host, worker, integration and job inventory in this workflow remains accurate.",
-      "baseRef": "57f9fd98bcfe89d4f346c4438b5695e6323ae10f",
-      "gitHead": "3a05e54053dbdd49918f9ada2b68b7d96713f03f",
-      "reviewedAtUtc": "2026-12-08T02:43:36.9631671Z"
+      "reason": "Reviewed scoped read operation on the existing Admin MCP endpoint and startup reconciliation for the two known earlier OAuth registrations. Existing grants stay unchanged. No new route, service, job or migration. Host integration tests cover authorization, refresh, lookup and candidate filtering. The runbook records how to restore the earlier client permissions for rollback.",
+      "baseRef": "HEAD^",
+      "gitHead": "952e4b4ee063d59d26727938ef4e9a5b3df67ec5",
+      "reviewedAtUtc": "2026-12-08T08:37:51.4289272Z"
     },
     {
       "pageId": "workflow-security-review",

@@ -11,4 +11,9 @@ public interface IAdminUserDiaryActivityReader {
         DateTime inactiveThroughUtc,
         int minimumActiveDays,
         CancellationToken cancellationToken);
+
+    Task<AdminDiaryFeedbackAccount?> GetFeedbackAccountAsync(UserId userId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<AdminDiaryFeedbackAccount>> GetContactableFeedbackAccountsAsync(
+        IReadOnlyList<UserId> candidateIds, int limit, CancellationToken cancellationToken);
 }

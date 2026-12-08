@@ -738,7 +738,7 @@ listener port must match the API registration.
 [mcp_servers.fooddiary-admin]
 url = "https://admin.fooddiary.club/api/admin-mcp"
 oauth_resource = "https://admin.fooddiary.club/api/admin-mcp"
-scopes = ["admin:users:read", "admin:users:deactivate", "admin:premium:write", "admin:support:read", "admin:reports:read", "admin:smoke:run", "admin:qa:create"]
+scopes = ["admin:users:read", "admin:users:deactivate", "admin:premium:write", "admin:support:read", "admin:reports:read", "admin:smoke:run", "admin:qa:create", "admin:feedback:read"]
 
 [mcp_servers.fooddiary-admin.oauth]
 client_id = "fooddiary-admin-codex"
@@ -766,9 +766,9 @@ Set `AdminMcp__Enabled=false` and restart the API to turn off access.
 
 Existing OAuth grants retain their original permissions. Add the scopes to Codex
 and run `codex mcp login fooddiary-admin` again to approve the new tools.
-The API adds permissions to the registered client only when it matches the
-previous Admin MCP registration. Earlier releases expect that older permission
-set on startup. Restore it before restarting an earlier API after rollback.
+The API adds permissions only to recognized earlier Admin MCP registrations.
+An earlier API expects its original permission set on startup. Restore that
+set before restarting an earlier API after rollback.
 
 - `get_registration_stats` counts retained accounts in an inclusive calendar
   range and excludes QA accounts created by Admin MCP. With no dates it counts
@@ -790,6 +790,14 @@ set on startup. Restore it before restarting an earlier API after rollback.
 - `get_account_support_summary` returns one account's active and email
   confirmation status, role-based access, manual grant, trial, and subscription
   status by exact email.
+- `find_diary_feedback_candidates` uses `admin:feedback:read`. By default it
+  returns up to five accounts with an expired trial and no current subscription,
+  using the same registration window and inactivity rules as the admin filters.
+  It excludes previous feedback requests and QA accounts before applying the
+  `limit` of 1 to 10. Pass an exact `email` to inspect one account, even when
+  that account falls outside the shortlist. The response includes contact
+  eligibility, whether the request was already queued, aggregate diary use,
+  and a link to the account in the admin site.
 - `get_production_audit_status` reports the latest registered log audit interval,
   status, freshness, and finding count.
 - `prepare_qa_account_creation` prepares a regular account with a generated

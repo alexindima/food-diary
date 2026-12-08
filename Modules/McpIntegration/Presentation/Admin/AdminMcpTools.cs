@@ -8,6 +8,7 @@ using FoodDiary.Modules.Admin.Contracts.Commands.PrepareAdminMcpQaAccount;
 using FoodDiary.Modules.Admin.Contracts.Models;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpAccountSupport;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpAuditStatus;
+using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpDiaryFeedback;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpOperation;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpQaAccount;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminRegistrationConversion;
@@ -29,6 +30,7 @@ public sealed class AdminMcpTools(ISender sender, IHttpContextAccessor http, Adm
     private const string PremiumTool = "prepare_manual_premium_extension";
     private const string StatusTool = "get_admin_operation_status";
     private const string AccountSupportTool = "get_account_support_summary";
+    private const string DiaryFeedbackTool = "find_diary_feedback_candidates";
     private const string RegistrationStatsTool = "get_registration_stats";
     private const string RegistrationConversionTool = "get_registration_conversion";
     private const string AuditStatusTool = "get_production_audit_status";
@@ -75,6 +77,34 @@ public sealed class AdminMcpTools(ISender sender, IHttpContextAccessor http, Adm
     public async Task<CallToolResult> GetAccountSupportSummaryAsync(string email, CancellationToken cancellationToken) {
         Result<AdminMcpAccountSupportModel> result = await sender.Send(new GetAdminMcpAccountSupportQuery(OperatorId, email), cancellationToken);
         return result.IsSuccess ? Reply(result.Value) : Error(result.Error.Message);
+    }
+
+    [McpServerTool(Name = DiaryFeedbackTool, Title = "Find diary feedback candidates", ReadOnly = true, OpenWorld = false)]
+    [Description("Find users eligible for a diary feedback request. Without email, return up to the requested limit of inactive diary users " +
+        "with an expired trial, no active subscription and no previous feedback request. With an exact email, inspect that account even " +
+        "when it is outside the shortlist. Returns aggregate activity, confirmation eligibility, prior request status and admin links.")]
+    public async Task<CallToolResult> FindDiaryFeedbackCandidatesAsync(
+        [Description("Optional exact account email. Omit to shortlist eligible users.")] string? email = null,
+        [Description("Maximum shortlist size, from 1 to 10. Defaults to 5.")] int limit = 5,
+        CancellationToken cancellationToken = default) {
+        Result<IReadOnlyList<AdminMcpDiaryFeedbackModel>> result = await sender.Send(
+            new GetAdminMcpDiaryFeedbackQuery(OperatorId, email, limit), cancellationToken);
+        return result.IsFailure ? Error(result.Error.Message) : Reply(new {
+            users = result.Value.Select(user => new {
+                user.UserId,
+                user.Email,
+                user.Language,
+                user.IsContactable,
+                user.AlreadyRequested,
+                user.ExpiredTrialWithoutSubscription,
+                user.TrialEndsAtUtc,
+                user.LastActiveAtUtc,
+                user.DiaryEntryCount,
+                user.DiaryActiveDayCount,
+                user.LastDiaryEntryAtUtc,
+                adminUserUrl = links.User(user.UserId).AbsoluteUri,
+            }),
+        });
     }
 
     [McpServerTool(Name = RegistrationStatsTool, Title = "Count account registrations", ReadOnly = true, OpenWorld = false)]
@@ -129,6 +159,7 @@ public sealed class AdminMcpTools(ISender sender, IHttpContextAccessor http, Adm
         DeactivateTool => AdminMcpAccess.DeactivateUserScope,
         PremiumTool => AdminMcpAccess.WritePremiumScope,
         AccountSupportTool => AdminMcpAccess.ReadSupportScope,
+        DiaryFeedbackTool => AdminMcpAccess.ReadFeedbackScope,
         RegistrationStatsTool or RegistrationConversionTool or AuditStatusTool => AdminMcpAccess.ReadReportsScope,
         DashboardSmokeTool => AdminMcpAccess.RunSmokeScope,
         PrepareQaAccountTool or QaAccountStatusTool => AdminMcpAccess.CreateQaAccountScope,

@@ -11,9 +11,10 @@ public static class AdminMcpAccess {
     public const string ReadReportsScope = "admin:reports:read";
     public const string RunSmokeScope = "admin:smoke:run";
     public const string CreateQaAccountScope = "admin:qa:create";
+    public const string ReadFeedbackScope = "admin:feedback:read";
 
     public static IReadOnlyList<string> Scopes { get; } = Array.AsReadOnly<string>([
         ReadUsersScope, DeactivateUserScope, WritePremiumScope,
-        ReadSupportScope, ReadReportsScope, RunSmokeScope, CreateQaAccountScope,
+        ReadSupportScope, ReadReportsScope, RunSmokeScope, CreateQaAccountScope, ReadFeedbackScope,
     ]);
 }

@@ -8,6 +8,12 @@ internal sealed class DiaryFeedbackReceipts(AdminDbContext context) : IDiaryFeed
     public Task<bool> ContainsAsync(UserId userId, CancellationToken cancellationToken) =>
         context.DiaryFeedbackReceipts.AnyAsync(receipt => receipt.UserId == userId, cancellationToken);
 
+    public async Task<IReadOnlyList<UserId>> GetRequestedUserIdsAsync(IReadOnlyList<UserId> userIds, CancellationToken cancellationToken) =>
+        await context.DiaryFeedbackReceipts.AsNoTracking()
+            .Where(receipt => userIds.Contains(receipt.UserId))
+            .Select(receipt => receipt.UserId)
+            .ToListAsync(cancellationToken);
+
     public async Task<bool> TryRecordAsync(UserId userId, DateTime queuedAtUtc, CancellationToken cancellationToken) {
         if (context.Database.CurrentTransaction is null) {
             throw new InvalidOperationException("Diary feedback requires a transaction shared with the email outbox.");

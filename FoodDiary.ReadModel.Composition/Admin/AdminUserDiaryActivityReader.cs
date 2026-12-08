@@ -37,6 +37,39 @@ public sealed class AdminUserDiaryActivityReader(ICompositionReadContext context
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<AdminDiaryFeedbackAccount?> GetFeedbackAccountAsync(UserId userId, CancellationToken cancellationToken) =>
+        await ProjectFeedbackAccounts(context.Users.AsNoTracking().Where(user => user.Id == userId && user.DeletedAt == null))
+            .SingleOrDefaultAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<AdminDiaryFeedbackAccount>> GetContactableFeedbackAccountsAsync(
+        IReadOnlyList<UserId> candidateIds, int limit, CancellationToken cancellationToken) {
+        IQueryable<User> candidates = ContactableAccounts().AsNoTracking().Where(user => candidateIds.Contains(user.Id));
+        return await ProjectFeedbackAccounts(candidates.OrderByDescending(user => user.PremiumTrialEndsAtUtc)
+            .ThenBy(user => user.Id).Take(limit)).ToListAsync(cancellationToken);
+    }
+
+    private IQueryable<User> ContactableAccounts() =>
+        context.Users.AsNoTracking().Where(user => user.Id != SystemContentOwner.Id && user.IsActive &&
+            user.DeletedAt == null && user.IsEmailConfirmed && !string.IsNullOrWhiteSpace(user.Email) &&
+            !context.AdminMcpQaAccounts.AsNoTracking().Any(qaAccount => qaAccount.UserId == user.Id));
+
+    private IQueryable<AdminDiaryFeedbackAccount> ProjectFeedbackAccounts(IQueryable<User> accounts) {
+        IQueryable<User> contactable = ContactableAccounts().AsNoTracking();
+        IQueryable<Meal> meals = from meal in context.Meals.AsNoTracking()
+                                 join user in accounts on meal.UserId equals user.Id
+                                 select meal;
+        return from user in accounts
+               join activity in SummarizeActivity(meals) on user.Id equals activity.UserId into summaries
+               from summary in summaries.DefaultIfEmpty()
+               orderby user.PremiumTrialEndsAtUtc descending, user.Id
+               select new AdminDiaryFeedbackAccount(user.Id, user.Email, user.Preferences.Language,
+                   contactable.Any(contact => contact.Id == user.Id),
+                   user.PremiumTrialEndsAtUtc,
+                   user.Activity == null ? null : user.Activity.LastActiveAtUtc,
+                   new AdminUserDiaryActivity((int?)summary!.MealCount ?? 0, (int?)summary.ActiveDayCount ?? 0,
+                       (DateTime?)summary.LastMealAddedAtUtc));
+    }
+
     private static IQueryable<DiaryActivityByUser> SummarizeActivity(IQueryable<Meal> meals) =>
         meals.AsNoTracking().GroupBy(meal => meal.UserId)
             .Select(group => new DiaryActivityByUser {

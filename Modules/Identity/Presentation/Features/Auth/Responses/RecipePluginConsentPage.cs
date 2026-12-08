@@ -267,6 +267,9 @@ internal static class RecipePluginConsentPage {
         if (request.HasScope(AdminMcpAccess.CreateQaAccountScope)) {
             AppendPermission(page, russian ? "Подготавливать создание тестовых аккаунтов" : "Prepare test account creation");
         }
+        if (request.HasScope(AdminMcpAccess.ReadFeedbackScope)) {
+            AppendPermission(page, russian ? "Подбирать получателей запроса отзыва о дневнике" : "Find recipients for diary feedback requests");
+        }
     }
 
     private static void AppendHidden(StringBuilder page, string name, string value) =>

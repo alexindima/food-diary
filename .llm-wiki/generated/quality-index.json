@@ -5,12 +5,12 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7286,
+    "productionFiles": 7291,
     "wikiToolFiles": 227,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1082,
+    "criticalSymbols": 1083,
     "criticalSymbolsWithTestReferences": 1032,
-    "criticalSymbolsWithoutTestReferences": 50,
+    "criticalSymbolsWithoutTestReferences": 51,
     "debtMarkers": 12
   },
   "hotspots": [
@@ -4506,11 +4506,11 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserDiaryActivityReader.cs",
-      "nonBlankLines": 54,
-      "decisionPoints": 10,
+      "nonBlankLines": 83,
+      "decisionPoints": 18,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.08
+      "structuralRiskScore": 28.66
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserPremiumAccessReader.cs",
@@ -5578,11 +5578,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/AdminMcpOAuthExtensions.cs",
-      "nonBlankLines": 112,
-      "decisionPoints": 23,
+      "nonBlankLines": 114,
+      "decisionPoints": 24,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 36.74
+      "structuralRiskScore": 38.28
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiApplicationBuilderExtensions.cs",
@@ -22282,11 +22282,11 @@
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Common/IAdminUserDiaryActivityReader.cs",
-      "nonBlankLines": 11,
+      "nonBlankLines": 14,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.22
+      "structuralRiskScore": 0.28
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Common/IAdminUserPremiumAccessReader.cs",
@@ -22330,11 +22330,11 @@
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Common/IDiaryFeedbackReceipts.cs",
-      "nonBlankLines": 6,
+      "nonBlankLines": 7,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.12
+      "structuralRiskScore": 0.14
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Models/AdminAuditRunSummary.cs",
@@ -22463,6 +22463,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.06
+    },
+    {
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminDiaryFeedbackAccount.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Models/AdminImpersonationSessionReadModel.cs",
@@ -23953,6 +23961,14 @@
       "structuralRiskScore": 2.36
     },
     {
+      "path": "Modules/Admin/Application/Queries/GetAdminMcpDiaryFeedback/GetAdminMcpDiaryFeedbackQueryHandler.cs",
+      "nonBlankLines": 67,
+      "decisionPoints": 8,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 1,
+      "structuralRiskScore": 20.34
+    },
+    {
       "path": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
       "nonBlankLines": 35,
       "decisionPoints": 4,
@@ -24146,11 +24162,11 @@
     },
     {
       "path": "Modules/Admin/Application/Queries/GetAdminUsers/GetAdminUsersQueryHandler.cs",
-      "nonBlankLines": 52,
+      "nonBlankLines": 53,
       "decisionPoints": 4,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.04
+      "structuralRiskScore": 9.06
     },
     {
       "path": "Modules/Admin/Application/Queries/GetAdminUsers/GetAdminUsersQueryValidator.cs",
@@ -24223,6 +24239,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.48
+    },
+    {
+      "path": "Modules/Admin/Application/Services/AdminDiaryFeedbackCandidateCriteria.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
     },
     {
       "path": "Modules/Admin/Application/Services/AdminDiaryFeedbackDrafts.cs",
@@ -24353,6 +24377,14 @@
       "structuralRiskScore": 0.2
     },
     {
+      "path": "Modules/Admin/Contracts/Models/AdminMcpDiaryFeedbackModel.cs",
+      "nonBlankLines": 13,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.26
+    },
+    {
       "path": "Modules/Admin/Contracts/Models/AdminMcpOperationKind.cs",
       "nonBlankLines": 5,
       "decisionPoints": 0,
@@ -24423,6 +24455,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.08
+    },
+    {
+      "path": "Modules/Admin/Contracts/Queries/GetAdminMcpDiaryFeedback/GetAdminMcpDiaryFeedbackQuery.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
     },
     {
       "path": "Modules/Admin/Contracts/Queries/GetAdminMcpOperation/GetAdminMcpOperationQuery.cs",
@@ -24634,11 +24674,11 @@
     },
     {
       "path": "Modules/Admin/Infrastructure/Persistence/DiaryFeedbackReceipts.cs",
-      "nonBlankLines": 19,
+      "nonBlankLines": 24,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.88
+      "structuralRiskScore": 1.98
     },
     {
       "path": "Modules/Admin/Infrastructure/Properties/AssemblyInfo.cs",
@@ -39746,11 +39786,11 @@
     },
     {
       "path": "Modules/Identity/Contracts/Authentication/Common/AdminMcpAccess.cs",
-      "nonBlankLines": 17,
+      "nonBlankLines": 18,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.34
+      "structuralRiskScore": 0.36
     },
     {
       "path": "Modules/Identity/Contracts/Authentication/Common/BrowserSessionCredential.cs",
@@ -40770,11 +40810,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/RecipePluginConsentPage.cs",
-      "nonBlankLines": 265,
-      "decisionPoints": 20,
+      "nonBlankLines": 268,
+      "decisionPoints": 22,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 35.3
+      "structuralRiskScore": 38.36
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/TelegramAuthenticationIntentHttpResponse.cs",
@@ -42498,11 +42538,11 @@
     },
     {
       "path": "Modules/McpIntegration/Presentation/Admin/AdminMcpTools.cs",
-      "nonBlankLines": 167,
-      "decisionPoints": 19,
+      "nonBlankLines": 197,
+      "decisionPoints": 20,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 31.84
+      "structuralRiskScore": 33.94
     },
     {
       "path": "Modules/McpIntegration/Presentation/Extensions/McpIntegrationPresentationExtensions.cs",
@@ -64567,6 +64607,16 @@
       "coveredThrough": []
     },
     {
+      "name": "GetAdminMcpDiaryFeedbackQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminMcpDiaryFeedback/GetAdminMcpDiaryFeedbackQueryHandler.cs",
+      "line": 16,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "GetAdminMcpOperationQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
@@ -64718,7 +64768,7 @@
       "name": "GetAdminUsersQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminUsers/GetAdminUsersQueryHandler.cs",
-      "line": 17,
+      "line": 18,
       "testReferenceCount": 4,
       "testReferences": [
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.ReadQueryTests.cs",
