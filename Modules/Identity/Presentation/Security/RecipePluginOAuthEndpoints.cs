@@ -24,15 +24,17 @@ public static class RecipePluginOAuthEndpoints {
 
     public static IEndpointRouteBuilder MapRecipePluginOAuth(
         this IEndpointRouteBuilder endpoints, Uri recipeOrigin, Uri webOrigin, AdminMcpAuthorizationSettings? admin = null,
-        Uri? authorizationIssuer = null) =>
-        MapOAuth(endpoints, authorizationIssuer ?? recipeOrigin, webOrigin, new Uri(recipeOrigin, RecipePluginAccess.ResourcePath), admin);
+        Uri? authorizationIssuer = null, Uri? primaryTokenOrigin = null) =>
+        MapOAuth(endpoints, authorizationIssuer ?? recipeOrigin, webOrigin, new Uri(recipeOrigin, RecipePluginAccess.ResourcePath),
+            admin, primaryTokenOrigin);
 
     public static IEndpointRouteBuilder MapAdminMcpOAuth(
         this IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin, AdminMcpAuthorizationSettings admin) =>
         MapOAuth(endpoints, issuer, webOrigin, recipeResource: null, admin);
 
     private static IEndpointRouteBuilder MapOAuth(
-        IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin, Uri? recipeResource, AdminMcpAuthorizationSettings? admin) {
+        IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin, Uri? recipeResource, AdminMcpAuthorizationSettings? admin,
+        Uri? primaryTokenOrigin = null) {
         endpoints.MapMethods(RecipePluginAccess.AuthorizationPath, ["GET", "POST"],
                 (HttpContext context, IAntiforgery antiforgery) =>
                     AuthorizeAsync(context, antiforgery, recipeResource, webOrigin, admin))
@@ -41,8 +43,9 @@ public static class RecipePluginOAuthEndpoints {
             .ExcludeFromDescription()
             .AllowAnonymous();
         Func<HttpContext, Task<IResult>> exchange = context => ExchangeAsync(context, recipeResource, admin);
+        string[] tokenHosts = primaryTokenOrigin is null ? [issuer.Authority] : [primaryTokenOrigin.Authority, issuer.Authority];
         endpoints.MapPost(RecipePluginAccess.TokenPath, exchange)
-            .RequireHost(issuer.Authority)
+            .RequireHost(tokenHosts)
             .ExcludeFromDescription()
             .AllowAnonymous();
         if (recipeResource is not null) {

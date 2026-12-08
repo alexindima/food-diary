@@ -18,6 +18,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
     public async Task RecipePluginAndAdminMcpKeepSeparateResourcesOnTheExistingAuthorizationServer() {
         const string recipeClientId = "fooddiary-chatgpt";
         const string recipeCallback = "https://chatgpt.com/connector_platform_oauth_redirect";
+        const string draftCallback = "https://chatgpt.com/connector/oauth/fooddiary-draft-test";
         var previousOrigin = new Uri("https://mcp.fooddiary.club/");
         var previousResource = new Uri(previousOrigin, RecipePluginAccess.ResourcePath);
         Uri recipeOrigin = WebOrigin;
@@ -33,7 +34,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
             Assert.Contains(previousPermission, await clients.GetPermissionsAsync(registered), StringComparer.Ordinal);
         }
 
-        await using WebApplicationFactory<Program> host = CreateRecipeHost(recipeOrigin);
+        await using WebApplicationFactory<Program> host = CreateRecipeHost(recipeOrigin, draftCallback);
         using HttpClient recipeApi = CreateStandaloneClient(host, recipeOrigin, cookies: false);
         using HttpClient oauth = CreateStandaloneClient(host, AdminOrigin, cookies: false);
         using HttpClient browser = CreateStandaloneClient(host, WebOrigin, cookies: true);
@@ -47,14 +48,24 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
             () => Assert.Equal(Resource.AbsoluteUri, adminMetadata.GetProperty("resource").GetString()),
             () => Assert.Equal(AdminOrigin.AbsoluteUri, recipeMetadata.GetProperty("authorization_servers")[0].GetString()),
             () => Assert.Equal(AdminOrigin.AbsoluteUri, adminMetadata.GetProperty("authorization_servers")[0].GetString()),
-            () => Assert.Equal(new Uri(AdminOrigin, RecipePluginAccess.TokenPath).AbsoluteUri, discovery.GetProperty("token_endpoint").GetString()),
+            () => Assert.Equal(AdminOrigin.AbsoluteUri, discovery.GetProperty("issuer").GetString()),
+            () => Assert.Equal(new Uri(WebOrigin, RecipePluginAccess.TokenPath).AbsoluteUri, discovery.GetProperty("token_endpoint").GetString()),
             () => Assert.Equal(AdminMcpAccess.Scopes, adminMetadata.GetProperty("scopes_supported").EnumerateArray().Select(scope => scope.GetString()), StringComparer.Ordinal));
 
         await RegisterBrowserAsync(browser);
-        JsonElement recipeGrant = await ConnectAsync(browser, oauth,
-            RecipePluginAccess.RecipeScope + " " + RecipePluginAccess.ShoppingListScope,
-            browserNavigation: true, recipeClientId, recipeCallback, recipeResource);
-        string recipeToken = recipeGrant.GetProperty("access_token").GetString()!;
+        JsonElement recipeGrant = await ConnectAsync(browser, recipeApi,
+            $"{RecipePluginAccess.RecipeScope} {RecipePluginAccess.ShoppingListScope} {Scopes.OfflineAccess}",
+            browserNavigation: true, recipeClientId, draftCallback, recipeResource);
+        using var refresh = new FormUrlEncodedContent(new Dictionary<string, string>(StringComparer.Ordinal) {
+            [Parameters.ClientId] = recipeClientId,
+            [Parameters.RefreshToken] = recipeGrant.GetProperty("refresh_token").GetString()!,
+            [Parameters.Resource] = recipeResource.AbsoluteUri,
+            [Parameters.GrantType] = GrantTypes.RefreshToken,
+        });
+        using HttpResponseMessage renewed = await recipeApi.PostAsync(RecipePluginAccess.TokenPath, refresh);
+        Assert.Equal(HttpStatusCode.OK, renewed.StatusCode);
+        JsonElement refreshedGrant = await renewed.Content.ReadFromJsonAsync<JsonElement>();
+        string recipeToken = refreshedGrant.GetProperty("access_token").GetString()!;
 
         await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
         IOpenIddictApplicationManager applications = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
@@ -63,6 +74,9 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
         IReadOnlyList<string> registeredPermissions = await applications.GetPermissionsAsync(current);
         Assert.Contains(resourcePermission, registeredPermissions, StringComparer.Ordinal);
         Assert.DoesNotContain(previousPermission, registeredPermissions, StringComparer.Ordinal);
+        Assert.True(await applications.ValidateRedirectUriAsync(current, recipeCallback));
+        Assert.True(await applications.ValidateRedirectUriAsync(current, draftCallback));
+        Assert.False(await applications.ValidateRedirectUriAsync(current, draftCallback + "-other"));
 
         IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
         await roles.EnsureRoleAsync(factory.Operator.Id, RoleNames.Admin);
@@ -97,7 +111,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
         Assert.Equal(HttpStatusCode.OK, recipeRead.StatusCode);
         Assert.Equal(HttpStatusCode.OK, shoppingRead.StatusCode);
 
-        WebApplicationFactory<Program> CreateRecipeHost(Uri origin) => factory.WithWebHostBuilder(builder => {
+        WebApplicationFactory<Program> CreateRecipeHost(Uri origin, string? additionalRedirect = null) => factory.WithWebHostBuilder(builder => {
             builder.UseSetting("AllowedHosts", $"{WebOrigin.Host};{AdminOrigin.Host};{origin.Host}");
             builder.UseSetting("RecipePlugin:Enabled", "true");
             builder.UseSetting("RecipePlugin:UseAdminMcpAuthorizationServer", "true");
@@ -105,6 +119,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
             builder.UseSetting("RecipePlugin:WebOrigin", WebOrigin.AbsoluteUri);
             builder.UseSetting("RecipePlugin:ClientId", recipeClientId);
             builder.UseSetting("RecipePlugin:RedirectUri", recipeCallback);
+            builder.UseSetting("RecipePlugin:AdditionalRedirectUri", additionalRedirect);
         });
     }
 }

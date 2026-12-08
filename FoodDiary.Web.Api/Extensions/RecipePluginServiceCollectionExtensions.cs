@@ -50,7 +50,8 @@ internal static class RecipePluginServiceCollectionExtensions {
             await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
             IOpenIddictApplicationManager applications = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
             string resource = new Uri(options.Issuer!, RecipePluginAccess.ResourcePath).AbsoluteUri;
-            await RegisterAsync(applications, options.ClientId, options.RedirectUri!, "FoodDiary for ChatGPT", resource, cancellationToken);
+            await RegisterAsync(applications, options.ClientId, options.RedirectUri!, "FoodDiary for ChatGPT", resource, cancellationToken,
+                options.AdditionalRedirectUri);
             if (options.CodexClientId is { } codexClientId && options.CodexRedirectUri is { } codexRedirectUri) {
                 await RegisterAsync(applications, codexClientId, codexRedirectUri, "FoodDiary for Codex", resource, cancellationToken);
             }
@@ -58,7 +59,7 @@ internal static class RecipePluginServiceCollectionExtensions {
     }
 
     private static async Task RegisterAsync(IOpenIddictApplicationManager applications, string clientId, Uri redirectUri,
-        string displayName, string resource, CancellationToken cancellationToken) {
+        string displayName, string resource, CancellationToken cancellationToken, Uri? additionalRedirectUri = null) {
         string resourcePermission = Permissions.Prefixes.Resource + resource;
         var client = new OpenIddictApplicationDescriptor {
             ClientId = clientId,
@@ -75,6 +76,10 @@ internal static class RecipePluginServiceCollectionExtensions {
             },
             Requirements = { Requirements.Features.ProofKeyForCodeExchange },
         };
+        if (additionalRedirectUri is not null) {
+            client.RedirectUris.Add(additionalRedirectUri);
+        }
+
         object? existing = await applications.FindByClientIdAsync(clientId, cancellationToken);
         if (existing is null) {
             await applications.CreateAsync(client, cancellationToken);
@@ -83,12 +88,29 @@ internal static class RecipePluginServiceCollectionExtensions {
         if (!await applications.ValidateRedirectUriAsync(existing, redirectUri.AbsoluteUri, cancellationToken)) {
             throw new InvalidOperationException("RecipePlugin callback differs from the registered OAuth client.");
         }
-        if ((await applications.GetPermissionsAsync(existing, cancellationToken)).Contains(resourcePermission, StringComparer.Ordinal)) {
+        bool resourceIsCurrent = (await applications.GetPermissionsAsync(existing, cancellationToken))
+            .Contains(resourcePermission, StringComparer.Ordinal);
+        bool callbackIsCurrent = additionalRedirectUri is null ||
+            await applications.ValidateRedirectUriAsync(existing, additionalRedirectUri.AbsoluteUri, cancellationToken);
+        if (resourceIsCurrent && callbackIsCurrent) {
             return;
         }
 
         var updated = new OpenIddictApplicationDescriptor();
         await applications.PopulateAsync(updated, existing, cancellationToken);
+        if (!resourceIsCurrent) {
+            ReplaceResourcePermission(updated, resourcePermission);
+        }
+        if (!client.Permissions.SetEquals(updated.Permissions) || !client.Requirements.SetEquals(updated.Requirements) ||
+            !string.Equals(updated.ClientType, ClientTypes.Public, StringComparison.Ordinal)) {
+            throw new InvalidOperationException("The registered RecipePlugin client differs from the configured OAuth client.");
+        }
+
+        updated.RedirectUris.UnionWith(client.RedirectUris);
+        await applications.UpdateAsync(existing, updated, cancellationToken);
+    }
+
+    private static void ReplaceResourcePermission(OpenIddictApplicationDescriptor updated, string resourcePermission) {
         string[] resourcePermissions = [.. updated.Permissions.Where(
             permission => permission.StartsWith(Permissions.Prefixes.Resource, StringComparison.Ordinal))];
         if (resourcePermissions is not [string previousPermission] ||
@@ -99,10 +121,5 @@ internal static class RecipePluginServiceCollectionExtensions {
 
         updated.Permissions.Remove(previousPermission);
         updated.Permissions.Add(resourcePermission);
-        if (!client.Permissions.SetEquals(updated.Permissions) || !client.Requirements.SetEquals(updated.Requirements) ||
-            !string.Equals(updated.ClientType, ClientTypes.Public, StringComparison.Ordinal)) {
-            throw new InvalidOperationException("The registered RecipePlugin client differs from the configured OAuth client.");
-        }
-        await applications.UpdateAsync(existing, updated, cancellationToken);
     }
 }

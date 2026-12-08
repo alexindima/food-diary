@@ -176,14 +176,14 @@
       "name": "SigningCertificatePassword",
       "type": "string?",
       "path": "FoodDiary.Web.Api/Options/RecipePluginOptions.cs",
-      "line": 14
+      "line": 15
     },
     {
       "category": "credential",
       "name": "EncryptionCertificatePassword",
       "type": "string?",
       "path": "FoodDiary.Web.Api/Options/RecipePluginOptions.cs",
-      "line": 16
+      "line": 17
     },
     {
       "category": "credential",

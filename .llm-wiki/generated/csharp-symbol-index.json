@@ -19445,7 +19445,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "line": 262
+      "line": 265
     },
     {
       "name": "RefreshTokenCookieService",

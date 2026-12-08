@@ -661,10 +661,12 @@ Validation after recovery:
 
 The main API owns the public MCP tools and OAuth grants. The primary Nginx
 host serves `https://fooddiary.club/api/mcp` with its protected-resource
-metadata on the same host. Discovery points to the authorization server on
-`admin.fooddiary.club`. Consent and saved record links use the main
-`fooddiary.club` browser session. The private Admin resource remains
-`https://admin.fooddiary.club/api/admin-mcp`.
+metadata on the same host. The authorization server keeps its issuer on
+`admin.fooddiary.club` and advertises `https://fooddiary.club/api/oauth/token`
+as the token endpoint for the shared primary-domain setup. Existing integrations
+can still exchange at `https://admin.fooddiary.club/api/oauth/token`. Consent
+and saved record links use the main `fooddiary.club` browser session. The Admin
+resource uses `https://admin.fooddiary.club/api/admin-mcp`.
 
 Allow the Identity OAuth migration to complete before enabling the feature.
 Retain the standalone Admin MCP settings and key pair. Set these values in
@@ -678,6 +680,11 @@ RecipePlugin__WebOrigin=https://fooddiary.club/
 RecipePlugin__ClientId=fooddiary-chatgpt
 RecipePlugin__RedirectUri=https://chatgpt.com/connector_platform_oauth_redirect
 ```
+
+When the OpenAI portal proposes a different callback for this public app, set
+`RecipePlugin__AdditionalRedirectUri` to that exact HTTPS URL before deploying.
+Startup adds it to the existing public client registration alongside the
+configured callback.
 
 The public client has its own resource audience and write scopes. A standalone
 RecipePlugin deployment uses its own signing and encryption certificates. If

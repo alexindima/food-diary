@@ -8,9 +8,14 @@ namespace FoodDiary.Web.Api.Extensions;
 
 internal static class McpOAuthServiceCollectionExtensions {
     extension(IServiceCollection services) {
-        public IServiceCollection AddMcpOAuthServer(McpOAuthServerSettings options, string[] resources, string[] scopes, bool development) {
+        public IServiceCollection AddMcpOAuthServer(McpOAuthServerSettings options, string[] resources, string[] scopes, bool development,
+            Uri? primaryTokenOrigin = null) {
             Uri issuer = options.Issuer;
             Uri webOrigin = options.WebOrigin;
+            Uri issuerTokenEndpoint = new(issuer, RecipePluginAccess.TokenPath);
+            Uri[] tokenEndpoints = primaryTokenOrigin is null
+                ? [issuerTokenEndpoint]
+                : [new Uri(primaryTokenOrigin, RecipePluginAccess.TokenPath), issuerTokenEndpoint];
             services.AddAntiforgery();
             services.AddHttpContextAccessor();
             services.AddOpenIddict()
@@ -20,7 +25,7 @@ internal static class McpOAuthServiceCollectionExtensions {
                         .SetConfigurationEndpointUris(new Uri(issuer, "/.well-known/oauth-authorization-server"))
                         .SetJsonWebKeySetEndpointUris(new Uri(issuer, "/.well-known/jwks"))
                         .SetAuthorizationEndpointUris(new Uri(webOrigin, RecipePluginAccess.AuthorizationPath))
-                        .SetTokenEndpointUris(new Uri(issuer, RecipePluginAccess.TokenPath))
+                        .SetTokenEndpointUris(tokenEndpoints)
                         .SetRevocationEndpointUris(new Uri(issuer, RecipePluginAccess.RevocationPath))
                         .AllowAuthorizationCodeFlow()
                         .AllowRefreshTokenFlow()

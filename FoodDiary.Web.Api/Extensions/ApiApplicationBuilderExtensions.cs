@@ -60,7 +60,7 @@ public static class ApiApplicationBuilderExtensions {
             app.MapOperationalEndpoints();
             if (plugin is not null) {
                 app.MapRecipePluginOAuth(plugin.Issuer!, plugin.WebOrigin!, app.Services.GetService<AdminMcpAuthorizationSettings>(),
-                    authorizationIssuer: adminMcp?.Issuer);
+                    authorizationIssuer: adminMcp?.Issuer, primaryTokenOrigin: plugin.PrimaryTokenOrigin);
             }
             if (adminMcp is not null) {
                 if (plugin is null && adminMcp.Issuer is { } adminIssuer) {

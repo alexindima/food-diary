@@ -5578,11 +5578,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/AdminMcpOAuthExtensions.cs",
-      "nonBlankLines": 114,
+      "nonBlankLines": 115,
       "decisionPoints": 24,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 38.28
+      "structuralRiskScore": 38.3
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiApplicationBuilderExtensions.cs",
@@ -5722,19 +5722,19 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/McpOAuthServiceCollectionExtensions.cs",
-      "nonBlankLines": 68,
+      "nonBlankLines": 73,
       "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.36
+      "structuralRiskScore": 13.46
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/RecipePluginServiceCollectionExtensions.cs",
-      "nonBlankLines": 100,
-      "decisionPoints": 19,
+      "nonBlankLines": 114,
+      "decisionPoints": 23,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 30.5
+      "structuralRiskScore": 36.78
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/RequestObservabilityMiddleware.cs",
@@ -5922,11 +5922,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Options/RecipePluginOptions.cs",
-      "nonBlankLines": 40,
-      "decisionPoints": 17,
+      "nonBlankLines": 43,
+      "decisionPoints": 20,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 26.3
+      "structuralRiskScore": 30.86
     },
     {
       "path": "FoodDiary.Web.Api/Program.cs",
@@ -40986,11 +40986,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "nonBlankLines": 235,
+      "nonBlankLines": 238,
       "decisionPoints": 59,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 93.2
+      "structuralRiskScore": 93.26
     },
     {
       "path": "Modules/Identity/Presentation/Security/RefreshTokenCookieService.cs",
