@@ -9,7 +9,7 @@
           "auth": {
             "type": "oauth",
             "authorizationUrl": "https://fooddiary.club/api/oauth/authorize",
-            "tokenUrl": "https://admin.fooddiary.club/api/oauth/token",
+            "tokenUrl": "https://fooddiary.club/api/oauth/token",
             "client": {
               "mode": "provided",
               "clientId": "fooddiary-chatgpt",

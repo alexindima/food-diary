@@ -917,8 +917,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/configuration-index.json",
-          "sha256": "37244b171c38cfe3d4be75778de5c1e9c5fe8e9a025b50ab04ce367adc1bf654",
-          "reviewReason": "AdminMcpOptions gains the validated numeric GrantLifetimeMinutes override. Production uses 30 days and other environments use one hour when unset. The existing rollout workflow covers configuration changes and requires no new dependency, migration or runtime component."
+          "sha256": "3563d9de29f6eff6dc39d166549b826a85c8e66528f72b188c3eb434ce24d017",
+          "reviewReason": "The configuration index adds one optional exact RecipePlugin callback. The backend runbook records the production setting and activation order; the existing rollout workflow still applies."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -931,10 +931,10 @@
           "reviewReason": "The shared backend TFM is net11.0. EF Core 10 and Npgsql 10 continue to resolve from central packages. The extractor target and in-process reader were verified by the affected index, query and audit smoke checks."
         }
       ],
-      "reason": "AdminMcpOptions gains the validated numeric GrantLifetimeMinutes override. Production uses 30 days and other environments use one hour when unset. The existing rollout workflow covers configuration changes and requires no new dependency, migration or runtime component.",
+      "reason": "The configuration index adds one optional exact RecipePlugin callback. The backend runbook records the production setting and activation order; the existing rollout workflow still applies.",
       "baseRef": "HEAD",
-      "gitHead": "066845d04ce7d04200528e18f066dddb13905fd4",
-      "reviewedAtUtc": "2026-12-06T13:31:39.0487748Z"
+      "gitHead": "a693cc3486b77d3484b7a3f9327f6d590d413b11",
+      "reviewedAtUtc": "2026-12-08T10:44:36.8627919Z"
     },
     {
       "pageId": "workflow-developer-experience",
@@ -1412,8 +1412,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "6c7100ba217642de656ef32ea9f9a2bced146d2e65ed4a19a667c37ddac9153f",
-          "reviewReason": "Reviewed dedicated admin:feedback:read access, operator authorization and consent. Results contain limited contact details, language, aggregate usage, trial and outreach status. The change adds no meal contents, payment identifiers, writes, response logging or email sends. Integration tests cover scope isolation and unchanged existing grants."
+          "sha256": "4cec0bf50f1624f127424f15b8152d1a6f2b632117d1d68e1c1f6d5e45d48d6f",
+          "reviewReason": "The credential index updates source line anchors for the existing certificate password fields. No password fields, disclosure destinations, or logging paths were added."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1426,10 +1426,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "Reviewed dedicated admin:feedback:read access, operator authorization and consent. Results contain limited contact details, language, aggregate usage, trial and outreach status. The change adds no meal contents, payment identifiers, writes, response logging or email sends. Integration tests cover scope isolation and unchanged existing grants.",
-      "baseRef": "HEAD^",
-      "gitHead": "952e4b4ee063d59d26727938ef4e9a5b3df67ec5",
-      "reviewedAtUtc": "2026-12-08T08:37:50.6502045Z"
+      "reason": "The credential index updates source line anchors for the existing certificate password fields. No password fields, disclosure destinations, or logging paths were added.",
+      "baseRef": "HEAD",
+      "gitHead": "a693cc3486b77d3484b7a3f9327f6d590d413b11",
+      "reviewedAtUtc": "2026-12-08T10:44:37.7095986Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1605,8 +1605,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "cfe70e90271c4b5c830a315e23ac0d175859d976ba2e6a9e3883f68c8c7a32be",
-          "reviewReason": "Reviewed scoped read operation on the existing Admin MCP endpoint and startup reconciliation for the two known earlier OAuth registrations. Existing grants stay unchanged. No new route, service, job or migration. Host integration tests cover authorization, refresh, lookup and candidate filtering. The runbook records how to restore the earlier client permissions for rollback."
+          "sha256": "23b9f3f212ed16c98fe627a3a9f777a369f185fc93126dea01650a32992c1b26",
+          "reviewReason": "Reviewed the runtime topology regenerated from the combined local master and deployed OAuth sources. Its source count and fingerprint reflect the merged checkout. Existing deployable services and endpoint inventory remain represented by the current workflow."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1614,10 +1614,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Reviewed scoped read operation on the existing Admin MCP endpoint and startup reconciliation for the two known earlier OAuth registrations. Existing grants stay unchanged. No new route, service, job or migration. Host integration tests cover authorization, refresh, lookup and candidate filtering. The runbook records how to restore the earlier client permissions for rollback.",
-      "baseRef": "HEAD^",
-      "gitHead": "952e4b4ee063d59d26727938ef4e9a5b3df67ec5",
-      "reviewedAtUtc": "2026-12-08T08:37:51.4289272Z"
+      "reason": "Reviewed the runtime topology regenerated from the combined local master and deployed OAuth sources. Its source count and fingerprint reflect the merged checkout. Existing deployable services and endpoint inventory remain represented by the current workflow.",
+      "baseRef": "HEAD",
+      "gitHead": "c51071426be4f83183154c0cb1280a850e2d3389",
+      "reviewedAtUtc": "2026-12-08T13:24:05.0612037Z"
     },
     {
       "pageId": "workflow-security-review",

@@ -17,6 +17,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
 using OpenIddict.Validation;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace FoodDiary.Web.Api.IntegrationTests;
 
@@ -131,12 +132,17 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
     };
 
     internal static async Task<JsonElement> ConnectAsync(HttpClient browser, HttpClient oauth, string scopes,
-        bool browserNavigation = false, string clientId = ClientId, string callback = Callback, Uri? resource = null) {
+        bool browserNavigation = false, string clientId = ClientId, string callback = Callback, Uri? resource = null, Uri? issuer = null,
+        bool omitResource = false) {
         bool admin = clientId is AdminMcpAccess.ClientId;
         bool russian = browser.DefaultRequestHeaders.AcceptLanguage.Any(language =>
             string.Equals(language.Value, "ru", StringComparison.OrdinalIgnoreCase));
         (Dictionary<string, string> parameters, string verifier) = CreateAuthorization(scopes, clientId, callback);
-        parameters["resource"] = (resource ?? Resource).AbsoluteUri;
+        if (omitResource) {
+            parameters.Remove(Parameters.Resource);
+        } else {
+            parameters[Parameters.Resource] = (resource ?? Resource).AbsoluteUri;
+        }
         using HttpResponseMessage consent = await browser.GetAsync(AuthorizationUrl(parameters));
         string page = await consent.Content.ReadAsStringAsync();
         Assert.True(consent.StatusCode == HttpStatusCode.OK, $"Consent page returned {consent.StatusCode}: {page}");
@@ -180,16 +186,18 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
         Dictionary<string, StringValues> query = QueryHelpers.ParseQuery(redirect.Query);
         Assert.Equal(parameters["state"], query["state"].ToString());
         Assert.NotNull(oauth.BaseAddress);
-        Assert.Equal(oauth.BaseAddress.AbsoluteUri, query["iss"].ToString());
+        Assert.Equal((issuer ?? oauth.BaseAddress).AbsoluteUri, query["iss"].ToString());
         string code = Assert.Single(query["code"])!;
         var exchange = new Dictionary<string, string>(StringComparer.Ordinal) {
             ["client_id"] = clientId,
             ["code"] = code,
             ["redirect_uri"] = callback,
-            ["resource"] = parameters["resource"],
             ["grant_type"] = "authorization_code",
             ["code_verifier"] = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32)),
         };
+        if (parameters.TryGetValue(Parameters.Resource, out string? requestedResource)) {
+            exchange[Parameters.Resource] = requestedResource;
+        }
         using (var wrongProof = new FormUrlEncodedContent(exchange))
         using (HttpResponseMessage rejected = await oauth.PostAsync(RecipePluginAccess.TokenPath, wrongProof)) {
             Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);

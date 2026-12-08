@@ -59,8 +59,11 @@ public static class ApiApplicationBuilderExtensions {
 
             app.MapOperationalEndpoints();
             if (plugin is not null) {
+                RecipePluginDraftClient? draftClient = plugin.AdditionalRedirectUri is { } draftCallback
+                    ? new RecipePluginDraftClient(plugin.ClientId, draftCallback)
+                    : null;
                 app.MapRecipePluginOAuth(plugin.Issuer!, plugin.WebOrigin!, app.Services.GetService<AdminMcpAuthorizationSettings>(),
-                    authorizationIssuer: adminMcp?.Issuer);
+                    authorizationIssuer: adminMcp?.Issuer, primaryTokenOrigin: plugin.PrimaryTokenOrigin, draftClient: draftClient);
             }
             if (adminMcp is not null) {
                 if (plugin is null && adminMcp.Issuer is { } adminIssuer) {

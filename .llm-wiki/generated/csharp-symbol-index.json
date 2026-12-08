@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5052,
-    "symbols": 5026,
+    "sourceFiles": 5053,
+    "symbols": 5027,
     "interfaceImplementationLinks": 229,
     "dependencyInjectionRegistrations": 81,
     "kinds": {
       "class": 2589,
       "enum": 83,
       "interface": 449,
-      "record": 1746,
+      "record": 1747,
       "record class": 5,
       "record struct": 144,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2133,
+      "Other": 2134,
       "Query": 328,
       "QueryHandler": 241,
       "ReadModelRepository": 33,
@@ -19469,6 +19469,13 @@
       "line": 12
     },
     {
+      "name": "RecipePluginDraftClient",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Identity/Presentation/Security/RecipePluginDraftClient.cs",
+      "line": 2
+    },
+    {
       "name": "RecipePluginOAuthEndpoints",
       "kind": "class",
       "role": "Other",
@@ -19480,7 +19487,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "line": 262
+      "line": 284
     },
     {
       "name": "RefreshTokenCookieService",

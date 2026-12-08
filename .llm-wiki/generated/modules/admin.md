@@ -137,6 +137,7 @@ Source: `Modules/Admin/Presentation/Controllers/AdminLessonsController.cs`
 
 Source: `Modules/Admin/Presentation/Controllers/AdminMailInboxController.cs`
 
+- `GET /api/v{version:apiVersion}/admin/mail-inbox/messages/unread-summary`
 - `GET /api/v{version:apiVersion}/admin/mail-inbox/messages/page`
 - `GET /api/v{version:apiVersion}/admin/mail-inbox/messages`
 - `GET /api/v{version:apiVersion}/admin/mail-inbox/messages/{id:guid}`
@@ -227,15 +228,15 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: assembly-isolated
 - Declared owned entities: AdminImpersonationSession
-- Public contract files: 84
+- Public contract files: 85
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 84
+- Public contract types: 85
 - Interfaces: 18
-- DTO/read-model/projection types: 26
+- DTO/read-model/projection types: 27
 - Enums: 3
 - Exported repository-shaped contracts: 5
 - Contracts referencing domain entities: 0
@@ -269,7 +270,7 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - `record AdminBillingCancellationReasonReadModel`
 - `record AdminBillingCancellationReportReadModel`
 - `record AdminBillingListFilter`
-- ... 54 more type(s)
+- ... 55 more type(s)
 
 ## Focused Tests
 

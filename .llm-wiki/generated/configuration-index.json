@@ -686,6 +686,7 @@
       "type": "RecipePluginOptions",
       "section": "RecipePlugin",
       "properties": [
+        "AdditionalRedirectUri",
         "ClientId",
         "CodexClientId",
         "CodexRedirectUri",

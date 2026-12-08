@@ -21,28 +21,32 @@ namespace FoodDiary.Modules.Identity.Presentation.Security;
 public static class RecipePluginOAuthEndpoints {
     private const string Scheme = OpenIddictServerAspNetCoreDefaults.AuthenticationScheme;
     private const string DecisionField = "fooddiary_decision";
+    private const string DraftCallbackClaim = "fooddiary_recipe_plugin_draft_callback";
 
     public static IEndpointRouteBuilder MapRecipePluginOAuth(
         this IEndpointRouteBuilder endpoints, Uri recipeOrigin, Uri webOrigin, AdminMcpAuthorizationSettings? admin = null,
-        Uri? authorizationIssuer = null) =>
-        MapOAuth(endpoints, authorizationIssuer ?? recipeOrigin, webOrigin, new Uri(recipeOrigin, RecipePluginAccess.ResourcePath), admin);
+        Uri? authorizationIssuer = null, Uri? primaryTokenOrigin = null, RecipePluginDraftClient? draftClient = null) =>
+        MapOAuth(endpoints, authorizationIssuer ?? recipeOrigin, webOrigin, new Uri(recipeOrigin, RecipePluginAccess.ResourcePath),
+            admin, primaryTokenOrigin, draftClient);
 
     public static IEndpointRouteBuilder MapAdminMcpOAuth(
         this IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin, AdminMcpAuthorizationSettings admin) =>
         MapOAuth(endpoints, issuer, webOrigin, recipeResource: null, admin);
 
     private static IEndpointRouteBuilder MapOAuth(
-        IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin, Uri? recipeResource, AdminMcpAuthorizationSettings? admin) {
+        IEndpointRouteBuilder endpoints, Uri issuer, Uri webOrigin, Uri? recipeResource, AdminMcpAuthorizationSettings? admin,
+        Uri? primaryTokenOrigin = null, RecipePluginDraftClient? draftClient = null) {
         endpoints.MapMethods(RecipePluginAccess.AuthorizationPath, ["GET", "POST"],
                 (HttpContext context, IAntiforgery antiforgery) =>
-                    AuthorizeAsync(context, antiforgery, recipeResource, webOrigin, admin))
+                    AuthorizeAsync(context, antiforgery, recipeResource, webOrigin, admin, draftClient))
             .RequireHost(webOrigin.Authority)
             .WithMetadata(new ConsentEndpoint())
             .ExcludeFromDescription()
             .AllowAnonymous();
-        Func<HttpContext, Task<IResult>> exchange = context => ExchangeAsync(context, recipeResource, admin);
+        Func<HttpContext, Task<IResult>> exchange = context => ExchangeAsync(context, recipeResource, admin, draftClient);
+        string[] tokenHosts = primaryTokenOrigin is null ? [issuer.Authority] : [primaryTokenOrigin.Authority, issuer.Authority];
         endpoints.MapPost(RecipePluginAccess.TokenPath, exchange)
-            .RequireHost(issuer.Authority)
+            .RequireHost(tokenHosts)
             .ExcludeFromDescription()
             .AllowAnonymous();
         if (recipeResource is not null) {
@@ -67,7 +71,8 @@ public static class RecipePluginOAuthEndpoints {
             .AllowAnonymous();
 
     private static async Task<IResult> AuthorizeAsync(
-        HttpContext context, IAntiforgery antiforgery, Uri? recipeResource, Uri webOrigin, AdminMcpAuthorizationSettings? admin) {
+        HttpContext context, IAntiforgery antiforgery, Uri? recipeResource, Uri webOrigin, AdminMcpAuthorizationSettings? admin,
+        RecipePluginDraftClient? draftClient) {
         if (context.GetOpenIddictServerRequest() is not { } request) {
             return HttpResults.NotFound();
         }
@@ -77,7 +82,9 @@ public static class RecipePluginOAuthEndpoints {
         if (recipeResource is not { } resource) {
             return Reject(Errors.UnauthorizedClient);
         }
-        if (!HasResource(request, resource)) {
+        bool matchesDraftCallback = draftClient?.MatchesClient(request.ClientId) == true &&
+            draftClient.MatchesRedirect(request.RedirectUri);
+        if (!HasResource(request, resource) && (!matchesDraftCallback || request.HasParameter(Parameters.Resource))) {
             return Reject(Errors.InvalidTarget);
         }
 
@@ -119,7 +126,13 @@ public static class RecipePluginOAuthEndpoints {
         var principal = new ClaimsPrincipal(identity);
         principal.SetScopes(scopes);
         principal.SetResources(resource.AbsoluteUri);
-        principal.SetDestinations(static _ => [Destinations.AccessToken]);
+        if (matchesDraftCallback) {
+            // The encrypted grant remembers the callback even when a refresh request omits it.
+            principal.SetClaim(DraftCallbackClaim, request.RedirectUri);
+        }
+        principal.SetDestinations(static claim => string.Equals(claim.Type, DraftCallbackClaim, StringComparison.Ordinal)
+            ? []
+            : [Destinations.AccessToken]);
         return await CompleteConsentAsync(context, HttpResults.SignIn(principal, authenticationScheme: Scheme), request.RedirectUri);
     }
 
@@ -192,7 +205,7 @@ public static class RecipePluginOAuthEndpoints {
     }
 
     private static async Task<IResult> ExchangeAsync(
-        HttpContext context, Uri? recipeResource, AdminMcpAuthorizationSettings? admin) {
+        HttpContext context, Uri? recipeResource, AdminMcpAuthorizationSettings? admin, RecipePluginDraftClient? draftClient) {
         if (context.GetOpenIddictServerRequest() is not { } request) {
             return HttpResults.NotFound();
         }
@@ -202,7 +215,12 @@ public static class RecipePluginOAuthEndpoints {
         if (recipeResource is not { } resource) {
             return Reject(Errors.UnauthorizedClient);
         }
-        if (!HasResource(request, resource)) {
+        RecipePluginDraftClient? draftGrantClient = draftClient is not null && !request.HasParameter(Parameters.Resource) &&
+            draftClient.MatchesClient(request.ClientId) && (request.IsRefreshTokenGrantType() ||
+                (request.IsAuthorizationCodeGrantType() && draftClient.MatchesRedirect(request.RedirectUri)))
+            ? draftClient
+            : null;
+        if (draftGrantClient is null && !HasResource(request, resource)) {
             return Reject(Errors.InvalidTarget);
         }
         AuthenticateResult grant = await context.AuthenticateAsync(Scheme);
@@ -211,6 +229,10 @@ public static class RecipePluginOAuthEndpoints {
             !principal.HasResource(resource.AbsoluteUri) ||
             !await validator.IsCurrentAsync(principal, context.RequestAborted)) {
             return Reject(Errors.InvalidGrant);
+        }
+        if (draftGrantClient is not null && (principal.GetResources().Length != 1 ||
+            !draftGrantClient.MatchesRedirect(principal.GetClaim(DraftCallbackClaim)))) {
+            return Reject(Errors.InvalidTarget);
         }
         return HttpResults.SignIn(principal, authenticationScheme: Scheme);
     }

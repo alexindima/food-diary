@@ -158,7 +158,9 @@ internal static class RecipePluginConsentPage {
                 AppendHidden(page, name, value);
             }
         }
-        AppendHidden(page, "resource", request.GetResources().Single());
+        if (request.GetResources() is [string resource]) {
+            AppendHidden(page, "resource", resource);
+        }
         AppendHidden(page, tokens.FormFieldName, tokens.RequestToken ??
             throw new InvalidOperationException("A consent form requires an antiforgery token."));
         AppendButton(page, "button primary", decisionField, "approve", russian ? "Разрешить" : "Allow");
