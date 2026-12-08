@@ -55,7 +55,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
         await RegisterBrowserAsync(browser);
         JsonElement recipeGrant = await ConnectAsync(browser, recipeApi,
             $"{RecipePluginAccess.RecipeScope} {RecipePluginAccess.ShoppingListScope} {Scopes.OfflineAccess}",
-            browserNavigation: true, recipeClientId, draftCallback, recipeResource);
+            browserNavigation: true, recipeClientId, draftCallback, recipeResource, issuer: AdminOrigin);
         using var refresh = new FormUrlEncodedContent(new Dictionary<string, string>(StringComparer.Ordinal) {
             [Parameters.ClientId] = recipeClientId,
             [Parameters.RefreshToken] = recipeGrant.GetProperty("refresh_token").GetString()!,

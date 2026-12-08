@@ -131,7 +131,7 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
     };
 
     internal static async Task<JsonElement> ConnectAsync(HttpClient browser, HttpClient oauth, string scopes,
-        bool browserNavigation = false, string clientId = ClientId, string callback = Callback, Uri? resource = null) {
+        bool browserNavigation = false, string clientId = ClientId, string callback = Callback, Uri? resource = null, Uri? issuer = null) {
         bool admin = clientId is AdminMcpAccess.ClientId;
         bool russian = browser.DefaultRequestHeaders.AcceptLanguage.Any(language =>
             string.Equals(language.Value, "ru", StringComparison.OrdinalIgnoreCase));
@@ -180,7 +180,7 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
         Dictionary<string, StringValues> query = QueryHelpers.ParseQuery(redirect.Query);
         Assert.Equal(parameters["state"], query["state"].ToString());
         Assert.NotNull(oauth.BaseAddress);
-        Assert.Equal(oauth.BaseAddress.AbsoluteUri, query["iss"].ToString());
+        Assert.Equal((issuer ?? oauth.BaseAddress).AbsoluteUri, query["iss"].ToString());
         string code = Assert.Single(query["code"])!;
         var exchange = new Dictionary<string, string>(StringComparer.Ordinal) {
             ["client_id"] = clientId,
