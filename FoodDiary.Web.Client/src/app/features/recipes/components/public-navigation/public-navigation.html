@@ -1,11 +1,11 @@
 @if (!auth.isAuthenticated()) {
     <nav class="public-navigation" [attr.aria-label]="'PUBLIC_RECIPES.NAVIGATION' | translate">
-        <a class="brand" routerLink="/"><span class="brand-mark" aria-hidden="true"></span><span>FoodDiary</span></a>
+        <a class="brand" [routerLink]="homePath()"><span class="brand-mark" aria-hidden="true"></span><span>FoodDiary</span></a>
         <div class="desktop-links">
             <a routerLink="/explore" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">{{
                 'PUBLIC_RECIPES.CATALOG' | translate
             }}</a>
-            <a routerLink="/food-diary">{{ 'PUBLIC_RECIPES.ABOUT' | translate }}</a>
+            <a [routerLink]="aboutPath()">{{ 'PUBLIC_RECIPES.ABOUT' | translate }}</a>
         </div>
         <div class="preferences">
             <fd-ui-button
@@ -54,7 +54,7 @@
         />
         <fd-ui-menu #navigationMenu>
             <fd-ui-menu-item routerLink="/explore">{{ 'PUBLIC_RECIPES.CATALOG' | translate }}</fd-ui-menu-item>
-            <fd-ui-menu-item routerLink="/food-diary">{{ 'PUBLIC_RECIPES.ABOUT' | translate }}</fd-ui-menu-item>
+            <fd-ui-menu-item [routerLink]="aboutPath()">{{ 'PUBLIC_RECIPES.ABOUT' | translate }}</fd-ui-menu-item>
             <fd-ui-menu-item (itemClick)="login()">{{ 'PUBLIC_RECIPES.LOGIN' | translate }}</fd-ui-menu-item>
         </fd-ui-menu>
     </nav>

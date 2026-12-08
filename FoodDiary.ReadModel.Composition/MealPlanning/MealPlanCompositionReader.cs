@@ -56,7 +56,28 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
 
     public async Task<IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot>> GetRecipeSnapshotsAsync(
         IReadOnlyCollection<RecipeId> ids, UserId? viewerId, CancellationToken cancellationToken = default) {
-        if (ids.Count == 0) { return new Dictionary<RecipeId, MealPlanRecipeSnapshot>(); }
+        var recipes = new Dictionary<RecipeId, RecipeShoppingData>();
+        HashSet<RecipeId> requested = [.. ids];
+        RecipeId[] frontier = [.. requested];
+        while (frontier.Length > 0) {
+            IReadOnlyList<RecipeShoppingData> batch = await LoadRecipeBatchAsync(frontier, viewerId, cancellationToken);
+            foreach (RecipeShoppingData recipe in batch) {
+                recipes.Add(recipe.Snapshot.Id, recipe);
+            }
+            frontier = [.. batch.SelectMany(recipe => recipe.NestedRecipes)
+                .Select(ingredient => ingredient.Id)
+                .Where(requested.Add)];
+        }
+
+        return ids.Distinct().Where(recipes.ContainsKey).ToDictionary(id => id, id => {
+            var ingredients = new List<MealPlanRecipeIngredientSnapshot>();
+            AppendIngredients(id, 1, recipes, [], ingredients, cancellationToken);
+            return recipes[id].Snapshot with { Ingredients = ingredients.ToArray() };
+        });
+    }
+
+    private async Task<IReadOnlyList<RecipeShoppingData>> LoadRecipeBatchAsync(
+        RecipeId[] ids, UserId? viewerId, CancellationToken cancellationToken) {
         var recipes = await context.Recipes.AsNoTracking()
             .Where(recipe => Enumerable.Contains(ids, recipe.Id) && (recipe.Visibility == Visibility.Public || recipe.UserId == viewerId))
             .Select(recipe => new { recipe.Id, recipe.Name, recipe.Servings, recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs })
@@ -64,13 +85,14 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
         var ingredients = await context.Recipes.AsNoTracking()
             .Where(recipe => Enumerable.Contains(ids, recipe.Id) && (recipe.Visibility == Visibility.Public || recipe.UserId == viewerId))
             .SelectMany(recipe => recipe.Steps.SelectMany(step => step.Ingredients)
-                .Select(ingredient => new { RecipeId = recipe.Id, ingredient.ProductId, ingredient.Amount, ingredient.PublicName, ingredient.PublicUnit, ingredient.TextName, ingredient.AmountText }))
-            .Where(ingredient => ingredient.ProductId.HasValue || ingredient.TextName != null)
+                .Select(ingredient => new { RecipeId = recipe.Id, ingredient.ProductId, ingredient.NestedRecipeId, ingredient.Amount, ingredient.PublicName, ingredient.PublicUnit, ingredient.TextName, ingredient.AmountText }))
+            .Where(ingredient => ingredient.ProductId.HasValue || ingredient.NestedRecipeId.HasValue || ingredient.TextName != null)
             .GroupJoin(context.Products.AsNoTracking().Where(product => product.Visibility == Visibility.Public || product.UserId == viewerId),
                 ingredient => ingredient.ProductId, product => (ProductId?)product.Id,
                 (ingredient, products) => new { Ingredient = ingredient, Products = products })
             .SelectMany(row => row.Products.DefaultIfEmpty(), (row, product) => new {
                 row.Ingredient.RecipeId,
+                NestedRecipeId = row.Ingredient.ProductId.HasValue ? null : row.Ingredient.NestedRecipeId,
                 ProductId = product == null ? null : (ProductId?)product.Id,
                 row.Ingredient.Amount,
                 Name = product == null ? row.Ingredient.PublicName ?? row.Ingredient.TextName : product.Name,
@@ -82,15 +104,44 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
             })
             .ToListAsync(cancellationToken);
         ILookup<RecipeId, MealPlanRecipeIngredientSnapshot> byRecipe = ingredients
-            .Where(item => !string.IsNullOrWhiteSpace(item.Name))
+            .Where(item => !item.NestedRecipeId.HasValue && !string.IsNullOrWhiteSpace(item.Name))
             .ToLookup(item => item.RecipeId, item => new MealPlanRecipeIngredientSnapshot(item.ProductId,
                 item.Amount, item.Name!, item.BaseUnit ?? ParsePublicUnit(item.PublicUnit), item.Category, item.PublicUnit) {
                 IsText = item.IsText,
                 AmountText = item.AmountText,
             });
-        return recipes.ToDictionary(recipe => recipe.Id,
-            recipe => new MealPlanRecipeSnapshot(recipe.Id, recipe.Name, recipe.Servings, byRecipe[recipe.Id].ToArray(), recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs));
+        ILookup<RecipeId, NestedRecipeServing> nestedByRecipe = ingredients
+            .Where(item => item.NestedRecipeId.HasValue)
+            .ToLookup(item => item.RecipeId, item => new NestedRecipeServing(item.NestedRecipeId!.Value, item.Amount));
+        return [.. recipes.Select(recipe => new RecipeShoppingData(
+            new MealPlanRecipeSnapshot(recipe.Id, recipe.Name, recipe.Servings, [.. byRecipe[recipe.Id]],
+                recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs),
+            [.. nestedByRecipe[recipe.Id]]))];
     }
+
+    private static void AppendIngredients(
+        RecipeId id, double factor, IReadOnlyDictionary<RecipeId, RecipeShoppingData> recipes, HashSet<RecipeId> path,
+        List<MealPlanRecipeIngredientSnapshot> ingredients, CancellationToken cancellationToken) {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!recipes.TryGetValue(id, out RecipeShoppingData? recipe) || !path.Add(id)) {
+            return;
+        }
+
+        foreach (MealPlanRecipeIngredientSnapshot ingredient in recipe.Snapshot.Ingredients) {
+            ingredients.Add(ingredient.IsText ? ingredient : ingredient with { Amount = ingredient.Amount * factor });
+        }
+        foreach (NestedRecipeServing nested in recipe.NestedRecipes) {
+            if (recipes.TryGetValue(nested.Id, out RecipeShoppingData? child)) {
+                double childServings = Math.Max(1, child.Snapshot.Servings);
+                AppendIngredients(nested.Id, factor * nested.Servings / childServings, recipes, path, ingredients, cancellationToken);
+            }
+        }
+        path.Remove(id);
+    }
+
+    private sealed record RecipeShoppingData(MealPlanRecipeSnapshot Snapshot, NestedRecipeServing[] NestedRecipes);
+
+    private sealed record NestedRecipeServing(RecipeId Id, double Servings);
 
     private static MeasurementUnit? ParsePublicUnit(string? unit) =>
         Enum.TryParse(unit, ignoreCase: true, out MeasurementUnit parsed) &&

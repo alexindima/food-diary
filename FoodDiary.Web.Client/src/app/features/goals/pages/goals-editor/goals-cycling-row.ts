@@ -9,7 +9,7 @@ import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pi
 import { PERCENT_MULTIPLIER } from '../../../../shared/lib/nutrition.constants';
 import { type DayCalorieKey, DAYS_OF_WEEK } from '../../../../shared/models/goals.data';
 import { GoalsCyclingDayComponent } from './goals-cycling-day';
-import type { GoalNumberKey } from './goals-editor.models';
+import { calculateWeeklyCalories, type GoalNumberKey } from './goals-editor.models';
 
 const DAYS_PER_WEEK = 7;
 const WEEKDAY_COUNT = 5;
@@ -38,7 +38,8 @@ export class GoalsCyclingRowComponent {
 
     public readonly dayCaloriesChange = output<{ key: DayCalorieKey; value: number | null }>();
     protected readonly language = injectCurrentLanguage();
-    protected readonly total = computed(() => DAYS_OF_WEEK.reduce((sum, day) => sum + this.dayCalories()[day.key], 0));
+    protected readonly total = computed(() => calculateWeeklyCalories(this.dayCalories()));
+    protected readonly hasFiniteTotal = computed(() => Number.isFinite(this.total()));
     protected readonly average = computed(() => Math.round(this.total() / DAYS_PER_WEEK));
     protected readonly hasIncompleteDay = computed(() => DAYS_OF_WEEK.some(day => this.incompleteNumbers().has(day.key)));
     protected readonly days = computed(() => {

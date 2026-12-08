@@ -4,11 +4,13 @@ import {
     computed,
     DestroyRef,
     effect,
+    type ElementRef,
     inject,
     linkedSignal,
     signal,
     type Type,
     untracked,
+    viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormField } from '@angular/forms/signals';
@@ -136,6 +138,7 @@ export class CycleTrackingPageComponent {
     private readonly localDay = inject(CurrentLocalDayService);
     private readonly translateService = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly episodeHistory = viewChild<ElementRef<HTMLDetailsElement>>('episodeHistory');
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly dialogService = inject(FdUiDialogService);
@@ -540,6 +543,10 @@ export class CycleTrackingPageComponent {
     }
 
     protected startCycleTrackingTour(force = true): void {
+        const details = this.episodeHistory()?.nativeElement;
+        if (details !== undefined) {
+            details.open = true;
+        }
         this.tourService.start(this.localizedTour.build(CYCLE_TRACKING_TOUR), { force });
     }
 

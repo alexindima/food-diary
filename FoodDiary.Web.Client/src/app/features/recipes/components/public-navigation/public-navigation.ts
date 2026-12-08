@@ -12,6 +12,7 @@ import {
 } from 'fd-ui-kit';
 import { firstValueFrom } from 'rxjs';
 
+import { localizedPublicPath } from '../../../../config/public-site-paths';
 import { AuthService } from '../../../../services/auth.service';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
@@ -39,6 +40,9 @@ import { PublicAuthDialogService } from '../../../public/contracts/auth-dialog';
 export class PublicRecipeNavigationComponent {
     protected readonly theme = inject(ThemeService);
     protected readonly language = injectCurrentLanguage();
+    private readonly locale = computed(() => (this.language() === 'ru' ? 'ru' : 'en'));
+    protected readonly homePath = computed(() => localizedPublicPath('/', this.locale()));
+    protected readonly aboutPath = computed(() => localizedPublicPath('/food-diary', this.locale()));
     protected readonly themeIcon = computed(() => ({ ocean: 'water', leaf: 'eco', dark: 'dark_mode' })[this.theme.theme()]);
     private readonly localization = inject(LocalizationService);
     protected readonly auth = inject(AuthService);

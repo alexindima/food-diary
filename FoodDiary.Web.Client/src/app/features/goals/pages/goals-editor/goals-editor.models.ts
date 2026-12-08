@@ -4,7 +4,7 @@ import {
     PERCENT_MULTIPLIER,
     PROTEIN_CALORIES_PER_GRAM,
 } from '../../../../shared/lib/nutrition.constants';
-import type { DayCalorieKey, UpdateGoalsRequest } from '../../../../shared/models/goals.data';
+import { type DayCalorieKey, DAYS_OF_WEEK, type UpdateGoalsRequest } from '../../../../shared/models/goals.data';
 import type { BodyTargetKey, MacroKey, MacroPreset, MacroPresetKey } from '../../lib/goals.facade';
 
 export type GoalNumberKey = 'calories' | 'water' | MacroKey | DayCalorieKey;
@@ -105,11 +105,17 @@ export function isGoalNumberValid(value: number): boolean {
     return Number.isFinite(value) && value >= 0;
 }
 
+export function calculateWeeklyCalories(dayCalories: Record<DayCalorieKey, number>): number {
+    return DAYS_OF_WEEK.reduce((sum, day) => sum + dayCalories[day.key], 0);
+}
+
 export function isGoalsDraftValid(draft: GoalsDraft): boolean {
+    const weeklyCalories = draft.cyclingEnabled ? calculateWeeklyCalories(draft.dayCalories) : draft.calories * DAYS_OF_WEEK.length;
     return (
         draft.incompleteNumbers.size === 0 &&
         !draft.invalidBodyTargets.weight &&
         !draft.invalidBodyTargets.waist &&
+        Number.isFinite(weeklyCalories) &&
         [draft.calories, draft.water, ...Object.values(draft.macros), ...Object.values(draft.dayCalories)].every(isGoalNumberValid) &&
         areBodyTargetsValid(draft.bodyTargets)
     );

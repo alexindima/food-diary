@@ -26,6 +26,15 @@ const CLASSIC_PRESET: MacroPreset = {
 };
 
 describe('goals page v2 draft calculations', () => {
+    it('rejects an overflowing weekly target even when every submitted value is finite', () => {
+        const draft = createDraft();
+        const large = Number.MAX_VALUE;
+        const dayCalories = { ...draft.dayCalories, mondayCalories: large, tuesdayCalories: large };
+
+        expect(isGoalsDraftValid({ ...draft, dayCalories, cyclingEnabled: true })).toBe(false);
+        expect(isGoalsDraftValid({ ...draft, dayCalories, cyclingEnabled: false })).toBe(true);
+        expect(isGoalsDraftValid({ ...draft, calories: large })).toBe(false);
+    });
     it.each([-1, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
         'rejects invalid numeric goals %s in every submitted nutrition field',
         value => {

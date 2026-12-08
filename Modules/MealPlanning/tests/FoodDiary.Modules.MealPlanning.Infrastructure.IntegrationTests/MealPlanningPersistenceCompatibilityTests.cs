@@ -5,6 +5,7 @@ using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.ReadModel.Composition.MealPlanning;
 using FoodDiary.Results;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
+using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
@@ -42,22 +43,32 @@ public sealed class MealPlanningPersistenceCompatibilityTests(PostgresDatabaseFi
         viewerProduct.ChangeVisibility(Visibility.Private);
         var publicProduct = Product.Create(author.Id, "Public rice", MeasurementUnit.G, 100, 100, 120, 3, 1, 20, 2, 0);
         publicProduct.ChangeVisibility(Visibility.Public);
+        var beans = Product.Create(author.Id, "Beans", MeasurementUnit.G, 100, 100, 120, 3, 1, 20, 2, 0);
+        beans.ChangeVisibility(Visibility.Public);
+        var publicFilling = Recipe.Create(author.Id, "Bean filling", 3);
+        publicFilling.ChangeVisibility(Visibility.Public);
+        publicFilling.AddStep(1, "Cook beans").AddProductIngredient(beans.Id, ProductUnitQuantity.FromUnits(600));
+        var privateFilling = Recipe.Create(author.Id, "Private filling", 2);
+        privateFilling.ChangeVisibility(Visibility.Private);
+        privateFilling.AddStep(1, "Cook").AddProductIngredient(privateProduct.Id, ProductUnitQuantity.FromUnits(500));
         var recipe = Recipe.Create(author.Id, "Published dish", 2);
         recipe.ChangeVisibility(Visibility.Public);
         RecipeStep step = recipe.AddStep(1, "Cook");
         step.AddProductIngredient(privateProduct.Id, ProductUnitQuantity.FromUnits(250)).SetPublicDescription("Published ingredient", "g");
         step.AddProductIngredient(viewerProduct.Id, ProductUnitQuantity.FromUnits(100));
         step.AddProductIngredient(publicProduct.Id, ProductUnitQuantity.FromUnits(50));
+        step.AddNestedRecipeIngredient(publicFilling.Id, RecipeServingQuantity.FromServings(1.5));
+        step.AddNestedRecipeIngredient(privateFilling.Id, RecipeServingQuantity.FromServings(1));
         var plan = MealPlan.CreateCurated("Curated", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
         plan.AddDay(1).AddMeal(MealType.Lunch, recipe.Id, 1);
-        context.AddRange(author, viewer, privateProduct, viewerProduct, publicProduct, recipe, plan);
+        context.AddRange(author, viewer, privateProduct, viewerProduct, publicProduct, beans, publicFilling, privateFilling, recipe, plan);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         var reader = new MealPlanCompositionReader(context);
         var repository = new MealPlanRepository(context.MealPlans, reader);
         MealPlan loaded = (await repository.GetAccessibleByIdAsync(plan.Id, viewer.Id, includeDays: true))!;
         MealPlanRecipeSnapshot snapshot = Assert.Single(Assert.Single(loaded.Days).Meals).RecipeSnapshot!;
-        Assert.Equal(3, snapshot.Ingredients.Count);
+        Assert.Equal(4, snapshot.Ingredients.Count);
         Assert.Contains(snapshot.Ingredients, item => item.ProductId == viewerProduct.Id && string.Equals(item.Name, viewerProduct.Name, StringComparison.Ordinal));
         Assert.Contains(snapshot.Ingredients, item => item.ProductId == publicProduct.Id);
         MealPlanRecipeIngredientSnapshot hidden = Assert.Single(snapshot.Ingredients, item => item.ProductId is null);
@@ -81,12 +92,15 @@ public sealed class MealPlanningPersistenceCompatibilityTests(PostgresDatabaseFi
         ShoppingListItemModel publishedItem = Assert.Single(generated.Value.Items, item => item.ProductId is null);
         Assert.Equal("Published ingredient", publishedItem.Name);
         Assert.Equal(125, publishedItem.Amount);
+        ShoppingListItemModel beansItem = Assert.Single(generated.Value.Items, item => item.ProductId == beans.Id.Value);
+        Assert.Equal(150, beansItem.Amount);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         ShoppingList saved = (await new ShoppingListRepository(context.ShoppingLists)
             .GetByIdAsync(new ShoppingListId(generated.Value.Id), viewer.Id, includeItems: true))!;
         Assert.DoesNotContain(saved.Items, item => item.ProductId == privateProduct.Id || string.Equals(item.Name, privateProduct.Name, StringComparison.Ordinal));
         Assert.Contains(saved.Items, item => item.ProductId == viewerProduct.Id);
+        Assert.Equal(150, Assert.Single(saved.Items, item => item.ProductId == beans.Id).Amount);
     }
 
     [ExcludeFromCodeCoverage]

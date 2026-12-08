@@ -17,6 +17,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
     ActivatedRoute,
     ChildrenOutletContexts,
+    NavigationCancel,
+    NavigationCancellationCode,
     NavigationEnd,
     RouteConfigLoadEnd,
     RouteConfigLoadStart,
@@ -248,14 +250,21 @@ export class AppComponent {
     private observeNavigationCompletion(): void {
         this.router.events
             .pipe(
-                filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+                filter(
+                    event =>
+                        event instanceof NavigationEnd ||
+                        (event instanceof NavigationCancel && event.code === NavigationCancellationCode.GuardRejected),
+                ),
                 takeUntilDestroyed(this.destroyRef),
             )
             .subscribe(event => {
+                this.document.documentElement.classList.remove(SESSION_ROUTE_PENDING_CLASS);
+                if (!(event instanceof NavigationEnd)) {
+                    return;
+                }
                 const nextPath = this.getCurrentPath(event.urlAfterRedirects);
                 this.publicScrollNavigationId =
                     nextPath !== this.currentPath() && usesPublicSiteChrome(nextPath, this.isAuthenticated()) ? event.id : null;
-                this.document.documentElement.classList.remove(SESSION_ROUTE_PENDING_CLASS);
                 this.completedUrl.set(event.urlAfterRedirects);
                 afterNextRender(
                     () => {

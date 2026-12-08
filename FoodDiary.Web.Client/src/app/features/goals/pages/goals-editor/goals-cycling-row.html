@@ -17,14 +17,18 @@
     </header>
     @if (enabled()) {
         <div class="goals-editor-cycling__summary">
-            <div>
-                <span>{{ 'GOALS_PAGE.EDITOR.WEEKLY_AVERAGE' | translate }}</span>
-                <strong>{{ average() | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
-            </div>
-            <div>
-                <span>{{ 'GOALS_PAGE.EDITOR.WEEKLY_TOTAL' | translate }}</span>
-                <strong>{{ total() | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
-            </div>
+            @if (hasFiniteTotal()) {
+                <div>
+                    <span>{{ 'GOALS_PAGE.EDITOR.WEEKLY_AVERAGE' | translate }}</span>
+                    <strong>{{ average() | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
+                </div>
+                <div>
+                    <span>{{ 'GOALS_PAGE.EDITOR.WEEKLY_TOTAL' | translate }}</span>
+                    <strong>{{ total() | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
+                </div>
+            } @else {
+                <fd-ui-form-error [error]="'GOALS_PAGE.EDITOR.WEEKLY_TOTAL_TOO_LARGE' | translate" />
+            }
             <div class="goals-editor-cycling__actions">
                 <fd-ui-button
                     variant="secondary"

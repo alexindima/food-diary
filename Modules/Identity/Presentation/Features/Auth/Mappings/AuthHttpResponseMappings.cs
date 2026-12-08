@@ -3,6 +3,7 @@ using FoodDiary.Modules.Identity.Application.Authentication.Models;
 using FoodDiary.Modules.Identity.Presentation.Features.Auth.Responses;
 using FoodDiary.Modules.Identity.Presentation.Security;
 using FoodDiary.Modules.Users.Contracts.Models;
+using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Presentation.Contracts.Responses;
 using Microsoft.AspNetCore.Http;
 
@@ -67,7 +68,7 @@ public static class AuthHttpResponseMappings {
             DesiredWeightKg: null,
             DesiredWaistCm: null,
             HeightCm: null,
-            ActivityLevel: "Sedentary",
+            ActivityLevel: ActivityLevel.Minimal.ToString(),
             DailyCalorieTarget: null,
             ProteinTarget: null,
             FatTarget: null,

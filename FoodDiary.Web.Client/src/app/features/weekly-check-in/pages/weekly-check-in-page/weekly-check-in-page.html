@@ -8,6 +8,7 @@
             icon="help_outline"
             [fdUiHint]="'WEEKLY_CHECK_IN.TOUR.START_TOUR' | translate"
             [ariaLabel]="'WEEKLY_CHECK_IN.TOUR.START_TOUR' | translate"
+            [disabled]="isLoading() || report() === null"
             (click)="startWeeklyCheckInTour()"
         />
     </fd-page-header>

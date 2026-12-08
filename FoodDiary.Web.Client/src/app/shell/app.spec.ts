@@ -3,6 +3,8 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, NO_ERRORS_SCHEM
 import { type ComponentFixture, DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import {
     ActivatedRoute,
+    NavigationCancel,
+    NavigationCancellationCode,
     NavigationEnd,
     provideRouter,
     type Route,
@@ -481,6 +483,16 @@ describe('AppComponent shell behavior', () => {
         },
         SHELL_TEST_TIMEOUT_MS,
     );
+
+    it('reveals the recovery UI when the initial session guard rejects navigation', async () => {
+        const { routerEvents } = await createComponentAsync();
+        const root = TestBed.inject(DOCUMENT).documentElement;
+        root.classList.add('fd-session-route-pending');
+
+        routerEvents.next(new NavigationCancel(NAVIGATION_ID, '/meals', 'Session unavailable', NavigationCancellationCode.GuardRejected));
+
+        expect(root.classList.contains('fd-session-route-pending')).toBe(false);
+    });
 });
 
 describe('AppComponent update departure checks', () => {

@@ -23,6 +23,7 @@ import type { UpsertWeeklyGoalPayload } from '../../models/weekly-goal.data';
 
 const CURRENT_GOAL = '[data-tour-id="weekly-check-in-current-goal"]';
 const NEXT_GOAL = '[data-tour-id="weekly-check-in-suggestions"]';
+const TOUR_HELP = '[data-tour-id="weekly-check-in-tour-help"] button';
 let context: ReturnType<typeof setupWeeklyPage>;
 
 beforeEach(() => {
@@ -39,6 +40,7 @@ describe('WeeklyCheckInPageComponent loading and recovery', () => {
         expect(element.querySelector('.check-in')?.getAttribute('aria-busy')).toBe('true');
         expect(element.querySelector('.check-in__loader')?.textContent).toContain('WEEKLY_CHECK_IN.LOADING');
         expect(element.querySelector('.check-in__summary')).toBeNull();
+        expect(getButton(element, TOUR_HELP).disabled).toBe(true);
 
         context.facade.isLoading.set(false);
         context.facade.review.set(REVIEW);
@@ -46,6 +48,7 @@ describe('WeeklyCheckInPageComponent loading and recovery', () => {
         expect(element.querySelector('.check-in__loader')).toBeNull();
         expect(element.querySelector('.check-in')?.getAttribute('aria-busy')).toBe('false');
         expect(element.querySelector('.check-in__summary')).not.toBeNull();
+        expect(getButton(element, TOUR_HELP).disabled).toBe(false);
         expect(context.facade.initialize).toHaveBeenCalledTimes(1);
     });
 

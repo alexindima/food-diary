@@ -71,6 +71,17 @@ it('links the brand home and keeps guest controls out of the authenticated shell
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('nav')).toBeNull();
 });
+it('uses the selected locale for marketing links while preserving the shared catalog route', async () => {
+    const fixture = create();
+    TestBed.inject(TranslateService).use('ru');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const navigation = fixture.nativeElement as HTMLElement;
+    expect(navigation.querySelector('.brand')?.getAttribute('href')).toBe('/ru');
+    expect(navigation.querySelector('.desktop-links a:last-child')?.getAttribute('href')).toBe('/ru/food-diary');
+    expect(navigation.querySelector('.desktop-links a:first-child')?.getAttribute('href')).toBe('/explore');
+});
 it('changes language through shared localization and loads the current route translations', async () => {
     const fixture = create();
     click(fixture.nativeElement as HTMLElement, '[aria-label="PUBLIC_RECIPES.INTERFACE_LANGUAGE"]');

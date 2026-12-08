@@ -105,6 +105,9 @@ export class WeeklyCheckInPageComponent {
     }
 
     protected startWeeklyCheckInTour(force = true): void {
+        if (this.isLoading() || this.report() === null) {
+            return;
+        }
         this.tourService.start(this.localizedTour.build(WEEKLY_CHECK_IN_TOUR), { force });
     }
 

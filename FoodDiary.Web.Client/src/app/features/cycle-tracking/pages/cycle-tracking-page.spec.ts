@@ -1759,8 +1759,14 @@ describe('Cycle episode date validation', () => {
 describe('Cycle journal help', () => {
     it('starts the tour when requested from the page header', async () => {
         await renderAsync();
+        const details = page.querySelector<HTMLDetailsElement>('.cycle-tracking__details');
+        expect(details?.open).toBe(false);
+
+        let detailsWereOpen = false;
+        startTour.mockImplementationOnce(() => (detailsWereOpen = details?.open === true));
         click('CYCLE_TRACKING.TOUR.START_TOUR', page);
 
+        expect(detailsWereOpen).toBe(true);
         expect(startTour).toHaveBeenCalledExactlyOnceWith(CYCLE_TRACKING_TOUR, { force: true });
     });
 });

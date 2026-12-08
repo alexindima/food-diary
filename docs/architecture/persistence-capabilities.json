@@ -199,7 +199,7 @@
         "entity:Product",
         "entity:Recipe"
       ],
-      "reason": "Viewer-scoped no-tracking recipe roots and ingredient product joins; inaccessible recipes are excluded and inaccessible products retain only author-published descriptions. Immutable snapshots are assembled after projection. MealPlanning owns aggregate hydration and writes."
+      "reason": "Viewer-scoped no-tracking recipe roots, reachable nested recipe batches and ingredient product joins; inaccessible recipe branches are excluded and inaccessible products retain only author-published descriptions. Immutable snapshots are assembled and nested servings are scaled after projection. MealPlanning owns aggregate hydration and writes."
     },
     "Modules/MealPlanning/Infrastructure/ModuleRegistration.cs": {
       "module": "MealPlanning",

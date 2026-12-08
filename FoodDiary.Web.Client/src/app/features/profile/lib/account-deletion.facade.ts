@@ -22,12 +22,14 @@ export class AccountDeletionFacade {
     private readonly sessions = inject(SessionEventsService);
     private readonly sessionChanged = merge(this.sessions.authenticated$, this.sessions.sessionEnded$);
     private sessionVersion = 0;
+    private confirming = false;
     public readonly busy = signal(false);
     public readonly failed = signal(false);
 
     public constructor() {
         this.sessionChanged.pipe(takeUntilDestroyed()).subscribe(() => {
             this.sessionVersion++;
+            this.confirming = false;
             this.busy.set(false);
             this.failed.set(false);
         });
@@ -35,7 +37,7 @@ export class AccountDeletionFacade {
     }
 
     public async confirmAsync(): Promise<void> {
-        if (this.busy()) {
+        if (this.confirming || this.busy()) {
             return;
         }
         const session = this.sessionVersion;
@@ -44,7 +46,7 @@ export class AccountDeletionFacade {
             this.failed.set(true);
             return;
         }
-        this.busy.set(true);
+        this.confirming = true;
         this.failed.set(false);
         try {
             const data: ConfirmDeleteDialogData = {
@@ -57,6 +59,7 @@ export class AccountDeletionFacade {
             if (confirmed !== true || !this.isCurrentUser(session, userId)) {
                 return;
             }
+            this.busy.set(true);
             await this.deleteForSessionAsync(session);
         } catch {
             if (session === this.sessionVersion) {
@@ -64,6 +67,7 @@ export class AccountDeletionFacade {
             }
         } finally {
             if (session === this.sessionVersion) {
+                this.confirming = false;
                 this.busy.set(false);
             }
         }

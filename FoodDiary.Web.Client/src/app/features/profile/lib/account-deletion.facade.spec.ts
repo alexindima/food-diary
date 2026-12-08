@@ -67,6 +67,7 @@ describe('AccountDeletionFacade', () => {
         const confirmation = new Subject<boolean>();
         dialogs.open.mockReturnValue({ afterClosed: () => confirmation, close: closeDialog });
         const pending = facade.confirmAsync();
+        expect(facade.busy()).toBe(false);
         await facade.confirmAsync();
         expect(dialogs.open).toHaveBeenCalledOnce();
         confirmation.next(false);
