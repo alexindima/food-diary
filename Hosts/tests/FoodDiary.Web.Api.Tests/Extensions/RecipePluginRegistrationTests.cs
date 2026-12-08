@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using FoodDiary.Presentation.Api.Policies;
 using FoodDiary.Web.Api.Extensions;
 using FoodDiary.Web.Api.Options;
 using Microsoft.AspNetCore.Builder;
@@ -45,15 +46,35 @@ public sealed class RecipePluginRegistrationTests {
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task InitializingAnExistingClientRequiresTheRegisteredRedirectToMatch(bool registeredRedirectMatches) {
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task InitializingAnExistingClientChecksItsCallbackAndUpgradesLegacyPermissions(
+        bool registeredRedirectMatches, bool legacyPermissions) {
+        const string callback = "https://callback.example.test/";
+        var redirectUri = new Uri(callback);
+        string[] baselinePermissions = [
+            Permissions.Endpoints.Authorization, Permissions.Endpoints.Token, Permissions.Endpoints.Revocation,
+            Permissions.GrantTypes.AuthorizationCode, Permissions.GrantTypes.RefreshToken, Permissions.ResponseTypes.Code,
+            Permissions.Prefixes.Resource + "https://mcp.example.test/api/mcp",
+            Permissions.Prefixes.Scope + RecipePluginAccess.RecipeScope,
+            Permissions.Prefixes.Scope + RecipePluginAccess.ShoppingListScope,
+        ];
+        string[] currentPermissions = [.. baselinePermissions.Union(
+            RecipePluginAccess.Scopes.Select(static scope => Permissions.Prefixes.Scope + scope), StringComparer.Ordinal)];
+        string[] registeredPermissions = legacyPermissions ? baselinePermissions : currentPermissions;
         IOpenIddictApplicationManager applications = Substitute.For<IOpenIddictApplicationManager>();
         object existing = new();
         applications.FindByClientIdAsync("owned-fixture-client", CancellationToken.None).Returns(existing);
-        applications.ValidateRedirectUriAsync(existing, "https://callback.example.test/", CancellationToken.None).Returns(registeredRedirectMatches);
-        applications.GetPermissionsAsync(existing, CancellationToken.None)
-            .Returns([Permissions.Prefixes.Resource + "https://mcp.example.test/api/mcp"]);
+        applications.ValidateRedirectUriAsync(existing, callback, CancellationToken.None).Returns(registeredRedirectMatches);
+        applications.GetPermissionsAsync(existing, CancellationToken.None).Returns([.. registeredPermissions]);
+        applications.PopulateAsync(
+            Arg.Do<OpenIddictApplicationDescriptor>(descriptor => {
+                descriptor.ClientType = ClientTypes.Public;
+                descriptor.Permissions.UnionWith(registeredPermissions);
+                descriptor.Requirements.Add(Requirements.Features.ProofKeyForCodeExchange);
+                descriptor.RedirectUris.Add(redirectUri);
+            }), existing, CancellationToken.None).Returns(ValueTask.CompletedTask);
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         builder.Services.AddSingleton(applications);
         builder.Services.AddSingleton(new RecipePluginOptions {
@@ -61,7 +82,7 @@ public sealed class RecipePluginRegistrationTests {
             ClientId = "owned-fixture-client",
             Issuer = new Uri("https://mcp.example.test/"),
             WebOrigin = new Uri("https://app.example.test/"),
-            RedirectUri = new Uri("https://callback.example.test/"),
+            RedirectUri = redirectUri,
         });
         await using WebApplication app = builder.Build();
 
@@ -72,9 +93,16 @@ public sealed class RecipePluginRegistrationTests {
             Assert.Equal("RecipePlugin callback differs from the registered OAuth client.", error.Message);
         }
 
-        await applications.Received(1).ValidateRedirectUriAsync(existing, "https://callback.example.test/", CancellationToken.None);
+        await applications.Received(1).ValidateRedirectUriAsync(existing, callback, CancellationToken.None);
         await applications.Received(registeredRedirectMatches ? 1 : 0).GetPermissionsAsync(existing, CancellationToken.None);
         await applications.DidNotReceive().CreateAsync(Arg.Any<OpenIddictApplicationDescriptor>(), Arg.Any<CancellationToken>());
-        await applications.DidNotReceive().UpdateAsync(Arg.Any<object>(), Arg.Any<OpenIddictApplicationDescriptor>(), Arg.Any<CancellationToken>());
+        if (legacyPermissions) {
+            await applications.Received(1).UpdateAsync(existing, Arg.Is<OpenIddictApplicationDescriptor>(descriptor =>
+                descriptor.Permissions.SetEquals(currentPermissions) &&
+                descriptor.RedirectUris.SetEquals(new[] { redirectUri }) &&
+                descriptor.Requirements.Contains(Requirements.Features.ProofKeyForCodeExchange)), CancellationToken.None);
+        } else {
+            await applications.DidNotReceive().UpdateAsync(Arg.Any<object>(), Arg.Any<OpenIddictApplicationDescriptor>(), Arg.Any<CancellationToken>());
+        }
     }
 }
