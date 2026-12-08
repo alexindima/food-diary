@@ -1605,8 +1605,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "efa6aef6b99fc05c0f07fb897dac3a93927fad3c8c9debddd16d6207f7c6fd8f",
-          "reviewReason": "The regenerated topology changes only its source fingerprint. The shared OAuth host and both MCP resources remain in the same runtime inventory."
+          "sha256": "20b78c5c5d137f5268ffaeece1ba54bc28c33815f5890d4b0d17c04fa7373f2a",
+          "reviewReason": "Inspected the regenerated runtime topology for the additional public ChatGPT OAuth compatibility. Its source fingerprint and file count changed; deployable services, dependencies and endpoints did not. The workflow continues to match the runtime topology and both MCP resources."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1614,10 +1614,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "The regenerated topology changes only its source fingerprint. The shared OAuth host and both MCP resources remain in the same runtime inventory.",
-      "baseRef": "HEAD",
-      "gitHead": "a693cc3486b77d3484b7a3f9327f6d590d413b11",
-      "reviewedAtUtc": "2026-12-08T10:44:38.4331534Z"
+      "reason": "Inspected the regenerated runtime topology for the additional public ChatGPT OAuth compatibility. Its source fingerprint and file count changed; deployable services, dependencies and endpoints did not. The workflow continues to match the runtime topology and both MCP resources.",
+      "baseRef": "34dce41875ae7c8499fee16c371b5e42cbf1d00f",
+      "gitHead": "820f44f7634fe39c80cd01d1b7a70a132bc034eb",
+      "reviewedAtUtc": "2026-12-08T12:31:51.4545986Z"
     },
     {
       "pageId": "workflow-security-review",

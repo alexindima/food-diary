@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7291,
+    "productionFiles": 7292,
     "wikiToolFiles": 227,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1083,
@@ -703,6 +703,14 @@
       "structuralRiskScore": 113.32
     },
     {
+      "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
+      "nonBlankLines": 257,
+      "decisionPoints": 72,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 113.14
+    },
+    {
       "path": ".llm-wiki/tools/Measure-LlmWikiSqlContextEvaluation.ps1",
       "nonBlankLines": 275,
       "decisionPoints": 67,
@@ -803,14 +811,6 @@
       "nonBlankLines": 218,
       "decisionPoints": 68,
       "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 108.36
-    },
-    {
-      "path": "Modules/Users/Domain/Entities/User.Profile.cs",
-      "nonBlankLines": 393,
-      "decisionPoints": 67,
-      "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 108.36
     }
@@ -5586,11 +5586,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiApplicationBuilderExtensions.cs",
-      "nonBlankLines": 82,
+      "nonBlankLines": 85,
       "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.14
+      "structuralRiskScore": 12.2
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiAuthenticationServiceCollectionExtensions.cs",
@@ -40810,11 +40810,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/RecipePluginConsentPage.cs",
-      "nonBlankLines": 268,
-      "decisionPoints": 22,
+      "nonBlankLines": 270,
+      "decisionPoints": 23,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 38.36
+      "structuralRiskScore": 39.9
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/TelegramAuthenticationIntentHttpResponse.cs",
@@ -40985,12 +40985,20 @@
       "structuralRiskScore": 23.98
     },
     {
-      "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "nonBlankLines": 238,
-      "decisionPoints": 59,
+      "path": "Modules/Identity/Presentation/Security/RecipePluginDraftClient.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 93.26
+      "structuralRiskScore": 0.14
+    },
+    {
+      "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
+      "nonBlankLines": 257,
+      "decisionPoints": 72,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 113.14
     },
     {
       "path": "Modules/Identity/Presentation/Security/RefreshTokenCookieService.cs",

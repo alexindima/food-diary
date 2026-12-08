@@ -686,6 +686,12 @@ When the OpenAI portal proposes a different callback for this public app, set
 Startup adds it to the existing public client registration alongside the
 configured callback.
 
+For that additional callback only, the configured ChatGPT client may omit
+`resource`. The authorization grant is bound to the public MCP resource, and
+code exchange and refresh require the validated grant for the same callback and
+resource. An explicitly supplied resource still has to match. Admin MCP uses
+its own authorization rules and audience.
+
 The public client has its own resource audience and write scopes. A standalone
 RecipePlugin deployment uses its own signing and encryption certificates. If
 using the private Codex build, register its separate `RecipePlugin__CodexClientId`
