@@ -43,62 +43,99 @@ it('opens with a blank description and waits for a photo when no draft was suppl
     expect(recognitionCount).toHaveBeenCalledOnce();
 });
 
-it('offers consent after a rejected label request and retries the same photo draft after approval', async () => {
-    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
-    onTestFinished(() => {
-        vi.unstubAllGlobals();
-    });
-    const first = imageSelection('https://images.example.test/label.jpg', 'label-photo');
-    const second = imageSelection('https://images.example.test/ingredients.jpg', 'ingredients-photo');
-    const analyzeFoodImage = vi
-        .fn<ProductAiRecognitionFacade['analyzeFoodImage']>()
-        .mockReturnValueOnce(
-            throwError(
-                () =>
-                    new HttpErrorResponse({
-                        status: HttpStatusCode.Forbidden,
-                        error: { error: 'Ai.ConsentRequired' },
-                    }),
-            ),
-        )
-        .mockReturnValue(of({ items: [] }));
-    const acceptAiConsent = vi.fn().mockReturnValue(of(undefined));
-    TestBed.configureTestingModule({
-        imports: [ProductAiRecognitionDialogComponent],
-        providers: [
-            provideRouter([]),
-            provideTranslateTesting(),
-            { provide: FD_UI_DIALOG_DATA, useValue: { initialPhotos: [first, second], initialDescription: 'Label' } },
-            { provide: ProductAiRecognitionFacade, useValue: { analyzeFoodImage, recognitionCount: vi.fn().mockReturnValue(of(0)) } },
-            { provide: UserFacade, useValue: { acceptAiConsent } },
-        ],
-    });
-    const fixture = TestBed.createComponent(ProductAiRecognitionDialogComponent);
-    const root = fixture.nativeElement as HTMLElement;
-    fixture.detectChanges();
-    action(root, 'PRODUCT_AI_DIALOG.ANALYZE').click();
-    fixture.detectChanges();
-    action(root, 'AI_CONSENT.TITLE', '.product-ai-dialog__guidance button').click();
-    const consent = await vi.waitFor(() => {
-        TestBed.tick();
-        const rendered = document.querySelector<HTMLElement>('fd-ai-consent-dialog');
-        if (rendered === null) {
-            throw new Error('Expected the photo draft consent dialog');
+it.each(['approved', 'rejected', 'closed', 'left-after-accept'] as const)(
+    'handles %s consent after a rejected label request',
+    async outcome => {
+        vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
+        onTestFinished(() => {
+            vi.unstubAllGlobals();
+        });
+        const first = imageSelection('https://images.example.test/label.jpg', 'label-photo');
+        const second = imageSelection('https://images.example.test/ingredients.jpg', 'ingredients-photo');
+        const analyzeFoodImage = vi
+            .fn<ProductAiRecognitionFacade['analyzeFoodImage']>()
+            .mockReturnValueOnce(
+                throwError(
+                    () =>
+                        new HttpErrorResponse({
+                            status: HttpStatusCode.Forbidden,
+                            error: { error: 'Ai.ConsentRequired' },
+                        }),
+                ),
+            )
+            .mockReturnValue(of({ items: [] }));
+        const pendingConsent = new Subject<void>();
+        const acceptAiConsent = vi.fn().mockReturnValue(of(undefined));
+        if (outcome === 'rejected') {
+            acceptAiConsent.mockReturnValue(throwError(() => new Error('Consent unavailable')));
         }
-        return rendered;
-    });
-    expect(acceptAiConsent).not.toHaveBeenCalled();
-    consent.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
-    TestBed.tick();
-    action(consent, 'AI_CONSENT.ACCEPT', 'button').click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(acceptAiConsent).toHaveBeenCalledOnce();
-    action(root, 'PRODUCT_AI_DIALOG.REANALYZE').click();
+        if (outcome === 'left-after-accept') {
+            acceptAiConsent.mockReturnValue(pendingConsent);
+        }
+        TestBed.configureTestingModule({
+            imports: [ProductAiRecognitionDialogComponent],
+            providers: [
+                provideRouter([]),
+                provideTranslateTesting(),
+                { provide: FD_UI_DIALOG_DATA, useValue: { initialPhotos: [first, second], initialDescription: 'Label' } },
+                { provide: ProductAiRecognitionFacade, useValue: { analyzeFoodImage, recognitionCount: vi.fn().mockReturnValue(of(0)) } },
+                { provide: UserFacade, useValue: { acceptAiConsent } },
+            ],
+        });
+        const fixture = TestBed.createComponent(ProductAiRecognitionDialogComponent);
+        const root = fixture.nativeElement as HTMLElement;
+        fixture.detectChanges();
+        action(root, 'PRODUCT_AI_DIALOG.ANALYZE').click();
+        fixture.detectChanges();
+        const review = action(root, 'AI_CONSENT.TITLE', '.product-ai-dialog__guidance button');
+        review.click();
+        review.click();
+        const consent = await vi.waitFor(() => {
+            TestBed.tick();
+            const rendered = document.querySelector<HTMLElement>('fd-ai-consent-dialog');
+            if (rendered === null) {
+                throw new Error('Expected the photo draft consent dialog');
+            }
+            return rendered;
+        });
+        expect(document.querySelectorAll('fd-ai-consent-dialog')).toHaveLength(1);
+        expect(acceptAiConsent).not.toHaveBeenCalled();
+        if (outcome === 'closed') {
+            fixture.destroy();
+            await vi.waitFor(() => {
+                expect(document.querySelector('fd-ai-consent-dialog')).toBeNull();
+            });
+            expect(acceptAiConsent).not.toHaveBeenCalled();
+            return;
+        }
+        consent.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
+        TestBed.tick();
+        action(consent, 'AI_CONSENT.ACCEPT', 'button').click();
+        if (outcome === 'left-after-accept') {
+            await vi.waitFor(() => {
+                expect(acceptAiConsent).toHaveBeenCalledOnce();
+            });
+            expect(pendingConsent.observed).toBe(true);
+            fixture.destroy();
+            expect(pendingConsent.observed).toBe(false);
+            return;
+        }
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(acceptAiConsent).toHaveBeenCalledOnce();
+        if (outcome === 'rejected') {
+            expect(root.querySelector('.product-ai-dialog__guidance [role="alert"]:not([hidden])')?.textContent).toContain(
+                'USER_MANAGE.UPDATE_ERROR',
+            );
+            expect(analyzeFoodImage).toHaveBeenCalledOnce();
+            return;
+        }
+        action(root, 'PRODUCT_AI_DIALOG.REANALYZE').click();
 
-    expect(analyzeFoodImage).toHaveBeenCalledTimes(2);
-    expect(analyzeFoodImage.mock.calls[1]).toEqual(analyzeFoodImage.mock.calls[0]);
-});
+        expect(analyzeFoodImage).toHaveBeenCalledTimes(2);
+        expect(analyzeFoodImage.mock.calls[1]).toEqual(analyzeFoodImage.mock.calls[0]);
+    },
+);
 
 it('shows label recognition progress and requires confirmation before applying edits and a cover', () => {
     const response = new Subject<FoodVisionResponse>();

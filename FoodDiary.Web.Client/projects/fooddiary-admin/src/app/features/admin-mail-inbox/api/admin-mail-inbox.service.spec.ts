@@ -126,6 +126,35 @@ describe('AdminMailInboxService', () => {
     });
 });
 
+describe('Admin inbox unread summary', () => {
+    const baseUrl = `${environment.apiUrls.auth.replace(/\/auth$/, '')}/admin/mail-inbox/messages`;
+    beforeEach(() => {
+        TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    });
+
+    afterEach(() => {
+        TestBed.inject(HttpTestingController).verify();
+    });
+
+    it.each([
+        {
+            response: { totalUnread: 1, commonUnread: 0, byMailbox: { 'bugs@example.test': 1 } },
+            expected: { totalUnread: 1, commonUnread: 0, byMailbox: { 'bugs@example.test': 1 } },
+        },
+        { response: {}, expected: { totalUnread: 0, commonUnread: 0, byMailbox: {} } },
+    ])('loads unread counts with the selected destinations and exclusions', ({ response, expected }) => {
+        const api = TestBed.inject(AdminMailInboxService);
+        const httpMock = TestBed.inject(HttpTestingController);
+        api.getUnreadSummary(['bugs@example.test'], ['hidden@example.test']).subscribe(counts => {
+            expect(counts).toEqual(expected);
+        });
+        const request = httpMock.expectOne(req => req.url === `${baseUrl}/unread-summary`);
+        expect(request.request.params.getAll('mailboxes')).toEqual(['bugs@example.test']);
+        expect(request.request.params.getAll('excludeRecipients')).toEqual(['hidden@example.test']);
+        request.flush(response);
+    });
+});
+
 describe('AdminMailInboxService pagination', () => {
     it('requests a server page with filters and preserves the filtered total', () => {
         TestBed.configureTestingModule({ providers: [AdminMailInboxService, provideHttpClient(), provideHttpClientTesting()] });

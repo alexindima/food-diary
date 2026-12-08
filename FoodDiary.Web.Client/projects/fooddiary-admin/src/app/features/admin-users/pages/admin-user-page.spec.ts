@@ -469,7 +469,7 @@ describe('Account page diary feedback', () => {
         expect(dialogs.open).toHaveBeenLastCalledWith(AdminDiaryFeedbackDialogComponent, { size: 'md', data: baseUser.id });
         const requested = [...host(fixture).querySelectorAll('button')].find(button => button.textContent.includes('Feedback requested'));
         expect(requested?.disabled).toBe(true);
-        requested?.click();
+        requested?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         expect(dialogs.open).toHaveBeenCalledTimes(2);
     });
 
@@ -498,6 +498,21 @@ describe('Account page diary feedback', () => {
         await firstValueFrom(translate.use('ru'));
         fixture.detectChanges();
         expect(action?.textContent).toContain('Отзыв запрошен');
+    });
+
+    it('rechecks the feedback status after closing a dialog with an unknown result', async () => {
+        const { fixture, dialogs, usersService } = await createContextAsync();
+        const action = [...host(fixture).querySelectorAll('button')].find(button => button.textContent.includes('Request diary feedback'));
+        expect(action).toBeDefined();
+        dialogs.open.mockReturnValueOnce({ afterClosed: () => of(undefined) });
+        usersService.getDiaryFeedbackPreview.mockReturnValueOnce(of({ status: 'queued' }));
+
+        action?.click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(usersService.getDiaryFeedbackPreview).toHaveBeenCalledTimes(2);
+        expect(action?.textContent).toContain('Feedback requested');
     });
 
     it('ignores a feedback confirmation for the previous account after navigation', async () => {

@@ -3,13 +3,12 @@
         <div class="fd-row fd-wrap fd-gap-xs" role="group" [attr.aria-label]="'ADMIN_MAIL_INBOX.RECIPIENT_VIEWS' | translate">
             @let mainInbox = 'ADMIN_MAIL_INBOX.MAIN_INBOX' | translate;
             @let commonUnread = unreadSummary()?.commonUnread ?? 0;
+            @let commonUnreadLabel = 'ADMIN_MAIL_INBOX.UNREAD_COUNT' | translate: { count: commonUnread };
             <fd-ui-button
                 size="sm"
                 [variant]="selectedRecipient() === '' ? 'primary' : 'secondary'"
                 [ariaPressed]="selectedRecipient() === ''"
-                [ariaLabel]="
-                    commonUnread > 0 ? mainInbox + ', ' + ('ADMIN_MAIL_INBOX.UNREAD_COUNT' | translate: { count: commonUnread }) : undefined
-                "
+                [ariaLabel]="commonUnread > 0 ? `${mainInbox}, ${commonUnreadLabel}` : undefined"
                 (click)="recipientSelected.emit('')"
             >
                 <span class="fd-row fd-align-center fd-gap-xs">
@@ -21,11 +20,12 @@
             </fd-ui-button>
             @for (mailbox of incomingMailboxes; track mailbox) {
                 @let unread = unreadSummary()?.byMailbox?.[mailbox] ?? 0;
+                @let unreadLabel = 'ADMIN_MAIL_INBOX.UNREAD_COUNT' | translate: { count: unread };
                 <fd-ui-button
                     size="sm"
                     [variant]="selectedRecipient() === mailbox ? 'primary' : 'secondary'"
                     [ariaPressed]="selectedRecipient() === mailbox"
-                    [ariaLabel]="unread > 0 ? mailbox + ', ' + ('ADMIN_MAIL_INBOX.UNREAD_COUNT' | translate: { count: unread }) : undefined"
+                    [ariaLabel]="unread > 0 ? `${mailbox}, ${unreadLabel}` : undefined"
                     (click)="recipientSelected.emit(mailbox)"
                 >
                     <span class="fd-row fd-align-center fd-gap-xs">

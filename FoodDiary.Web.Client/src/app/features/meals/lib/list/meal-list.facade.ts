@@ -350,10 +350,10 @@ export class MealListFacade {
     }
 
     private buildFilters(filtersModel: MealListStructuredFilters): MealOverviewFilters {
-        const end = filtersModel.dateRange?.end;
+        const { start, end } = filtersModel.dateRange ?? { start: null, end: null };
         const filters: MealOverviewFilters = {
-            dateFrom: toLocalDayStartIso(filtersModel.dateRange?.start ?? null),
-            ...(end ? { dateTo: toNextLocalDayStartIso(end), dateToExclusive: true } : { dateTo: undefined }),
+            dateFrom: toLocalDayStartIso(start),
+            ...(end !== null ? { dateTo: toNextLocalDayStartIso(end), dateToExclusive: true } : { dateTo: undefined }),
         };
 
         if (filtersModel.mealTypes.length > 0) {

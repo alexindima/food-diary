@@ -155,6 +155,30 @@ function requireNamedButton(element: HTMLElement, name: string): HTMLButtonEleme
     return button;
 }
 
+it('keeps previously loaded messages when a visible-tab refresh fails', async () => {
+    const visibility = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    const refresh = new Subject<AdminMailInboxMessagePage>();
+    const getMessagePage = vi
+        .fn<AdminMailInboxFacade['getMessagePage']>()
+        .mockReturnValueOnce(of({ items: [currentMail], totalItems: 1 }))
+        .mockReturnValueOnce(refresh);
+    try {
+        const { element, harness } = await setupInboxAsync(INBOX, getMessagePage);
+        visibility.mockReturnValue(false);
+        document.dispatchEvent(new Event('visibilitychange'));
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(refresh.observed).toBe(true);
+        });
+        refresh.error(new Error('Unavailable'));
+        await renderInboxAsync(harness);
+        expect(element.querySelector('tbody')?.textContent).toContain(currentMail.subject);
+        expect(element.querySelector('[role="alert"]')).toBeNull();
+    } finally {
+        visibility.mockRestore();
+    }
+});
+
 describe('admin inbox recipient preferences', () => {
     it('applies saved exclusions only in the main inbox and scopes them to the administrator', async () => {
         const userId = signal<AdminId<'user'> | null>(adminId<'user'>('mail-preferences-admin'));

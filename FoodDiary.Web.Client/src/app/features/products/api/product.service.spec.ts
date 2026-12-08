@@ -174,6 +174,17 @@ describe('ProductService reads', () => {
         req.flush(MOCK_PRODUCT);
     });
 
+    it('preserves missing nutrition fields separately from stored zero values', async () => {
+        const result = firstValueFrom(service.getById(MOCK_PRODUCT.id));
+        httpMock.expectOne(`${BASE_URL}/p1`).flush({
+            ...MOCK_PRODUCT,
+            fatsPerBase: 0,
+            unknownNutrients: ['fatsPerBase', 'fatsPerBase', 'not-a-nutrient'],
+        });
+
+        expect(await result).toMatchObject({ fatsPerBase: 0, fiberPerBase: 0, unknownNutrients: ['fatsPerBase'] });
+    });
+
     it('should return null on getById failure', () => {
         service.getById(entityId<'product'>('p1')).subscribe(result => {
             expect(result).toBeNull();

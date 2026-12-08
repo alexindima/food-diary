@@ -1535,7 +1535,7 @@ for (const scenario of [
                     const included = meals.filter(
                         meal =>
                             String(meal['date']) >= (params.get('dateFrom') ?? '') &&
-                            String(meal['date']) <= (params.get('dateTo') ?? '9999'),
+                            String(meal['date']) < (params.get('dateTo') ?? '9999'),
                     );
                     await route.fulfill(
                         jsonResponse({
@@ -1554,7 +1554,9 @@ for (const scenario of [
                 await page.keyboard.press('Enter');
                 const request = await requestPromise;
                 expect(new URL(request.url()).searchParams.get('dateFrom')).toBe(start);
-                expect(new URL(request.url()).searchParams.get('dateTo')).toBe(end);
+                const query = new URL(request.url()).searchParams;
+                expect(query.get('dateToExclusive')).toBe('true');
+                expect(query.get('dateTo')).toBe(new Date(Date.parse(end) + 1).toISOString());
                 await expect(page).toHaveURL(`/meals?dateFrom=${day}&dateTo=${day}`);
                 await expect(page.locator('fd-active-filters .active-filters__chip')).toHaveCount(2);
                 await expect(page.locator('fd-meal-list-content fd-meal-card')).toHaveCount(2);

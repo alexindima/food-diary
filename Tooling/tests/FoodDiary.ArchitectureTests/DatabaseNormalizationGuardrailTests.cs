@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using FoodDiary.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -5,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 namespace FoodDiary.ArchitectureTests;
 
 [ExcludeFromCodeCoverage]
-public sealed class DatabaseNormalizationGuardrailTests {
+public sealed partial class DatabaseNormalizationGuardrailTests {
     // ADR 0037: immutable operation outcomes depend on the whole owner/operation key.
     // These receipts are not link tables and survive deletion of the recorded entry.
     private static readonly HashSet<string> AllowedCompositeKeyFacts = [with(StringComparer.Ordinal),
@@ -325,26 +326,25 @@ public sealed class DatabaseNormalizationGuardrailTests {
             .Replace(Path.DirectorySeparatorChar, '/');
 
         foreach (string line in File.ReadLines(path)) {
-            string normalized = line.Trim();
-            if (!normalized.Contains(" jsonb", StringComparison.OrdinalIgnoreCase) &&
-                !normalized.Contains(" json ", StringComparison.OrdinalIgnoreCase)) {
-                continue;
+            Match declaration = SqlJsonTypeToken().Match(line.TrimStart());
+            if (declaration.Success) {
+                yield return $"{relativePath}:{declaration.Groups["column"].Value}";
             }
-
-            string? columnName = normalized.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
-            if (columnName is null) {
-                continue;
-            }
-
-            if (columnName.AsSpan().Contains('(') ||
-                columnName is ['@', ..] ||
-                columnName.Equals("cast", StringComparison.OrdinalIgnoreCase)) {
-                continue;
-            }
-
-            yield return $"{relativePath}:{columnName}";
         }
     }
+
+    [Theory]
+    [InlineData("details jsonb not null,", true)]
+    [InlineData("details json,", true)]
+    [InlineData("details pg_catalog.jsonb[]", true)]
+    [InlineData("join unread on recipients @> jsonb_build_array(address)", false)]
+    [InlineData("select address, recipients::jsonb as payload", false)]
+    public void RawSqlDocumentScan_RecognizesTypeTokens(string line, bool expected) {
+        Assert.Equal(expected, SqlJsonTypeToken().IsMatch(line));
+    }
+
+    [GeneratedRegex(@"^(?<column>""[^""]+""|[a-z_][a-z0-9_$]*)[ \t]+(?:pg_catalog\.)?jsonb?(?:\[\])?(?=\s|[,)]|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex SqlJsonTypeToken();
 
     private static string FormatProperty(IEntityType entity, IProperty property) =>
         $"{entity.ClrType.Name}.{property.Name}";

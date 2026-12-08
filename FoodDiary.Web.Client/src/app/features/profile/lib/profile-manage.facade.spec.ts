@@ -281,6 +281,24 @@ describe('ProfileManageFacade backup email', () => {
         expect(facade.globalError()).toBeNull();
     });
 
+    it('ignores an initialization failure after the profile is closed', async () => {
+        facade.user.set({ ...user, email: null, hasTelegramIdentity: true });
+        let rejectInitialization: (reason: Error) => void = () => {};
+        telegram.initializeAsync.mockReturnValueOnce(
+            new Promise<void>((_resolve, reject) => {
+                rejectInitialization = reject;
+            }),
+        );
+
+        const request = facade.requestBackupEmailAsync('backup@example.com');
+        TestBed.resetTestingModule();
+        rejectInitialization(new Error('Telegram initialization failed'));
+        await request;
+
+        expect(authService.requestTelegramBackupEmail).not.toHaveBeenCalled();
+        expect(facade.globalError()).toBeNull();
+    });
+
     it('reports a failed backup email request without claiming delivery', async () => {
         facade.user.set({ ...user, email: null, hasTelegramIdentity: true });
         authService.requestTelegramBackupEmail.mockReturnValue(throwError(() => new Error('expired proof')));

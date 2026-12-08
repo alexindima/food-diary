@@ -632,12 +632,17 @@
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
           "sha256": "9ade7fab64d3cc196d2cb3ab6e18cf7ad62bf15d1f0998901c28f114323bd0d0",
           "reviewReason": "Reviewed the normalization parity fixture with optional keys under the full runner strict mode."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs",
+          "sha256": "2f280872f27dc998dc835b91eb31e9ce0575d534b1889781acb5efb03b7a9b9a",
+          "reviewReason": "Verified that the flow query for changing a meal still includes its form, UpdateMeal command handler, nutrition calculation, and named tests after adding a separate diary correction command. The lookup is bounded to one extra search per matched topic."
         }
       ],
-      "reason": "The diary date-pipe owner and selected calendar suites were renamed. The retrieval fixture points to the live implementation, the frontend contract runs its new spec, and formatting follows the CI command.",
-      "baseRef": "HEAD",
-      "gitHead": "9d1173b0a764263397e353796e167595b687e5eb",
-      "reviewedAtUtc": "2026-12-06T07:33:36.7427282Z"
+      "reason": "Verified that the flow query for changing a meal still includes its form, UpdateMeal command handler, nutrition calculation, and named tests after adding a separate diary correction command. The lookup is bounded to one extra search per matched topic.",
+      "baseRef": "origin/master",
+      "gitHead": "ebb71c6650fa92643e39640ac79fe0d03f63bf9e",
+      "reviewedAtUtc": "2026-12-08T17:59:09.5035451Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -1605,8 +1610,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "8465b6e04a2acbe633089c9424dfc2737bdac03b5bcab3e14c4c481ef6942fb1",
-          "reviewReason": "Reviewed the combined runtime topology. Web API composes the new MCP tools only for the diary pilot and continues to serve the distinct Admin MCP resource. Production deployment checks the selected API and SSR revisions."
+          "sha256": "f43e1838332cfa6fb5643d16333f122ae4631b1f388374bfed788c4cf6188b29",
+          "reviewReason": "Compared the generated topology records against the merged revision. Only the source fingerprint changed. Hosts, provider clients, workers, recurring jobs, and deployment boundaries match the reviewed inventory."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1614,10 +1619,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Reviewed the combined runtime topology. Web API composes the new MCP tools only for the diary pilot and continues to serve the distinct Admin MCP resource. Production deployment checks the selected API and SSR revisions.",
+      "reason": "Compared the generated topology records against the merged revision. Only the source fingerprint changed. Hosts, provider clients, workers, recurring jobs, and deployment boundaries match the reviewed inventory.",
       "baseRef": "origin/master",
-      "gitHead": "b6f350de971a564d0240d0312850f2f5c1e16591",
-      "reviewedAtUtc": "2026-12-08T17:26:35.6995244Z"
+      "gitHead": "ebb71c6650fa92643e39640ac79fe0d03f63bf9e",
+      "reviewedAtUtc": "2026-12-08T17:58:38.1541328Z"
     },
     {
       "pageId": "workflow-security-review",

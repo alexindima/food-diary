@@ -216,6 +216,17 @@ describe('WeeklyCheckInPageComponent week selection and display', () => {
         expect(weight?.textContent.trim().startsWith('—')).toBe(true);
     });
 
+    it('ignores a help click after loading starts while the old button is still visible', () => {
+        const fixture = renderWeeklyPage();
+        const help = getButton(getElement(fixture), TOUR_HELP);
+        expect(help.disabled).toBe(false);
+
+        context.facade.isLoading.set(true);
+        help.click();
+
+        expect(context.tour.start).not.toHaveBeenCalled();
+    });
+
     it('starts the localized page tour from the rendered help action', () => {
         const element = getElement(renderWeeklyPage());
         getButton(element, '[data-tour-id="weekly-check-in-tour-help"] button').click();

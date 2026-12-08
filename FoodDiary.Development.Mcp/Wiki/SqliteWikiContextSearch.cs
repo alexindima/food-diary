@@ -37,6 +37,10 @@ public sealed class SqliteWikiContextSearch : IWikiContextSearch, IWikiFlowScope
             requests.Add((anchor + " " + operations + " handler", 6, "Backend"));
             requests.Add((anchor + " service", 4, "Frontend"));
         }
+        int operationSearchIndex = requests.Count;
+        if (operations.Length > 0) {
+            requests.AddRange(anchors.Select(anchor => ($"{anchor.Split(' ')[0]} {operations} handler", 6, "Backend")));
+        }
         if (includeTests) { requests.Add((query, 5, "Tests")); }
         IReadOnlyList<WikiContextSearchResult> results = await SearchBatchAsync(requests, cancellationToken,
             expectedChangeSetFingerprint);
@@ -53,6 +57,12 @@ public sealed class SqliteWikiContextSearch : IWikiContextSearch, IWikiFlowScope
             focusedFrontend.AddRange(clients.Candidates.Select(candidate => candidate.Path)
                 .Where(path => string.Equals(SqliteFlowScopeReader.Stage(path), "frontend", StringComparison.Ordinal) &&
                     anchor.Split(' ').All(term => path.Contains(term, StringComparison.OrdinalIgnoreCase))));
+        }
+        string? operationHandler = operations.Length > 0
+            ? FindFlowOperationHandler(anchors, operations, results.Skip(operationSearchIndex))
+            : null;
+        if (operationHandler is not null) {
+            focusedBackend.Insert(0, operationHandler);
         }
         string[] backendPaths = [.. focusedBackend
             .Where(path => SqliteFlowScopeReader.Stage(path) is "handler" or "service" or "worker" or "endpoint" or "infrastructure")
@@ -83,6 +93,9 @@ public sealed class SqliteWikiContextSearch : IWikiContextSearch, IWikiFlowScope
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
             TimeSpan.FromMilliseconds(100));
         if (requestsWorker) { expectedStages = [.. expectedStages, "worker"]; }
+        if (operationHandler is not null && !selected.Contains(operationHandler, StringComparer.OrdinalIgnoreCase)) {
+            selected.Add(operationHandler);
+        }
         foreach (string stage in expectedStages) {
             if (selected.Any(path => string.Equals(SqliteFlowScopeReader.Stage(path), stage, StringComparison.Ordinal))) { continue; }
             string? path = (string.Equals(stage, "tests", StringComparison.Ordinal) ? testPaths : pool).FirstOrDefault(path => string.Equals(SqliteFlowScopeReader.Stage(path), stage, StringComparison.Ordinal));
@@ -98,6 +111,21 @@ public sealed class SqliteWikiContextSearch : IWikiContextSearch, IWikiFlowScope
         return new DevelopmentFlowScope(Ready: true, paths, evidence,
             [.. expectedStages.Where(stage => !paths.Any(path => string.Equals(SqliteFlowScopeReader.Stage(path), stage, StringComparison.Ordinal)))],
             graph.Truncated || pool.Length > paths.Length, stopwatch.Elapsed.TotalMilliseconds);
+    }
+
+    private static string? FindFlowOperationHandler(
+        IReadOnlyList<string> anchors,
+        string operations,
+        IEnumerable<WikiContextSearchResult> results) {
+        string verb = operations.Split(' ')[0];
+        return anchors.Zip(results)
+            .SelectMany(pair => pair.Second.Candidates.Select(candidate => (Entity: pair.First.Split(' ')[0], candidate.Path)))
+            .Where(candidate => candidate.Path.Contains("/Commands/", StringComparison.OrdinalIgnoreCase))
+            .Select(candidate => (candidate.Entity, candidate.Path, Name: Path.GetFileName(candidate.Path)))
+            .FirstOrDefault(candidate => candidate.Name.StartsWith(verb, StringComparison.OrdinalIgnoreCase) &&
+                candidate.Name.Contains(candidate.Entity, StringComparison.OrdinalIgnoreCase) &&
+                candidate.Name.EndsWith("CommandHandler.cs", StringComparison.OrdinalIgnoreCase))
+            .Path;
     }
 
     private static IEnumerable<string> GetFlowAnchors(IReadOnlyList<string> paths, IReadOnlyList<string> queryTerms) {

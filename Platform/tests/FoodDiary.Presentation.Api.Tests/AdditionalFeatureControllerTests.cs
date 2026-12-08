@@ -326,8 +326,8 @@ public sealed class AdditionalFeatureControllerTests {
 
         CapturedSender endSender = SubstituteSender.Capture(Result.Success(session));
         FastingController endController = CreateController(new FastingController(endSender));
-        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await endController.End(userId)).Value);
-        Assert.IsType<EndFastingCommand>(endSender.Request);
+        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await endController.End(userId, session.Id)).Value);
+        Assert.Equal(session.Id, Assert.IsType<EndFastingCommand>(endSender.Request).ExpectedSessionId);
 
         CapturedSender extendSender = SubstituteSender.Capture(Result.Success(session));
         FastingController extendController = CreateController(new FastingController(extendSender));
@@ -341,8 +341,10 @@ public sealed class AdditionalFeatureControllerTests {
 
         CapturedSender checkInSender = SubstituteSender.Capture(Result.Success(session));
         FastingController checkInController = CreateController(new FastingController(checkInSender));
-        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await checkInController.UpdateCheckIn(userId, new UpdateFastingCheckInHttpRequest(1, 2, 3, ["headache"], "ok"))).Value);
-        Assert.Equal(3, Assert.IsType<UpdateCurrentFastingCheckInCommand>(checkInSender.Request).MoodLevel);
+        Assert.IsType<FastingSessionHttpResponse>(Assert.IsType<OkObjectResult>(await checkInController.UpdateCheckIn(userId, new UpdateFastingCheckInHttpRequest(1, 2, 3, ["headache"], "ok"), session.Id)).Value);
+        UpdateCurrentFastingCheckInCommand checkIn = Assert.IsType<UpdateCurrentFastingCheckInCommand>(checkInSender.Request);
+        Assert.Equal(3, checkIn.MoodLevel);
+        Assert.Equal(session.Id, checkIn.ExpectedSessionId);
 
         CapturedSender skipSender = SubstituteSender.Capture(Result.Success(session));
         FastingController skipController = CreateController(new FastingController(skipSender));

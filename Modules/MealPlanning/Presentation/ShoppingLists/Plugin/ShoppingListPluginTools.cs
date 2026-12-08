@@ -78,8 +78,12 @@ public sealed class ShoppingListPluginTools(ISender sender, IHttpContextAccessor
             name = list.Name,
             revision = list.Revision,
             items = list.Items.Select(static item => new {
-                id = item.Id, name = item.Name, amount = item.Amount, unit = item.Unit,
-                note = item.Note, isChecked = item.IsChecked,
+                id = item.Id,
+                name = item.Name,
+                amount = item.Amount,
+                unit = item.Unit,
+                note = item.Note,
+                isChecked = item.IsChecked,
             }),
             shoppingListsUrl = links.ShoppingLists.AbsoluteUri,
         });

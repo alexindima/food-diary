@@ -22049,7 +22049,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/MealPlanning/Presentation/ShoppingLists/Plugin/ShoppingListPluginTools.cs",
-      "line": 144
+      "line": 148
     },
     {
       "name": "CreateShoppingListHttpRequest",

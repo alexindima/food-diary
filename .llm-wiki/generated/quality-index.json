@@ -3090,11 +3090,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs",
-      "nonBlankLines": 151,
-      "decisionPoints": 20,
+      "nonBlankLines": 178,
+      "decisionPoints": 26,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 33.02
+      "structuralRiskScore": 42.56
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiCommandRequest.cs",
@@ -4810,11 +4810,11 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Users/PersonalDataArchiveReader.cs",
-      "nonBlankLines": 117,
+      "nonBlankLines": 127,
       "decisionPoints": 18,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 29.34
+      "structuralRiskScore": 29.54
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Users/TelegramDiaryTransferReader.cs",
@@ -14802,11 +14802,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-manage-lib/product-manage-form.mapper.ts",
-      "nonBlankLines": 240,
-      "decisionPoints": 33,
+      "nonBlankLines": 237,
+      "decisionPoints": 31,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 54.3
+      "structuralRiskScore": 51.24
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-manage-lib/product-manage-form.types.ts",
@@ -43970,11 +43970,11 @@
     },
     {
       "path": "Modules/MealPlanning/Presentation/ShoppingLists/Plugin/ShoppingListPluginTools.cs",
-      "nonBlankLines": 133,
+      "nonBlankLines": 137,
       "decisionPoints": 18,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 29.66
+      "structuralRiskScore": 29.74
     },
     {
       "path": "Modules/MealPlanning/Presentation/ShoppingLists/Requests/CreateShoppingListHttpRequest.cs",

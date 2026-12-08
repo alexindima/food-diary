@@ -49,8 +49,18 @@ internal sealed class PersonalDataArchiveReader(ICompositionReadContext data, Ti
                 .Where(list => list.UserId == userId)
                 .SelectMany(list => list.Items)
                 .Select(item => new {
-                    item.Id, item.ShoppingListId, item.ProductId, item.Name, item.Amount, item.Unit,
-                    item.Category, item.Aisle, item.Note, item.IsChecked, item.CheckedOnUtc, item.SortOrder,
+                    item.Id,
+                    item.ShoppingListId,
+                    item.ProductId,
+                    item.Name,
+                    item.Amount,
+                    item.Unit,
+                    item.Category,
+                    item.Aisle,
+                    item.Note,
+                    item.IsChecked,
+                    item.CheckedOnUtc,
+                    item.SortOrder,
                 }), counts, budget, cancellationToken);
             await WriteSectionAsync(archive, "Meal", data.PrivacyExportMeal.AsNoTracking().Where(item => item.UserId == userId).Select(item => new { item.Id, item.UserId, item.Date, item.MealType, item.Comment, item.ImageUrl, item.ImageAssetId, item.TotalCalories, item.TotalProteins, item.TotalFats, item.TotalCarbs, item.TotalFiber, item.TotalAlcohol, item.IsNutritionAutoCalculated, item.ManualCalories, item.ManualProteins, item.ManualFats, item.ManualCarbs, item.ManualFiber, item.ManualAlcohol, item.PreMealSatietyLevel, item.PostMealSatietyLevel }), counts, budget, cancellationToken);
             await WriteSectionAsync(archive, "Notification", data.PrivacyExportNotification.AsNoTracking().Where(item => item.UserId == userId).Select(item => new { item.Id, item.UserId, item.Type, item.ReferenceId, item.IsRead, item.ReadAtUtc }), counts, budget, cancellationToken);

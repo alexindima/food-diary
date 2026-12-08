@@ -1,8 +1,20 @@
 import { DOCUMENT } from '@angular/common';
+import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { expect, it, vi } from 'vitest';
 
 import { adminVisibleRefresh } from './admin-visible-refresh';
+
+it('does not schedule document refreshes outside of the browser', () => {
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const next = vi.fn();
+    const complete = vi.fn();
+
+    TestBed.runInInjectionContext(adminVisibleRefresh).subscribe({ next, complete });
+
+    expect(next).not.toHaveBeenCalled();
+    expect(complete).toHaveBeenCalledOnce();
+});
 
 it('refreshes every ten seconds while visible and immediately when shown again', async () => {
     vi.useFakeTimers();

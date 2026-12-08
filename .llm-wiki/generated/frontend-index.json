@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3013,
+    "typescriptFiles": 3015,
     "symbols": 903,
     "routes": 117,
     "features": 46,
-    "specs": 989,
+    "specs": 991,
     "localeFiles": 5,
     "roles": {
       "Component": 520,
@@ -317,6 +317,7 @@
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/dialogs/admin-mail-message-dialog.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/lib/admin-dmarc-summary.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/lib/admin-mail-inbox-preferences.spec.ts",
+        "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/lib/admin-mail-unread-summary.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/pages/admin-feedback.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/pages/admin-mail-inbox.spec.ts"
       ]
@@ -772,6 +773,7 @@
         "FoodDiary.Web.Client/src/app/features/explore/api/explore.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/api/like.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/api/report.service.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/explore/contracts/recipe-report.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/dialogs/report-dialog/report-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/dialogs/report-dialog/report-dialog.tokens.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/explore.routes.spec.ts",

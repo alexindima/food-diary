@@ -11,7 +11,7 @@
                 [routerLink]="tab.value"
                 [class.fd-ui-tabs__tab--active]="tab.selected"
                 [attr.aria-current]="tab.selected ? 'page' : null"
-                [attr.aria-label]="tab.badgeLabel ? tab.labelText + ', ' + tab.badgeLabel : null"
+                [attr.aria-label]="tab.badgeLabel ? `${tab.labelText}, ${tab.badgeLabel}` : null"
             >
                 <span class="fd-ui-tabs__label">{{ tab.labelText }}</span>
                 @if (tab.badge !== undefined) {
@@ -31,7 +31,7 @@
                 [attr.aria-selected]="tab.ariaSelected"
                 [attr.aria-pressed]="tab.ariaPressed"
                 [attr.aria-controls]="tab.controls"
-                [attr.aria-label]="tab.badgeLabel ? tab.labelText + ', ' + tab.badgeLabel : null"
+                [attr.aria-label]="tab.badgeLabel ? `${tab.labelText}, ${tab.badgeLabel}` : null"
                 [attr.tabindex]="tab.tabIndex"
                 (click)="selectIndex($index)"
                 (keydown)="onKeydown($index, $event)"

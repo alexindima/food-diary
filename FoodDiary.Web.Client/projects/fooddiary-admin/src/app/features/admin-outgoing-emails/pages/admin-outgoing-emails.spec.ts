@@ -46,6 +46,30 @@ describe('AdminOutgoingEmailsComponent', () => {
         }
     });
 
+    it('keeps the last delivery statuses if a background refresh fails', async () => {
+        const visibility = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+        const refresh = new Subject<OutgoingEmailPage>();
+        const getPage = vi
+            .fn<AdminOutgoingEmailsFacade['getPage']>()
+            .mockReturnValueOnce(of({ items: [MAIL], totalItems: 1 }))
+            .mockReturnValueOnce(refresh);
+        try {
+            const { harness, element } = await setupOutboxAsync(OUTBOX, getPage);
+            visibility.mockReturnValue(false);
+            document.dispatchEvent(new Event('visibilitychange'));
+            await vi.waitFor(() => {
+                harness.detectChanges();
+                expect(refresh.observed).toBe(true);
+            });
+            refresh.error(new Error('Unavailable'));
+            await renderOutboxAsync(harness);
+            expect(element.textContent).toContain('ADMIN_OUTGOING.STATUSES.sent');
+            expect(element.querySelector('[role="alert"]')).toBeNull();
+        } finally {
+            visibility.mockRestore();
+        }
+    });
+
     it('shows a failed request and recovers to the empty state after refresh', async () => {
         const first = new Subject<OutgoingEmailPage>();
         const retry = new Subject<OutgoingEmailPage>();

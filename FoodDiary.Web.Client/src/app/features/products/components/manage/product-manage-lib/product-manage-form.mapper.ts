@@ -92,13 +92,9 @@ export function buildProductData(values: ProductFormValues, nutritionMode: Nutri
         defaultPortionAmount,
         baseUnit: values.baseUnit,
         ...nutritionValues,
-        unknownNutrients: PRODUCT_NUTRIENT_FIELDS.filter(field => isEmptyNutrient(values[field])),
+        unknownNutrients: PRODUCT_NUTRIENT_FIELDS.filter(field => values[field] === null),
         visibility: values.visibility,
     };
-}
-
-function isEmptyNutrient(value: number | string | null): boolean {
-    return value === null || (typeof value === 'string' && value.trim().length === 0);
 }
 
 function buildGalleryPatch(images: ProductFormValues['images']): Pick<CreateProductRequest, 'imageAssetIds'> {
@@ -114,7 +110,7 @@ export function buildConvertedNutritionPatch(values: ProductFormValues, factor: 
     const patch: Partial<ProductFormValues> = {};
     PRODUCT_NUTRITION_FIELDS.forEach(field => {
         const rawValue = values[field];
-        if (isEmptyNutrient(rawValue)) {
+        if (rawValue === null) {
             return;
         }
 

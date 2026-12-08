@@ -336,6 +336,17 @@ describe('FastingFacade check-in conflicts', () => {
     beforeEach(setupFacade);
     afterEach(teardownFacade);
 
+    it('keeps the draft and skips a request for a different check-in session', () => {
+        facade.currentSession.set(activeSession);
+        facade.setCheckInNotes('Keep this draft');
+
+        facade.saveCheckIn(entityId<'fasting-session'>('previous-session'));
+
+        expect(fastingService.updateCheckIn).not.toHaveBeenCalled();
+        expect(facade.checkInError()).toBe('FASTING.SESSION_CHANGED');
+        expect(facade.checkInNotes()).toBe('Keep this draft');
+    });
+
     it('keeps the note and explains when the server rejects a replaced session', () => {
         facade.currentSession.set(activeSession);
         facade.setCheckInNotes('Synthetic note');
@@ -392,6 +403,33 @@ describe('FastingFacade check-in refresh failures', () => {
 describe('FastingFacade session completion', () => {
     beforeEach(setupFacade);
     afterEach(teardownFacade);
+
+    it('does not send an end request when no session is active', () => {
+        facade.currentSession.set(null);
+        facade.endFasting();
+        expect(fastingService.end).not.toHaveBeenCalled();
+    });
+
+    it('refreshes the overview and explains why an end request for a replaced session failed', () => {
+        facade.currentSession.set(activeSession);
+        fastingService.end.mockReturnValueOnce(
+            throwError(
+                () =>
+                    new HttpErrorResponse({
+                        status: HttpStatusCode.Conflict,
+                        error: { error: 'Fasting.SessionChanged' },
+                    }),
+            ),
+        );
+        fastingService.getOverviewStrict.mockReturnValueOnce(of(baseOverview));
+
+        facade.endFasting();
+        TestBed.tick();
+
+        expect(fastingService.end).toHaveBeenCalledExactlyOnceWith(activeSession.id);
+        expect(toastService.error).toHaveBeenCalledWith('FASTING.SESSION_CHANGED');
+        expect(fastingService.getOverviewStrict).toHaveBeenCalledOnce();
+    });
 
     it('ends fasting and resets draft state when overview returns idle state', () => {
         facade.currentSession.set(activeSession);

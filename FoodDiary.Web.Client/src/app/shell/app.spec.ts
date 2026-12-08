@@ -469,6 +469,12 @@ describe('AppComponent shell behavior', () => {
         },
         SHELL_TEST_TIMEOUT_MS,
     );
+});
+
+describe('AppComponent initial navigation', () => {
+    beforeEach(() => {
+        TestBed.resetTestingModule();
+    });
 
     it(
         'reveals the app after the initial route resolves',
