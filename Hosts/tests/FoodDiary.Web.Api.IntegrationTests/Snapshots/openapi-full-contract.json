@@ -12675,6 +12675,13 @@
               "Format": "date-time"
             },
             {
+              "Name": "dateToExclusive",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
+            },
+            {
               "Name": "format",
               "Location": "query",
               "Required": false,
@@ -12696,6 +12703,13 @@
               "Required": false,
               "Type": "string",
               "MaxLength": 2048
+            },
+            {
+              "Name": "timeZoneId",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 100
             },
             {
               "Name": "timeZoneOffsetMinutes",
@@ -15603,6 +15617,13 @@
               "Required": false,
               "Type": "string",
               "Format": "date-time"
+            },
+            {
+              "Name": "DateToExclusive",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
             },
             {
               "Name": "FavoriteLimit",

@@ -231,7 +231,8 @@ describe('Routed meal diary pages', () => {
         expect(api.queryOverview.mock.calls.map(([page]) => page)).toEqual([1, LAST_PAGE]);
         expect(api.queryOverview.mock.lastCall?.[2]).toMatchObject({
             dateFrom: new Date(`${FILTER_FROM}T00:00:00`).toISOString(),
-            dateTo: new Date(`${FILTER_TO}T23:59:59.999`).toISOString(),
+            dateTo: new Date('2026-05-06T00:00:00').toISOString(),
+            dateToExclusive: true,
             mealTypes: 'BREAKFAST,DINNER,LUNCH',
             hasImage: false,
         });
@@ -525,7 +526,8 @@ describe('Routed meal diary development controls', () => {
         });
         expect(api.queryOverview.mock.lastCall?.[2]).toMatchObject({
             dateFrom: new Date(`${FILTER_FROM}T00:00:00`).toISOString(),
-            dateTo: new Date(`${FILTER_TO}T23:59:59.999`).toISOString(),
+            dateTo: new Date('2026-05-06T00:00:00').toISOString(),
+            dateToExclusive: true,
             mealTypes: 'DINNER',
             hasAiSession: false,
         });

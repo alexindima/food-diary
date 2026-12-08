@@ -26539,6 +26539,22 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "timeZoneId",
+                        "schema": {
+                            "maxLength": 100,
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "dateToExclusive",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -33323,6 +33339,14 @@
                         "name": "IncludeFavorites",
                         "schema": {
                             "default": true,
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "DateToExclusive",
+                        "schema": {
+                            "default": false,
                             "type": "boolean"
                         }
                     },

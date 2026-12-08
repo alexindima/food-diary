@@ -15,8 +15,10 @@ public static class ExportHttpMappings {
         string format,
         string? locale,
         int? timeZoneOffsetMinutes,
-        string? reportOrigin) =>
-        new(userId, dateFrom, dateTo, ParseFormat(format), locale, timeZoneOffsetMinutes, reportOrigin);
+        string? reportOrigin,
+        string? timeZoneId = null,
+        bool dateToExclusive = false) =>
+        new(userId, dateFrom, dateTo, ParseFormat(format), locale, timeZoneOffsetMinutes, reportOrigin, timeZoneId, dateToExclusive);
 
     public static ExportCycleQuery ToCycleQuery(
         Guid userId,

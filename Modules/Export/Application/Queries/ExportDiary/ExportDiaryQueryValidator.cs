@@ -16,15 +16,16 @@ public sealed class ExportDiaryQueryValidator : AbstractValidator<ExportDiaryQue
             .WithMessage("DateFrom must be less than or equal to DateTo.");
 
         RuleFor(x => x)
-            .Must(x => (x.DateTo - x.DateFrom).TotalDays <= 366)
+            .Must(x => (x.DateTo - x.DateFrom).TotalDays <= DiaryExportPeriod.MaxRangeDays)
             .WithErrorCode("Validation.Invalid")
-            .WithMessage("Export range must not exceed one year.");
+            .WithMessage("Export range must not exceed one year.")
+            .When(x => x.TimeZoneId is null);
 
         RuleFor(x => x.DateFrom)
             .Must((query, ignoredDateFrom) => ExportDiaryDateRangePolicy.TryResolve(
                 query.DateFrom,
                 query.DateTo,
-                query.TimeZoneOffsetMinutes,
+                query.TimeZoneId is null ? query.TimeZoneOffsetMinutes : 0,
                 out _,
                 out _,
                 out _))

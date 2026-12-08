@@ -728,6 +728,7 @@ public class ExportFeatureTests {
                 Arg.Any<DateTime>(),
                 Arg.Any<DateTime>(),
                 Arg.Any<int>(),
+                Arg.Any<bool>(),
                 Arg.Any<CancellationToken>())
             .Returns(call => {
                 lastDateFrom = call.ArgAt<DateTime>(1);
@@ -849,7 +850,8 @@ public class ExportFeatureTests {
                 Arg.Any<string?>(),
                 Arg.Any<int?>(),
                 Arg.Any<string?>(),
-                Arg.Any<CancellationToken>())
+                Arg.Any<CancellationToken>(),
+                Arg.Any<TimeZoneInfo?>())
             .Returns(call => {
                 lastLocale = call.ArgAt<string?>(3);
                 lastTimeZoneOffsetMinutes = call.ArgAt<int?>(4);

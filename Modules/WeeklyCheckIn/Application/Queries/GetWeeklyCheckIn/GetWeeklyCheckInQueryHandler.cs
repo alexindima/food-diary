@@ -1,6 +1,6 @@
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealCount;
-using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationDailyTotals;
+using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationInterval;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionStatistics;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Queries.ReadWaistEntries;
@@ -119,7 +119,8 @@ public sealed class GetWeeklyCheckInQueryHandler(
         string? timeZoneId,
         CancellationToken cancellationToken) {
         DateTime mealFrom = LocalCalendar.StartOfDayUtc(DateOnly.FromDateTime(dateFrom), timeZone);
-        DateTime mealTo = LocalCalendar.StartOfDayUtc(DateOnly.FromDateTime(dateTo).AddDays(1), timeZone).AddTicks(-10);
+        DateTime endExclusive = LocalCalendar.StartOfDayUtc(DateOnly.FromDateTime(dateTo).AddDays(1), timeZone);
+        DateTime mealTo = endExclusive.AddTicks(-10);
         Result<IReadOnlyList<MealNutritionStatisticsBucket>> nutritionResult = await sender.Send(new ReadMealNutritionStatisticsQuery(
             userId,
             mealFrom,
@@ -137,14 +138,14 @@ public sealed class GetWeeklyCheckInQueryHandler(
 
         IReadOnlyList<WeightEntryModel> weights = await sender.Send(new ReadWeightEntriesQuery(UserId: userId, DateFrom: dateFrom, DateTo: dateTo, Limit: null, Descending: false), cancellationToken);
         IReadOnlyList<WaistEntryModel> waists = await sender.Send(new ReadWaistEntriesQuery(UserId: userId, DateFrom: dateFrom, DateTo: dateTo, Limit: null, Descending: false), cancellationToken);
-        IReadOnlyList<(DateTime Date, int TotalMl)> hydration = await sender.Send(new ReadHydrationDailyTotalsQuery(userId, dateFrom, dateTo), cancellationToken);
+        long hydration = await sender.Send(new ReadHydrationIntervalQuery(userId, mealFrom, endExclusive), cancellationToken);
 
         return Result.Success(WeeklyCheckInCalculator.BuildSummary(
             nutritionResult.Value,
             mealCount,
             weights,
             waists,
-            hydration,
+            checked((int)hydration),
             daysInPeriod: (dateTo.Date - dateFrom.Date).Days + 1));
     }
 }

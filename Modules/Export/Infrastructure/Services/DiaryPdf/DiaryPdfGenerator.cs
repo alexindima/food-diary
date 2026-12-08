@@ -39,7 +39,8 @@ internal sealed partial class DiaryPdfGenerator(
         string? locale,
         int? timeZoneOffsetMinutes,
         string? reportOrigin,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken,
+        TimeZoneInfo? timeZone = null) {
         Settings.License = LicenseType.Community;
         await PdfRenderGate.WaitAsync(cancellationToken);
         try {
@@ -50,6 +51,7 @@ internal sealed partial class DiaryPdfGenerator(
                 locale,
                 timeZoneOffsetMinutes,
                 reportOrigin,
+                timeZone,
                 cancellationToken);
         } finally {
             PdfRenderGate.Release();
@@ -63,6 +65,7 @@ internal sealed partial class DiaryPdfGenerator(
         string? locale,
         int? timeZoneOffsetMinutes,
         string? reportOrigin,
+        TimeZoneInfo? timeZone,
         CancellationToken cancellationToken) {
         DiaryPdfReportTexts texts = textProvider.GetTexts(locale);
         bool useCompactMealsMode = ShouldUseCompactMealsMode(dateFrom, dateTo);
@@ -77,6 +80,7 @@ internal sealed partial class DiaryPdfGenerator(
             useCompactMealsMode,
             texts,
             timeZoneOffsetMinutes,
+            timeZone,
             ResolveReportHost(reportOrigin),
             timeProvider.GetUtcNow().UtcDateTime);
 

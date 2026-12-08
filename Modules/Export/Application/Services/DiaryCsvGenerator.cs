@@ -8,7 +8,7 @@ public static class DiaryCsvGenerator {
     public static byte[] Generate(IReadOnlyList<MealProjectionReadModel> meals, int? timeZoneOffsetMinutes = null) =>
         Generate(meals, ResolveDisplayOffset(timeZoneOffsetMinutes));
 
-    public static byte[] Generate(IReadOnlyList<MealProjectionReadModel> meals, TimeSpan displayOffset) {
+    public static byte[] Generate(IReadOnlyList<MealProjectionReadModel> meals, TimeSpan displayOffset, TimeZoneInfo? timeZone = null) {
         var sb = new StringBuilder();
         sb.AppendLine("Date,MealType,Calories,Proteins,Fats,Carbs,Fiber,Alcohol,Comment");
 
@@ -20,7 +20,7 @@ public static class DiaryCsvGenerator {
             double fiber = meal.IsNutritionAutoCalculated ? meal.TotalFiber : meal.ManualFiber ?? meal.TotalFiber;
             double alcohol = meal.IsNutritionAutoCalculated ? meal.TotalAlcohol : meal.ManualAlcohol ?? meal.TotalAlcohol;
 
-            sb.Append(ToDisplayDate(meal.Date, displayOffset).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+            sb.Append(ToDisplayDate(meal.Date, displayOffset, timeZone).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
             sb.Append(',');
             sb.Append(meal.MealType?.ToString() ?? "Other");
             sb.Append(',');
@@ -52,13 +52,13 @@ public static class DiaryCsvGenerator {
             ? TimeSpan.FromMinutes(timeZoneOffsetMinutes.Value)
             : TimeSpan.Zero;
 
-    private static DateTime ToDisplayDate(DateTime value, TimeSpan displayOffset) {
+    private static DateTime ToDisplayDate(DateTime value, TimeSpan displayOffset, TimeZoneInfo? timeZone) {
         DateTime utc = value.Kind switch {
             DateTimeKind.Utc => value,
             DateTimeKind.Local => value.ToUniversalTime(),
             _ => DateTime.SpecifyKind(value, DateTimeKind.Utc),
         };
 
-        return utc.Add(displayOffset);
+        return timeZone is null ? utc.Add(displayOffset) : TimeZoneInfo.ConvertTimeFromUtc(utc, timeZone);
     }
 }

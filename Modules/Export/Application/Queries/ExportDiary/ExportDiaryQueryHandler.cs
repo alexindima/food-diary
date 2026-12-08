@@ -2,6 +2,7 @@ using FoodDiary.Mediator;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealsForExport;
 using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
+using FoodDiary.Application.Contracts.Common.Validation;
 using System.Globalization;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
@@ -34,10 +35,16 @@ public sealed class ExportDiaryQueryHandler(
         }
 
         UserId userId = userIdResult.Value;
+        if (!LocalCalendar.TryResolve(query.TimeZoneId, offsetMinutes: null, out TimeZoneInfo resolvedZone)) {
+            return Result.Failure<FileExportResult>(
+                Errors.Validation.Invalid(nameof(query.TimeZoneId), "Provide a valid calendar time zone."));
+        }
+
+        TimeZoneInfo? timeZone = query.TimeZoneId is null ? null : resolvedZone;
         if (!ExportDiaryDateRangePolicy.TryResolve(
                 query.DateFrom,
                 query.DateTo,
-                query.TimeZoneOffsetMinutes,
+                timeZone is null ? query.TimeZoneOffsetMinutes : 0,
                 out DateTime normalizedFrom,
                 out DateTime normalizedTo,
                 out TimeSpan displayOffset)) {
@@ -45,17 +52,24 @@ public sealed class ExportDiaryQueryHandler(
                 Errors.Validation.Invalid(nameof(query.DateFrom), "Export dates cannot be represented with the requested time-zone offset."));
         }
 
+        if (query.DateToExclusive && normalizedFrom >= normalizedTo) {
+            return Result.Failure<FileExportResult>(
+                Errors.Validation.Invalid(nameof(query.DateFrom), "DateFrom must be less than the exclusive DateTo."));
+        }
         if (normalizedFrom > normalizedTo) {
             return Result.Failure<FileExportResult>(
                 Errors.Validation.Invalid(nameof(query.DateFrom), "DateFrom must be less than or equal to DateTo."));
         }
 
-        if ((normalizedTo - normalizedFrom).TotalDays > DiaryExportPeriod.MaxRangeDays) {
+        DiaryExportPeriod period;
+        try {
+            period = DiaryExportPeriod.FromResolvedRange(
+                normalizedFrom, normalizedTo, DiaryDisplayOffset.FromResolvedValue(displayOffset), timeZone, query.DateToExclusive);
+        } catch (ArgumentException) {
             return Result.Failure<FileExportResult>(
                 Errors.Validation.Invalid(nameof(query.DateTo), "Export range must not exceed one year."));
         }
 
-        var period = DiaryExportPeriod.FromResolvedRange(normalizedFrom, normalizedTo, DiaryDisplayOffset.FromResolvedValue(displayOffset));
         int mealLimit = query.Format == ExportFormat.Pdf ? MaxPdfMealCount : MaxCsvMealCount;
         ExportDiaryMealsReadModel diary = await GetMealsAsync(
             userId,
@@ -68,23 +82,24 @@ public sealed class ExportDiaryQueryHandler(
                 Errors.Validation.Invalid(nameof(query.DateTo), $"Export contains more than {mealLimitText} meals. Choose a shorter date range."));
         }
 
-        string fromStr = period.From.Add(period.DisplayOffset.Value).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        string toStr = period.To.Add(period.DisplayOffset.Value).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        string fromStr = period.GetDate(period.From).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        string toStr = period.GetDate(period.LastIncludedUtc).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         return query.Format switch {
             ExportFormat.Pdf => Result.Success(new FileExportResult(
                 await pdfGenerator.GenerateAsync(
                     diary.Meals,
-                    query.DateFrom,
-                    query.DateTo,
+                    period.From,
+                    period.LastIncludedUtc,
                     query.Locale,
                     query.TimeZoneOffsetMinutes,
                     NormalizeReportOrigin(query.ReportOrigin),
-                    cancellationToken),
+                    cancellationToken,
+                    timeZone),
                 "application/pdf",
                 $"food-diary-{fromStr}-to-{toStr}.pdf")),
             _ => Result.Success(new FileExportResult(
-                DiaryCsvGenerator.Generate(diary.Meals, period.DisplayOffset.Value),
+                DiaryCsvGenerator.Generate(diary.Meals, period.DisplayOffset.Value, timeZone),
                 "text/csv",
                 $"food-diary-{fromStr}-to-{toStr}.csv")),
         };
@@ -112,10 +127,11 @@ public sealed class ExportDiaryQueryHandler(
             userId,
             period.From,
             period.To,
-            checked(limit + 1)),
+            checked(limit + 1),
+            period.DateToExclusive),
             cancellationToken);
 
-        List<MealProjectionReadModel> matchingMeals = [.. meals.Where(meal => meal.Date >= period.From && meal.Date <= period.To)];
+        List<MealProjectionReadModel> matchingMeals = [.. meals.Where(meal => period.Contains(meal.Date))];
 
         return new ExportDiaryMealsReadModel(
             [.. matchingMeals.Take(limit)],

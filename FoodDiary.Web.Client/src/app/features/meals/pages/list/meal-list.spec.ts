@@ -43,10 +43,6 @@ const MAY_6 = 6;
 const LATE_MEAL_HOUR = 22;
 const LATE_MEAL_MINUTE = 48;
 const HALF_PAST_MIDNIGHT_MINUTES = 30;
-const END_OF_DAY_HOURS = 23;
-const END_OF_DAY_MINUTES = 59;
-const END_OF_DAY_SECONDS = 59;
-const END_OF_DAY_MS = 999;
 
 type TestContext = {
     component: () => MealListComponent;
@@ -423,15 +419,8 @@ function registerRangeTests(context: TestContext): void {
                 PAGE_LIMIT,
                 {
                     dateFrom: new Date(CURRENT_YEAR, MAY_MONTH_INDEX, MAY_5, 0, 0, 0, 0).toISOString(),
-                    dateTo: new Date(
-                        CURRENT_YEAR,
-                        MAY_MONTH_INDEX,
-                        MAY_6,
-                        END_OF_DAY_HOURS,
-                        END_OF_DAY_MINUTES,
-                        END_OF_DAY_SECONDS,
-                        END_OF_DAY_MS,
-                    ).toISOString(),
+                    dateTo: new Date(CURRENT_YEAR, MAY_MONTH_INDEX, MAY_6 + 1).toISOString(),
+                    dateToExclusive: true,
                 },
                 { limit: 0, include: false },
             );

@@ -9,4 +9,5 @@ public sealed record MealQueryFilters(
     double? CaloriesFrom = null,
     double? CaloriesTo = null,
     bool? HasImage = null,
-    bool? HasAiSession = null);
+    bool? HasAiSession = null,
+    bool DateToExclusive = false);

@@ -73,7 +73,8 @@ public sealed class GetMealsOverviewQueryHandler(
             request.CaloriesFrom,
             request.CaloriesTo,
             request.HasImage,
-            request.HasAiSession);
+            request.HasAiSession,
+            request.DateToExclusive);
 
     private static MealType[]? ParseMealTypes(IReadOnlyCollection<string>? values) =>
         EnumFilterParser.ParseMany<MealType>(values);

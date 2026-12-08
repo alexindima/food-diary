@@ -7,5 +7,6 @@ namespace FoodDiary.Modules.Meals.Application.Queries.ReadMealsForExport;
 
 public sealed class ReadMealsForExportQueryHandler(IMealProjectionReadRepository repository) : IRequestHandler<ReadMealsForExportQuery, IReadOnlyList<MealProjectionReadModel>> {
     public Task<IReadOnlyList<MealProjectionReadModel>> Handle(ReadMealsForExportQuery request, CancellationToken cancellationToken) =>
-        repository.GetByPeriodMealProjectionsAsync(request.UserId, request.DateFrom, request.DateTo, request.Limit, cancellationToken);
+        repository.GetByPeriodMealProjectionsAsync(
+            request.UserId, request.DateFrom, request.DateTo, request.Limit, request.DateToExclusive, cancellationToken);
 }

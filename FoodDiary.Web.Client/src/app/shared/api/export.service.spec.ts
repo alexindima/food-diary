@@ -87,6 +87,8 @@ describe('ExportService', () => {
                 format: 'pdf',
                 locale: 'ru',
                 timeZoneOffsetMinutes: -240,
+                timeZoneId: 'America/Los_Angeles',
+                dateToExclusive: true,
             })
             .subscribe();
 
@@ -94,6 +96,8 @@ describe('ExportService', () => {
         expect(req.request.params.get('format')).toBe('pdf');
         expect(req.request.params.get('locale')).toBe('ru');
         expect(req.request.params.get('timeZoneOffsetMinutes')).toBe('-240');
+        expect(req.request.params.get('timeZoneId')).toBe('America/Los_Angeles');
+        expect(req.request.params.get('dateToExclusive')).toBe('true');
 
         req.flush(new Blob(['pdf'], { type: 'application/pdf' }), {
             headers: new HttpHeaders({ 'Content-Disposition': "attachment; filename*=UTF-8''diary.pdf" }),

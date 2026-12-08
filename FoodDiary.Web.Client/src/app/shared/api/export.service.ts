@@ -39,16 +39,13 @@ export class ExportService {
     }
 
     public exportDiary(request: ExportDiaryRequest): Observable<void> {
-        const { dateFrom, dateTo, format = 'csv', locale, timeZoneOffsetMinutes } = request;
+        const format = request.format ?? 'csv';
         const ext = format === 'pdf' ? 'pdf' : 'csv';
         const reportOrigin = this.browserWindow.getOrigin();
         return this.saveBlobResponse(
-            this.sdk.client.getExportDiary(
-                { version: this.sdk.version, dateFrom, dateTo, format, locale, timeZoneOffsetMinutes, reportOrigin },
-                'response',
-                false,
-                { httpHeaderAccept: format === 'pdf' ? 'application/pdf' : 'text/csv' },
-            ),
+            this.sdk.client.getExportDiary({ ...request, version: this.sdk.version, format, reportOrigin }, 'response', false, {
+                httpHeaderAccept: format === 'pdf' ? 'application/pdf' : 'text/csv',
+            }),
             `food-diary.${ext}`,
         );
     }

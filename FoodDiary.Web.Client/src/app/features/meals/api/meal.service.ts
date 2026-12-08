@@ -10,7 +10,7 @@ import { createSdkConnection } from '../../../shared/api/sdk/sdk-connection';
 import { sdkQueryString } from '../../../shared/api/sdk/sdk-query';
 import { requireSdkFields, sdkPage } from '../../../shared/api/sdk/sdk-response';
 import { rethrowApiError } from '../../../shared/lib/api-error.utils';
-import type { Meal, MealFilters, MealManageDto, MealOverview } from '../../../shared/models/meal.data';
+import type { Meal, MealFilters, MealManageDto, MealOverview, MealOverviewFilters } from '../../../shared/models/meal.data';
 import type { PageOf } from '../../../shared/models/page-of.data';
 import type { UtcInstant } from '../../../shared/models/semantics/date-value';
 import type { MealId } from '../../../shared/models/semantics/entity-id';
@@ -31,12 +31,13 @@ export class MealService {
     public queryOverview(
         page: number,
         limit: number,
-        filters: MealFilters,
+        filters: MealOverviewFilters,
         favorites: { limit?: number; include?: boolean } = {},
     ): Observable<MealOverview> {
         return this.sdk.client
             .getMealsOverview({
                 ...this.mealFiltersToSdk(filters),
+                dateToExclusive: filters.dateToExclusive,
                 page,
                 limit,
                 favoriteLimit: favorites.limit ?? MEAL_API_DEFAULT_FAVORITE_LIMIT,

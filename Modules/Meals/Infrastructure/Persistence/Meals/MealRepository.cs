@@ -229,7 +229,10 @@ public sealed class MealRepository(DbSet<Meal> records, IMealProductNutritionQue
             query = query.Where(m => m.Date >= from);
         }
 
-        if (filters.DateTo.HasValue) {
+        if (filters.DateTo.HasValue && filters.DateToExclusive) {
+            DateTime end = NormalizeUtcInstant(filters.DateTo.Value);
+            query = query.Where(m => m.Date < end);
+        } else if (filters.DateTo.HasValue) {
             DateTime to = NormalizeInclusiveEndInstant(filters.DateTo.Value);
             query = query.Where(m => m.Date <= to);
         }
@@ -307,16 +310,18 @@ public sealed class MealRepository(DbSet<Meal> records, IMealProductNutritionQue
         DateTime dateFrom,
         DateTime dateTo,
         int limit,
+        bool dateToExclusive,
         CancellationToken cancellationToken = default) {
         if (synchronizeTransactionAsync is not null) {
             await synchronizeTransactionAsync(cancellationToken);
         }
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limit);
         DateTime from = NormalizeUtcInstant(dateFrom);
-        DateTime toInclusive = NormalizeUtcInstant(dateTo);
+        DateTime to = NormalizeUtcInstant(dateTo);
 
-        List<Meal> meals = await IncludeMealGraph(records.AsNoTracking())
-            .Where(meal => meal.UserId == userId && meal.Date >= from && meal.Date <= toInclusive)
+        IQueryable<Meal> inPeriod = records.AsNoTracking().Where(meal => meal.UserId == userId && meal.Date >= from);
+        inPeriod = dateToExclusive ? inPeriod.Where(meal => meal.Date < to) : inPeriod.Where(meal => meal.Date <= to);
+        List<Meal> meals = await IncludeMealGraph(inPeriod)
             .OrderBy(meal => meal.Date)
             .ThenBy(meal => meal.CreatedOnUtc)
             .Take(limit)

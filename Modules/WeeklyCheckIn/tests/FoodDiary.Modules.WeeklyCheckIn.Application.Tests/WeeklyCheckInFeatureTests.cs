@@ -1,7 +1,7 @@
 using System.Globalization;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealCount;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
-using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationDailyTotals;
+using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationInterval;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionStatistics;
 using FoodDiary.Testing;
 using FoodDiary.Mediator;
@@ -322,7 +322,7 @@ public sealed partial class WeeklyCheckInFeatureTests {
                 (statisticsReadService ?? CreateStatisticsReadService(), [typeof(ReadMealNutritionStatisticsQuery)]),
                 (weightEntryReadService ?? CreateWeightEntryReadService(), [typeof(ReadWeightEntriesQuery)]),
                 (waistEntryReadService ?? CreateWaistEntryReadService(), [typeof(ReadWaistEntriesQuery)]),
-                (hydrationEntryReadService ?? CreateHydrationEntryReadService(), [typeof(ReadHydrationDailyTotalsQuery)])),
+                (hydrationEntryReadService ?? CreateHydrationEntryReadService(), [typeof(ReadHydrationIntervalQuery)])),
             Substitute.For<ICurrentUserAccessService>(),
             profileService ?? CreateProfileService(user: null),
             new StubDateTimeProvider(today));
@@ -360,8 +360,8 @@ public sealed partial class WeeklyCheckInFeatureTests {
 
     private static ISender CreateHydrationEntryReadService() {
         ISender service = Substitute.For<ISender>();
-        service.Send(Arg.Is<ReadHydrationDailyTotalsQuery>(q => true), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyList<(DateTime Date, int TotalMl)>>([]));
+        service.Send(Arg.Any<ReadHydrationIntervalQuery>(), Arg.Any<CancellationToken>())
+            .Returns(0L);
         return service;
     }
 

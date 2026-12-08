@@ -22,4 +22,4 @@ Rules for `Modules/Export/Application/`.
 
 Use the canonical project name as the namespace root and match folders. Projects are siblings. Public owner use cases are Contracts requests dispatched through ISender; keep outbound source ports and reusable algorithms separate. Preserve authorization, cancellation, wire shapes and persistence semantics.
 
-DiaryExportPeriod/DiaryDisplayOffset describe inclusive normalized instants and display offsets; CycleExportPeriod describes inclusive calendar dates. Preserve366-day limits, offset inference/fallback and overflow checks, CSV/PDF filenames and sensitive-cycle credential checks. Raw date-range policy/DTO adapters remain compatibility seams.
+Diary export accepts UTC instants with an opt-in exclusive upper boundary. For a named zone, project each instant using the offset on that date and build PDF buckets from the local calendar dates. The legacy inclusive boundary, fixed-offset inference, overflow checks and cycle export calendar dates are preserved. Keep the 366-day limit and sensitive-cycle credential checks.

@@ -15,7 +15,7 @@ public class WeeklyCheckInCalculatorTests {
     public void BuildSummary_CountsRecordedZeroCalorieDaysAndExcludesEmptyBuckets() {
         MealNutritionStatisticsBucket loggedZero = CreateNutritionBucket(WeekStart, 0, 0, 0, 0, 0) with { MealCount = 1, TrackedDayCount = 1 };
         MealNutritionStatisticsBucket empty = CreateNutritionBucket(WeekStart.AddDays(1), 0, 0, 0, 0, 0);
-        WeekSummaryModel summary = WeeklyCheckInCalculator.BuildSummary([loggedZero, empty], mealsLogged: 1, [], [], [], daysInPeriod: 7);
+        WeekSummaryModel summary = WeeklyCheckInCalculator.BuildSummary([loggedZero, empty], mealsLogged: 1, [], [], 0, daysInPeriod: 7);
 
         Assert.Multiple(
             () => Assert.Equal(1, summary.DaysLogged),
@@ -27,7 +27,7 @@ public class WeeklyCheckInCalculatorTests {
     [Fact]
     public void BuildSummary_WithEmptyData_ReturnsZeros() {
         WeekSummaryModel summary = WeeklyCheckInCalculator.BuildSummary(
-            [], mealsLogged: 0, [], [], [], daysInPeriod: 7);
+            [], mealsLogged: 0, [], [], 0, daysInPeriod: 7);
 
         Assert.Equal(0, summary.TotalCalories);
         Assert.Equal(0, summary.AvgDailyCalories);
@@ -46,7 +46,7 @@ public class WeeklyCheckInCalculatorTests {
         ];
 
         WeekSummaryModel summary = WeeklyCheckInCalculator.BuildSummary(
-            buckets, mealsLogged: 3, [], [], [], daysInPeriod: 7);
+            buckets, mealsLogged: 3, [], [], 0, daysInPeriod: 7);
 
         Assert.Equal(2100, summary.TotalCalories);
         Assert.Equal(300, summary.AvgDailyCalories);
@@ -66,7 +66,7 @@ public class WeeklyCheckInCalculatorTests {
         };
 
         WeekSummaryModel summary = WeeklyCheckInCalculator.BuildSummary(
-            [], mealsLogged: 0, weights, waists, [], daysInPeriod: 7);
+            [], mealsLogged: 0, weights, waists, 0, daysInPeriod: 7);
 
         Assert.Equal(80, summary.WeightStart);
         Assert.Equal(79.5, summary.WeightEnd);
@@ -75,14 +75,9 @@ public class WeeklyCheckInCalculatorTests {
     }
 
     [Fact]
-    public void BuildSummary_WithHydration_CalculatesTotal() {
-        var hydration = new List<(DateTime Date, int TotalMl)> {
-            (WeekStart, 2000),
-            (WeekStart.AddDays(1), 1800),
-        };
-
+    public void BuildSummary_WithHydration_CalculatesDailyAverage() {
         WeekSummaryModel summary = WeeklyCheckInCalculator.BuildSummary(
-            [], mealsLogged: 0, [], [], hydration, daysInPeriod: 7);
+            [], mealsLogged: 0, [], [], 3800, daysInPeriod: 7);
 
         Assert.Equal(3800, summary.TotalHydrationMl);
         Assert.Equal(542, summary.AvgDailyHydrationMl);

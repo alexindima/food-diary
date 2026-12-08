@@ -18,5 +18,6 @@ public sealed record GetMealsOverviewQuery(
     bool? HasAiSession = null,
     string? TimeZoneId = null,
     int? TimeZoneOffsetMinutes = null,
-    bool IncludeFavorites = true)
+    bool IncludeFavorites = true,
+    bool DateToExclusive = false)
     : IQuery<Result<MealOverviewModel>>, IUserRequest;

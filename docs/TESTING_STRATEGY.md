@@ -462,6 +462,14 @@ See [ADR 0033](adr/0033-retry-safe-outbox-and-consumer-contracts.md) for retry-s
 
 ## Dashboard regression coverage
 
+`DiaryCalendarContractTests` uses the same PostgreSQL fixtures to compare the
+diary overview, daily dashboard, weekly check-in, and the downloaded CSV/PDF.
+It checks local midnight inclusion, the last stored microsecond before the
+next day, historical offsets, and PDF totals and averages. The fixture matrix
+covers UTC, Kathmandu, both clock changes in Los Angeles, and a half-hour
+transition on Lord Howe Island. Run it in the API integration project with
+`--filter FullyQualifiedName~DiaryCalendarContractTests`.
+
 `node scripts/ai/verify-user-journeys.mjs` adds separate live persistence journeys
 against an owned local API, PostgreSQL and frontend proxy. It type-checks generated
 SDK request fixtures, verifies hydration across dashboard reload, and verifies

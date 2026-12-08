@@ -1,5 +1,5 @@
 using FoodDiary.Mediator;
-using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationDailyTotals;
+using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationInterval;
 using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionStatistics;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -64,13 +64,10 @@ public sealed partial class WeeklyCheckInFeatureTests {
                 ]);
             });
         ISender hydration = Substitute.For<ISender>();
-        hydration.Send(Arg.Any<ReadHydrationDailyTotalsQuery>(), Arg.Any<CancellationToken>())
+        hydration.Send(Arg.Any<ReadHydrationIntervalQuery>(), Arg.Any<CancellationToken>())
             .Returns(call => {
-                ReadHydrationDailyTotalsQuery query = call.Arg<ReadHydrationDailyTotalsQuery>();
-                int days = (query.DateTo.Date - query.DateFrom.Date).Days + 1;
-                return (IReadOnlyList<(DateTime Date, int TotalMl)>)[
-                    .. Enumerable.Range(0, days).Select(day => (query.DateFrom.AddDays(day), 2000)),
-                ];
+                ReadHydrationIntervalQuery query = call.Arg<ReadHydrationIntervalQuery>();
+                return (query.EndExclusiveUtc - query.StartUtc).Days * 2000L;
             });
         GetWeeklyCheckInQueryHandler handler = CreateHandler(
             statisticsReadService: statistics, hydrationEntryReadService: hydration,

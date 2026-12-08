@@ -38,8 +38,11 @@ public sealed class ExportController(ISender mediator) : AuthorizedController(me
         [FromQuery, MaxLength(ExportRequestLimits.MaximumFormatLength), RegularExpression("^(?i:csv|pdf)$", ErrorMessage = "Format must be csv or pdf.")] string format = "csv",
         [FromQuery, MaxLength(ExportRequestLimits.MaximumLocaleLength)] string? locale = null,
         [FromQuery, Range(ExportRequestLimits.MinimumTimeZoneOffsetMinutes, ExportRequestLimits.MaximumTimeZoneOffsetMinutes)] int? timeZoneOffsetMinutes = null,
-        [FromQuery, MaxLength(ExportRequestLimits.MaximumReportOriginLength)] string? reportOrigin = null) =>
-        HandleFile(ExportHttpMappings.ToQuery(userId, dateFrom, dateTo, format, locale, timeZoneOffsetMinutes, reportOrigin));
+        [FromQuery, MaxLength(ExportRequestLimits.MaximumReportOriginLength)] string? reportOrigin = null,
+        [FromQuery, MaxLength(100)] string? timeZoneId = null,
+        [FromQuery] bool dateToExclusive = false) =>
+        HandleFile(ExportHttpMappings.ToQuery(
+            userId, dateFrom, dateTo, format, locale, timeZoneOffsetMinutes, reportOrigin, timeZoneId, dateToExclusive));
 
     [HttpGet("cycle")]
     [ProducesFileResponse("text/csv")]

@@ -607,7 +607,7 @@ public sealed class DiaryPdfGeneratorTests {
         Meal dinner = CreateMeal(userId, new DateTime(2026, 5, 4, 20, 0, 0, DateTimeKind.Utc), 100, 10, 5, 20, 3);
         object report = CreateReportData(
             [ToReadModel(dinner)],
-            dateFrom: new DateTime(2026, 5, 5, 18, 0, 0, DateTimeKind.Unspecified),
+            dateFrom: new DateTime(2026, 5, 5, 18, 0, 0, DateTimeKind.Unspecified).AddMicroseconds(-1),
             dateTo: new DateTime(2026, 5, 3, 18, 0, 0, DateTimeKind.Utc),
             cultureName: "bad-culture",
             timeZoneOffsetMinutes: 900);
@@ -626,6 +626,29 @@ public sealed class DiaryPdfGeneratorTests {
             report,
             "FormatMealDate",
             DateTime.SpecifyKind(dinner.Date, DateTimeKind.Local)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void DiaryReportData_BucketsMealsByLocalDateAcrossFallBack() {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Los_Angeles");
+        var userId = UserId.New();
+        DateTime from = new(2025, 11, 2, 7, 0, 0, DateTimeKind.Utc);
+        DateTime nextDay = new(2025, 11, 3, 8, 0, 0, DateTimeKind.Utc);
+        Meal early = CreateMeal(userId, from.AddMinutes(30), 100, 0, 0, 0, 0);
+        Meal late = CreateMeal(userId, nextDay.AddMinutes(-30), 120, 0, 0, 0, 0);
+        Meal midnight = CreateMeal(userId, nextDay, 100, 0, 0, 0, 0);
+
+        object report = CreateReportData(
+            [ToReadModel(early), ToReadModel(late), ToReadModel(midnight)],
+            dateFrom: from,
+            dateTo: nextDay.AddDays(1).AddMicroseconds(-1),
+            timeZone: zone);
+
+        Assert.Equal(2, GetPrivateMember<int>(report, "DayCount"));
+        Assert.Equal(new double[] { 220, 100 }, GetPrivateMember<IReadOnlyList<double>>(report, "CalorieSeries"));
+        Assert.Equal(160, GetPrivateMember<double>(report, "AverageCalories"));
+        Assert.Equal("2025-11-02 00:30", InvokePrivateInstance<string>(report, "FormatMealDate", early.Date));
+        Assert.Equal("2025-11-02 23:30", InvokePrivateInstance<string>(report, "FormatMealDate", late.Date));
     }
 
     [Fact]
@@ -1127,7 +1150,8 @@ public sealed class DiaryPdfGeneratorTests {
         string cultureName = "en",
         int? timeZoneOffsetMinutes = 240,
         IReadOnlyDictionary<Guid, byte[]>? mealImages = null,
-        bool compactMealsMode = false) {
+        bool compactMealsMode = false,
+        TimeZoneInfo? timeZone = null) {
         Type reportType = typeof(DiaryPdfGenerator).GetNestedType("DiaryReportData", BindingFlags.NonPublic)!;
         MethodInfo create = reportType.GetMethod("Create", BindingFlags.Static | BindingFlags.Public)!;
         return create.Invoke(null, [
@@ -1138,6 +1162,7 @@ public sealed class DiaryPdfGeneratorTests {
             compactMealsMode,
             CreateReportTexts(cultureName),
             timeZoneOffsetMinutes,
+            timeZone,
             "fooddiary.club",
             FixedGeneratedAtUtc,
         ])!;

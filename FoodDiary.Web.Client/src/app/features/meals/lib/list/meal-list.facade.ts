@@ -21,10 +21,10 @@ import {
 } from 'rxjs';
 
 import { NavigationService } from '../../../../services/navigation.service';
-import { toLocalDayEndIso, toLocalDayStartIso } from '../../../../shared/lib/local-date.utils';
+import { toLocalDayStartIso, toNextLocalDayStartIso } from '../../../../shared/lib/local-date.utils';
 import { resolveMealTypeByTime } from '../../../../shared/lib/meal-type.util';
 import { PagedData } from '../../../../shared/lib/paged-data.data';
-import type { FavoriteMeal, Meal, MealDaySummary, MealFilters, MealOverview } from '../../../../shared/models/meal.data';
+import type { FavoriteMeal, Meal, MealDaySummary, MealOverview, MealOverviewFilters } from '../../../../shared/models/meal.data';
 import { type UtcInstant, utcInstant } from '../../../../shared/models/semantics/date-value';
 import type { FavoriteMealId, MealId } from '../../../../shared/models/semantics/entity-id';
 import { resolvePaginationPage } from '../../../../shared/navigation/pagination-query.utils';
@@ -349,10 +349,11 @@ export class MealListFacade {
         });
     }
 
-    private buildFilters(filtersModel: MealListStructuredFilters): MealFilters {
-        const filters: MealFilters = {
+    private buildFilters(filtersModel: MealListStructuredFilters): MealOverviewFilters {
+        const end = filtersModel.dateRange?.end;
+        const filters: MealOverviewFilters = {
             dateFrom: toLocalDayStartIso(filtersModel.dateRange?.start ?? null),
-            dateTo: toLocalDayEndIso(filtersModel.dateRange?.end ?? null),
+            ...(end ? { dateTo: toNextLocalDayStartIso(end), dateToExclusive: true } : { dateTo: undefined }),
         };
 
         if (filtersModel.mealTypes.length > 0) {

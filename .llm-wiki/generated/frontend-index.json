@@ -7249,7 +7249,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/export.service.ts",
-      "line": 50
+      "line": 52
     },
     {
       "name": "FastingSdk",
@@ -7340,7 +7340,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/meals.service.ts",
-      "line": 112
+      "line": 113
     },
     {
       "name": "NotificationsSdk",

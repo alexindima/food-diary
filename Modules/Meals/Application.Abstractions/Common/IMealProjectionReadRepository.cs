@@ -29,6 +29,7 @@ public interface IMealProjectionReadRepository {
         DateTime dateFrom,
         DateTime dateTo,
         int limit,
+        bool dateToExclusive,
         CancellationToken cancellationToken = default);
 
     Task<MealProjectionReadModel?> GetByIdMealProjectionAsync(

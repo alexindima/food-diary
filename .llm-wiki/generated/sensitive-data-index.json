@@ -5027,7 +5027,7 @@
       "name": "Calories",
       "type": "double",
       "path": "Modules/Export/Infrastructure/Services/DiaryPdf/DiaryPdfGenerator.ReportData.cs",
-      "line": 155
+      "line": 164
     },
     {
       "category": "health",
@@ -8450,7 +8450,7 @@
       "name": "WeightKg",
       "type": "double",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyCheckInCalculator.cs",
-      "line": 70
+      "line": 69
     },
     {
       "category": "health",

@@ -284,7 +284,8 @@ describe('Statistics report retry and download', () => {
         expect(api.exportDiary.mock.calls[0][0]).toMatchObject({
             format: 'pdf',
             dateFrom: new Date(`${REPORT_START}T00:00:00.000`).toISOString(),
-            dateTo: new Date(`${REPORT_END}T23:59:59.999`).toISOString(),
+            dateTo: new Date('2026-11-02T00:00:00').toISOString(),
+            dateToExclusive: true,
         });
         expect(exportMenu.disabled).toBe(true);
         exportMenu.click();
@@ -409,7 +410,8 @@ describe('Statistics native date and route synchronization', () => {
         expect(api.exportDiary.mock.lastCall?.[0]).toMatchObject({
             format: 'csv',
             dateFrom: new Date(`${REPORT_START}T00:00:00.000`).toISOString(),
-            dateTo: new Date(`${EDITED_REPORT_END}T23:59:59.999`).toISOString(),
+            dateTo: new Date('2026-11-05T00:00:00').toISOString(),
+            dateToExclusive: true,
         });
     });
 });

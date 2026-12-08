@@ -12,6 +12,7 @@ internal sealed partial class DiaryPdfGenerator {
         string PeriodStartLabel,
         string PeriodEndLabel,
         TimeSpan DisplayOffset,
+        TimeZoneInfo? TimeZone,
         string TimeZoneOffsetLabel,
         string ReportHost,
         IReadOnlyDictionary<Guid, byte[]> MealImages,
@@ -39,7 +40,7 @@ internal sealed partial class DiaryPdfGenerator {
         public IReadOnlyList<double> FiberSeries => Days.Select(day => day.Fiber).ToArray();
 
         public string FormatMealDate(DateTime date) =>
-            EnsureUtc(date).Add(DisplayOffset).ToString("yyyy-MM-dd HH:mm", Culture);
+            ToLocalTime(date, DisplayOffset, TimeZone).ToString("yyyy-MM-dd HH:mm", Culture);
 
         public string FormatMealType(MealType? mealType) =>
             mealType switch {
@@ -58,6 +59,7 @@ internal sealed partial class DiaryPdfGenerator {
             bool useCompactMealsMode,
             DiaryPdfReportTexts texts,
             int? timeZoneOffsetMinutes,
+            TimeZoneInfo? timeZone,
             string reportHost,
             DateTime generatedAtUtc) {
             DateTime normalizedFrom = EnsureUtc(dateFrom);
@@ -67,18 +69,21 @@ internal sealed partial class DiaryPdfGenerator {
             }
 
             CultureInfo culture = ResolveCulture(texts.CultureName);
-            TimeSpan displayOffset = ResolveDisplayOffset(normalizedFrom, timeZoneOffsetMinutes);
-            IReadOnlyList<DiaryDay> days = BuildDays(meals, normalizedFrom, normalizedTo, displayOffset, culture);
+            TimeSpan displayOffset = timeZone is null ? ResolveDisplayOffset(normalizedFrom, timeZoneOffsetMinutes) : TimeSpan.Zero;
+            var firstDate = DateOnly.FromDateTime(ToLocalTime(normalizedFrom, displayOffset, timeZone));
+            var lastDate = DateOnly.FromDateTime(ToLocalTime(normalizedTo, displayOffset, timeZone));
+            IReadOnlyList<DiaryDay> days = BuildDays(
+                meals.Where(meal => meal.Date >= normalizedFrom && meal.Date <= normalizedTo),
+                firstDate, lastDate, displayOffset, timeZone, culture);
             MealProjectionReadModel[] orderedMeals = [.. meals.OrderBy(meal => meal.Date)];
-            string firstDayLabel = normalizedFrom.Add(displayOffset).ToString("d MMM yyyy", culture);
-            string lastDayLabel = normalizedTo.Add(displayOffset).ToString("d MMM yyyy", culture);
             return new DiaryReportData(
                 orderedMeals,
                 days,
-                firstDayLabel,
-                lastDayLabel,
+                firstDate.ToString("d MMM yyyy", culture),
+                lastDate.ToString("d MMM yyyy", culture),
                 displayOffset,
-                FormatTimeZoneOffset(displayOffset),
+                timeZone,
+                timeZone?.Id ?? FormatTimeZoneOffset(displayOffset),
                 reportHost,
                 mealImages,
                 useCompactMealsMode,
@@ -88,23 +93,22 @@ internal sealed partial class DiaryPdfGenerator {
         }
 
         private static IReadOnlyList<DiaryDay> BuildDays(
-            IReadOnlyList<MealProjectionReadModel> meals,
-            DateTime dateFrom,
-            DateTime dateTo,
+            IEnumerable<MealProjectionReadModel> meals,
+            DateOnly firstDate,
+            DateOnly lastDate,
             TimeSpan displayOffset,
+            TimeZoneInfo? timeZone,
             CultureInfo culture) {
-            TimeSpan duration = dateTo - dateFrom;
-            int dayCount = Math.Clamp((int)Math.Ceiling(duration.TotalDays), 1, 366);
+            int dayCount = lastDate.DayNumber - firstDate.DayNumber + 1;
             var result = new List<DiaryDay>(dayCount);
+            ILookup<DateOnly, MealProjectionReadModel> mealsByDate =
+                meals.ToLookup(meal => DateOnly.FromDateTime(ToLocalTime(meal.Date, displayOffset, timeZone)));
 
             for (int index = 0; index < dayCount; index++) {
-                DateTime start = dateFrom.AddDays(index);
-                DateTime end = index == dayCount - 1 ? dateTo : start.AddDays(1).AddTicks(-1);
-                MealProjectionReadModel[] bucketMeals = [.. meals.Where(meal => meal.Date >= start && meal.Date <= end)];
-
-                DateTime labelDate = start.Add(displayOffset).Date;
+                DateOnly date = firstDate.AddDays(index);
+                IEnumerable<MealProjectionReadModel> bucketMeals = mealsByDate[date];
                 result.Add(new DiaryDay(
-                    labelDate.ToString("d MMM", culture),
+                    date.ToString("d MMM", culture),
                     bucketMeals.Sum(EffectiveCalories),
                     bucketMeals.Sum(EffectiveProteins),
                     bucketMeals.Sum(EffectiveFats),
@@ -113,6 +117,11 @@ internal sealed partial class DiaryPdfGenerator {
             }
 
             return result;
+        }
+
+        private static DateTime ToLocalTime(DateTime value, TimeSpan displayOffset, TimeZoneInfo? timeZone) {
+            DateTime utc = EnsureUtc(value);
+            return timeZone is null ? utc.Add(displayOffset) : TimeZoneInfo.ConvertTimeFromUtc(utc, timeZone);
         }
 
         private static DateTime EnsureUtc(DateTime value) =>

@@ -16,4 +16,5 @@ public sealed record GetMealsOverviewHttpQuery(
     bool? HasAiSession = null,
     [MaxLength(100)] string? TimeZoneId = null,
     [OpenApiNumericRange(PresentationQueryLimits.MinimumTimeZoneOffsetMinutes, PresentationQueryLimits.MaximumTimeZoneOffsetMinutes)] int? TimeZoneOffsetMinutes = null,
-    bool IncludeFavorites = true);
+    bool IncludeFavorites = true,
+    bool DateToExclusive = false);

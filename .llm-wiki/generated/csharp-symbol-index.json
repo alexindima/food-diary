@@ -13782,7 +13782,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs",
-      "line": 16
+      "line": 17
     },
     {
       "name": "ExportDiaryQueryValidator",

@@ -35,6 +35,8 @@ export interface GetExportDiaryRequestParams {
     locale?: string;
     timeZoneOffsetMinutes?: number;
     reportOrigin?: string;
+    timeZoneId?: string;
+    dateToExclusive?: boolean;
 }
 
 export interface GetExportPersonalDataRequestParams {
@@ -213,6 +215,8 @@ export class ExportSdk extends BaseService {
         const locale = requestParameters?.locale;
         const timeZoneOffsetMinutes = requestParameters?.timeZoneOffsetMinutes;
         const reportOrigin = requestParameters?.reportOrigin;
+        const timeZoneId = requestParameters?.timeZoneId;
+        const dateToExclusive = requestParameters?.dateToExclusive;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -236,6 +240,16 @@ export class ExportSdk extends BaseService {
             localVarQueryParameters,
             'reportOrigin',
             <any>reportOrigin,
+            QueryParamStyle.Form,
+            true,
+        );
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'timeZoneId', <any>timeZoneId, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'dateToExclusive',
+            <any>dateToExclusive,
             QueryParamStyle.Form,
             true,
         );

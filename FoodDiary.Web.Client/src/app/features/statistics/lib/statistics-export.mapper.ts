@@ -1,24 +1,25 @@
+import { normalizeStartOfLocalDay, toNextLocalDayStartIso } from '../../../shared/lib/local-date.utils';
 import type { ExportDiaryRequest, ExportFormat } from '../../../shared/models/export.models';
 import type { DateRange } from './statistics-data-mapper';
-import { normalizeEndOfDay, normalizeStartOfDay } from './statistics-data-mapper';
 
 export type StatisticsExportRequestConfig = {
     range: DateRange;
     format: ExportFormat;
     currentLang: string;
     fallbackLang: string | null;
-    timeZoneOffsetMinutes: number;
+    timeZoneId: string;
 };
 
 export function buildStatisticsExportRequest(config: StatisticsExportRequestConfig): ExportDiaryRequest {
-    const { range, format, currentLang, fallbackLang, timeZoneOffsetMinutes } = config;
+    const { range, format, currentLang, fallbackLang, timeZoneId } = config;
 
     return {
-        dateFrom: normalizeStartOfDay(range.start).toISOString(),
-        dateTo: normalizeEndOfDay(range.end).toISOString(),
+        dateFrom: normalizeStartOfLocalDay(range.start).toISOString(),
+        dateTo: toNextLocalDayStartIso(range.end),
+        dateToExclusive: true,
         format,
         locale: resolveExportLocale(currentLang, fallbackLang),
-        timeZoneOffsetMinutes,
+        timeZoneId,
     };
 }
 

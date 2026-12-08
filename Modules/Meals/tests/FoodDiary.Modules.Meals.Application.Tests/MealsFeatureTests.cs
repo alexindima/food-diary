@@ -375,6 +375,7 @@ public partial class MealsFeatureTests {
             DateTime dateFrom,
             DateTime dateTo,
             int limit,
+            bool dateToExclusive,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task<int> GetCountAsync(
@@ -466,6 +467,7 @@ public partial class MealsFeatureTests {
             DateTime dateFrom,
             DateTime dateTo,
             int limit,
+            bool dateToExclusive,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task<int> GetCountAsync(
@@ -557,6 +559,7 @@ public partial class MealsFeatureTests {
             DateTime dateFrom,
             DateTime dateTo,
             int limit,
+            bool dateToExclusive,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task<int> GetCountAsync(
@@ -657,6 +660,7 @@ public partial class MealsFeatureTests {
             DateTime dateFrom,
             DateTime dateTo,
             int limit,
+            bool dateToExclusive,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task<int> GetCountAsync(

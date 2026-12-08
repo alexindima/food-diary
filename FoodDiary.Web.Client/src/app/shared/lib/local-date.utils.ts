@@ -146,6 +146,10 @@ export function toLocalDayEndIso(date: Date | null | undefined): string | undefi
     return date !== null && date !== undefined ? normalizeEndOfLocalDay(date).toISOString() : undefined;
 }
 
+export function toNextLocalDayStartIso(date: Date): string {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).toISOString();
+}
+
 export function toUtcDayStartIso(date: Date | null | undefined): string | undefined {
     return date !== null && date !== undefined ? normalizeStartOfUtcDay(date).toISOString() : undefined;
 }

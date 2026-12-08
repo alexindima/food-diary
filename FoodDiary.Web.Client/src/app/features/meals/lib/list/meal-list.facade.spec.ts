@@ -32,10 +32,6 @@ const TEST_YEAR = 2026;
 const MAY_INDEX = 4;
 const START_DAY = 5;
 const END_DAY = 6;
-const END_OF_DAY_HOUR = 23;
-const END_OF_DAY_MINUTE = 59;
-const END_OF_DAY_SECOND = 59;
-const END_OF_DAY_MS = 999;
 
 let facade: MealListFacade;
 let mealService: {
@@ -205,15 +201,8 @@ function registerLoadTests(): void {
                 MEAL_LIST_PAGE_SIZE,
                 {
                     dateFrom: new Date(TEST_YEAR, MAY_INDEX, START_DAY, 0, 0, 0, 0).toISOString(),
-                    dateTo: new Date(
-                        TEST_YEAR,
-                        MAY_INDEX,
-                        END_DAY,
-                        END_OF_DAY_HOUR,
-                        END_OF_DAY_MINUTE,
-                        END_OF_DAY_SECOND,
-                        END_OF_DAY_MS,
-                    ).toISOString(),
+                    dateTo: new Date(TEST_YEAR, MAY_INDEX, END_DAY + 1).toISOString(),
+                    dateToExclusive: true,
                 },
                 { limit: MEAL_LIST_OVERVIEW_FAVORITES_LIMIT, include: true },
             );

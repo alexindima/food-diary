@@ -74,6 +74,7 @@ export interface GetMealsOverviewRequestParams {
     timeZoneId?: string;
     timeZoneOffsetMinutes?: number;
     includeFavorites?: boolean;
+    dateToExclusive?: boolean;
 }
 
 export interface PatchMealsByIdRequestParams {
@@ -447,6 +448,7 @@ export class MealsSdk extends BaseService {
         const timeZoneId = requestParameters?.timeZoneId;
         const timeZoneOffsetMinutes = requestParameters?.timeZoneOffsetMinutes;
         const includeFavorites = requestParameters?.includeFavorites;
+        const dateToExclusive = requestParameters?.dateToExclusive;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -502,6 +504,14 @@ export class MealsSdk extends BaseService {
             localVarQueryParameters,
             'IncludeFavorites',
             <any>includeFavorites,
+            QueryParamStyle.Form,
+            true,
+        );
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'DateToExclusive',
+            <any>dateToExclusive,
             QueryParamStyle.Form,
             true,
         );

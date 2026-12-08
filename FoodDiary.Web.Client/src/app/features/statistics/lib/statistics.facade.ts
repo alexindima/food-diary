@@ -252,7 +252,7 @@ export class StatisticsFacade {
                     format,
                     currentLang: resolveTranslateLanguage(this.translateService),
                     fallbackLang: this.translateService.getFallbackLang(),
-                    timeZoneOffsetMinutes: -new Date().getTimezoneOffset(),
+                    timeZoneId: new Intl.DateTimeFormat().resolvedOptions().timeZone,
                 }),
             )
             .pipe(

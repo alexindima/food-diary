@@ -10,5 +10,6 @@ public interface IDiaryPdfGenerator {
         string? locale,
         int? timeZoneOffsetMinutes,
         string? reportOrigin,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        TimeZoneInfo? timeZone = null);
 }

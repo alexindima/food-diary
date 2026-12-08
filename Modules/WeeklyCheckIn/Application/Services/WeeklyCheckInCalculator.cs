@@ -11,14 +11,14 @@ public static class WeeklyCheckInCalculator {
         int mealsLogged,
         IReadOnlyList<WeightEntryModel> weights,
         IReadOnlyList<WaistEntryModel> waists,
-        IReadOnlyList<(DateTime Date, int TotalMl)> hydration,
+        int totalHydration,
         int daysInPeriod) =>
         BuildSummaryCore(
             nutritionBuckets,
             mealsLogged,
             [.. weights.Select(static entry => new WeightSample(entry.Date, entry.WeightKg))],
             [.. waists.Select(static entry => new WaistSample(entry.Date, entry.CircumferenceCm))],
-            hydration,
+            totalHydration,
             daysInPeriod);
 
     private static WeekSummaryModel BuildSummaryCore(
@@ -26,7 +26,7 @@ public static class WeeklyCheckInCalculator {
         int mealsLogged,
         IReadOnlyList<WeightSample> weights,
         IReadOnlyList<WaistSample> waists,
-        IReadOnlyList<(DateTime Date, int TotalMl)> hydration,
+        int totalHydration,
         int daysInPeriod) {
         double totalCalories = nutritionBuckets.Sum(bucket => bucket.TotalCalories);
         double avgDaily = daysInPeriod > 0 ? totalCalories / daysInPeriod : 0;
@@ -48,7 +48,6 @@ public static class WeeklyCheckInCalculator {
         double? waistStart = sortedWaists.FirstOrDefault()?.CircumferenceCm;
         double? waistEnd = sortedWaists.LastOrDefault()?.CircumferenceCm;
 
-        int totalHydration = hydration.Sum(h => h.TotalMl);
         int avgHydration = daysInPeriod > 0 ? totalHydration / daysInPeriod : 0;
 
         return new WeekSummaryModel(

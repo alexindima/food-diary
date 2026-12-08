@@ -343,7 +343,8 @@ public sealed class MealRecognitionTransactionIntegrationTests(PostgresDatabaseF
         var filters = new MealQueryFilters(DateFrom: null, DateTo: null);
         Assert.Equal(meal.Id, Assert.Single(await repository.GetByPeriodAsync(user.Id, meal.Date, meal.Date)).Id);
         Assert.Single(await repository.GetByPeriodMealProjectionsAsync(user.Id, meal.Date, meal.Date));
-        Assert.Single(await repository.GetByPeriodMealProjectionsAsync(user.Id, meal.Date.AddMinutes(-1), meal.Date.AddMinutes(1), 1));
+        Assert.Single(await repository.GetByPeriodMealProjectionsAsync(
+            user.Id, meal.Date.AddMinutes(-1), meal.Date.AddMinutes(1), 1, dateToExclusive: false));
         Assert.Equal(1, await repository.GetCountAsync(user.Id, filters));
         Assert.Single(await repository.GetDistinctMealDatesAsync(user.Id, meal.Date, meal.Date));
         Assert.Single((await repository.GetPagedAsync(user.Id, 1, 10, filters)).Items);

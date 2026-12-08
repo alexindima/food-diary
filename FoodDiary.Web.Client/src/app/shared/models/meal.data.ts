@@ -235,6 +235,8 @@ export type MealFilters = {
     hasAiSession?: boolean;
 };
 
+export type MealOverviewFilters = MealFilters & { dateToExclusive?: boolean };
+
 export type MealManageDto = {
     date: Date;
     mealType?: string | null;

@@ -11,4 +11,6 @@ public record ExportDiaryQuery(
     ExportFormat Format = ExportFormat.Csv,
     string? Locale = null,
     int? TimeZoneOffsetMinutes = null,
-    string? ReportOrigin = null) : IQuery<Result<FileExportResult>>, IUserRequest;
+    string? ReportOrigin = null,
+    string? TimeZoneId = null,
+    bool DateToExclusive = false) : IQuery<Result<FileExportResult>>, IUserRequest;
