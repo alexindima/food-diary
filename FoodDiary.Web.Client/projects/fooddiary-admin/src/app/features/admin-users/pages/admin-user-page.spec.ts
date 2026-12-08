@@ -17,6 +17,7 @@ import { AdminUserEditDialogComponent } from '../dialogs/admin-user-edit-dialog'
 import { AdminUserImpersonationDialogComponent } from '../dialogs/admin-user-impersonation-dialog';
 import { AdminUserNotificationDialogComponent } from '../dialogs/admin-user-notification-dialog';
 import { AdminUserSetPasswordDialogComponent } from '../dialogs/admin-user-set-password-dialog';
+import type { AdminDiaryFeedbackPreview } from '../models/admin-diary-feedback';
 import type {
     AdminUser,
     AdminUserLoginEvent,
@@ -35,6 +36,7 @@ type UsersServiceMock = {
     getPremiumGrant: ReturnType<typeof vi.fn>;
     getLoginEvents: ReturnType<typeof vi.fn>;
     getUserRoleAudit: ReturnType<typeof vi.fn>;
+    getDiaryFeedbackPreview: ReturnType<typeof vi.fn>;
 };
 
 type DialogServiceMock = {
@@ -152,6 +154,17 @@ function createUsersServiceMock(): UsersServiceMock {
         getPremiumGrant: vi.fn().mockReturnValue(of(null)),
         getLoginEvents: vi.fn().mockReturnValue(of(pagedLogins([loginEvent]))),
         getUserRoleAudit: vi.fn().mockReturnValue(of([roleAuditEvent])),
+        getDiaryFeedbackPreview: vi.fn().mockReturnValue(
+            of({
+                status: 'ready',
+                recipient: 'jane@example.com',
+                language: 'en',
+                subject: 'How was the diary?',
+                htmlBody: '<p>How was the diary?</p>',
+                textBody: 'How was the diary?',
+                confirmationToken: 'feedback-token',
+            } satisfies AdminDiaryFeedbackPreview),
+        ),
     };
 }
 
@@ -441,7 +454,7 @@ describe('Admin account activity preview failures', () => {
 });
 
 describe('Account page diary feedback', () => {
-    it('shows the queued status only after confirming the current user’s feedback email', async () => {
+    it('disables the action after confirming the current user’s feedback email', async () => {
         const { fixture, dialogs } = await createContextAsync();
         const open = (): HTMLButtonElement | undefined =>
             [...host(fixture).querySelectorAll('button')].find(button => button.textContent.includes('Request diary feedback'));
@@ -454,7 +467,37 @@ describe('Account page diary feedback', () => {
         open()?.click();
         fixture.detectChanges();
         expect(dialogs.open).toHaveBeenLastCalledWith(AdminDiaryFeedbackDialogComponent, { size: 'md', data: baseUser.id });
-        expect(host(fixture).textContent).toContain('Feedback email queued');
+        const requested = [...host(fixture).querySelectorAll('button')].find(button => button.textContent.includes('Feedback requested'));
+        expect(requested?.disabled).toBe(true);
+        requested?.click();
+        expect(dialogs.open).toHaveBeenCalledTimes(2);
+    });
+
+    it('disables an existing request when opening the account, including while loading its status', async () => {
+        const preview = new Subject<AdminDiaryFeedbackPreview>();
+        const { fixture, dialogs, usersService } = await createContextAsync(users => {
+            users.getDiaryFeedbackPreview.mockReturnValue(preview);
+        });
+        const action = [...host(fixture).querySelectorAll('button')].find(button => button.textContent.includes('Request diary feedback'));
+        expect(usersService.getDiaryFeedbackPreview).toHaveBeenCalledWith(baseUser.id);
+        expect(action?.disabled).toBe(true);
+
+        preview.next({ status: 'queued' });
+        preview.complete();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(action?.textContent).toContain('Feedback requested');
+        expect(action?.querySelector('fd-ui-icon')?.textContent).toContain('check');
+        expect(action?.disabled).toBe(true);
+        action?.click();
+        expect(dialogs.open).not.toHaveBeenCalled();
+
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('ru', ruCore);
+        await firstValueFrom(translate.use('ru'));
+        fixture.detectChanges();
+        expect(action?.textContent).toContain('Отзыв запрошен');
     });
 
     it('ignores a feedback confirmation for the previous account after navigation', async () => {
@@ -472,7 +515,7 @@ describe('Account page diary feedback', () => {
         await fixture.whenStable();
         fixture.detectChanges();
         expect(host(fixture).textContent).toContain(next.email);
-        expect(host(fixture).textContent).not.toContain('Feedback email queued');
+        expect(host(fixture).textContent).not.toContain('Feedback requested');
     });
 });
 

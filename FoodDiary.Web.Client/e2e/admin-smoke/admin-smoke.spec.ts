@@ -11,7 +11,7 @@ const GUIDANCE_DESKTOP_WIDTH = 1440;
 const GUIDANCE_TIMEOUT_MS = 120_000;
 const FEEDBACK_TOKEN = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 
-test('reviews a localized diary feedback email before confirming and shows the queued state', async ({ page }) => {
+test('reviews a localized diary feedback email and disables the action after confirmation and reload', async ({ page }) => {
     const userId = '00000000-0000-4000-8000-000000000105';
     const recipient = 'feedback-qa@example.com';
     const subject = 'Как вам было начать вести дневник в FoodDiary?';
@@ -81,7 +81,14 @@ test('reviews a localized diary feedback email before confirming and shows the q
     await expect(dialog.getByRole('status')).toHaveText('Feedback email queued');
     expect(confirmations).toBe(1);
     await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
-    await expect(page.getByRole('button', { name: 'Feedback email queued' })).toBeVisible();
+    const requested = page.getByRole('button', { name: 'Feedback requested' });
+    await expect(requested).toBeDisabled();
+    await expect(requested.locator('fd-ui-icon')).toHaveText('check');
+
+    await page.reload();
+    await expect(requested).toBeDisabled();
+    await expect(requested.locator('fd-ui-icon')).toBeVisible();
+    expect(confirmations).toBe(1);
 });
 
 test.describe('admin guidance accessibility', () => {

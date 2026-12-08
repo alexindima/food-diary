@@ -94,10 +94,20 @@ export class AdminUserPageComponent {
         const user = this.user();
         return user !== null && user.isActive && (user.deletedAt === null || user.deletedAt === undefined);
     });
-    protected readonly diaryFeedbackQueuedFor = linkedSignal({
+    private readonly diaryFeedbackStatus = rxResource({
+        params: this.activityRequest,
+        stream: ({ params }) => this.users.getDiaryFeedbackPreview(params.id).pipe(map(preview => preview.status)),
+    });
+    private readonly diaryFeedbackQueuedFor = linkedSignal({
         source: this.accountId,
         computation: (): AdminUser['id'] | null => null,
     });
+    protected readonly diaryFeedbackChecking = computed(() => this.diaryFeedbackStatus.status() === 'loading');
+    protected readonly diaryFeedbackRequested = computed(
+        () =>
+            this.diaryFeedbackQueuedFor() === this.accountId() ||
+            (this.diaryFeedbackStatus.hasValue() && this.diaryFeedbackStatus.value() === 'queued'),
+    );
 
     protected reload(): void {
         this.loadVersion.update(version => version + 1);
@@ -145,6 +155,9 @@ export class AdminUserPageComponent {
     }
 
     protected openDiaryFeedback(user: AdminUser): void {
+        if (this.diaryFeedbackRequested() || this.diaryFeedbackChecking()) {
+            return;
+        }
         this.dialogs
             .open<AdminDiaryFeedbackDialogComponent, AdminUser['id'], boolean>(AdminDiaryFeedbackDialogComponent, {
                 size: 'md',
@@ -153,8 +166,13 @@ export class AdminUserPageComponent {
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(queued => {
-                if (queued === true && this.accountId() === user.id) {
+                if (this.accountId() !== user.id) {
+                    return;
+                }
+                if (queued === true) {
                     this.diaryFeedbackQueuedFor.set(user.id);
+                } else if (queued === undefined) {
+                    this.diaryFeedbackStatus.reload();
                 }
             });
     }

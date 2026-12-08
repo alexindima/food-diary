@@ -34,8 +34,15 @@
         >
             {{ 'ADMIN_NOTIFICATION.TITLE' | translate }}
         </fd-ui-button>
-        <fd-ui-button variant="secondary" (click)="openDiaryFeedback(account)">
-            {{ (diaryFeedbackQueuedFor() === account.id ? 'ADMIN_DIARY_FEEDBACK.QUEUED' : 'ADMIN_DIARY_FEEDBACK.ACTION') | translate }}
+        <fd-ui-button
+            variant="secondary"
+            [disabled]="diaryFeedbackRequested()"
+            [disabledReason]="'ADMIN_DIARY_FEEDBACK.REQUESTED_HINT' | translate"
+            [loading]="diaryFeedbackChecking() && !diaryFeedbackRequested()"
+            [icon]="diaryFeedbackRequested() ? 'check' : undefined"
+            (click)="openDiaryFeedback(account)"
+        >
+            {{ (diaryFeedbackRequested() ? 'ADMIN_DIARY_FEEDBACK.REQUESTED' : 'ADMIN_DIARY_FEEDBACK.ACTION') | translate }}
         </fd-ui-button>
         <fd-ui-button
             variant="secondary"

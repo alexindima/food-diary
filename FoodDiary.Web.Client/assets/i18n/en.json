@@ -2108,6 +2108,8 @@
         "SENDING": "Queueing email",
         "CLOSE": "Close",
         "QUEUED": "Feedback email queued",
+        "REQUESTED": "Feedback requested",
+        "REQUESTED_HINT": "Only one feedback request can be sent per account.",
         "RECIPIENT_UNAVAILABLE": "This account needs to be active and have a confirmed email address.",
         "TEMPLATE_UNAVAILABLE": "There is no active feedback email template in the recipient's language.",
         "PREVIEW_FAILED": "Could not load the email preview.",
