@@ -13,18 +13,23 @@
     min-width: 0;
 }
 
+.fd-ui-week-picker__trigger-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--fd-space-xs);
+}
+
 .fd-ui-week-picker__trigger-copy {
-    display: inline-flex;
-    flex: 1;
+    display: flex;
     flex-direction: column;
     min-width: 0;
     text-align: center;
 
     strong {
-        overflow: hidden;
         color: var(--fd-color-text-strong);
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
+        white-space: normal;
     }
 
     small {

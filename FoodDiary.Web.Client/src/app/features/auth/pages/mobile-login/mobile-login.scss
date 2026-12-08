@@ -9,6 +9,7 @@
 .mobile-login {
     min-height: 100dvh;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     padding: max(var(--fd-space-xl), env(safe-area-inset-top)) var(--fd-space-md) max(var(--fd-space-xl), env(safe-area-inset-bottom));
 }

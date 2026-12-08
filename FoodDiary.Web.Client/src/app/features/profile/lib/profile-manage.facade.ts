@@ -1,3 +1,4 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
@@ -12,6 +13,7 @@ import { TelegramBackupEmailFlowService } from '../../../shared/auth/telegram-ba
 import { TelegramUnlinkFlowService } from '../../../shared/auth/telegram-unlink-flow.service';
 import { TelegramWebAppService } from '../../../shared/auth/telegram-web-app.service';
 import { LocalizationService } from '../../../shared/i18n/localization.service';
+import { getStringProperty } from '../../../shared/lib/unknown-value.utils';
 import type { DietologistRelationship } from '../../../shared/models/dietologist.data';
 import type { UpdateUserDto, User } from '../../../shared/models/user.data';
 import {
@@ -92,7 +94,19 @@ export class ProfileManageFacade {
     }
 
     private async sendMiniAppBackupEmailAsync(address: string, initData: string, sessionChange: Subscription): Promise<void> {
-        await firstValueFrom(this.authService.requestTelegramBackupEmail(address, initData));
+        try {
+            await firstValueFrom(this.authService.requestTelegramBackupEmail(address, initData));
+        } catch (error: unknown) {
+            if (sessionChange.closed || this.destroyRef.destroyed) {
+                return;
+            }
+            if (requiresFreshTelegramProof(error)) {
+                await this.backupEmailFlow.startAsync(address);
+            } else {
+                this.setGlobalError('USER_MANAGE.BACKUP_EMAIL_ERROR');
+            }
+            return;
+        }
         if (sessionChange.closed) {
             return;
         }
@@ -428,6 +442,14 @@ export class ProfileManageFacade {
             this.removingWebPushSubscriptionEndpoint.set(null);
         }
     }
+}
+
+function requiresFreshTelegramProof(error: unknown): boolean {
+    return (
+        error instanceof HttpErrorResponse &&
+        error.status === Number(HttpStatusCode.Unauthorized) &&
+        getStringProperty(error.error, 'error') === 'Authentication.TelegramProofRequired'
+    );
 }
 
 export function hasProfilePassword(user: User | null): boolean {

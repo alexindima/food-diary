@@ -93,6 +93,12 @@
                             }}
                         </p>
                     </div>
+                    <div [hidden]="!consentRequired()">
+                        <fd-ui-button type="button" variant="outline" [loading]="reviewingConsent()" (click)="reviewConsentAsync()">
+                            {{ 'AI_CONSENT.TITLE' | translate }}
+                        </fd-ui-button>
+                        <p role="alert" [hidden]="!consentSaveFailed()">{{ 'USER_MANAGE.UPDATE_ERROR' | translate }}</p>
+                    </div>
                     @if (hasResult() && (productLabel()?.notes ?? nutrition()?.notes); as notes) {
                         <details class="product-ai-dialog__details">
                             <summary class="fd-ui-body-sm">{{ 'PRODUCT_AI_DIALOG.DETAILS' | translate }}</summary>

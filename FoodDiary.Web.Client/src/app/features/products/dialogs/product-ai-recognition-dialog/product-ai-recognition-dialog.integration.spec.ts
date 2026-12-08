@@ -16,6 +16,7 @@ import { FoodRecognitionService } from '../../../../shared/api/food-recognition.
 import type { FoodRecognitionJobHttpResponse } from '../../../../shared/api/sdk/generated/model/food-recognition-job-http-response';
 import { AiFoodFacade } from '../../../../shared/lib/ai-food.facade';
 import { ImageUploadFacade } from '../../../../shared/lib/image-upload.facade';
+import { UserFacade } from '../../../../shared/lib/user.facade';
 import type { FoodNutritionResponse, FoodVisionItem, FoodVisionResponse } from '../../../../shared/models/ai.data';
 import { type FoodRecognitionJob, RECOGNITION_PAGE_SIZE } from '../../../../shared/models/food-recognition.data';
 import { type ImageSelection, imageSelection } from '../../../../shared/models/image-upload.data';
@@ -40,6 +41,63 @@ it('opens with a blank description and waits for a photo when no draft was suppl
     expect(dialog.querySelector('textarea')?.value).toBe('');
     expect(action(dialog, 'PRODUCT_AI_DIALOG.ANALYZE').disabled).toBe(true);
     expect(recognitionCount).toHaveBeenCalledOnce();
+});
+
+it('offers consent after a rejected label request and retries the same photo draft after approval', async () => {
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
+    onTestFinished(() => {
+        vi.unstubAllGlobals();
+    });
+    const first = imageSelection('https://images.example.test/label.jpg', 'label-photo');
+    const second = imageSelection('https://images.example.test/ingredients.jpg', 'ingredients-photo');
+    const analyzeFoodImage = vi
+        .fn<ProductAiRecognitionFacade['analyzeFoodImage']>()
+        .mockReturnValueOnce(
+            throwError(
+                () =>
+                    new HttpErrorResponse({
+                        status: HttpStatusCode.Forbidden,
+                        error: { error: 'Ai.ConsentRequired' },
+                    }),
+            ),
+        )
+        .mockReturnValue(of({ items: [] }));
+    const acceptAiConsent = vi.fn().mockReturnValue(of(undefined));
+    TestBed.configureTestingModule({
+        imports: [ProductAiRecognitionDialogComponent],
+        providers: [
+            provideRouter([]),
+            provideTranslateTesting(),
+            { provide: FD_UI_DIALOG_DATA, useValue: { initialPhotos: [first, second], initialDescription: 'Label' } },
+            { provide: ProductAiRecognitionFacade, useValue: { analyzeFoodImage, recognitionCount: vi.fn().mockReturnValue(of(0)) } },
+            { provide: UserFacade, useValue: { acceptAiConsent } },
+        ],
+    });
+    const fixture = TestBed.createComponent(ProductAiRecognitionDialogComponent);
+    const root = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    action(root, 'PRODUCT_AI_DIALOG.ANALYZE').click();
+    fixture.detectChanges();
+    action(root, 'AI_CONSENT.TITLE', '.product-ai-dialog__guidance button').click();
+    const consent = await vi.waitFor(() => {
+        TestBed.tick();
+        const rendered = document.querySelector<HTMLElement>('fd-ai-consent-dialog');
+        if (rendered === null) {
+            throw new Error('Expected the photo draft consent dialog');
+        }
+        return rendered;
+    });
+    expect(acceptAiConsent).not.toHaveBeenCalled();
+    consent.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
+    TestBed.tick();
+    action(consent, 'AI_CONSENT.ACCEPT', 'button').click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(acceptAiConsent).toHaveBeenCalledOnce();
+    action(root, 'PRODUCT_AI_DIALOG.REANALYZE').click();
+
+    expect(analyzeFoodImage).toHaveBeenCalledTimes(2);
+    expect(analyzeFoodImage.mock.calls[1]).toEqual(analyzeFoodImage.mock.calls[0]);
 });
 
 it('shows label recognition progress and requires confirmation before applying edits and a cover', () => {
@@ -1314,10 +1372,8 @@ function recognitionPhotoUrls(wizard: RecognitionWizard): string[] {
     return Array.from(wizard.host.querySelectorAll<HTMLImageElement>('.recognition-photos__preview img'), preview => preview.src);
 }
 
-function action(dialog: HTMLElement, label: string): HTMLButtonElement {
-    const button = Array.from(dialog.querySelectorAll<HTMLButtonElement>('.product-ai-dialog__footer button')).find(
-        item => item.textContent.trim() === label,
-    );
+function action(dialog: HTMLElement, label: string, selector = '.product-ai-dialog__footer button'): HTMLButtonElement {
+    const button = Array.from(dialog.querySelectorAll<HTMLButtonElement>(selector)).find(item => item.textContent.trim() === label);
     if (button === undefined) {
         throw new Error(`Missing dialog action: ${label}`);
     }

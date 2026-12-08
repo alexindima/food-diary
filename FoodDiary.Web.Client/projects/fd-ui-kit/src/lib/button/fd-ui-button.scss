@@ -72,6 +72,11 @@
     &--full-width {
         width: 100%;
         justify-content: center;
+
+        .fd-ui-button__content,
+        .fd-ui-button__label {
+            min-width: 0;
+        }
     }
 
     &__icon {

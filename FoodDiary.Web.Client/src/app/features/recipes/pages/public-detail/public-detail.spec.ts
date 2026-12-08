@@ -504,6 +504,40 @@ describe('public recipe account actions', () => {
         await waitForAsyncTasksAsync();
         expect(facade.saveAsync).toHaveBeenCalledWith(expect.objectContaining({ id: 'recipe' }));
     });
+});
+
+describe('Public recipe reports', () => {
+    it('opens the recipe report action for a guest and asks for sign-in on the same recipe', async () => {
+        const open = vi.fn();
+        TestBed.overrideProvider(FdUiDialogService, { useValue: { open } });
+        const harness = await RouterTestingHarness.create('/explore/recipe');
+        recipeAction(harness, 'REPORT.TITLE').click();
+        await waitForAsyncTasksAsync();
+        expect(dialog.openAsync).toHaveBeenCalledWith(expect.objectContaining({ returnUrl: '/explore/recipe', mode: 'login' }));
+        expect(open).not.toHaveBeenCalled();
+    });
+    it('opens the report for the original recipe after the guest signs in', async () => {
+        const closed = new Subject<void>();
+        const open = vi.fn().mockReturnValue({ afterClosed: () => of(true), close: vi.fn() });
+        TestBed.overrideProvider(FdUiDialogService, { useValue: { open } });
+        dialog.openAsync.mockResolvedValue({ afterClosed: () => closed });
+        const harness = await RouterTestingHarness.create('/explore/recipe');
+
+        recipeAction(harness, 'REPORT.TITLE').click();
+        await waitForAsyncTasksAsync();
+        authenticated.set(true);
+        closed.next();
+        closed.complete();
+        await vi.dynamicImportSettled();
+
+        expect(open).toHaveBeenCalledExactlyOnceWith(expect.any(Function), {
+            preset: 'form',
+            data: { target: { kind: 'recipe', recipeId: 'recipe' } },
+        });
+    });
+});
+
+describe('Adding a public recipe to the diary', () => {
     it('adds authenticated users directly to the diary', async () => {
         authenticated.set(true);
         const harness = await RouterTestingHarness.create('/explore/recipe');

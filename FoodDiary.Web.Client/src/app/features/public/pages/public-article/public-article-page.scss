@@ -11,8 +11,15 @@
 
     &__intro {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--fd-space-md);
         justify-items: start;
+
+        fd-ui-button {
+            max-width: 100%;
+            --fd-button-white-space: normal;
+            overflow-wrap: anywhere;
+        }
     }
     &__eyebrow {
         color: var(--fd-color-primary-700);
@@ -21,6 +28,7 @@
     h1 {
         margin: 0;
         max-width: 22ch;
+        overflow-wrap: anywhere;
         font-size: var(--fd-landing-seo-title-size);
         line-height: 1.12;
         text-wrap: balance;

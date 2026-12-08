@@ -5,6 +5,7 @@
 
 .public-footer {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--fd-space-lg);
     max-width: var(--fd-landing-container-max-width);
     margin: 0 auto;
@@ -12,6 +13,7 @@
     border-top: var(--fd-border-muted);
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-body-sm-size);
+    overflow-wrap: anywhere;
 
     p {
         margin: var(--fd-space-xs) 0 0;

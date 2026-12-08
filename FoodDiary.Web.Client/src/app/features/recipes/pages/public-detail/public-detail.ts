@@ -10,6 +10,7 @@ import { AuthService } from '../../../../services/auth.service';
 import { recipeCategoryKey } from '../../../../shared/models/recipe-category';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
+import { RecipeReportDialogService } from '../../../explore/contracts/recipe-report';
 import { PublicAuthDialogService } from '../../../public/contracts/auth-dialog';
 import { ShoppingListAddFacade } from '../../../shopping-lists/contracts/shopping-list-add';
 import { PublicRecipeGalleryComponent } from '../../components/public-gallery/public-gallery';
@@ -22,7 +23,7 @@ import { PublicRecipesFacade } from '../../lib/public-recipes.facade';
 import type { PublicRecipe } from '../../models/public-recipe.data';
 import type { PublicRecipePageData } from '../../resolvers/public-recipe.resolver';
 
-type RecipeAction = { recipe: PublicRecipe; kind: 'save' | 'diary' };
+type RecipeAction = { recipe: PublicRecipe; kind: 'save' | 'diary' | 'report' };
 
 @Component({
     selector: 'fd-public-recipe-detail',
@@ -59,6 +60,7 @@ export class PublicRecipeDetailComponent {
     private readonly facade = inject(PublicRecipesFacade);
     private readonly auth = inject(AuthService);
     private readonly authDialog = inject(PublicAuthDialogService);
+    private readonly reportDialog = inject(RecipeReportDialogService);
     private readonly dialogs = inject(FdUiDialogService);
     private readonly browser = inject(BrowserWindowService);
     private readonly translate = inject(TranslateService);
@@ -149,6 +151,10 @@ export class PublicRecipeDetailComponent {
                 return;
             }
             this.actionMessage.set(null);
+            if (kind === 'report') {
+                await this.reportDialog.openAsync(entityId<'recipe'>(recipe.id), this.destroyRef, () => this.isCurrentAction(action));
+                return;
+            }
             if (kind === 'save') {
                 await this.facade.saveAsync(recipe);
             } else {

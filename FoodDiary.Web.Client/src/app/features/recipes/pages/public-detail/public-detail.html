@@ -71,6 +71,15 @@
                                 >{{ 'PUBLIC_RECIPES.SHOW_QR' | translate }}</fd-ui-button
                             >
                         </div>
+                        <fd-ui-button
+                            variant="secondary"
+                            fill="text"
+                            icon="flag"
+                            ariaHasPopup="dialog"
+                            [loading]="busy()"
+                            (click)="actAsync('report')"
+                            >{{ 'REPORT.TITLE' | translate }}</fd-ui-button
+                        >
                     </div>
                     <p role="status" [hidden]="actionMessage() === null">{{ actionMessageKey() | translate }}</p>
                     <a [hidden]="shareUrl() === null" [href]="shareUrl()">{{ shareUrl() }}</a>

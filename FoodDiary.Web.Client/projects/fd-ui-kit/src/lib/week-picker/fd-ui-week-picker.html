@@ -22,18 +22,21 @@
         icon="calendar_today"
         ariaHasPopup="dialog"
         [fullWidth]="true"
+        [stretchContent]="true"
         [ariaLabel]="openCalendarAriaLabel()"
         [ariaExpanded]="isOpen()"
         [ariaControls]="isOpen() ? panelId : null"
         (click)="open()"
     >
-        <span class="fd-ui-week-picker__trigger-copy">
-            <strong>{{ rangeLabel() }}</strong>
-            @if (isCurrentWeek()) {
-                <small>{{ currentWeekLabel() }}</small>
-            }
+        <span class="fd-ui-week-picker__trigger-content">
+            <span class="fd-ui-week-picker__trigger-copy">
+                <strong>{{ rangeLabel() }}</strong>
+                @if (isCurrentWeek()) {
+                    <small>{{ currentWeekLabel() }}</small>
+                }
+            </span>
+            <fd-ui-icon name="expand_more" size="sm" />
         </span>
-        <fd-ui-icon name="expand_more" size="sm" />
     </fd-ui-button>
 
     <fd-ui-button

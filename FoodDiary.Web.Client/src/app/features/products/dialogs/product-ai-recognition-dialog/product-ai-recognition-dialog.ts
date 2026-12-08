@@ -1,19 +1,23 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled as disabledRule, form, FormField } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
+import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
 import { FdUiDialogHeaderDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-header.directive';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
-import { catchError, map, of, type Subscription } from 'rxjs';
+import { catchError, firstValueFrom, map, of, type Subscription } from 'rxjs';
 
+import { AiConsentDialogComponent } from '../../../../components/shared/ai-consent-dialog/ai-consent-dialog';
 import { FoodRecognitionHistoryComponent } from '../../../../components/shared/food-recognition-history/food-recognition-history';
+import { AI_CONSENT_ERROR_KEY } from '../../../../shared/lib/ai-consent-error.utils';
 import { getAiTrialQuotaErrorKey } from '../../../../shared/lib/ai-quota-error.utils';
+import { UserFacade } from '../../../../shared/lib/user.facade';
 import type { FoodNutritionResponse, FoodVisionItem, FoodVisionResponse, ProductLabel } from '../../../../shared/models/ai.data';
 import type { FoodRecognitionJob } from '../../../../shared/models/food-recognition.data';
 import type { ImageSelection } from '../../../../shared/models/image-upload.data';
@@ -61,6 +65,8 @@ export class ProductAiRecognitionDialogComponent {
         optional: true,
     });
     private readonly productAiRecognitionFacade = inject(ProductAiRecognitionFacade);
+    private readonly dialogs = inject(FdUiDialogService);
+    private readonly user = inject(UserFacade);
     private readonly destroyRef = inject(DestroyRef);
     private analysisSubscription: Subscription | null = null;
     private nutritionSubscription: Subscription | null = null;
@@ -70,6 +76,9 @@ export class ProductAiRecognitionDialogComponent {
     protected readonly isNutritionLoading = signal(false);
     protected readonly hasAnalyzed = signal(false);
     protected readonly errorKey = signal<string | null>(null);
+    protected readonly consentRequired = computed(() => this.errorKey() === AI_CONSENT_ERROR_KEY);
+    protected readonly reviewingConsent = signal(false);
+    protected readonly consentSaveFailed = signal(false);
     protected readonly nutritionErrorKey = signal<string | null>(null);
     protected readonly useAsCover = signal(false);
     protected readonly replacementAccepted = signal(false);
@@ -198,6 +207,40 @@ export class ProductAiRecognitionDialogComponent {
 
     protected startAnalysis(): void {
         this.runAnalysisFlow();
+    }
+
+    protected async reviewConsentAsync(): Promise<void> {
+        if (this.reviewingConsent()) {
+            return;
+        }
+        this.reviewingConsent.set(true);
+        this.consentSaveFailed.set(false);
+        try {
+            await this.requestConsentAsync();
+        } catch {
+            if (!this.destroyRef.destroyed) {
+                this.consentSaveFailed.set(true);
+            }
+        } finally {
+            this.reviewingConsent.set(false);
+        }
+    }
+
+    private async requestConsentAsync(): Promise<void> {
+        const dialog = this.dialogs.open<AiConsentDialogComponent, never, boolean>(AiConsentDialogComponent, {
+            size: 'lg',
+            disableClose: true,
+        });
+        const unregister = this.destroyRef.onDestroy(() => {
+            dialog.close();
+        });
+        const accepted = await firstValueFrom(dialog.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)), {
+            defaultValue: false,
+        }).finally(unregister);
+        if (accepted === true && !this.destroyRef.destroyed) {
+            await firstValueFrom(this.user.acceptAiConsent().pipe(takeUntilDestroyed(this.destroyRef)));
+            this.errorKey.set(null);
+        }
     }
 
     protected refineRecognition(): void {

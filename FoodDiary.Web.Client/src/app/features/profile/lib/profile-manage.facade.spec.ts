@@ -265,6 +265,22 @@ describe('ProfileManageFacade backup email', () => {
         expect(facade.globalError()).toBeNull();
     });
 
+    it('offers fresh Telegram authorization when the current Mini App proof was already used for sign-in', async () => {
+        facade.user.set({ ...user, email: null, hasTelegramIdentity: true });
+        const usedProof = new HttpErrorResponse({
+            status: HttpStatusCode.Unauthorized,
+            error: { error: 'Authentication.TelegramProofRequired' },
+        });
+        authService.requestTelegramBackupEmail.mockReturnValueOnce(throwError(() => usedProof));
+
+        await facade.requestBackupEmailAsync('backup@example.com');
+
+        expect(authService.requestTelegramBackupEmail).toHaveBeenCalledOnce();
+        expect(backupEmailFlow.startAsync).toHaveBeenCalledExactlyOnceWith('backup@example.com');
+        expect(facade.backupEmailSentTo()).toBeNull();
+        expect(facade.globalError()).toBeNull();
+    });
+
     it('reports a failed backup email request without claiming delivery', async () => {
         facade.user.set({ ...user, email: null, hasTelegramIdentity: true });
         authService.requestTelegramBackupEmail.mockReturnValue(throwError(() => new Error('expired proof')));

@@ -55,6 +55,7 @@ a.active {
         display: block;
     }
     .public-navigation {
+        flex-wrap: wrap;
         gap: var(--fd-space-xxs);
     }
 }
