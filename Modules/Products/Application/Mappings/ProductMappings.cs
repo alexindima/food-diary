@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Products.FoodQuality.ValueObjects;
 using FoodDiary.Modules.Products.Application.Models;
 using FoodDiary.Modules.Products.Domain.Entities;
+using FoodDiary.Modules.Products.Application.Common;
 
 namespace FoodDiary.Modules.Products.Application.Mappings;
 
@@ -41,7 +42,7 @@ public static class ProductMappings {
             product.UsdaFdcId,
             isFavorite,
             favoriteProductId
-        ) { Images = GetImages(product) };
+        ) { Images = GetImages(product) }.WithRevision();
     }
     private static IReadOnlyList<ProductImageModel> GetImages(Product product) {
         if (product.Images.Count > 0) {

@@ -28,4 +28,5 @@ public sealed record UpdateProductHttpRequest(
     double? AlcoholPerBase,
     string? Visibility) {
     public IReadOnlyList<Guid>? ImageAssetIds { get; init; }
+    public string? ExpectedRevision { get; init; }
 }

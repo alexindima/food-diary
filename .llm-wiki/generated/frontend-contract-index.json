@@ -3,12 +3,12 @@
   "summary": {
     "components": 530,
     "componentsWithoutDirectSpecs": 131,
-    "inputs": 1928,
+    "inputs": 1929,
     "outputs": 580,
-    "apiCalls": 337,
+    "apiCalls": 338,
     "templatesWithTranslations": 393,
-    "translationKeys": 2525,
-    "consumerEdges": 1392,
+    "translationKeys": 2527,
+    "consumerEdges": 1394,
     "consumedComponents": 334,
     "unconsumedComponents": 195
   },
@@ -1126,6 +1126,11 @@
           "name": "hiddenRecipients",
           "type": "readonly IncomingMailbox[]",
           "required": true
+        },
+        {
+          "name": "unreadSummary",
+          "type": "AdminMailInboxUnreadCounts | null",
+          "required": false
         }
       ],
       "outputs": [
@@ -19925,9 +19930,21 @@
       "feature": "admin-mail-inbox",
       "method": "GET",
       "responseType": null,
+      "urlExpression": "/api/v{version}/admin/mail-inbox/messages/unread-summary",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/api/admin-mail-inbox.service.ts",
+      "line": 30,
+      "publicMethod": "getUnreadSummary",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/mail-inbox/messages`",
+      "resolvedUrlExpression": "/api/v{version}/admin/mail-inbox/messages/unread-summary"
+    },
+    {
+      "feature": "admin-mail-inbox",
+      "method": "GET",
+      "responseType": null,
       "urlExpression": "/api/v{version}/admin/mail-inbox/messages/page",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/api/admin-mail-inbox.service.ts",
-      "line": 46,
+      "line": 57,
       "publicMethod": "getMessagePage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/mail-inbox/messages`",
@@ -19939,7 +19956,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/mail-inbox/messages",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/api/admin-mail-inbox.service.ts",
-      "line": 67,
+      "line": 78,
       "publicMethod": "getMessages",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/mail-inbox/messages`",
@@ -19951,7 +19968,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/mail-inbox/messages/{id}",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/api/admin-mail-inbox.service.ts",
-      "line": 73,
+      "line": 84,
       "publicMethod": "getMessage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/mail-inbox/messages`",
@@ -19963,7 +19980,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/mail-inbox/messages/{id}/read",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/api/admin-mail-inbox.service.ts",
-      "line": 79,
+      "line": 90,
       "publicMethod": "markMessageRead",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/mail-inbox/messages`",
@@ -20441,18 +20458,6 @@
       "feature": "auth",
       "method": "POST",
       "responseType": null,
-      "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin",
-      "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
-      "line": 41,
-      "publicMethod": "beginMiniApp",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
-      "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin"
-    },
-    {
-      "feature": "auth",
-      "method": "POST",
-      "responseType": null,
       "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link",
       "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
       "line": 41,
@@ -20460,6 +20465,18 @@
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
       "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link"
+    },
+    {
+      "feature": "auth",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
+      "line": 41,
+      "publicMethod": "beginMiniApp",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
+      "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin"
     },
     {
       "feature": "auth",
@@ -21091,7 +21108,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/fasting/current/skip-day",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/api/fasting.service.ts",
-      "line": 69,
+      "line": 71,
       "publicMethod": "skipCyclicDay",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.fasting",
@@ -21103,7 +21120,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/fasting/current/postpone-day",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/api/fasting.service.ts",
-      "line": 76,
+      "line": 78,
       "publicMethod": "postponeCyclicDay",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.fasting",
@@ -21115,7 +21132,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/fasting/overview",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/api/fasting.service.ts",
-      "line": 83,
+      "line": 85,
       "publicMethod": "getOverview",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.fasting",
@@ -21127,7 +21144,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/fasting/history",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/api/fasting.service.ts",
-      "line": 94,
+      "line": 96,
       "publicMethod": "getHistory",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.fasting",
@@ -23990,7 +24007,8 @@
         "ADMIN_MAIL_INBOX.MAILBOX_PREFERENCES",
         "ADMIN_MAIL_INBOX.MAILBOX_PREFERENCES_HINT",
         "ADMIN_MAIL_INBOX.MAIN_INBOX",
-        "ADMIN_MAIL_INBOX.RECIPIENT_VIEWS"
+        "ADMIN_MAIL_INBOX.RECIPIENT_VIEWS",
+        "ADMIN_MAIL_INBOX.UNREAD_COUNT"
       ]
     },
     {
@@ -24501,6 +24519,7 @@
       "keys": [
         "ADMIN_COMMON.BACK",
         "ADMIN_COMMON.LOADING",
+        "ADMIN_DIARY_FEEDBACK.REQUESTED_HINT",
         "ADMIN_NAV.AI",
         "ADMIN_NAV.AUDIT",
         "ADMIN_NAV.BILLING",
@@ -29410,7 +29429,8 @@
       "occurrences": 1,
       "inputsUsed": [
         "hiddenRecipients",
-        "recipient"
+        "recipient",
+        "unreadSummary"
       ],
       "outputsHandled": [
         "recipientSelected",
@@ -32554,6 +32574,7 @@
       "occurrences": 3,
       "inputsUsed": [
         "ariaExpanded",
+        "ariaLabel",
         "ariaPressed",
         "size",
         "variant"
@@ -32920,6 +32941,8 @@
       "inputsUsed": [
         "disabled",
         "disabledReason",
+        "icon",
+        "loading",
         "variant"
       ],
       "outputsHandled": []
@@ -44762,6 +44785,16 @@
       "component": "FdUiStatusBadgeComponent",
       "selector": "fd-ui-status-badge",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/status-badge/fd-ui-status-badge.ts",
+      "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/tabs/fd-ui-tabs.html",
+      "occurrences": 2,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiStatusBadgeComponent",
+      "selector": "fd-ui-status-badge",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/status-badge/fd-ui-status-badge.ts",
       "consumerFeature": "admin-bugs",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-bugs/components/admin-audit-status.html",
       "occurrences": 1,
@@ -44780,6 +44813,16 @@
       "inputsUsed": [
         "tone"
       ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiStatusBadgeComponent",
+      "selector": "fd-ui-status-badge",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/status-badge/fd-ui-status-badge.ts",
+      "consumerFeature": "admin-mail-inbox",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mailbox-views.html",
+      "occurrences": 2,
+      "inputsUsed": [],
       "outputsHandled": []
     },
     {

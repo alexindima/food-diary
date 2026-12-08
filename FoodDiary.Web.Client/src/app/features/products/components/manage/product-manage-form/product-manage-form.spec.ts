@@ -166,10 +166,15 @@ describe('Product editor pending save', () => {
     it.each([
         [HttpStatusCode.Unauthorized, 'FORM_ERRORS.UNAUTHORIZED'],
         [HttpStatusCode.BadRequest, 'FORM_ERRORS.INVALID_DATA'],
+        [HttpStatusCode.Conflict, 'PRODUCT_MANAGE.REVISION_CONFLICT'],
     ])('shows the save error for HTTP %s and clears it after editing', async (status, errorKey) => {
         const { el, fixture, productManageFacade } = await setupComponentAsync();
         fixture.componentRef.setInput('product', PRODUCT);
-        productManageFacade.submitProductAsync.mockResolvedValueOnce({ product: null, error: new HttpErrorResponse({ status }) });
+        const response = status === HttpStatusCode.Conflict ? { error: 'Product.RevisionConflict' } : null;
+        productManageFacade.submitProductAsync.mockResolvedValueOnce({
+            product: null,
+            error: new HttpErrorResponse({ status, error: response }),
+        });
         fixture.detectChanges();
 
         el.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();

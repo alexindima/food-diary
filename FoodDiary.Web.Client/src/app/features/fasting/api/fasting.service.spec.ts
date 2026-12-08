@@ -268,12 +268,13 @@ describe('FastingService current session', () => {
             checkInNotes: 'steady',
         };
 
-        service.updateCheckIn(payload).subscribe(result => {
+        service.updateCheckIn(payload, SESSION_RESPONSE.id).subscribe(result => {
             expect(result).toEqual(SESSION_RESPONSE);
         });
 
-        const req = httpMock.expectOne(`${BASE_URL}/current/check-in`);
+        const req = httpMock.expectOne(request => request.url === `${BASE_URL}/current/check-in`);
         expect(req.request.method).toBe('PUT');
+        expect(req.request.params.get('expectedSessionId')).toBe(SESSION_RESPONSE.id);
         expect(req.request.body).toEqual(payload);
         req.flush(SESSION_RESPONSE);
     });
@@ -310,7 +311,7 @@ describe('FastingService session lifecycle operations', () => {
     it.each([
         {
             action: 'end the fast',
-            perform: (): Observable<FastingSession> => service.end(),
+            perform: (): Observable<FastingSession> => service.end(SESSION_RESPONSE.id),
             path: 'end',
             body: null,
             session: { endedAtUtc: utcInstant('2026-04-12T22:00:00Z'), isCompleted: true, status: 'Completed' },
@@ -345,7 +346,10 @@ describe('FastingService session lifecycle operations', () => {
         },
     ] as const)('uses the returned session when asked to $action', async ({ perform, path, body, session }) => {
         const result = firstValueFrom(perform());
-        const request = httpMock.expectOne({ method: 'PUT', url: `${BASE_URL}/${path}` });
+        const request = httpMock.expectOne(candidate => candidate.method === 'PUT' && candidate.url === `${BASE_URL}/${path}`);
+        if (path === 'end') {
+            expect(request.request.params.get('expectedSessionId')).toBe(SESSION_RESPONSE.id);
+        }
         expect(request.request.body).toEqual(body);
 
         const response = { ...SESSION_RESPONSE, ...session };
@@ -359,19 +363,22 @@ describe('FastingService session lifecycle operations', () => {
             (): Observable<FastingSession> =>
                 service.start(intermittentFastingStart('Fast16Eat8', fastingDailyWindow(INTERMITTENT_FAST_HOURS))),
         ],
-        ['end', (): Observable<FastingSession> => service.end()],
+        ['end', (): Observable<FastingSession> => service.end(SESSION_RESPONSE.id)],
         ['current/duration', (): Observable<FastingSession> => service.extend({ additionalHours: EXTENSION_HOURS })],
         ['current/duration/reduce', (): Observable<FastingSession> => service.reduceTarget({ reducedHours: 1 })],
         [
             'current/check-in',
-            (): Observable<FastingSession> => service.updateCheckIn({ hungerLevel: 2, energyLevel: 2, moodLevel: 2, symptoms: [] }),
+            (): Observable<FastingSession> =>
+                service.updateCheckIn({ hungerLevel: 2, energyLevel: 2, moodLevel: 2, symptoms: [] }, SESSION_RESPONSE.id),
         ],
         ['current/skip-day', (): Observable<FastingSession> => service.skipCyclicDay()],
         ['current/postpone-day', (): Observable<FastingSession> => service.postponeCyclicDay()],
     ] as const)('preserves the conflict response for %s so the UI can handle a rejected operation', async (path, perform) => {
         const error = { detail: 'Session changed before the operation completed.' };
         const result = expect(firstValueFrom(perform())).rejects.toMatchObject({ status: HttpStatusCode.Conflict, error });
-        httpMock.expectOne(`${BASE_URL}/${path}`).flush(error, { status: HttpStatusCode.Conflict, statusText: 'Conflict' });
+        httpMock
+            .expectOne(candidate => candidate.url === `${BASE_URL}/${path}`)
+            .flush(error, { status: HttpStatusCode.Conflict, statusText: 'Conflict' });
         await result;
     });
 });

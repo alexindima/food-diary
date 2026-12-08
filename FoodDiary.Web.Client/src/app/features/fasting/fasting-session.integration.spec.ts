@@ -1,5 +1,5 @@
 import { registerLocaleData } from '@angular/common';
-import { provideHttpClient } from '@angular/common/http';
+import { type HttpRequest, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import localeRu from '@angular/common/locales/ru';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
@@ -545,7 +545,7 @@ describe('Fasting check-in ownership after ending', () => {
 
         saveAndDismissFastingCheckIn(harness);
         expect(saving.observed).toBe(true);
-        expect(api.updateCheckIn).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ checkInNotes: SAVED_NOTE }));
+        expect(api.updateCheckIn).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ checkInNotes: SAVED_NOTE }), session.id);
         confirmFastingEnd(harness);
         expect(ending.observed).toBe(true);
         ending.next(ended);
@@ -672,6 +672,7 @@ describe('Mounted fasting check-in translations', () => {
         getButton(dialog, 'FASTING.CHECK_IN.SAVE').click();
         expect(api.updateCheckIn).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ hungerLevel: 4, symptoms: ['headache'], checkInNotes: SAVED_NOTE }),
+            session.id,
         );
     });
 });
@@ -708,7 +709,10 @@ describe('Recording another check-in from the fasting route', () => {
         getButton(dialog, 'FASTING.CHECK_IN.SAVE').click();
         redraw(harness);
 
-        expect(api.updateCheckIn).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ symptoms: [], checkInNotes: null }));
+        expect(api.updateCheckIn).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ symptoms: [], checkInNotes: null }),
+            session.id,
+        );
         expect(reportEvent).toHaveBeenCalledWith('check-in.saved', expect.objectContaining({ hadNotes: false, symptomsCount: 0 }));
         expect(document.querySelector('fd-fasting-check-in-dialog')).toBeNull();
         const reopened = openFastingCheckIn(harness);
@@ -964,9 +968,10 @@ describe('Visible fasting End controls during an overview refresh', () => {
         const { harness, api } = await renderFastingAsync(session);
         const transport = TestBed.runInInjectionContext(() => new FastingService());
         const http = TestBed.inject(HttpTestingController);
-        const request = { method: 'PUT', url: `${environment.apiUrls.fasting}/end` };
+        const request = (candidate: HttpRequest<unknown>): boolean =>
+            candidate.method === 'PUT' && candidate.url === `${environment.apiUrls.fasting}/end`;
         const overview = new Subject<FastingOverview>();
-        api.end.mockImplementation(() => transport.end());
+        api.end.mockImplementation(expectedSessionId => transport.end(expectedSessionId));
         api.updateCheckIn.mockReturnValueOnce(of({ ...session, checkInAtUtc: utcInstant(FIXTURE_TIME), checkInNotes: SAVED_NOTE }));
         api.getOverviewStrict.mockReturnValueOnce(overview);
 
@@ -1013,14 +1018,11 @@ describe('Visible fasting End controls during an overview refresh', () => {
             expect(confirmation.textContent).toContain('FASTING.STOP_CYCLE_CONFIRM_MESSAGE');
             getButton(confirmation, 'FASTING.STOP_CYCLE').click();
             redraw(harness);
-            const endedReplacement = {
-                ...replacement,
-                endedAtUtc: utcInstant(FIXTURE_TIME),
-                status: 'Completed',
-                isCompleted: true,
-            } satisfies FastingSession;
+            const endedReplacement = { ...replacement, endedAtUtc: ended.endedAtUtc, status: ended.status, isCompleted: true };
             api.getOverviewStrict.mockReturnValue(of(makeOverview(null, [endedReplacement, ended])));
-            http.expectOne(request).flush(endedReplacement);
+            const ending = http.expectOne(request);
+            expect(ending.request.params.get('expectedSessionId')).toBe(replacement.id);
+            ending.flush(endedReplacement);
             redraw(harness);
             if (management !== null) {
                 expect(management.isConnected).toBe(false);

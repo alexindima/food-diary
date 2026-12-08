@@ -1,5 +1,6 @@
 using FoodDiary.Modules.Products.Contracts.Models;
 using FoodDiary.Modules.Products.Application.Models;
+using FoodDiary.Modules.Products.Application.Common;
 
 namespace FoodDiary.Modules.Products.Application.Mappings;
 
@@ -8,7 +9,7 @@ public static class ProductOverviewReadMappings {
         this ProductOverviewReadItem product,
         bool isFavorite = false,
         Guid? favoriteProductId = null) =>
-        new(
+        new ProductModel(
             product.Id.Value,
             product.Barcode,
             product.Name,
@@ -39,5 +40,5 @@ public static class ProductOverviewReadMappings {
             favoriteProductId) {
             Images = product.Images.Select(image => new ProductImageModel(image.ImageAssetId, image.ImageUrl)).ToList(),
             UsdaEnglishName = product.UsdaEnglishName,
-        };
+        }.WithRevision();
 }

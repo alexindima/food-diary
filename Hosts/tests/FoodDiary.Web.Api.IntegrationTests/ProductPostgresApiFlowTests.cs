@@ -16,6 +16,39 @@ public sealed class ProductPostgresApiFlowTests(PostgresApiWebApplicationFactory
         PropertyNameCaseInsensitive = true,
     };
 
+    [RequiresDockerFact]
+    public async Task StaleProductUpdate_PreservesTheFirstEditorsChanges() {
+        using HttpClient client = factory.CreateClient();
+        string session = await RegisterAndGetBrowserSessionAsync(client);
+        AuthenticationResponseCookies.ApplyBrowserSession(client, session);
+        Guid id = await CreateProductAsync(client, "Product revision fixture");
+        string path = $"/api/v1/products/{id}";
+        JsonElement original = await client.GetFromJsonAsync<JsonElement>(path);
+        string? originalRevision = original.GetProperty("revision").GetString();
+        Assert.NotNull(originalRevision);
+
+        using HttpResponseMessage first = await client.PatchAsJsonAsync(path, new {
+            brand = "First tab",
+            caloriesPerBase = 240,
+            expectedRevision = originalRevision,
+        });
+        await AssertStatusCodeAsync(HttpStatusCode.OK, first);
+        using HttpResponseMessage stale = await client.PatchAsJsonAsync(path, new {
+            description = "Second tab",
+            clearBrand = true,
+            caloriesPerBase = 120,
+            expectedRevision = originalRevision,
+        });
+        await AssertStatusCodeAsync(HttpStatusCode.Conflict, stale);
+
+        JsonElement current = await client.GetFromJsonAsync<JsonElement>(path);
+        Assert.Multiple(
+            () => Assert.Equal("First tab", current.GetProperty("brand").GetString()),
+            () => Assert.Equal(240d, current.GetProperty("caloriesPerBase").GetDouble()),
+            () => Assert.Null(current.GetProperty("description").GetString()),
+            () => Assert.NotEqual(originalRevision, current.GetProperty("revision").GetString(), StringComparer.Ordinal));
+    }
+
     [RequiresDockerTheory]
     [MemberData(nameof(ProductCreateUpdateReadCases))]
     public async Task CreateUpdateReadProduct_PersistsRepresentativePayloadsAgainstPostgres(ProductCreateUpdateReadCase testCase) {

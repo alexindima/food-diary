@@ -27,6 +27,7 @@ export interface UpdateProductHttpRequest {
     comment?: string | null;
     defaultPortionAmount?: number | null;
     description?: string | null;
+    expectedRevision?: string | null;
     fatsPerBase?: number | null;
     fiberPerBase?: number | null;
     imageAssetId?: string | null;

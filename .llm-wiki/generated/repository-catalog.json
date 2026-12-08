@@ -20,7 +20,7 @@
     "extractedApplicationModules": 34,
     "backendBusinessModules": 34,
     "controllers": 118,
-    "endpoints": 395,
+    "endpoints": 397,
     "agentGuides": 298,
     "documentationPages": 255
   },
@@ -15475,23 +15475,28 @@
         "endpoints": [
           {
             "verb": "GET",
+            "route": "/api/v{version:apiVersion}/admin/mail-inbox/messages/unread-summary",
+            "line": 22
+          },
+          {
+            "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/mail-inbox/messages/page",
-            "line": 21
+            "line": 30
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/mail-inbox/messages",
-            "line": 28
+            "line": 37
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/mail-inbox/messages/{id:guid}",
-            "line": 34
+            "line": 43
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/admin/mail-inbox/messages/{id:guid}/read",
-            "line": 40
+            "line": 49
           }
         ]
       },
@@ -16353,27 +16358,27 @@
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/duration",
-            "line": 29
+            "line": 30
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/duration/reduce",
-            "line": 36
+            "line": 37
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/check-in",
-            "line": 43
+            "line": 44
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/skip-day",
-            "line": 50
+            "line": 53
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/fasting/current/postpone-day",
-            "line": 57
+            "line": 60
           }
         ]
       },
@@ -17856,23 +17861,28 @@
         "endpoints": [
           {
             "verb": "GET",
+            "route": "/api/mail-inbox/messages/unread-summary",
+            "line": 26
+          },
+          {
+            "verb": "GET",
             "route": "/api/mail-inbox/messages/page",
-            "line": 25
+            "line": 39
           },
           {
             "verb": "GET",
             "route": "/api/mail-inbox/messages",
-            "line": 37
+            "line": 51
           },
           {
             "verb": "GET",
             "route": "/api/mail-inbox/messages/{id:guid}",
-            "line": 51
+            "line": 65
           },
           {
             "verb": "POST",
             "route": "/api/mail-inbox/messages/{id:guid}/read",
-            "line": 65
+            "line": 79
           }
         ]
       },

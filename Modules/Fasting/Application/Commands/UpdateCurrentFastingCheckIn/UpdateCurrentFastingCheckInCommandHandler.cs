@@ -31,6 +31,9 @@ public sealed class UpdateCurrentFastingCheckInCommandHandler(
         if (current is null) {
             return Result.Failure<FastingSessionModel>(FastingErrors.NoActiveSession);
         }
+        if (command.ExpectedSessionId is { } expectedSessionId && current.Id.Value != expectedSessionId) {
+            return Result.Failure<FastingSessionModel>(FastingErrors.SessionChanged);
+        }
 
         FastingCheckIn checkIn;
         try {

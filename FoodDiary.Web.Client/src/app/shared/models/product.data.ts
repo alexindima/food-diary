@@ -33,6 +33,7 @@ export type Product = {
     usdaFdcId?: number | null;
     isFavorite?: boolean;
     favoriteProductId?: FavoriteProductId | null;
+    revision?: string | null;
 };
 
 export type ProductSearchSuggestionSource = 'openFoodFacts' | 'usda';
@@ -76,6 +77,7 @@ export type CreateProductRequest = {
 };
 
 export type UpdateProductRequest = {
+    expectedRevision?: string;
     clearBarcode?: boolean;
     clearBrand?: boolean;
     clearCategory?: boolean;

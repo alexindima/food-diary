@@ -138,6 +138,14 @@ beforeEach(() => {
 });
 
 describe('ProductManageFacade partial-save retry', () => {
+    it('sends the revision from the product loaded by the editor', async () => {
+        const revision = 'opened-product-revision';
+
+        await facade.submitProductAsync({ ...product, revision }, request, true);
+
+        expect(productService.update).toHaveBeenCalledExactlyOnceWith(product.id, expect.objectContaining({ expectedRevision: revision }));
+    });
+
     it('updates the created product with current values when post-save synchronization is retried', async () => {
         const syncError = new HttpErrorResponse({ status: HttpStatusCode.ServiceUnavailable });
         const afterSave = vi
@@ -187,12 +195,21 @@ describe('ProductManageFacade partial-save retry', () => {
             .mockRejectedValueOnce(new Error('Sync unavailable'))
             .mockResolvedValue(void 0);
 
-        await facade.submitProductAsync(product, request, false, afterSave);
-        await facade.submitProductAsync(product, request, false, afterSave);
+        const opened = { ...product, revision: 'opened-revision' };
+        const saved = { ...product, revision: 'saved-revision' };
+        productService.update.mockReturnValueOnce(of(saved));
+
+        await facade.submitProductAsync(opened, request, false, afterSave);
+        await facade.submitProductAsync(opened, request, false, afterSave);
 
         expect(productService.create).not.toHaveBeenCalled();
         expect(productService.update).toHaveBeenCalledTimes(2);
-        expect(productService.update.mock.calls.every(([id]) => id === product.id)).toBe(true);
+        expect(productService.update).toHaveBeenNthCalledWith(
+            1,
+            product.id,
+            expect.objectContaining({ expectedRevision: opened.revision }),
+        );
+        expect(productService.update).toHaveBeenNthCalledWith(2, product.id, expect.objectContaining({ expectedRevision: saved.revision }));
     });
 });
 

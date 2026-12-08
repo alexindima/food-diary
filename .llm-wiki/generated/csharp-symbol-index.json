@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5040,
-    "symbols": 5014,
+    "sourceFiles": 5052,
+    "symbols": 5026,
     "interfaceImplementationLinks": 229,
     "dependencyInjectionRegistrations": 81,
     "kinds": {
-      "class": 2584,
+      "class": 2589,
       "enum": 83,
       "interface": 449,
-      "record": 1739,
+      "record": 1746,
       "record class": 5,
       "record struct": 144,
       "struct": 1,
@@ -35,16 +35,16 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2130,
-      "Query": 326,
-      "QueryHandler": 239,
+      "Other": 2133,
+      "Query": 328,
+      "QueryHandler": 241,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
       "Request": 191,
-      "Response": 288,
+      "Response": 291,
       "Service": 183,
-      "Validator": 240,
+      "Validator": 242,
       "ValueObject": 183,
       "WriteRepository": 47
     }
@@ -3313,6 +3313,13 @@
       "line": 2
     },
     {
+      "name": "AdminMailInboxUnreadSummaryModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminMailInboxUnreadSummaryModel.cs",
+      "line": 2
+    },
+    {
       "name": "AdminMcpOperationReadModel",
       "kind": "record",
       "role": "Other",
@@ -4552,6 +4559,27 @@
       "line": 4
     },
     {
+      "name": "GetAdminMailInboxUnreadSummaryQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Admin/Application/Queries/GetAdminMailInboxUnreadSummary/GetAdminMailInboxUnreadSummaryQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetAdminMailInboxUnreadSummaryQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminMailInboxUnreadSummary/GetAdminMailInboxUnreadSummaryQueryHandler.cs",
+      "line": 7
+    },
+    {
+      "name": "GetAdminMailInboxUnreadSummaryQueryValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/Admin/Application/Queries/GetAdminMailInboxUnreadSummary/GetAdminMailInboxUnreadSummaryQueryValidator.cs",
+      "line": 4
+    },
+    {
       "name": "GetAdminMcpAccountSupportQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -5333,7 +5361,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Admin/Presentation/Controllers/AdminMailInboxController.cs",
-      "line": 20
+      "line": 21
     },
     {
       "name": "AdminModerationController",
@@ -6222,6 +6250,13 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/Admin/Presentation/Responses/AdminMailInboxMessageSummaryHttpResponse.cs",
+      "line": 2
+    },
+    {
+      "name": "AdminMailInboxUnreadSummaryHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Admin/Presentation/Responses/AdminMailInboxUnreadSummaryHttpResponse.cs",
       "line": 2
     },
     {
@@ -24572,6 +24607,13 @@
       "line": 5
     },
     {
+      "name": "ProductRevision",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Products/Application/Common/ProductRevision.cs",
+      "line": 7
+    },
+    {
       "name": "DependencyInjection",
       "kind": "class",
       "role": "Other",
@@ -24583,14 +24625,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Products/Application/Mappings/ProductMappings.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "ProductOverviewReadMappings",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Products/Application/Mappings/ProductOverviewReadMappings.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "CatalogProductImportResult",
@@ -31929,6 +31971,13 @@
       "line": 2
     },
     {
+      "name": "InboundMailUnreadSummary",
+      "kind": "record",
+      "role": "Other",
+      "path": "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Models/InboundMailUnreadSummary.cs",
+      "line": 2
+    },
+    {
       "name": "GetInboundMailMessageDetailsQuery",
       "kind": "record",
       "role": "Query",
@@ -31982,6 +32031,27 @@
       "kind": "class",
       "role": "Validator",
       "path": "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailMessages/GetInboundMailMessagesQueryValidator.cs",
+      "line": 4
+    },
+    {
+      "name": "GetInboundMailUnreadSummaryQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailUnreadSummary/GetInboundMailUnreadSummaryQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetInboundMailUnreadSummaryQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailUnreadSummary/GetInboundMailUnreadSummaryQueryHandler.cs",
+      "line": 7
+    },
+    {
+      "name": "GetInboundMailUnreadSummaryQueryValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailUnreadSummary/GetInboundMailUnreadSummaryQueryValidator.cs",
       "line": 4
     },
     {
@@ -32080,6 +32150,13 @@
       "kind": "record",
       "role": "Response",
       "path": "Services/MailInbox/FoodDiary.MailInbox.Client/Models/InboundMailMessageSummaryResponse.cs",
+      "line": 2
+    },
+    {
+      "name": "InboundMailUnreadSummaryResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Services/MailInbox/FoodDiary.MailInbox.Client/Models/InboundMailUnreadSummaryResponse.cs",
       "line": 2
     },
     {
@@ -32430,7 +32507,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Messages/MailInboxMessagesController.cs",
-      "line": 22
+      "line": 23
     },
     {
       "name": "InboundMailHttpMappings",
@@ -32486,6 +32563,13 @@
       "kind": "record",
       "role": "Response",
       "path": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Messages/Responses/InboundMailMessageSummaryHttpResponse.cs",
+      "line": 2
+    },
+    {
+      "name": "InboundMailUnreadSummaryHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Messages/Responses/InboundMailUnreadSummaryHttpResponse.cs",
       "line": 2
     },
     {

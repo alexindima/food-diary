@@ -4,4 +4,4 @@ using FoodDiary.Modules.Fasting.Contracts.Read.Models;
 
 namespace FoodDiary.Modules.Fasting.Application.Commands.EndFasting;
 
-public record EndFastingCommand(Guid? UserId) : ICommand<Result<FastingSessionModel>>, IUserRequest;
+public record EndFastingCommand(Guid? UserId, Guid? ExpectedSessionId = null) : ICommand<Result<FastingSessionModel>>, IUserRequest;

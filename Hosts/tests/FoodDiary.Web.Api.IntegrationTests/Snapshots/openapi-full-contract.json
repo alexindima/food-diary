@@ -12833,6 +12833,7 @@
             "401",
             "403",
             "404",
+            "409",
             "413",
             "500"
           ],
@@ -12854,6 +12855,15 @@
               "MediaType": "text/plain",
               "Reference": "#/components/schemas/FastingSessionHttpResponse",
               "Nullable": false
+            }
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedSessionId",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "uuid"
             }
           ],
           "PathParameters": [
@@ -13100,6 +13110,7 @@
             "401",
             "403",
             "404",
+            "409",
             "500"
           ],
           "SuccessResponses": [
@@ -13120,6 +13131,15 @@
               "MediaType": "text/plain",
               "Reference": "#/components/schemas/FastingSessionHttpResponse",
               "Nullable": false
+            }
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedSessionId",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "uuid"
             }
           ],
           "PathParameters": [
@@ -35364,6 +35384,12 @@
           "Nullable": false
         },
         {
+          "Name": "revision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "usageCount",
           "Required": false,
           "Type": "integer",
@@ -39706,6 +39732,12 @@
         },
         {
           "Name": "description",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "expectedRevision",
           "Required": false,
           "Type": "string",
           "Nullable": true

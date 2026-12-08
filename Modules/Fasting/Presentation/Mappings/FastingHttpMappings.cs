@@ -30,7 +30,7 @@ public static class FastingHttpMappings {
     }
 
     extension(Guid userId) {
-        public EndFastingCommand ToEndCommand() => new(userId);
+        public EndFastingCommand ToEndCommand(Guid? expectedSessionId = null) => new(userId, expectedSessionId);
         public SkipCyclicDayCommand ToSkipCyclicDayCommand() => new(userId);
         public PostponeCyclicDayCommand ToPostponeCyclicDayCommand() => new(userId);
     }
@@ -46,8 +46,8 @@ public static class FastingHttpMappings {
     }
 
     extension(UpdateFastingCheckInHttpRequest request) {
-        public UpdateCurrentFastingCheckInCommand ToCheckInCommand(Guid userId) =>
-                new(userId, request.HungerLevel, request.EnergyLevel, request.MoodLevel, request.Symptoms, request.CheckInNotes);
+        public UpdateCurrentFastingCheckInCommand ToCheckInCommand(Guid userId, Guid? expectedSessionId = null) =>
+                new(userId, request.HungerLevel, request.EnergyLevel, request.MoodLevel, request.Symptoms, request.CheckInNotes, expectedSessionId);
     }
 
     extension(Guid userId) {

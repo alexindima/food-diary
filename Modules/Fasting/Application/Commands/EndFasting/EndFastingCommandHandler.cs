@@ -31,6 +31,9 @@ public sealed class EndFastingCommandHandler(
         if (current is null) {
             return Result.Failure<FastingSessionModel>(FastingErrors.NoActiveSession);
         }
+        if (command.ExpectedSessionId is { } expectedSessionId && current.Id.Value != expectedSessionId) {
+            return Result.Failure<FastingSessionModel>(FastingErrors.SessionChanged);
+        }
 
         FastingPlan? plan = current.Plan ?? await fastingPlanRepository.GetActiveAsync(userId, asTracking: true, cancellationToken);
         if (plan is null) {

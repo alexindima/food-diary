@@ -49,6 +49,10 @@ public sealed class UpdateProductCommandHandler(
         if (product is null) {
             return Result.Failure<ProductModel>(ProductErrors.NotAccessible(command.ProductId));
         }
+        if (command.ExpectedRevision is { } revision &&
+            !string.Equals(revision, product.ToModel(isOwnedByCurrentUser: true).Revision, StringComparison.Ordinal)) {
+            return Result.Failure<ProductModel>(ProductErrors.RevisionConflict);
+        }
 
         int usageCount = await productReadRepository.GetUsageCountAsync(
             product.Id,

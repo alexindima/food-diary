@@ -22,6 +22,7 @@ import { resolveFastingReminderPresetId } from '../../../shared/lib/fasting-remi
 import { formatFastingDuration } from '../../../shared/lib/fasting-timer-card-state';
 import { runTrackedRequest } from '../../../shared/lib/run-tracked-request';
 import { MS_PER_HOUR, MS_PER_SECOND } from '../../../shared/lib/time.constants';
+import { getRecordProperty, getStringProperty } from '../../../shared/lib/unknown-value.utils';
 import {
     FASTING_PROTOCOL_CATALOG,
     FASTING_PROTOCOLS,
@@ -257,23 +258,40 @@ export class FastingFacade {
     }
 
     public endFasting(): void {
-        this.trackRequest(this.isEnding, this.fastingService.end(), session => {
-            // A successful End request returns a terminal occurrence.
-            this.applyCompletedSessionUpdate(session);
-            this.frontendObservability.recordFastingLifecycleEvent('session.completed', {
-                sessionId: session.id,
-                protocol: session.protocol,
-                planType: session.planType,
-                status: session.status,
-                plannedDurationHours: session.plannedDurationHours,
-                actualDurationHours: getFastingSessionDurationHours(session),
-                hadCheckIn: session.checkInAtUtc !== null,
-                ...this.getReminderTelemetryDetails(),
-            });
-            this.clearPromptStateForSession(session.id);
-            this.resetDraftState();
-            this.refreshOverview();
-        });
+        const activeSession = this.currentSession();
+        if (activeSession?.endedAtUtc !== null) {
+            return;
+        }
+
+        this.trackRequest(
+            this.isEnding,
+            this.fastingService.end(activeSession.id),
+            session => {
+                // A successful End request returns a terminal occurrence.
+                this.applyCompletedSessionUpdate(session);
+                this.frontendObservability.recordFastingLifecycleEvent('session.completed', {
+                    sessionId: session.id,
+                    protocol: session.protocol,
+                    planType: session.planType,
+                    status: session.status,
+                    plannedDurationHours: session.plannedDurationHours,
+                    actualDurationHours: getFastingSessionDurationHours(session),
+                    hadCheckIn: session.checkInAtUtc !== null,
+                    ...this.getReminderTelemetryDetails(),
+                });
+                this.clearPromptStateForSession(session.id);
+                this.resetDraftState();
+                this.refreshOverview();
+            },
+            (error: unknown): void => {
+                if (this.isSessionConflict(error)) {
+                    this.reportRequestError('FASTING.SESSION_CHANGED');
+                    this.refreshOverview();
+                } else {
+                    this.reportRequestError();
+                }
+            },
+        );
     }
 
     public selectProtocol(protocol: FastingProtocol): void {
@@ -394,9 +412,13 @@ export class FastingFacade {
         });
     }
 
-    public saveCheckIn(): void {
+    public saveCheckIn(expectedSessionId?: FastingSession['id']): void {
         const session = this.currentSession();
         if (session?.endedAtUtc !== null) {
+            return;
+        }
+        if (expectedSessionId !== undefined && session.id !== expectedSessionId) {
+            this.checkInError.set('FASTING.SESSION_CHANGED');
             return;
         }
         const notes = this.checkInNotes().trim();
@@ -408,13 +430,16 @@ export class FastingFacade {
 
         this.trackRequest(
             this.isSavingCheckIn,
-            this.fastingService.updateCheckIn({
-                hungerLevel: this.hungerLevel(),
-                energyLevel: this.energyLevel(),
-                moodLevel: this.moodLevel(),
-                symptoms: this.selectedSymptoms(),
-                checkInNotes: notes.length > 0 ? notes : null,
-            }),
+            this.fastingService.updateCheckIn(
+                {
+                    hungerLevel: this.hungerLevel(),
+                    energyLevel: this.energyLevel(),
+                    moodLevel: this.moodLevel(),
+                    symptoms: this.selectedSymptoms(),
+                    checkInNotes: notes.length > 0 ? notes : null,
+                },
+                session.id,
+            ),
             updated => {
                 const current = activeCheckInOwner();
                 if (current === null) {
@@ -446,9 +471,9 @@ export class FastingFacade {
                 this.clearPromptStateForSession(updated.id);
                 this.refreshOverview();
             },
-            (): void => {
+            (error: unknown): void => {
                 if (activeCheckInOwner() !== null) {
-                    this.checkInError.set('FASTING.REQUEST_ERROR');
+                    this.checkInError.set(this.isSessionConflict(error) ? 'FASTING.SESSION_CHANGED' : 'FASTING.REQUEST_ERROR');
                 }
             },
         );
@@ -653,7 +678,12 @@ export class FastingFacade {
         });
     }
 
-    private trackRequest<T>(state: WritableSignal<boolean>, request$: Observable<T>, next: (value: T) => void, error?: () => void): void {
+    private trackRequest<T>(
+        state: WritableSignal<boolean>,
+        request$: Observable<T>,
+        next: (value: T) => void,
+        error?: (cause: unknown) => void,
+    ): void {
         this.requestError.set(null);
         runTrackedRequest(this.destroyRef, state, request$, {
             next,
@@ -665,9 +695,13 @@ export class FastingFacade {
         });
     }
 
-    private reportRequestError(): void {
-        this.requestError.set('FASTING.REQUEST_ERROR');
-        this.toastService.error(this.translateService.instant('FASTING.REQUEST_ERROR'));
+    private isSessionConflict(error: unknown): boolean {
+        return getStringProperty(getRecordProperty(error, 'error'), 'error') === 'Fasting.SessionChanged';
+    }
+
+    private reportRequestError(message = 'FASTING.REQUEST_ERROR'): void {
+        this.requestError.set(message);
+        this.toastService.error(this.translateService.instant(message));
     }
 
     private getReminderTelemetryDetails(): Record<string, unknown> {

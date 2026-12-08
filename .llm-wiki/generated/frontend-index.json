@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3007,
-    "symbols": 901,
+    "typescriptFiles": 3011,
+    "symbols": 902,
     "routes": 117,
     "features": 46,
-    "specs": 988,
+    "specs": 989,
     "localeFiles": 5,
     "roles": {
       "Component": 520,
@@ -20,7 +20,7 @@
       "Facade": 92,
       "Other": 42,
       "Pipe": 8,
-      "Service": 217
+      "Service": 218
     }
   },
   "features": [
@@ -305,6 +305,7 @@
         "AdminMailInboxPreferences",
         "AdminMailInboxService",
         "AdminMailMessageDialogComponent",
+        "AdminMailUnreadSummary",
         "AdminMailboxViewsComponent"
       ],
       "routes": [
@@ -2292,7 +2293,7 @@
       "role": "Component",
       "selector": "fd-ui-tabs",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/tabs/fd-ui-tabs.ts",
-      "line": 21
+      "line": 25
     },
     {
       "name": "FdUiTextareaComponent",
@@ -2369,7 +2370,7 @@
       "role": "Component",
       "selector": "app-root",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.ts",
-      "line": 66
+      "line": 70
     },
     {
       "name": "AdminAchievementsService",
@@ -2796,7 +2797,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/api/admin-mail-inbox.service.ts",
-      "line": 23
+      "line": 24
     },
     {
       "name": "AdminDmarcReportsComponent",
@@ -2810,7 +2811,7 @@
       "role": "Component",
       "selector": "fd-admin-mailbox-views",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mailbox-views.ts",
-      "line": 14
+      "line": 16
     },
     {
       "name": "AdminMailMessageDialogComponent",
@@ -2834,6 +2835,13 @@
       "line": 14
     },
     {
+      "name": "AdminMailUnreadSummary",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/lib/admin-mail-unread-summary.ts",
+      "line": 13
+    },
+    {
       "name": "AdminDmarcComponent",
       "role": "Component",
       "selector": "fd-admin-dmarc",
@@ -2845,7 +2853,7 @@
       "role": "Component",
       "selector": "fd-admin-mail-inbox",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/pages/admin-mail-inbox.ts",
-      "line": 66
+      "line": 67
     },
     {
       "name": "AdminMealPlansService",
@@ -3006,7 +3014,7 @@
       "role": "Component",
       "selector": "fd-admin-outgoing-emails",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-outgoing-emails/pages/admin-outgoing-emails.ts",
-      "line": 57
+      "line": 58
     },
     {
       "name": "UnauthorizedComponent",
@@ -3307,7 +3315,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-mail-inbox.service.ts",
-      "line": 62
+      "line": 70
     },
     {
       "name": "AdminMealPlansSdk",
@@ -4938,7 +4946,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting.facade.ts",
-      "line": 69
+      "line": 70
     },
     {
       "name": "FastingDailyWindow",
@@ -7248,7 +7256,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/fasting.service.ts",
-      "line": 96
+      "line": 98
     },
     {
       "name": "FavoriteMealsSdk",
@@ -7773,7 +7781,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/models/product.data.ts",
-      "line": 87
+      "line": 89
     },
     {
       "name": "UpdateUserDto",
@@ -8053,7 +8061,7 @@
       "role": "Component",
       "selector": "fd-sidebar",
       "path": "FoodDiary.Web.Client/src/app/shell/sidebar/sidebar.ts",
-      "line": 43
+      "line": 44
     }
   ],
   "routes": [
@@ -8648,16 +8656,16 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4240,
-      "russianProperties": 4240,
+      "englishProperties": 4242,
+      "russianProperties": 4242,
       "countsMatch": true
     },
     {
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2001,
-      "russianProperties": 2001,
+      "englishProperties": 2004,
+      "russianProperties": 2004,
       "countsMatch": true
     },
     {

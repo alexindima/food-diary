@@ -1,3 +1,4 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -275,53 +276,28 @@ describe('FastingFacade check-ins', () => {
 
     it('saves check-in, increments version, and refreshes overview', () => {
         facade.currentSession.set(activeSession);
-        fastingService.updateCheckIn.mockReturnValueOnce(
-            of({
-                ...activeSession,
-                checkInAtUtc: utcInstant('2026-04-12T10:00:00Z'),
-                hungerLevel: HUNGER_LEVEL,
-                energyLevel: ENERGY_LEVEL,
-                moodLevel: MOOD_LEVEL,
-                symptoms: ['weakness'],
-                checkInNotes: 'steady',
-                checkIns: [
-                    {
-                        id: 'checkin-1',
-                        checkedInAtUtc: '2026-04-12T10:00:00Z',
-                        hungerLevel: HUNGER_LEVEL,
-                        energyLevel: ENERGY_LEVEL,
-                        moodLevel: MOOD_LEVEL,
-                        symptoms: ['weakness'],
-                        notes: 'steady',
-                    },
-                ],
-            }),
-        );
-        fastingService.getOverviewStrict.mockReturnValueOnce(
-            of({
-                ...baseOverview,
-                currentSession: {
-                    ...activeSession,
-                    checkInAtUtc: utcInstant('2026-04-12T10:00:00Z'),
+        const updated = {
+            ...activeSession,
+            checkInAtUtc: utcInstant('2026-04-12T10:00:00Z'),
+            hungerLevel: HUNGER_LEVEL,
+            energyLevel: ENERGY_LEVEL,
+            moodLevel: MOOD_LEVEL,
+            symptoms: ['weakness'],
+            checkInNotes: 'steady',
+            checkIns: [
+                {
+                    id: 'checkin-1',
+                    checkedInAtUtc: '2026-04-12T10:00:00Z',
                     hungerLevel: HUNGER_LEVEL,
                     energyLevel: ENERGY_LEVEL,
                     moodLevel: MOOD_LEVEL,
                     symptoms: ['weakness'],
-                    checkInNotes: 'steady',
-                    checkIns: [
-                        {
-                            id: 'checkin-1',
-                            checkedInAtUtc: '2026-04-12T10:00:00Z',
-                            hungerLevel: HUNGER_LEVEL,
-                            energyLevel: ENERGY_LEVEL,
-                            moodLevel: MOOD_LEVEL,
-                            symptoms: ['weakness'],
-                            notes: 'steady',
-                        },
-                    ],
+                    notes: 'steady',
                 },
-            }),
-        );
+            ],
+        };
+        fastingService.updateCheckIn.mockReturnValueOnce(of(updated));
+        fastingService.getOverviewStrict.mockReturnValueOnce(of({ ...baseOverview, currentSession: updated }));
 
         facade.setHungerLevel(HUNGER_LEVEL);
         facade.setEnergyLevel(ENERGY_LEVEL);
@@ -330,13 +306,16 @@ describe('FastingFacade check-ins', () => {
         facade.setCheckInNotes('steady');
         facade.saveCheckIn();
 
-        expect(fastingService.updateCheckIn).toHaveBeenCalledWith({
-            hungerLevel: HUNGER_LEVEL,
-            energyLevel: ENERGY_LEVEL,
-            moodLevel: MOOD_LEVEL,
-            symptoms: ['weakness'],
-            checkInNotes: 'steady',
-        });
+        expect(fastingService.updateCheckIn).toHaveBeenCalledWith(
+            {
+                hungerLevel: HUNGER_LEVEL,
+                energyLevel: ENERGY_LEVEL,
+                moodLevel: MOOD_LEVEL,
+                symptoms: ['weakness'],
+                checkInNotes: 'steady',
+            },
+            facade.currentSession()?.id,
+        );
         TestBed.tick();
         expect(fastingService.getOverviewStrict).toHaveBeenCalledTimes(1);
         expect(facade.currentSession()?.checkInAtUtc).toBe('2026-04-12T10:00:00Z');
@@ -350,6 +329,31 @@ describe('FastingFacade check-ins', () => {
                 moodLevel: MOOD_LEVEL,
             }),
         );
+    });
+});
+
+describe('FastingFacade check-in conflicts', () => {
+    beforeEach(setupFacade);
+    afterEach(teardownFacade);
+
+    it('keeps the note and explains when the server rejects a replaced session', () => {
+        facade.currentSession.set(activeSession);
+        facade.setCheckInNotes('Synthetic note');
+        fastingService.updateCheckIn.mockReturnValueOnce(
+            throwError(
+                () =>
+                    new HttpErrorResponse({
+                        status: HttpStatusCode.Conflict,
+                        error: { error: 'Fasting.SessionChanged' },
+                    }),
+            ),
+        );
+
+        facade.saveCheckIn(activeSession.id);
+
+        expect(facade.checkInError()).toBe('FASTING.SESSION_CHANGED');
+        expect(facade.checkInNotes()).toBe('Synthetic note');
+        expect(facade.checkInSavedVersion()).toBe(0);
     });
 });
 

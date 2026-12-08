@@ -34,7 +34,7 @@ import { connectDevelopmentScreen, DevelopmentToolError } from '../../../../../s
 import type { UnsavedEditor } from '../../../../../shared/forms/unsaved-editor';
 import { scaleNutrientInput } from '../../../../../shared/lib/nutrition-form.utils';
 import { patchSignalFormModel } from '../../../../../shared/lib/signal-form-model.utils';
-import { getRecordProperty } from '../../../../../shared/lib/unknown-value.utils';
+import { getRecordProperty, getStringProperty } from '../../../../../shared/lib/unknown-value.utils';
 import type { Product } from '../../../../../shared/models/product.data';
 import { type UsdaFoodId, usdaFoodId } from '../../../../../shared/models/semantics/usda-food-id';
 import type { UsdaFoodDetail } from '../../../../../shared/models/usda.data';
@@ -661,7 +661,10 @@ export class ProductManageFormComponent implements UnsavedEditor {
 
     private handleSubmitError(error: unknown): void {
         const status = getRecordProperty(error, 'status');
-        if (status === HttpStatusCode.Unauthorized) {
+        const code = getStringProperty(getRecordProperty(error, 'error'), 'error');
+        if (code === 'Product.RevisionConflict' && status === HttpStatusCode.Conflict) {
+            this.setGlobalError('PRODUCT_MANAGE.REVISION_CONFLICT');
+        } else if (status === HttpStatusCode.Unauthorized) {
             this.setGlobalError('FORM_ERRORS.UNAUTHORIZED');
         } else if (status === HttpStatusCode.BadRequest) {
             this.setGlobalError('FORM_ERRORS.INVALID_DATA');

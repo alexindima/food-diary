@@ -77,7 +77,7 @@ public static class ProductHttpMappings {
                 CarbsPerBase: request.CarbsPerBase,
                 FiberPerBase: request.FiberPerBase,
                 AlcoholPerBase: request.AlcoholPerBase,
-                Visibility: request.Visibility) { ImageAssetIds = request.ImageAssetIds };
+                Visibility: request.Visibility) { ImageAssetIds = request.ImageAssetIds, ExpectedRevision = request.ExpectedRevision };
         }
     }
 

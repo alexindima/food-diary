@@ -22,7 +22,7 @@ export class ProductManageFacade {
     private readonly committed = new Subject<void>();
     public readonly committed$ = this.committed.asObservable();
     private readonly destroyRef = inject(DestroyRef);
-    private createdProductForRetry: Product | null = null;
+    private savedProductForRetry: { original: Product | null; saved: Product } | null = null;
     private readonly productService = inject(ProductService);
     private readonly navigationService = inject(NavigationService);
     private readonly fdDialogService = inject(FdUiDialogService);
@@ -32,7 +32,7 @@ export class ProductManageFacade {
 
     public constructor() {
         this.destroyRef.onDestroy(() => {
-            this.createdProductForRetry = null;
+            this.savedProductForRetry = null;
         });
     }
 
@@ -101,7 +101,9 @@ export class ProductManageFacade {
                   )
                 : await firstValueFrom(this.productService.create(productData));
 
-            this.rememberCreatedProduct(product, savedProduct);
+            if (!this.destroyRef.destroyed) {
+                this.savedProductForRetry = { original: product, saved: savedProduct };
+            }
             const afterSaveError = await this.runAfterSaveAsync(savedProduct, afterSave);
             if (afterSaveError === null) {
                 this.committed.next();
@@ -114,7 +116,7 @@ export class ProductManageFacade {
                 await this.navigationService.navigateToProductListAsync();
             }
             if (afterSaveError === null) {
-                this.createdProductForRetry = null;
+                this.savedProductForRetry = null;
             }
 
             return { product: savedProduct, error: afterSaveError };
@@ -124,17 +126,12 @@ export class ProductManageFacade {
     }
 
     private resolveProductForSave(product: Product | null): Product | null {
-        const targetProduct = product ?? this.createdProductForRetry;
-        if (product !== null) {
-            this.createdProductForRetry = null;
+        const retry = this.savedProductForRetry;
+        if (retry !== null && retry.original === product) {
+            return retry.saved;
         }
-        return targetProduct;
-    }
-
-    private rememberCreatedProduct(product: Product | null, savedProduct: Product): void {
-        if (product === null && !this.destroyRef.destroyed) {
-            this.createdProductForRetry = savedProduct;
-        }
+        this.savedProductForRetry = null;
+        return product;
     }
 
     private async runAfterSaveAsync(product: Product, afterSave?: (product: Product) => Promise<void>): Promise<HttpErrorResponse | null> {
@@ -160,6 +157,7 @@ export class ProductManageFacade {
     private buildUpdateProductRequest(product: Product, productData: CreateProductRequest): UpdateProductRequest {
         return {
             ...productData,
+            expectedRevision: product.revision ?? undefined,
             clearBarcode: productData.barcode === null,
             clearBrand: productData.brand === null,
             clearCategory: productData.category === null,

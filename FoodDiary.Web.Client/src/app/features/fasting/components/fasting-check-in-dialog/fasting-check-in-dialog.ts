@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
@@ -29,9 +29,11 @@ export class FastingCheckInDialogComponent {
     private readonly facade = inject(FastingFacade);
     private readonly dialogRef = inject<FdUiDialogRef<FastingCheckInDialogComponent, FastingCheckInDialogResult>>(FdUiDialogRef);
     private readonly initialSavedVersion = this.facade.checkInSavedVersion();
+    private readonly openedSessionId = this.facade.currentSession()?.id;
+    private readonly sessionChanged = computed(() => this.facade.currentSession()?.id !== this.openedSessionId);
 
     protected readonly isSaving = this.facade.isSavingCheckIn;
-    protected readonly saveError = this.facade.checkInError;
+    protected readonly saveError = computed(() => (this.sessionChanged() ? 'FASTING.SESSION_CHANGED' : this.facade.checkInError()));
     protected readonly isEnding = this.facade.isEnding;
     protected readonly isUpdatingCycle = this.facade.isUpdatingCycle;
     protected readonly hungerLevel = this.facade.hungerLevel;
@@ -39,7 +41,8 @@ export class FastingCheckInDialogComponent {
     protected readonly moodLevel = this.facade.moodLevel;
     protected readonly selectedSymptoms = this.facade.selectedSymptoms;
     protected readonly notes = this.facade.checkInNotes;
-    protected readonly saveDisabled = (): boolean => this.isSaving() || this.isEnding() || this.isUpdatingCycle();
+    protected readonly saveDisabled = (): boolean =>
+        this.openedSessionId === undefined || this.sessionChanged() || this.isSaving() || this.isEnding() || this.isUpdatingCycle();
 
     public constructor() {
         effect(() => {
@@ -50,6 +53,8 @@ export class FastingCheckInDialogComponent {
     }
 
     protected save(): void {
-        this.facade.saveCheckIn();
+        if (!this.saveDisabled() && this.openedSessionId !== undefined) {
+            this.facade.saveCheckIn(this.openedSessionId);
+        }
     }
 }

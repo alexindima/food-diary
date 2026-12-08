@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 1472,
+    "contracts": 1477,
     "ambiguousContracts": 34,
-    "consumerEdges": 12060,
-    "productionConsumerEdges": 6714,
+    "consumerEdges": 12077,
+    "productionConsumerEdges": 6731,
     "testConsumerEdges": 5346,
-    "consumedContracts": 1472,
+    "consumedContracts": 1477,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -1230,6 +1230,23 @@
       ],
       "definitionPaths": [
         "Modules/Admin/Presentation/Responses/AdminMailInboxMessageSummaryHttpResponse.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "AdminMailInboxUnreadSummaryHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Presentation/Responses/AdminMailInboxUnreadSummaryHttpResponse.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -6536,6 +6553,23 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "GetAdminMailInboxUnreadSummaryQuery",
+      "roles": [
+        "Query"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application/Queries/GetAdminMailInboxUnreadSummary/GetAdminMailInboxUnreadSummaryQuery.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "GetAdminMcpAccountSupportQuery",
       "roles": [
         "Query"
@@ -8082,6 +8116,23 @@
       ],
       "definitionPaths": [
         "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailMessages/GetInboundMailMessagesQuery.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "GetInboundMailUnreadSummaryQuery",
+      "roles": [
+        "Query"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "MailInbox"
+      ],
+      "definitionPaths": [
+        "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailUnreadSummary/GetInboundMailUnreadSummaryQuery.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -14427,6 +14478,40 @@
       ],
       "definitionPaths": [
         "Services/MailInbox/FoodDiary.MailInbox.Client/Models/InboundMailMessageSummaryResponse.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "InboundMailUnreadSummaryHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "MailInbox"
+      ],
+      "definitionPaths": [
+        "Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Messages/Responses/InboundMailUnreadSummaryHttpResponse.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "InboundMailUnreadSummaryResponse",
+      "roles": [
+        "Response"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "MailInbox"
+      ],
+      "definitionPaths": [
+        "Services/MailInbox/FoodDiary.MailInbox.Client/Models/InboundMailUnreadSummaryResponse.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -28486,6 +28571,19 @@
       "consumerPath": "Platform/tests/FoodDiary.Presentation.Api.Tests/HttpResponseContractCoverageTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "AdminMailInboxUnreadSummaryHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Presentation/Responses/AdminMailInboxUnreadSummaryHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminMailInboxController.cs",
+      "isTest": false,
+      "referenceCount": 2
     },
     {
       "contract": "AdminOutgoingEmailHttpResponse",
@@ -49486,6 +49584,45 @@
       "referenceCount": 1
     },
     {
+      "contract": "GetAdminMailInboxUnreadSummaryQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application/Queries/GetAdminMailInboxUnreadSummary/GetAdminMailInboxUnreadSummaryQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMailInboxUnreadSummary/GetAdminMailInboxUnreadSummaryQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "GetAdminMailInboxUnreadSummaryQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application/Queries/GetAdminMailInboxUnreadSummary/GetAdminMailInboxUnreadSummaryQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMailInboxUnreadSummary/GetAdminMailInboxUnreadSummaryQueryValidator.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "GetAdminMailInboxUnreadSummaryQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application/Queries/GetAdminMailInboxUnreadSummary/GetAdminMailInboxUnreadSummaryQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminMailInboxController.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
       "contract": "GetAdminMcpAccountSupportQuery",
       "roles": [
         "Query"
@@ -55233,6 +55370,45 @@
       "consumerPath": "Services/MailInbox/tests/FoodDiary.MailInbox.Presentation.Tests/MailInboxPresentationTests.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "GetInboundMailUnreadSummaryQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailUnreadSummary/GetInboundMailUnreadSummaryQuery.cs"
+      ],
+      "consumerArea": "MailInbox",
+      "consumerPath": "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailUnreadSummary/GetInboundMailUnreadSummaryQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "GetInboundMailUnreadSummaryQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailUnreadSummary/GetInboundMailUnreadSummaryQuery.cs"
+      ],
+      "consumerArea": "MailInbox",
+      "consumerPath": "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailUnreadSummary/GetInboundMailUnreadSummaryQueryValidator.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "GetInboundMailUnreadSummaryQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailUnreadSummary/GetInboundMailUnreadSummaryQuery.cs"
+      ],
+      "consumerArea": "MailInbox",
+      "consumerPath": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Messages/MailInboxMessagesController.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "GetInvitationByTokenQuery",
@@ -64758,6 +64934,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminMailInboxMessages/GetAdminMailInboxMessagesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IAdminMailInboxReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application.Abstractions/Common/IAdminMailInboxReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMailInboxUnreadSummary/GetAdminMailInboxUnreadSummaryQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -95892,6 +96081,19 @@
         "Services/MailInbox/FoodDiary.MailInbox.Application/Abstractions/IInboundMailStore.cs"
       ],
       "consumerArea": "MailInbox",
+      "consumerPath": "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailUnreadSummary/GetInboundMailUnreadSummaryQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IInboundMailStore",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Services/MailInbox/FoodDiary.MailInbox.Application/Abstractions/IInboundMailStore.cs"
+      ],
+      "consumerArea": "MailInbox",
       "consumerPath": "Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Extensions/MailInboxServiceCollectionExtensions.cs",
       "isTest": false,
       "referenceCount": 1
@@ -104163,6 +104365,58 @@
       "consumerPath": "Services/MailInbox/tests/FoodDiary.MailInbox.Client.Tests/MailInboxClientTests.cs",
       "isTest": true,
       "referenceCount": 8
+    },
+    {
+      "contract": "InboundMailUnreadSummaryHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Messages/Responses/InboundMailUnreadSummaryHttpResponse.cs"
+      ],
+      "consumerArea": "MailInbox",
+      "consumerPath": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Messages/MailInboxMessagesController.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "InboundMailUnreadSummaryResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Services/MailInbox/FoodDiary.MailInbox.Client/Models/InboundMailUnreadSummaryResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Infrastructure/Integrations/MailInbox/MailInboxClientAdminMailInboxReader.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "InboundMailUnreadSummaryResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Services/MailInbox/FoodDiary.MailInbox.Client/Models/InboundMailUnreadSummaryResponse.cs"
+      ],
+      "consumerArea": "MailInbox",
+      "consumerPath": "Services/MailInbox/FoodDiary.MailInbox.Client/IMailInboxClient.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "InboundMailUnreadSummaryResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Services/MailInbox/FoodDiary.MailInbox.Client/Models/InboundMailUnreadSummaryResponse.cs"
+      ],
+      "consumerArea": "MailInbox",
+      "consumerPath": "Services/MailInbox/FoodDiary.MailInbox.Client/MailInboxClient.cs",
+      "isTest": false,
+      "referenceCount": 2
     },
     {
       "contract": "IngestMailEventRequest",
@@ -112693,6 +112947,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQuery.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMailInboxUnreadSummary/GetAdminMailInboxUnreadSummaryQuery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminOutgoingEmails/GetAdminOutgoingEmailsQuery.cs",
       "isTest": false,
       "referenceCount": 1
@@ -114943,6 +115210,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminMailInboxMessages/GetAdminMailInboxMessagesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IQueryHandler",
+      "roles": [
+        "QueryHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQueryHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMailInboxUnreadSummary/GetAdminMailInboxUnreadSummaryQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -123925,6 +124205,19 @@
         "Shared/FoodDiary.Mediator/IRequest.cs"
       ],
       "consumerArea": "MailInbox",
+      "consumerPath": "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailUnreadSummary/GetInboundMailUnreadSummaryQuery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/IRequest.cs"
+      ],
+      "consumerArea": "MailInbox",
       "consumerPath": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Controllers/MailInboxControllerBase.cs",
       "isTest": false,
       "referenceCount": 9
@@ -126890,6 +127183,19 @@
       ],
       "consumerArea": "MailInbox",
       "consumerPath": "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailMessages/GetInboundMailMessagesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IRequestHandler",
+      "roles": [
+        "Handler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/IRequestHandler.cs"
+      ],
+      "consumerArea": "MailInbox",
+      "consumerPath": "Services/MailInbox/FoodDiary.MailInbox.Application/Messages/Queries/GetInboundMailUnreadSummary/GetInboundMailUnreadSummaryQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -153099,7 +153405,7 @@
       "consumerArea": "MailInbox",
       "consumerPath": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Messages/MailInboxMessagesController.cs",
       "isTest": false,
-      "referenceCount": 10
+      "referenceCount": 13
     },
     {
       "contract": "MailInboxApiErrorHttpResponse",
@@ -175665,7 +175971,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FastingApiIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "UpdateFastingCheckInHttpRequest",

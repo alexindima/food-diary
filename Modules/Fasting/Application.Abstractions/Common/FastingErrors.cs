@@ -13,6 +13,11 @@ public static class FastingErrors {
         "No active fasting session found.",
         Kind: ErrorKind.NotFound);
 
+    public static Error SessionChanged => new(
+        "Fasting.SessionChanged",
+        "The active fasting session has changed.",
+        Kind: ErrorKind.Conflict);
+
     public static Error InvalidProtocol => new(
         "Fasting.InvalidProtocol",
         "Invalid fasting protocol.",

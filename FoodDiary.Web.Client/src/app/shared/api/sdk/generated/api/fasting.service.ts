@@ -67,6 +67,7 @@ export interface PostFastingStartRequestParams {
 
 export interface PutFastingCurrentCheckInRequestParams {
     version: string;
+    expectedSessionId?: string;
     updateFastingCheckInHttpRequest?: UpdateFastingCheckInHttpRequest;
 }
 
@@ -90,6 +91,7 @@ export interface PutFastingCurrentSkipDayRequestParams {
 
 export interface PutFastingEndRequestParams {
     version: string;
+    expectedSessionId?: string;
 }
 
 @Injectable()
@@ -623,7 +625,18 @@ export class FastingSdk extends BaseService {
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putFastingCurrentCheckIn.');
         }
+        const expectedSessionId = requestParameters?.expectedSessionId;
         const updateFastingCheckInHttpRequest = requestParameters?.updateFastingCheckInHttpRequest;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedSessionId',
+            <any>expectedSessionId,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -665,6 +678,7 @@ export class FastingSdk extends BaseService {
         return this.httpClient.request<FastingSessionHttpResponse>('put', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: updateFastingCheckInHttpRequest,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,
@@ -1035,6 +1049,17 @@ export class FastingSdk extends BaseService {
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putFastingEnd.');
         }
+        const expectedSessionId = requestParameters?.expectedSessionId;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedSessionId',
+            <any>expectedSessionId,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -1068,6 +1093,7 @@ export class FastingSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<FastingSessionHttpResponse>('put', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

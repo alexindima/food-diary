@@ -4,21 +4,25 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { FastingFacade } from '../../lib/fasting.facade';
 import { FastingCheckInDialogComponent } from './fasting-check-in-dialog';
 
 const DEFAULT_CHECK_IN_LEVEL = 3;
+const OPENED_SESSION_ID = entityId<'fasting-session'>('opened-session');
 
 describe('FastingCheckInDialogComponent', () => {
     let fixture: ComponentFixture<FastingCheckInDialogComponent>;
     let dialogRef: { close: ReturnType<typeof vi.fn> };
     let savedVersion: ReturnType<typeof signal<number>>;
     let saveCheckIn: ReturnType<typeof vi.fn>;
+    let currentSession: ReturnType<typeof signal<{ id: typeof OPENED_SESSION_ID }>>;
 
     beforeEach(async () => {
         dialogRef = { close: vi.fn() };
         savedVersion = signal(0);
         saveCheckIn = vi.fn();
+        currentSession = signal({ id: OPENED_SESSION_ID });
 
         await TestBed.configureTestingModule({
             imports: [FastingCheckInDialogComponent],
@@ -29,6 +33,7 @@ describe('FastingCheckInDialogComponent', () => {
                     provide: FastingFacade,
                     useValue: {
                         checkInSavedVersion: savedVersion,
+                        currentSession,
                         isSavingCheckIn: signal(false),
                         checkInError: signal(null),
                         isEnding: signal(false),
@@ -52,11 +57,21 @@ describe('FastingCheckInDialogComponent', () => {
 
     it('delegates saving and closes after the save completes', () => {
         fixture.componentInstance['save']();
-        expect(saveCheckIn).toHaveBeenCalledTimes(1);
+        expect(saveCheckIn).toHaveBeenCalledExactlyOnceWith(OPENED_SESSION_ID);
 
         savedVersion.set(1);
         fixture.detectChanges();
 
         expect(dialogRef.close).toHaveBeenCalledWith('saved');
+    });
+
+    it('does not transfer an open draft to a replacement session', () => {
+        currentSession.set({ id: entityId<'fasting-session'>('replacement') });
+        fixture.detectChanges();
+
+        fixture.componentInstance['save']();
+
+        expect(saveCheckIn).not.toHaveBeenCalled();
+        expect(fixture.componentInstance['saveError']()).toBe('FASTING.SESSION_CHANGED');
     });
 });

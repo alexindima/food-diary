@@ -35,8 +35,8 @@ export class FastingService {
         );
     }
 
-    public end(): Observable<FastingSession> {
-        return this.sdk.client.putFastingEnd({ version: this.sdk.version }).pipe(
+    public end(expectedSessionId: FastingSession['id']): Observable<FastingSession> {
+        return this.sdk.client.putFastingEnd({ version: this.sdk.version, expectedSessionId }).pipe(
             map(fastingSessionFromSdk),
             catchError((error: unknown) => rethrowApiError('End fasting error', error)),
         );
@@ -58,11 +58,13 @@ export class FastingService {
             );
     }
 
-    public updateCheckIn(payload: UpdateFastingCheckInPayload): Observable<FastingSession> {
-        return this.sdk.client.putFastingCurrentCheckIn({ version: this.sdk.version, updateFastingCheckInHttpRequest: payload }).pipe(
-            map(fastingSessionFromSdk),
-            catchError((error: unknown) => rethrowApiError('Update fasting check-in error', error)),
-        );
+    public updateCheckIn(payload: UpdateFastingCheckInPayload, expectedSessionId: FastingSession['id']): Observable<FastingSession> {
+        return this.sdk.client
+            .putFastingCurrentCheckIn({ version: this.sdk.version, updateFastingCheckInHttpRequest: payload, expectedSessionId })
+            .pipe(
+                map(fastingSessionFromSdk),
+                catchError((error: unknown) => rethrowApiError('Update fasting check-in error', error)),
+            );
     }
 
     public skipCyclicDay(): Observable<FastingSession> {

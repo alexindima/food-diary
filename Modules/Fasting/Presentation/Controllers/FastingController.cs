@@ -23,8 +23,9 @@ public sealed class FastingController(ISender mediator) : AuthorizedController(m
     [HttpPut("end")]
     [ProducesResponseType<FastingSessionHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> End([FromCurrentUser] Guid userId) =>
-        HandleOk(userId.ToEndCommand(), static value => value.ToHttpResponse());
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> End([FromCurrentUser] Guid userId, [FromQuery] Guid? expectedSessionId) =>
+        HandleOk(userId.ToEndCommand(expectedSessionId), static value => value.ToHttpResponse());
 
     [HttpPut("current/duration")]
     [ProducesResponseType<FastingSessionHttpResponse>(StatusCodes.Status200OK)]
@@ -44,8 +45,10 @@ public sealed class FastingController(ISender mediator) : AuthorizedController(m
     [ProducesResponseType<FastingSessionHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> UpdateCheckIn([FromCurrentUser] Guid userId, [FromBody] UpdateFastingCheckInHttpRequest request) =>
-        HandleOk(request.ToCheckInCommand(userId), static value => value.ToHttpResponse());
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> UpdateCheckIn(
+        [FromCurrentUser] Guid userId, [FromBody] UpdateFastingCheckInHttpRequest request, [FromQuery] Guid? expectedSessionId) =>
+        HandleOk(request.ToCheckInCommand(userId, expectedSessionId), static value => value.ToHttpResponse());
 
     [HttpPut("current/skip-day")]
     [ProducesResponseType<FastingSessionHttpResponse>(StatusCodes.Status200OK)]

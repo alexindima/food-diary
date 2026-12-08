@@ -36,6 +36,7 @@ export interface ProductHttpResponse {
     proteinsPerBase?: number;
     qualityGrade?: string;
     qualityScore?: number;
+    revision?: string | null;
     usageCount?: number;
     usdaFdcId?: number | null;
     visibility?: string;

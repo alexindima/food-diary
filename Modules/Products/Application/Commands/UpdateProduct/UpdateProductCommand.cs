@@ -34,4 +34,5 @@ public record UpdateProductCommand(
     double? AlcoholPerBase,
     string? Visibility) : ICommand<Result<ProductModel>>, IUserRequest {
     public IReadOnlyList<Guid>? ImageAssetIds { get; init; }
+    public string? ExpectedRevision { get; init; }
 }

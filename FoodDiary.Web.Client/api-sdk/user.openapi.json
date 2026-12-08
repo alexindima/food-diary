@@ -5362,6 +5362,10 @@
                         "format": "int32",
                         "type": "integer"
                     },
+                    "revision": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "usageCount": {
                         "format": "int32",
                         "type": "integer"
@@ -8229,6 +8233,10 @@
                         "type": "number"
                     },
                     "description": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "expectedRevision": {
                         "nullable": true,
                         "type": "string"
                     },
@@ -26826,6 +26834,14 @@
                 "operationId": "putFastingCurrentCheckIn",
                 "parameters": [
                     {
+                        "in": "query",
+                        "name": "expectedSessionId",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -26945,6 +26961,26 @@
                             }
                         },
                         "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "413": {
                         "content": {
@@ -27529,6 +27565,14 @@
                 "operationId": "putFastingEnd",
                 "parameters": [
                     {
+                        "in": "query",
+                        "name": "expectedSessionId",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -27597,6 +27641,26 @@
                             }
                         },
                         "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "500": {
                         "content": {

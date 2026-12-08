@@ -29,5 +29,6 @@ public sealed record ProductHttpResponse(
     bool IsFavorite,
     Guid? FavoriteProductId) {
     public int? UsdaFdcId { get; init; }
+    public string? Revision { get; init; }
     public IReadOnlyList<ProductImageHttpResponse> Images { get; init; } = [];
 }
