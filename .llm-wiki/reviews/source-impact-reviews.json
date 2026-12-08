@@ -1605,8 +1605,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "23b9f3f212ed16c98fe627a3a9f777a369f185fc93126dea01650a32992c1b26",
-          "reviewReason": "Reviewed the runtime topology regenerated from the combined local master and deployed OAuth sources. Its source count and fingerprint reflect the merged checkout. Existing deployable services and endpoint inventory remain represented by the current workflow."
+          "sha256": "36182a7de29aa51ebf095f94c93d1200a0de45fbd73bc3c18bdca0eb67ac5562",
+          "reviewReason": "The runtime index diff changes only the source fingerprint. The existing OAuth browser renderer now links the two existing same-origin icon assets. Routing, service topology, issuer settings, security headers and deployment behavior are unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1614,10 +1614,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Reviewed the runtime topology regenerated from the combined local master and deployed OAuth sources. Its source count and fingerprint reflect the merged checkout. Existing deployable services and endpoint inventory remain represented by the current workflow.",
+      "reason": "The runtime index diff changes only the source fingerprint. The existing OAuth browser renderer now links the two existing same-origin icon assets. Routing, service topology, issuer settings, security headers and deployment behavior are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "c51071426be4f83183154c0cb1280a850e2d3389",
-      "reviewedAtUtc": "2026-12-08T13:24:05.0612037Z"
+      "gitHead": "129820cbaec7bc2b8eb8fbd6bb599ebc24fd9076",
+      "reviewedAtUtc": "2026-12-08T13:25:22.9482211Z"
     },
     {
       "pageId": "workflow-security-review",

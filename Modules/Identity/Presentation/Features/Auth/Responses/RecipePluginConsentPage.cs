@@ -11,6 +11,8 @@ using OpenIddict.Abstractions;
 namespace FoodDiary.Modules.Identity.Presentation.Features.Auth.Responses;
 
 internal static class RecipePluginConsentPage {
+    private const string BrandIconPath = "/assets/images/header/logo.svg";
+
     // Use the FoodDiary auth shell's blue palette, neutral surface and touch-sized controls.
     private static readonly string Styles = """
         :root {
@@ -224,14 +226,16 @@ internal static class RecipePluginConsentPage {
         StringBuilder page = new StringBuilder("<!doctype html><html lang=\"")
             .Append(russian ? "ru" : "en")
             .Append("\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>")
-            .Append(title).Append("</title>");
+            .Append(title).Append("</title>")
+            .Append("<link rel=\"icon\" type=\"image/svg+xml\" href=\"").Append(BrandIconPath).Append("\">")
+            .Append("<link rel=\"alternate icon\" type=\"image/x-icon\" href=\"/assets/images/favicon.ico\">");
         if (redirectLink is not null) {
             page.Append("<meta http-equiv=\"refresh\" content=\"0;url=").Append(redirectLink).Append("\">");
         }
         return page.Append("<style>").Append(Styles).Append("</style></head><body>")
             .Append("<main class=\"").Append(adminHandoff ? "consent-card handoff" : "consent-card")
             .Append("\" aria-labelledby=\"consent-title\">")
-            .Append("<div class=\"brand\"><img src=\"/assets/images/header/logo.svg\" width=\"36\" height=\"43\" alt=\"\">FoodDiary</div>")
+            .Append("<div class=\"brand\"><img src=\"").Append(BrandIconPath).Append("\" width=\"36\" height=\"43\" alt=\"\">FoodDiary</div>")
             .Append("<h1 id=\"consent-title\">").Append(title).Append("</h1>");
     }
 

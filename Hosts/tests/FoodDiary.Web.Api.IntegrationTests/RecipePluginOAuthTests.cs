@@ -150,6 +150,9 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
         int styleStart = page.IndexOf("<style>", StringComparison.Ordinal) + "<style>".Length;
         int styleEnd = page.IndexOf("</style>", styleStart, StringComparison.Ordinal);
         Assert.True(styleStart >= "<style>".Length && styleEnd > styleStart);
+        string head = page[..styleStart];
+        Assert.Contains("<link rel=\"icon\" type=\"image/svg+xml\" href=\"/assets/images/header/logo.svg\">", head, StringComparison.Ordinal);
+        Assert.Contains("<link rel=\"alternate icon\" type=\"image/x-icon\" href=\"/assets/images/favicon.ico\">", head, StringComparison.Ordinal);
         string styleHash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(page[styleStart..styleEnd])));
         Assert.Equal($"default-src 'none'; img-src 'self'; style-src 'sha256-{styleHash}'; form-action 'self'; frame-ancestors 'none'",
             Assert.Single(consent.Headers.GetValues("Content-Security-Policy")));
