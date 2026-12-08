@@ -16,10 +16,10 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
     public async Task RecipePluginAndAdminMcpKeepSeparateResourcesOnTheExistingAuthorizationServer() {
         const string recipeClientId = "fooddiary-chatgpt";
         const string recipeCallback = "https://chatgpt.com/connector_platform_oauth_redirect";
-        var recipeOrigin = new Uri("https://mcp.fooddiary.club/");
+        Uri recipeOrigin = WebOrigin;
         var recipeResource = new Uri(recipeOrigin, RecipePluginAccess.ResourcePath);
         await using WebApplicationFactory<Program> host = factory.WithWebHostBuilder(builder => {
-            builder.UseSetting("AllowedHosts", $"{WebOrigin.Host};{AdminOrigin.Host};{recipeOrigin.Host}");
+            builder.UseSetting("AllowedHosts", $"{WebOrigin.Host};{AdminOrigin.Host}");
             builder.UseSetting("RecipePlugin:Enabled", "true");
             builder.UseSetting("RecipePlugin:UseAdminMcpAuthorizationServer", "true");
             builder.UseSetting("RecipePlugin:Issuer", recipeOrigin.AbsoluteUri);

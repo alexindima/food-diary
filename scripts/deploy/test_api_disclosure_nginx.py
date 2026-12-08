@@ -92,6 +92,12 @@ class ApiDisclosureNginxTests(unittest.TestCase):
         (directory / "html").mkdir()
         for filename in ("index.html", "index.csr.html"):
             (directory / "html" / filename).write_text("frontend-shell", encoding="utf-8")
+        if label == "public":
+            for path, content in ((".well-known/openai-apps-challenge", "domain-challenge"),
+                                  ("review/chickpeas.png", "review-asset")):
+                fixture = directory / "html" / path
+                fixture.parent.mkdir()
+                fixture.write_text(content, encoding="utf-8")
         # Keep real location matching/proxy directives; replace only platform,
         # TLS, filesystem and backend addresses with isolated fixture resources.
         block = re.sub(r"^\s*(?:listen|http2|ssl_\w+|access_log|error_log)\s+[^;]+;", "", block, flags=re.MULTILINE)
@@ -125,8 +131,7 @@ class ApiDisclosureNginxTests(unittest.TestCase):
                     status, _, body = self.request(port, "/api/probe")
                     self.assertEqual((200, b"public-api"), (status, body))
                 if label == "public":
-                    status, headers, body = self.request(port, "/api/oauth/authorize")
-                    self.assertEqual((200, "fooddiary.club", b"public-api"), (status, headers.get("x-test-upstream-host"), body))
+                    self.verify_public_mcp(port, backend.finish_mcp)
                 if label == "admin":
                     self.verify_admin_mcp(port, backend.finish_mcp)
                 for path in ("/internal/version", "/internal/version/", "/INTERNAL/VERSION", "/internal%2fversion",
@@ -143,6 +148,27 @@ class ApiDisclosureNginxTests(unittest.TestCase):
                     process.kill()
                     process.wait(timeout=5)
 
+    def verify_public_mcp(self, port, finish):
+        for path in ("/api/oauth/authorize", "/.well-known/oauth-protected-resource/api/mcp"):
+            with self.subTest(path=path):
+                status, headers, body = self.request(port, path)
+                self.assertEqual((200, "fooddiary.club", "fooddiary.club", b"public-api"),
+                                 (status, headers.get("x-test-upstream-host"), headers.get("x-test-forwarded-host"), body))
+
+        for path in ("/.well-known/oauth-protected-resource/api/mcp/extra",
+                     "/.well-known/oauth-protected-resource/api/admin-mcp"):
+            with self.subTest(path=path):
+                _, headers, _ = self.request(port, path)
+                self.assertNotIn("x-test-upstream-host", headers)
+
+        for path, expected_body in (("/.well-known/openai-apps-challenge", b"domain-challenge"),
+                                    ("/review/chickpeas.png", b"review-asset")):
+            with self.subTest(path=path):
+                status, _, body = self.request(port, path)
+                self.assertEqual((200, expected_body), (status, body))
+
+        self.verify_streaming_mcp(port, "/api/mcp", "fooddiary.club", finish)
+
     def verify_admin_mcp(self, port, finish):
         for path in ("/.well-known/oauth-authorization-server", "/.well-known/jwks",
                      "/.well-known/oauth-protected-resource/api/admin-mcp", "/api/oauth/token", "/api/oauth/revoke"):
@@ -157,11 +183,16 @@ class ApiDisclosureNginxTests(unittest.TestCase):
                 _, headers, _ = self.request(port, path)
                 self.assertNotIn("x-test-upstream-host", headers)
 
+        self.verify_streaming_mcp(port, "/api/admin-mcp", "admin.fooddiary.club", finish)
+
+    def verify_streaming_mcp(self, port, path, host, finish):
+        finish.clear()
         connection = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
         try:
-            connection.request("POST", "/api/admin-mcp", "{}", {"Content-Type": "application/json"})
+            connection.request("POST", path, "{}", {"Content-Type": "application/json"})
             response = connection.getresponse()
-            self.assertEqual("admin.fooddiary.club", response.getheader("X-Test-Upstream-Host"))
+            self.assertEqual(200, response.status)
+            self.assertEqual(host, response.getheader("X-Test-Upstream-Host"))
             self.assertEqual(FIRST_MCP_EVENT, response.read(len(FIRST_MCP_EVENT)))
             finish.set()
             self.assertEqual(FINAL_MCP_EVENT, response.read())

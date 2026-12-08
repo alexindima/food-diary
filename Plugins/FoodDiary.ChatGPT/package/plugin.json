@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "fooddiary-chatgpt",
-  "version": "0.1.4",
+  "name": "fooddiary-chatgpt-main",
+  "version": "0.1.6",
   "description": "Save private recipes and shopping lists in your connected FoodDiary account.",
   "author": {
     "name": "FoodDiary",
@@ -47,7 +47,7 @@
               "tools_triggered": "save_private_recipe, create_shopping_list",
               "expected_behavior": "Identify cooked chickpeas, save a private two-serving recipe and create a separate list without olive oil or salt. Provide both FoodDiary links.",
               "file_attachment_urls": [
-                "https://mcp.fooddiary.club/review/chickpeas.png"
+                "https://fooddiary.club/review/chickpeas.png"
               ]
             },
             {
@@ -98,7 +98,7 @@
         }
       },
       "publication": {
-        "release_notes": "Initial release with private recipe saves and shopping lists.",
+        "release_notes": "Connects the public MCP at fooddiary.club and sets the OAuth authorization and token endpoints explicitly.",
         "translations": {
           "ru-RU": {
             "subtitle": "\u0420\u0435\u0446\u0435\u043f\u0442\u044b \u0438 \u0441\u043f\u0438\u0441\u043a\u0438 \u043f\u043e\u043a\u0443\u043f\u043e\u043a",

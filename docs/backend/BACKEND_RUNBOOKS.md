@@ -659,21 +659,21 @@ Validation after recovery:
 
 ## FoodDiary ChatGPT integration
 
-The main API owns the MCP tools and OAuth grants. The tunnel forwards
-`mcp.fooddiary.club` to the production Nginx loopback listener at
-`http://127.0.0.1:15435`. The approved MCP resource remains
-`https://mcp.fooddiary.club/api/mcp`. Its resource metadata points to the
-existing production OAuth server on `admin.fooddiary.club`. The consent page
-and saved record links use `fooddiary.club` and its browser session.
+The main API owns the public MCP tools and OAuth grants. The primary Nginx
+host serves `https://fooddiary.club/api/mcp` with its protected-resource
+metadata on the same host. Discovery points to the authorization server on
+`admin.fooddiary.club`. Consent and saved record links use the main
+`fooddiary.club` browser session. The private Admin resource remains
+`https://admin.fooddiary.club/api/admin-mcp`.
 
 Allow the Identity OAuth migration to complete before enabling the feature.
-Retain the standalone Admin MCP settings and key pair. Add these values to
-`/etc/fooddiary/fooddiary.env` for the approved FoodDiary 0.1.4 client:
+Retain the standalone Admin MCP settings and key pair. Set these values in
+`/etc/fooddiary/fooddiary.env` before deploying the primary-domain release:
 
 ```dotenv
 RecipePlugin__Enabled=true
 RecipePlugin__UseAdminMcpAuthorizationServer=true
-RecipePlugin__Issuer=https://mcp.fooddiary.club/
+RecipePlugin__Issuer=https://fooddiary.club/
 RecipePlugin__WebOrigin=https://fooddiary.club/
 RecipePlugin__ClientId=fooddiary-chatgpt
 RecipePlugin__RedirectUri=https://chatgpt.com/connector_platform_oauth_redirect
@@ -684,11 +684,17 @@ RecipePlugin deployment uses its own signing and encryption certificates. If
 using the private Codex build, register its separate `RecipePlugin__CodexClientId`
 and fixed loopback `RecipePlugin__CodexRedirectUri`.
 
-Copy the public domain challenge and the review assets into
-`/var/www/fooddiary.club/mcp` on the host. Keep the challenge under `.well-known/`
-and review assets under `review/`. Run the existing tunnel connector with host
-networking and set its ingress service to `http://127.0.0.1:15435` with
-`originRequest.httpHostHeader` set to `mcp.fooddiary.club`.
+Store a challenge issued for the new plugin at
+`/var/www/fooddiary.club/mcp-primary/.well-known/openai-apps-challenge`.
+The review fixture at `/var/www/fooddiary.club/mcp/review/chickpeas.png`
+serves the primary host's `/review/chickpeas.png` URL. The legacy challenge
+and review routes remain available through the existing tunnel.
+
+The application accepts one public MCP resource at a time. After the switch,
+public clients must authorize for `https://fooddiary.club/api/mcp`. The old
+OpenAI Portal entry still points to the former audience. To roll back the
+public MCP route, restore `RecipePlugin__Issuer=https://mcp.fooddiary.club/`
+and redeploy through the normal release workflow.
 
 Verify discovery, consent, both MCP writes, and both record links using a
 dedicated reviewer account in the main application. Supply its credentials

@@ -11,14 +11,14 @@ From the repository root, build the upload ZIP with PowerShell 7.
 pwsh -NoProfile -File Plugins/FoodDiary.ChatGPT/Build-Package.ps1
 ```
 
-The command writes `.artifacts/plugin-packages/fooddiary-chatgpt-<version>.zip`.
+The command writes `.artifacts/plugin-packages/fooddiary-chatgpt-main-<version>.zip`.
 Use `-OutputDirectory` to choose another directory. The archive contains the
 manifests, skills, and assets from `package/`.
 
-For a package update, edit the source files here, increment the version in
-`package/plugin.json`, and build the ZIP for the existing FoodDiary plugin in
-the OpenAI Portal. Reviewer sign-in details and App bindings are managed in the
-Portal. Keep those out of the upload and repository.
+The primary-domain package has a separate identity in the OpenAI Portal.
+Upload its first release as a new plugin. Later releases increment the version
+in `package/plugin.json` and update that Portal entry. Reviewer sign-in details
+and App bindings are managed in the Portal. Keep those out of the upload and repository.
 
 The backend implements the MCP tools. See the
 [FoodDiary ChatGPT integration runbook](../../docs/backend/BACKEND_RUNBOOKS.md#fooddiary-chatgpt-integration)

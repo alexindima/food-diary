@@ -3,11 +3,13 @@
   "mcpServers": {
     "fooddiary": {
       "type": "streamable-http",
-      "url": "https://mcp.fooddiary.club/api/mcp",
+      "url": "https://fooddiary.club/api/mcp",
       "extensions": {
         "com.openai": {
           "auth": {
             "type": "oauth",
+            "authorizationUrl": "https://fooddiary.club/api/oauth/authorize",
+            "tokenUrl": "https://admin.fooddiary.club/api/oauth/token",
             "client": {
               "mode": "provided",
               "clientId": "fooddiary-chatgpt",
