@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 1483,
+    "contracts": 1484,
     "ambiguousContracts": 34,
-    "consumerEdges": 12145,
-    "productionConsumerEdges": 6792,
+    "consumerEdges": 12148,
+    "productionConsumerEdges": 6795,
     "testConsumerEdges": 5353,
-    "consumedContracts": 1483,
+    "consumedContracts": 1484,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -6582,6 +6582,23 @@
       ],
       "definitionPaths": [
         "Modules/Admin/Application/Queries/GetAdminMailInboxMessages/GetAdminMailInboxMessagesQuery.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "GetAdminMailInboxUnreadSummaryHttpQuery",
+      "roles": [
+        "Query"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Presentation/Requests/GetAdminMailInboxUnreadSummaryHttpQuery.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -28685,7 +28702,20 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Presentation/Controllers/AdminMailInboxController.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 1
+    },
+    {
+      "contract": "AdminMailInboxUnreadSummaryHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Presentation/Responses/AdminMailInboxUnreadSummaryHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Presentation/Mappings/AdminMailInboxHttpResponseMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "AdminOutgoingEmailHttpResponse",
@@ -49803,6 +49833,32 @@
       "referenceCount": 1
     },
     {
+      "contract": "GetAdminMailInboxUnreadSummaryHttpQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Presentation/Requests/GetAdminMailInboxUnreadSummaryHttpQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminMailInboxController.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "GetAdminMailInboxUnreadSummaryHttpQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Presentation/Requests/GetAdminMailInboxUnreadSummaryHttpQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Presentation/Mappings/AdminHttpQueryMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
       "contract": "GetAdminMailInboxUnreadSummaryQuery",
       "roles": [
         "Query"
@@ -49837,7 +49893,7 @@
         "Modules/Admin/Application/Queries/GetAdminMailInboxUnreadSummary/GetAdminMailInboxUnreadSummaryQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Presentation/Controllers/AdminMailInboxController.cs",
+      "consumerPath": "Modules/Admin/Presentation/Mappings/AdminHttpQueryMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },

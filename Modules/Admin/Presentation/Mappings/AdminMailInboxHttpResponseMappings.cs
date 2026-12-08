@@ -4,6 +4,11 @@ using FoodDiary.Modules.Admin.Presentation.Responses;
 namespace FoodDiary.Modules.Admin.Presentation.Mappings;
 
 public static class AdminMailInboxHttpResponseMappings {
+    extension(AdminMailInboxUnreadSummaryModel model) {
+        public AdminMailInboxUnreadSummaryHttpResponse ToHttpResponse() =>
+            new(model.TotalUnread, model.CommonUnread, model.ByMailbox);
+    }
+
     extension(AdminMailInboxMessageSummaryModel model) {
         public AdminMailInboxMessageSummaryHttpResponse ToHttpResponse() {
             return new AdminMailInboxMessageSummaryHttpResponse(

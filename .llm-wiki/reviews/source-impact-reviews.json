@@ -1610,8 +1610,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "f43e1838332cfa6fb5643d16333f122ae4631b1f388374bfed788c4cf6188b29",
-          "reviewReason": "Compared the generated topology records against the merged revision. Only the source fingerprint changed. Hosts, provider clients, workers, recurring jobs, and deployment boundaries match the reviewed inventory."
+          "sha256": "7de473ed5a0a950fbd8969bf99916b952991de755be6aedd352e78d7913171f6",
+          "reviewReason": "Verified that adding the unread-summary query DTO changes the runtime source fingerprint and file count. The generated inventory of hosts, clients, jobs and workers is unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1619,10 +1619,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Compared the generated topology records against the merged revision. Only the source fingerprint changed. Hosts, provider clients, workers, recurring jobs, and deployment boundaries match the reviewed inventory.",
+      "reason": "Verified that adding the unread-summary query DTO changes the runtime source fingerprint and file count. The generated inventory of hosts, clients, jobs and workers is unchanged.",
       "baseRef": "origin/master",
-      "gitHead": "ebb71c6650fa92643e39640ac79fe0d03f63bf9e",
-      "reviewedAtUtc": "2026-12-08T17:58:38.1541328Z"
+      "gitHead": "4db3b00d57f04a1f577d9da1f4b249353c3a05a8",
+      "reviewedAtUtc": "2026-12-08T18:18:48.0868778Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1977,14 +1977,14 @@
         },
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "b1a8317e4f77d6cb2c50bfa650d4701eab6257b46115d7a18ac54755d91cf332",
-          "reviewReason": "Reviewed catalog additions for module-owned diary reads and edits, private image ingress and the linked tests. The query workflow and authoritative source links remain valid with the rebuilt catalog."
+          "sha256": "21445c90b08e07ac38353df5eb45dd278e38b44560876d793853a97dc9c04a04",
+          "reviewReason": "Reviewed the repository catalog. Only source coordinates for AdminMailInboxController moved. Route templates and owning module still match the unchanged OpenAPI contract validated by the snapshot suite."
         }
       ],
-      "reason": "Reviewed catalog additions for module-owned diary reads and edits, private image ingress and the linked tests. The query workflow and authoritative source links remain valid with the rebuilt catalog.",
+      "reason": "Reviewed the repository catalog. Only source coordinates for AdminMailInboxController moved. Route templates and owning module still match the unchanged OpenAPI contract validated by the snapshot suite.",
       "baseRef": "origin/master",
-      "gitHead": "b6f350de971a564d0240d0312850f2f5c1e16591",
-      "reviewedAtUtc": "2026-12-08T17:26:35.0829363Z"
+      "gitHead": "4db3b00d57f04a1f577d9da1f4b249353c3a05a8",
+      "reviewedAtUtc": "2026-12-08T18:18:47.2338600Z"
     },
     {
       "pageId": "workflow.review-diff",

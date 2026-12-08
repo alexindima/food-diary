@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthService } from '../../../services/auth.service';
@@ -214,6 +214,29 @@ describe('ProductManageFacade partial-save retry', () => {
 });
 
 describe('ProductManageFacade scope lifecycle', () => {
+    it('keeps a late save response scoped to the editor that started it', async () => {
+        const closedEditor = TestBed.createComponent(ProductManageScopeHost);
+        const closedFacade = closedEditor.debugElement.injector.get(ProductManageFacade);
+        const pendingSave = new Subject<Product>();
+        productService.create.mockReturnValueOnce(pendingSave);
+
+        const saveFromClosedEditor = closedFacade.submitProductAsync(null, request, true);
+        closedEditor.destroy();
+        const openEditor = TestBed.createComponent(ProductManageScopeHost);
+        const openFacade = openEditor.debugElement.injector.get(ProductManageFacade);
+        const nextProduct = { ...product, name: 'Another product' };
+        productService.create.mockReturnValueOnce(of(nextProduct));
+
+        const saveFromOpenEditor = await openFacade.submitProductAsync(null, request, true);
+        pendingSave.next(product);
+        pendingSave.complete();
+
+        expect(saveFromOpenEditor).toEqual({ product: nextProduct, error: null });
+        expect(await saveFromClosedEditor).toEqual({ product, error: null });
+        expect(productService.create).toHaveBeenCalledTimes(2);
+        expect(productService.update).not.toHaveBeenCalled();
+    });
+
     it('isolates partial saves in component scopes and releases a destroyed scope during synchronization', async () => {
         const firstScope = TestBed.createComponent(ProductManageScopeHost);
         const firstFacade = firstScope.debugElement.injector.get(ProductManageFacade);

@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7334,
+    "productionFiles": 7335,
     "wikiToolFiles": 227,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1089,
@@ -15082,11 +15082,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/products/lib/product-manage.facade.ts",
-      "nonBlankLines": 153,
-      "decisionPoints": 22,
+      "nonBlankLines": 151,
+      "decisionPoints": 21,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 36.06
+      "structuralRiskScore": 34.52
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/products/lib/product-manage.types.ts",
@@ -24930,11 +24930,11 @@
     },
     {
       "path": "Modules/Admin/Presentation/Controllers/AdminMailInboxController.cs",
-      "nonBlankLines": 48,
-      "decisionPoints": 2,
+      "nonBlankLines": 46,
+      "decisionPoints": 0,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.96
+      "structuralRiskScore": 2.92
     },
     {
       "path": "Modules/Admin/Presentation/Controllers/AdminModerationController.cs",
@@ -25138,11 +25138,11 @@
     },
     {
       "path": "Modules/Admin/Presentation/Mappings/AdminHttpQueryMappings.cs",
-      "nonBlankLines": 171,
-      "decisionPoints": 11,
+      "nonBlankLines": 175,
+      "decisionPoints": 13,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 19.92
+      "structuralRiskScore": 23
     },
     {
       "path": "Modules/Admin/Presentation/Mappings/AdminHttpResponseMappings.cs",
@@ -25154,11 +25154,11 @@
     },
     {
       "path": "Modules/Admin/Presentation/Mappings/AdminMailInboxHttpResponseMappings.cs",
-      "nonBlankLines": 67,
+      "nonBlankLines": 71,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.34
+      "structuralRiskScore": 1.42
     },
     {
       "path": "Modules/Admin/Presentation/Mappings/AdminMarketingHttpResponseMappings.cs",
@@ -25490,6 +25490,14 @@
     },
     {
       "path": "Modules/Admin/Presentation/Requests/GetAdminMailInboxMessagesHttpQuery.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
+    },
+    {
+      "path": "Modules/Admin/Presentation/Requests/GetAdminMailInboxUnreadSummaryHttpQuery.cs",
       "nonBlankLines": 8,
       "decisionPoints": 0,
       "criticalSymbols": 0,
@@ -62985,7 +62993,7 @@
       "name": "AdminMailInboxController",
       "role": "Controller",
       "path": "Modules/Admin/Presentation/Controllers/AdminMailInboxController.cs",
-      "line": 21,
+      "line": 20,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminControllersCoverageTests.cs",

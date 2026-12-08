@@ -15503,27 +15503,27 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/mail-inbox/messages/unread-summary",
-            "line": 22
+            "line": 21
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/mail-inbox/messages/page",
-            "line": 30
+            "line": 28
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/mail-inbox/messages",
-            "line": 37
+            "line": 35
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/admin/mail-inbox/messages/{id:guid}",
-            "line": 43
+            "line": 41
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/admin/mail-inbox/messages/{id:guid}/read",
-            "line": 49
+            "line": 47
           }
         ]
       },

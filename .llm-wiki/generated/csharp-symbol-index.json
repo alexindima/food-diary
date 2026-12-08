@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5078,
-    "symbols": 5059,
+    "sourceFiles": 5079,
+    "symbols": 5060,
     "interfaceImplementationLinks": 232,
     "dependencyInjectionRegistrations": 83,
     "kinds": {
       "class": 2601,
       "enum": 84,
       "interface": 452,
-      "record": 1763,
+      "record": 1764,
       "record class": 5,
       "record struct": 144,
       "struct": 1,
@@ -36,7 +36,7 @@
       "Mapping": 4,
       "Options": 80,
       "Other": 2159,
-      "Query": 328,
+      "Query": 329,
       "QueryHandler": 241,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
@@ -5382,7 +5382,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Admin/Presentation/Controllers/AdminMailInboxController.cs",
-      "line": 21
+      "line": 20
     },
     {
       "name": "AdminModerationController",
@@ -5571,7 +5571,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Admin/Presentation/Mappings/AdminHttpQueryMappings.cs",
-      "line": 29
+      "line": 30
     },
     {
       "name": "AdminHttpResponseMappings",
@@ -5880,6 +5880,13 @@
       "role": "Query",
       "path": "Modules/Admin/Presentation/Requests/GetAdminMailInboxMessagesHttpQuery.cs",
       "line": 5
+    },
+    {
+      "name": "GetAdminMailInboxUnreadSummaryHttpQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Admin/Presentation/Requests/GetAdminMailInboxUnreadSummaryHttpQuery.cs",
+      "line": 4
     },
     {
       "name": "GetAdminOutgoingEmailsHttpQuery",

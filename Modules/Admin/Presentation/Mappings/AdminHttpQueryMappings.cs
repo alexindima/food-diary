@@ -13,6 +13,7 @@ using FoodDiary.Modules.Admin.Application.Queries.GetAdminDailyAdvices;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminMailInboxMessageDetails;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminMailInboxMessagePage;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminMailInboxMessages;
+using FoodDiary.Modules.Admin.Application.Queries.GetAdminMailInboxUnreadSummary;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminUser;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminUserRoleAudit;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminUserLoginEvents;
@@ -28,6 +29,10 @@ using FoodDiary.Presentation.Api.Requests;
 namespace FoodDiary.Modules.Admin.Presentation.Mappings;
 
 public static class AdminHttpQueryMappings {
+    extension(GetAdminMailInboxUnreadSummaryHttpQuery query) {
+        public GetAdminMailInboxUnreadSummaryQuery ToQuery() => new(query.Mailboxes ?? [], query.ExcludeRecipients ?? []);
+    }
+
     extension(GetAdminMailInboxMessagePageHttpQuery query) {
         public GetAdminMailInboxMessagePageQuery ToQuery() {
             return new GetAdminMailInboxMessagePageQuery(query.Page, query.Limit, query.Recipient, query.Category, query.Unread, query.FromUtc, query.ToUtc, query.Search, query.FromAddress, query.Id, query.ExcludeRecipients, query.Sort);

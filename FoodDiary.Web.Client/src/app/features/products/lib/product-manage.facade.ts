@@ -101,9 +101,7 @@ export class ProductManageFacade {
                   )
                 : await firstValueFrom(this.productService.create(productData));
 
-            if (!this.destroyRef.destroyed) {
-                this.savedProductForRetry = { original: product, saved: savedProduct };
-            }
+            this.savedProductForRetry = this.destroyRef.destroyed ? null : { original: product, saved: savedProduct };
             const afterSaveError = await this.runAfterSaveAsync(savedProduct, afterSave);
             if (afterSaveError === null) {
                 this.committed.next();
