@@ -1,6 +1,6 @@
 import { HttpErrorResponse, HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
@@ -84,21 +84,7 @@ it.each(['approved', 'rejected', 'closed', 'left-after-accept'] as const)(
         });
         const fixture = TestBed.createComponent(ProductAiRecognitionDialogComponent);
         const root = fixture.nativeElement as HTMLElement;
-        fixture.detectChanges();
-        action(root, 'PRODUCT_AI_DIALOG.ANALYZE').click();
-        fixture.detectChanges();
-        const review = action(root, 'AI_CONSENT.TITLE', '.product-ai-dialog__guidance button');
-        review.click();
-        review.click();
-        const consent = await vi.waitFor(() => {
-            TestBed.tick();
-            const rendered = document.querySelector<HTMLElement>('fd-ai-consent-dialog');
-            if (rendered === null) {
-                throw new Error('Expected the photo draft consent dialog');
-            }
-            return rendered;
-        });
-        expect(document.querySelectorAll('fd-ai-consent-dialog')).toHaveLength(1);
+        const consent = await openLabelConsentAsync(fixture, root);
         expect(acceptAiConsent).not.toHaveBeenCalled();
         if (outcome === 'closed') {
             fixture.destroy();
@@ -136,6 +122,28 @@ it.each(['approved', 'rejected', 'closed', 'left-after-accept'] as const)(
         expect(analyzeFoodImage.mock.calls[1]).toEqual(analyzeFoodImage.mock.calls[0]);
     },
 );
+
+async function openLabelConsentAsync(
+    fixture: ComponentFixture<ProductAiRecognitionDialogComponent>,
+    root: HTMLElement,
+): Promise<HTMLElement> {
+    fixture.detectChanges();
+    action(root, 'PRODUCT_AI_DIALOG.ANALYZE').click();
+    fixture.detectChanges();
+    const review = action(root, 'AI_CONSENT.TITLE', '.product-ai-dialog__guidance button');
+    review.click();
+    review.click();
+    const consent = await vi.waitFor(() => {
+        TestBed.tick();
+        const rendered = document.querySelector<HTMLElement>('fd-ai-consent-dialog');
+        if (rendered === null) {
+            throw new Error('Expected the photo draft consent dialog');
+        }
+        return rendered;
+    });
+    expect(document.querySelectorAll('fd-ai-consent-dialog')).toHaveLength(1);
+    return consent;
+}
 
 it('shows label recognition progress and requires confirmation before applying edits and a cover', () => {
     const response = new Subject<FoodVisionResponse>();
