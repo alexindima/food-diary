@@ -34,7 +34,8 @@ public static class McpIntegrationPresentationExtensions {
                         bool isAdmin = http.Features.Get<AdminMcpOperator>() is not null;
                         result.Tools = [.. result.Tools.Where(tool => isAdmin
                             ? AdminMcpTools.ScopeFor(tool.Name) is { } scope && http.User.HasScope(scope)
-                            : RecipeScopeFor(tool.Name) is not null)];
+                            : RecipePluginAccess.ScopeFor(tool.Name) is { } recipeScope &&
+                              (recipeScope is RecipePluginAccess.RecipeScope or RecipePluginAccess.ShoppingListScope || http.User.HasScope(recipeScope)))];
                         return result;
                     })
                     .AddCallToolFilter(next => (context, cancellationToken) =>
@@ -86,6 +87,7 @@ public static class McpIntegrationPresentationExtensions {
                 Challenge(context, issuer, isAdmin);
                 return;
             }
+            context.Response.Headers.CacheControl = "no-store";
         }
         context.User = principal;
         await next(context);
@@ -113,7 +115,7 @@ public static class McpIntegrationPresentationExtensions {
         HttpContext http = services.GetRequiredService<IHttpContextAccessor>().HttpContext!;
         bool isAdmin = http.Features.Get<AdminMcpOperator>() is not null;
         if (context.Params?.Name is not { } name ||
-            (isAdmin ? AdminMcpTools.ScopeFor(name) : RecipeScopeFor(name)) is not { } scope) {
+            (isAdmin ? AdminMcpTools.ScopeFor(name) : RecipePluginAccess.ScopeFor(name)) is not { } scope) {
             return Error("This tool is unavailable.");
         }
         ClaimsPrincipal user = http.User;
@@ -125,7 +127,7 @@ public static class McpIntegrationPresentationExtensions {
             };
             return insufficient;
         }
-        if (isAdmin) {
+        if (isAdmin || name is not (RecipePluginAccess.RecipeTool or RecipePluginAccess.ShoppingListTool or RecipePluginAccess.AddShoppingItemsTool)) {
             return await next(context, cancellationToken);
         }
 
@@ -171,12 +173,6 @@ public static class McpIntegrationPresentationExtensions {
         }
         return result;
     }
-
-    private static string? RecipeScopeFor(string tool) => tool switch {
-        RecipePluginAccess.RecipeTool => RecipePluginAccess.RecipeScope,
-        RecipePluginAccess.ShoppingListTool => RecipePluginAccess.ShoppingListScope,
-        _ => null,
-    };
 
     private static CallToolResult Error(string message) => new() {
         IsError = true,

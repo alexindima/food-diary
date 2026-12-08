@@ -156,12 +156,16 @@ public sealed partial class RecipePluginOAuthTests(RecipePluginOAuthTests.Plugin
         if (admin) {
             Assert.Contains(russian ? "Подключить Codex к админке FoodDiary" : "Connect Codex to FoodDiary Admin", page, StringComparison.Ordinal);
         } else {
-            Assert.Contains("Сохранять личные рецепты", page, StringComparison.Ordinal);
-            if (scopes.Contains(RecipePluginAccess.ShoppingListScope, StringComparison.Ordinal)) {
-                Assert.Contains("Создавать списки покупок", page, StringComparison.Ordinal);
-            } else {
-                Assert.DoesNotContain("Создавать списки покупок", page, StringComparison.Ordinal);
-            }
+            Assert.Equal(scopes.Contains(RecipePluginAccess.RecipeScope, StringComparison.Ordinal),
+                page.Contains("Сохранять личные рецепты", StringComparison.Ordinal));
+            Assert.Equal(scopes.Contains(RecipePluginAccess.ShoppingListScope, StringComparison.Ordinal),
+                page.Contains("Создавать списки покупок", StringComparison.Ordinal));
+            Assert.Equal(scopes.Contains(RecipePluginAccess.ReadRecipesScope, StringComparison.Ordinal),
+                page.Contains("Читать ваши рецепты", StringComparison.Ordinal));
+            Assert.Equal(scopes.Contains(RecipePluginAccess.ReadShoppingListsScope, StringComparison.Ordinal),
+                page.Contains("Читать ваши списки покупок", StringComparison.Ordinal));
+            Assert.Equal(scopes.Contains(RecipePluginAccess.UpdateShoppingListsScope, StringComparison.Ordinal),
+                page.Contains("Добавлять и отмечать позиции в ваших списках покупок", StringComparison.Ordinal));
         }
         Match antiforgery = FormToken().Match(page);
         Assert.True(antiforgery.Success);

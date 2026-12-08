@@ -142,6 +142,16 @@ public sealed class ShoppingListItem : Entity<ShoppingListItemId> {
         SetModified();
     }
 
+    internal bool SetChecked(bool isChecked) {
+        if (IsChecked == isChecked) {
+            return false;
+        }
+        IsChecked = isChecked;
+        CheckedOnUtc = ResolveCheckedOnUtc(isChecked, checkedOnUtc: null, CheckedOnUtc);
+        SetModified();
+        return true;
+    }
+
     public ShoppingListItemSource AddMealPlanSource(
         MealPlanId mealPlanId,
         MealPlanMealId mealPlanMealId,

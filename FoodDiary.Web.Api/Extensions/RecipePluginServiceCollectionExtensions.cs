@@ -31,7 +31,7 @@ internal static class RecipePluginServiceCollectionExtensions {
                 string resource = new Uri(issuer, RecipePluginAccess.ResourcePath).AbsoluteUri;
                 var oauth = new McpOAuthServerSettings(issuer, webOrigin, options.SigningCertificatePath, options.SigningCertificatePassword,
                     options.EncryptionCertificatePath, options.EncryptionCertificatePassword);
-                mcp = services.AddMcpOAuthServer(oauth, [resource], [RecipePluginAccess.RecipeScope, RecipePluginAccess.ShoppingListScope], development)
+                mcp = services.AddMcpOAuthServer(oauth, [resource], [.. RecipePluginAccess.Scopes], development)
                     .AddMcpIntegrationPresentation(issuer);
             }
             return mcp
@@ -70,12 +70,11 @@ internal static class RecipePluginServiceCollectionExtensions {
                 Permissions.Endpoints.Authorization, Permissions.Endpoints.Token, Permissions.Endpoints.Revocation,
                 Permissions.GrantTypes.AuthorizationCode, Permissions.GrantTypes.RefreshToken,
                 Permissions.ResponseTypes.Code,
-                Permissions.Prefixes.Scope + RecipePluginAccess.RecipeScope,
-                Permissions.Prefixes.Scope + RecipePluginAccess.ShoppingListScope,
                 resourcePermission,
             },
             Requirements = { Requirements.Features.ProofKeyForCodeExchange },
         };
+        client.Permissions.UnionWith(RecipePluginAccess.Scopes.Select(static scope => Permissions.Prefixes.Scope + scope));
         if (additionalRedirectUri is not null) {
             client.RedirectUris.Add(additionalRedirectUri);
         }
@@ -88,11 +87,11 @@ internal static class RecipePluginServiceCollectionExtensions {
         if (!await applications.ValidateRedirectUriAsync(existing, redirectUri.AbsoluteUri, cancellationToken)) {
             throw new InvalidOperationException("RecipePlugin callback differs from the registered OAuth client.");
         }
-        bool resourceIsCurrent = (await applications.GetPermissionsAsync(existing, cancellationToken))
-            .Contains(resourcePermission, StringComparer.Ordinal);
+        IReadOnlyList<string> existingPermissions = await applications.GetPermissionsAsync(existing, cancellationToken);
+        bool resourceIsCurrent = existingPermissions.Contains(resourcePermission, StringComparer.Ordinal);
         bool callbackIsCurrent = additionalRedirectUri is null ||
             await applications.ValidateRedirectUriAsync(existing, additionalRedirectUri.AbsoluteUri, cancellationToken);
-        if (resourceIsCurrent && callbackIsCurrent) {
+        if (callbackIsCurrent && client.Permissions.SetEquals(existingPermissions)) {
             return;
         }
 
@@ -101,6 +100,11 @@ internal static class RecipePluginServiceCollectionExtensions {
         if (!resourceIsCurrent) {
             ReplaceResourcePermission(updated, resourcePermission);
         }
+        updated.Permissions.UnionWith([
+            Permissions.Prefixes.Scope + RecipePluginAccess.ReadRecipesScope,
+            Permissions.Prefixes.Scope + RecipePluginAccess.ReadShoppingListsScope,
+            Permissions.Prefixes.Scope + RecipePluginAccess.UpdateShoppingListsScope,
+        ]);
         if (!client.Permissions.SetEquals(updated.Permissions) || !client.Requirements.SetEquals(updated.Requirements) ||
             !string.Equals(updated.ClientType, ClientTypes.Public, StringComparison.Ordinal)) {
             throw new InvalidOperationException("The registered RecipePlugin client differs from the configured OAuth client.");

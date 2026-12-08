@@ -8,23 +8,23 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5041,
-    "symbols": 5015,
+    "sourceFiles": 5044,
+    "symbols": 5021,
     "interfaceImplementationLinks": 229,
     "dependencyInjectionRegistrations": 81,
     "kinds": {
-      "class": 2584,
+      "class": 2585,
       "enum": 83,
       "interface": 449,
-      "record": 1740,
+      "record": 1745,
       "record class": 5,
       "record struct": 144,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 261,
-      "CommandHandler": 255,
+      "Command": 262,
+      "CommandHandler": 256,
       "Configuration": 112,
       "Controller": 121,
       "Entity": 114,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2131,
+      "Other": 2135,
       "Query": 326,
       "QueryHandler": 239,
       "ReadModelRepository": 33,
@@ -19452,7 +19452,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "line": 284
+      "line": 283
     },
     {
       "name": "RefreshTokenCookieService",
@@ -21254,6 +21254,48 @@
       "line": 7
     },
     {
+      "name": "ChangeShoppingListItemsCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ChangeShoppingListItemsCommand.cs",
+      "line": 6
+    },
+    {
+      "name": "ChangeShoppingListItemsCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ChangeShoppingListItemsCommandHandler.cs",
+      "line": 16
+    },
+    {
+      "name": "ShoppingListItemChange",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ShoppingListItemChange.cs",
+      "line": 2
+    },
+    {
+      "name": "Append",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ShoppingListItemChange.cs",
+      "line": 6
+    },
+    {
+      "name": "SetChecked",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ShoppingListItemChange.cs",
+      "line": 8
+    },
+    {
+      "name": "NewItem",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ShoppingListItemChange.cs",
+      "line": 9
+    },
+    {
       "name": "CreateShoppingListCommand",
       "kind": "record",
       "role": "Command",
@@ -21895,14 +21937,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Presentation/ShoppingLists/Plugin/ShoppingListPluginTools.cs",
-      "line": 16
+      "line": 20
     },
     {
       "name": "PluginShoppingItem",
       "kind": "record",
       "role": "Other",
       "path": "Modules/MealPlanning/Presentation/ShoppingLists/Plugin/ShoppingListPluginTools.cs",
-      "line": 52
+      "line": 144
     },
     {
       "name": "CreateShoppingListHttpRequest",
@@ -27012,21 +27054,21 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
-      "line": 16
+      "line": 21
     },
     {
       "name": "PluginRecipeStep",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
-      "line": 64
+      "line": 160
     },
     {
       "name": "PluginRecipeIngredient",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
-      "line": 66
+      "line": 162
     },
     {
       "name": "CatalogRecipeHttpRequest",

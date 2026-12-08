@@ -245,6 +245,15 @@ internal static class RecipePluginConsentPage {
         if (request.HasScope(RecipePluginAccess.ShoppingListScope)) {
             AppendPermission(page, russian ? "Создавать списки покупок" : "Create shopping lists");
         }
+        if (request.HasScope(RecipePluginAccess.ReadRecipesScope)) {
+            AppendPermission(page, russian ? "Читать ваши рецепты" : "Read your saved recipes");
+        }
+        if (request.HasScope(RecipePluginAccess.ReadShoppingListsScope)) {
+            AppendPermission(page, russian ? "Читать ваши списки покупок" : "Read your shopping lists");
+        }
+        if (request.HasScope(RecipePluginAccess.UpdateShoppingListsScope)) {
+            AppendPermission(page, russian ? "Добавлять и отмечать позиции в ваших списках покупок" : "Add and check items in your shopping lists");
+        }
     }
 
     private static void AppendAdminPermissions(StringBuilder page, OpenIddictRequest request, bool russian) {

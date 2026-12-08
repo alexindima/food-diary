@@ -5,12 +5,12 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7292,
+    "productionFiles": 7295,
     "wikiToolFiles": 227,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1083,
+    "criticalSymbols": 1084,
     "criticalSymbolsWithTestReferences": 1032,
-    "criticalSymbolsWithoutTestReferences": 51,
+    "criticalSymbolsWithoutTestReferences": 52,
     "debtMarkers": 12
   },
   "hotspots": [
@@ -704,11 +704,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "nonBlankLines": 257,
+      "nonBlankLines": 256,
       "decisionPoints": 72,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 113.14
+      "structuralRiskScore": 113.12
     },
     {
       "path": ".llm-wiki/tools/Measure-LlmWikiSqlContextEvaluation.ps1",
@@ -4322,11 +4322,11 @@
     },
     {
       "path": "FoodDiary.Presentation.Api/Policies/RecipePluginAccess.cs",
-      "nonBlankLines": 17,
-      "decisionPoints": 1,
+      "nonBlankLines": 36,
+      "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.84
+      "structuralRiskScore": 3.72
     },
     {
       "path": "FoodDiary.Presentation.Api/Policies/RecipePluginLinks.cs",
@@ -5730,11 +5730,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/RecipePluginServiceCollectionExtensions.cs",
-      "nonBlankLines": 114,
+      "nonBlankLines": 118,
       "decisionPoints": 23,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 36.78
+      "structuralRiskScore": 36.86
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/RequestObservabilityMiddleware.cs",
@@ -40810,11 +40810,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/RecipePluginConsentPage.cs",
-      "nonBlankLines": 270,
-      "decisionPoints": 23,
+      "nonBlankLines": 279,
+      "decisionPoints": 26,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 39.9
+      "structuralRiskScore": 44.58
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/TelegramAuthenticationIntentHttpResponse.cs",
@@ -40994,11 +40994,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "nonBlankLines": 257,
+      "nonBlankLines": 256,
       "decisionPoints": 72,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 113.14
+      "structuralRiskScore": 113.12
     },
     {
       "path": "Modules/Identity/Presentation/Security/RefreshTokenCookieService.cs",
@@ -42554,11 +42554,11 @@
     },
     {
       "path": "Modules/McpIntegration/Presentation/Extensions/McpIntegrationPresentationExtensions.cs",
-      "nonBlankLines": 173,
-      "decisionPoints": 24,
+      "nonBlankLines": 170,
+      "decisionPoints": 26,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 39.46
+      "structuralRiskScore": 42.4
     },
     {
       "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanCatalogRecipeReader.cs",
@@ -43041,6 +43041,30 @@
       "structuralRiskScore": 2.2
     },
     {
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ChangeShoppingListItemsCommand.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
+    },
+    {
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ChangeShoppingListItemsCommandHandler.cs",
+      "nonBlankLines": 74,
+      "decisionPoints": 14,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 1,
+      "structuralRiskScore": 29.48
+    },
+    {
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ShoppingListItemChange.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
+    },
+    {
       "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/CreateShoppingList/CreateShoppingListCommand.cs",
       "nonBlankLines": 9,
       "decisionPoints": 0,
@@ -43394,19 +43418,19 @@
     },
     {
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "nonBlankLines": 119,
-      "decisionPoints": 5,
+      "nonBlankLines": 129,
+      "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.88
+      "structuralRiskScore": 13.08
     },
     {
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingListItem.cs",
-      "nonBlankLines": 207,
-      "decisionPoints": 15,
+      "nonBlankLines": 216,
+      "decisionPoints": 16,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 26.64
+      "structuralRiskScore": 28.32
     },
     {
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingListItemSource.cs",
@@ -43786,11 +43810,11 @@
     },
     {
       "path": "Modules/MealPlanning/Presentation/ShoppingLists/Plugin/ShoppingListPluginTools.cs",
-      "nonBlankLines": 48,
-      "decisionPoints": 6,
+      "nonBlankLines": 133,
+      "decisionPoints": 18,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.96
+      "structuralRiskScore": 29.66
     },
     {
       "path": "Modules/MealPlanning/Presentation/ShoppingLists/Requests/CreateShoppingListHttpRequest.cs",
@@ -49770,11 +49794,11 @@
     },
     {
       "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
-      "nonBlankLines": 60,
-      "decisionPoints": 8,
+      "nonBlankLines": 149,
+      "decisionPoints": 22,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.2
+      "structuralRiskScore": 35.98
     },
     {
       "path": "Modules/Recipes/Presentation/Requests/CatalogRecipeHttpRequest.cs",
@@ -59407,6 +59431,16 @@
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "ChangeShoppingListItemsCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ChangeShoppingListItemsCommandHandler.cs",
+      "line": 16,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
       "coveredThrough": []
     },
     {

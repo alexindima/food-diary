@@ -13,7 +13,7 @@
     "selectorUnreferencedComponents": 119,
     "routedStandaloneComponents": 76,
     "componentsWithoutDirectSpecs": 131,
-    "criticalSymbolsWithoutTestReferences": 51,
+    "criticalSymbolsWithoutTestReferences": 52,
     "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
@@ -6078,6 +6078,16 @@
     }
   ],
   "criticalSymbolsWithoutTestReferences": [
+    {
+      "name": "ChangeShoppingListItemsCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ChangeShoppingListItemsCommandHandler.cs",
+      "line": 16,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
     {
       "name": "DeleteAdminDailyAdviceGroupCommandHandler",
       "role": "CommandHandler",

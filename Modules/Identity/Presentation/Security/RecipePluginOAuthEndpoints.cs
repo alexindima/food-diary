@@ -51,7 +51,7 @@ public static class RecipePluginOAuthEndpoints {
             .AllowAnonymous();
         if (recipeResource is not null) {
             MapResourceMetadata(endpoints, issuer, RecipePluginAccess.ResourceMetadataPath, recipeResource,
-                [RecipePluginAccess.RecipeScope, RecipePluginAccess.ShoppingListScope]);
+                RecipePluginAccess.Scopes);
         }
         if (admin is not null) {
             MapResourceMetadata(endpoints, issuer, AdminMcpAccess.ResourceMetadataPath, admin.Resource, AdminMcpAccess.Scopes);
@@ -89,7 +89,7 @@ public static class RecipePluginOAuthEndpoints {
         }
 
         ImmutableArray<string> scopes = request.GetScopes();
-        if (!scopes.Any(IsWriteScope) || scopes.Any(static scope => !IsWriteScope(scope) && scope is not Scopes.OfflineAccess)) {
+        if (!scopes.Any(IsRecipePluginScope) || scopes.Any(static scope => !IsRecipePluginScope(scope) && scope is not Scopes.OfflineAccess)) {
             return Reject(Errors.InvalidScope);
         }
 
@@ -264,8 +264,7 @@ public static class RecipePluginOAuthEndpoints {
     private static bool HasResource(OpenIddictRequest request, Uri resource) =>
         request.GetResources() is [string requested] && string.Equals(requested, resource.AbsoluteUri, StringComparison.Ordinal);
 
-    private static bool IsWriteScope(string scope) =>
-        scope is RecipePluginAccess.RecipeScope or RecipePluginAccess.ShoppingListScope;
+    private static bool IsRecipePluginScope(string scope) => RecipePluginAccess.Scopes.Contains(scope, StringComparer.Ordinal);
 
     private static IResult Reject(string error, string? description = null) => HttpResults.Forbid(new AuthenticationProperties(new Dictionary<string, string?>(StringComparer.Ordinal) {
         [OpenIddictServerAspNetCoreConstants.Properties.Error] = error,

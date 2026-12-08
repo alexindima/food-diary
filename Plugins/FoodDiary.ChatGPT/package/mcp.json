@@ -18,6 +18,9 @@
             "baseScopes": [
               "recipes:create",
               "shopping-lists:create",
+              "recipes:read",
+              "shopping-lists:read",
+              "shopping-lists:update",
               "offline_access"
             ]
           }
