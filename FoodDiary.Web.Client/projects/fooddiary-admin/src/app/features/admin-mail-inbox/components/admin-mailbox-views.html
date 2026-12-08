@@ -1,21 +1,40 @@
 <div class="fd-grid fd-gap-sm">
     <div class="fd-row fd-wrap fd-align-center fd-gap-sm">
         <div class="fd-row fd-wrap fd-gap-xs" role="group" [attr.aria-label]="'ADMIN_MAIL_INBOX.RECIPIENT_VIEWS' | translate">
+            @let mainInbox = 'ADMIN_MAIL_INBOX.MAIN_INBOX' | translate;
+            @let commonUnread = unreadSummary()?.commonUnread ?? 0;
             <fd-ui-button
                 size="sm"
                 [variant]="selectedRecipient() === '' ? 'primary' : 'secondary'"
                 [ariaPressed]="selectedRecipient() === ''"
+                [ariaLabel]="
+                    commonUnread > 0 ? mainInbox + ', ' + ('ADMIN_MAIL_INBOX.UNREAD_COUNT' | translate: { count: commonUnread }) : undefined
+                "
                 (click)="recipientSelected.emit('')"
-                >{{ 'ADMIN_MAIL_INBOX.MAIN_INBOX' | translate }}</fd-ui-button
             >
+                <span class="fd-row fd-align-center fd-gap-xs">
+                    {{ mainInbox }}
+                    @if (commonUnread > 0) {
+                        <fd-ui-status-badge aria-hidden="true">{{ commonUnread }}</fd-ui-status-badge>
+                    }
+                </span>
+            </fd-ui-button>
             @for (mailbox of incomingMailboxes; track mailbox) {
+                @let unread = unreadSummary()?.byMailbox?.[mailbox] ?? 0;
                 <fd-ui-button
                     size="sm"
                     [variant]="selectedRecipient() === mailbox ? 'primary' : 'secondary'"
                     [ariaPressed]="selectedRecipient() === mailbox"
+                    [ariaLabel]="unread > 0 ? mailbox + ', ' + ('ADMIN_MAIL_INBOX.UNREAD_COUNT' | translate: { count: unread }) : undefined"
                     (click)="recipientSelected.emit(mailbox)"
-                    >{{ mailbox }}</fd-ui-button
                 >
+                    <span class="fd-row fd-align-center fd-gap-xs">
+                        {{ mailbox }}
+                        @if (unread > 0) {
+                            <fd-ui-status-badge aria-hidden="true">{{ unread }}</fd-ui-status-badge>
+                        }
+                    </span>
+                </fd-ui-button>
             }
         </div>
         <fd-ui-button variant="secondary" size="sm" [ariaExpanded]="showPreferences()" (click)="showPreferences.set(!showPreferences())">{{

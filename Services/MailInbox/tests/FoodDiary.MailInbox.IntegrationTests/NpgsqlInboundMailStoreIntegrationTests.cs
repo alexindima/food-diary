@@ -19,6 +19,40 @@ namespace FoodDiary.MailInbox.IntegrationTests;
 [ExcludeFromCodeCoverage]
 public sealed class NpgsqlInboundMailStoreIntegrationTests(MailInboxPostgresFixture fixture) {
     [RequiresDockerFact]
+    public async Task GetUnreadSummaryAsync_CountsUniqueMessagesAndVisibleRecipients() {
+        fixture.EnsureAvailable();
+        await using NpgsqlDataSource dataSource = await CreateDataSourceAsync();
+        using NpgsqlInboundMailStore store = CreateStore(dataSource);
+        DateTimeOffset now = FixedTime.GetUtcNow();
+        const string support = "support@fooddiary.club";
+        const string bugs = "bugs@fooddiary.club";
+        const string dmarc = "dmarc@fooddiary.club";
+
+        var mixedMessage = InboundMailMessage.Receive("unread-mixed", "sender@example.com", [support, bugs],
+            "Mixed recipients", "Details", htmlBody: null, "mixed", now);
+        var hiddenMessage = InboundMailMessage.Receive("unread-hidden", "sender@example.com", [bugs],
+            "Hidden recipient", "Details", htmlBody: null, "hidden", now);
+        var dmarcMessage = InboundMailMessage.Receive("unread-report", "sender@example.com", [dmarc],
+            "DMARC report", "Details", htmlBody: null, "dmarc", now);
+        InboundMailSaveResult mixed = await store.SaveAsync(mixedMessage, CancellationToken.None);
+        await store.SaveAsync(hiddenMessage, CancellationToken.None);
+        await store.SaveAsync(dmarcMessage, CancellationToken.None);
+
+        InboundMailUnreadSummary summary = await store.GetUnreadSummaryAsync([support, bugs, " BUGS@fooddiary.club "], [bugs], CancellationToken.None);
+        Assert.Equal(2, summary.TotalUnread);
+        Assert.Equal(1, summary.CommonUnread);
+        Assert.Equal(1, summary.ByMailbox[support]);
+        Assert.Equal(2, summary.ByMailbox[bugs]);
+
+        Assert.True(await store.MarkAsReadAsync(mixed.Id, now, CancellationToken.None));
+        InboundMailUnreadSummary afterRead = await store.GetUnreadSummaryAsync([support, bugs], [bugs], CancellationToken.None);
+        Assert.Equal(1, afterRead.TotalUnread);
+        Assert.Equal(0, afterRead.CommonUnread);
+        Assert.False(afterRead.ByMailbox.ContainsKey(support));
+        Assert.Equal(1, afterRead.ByMailbox[bugs]);
+    }
+
+    [RequiresDockerFact]
     public async Task GetMessagePageAsync_FiltersDateSenderLiteralSubjectAndIdBeforePaging() {
         fixture.EnsureAvailable();
         await using NpgsqlDataSource dataSource = await CreateDataSourceAsync();

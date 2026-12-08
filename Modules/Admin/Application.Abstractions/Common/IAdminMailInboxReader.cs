@@ -3,6 +3,9 @@ using FoodDiary.Modules.Admin.Application.Abstractions.Models;
 namespace FoodDiary.Modules.Admin.Application.Abstractions.Common;
 
 public interface IAdminMailInboxReader {
+    Task<AdminMailInboxUnreadSummaryModel> GetUnreadSummaryAsync(string[] mailboxes, string[] excludeRecipients, CancellationToken cancellationToken) =>
+        throw new NotSupportedException("Unread summary queries are not implemented.");
+
     Task<AdminMailInboxMessagePageModel> GetMessagePageAsync(int page, int limit, string? recipient, string? category, bool? unread, CancellationToken cancellationToken, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, string? search = null, string? fromAddress = null, Guid? id = null, IReadOnlyCollection<string>? excludeRecipients = null, string? sort = null) =>
         throw new NotSupportedException("Paged message queries are not implemented.");
 

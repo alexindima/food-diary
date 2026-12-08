@@ -78,6 +78,7 @@ public sealed class MailInboxMessageMetadataConcurrencyTests {
 
     [Theory]
     [InlineData(nameof(MailInboxMessagesController.Get))]
+    [InlineData(nameof(MailInboxMessagesController.GetUnreadSummary))]
     [InlineData(nameof(MailInboxMessagesController.MarkRead))]
     public void MetadataActions_UseConcurrencyFilter(string actionName) {
         ServiceFilterAttribute attribute = Assert.Single(

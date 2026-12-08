@@ -1,9 +1,12 @@
 import { DOCUMENT } from '@angular/common';
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { isActive, type IsActiveMatchOptions, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiSelectComponent, FdUiSidebarComponent, type FdUiSidebarSection, FdUiTabsComponent } from 'fd-ui-kit';
+
+import { AdminMailInboxPreferences } from './features/admin-mail-inbox/lib/admin-mail-inbox-preferences';
+import { AdminMailUnreadSummary } from './features/admin-mail-inbox/lib/admin-mail-unread-summary';
 
 type AdminPageHeader = {
     title: string;
@@ -59,6 +62,7 @@ const ADMIN_TOOL_LINKS = [
 @Component({
     selector: 'app-root',
     imports: [FdUiSelectComponent, RouterOutlet, FdUiSidebarComponent, FdUiTabsComponent, TranslatePipe],
+    providers: [AdminMailInboxPreferences, AdminMailUnreadSummary],
     templateUrl: './app.html',
     styleUrl: './app.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -78,6 +82,7 @@ export class AppComponent {
     protected readonly isSignIn = computed(() => this.currentPath() === '/sign-in');
     protected readonly skipToMainHref = computed(() => `${this.currentUrl().split('#', 1)[0]}#admin-main-content`);
     private readonly translate = inject(TranslateService);
+    private readonly mailUnread = inject(AdminMailUnreadSummary);
     private readonly language = toSignal(this.translate.onLangChange);
     protected readonly currentSection = computed(
         () =>
@@ -87,6 +92,20 @@ export class AppComponent {
                 ?.route ?? this.currentPath(),
     );
     protected readonly isMailRoute = computed(() => ['/mail-inbox', '/outgoing-emails', '/mail-dmarc'].includes(this.currentPath()));
+    protected readonly mailTabs = computed(() => {
+        this.language();
+        const count = this.mailUnread.value()?.totalUnread ?? 0;
+        return [
+            {
+                value: '/mail-inbox',
+                labelKey: 'ADMIN_OUTGOING.INCOMING',
+                badge: count > 0 ? count : undefined,
+                badgeLabel: count > 0 ? String(this.translate.instant('ADMIN_MAIL_INBOX.UNREAD_COUNT', { count })) : undefined,
+            },
+            { value: '/outgoing-emails', labelKey: 'ADMIN_OUTGOING.OUTGOING' },
+            { value: '/mail-dmarc', labelKey: 'ADMIN_DMARC.TAB' },
+        ];
+    });
     protected readonly pageHeader = computed(() =>
         ['/users', '/email-templates', '/lessons', '/ai-prompts'].includes(this.currentSection())
             ? null
@@ -153,6 +172,9 @@ export class AppComponent {
     });
 
     public constructor() {
+        effect(() => {
+            this.mailUnread.setEnabled(this.isMailRoute());
+        });
         this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
             if (event instanceof NavigationEnd) {
                 afterNextRender(

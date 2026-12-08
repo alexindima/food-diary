@@ -11,6 +11,18 @@ public sealed class MailInboxClient(HttpClient httpClient, IOptions<MailInboxCli
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly MailInboxClientOptions _options = options.Value;
 
+    public async Task<InboundMailUnreadSummaryResponse> GetUnreadSummaryAsync(
+        string[] mailboxes, string[] excludeRecipients, CancellationToken cancellationToken) {
+        EnsureBaseAddress();
+        IEnumerable<string> filters = mailboxes.Select(static address => "mailboxes=" + Uri.EscapeDataString(address))
+            .Concat(excludeRecipients.Select(static address => "excludeRecipients=" + Uri.EscapeDataString(address)));
+        using HttpRequestMessage request = CreateRequest(HttpMethod.Get, "/api/mail-inbox/messages/unread-summary?" + string.Join('&', filters), _options.MetadataApiKey);
+        using HttpResponseMessage response = await httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<InboundMailUnreadSummaryResponse>(JsonOptions, cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("MailInbox returned an empty unread summary response.");
+    }
+
     public async Task<InboundMailMessagePageResponse> GetMessagePageAsync(
         int page, int limit, string? recipient, string? category, bool? unread, CancellationToken cancellationToken, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, string? search = null, string? fromAddress = null, Guid? id = null, IReadOnlyCollection<string>? excludeRecipients = null, string? sort = null) {
         EnsureBaseAddress();

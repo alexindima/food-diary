@@ -20,6 +20,8 @@ import { AdminMailInboxMessagePageHttpResponse } from '../model/admin-mail-inbox
 
 import { AdminMailInboxMessageSummaryHttpResponse } from '../model/admin-mail-inbox-message-summary-http-response';
 
+import { AdminMailInboxUnreadSummaryHttpResponse } from '../model/admin-mail-inbox-unread-summary-http-response';
+
 import { BaseService } from '../api.base.service';
 import { Configuration } from '../configuration';
 import { BASE_PATH } from '../variables';
@@ -51,6 +53,12 @@ export interface GetAdminMailInboxMessagesPageRequestParams {
     id?: string;
     excludeRecipients?: Array<string>;
     sort?: string;
+}
+
+export interface GetAdminMailInboxUnreadSummaryRequestParams {
+    version: string;
+    mailboxes?: Array<string>;
+    excludeRecipients?: Array<string>;
 }
 
 export interface PostAdminMailInboxMessagesByIdReadRequestParams {
@@ -358,6 +366,98 @@ export class AdminMailInboxSdk extends BaseService {
         let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/admin/mail-inbox/messages/page`;
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<AdminMailInboxMessagePageHttpResponse>('get', `${basePath}${localVarPath}`, {
+            context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
+            responseType: <any>responseType_,
+            ...(withCredentials ? { withCredentials } : {}),
+            headers: localVarHeaders,
+            observe: observe,
+            ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+            reportProgress: reportProgress,
+        });
+    }
+
+    /**
+     * @endpoint get /api/v{version}/admin/mail-inbox/messages/unread-summary
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public getAdminMailInboxUnreadSummary(
+        requestParameters: GetAdminMailInboxUnreadSummaryRequestParams,
+        observe?: 'body',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<AdminMailInboxUnreadSummaryHttpResponse>;
+    public getAdminMailInboxUnreadSummary(
+        requestParameters: GetAdminMailInboxUnreadSummaryRequestParams,
+        observe?: 'response',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpResponse<AdminMailInboxUnreadSummaryHttpResponse>>;
+    public getAdminMailInboxUnreadSummary(
+        requestParameters: GetAdminMailInboxUnreadSummaryRequestParams,
+        observe?: 'events',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpEvent<AdminMailInboxUnreadSummaryHttpResponse>>;
+    public getAdminMailInboxUnreadSummary(
+        requestParameters: GetAdminMailInboxUnreadSummaryRequestParams,
+        observe: any = 'body',
+        reportProgress: boolean = false,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<any> {
+        const version = requestParameters?.version;
+        if (version === null || version === undefined) {
+            throw new Error('Required parameter version was null or undefined when calling getAdminMailInboxUnreadSummary.');
+        }
+        const mailboxes = requestParameters?.mailboxes;
+        const excludeRecipients = requestParameters?.excludeRecipients;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'mailboxes', <any>mailboxes, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'excludeRecipients',
+            <any>excludeRecipients,
+            QueryParamStyle.Form,
+            true,
+        );
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (AdminSession) required
+
+        // authentication (Bearer) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('Bearer', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined =
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/admin/mail-inbox/messages/unread-summary`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<AdminMailInboxUnreadSummaryHttpResponse>('get', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,

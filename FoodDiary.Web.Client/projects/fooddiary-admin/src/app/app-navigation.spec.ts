@@ -10,6 +10,7 @@ import { provideTranslateTesting } from '../../../../src/testing/translate-testi
 import { routes } from './app.routes';
 import { AdminAuthService } from './features/admin-auth/contracts/admin-session';
 import { AdminGoogleSignInService } from './features/admin-auth/lib/admin-google-sign-in.service';
+import { AdminMailInboxPreferences } from './features/admin-mail-inbox/lib/admin-mail-inbox-preferences';
 
 const protectedPages = [
     ['/', 'fd-admin-dashboard'],
@@ -40,6 +41,7 @@ const protectedPages = [
 function configureAdminRoutes(isAdmin: boolean): void {
     TestBed.configureTestingModule({
         providers: [
+            AdminMailInboxPreferences,
             provideRouter(routes, withComponentInputBinding({ unmatchedInputBehavior: 'undefinedIfStale' })),
             provideHttpClient(),
             provideHttpClientTesting(),

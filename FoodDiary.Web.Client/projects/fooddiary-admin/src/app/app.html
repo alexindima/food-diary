@@ -28,11 +28,7 @@
             <fd-ui-tabs
                 mode="navigation"
                 [ariaLabel]="'ADMIN_OUTGOING.MAIL' | translate"
-                [tabs]="[
-                    { value: '/mail-inbox', labelKey: 'ADMIN_OUTGOING.INCOMING' },
-                    { value: '/outgoing-emails', labelKey: 'ADMIN_OUTGOING.OUTGOING' },
-                    { value: '/mail-dmarc', labelKey: 'ADMIN_DMARC.TAB' },
-                ]"
+                [tabs]="mailTabs()"
                 [selectedValue]="currentPath()"
             />
         } @else if (pageHeader(); as header) {

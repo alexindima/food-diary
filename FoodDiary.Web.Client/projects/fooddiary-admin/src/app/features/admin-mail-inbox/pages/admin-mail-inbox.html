@@ -5,6 +5,7 @@
         <fd-admin-mailbox-views
             [recipient]="selectedRecipient()"
             [hiddenRecipients]="hiddenRecipients()"
+            [unreadSummary]="unreadSummary()"
             (recipientSelected)="selectRecipient($event)"
             (recipientVisibilityChanged)="setRecipientHidden($event)"
         />

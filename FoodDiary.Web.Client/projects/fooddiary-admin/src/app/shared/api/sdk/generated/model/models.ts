@@ -62,6 +62,7 @@ export * from './admin-mail-inbox-dmarc-report-http-response';
 export * from './admin-mail-inbox-message-details-http-response';
 export * from './admin-mail-inbox-message-page-http-response';
 export * from './admin-mail-inbox-message-summary-http-response';
+export * from './admin-mail-inbox-unread-summary-http-response';
 export * from './admin-outgoing-email-http-response';
 export * from './admin-outgoing-email-page-http-response';
 export * from './admin-recipe-moderation-image-http-response';

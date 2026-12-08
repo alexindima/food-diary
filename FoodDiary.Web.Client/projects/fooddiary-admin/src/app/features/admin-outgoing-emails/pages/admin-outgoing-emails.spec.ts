@@ -15,6 +15,37 @@ import type { OutgoingEmail, OutgoingEmailPage } from '../models/outgoing-email'
 import { AdminOutgoingEmailsComponent } from './admin-outgoing-emails';
 
 describe('AdminOutgoingEmailsComponent', () => {
+    it('keeps the current page visible while refreshing its delivery statuses after returning to the tab', async () => {
+        const visibility = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+        const refresh = new Subject<OutgoingEmailPage>();
+        const getPage = vi
+            .fn<AdminOutgoingEmailsFacade['getPage']>()
+            .mockReturnValueOnce(of({ items: [{ ...MAIL, status: 'pending' }], totalItems: OUTBOX_TOTAL }))
+            .mockReturnValueOnce(refresh);
+
+        try {
+            const url = `${OUTBOX}?page=2&recipient=${RECIPIENT}`;
+            const { harness, element, router } = await setupOutboxAsync(url, getPage);
+            visibility.mockReturnValue(true);
+            document.dispatchEvent(new Event('visibilitychange'));
+            visibility.mockReturnValue(false);
+            document.dispatchEvent(new Event('visibilitychange'));
+
+            await vi.waitFor(() => {
+                harness.detectChanges();
+                expect(refresh.observed).toBe(true);
+            });
+            expect(element.textContent).toContain('ADMIN_OUTGOING.STATUSES.pending');
+            refresh.next({ items: [MAIL], totalItems: OUTBOX_TOTAL });
+            await renderOutboxAsync(harness);
+            expect(element.textContent).toContain('ADMIN_OUTGOING.STATUSES.sent');
+            expect(getPage).toHaveBeenLastCalledWith(2, '', '', expect.objectContaining({ recipient: RECIPIENT }));
+            expect(router.url).toBe(url);
+        } finally {
+            visibility.mockRestore();
+        }
+    });
+
     it('shows a failed request and recovers to the empty state after refresh', async () => {
         const first = new Subject<OutgoingEmailPage>();
         const retry = new Subject<OutgoingEmailPage>();

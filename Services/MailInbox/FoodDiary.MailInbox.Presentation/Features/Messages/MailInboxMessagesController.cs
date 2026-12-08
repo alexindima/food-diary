@@ -1,5 +1,6 @@
 using FoodDiary.MailInbox.Application.Messages.Queries.GetInboundMailMessagePage;
 using FoodDiary.MailInbox.Application.Messages.Queries.GetInboundMailMessages;
+using FoodDiary.MailInbox.Application.Messages.Queries.GetInboundMailUnreadSummary;
 using FoodDiary.MailInbox.Application.Messages.Commands.MarkInboundMailMessageRead;
 using FoodDiary.MailInbox.Application.Messages.Queries.GetInboundMailMessageDetails;
 using FoodDiary.MailInbox.Presentation.Controllers;
@@ -22,6 +23,19 @@ namespace FoodDiary.MailInbox.Presentation.Features.Messages;
 public sealed class MailInboxMessagesController(
     ISender sender,
     IOptions<MailInboxHttpOptions> options) : AuthorizedMailInboxEndpointBase(sender) {
+    [HttpGet("unread-summary")]
+    [RequireMailInboxPermission(MailInboxPermission.Metadata)]
+    [ServiceFilter(typeof(MailInboxMessageMetadataConcurrencyFilter))]
+    [ProducesResponseType<InboundMailUnreadSummaryHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<MailInboxApiErrorHttpResponse>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<MailInboxApiErrorHttpResponse>(StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType<MailInboxApiErrorHttpResponse>(StatusCodes.Status503ServiceUnavailable)]
+    public Task<IActionResult> GetUnreadSummary([FromQuery] string[]? mailboxes, [FromQuery] string[]? excludeRecipients) =>
+        ExecuteMetadataOperationAsync(cancellationToken => HandleOk(
+            new GetInboundMailUnreadSummaryQuery(mailboxes ?? [], excludeRecipients ?? []),
+            static summary => new InboundMailUnreadSummaryHttpResponse(summary.TotalUnread, summary.CommonUnread, summary.ByMailbox),
+            cancellationToken));
+
     [HttpGet("page")]
     [RequireMailInboxPermission(MailInboxPermission.Metadata)]
     [ServiceFilter(typeof(MailInboxMessageMetadataConcurrencyFilter))]

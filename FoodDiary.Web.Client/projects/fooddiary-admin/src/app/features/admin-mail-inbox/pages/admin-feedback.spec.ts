@@ -10,6 +10,7 @@ import { provideTranslateTesting } from '../../../../../../../src/testing/transl
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminAuthService } from '../../admin-auth/contracts/admin-session';
 import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';
+import { AdminMailInboxPreferences } from '../lib/admin-mail-inbox-preferences';
 import { AdminMailInboxComponent } from './admin-mail-inbox';
 
 const MAILBOX = 'feedback@fooddiary.club';
@@ -45,6 +46,7 @@ async function setupFeedbackAsync(url: string): Promise<{
     const open = vi.fn();
     await TestBed.configureTestingModule({
         providers: [
+            AdminMailInboxPreferences,
             ...provideTranslateTesting(),
             provideRouter(
                 [

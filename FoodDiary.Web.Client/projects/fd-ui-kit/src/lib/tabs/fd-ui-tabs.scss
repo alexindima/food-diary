@@ -82,6 +82,10 @@
     opacity: var(--fd-tabs-label-opacity-active);
 }
 
+.fd-ui-tabs__badge {
+    margin-inline-start: var(--fd-space-xs);
+}
+
 .fd-ui-tabs--appearance-wrap-compact {
     --fd-tabs-gap: var(--fd-space-tabs-wrap-gap);
     --fd-tabs-flex-wrap: wrap;

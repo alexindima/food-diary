@@ -3413,6 +3413,65 @@
       ]
     },
     {
+      "Path": "/api/v{version}/admin/mail-inbox/messages/unread-summary",
+      "Operations": [
+        {
+          "Method": "get",
+          "HasRequestBody": false,
+          "ResponseCodes": [
+            "200",
+            "400",
+            "401",
+            "403",
+            "500",
+            "502"
+          ],
+          "SuccessResponses": [
+            {
+              "StatusCode": "200",
+              "MediaType": "application/json",
+              "Reference": "#/components/schemas/AdminMailInboxUnreadSummaryHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/json",
+              "Reference": "#/components/schemas/AdminMailInboxUnreadSummaryHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/plain",
+              "Reference": "#/components/schemas/AdminMailInboxUnreadSummaryHttpResponse",
+              "Nullable": false
+            }
+          ],
+          "QueryParameters": [
+            {
+              "Name": "excludeRecipients",
+              "Location": "query",
+              "Required": false,
+              "Type": "array"
+            },
+            {
+              "Name": "mailboxes",
+              "Location": "query",
+              "Required": false,
+              "Type": "array"
+            }
+          ],
+          "PathParameters": [
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "Path": "/api/v{version}/admin/mail-inbox/messages/{id}",
       "Operations": [
         {
@@ -25280,6 +25339,31 @@
           "Type": "array",
           "Nullable": true,
           "ItemType": "string"
+        }
+      ]
+    },
+    {
+      "Name": "AdminMailInboxUnreadSummaryHttpResponse",
+      "Properties": [
+        {
+          "Name": "byMailbox",
+          "Required": false,
+          "Type": "object",
+          "Nullable": true
+        },
+        {
+          "Name": "commonUnread",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int64",
+          "Nullable": false
+        },
+        {
+          "Name": "totalUnread",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int64",
+          "Nullable": false
         }
       ]
     },

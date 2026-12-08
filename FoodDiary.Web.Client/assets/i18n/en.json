@@ -1642,6 +1642,7 @@
         "RECIPIENT_VIEWS": "Recipient views",
         "MAIN_INBOX": "Main inbox",
         "MAILBOX_PREFERENCES": "Inbox preferences",
+        "UNREAD_COUNT": "Unread messages ({{ count }})",
         "MAILBOX_PREFERENCES_HINT": "Select addresses to hide from the main inbox. You can still open each address separately.",
         "TYPE_FILTER": "Type",
         "DEFAULT_CATEGORY": "Default",

@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, type ResourceRef } from '@angular/core';
+import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiInputComponent, FdUiPaginationComponent, FdUiSelectComponent } from 'fd-ui-kit';
-import { map } from 'rxjs';
+import { catchError, map, of, throwError } from 'rxjs';
 
 import { connectAdminDevelopmentScreen } from '../../../shared/development/admin-development-screen';
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
@@ -11,6 +11,7 @@ import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, adminQueryValue, firstAdminQueryValue } from '../../../shared/period/admin-query';
+import { adminVisibleRefresh } from '../../../shared/platform/admin-visible-refresh';
 import {
     AdminDataTableComponent,
     AdminDataTableRowComponent,
@@ -104,10 +105,12 @@ export class AdminOutgoingEmailsComponent {
         };
     });
     private readonly pageRequest = linkedSignal(() => this.buildRequest(this.appliedFilters()));
-    private readonly pageResource = rxResource({
+    private readonly pageResource: ResourceRef<OutgoingEmailPage | null | undefined> = rxResource({
         params: this.pageRequest,
-        stream: ({ params }) =>
-            this.api.getPage(params.page, params.purpose, params.status, params.filters).pipe(
+        stream: ({ params }) => {
+            const retained = this.pageResource.status() === 'reloading' ? this.pageResult() : null;
+            return this.api.getPage(params.page, params.purpose, params.status, params.filters).pipe(
+                catchError((error: unknown) => (retained === null ? throwError(() => error) : of(retained))),
                 map(result => {
                     if (!this.ownsRequest(params)) {
                         return null;
@@ -118,11 +121,14 @@ export class AdminOutgoingEmailsComponent {
                     });
                     return correctingPage ? null : result;
                 }),
-            ),
+            );
+        },
     });
-    protected readonly pageResult = computed(() => (this.pageResource.hasValue() ? this.pageResource.value() : null));
+    protected readonly pageResult = computed<OutgoingEmailPage | null>(() =>
+        this.pageResource.hasValue() ? this.pageResource.value() : null,
+    );
     protected readonly loading = computed(
-        () => this.pageResource.isLoading() || (this.pageResource.hasValue() && this.pageResource.value() === null),
+        () => this.pageResource.status() === 'loading' || (this.pageResource.hasValue() && this.pageResource.value() === null),
     );
     private readonly retainedPage = linkedSignal({
         source: () => ({ result: this.pageResult(), loading: this.loading() }),
@@ -169,6 +175,11 @@ export class AdminOutgoingEmailsComponent {
     protected readonly statuses = ['pending', 'processing', 'retry', 'sent', 'failed', 'suppressed'];
 
     public constructor() {
+        adminVisibleRefresh()
+            .pipe(takeUntilDestroyed())
+            .subscribe(() => {
+                this.retryLoad();
+            });
         connectAdminDevelopmentScreen({
             kind: 'admin-outgoing-emails',
             filterFields: Object.keys(this.queryFilters()),

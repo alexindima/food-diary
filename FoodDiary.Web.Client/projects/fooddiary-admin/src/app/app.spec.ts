@@ -6,11 +6,14 @@ import { By } from '@angular/platform-browser';
 import { NavigationEnd, provideRouter, Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { FdUiSelectComponent, FdUiSidebarComponent } from 'fd-ui-kit';
-import { filter, firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../src/testing/dom-testing';
 import { AppComponent } from './app';
+import { AdminAuthService } from './features/admin-auth/contracts/admin-session';
+import { AdminMailInboxService } from './features/admin-mail-inbox/api/admin-mail-inbox.service';
+import { adminId } from './shared/models/semantics/admin-meaning';
 
 const ADMIN_ROUTE_COUNT = 22;
 
@@ -39,6 +42,11 @@ async function createShellAsync(): Promise<ComponentFixture<AppComponent>> {
             ]),
             provideLocationMocks(),
             provideTranslateService(),
+            { provide: AdminAuthService, useValue: { getUserId: () => adminId<'user'>('mail-admin') } },
+            {
+                provide: AdminMailInboxService,
+                useValue: { getUnreadSummary: () => of({ totalUnread: 3, commonUnread: 2, byMailbox: {} }) },
+            },
         ],
     }).compileComponents();
     const fixture = TestBed.createComponent(AppComponent);
@@ -181,10 +189,13 @@ describe('admin shell navigation', () => {
         await renderShellAsync(fixture);
         expect(element.querySelector('h1')?.textContent.trim()).toBe('ADMIN_OUTGOING.MAIL');
         expect(element.querySelector('fd-ui-tabs [aria-current="page"]')?.getAttribute('href')).toBe('/mail-inbox');
+        expect(element.querySelector('fd-ui-tabs a[href="/mail-inbox"] fd-ui-status-badge')?.textContent?.trim()).toBe('3');
+        expect(element.querySelector('fd-ui-tabs a[href="/outgoing-emails"] fd-ui-status-badge')).toBeNull();
 
         await router.navigateByUrl('/outgoing-emails');
         await renderShellAsync(fixture);
         expect(element.querySelector('fd-ui-tabs [aria-current="page"]')?.getAttribute('href')).toBe('/outgoing-emails');
+        expect(element.querySelector('fd-ui-tabs a[href="/mail-inbox"] fd-ui-status-badge')?.textContent?.trim()).toBe('3');
 
         await router.navigateByUrl('/mail-dmarc');
         await renderShellAsync(fixture);

@@ -3,17 +3,21 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 
+import { FdUiStatusBadgeComponent } from '../status-badge/fd-ui-status-badge';
+
 export type FdUiTab = {
     value: string;
     label?: string;
     labelKey?: string;
+    badge?: number | undefined;
+    badgeLabel?: string | undefined;
 };
 
 export type FdUiTabsAppearance = 'default' | 'wrap-compact';
 
 @Component({
     selector: 'fd-ui-tabs',
-    imports: [RouterLink],
+    imports: [RouterLink, FdUiStatusBadgeComponent],
     templateUrl: './fd-ui-tabs.html',
     styleUrls: ['./fd-ui-tabs.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,

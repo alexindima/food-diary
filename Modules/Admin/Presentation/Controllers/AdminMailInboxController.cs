@@ -5,6 +5,7 @@ using FoodDiary.Modules.Admin.Presentation.Mappings;
 using FoodDiary.Modules.Admin.Presentation.Requests;
 using FoodDiary.Modules.Admin.Presentation.Responses;
 using FoodDiary.Presentation.Api.Responses;
+using FoodDiary.Modules.Admin.Application.Queries.GetAdminMailInboxUnreadSummary;
 using FoodDiary.Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -18,6 +19,14 @@ namespace FoodDiary.Modules.Admin.Presentation.Controllers;
 [AdminMailDependencyFailure("Admin.MailInboxUnavailable")]
 [ProducesApiErrorResponse(StatusCodes.Status502BadGateway)]
 public sealed class AdminMailInboxController(ISender mediator) : BaseApiController(mediator) {
+    [HttpGet("unread-summary")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [ProducesResponseType<AdminMailInboxUnreadSummaryHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    public Task<IActionResult> GetUnreadSummary([FromQuery] string[]? mailboxes, [FromQuery] string[]? excludeRecipients) =>
+        HandleOk(new GetAdminMailInboxUnreadSummaryQuery(mailboxes ?? [], excludeRecipients ?? []),
+            static summary => new AdminMailInboxUnreadSummaryHttpResponse(summary.TotalUnread, summary.CommonUnread, summary.ByMailbox));
+
     [HttpGet("page")]
     [ProducesResponseType<AdminMailInboxMessagePageHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]

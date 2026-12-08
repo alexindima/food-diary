@@ -4,6 +4,9 @@ using FoodDiary.MailInbox.Domain.Messages;
 namespace FoodDiary.MailInbox.Application.Abstractions;
 
 public interface IInboundMailStore {
+    Task<InboundMailUnreadSummary> GetUnreadSummaryAsync(string[] mailboxes, string[] excludeRecipients, CancellationToken cancellationToken) =>
+        throw new NotSupportedException("Unread summary queries are not implemented.");
+
     Task<InboundMailMessagePage> GetMessagePageAsync(int page, int limit, string? recipient, string? category, bool? unread, CancellationToken cancellationToken, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, string? search = null, string? fromAddress = null, Guid? id = null, IReadOnlyCollection<string>? excludeRecipients = null, string? sort = null) =>
         throw new NotSupportedException("Paged message queries are not implemented.");
 

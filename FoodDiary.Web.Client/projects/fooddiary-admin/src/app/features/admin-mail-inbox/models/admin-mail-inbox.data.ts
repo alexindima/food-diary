@@ -1,4 +1,11 @@
 import type { AdminId, AdminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
+
+export type AdminMailInboxUnreadCounts = {
+    totalUnread: number;
+    commonUnread: number;
+    byMailbox: Readonly<Record<string, number>>;
+};
+
 export type AdminMailInboxMessageSummary = {
     id: AdminId<'mail-inbox-message'>;
     fromAddress?: string | null;

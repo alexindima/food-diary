@@ -14,6 +14,7 @@ import { type AdminId, adminId, adminUtcInstant, optionalAdminUtcInstant } from 
 import { AdminAuthService } from '../../admin-auth/contracts/admin-session';
 import { AdminMailMessageDialogComponent, type AdminMailMessageDialogData } from '../dialogs/admin-mail-message-dialog';
 import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';
+import { AdminMailInboxPreferences } from '../lib/admin-mail-inbox-preferences';
 import type { AdminMailInboxMessagePage, AdminMailInboxMessageSummary } from '../models/admin-mail-inbox.data';
 import { AdminMailInboxComponent } from './admin-mail-inbox';
 
@@ -23,6 +24,7 @@ describe('AdminMailInboxComponent row activation', () => {
         await TestBed.configureTestingModule({
             imports: [AdminMailInboxComponent],
             providers: [
+                AdminMailInboxPreferences,
                 ...provideAdminTranslateTesting(),
                 provideRouter([]),
                 { provide: AdminAuthService, useValue: { getUserId: (): null => null } },
@@ -113,6 +115,7 @@ async function setupInboxAsync(
     const open = vi.fn<OpenMessage>();
     await TestBed.configureTestingModule({
         providers: [
+            AdminMailInboxPreferences,
             provideAdminTranslateTesting(),
             provideRouter(
                 [

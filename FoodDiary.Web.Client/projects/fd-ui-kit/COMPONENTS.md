@@ -910,6 +910,8 @@ Named horizontal tabs. Set `ariaLabel` or `ariaLabelledBy`. In the default `mode
 
 Use `mode="selection"` for filters that update the same content: named groups of native pressed buttons, each in the tab order. Use `mode="navigation"` for route choices: values are Angular route links and the selected route receives `aria-current="page"`.
 
+A tab option can display a numeric `badge`. Supply a localized `badgeLabel` when the count needs context in the accessible name.
+
 #### `fd-ui-pagination`
 
 Pagination control.

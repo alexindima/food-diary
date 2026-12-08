@@ -12,6 +12,7 @@ import type {
     AdminMailInboxMessageDetails,
     AdminMailInboxMessagePage,
     AdminMailInboxMessageSummary,
+    AdminMailInboxUnreadCounts,
 } from '../models/admin-mail-inbox.data';
 import {
     adminMailInboxMessageDetailsFromSdk,
@@ -24,6 +25,16 @@ export class AdminMailInboxService {
     private readonly http = inject(HttpClient);
     private readonly baseUrl = `${environment.apiUrls.auth.replace(/\/auth$/, '')}/admin/mail-inbox/messages`;
     private readonly sdk = createSdkConnection(AdminMailInboxSdk, this.baseUrl, this.http);
+
+    public getUnreadSummary(mailboxes: string[], excludeRecipients: string[]): Observable<AdminMailInboxUnreadCounts> {
+        return this.sdk.client.getAdminMailInboxUnreadSummary({ version: this.sdk.version, mailboxes, excludeRecipients }).pipe(
+            map(summary => ({
+                totalUnread: summary.totalUnread ?? 0,
+                commonUnread: summary.commonUnread ?? 0,
+                byMailbox: summary.byMailbox ?? {},
+            })),
+        );
+    }
 
     public getMessagePage(page: number, limit: number, filters: AdminMailInboxFilters = {}): Observable<AdminMailInboxMessagePage> {
         const { recipient = '', category = '', unread, excludeRecipients } = filters;

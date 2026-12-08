@@ -396,6 +396,39 @@ public sealed class NpgsqlInboundMailStore(
         return result.Items;
     }
 
+    public async Task<InboundMailUnreadSummary> GetUnreadSummaryAsync(
+        string[] mailboxes, string[] excludeRecipients, CancellationToken cancellationToken) {
+        const string sql = """
+            with unread as materialized (
+                select to_recipients_json as recipients
+                from mailinbox_messages
+                where read_at_utc is null
+                  and (to_recipients_json = '[]'::jsonb or not to_recipients_json <@ '["dmarc@fooddiary.club"]'::jsonb)
+            ), mailbox_counts as (
+                select address, count(*) as unread_count
+                from unnest(@mailboxes) as mailbox(address)
+                join unread on recipients @> jsonb_build_array(address)
+                group by address
+            )
+            select count(*),
+                count(*) filter (where recipients = '[]'::jsonb
+                    or not recipients <@ (@excluded || '["dmarc@fooddiary.club"]'::jsonb)),
+                coalesce((select jsonb_object_agg(address, unread_count) from mailbox_counts), '{}'::jsonb)::text
+            from unread;
+            """;
+
+        await using NpgsqlConnection connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("mailboxes", NpgsqlDbType.Array | NpgsqlDbType.Text,
+            mailboxes.Select(static address => address.Trim().ToLowerInvariant()).Distinct(StringComparer.Ordinal).ToArray());
+        command.Parameters.AddWithValue("excluded", NpgsqlDbType.Jsonb,
+            JsonSerializer.Serialize(excludeRecipients.Select(static address => address.Trim().ToLowerInvariant())));
+        await using NpgsqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+        await reader.ReadAsync(cancellationToken);
+        Dictionary<string, long> counts = JsonSerializer.Deserialize<Dictionary<string, long>>(reader.GetString(2))!;
+        return new InboundMailUnreadSummary(reader.GetInt64(0), reader.GetInt64(1), counts);
+    }
+
     public async Task<InboundMailMessagePage> GetMessagePageAsync(
         int page, int limit, string? recipient, string? category, bool? unread, CancellationToken cancellationToken, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, string? search = null, string? fromAddress = null, Guid? id = null, IReadOnlyCollection<string>? excludeRecipients = null, string? sort = null) {
         ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);

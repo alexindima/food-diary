@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, type ResourceRef } from '@angular/core';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiActivateDirective, FdUiStopActivationDirective } from 'fd-ui-kit';
@@ -8,7 +8,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
 import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
-import { map } from 'rxjs';
+import { catchError, map, of, throwError } from 'rxjs';
 
 import { connectAdminDevelopmentScreen } from '../../../shared/development/admin-development-screen';
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
@@ -17,11 +17,13 @@ import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
+import { adminVisibleRefresh } from '../../../shared/platform/admin-visible-refresh';
 import { AdminDataTableComponent, AdminDataTableRowComponent, createAdminRoutedTable } from '../../../shared/table/admin-data-table';
 import { AdminMailboxViewsComponent } from '../components/admin-mailbox-views';
 import { AdminMailMessageDialogComponent } from '../dialogs/admin-mail-message-dialog';
 import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';
 import { AdminMailInboxPreferences, DMARC_MAILBOX, FEEDBACK_MAILBOX, type IncomingMailbox } from '../lib/admin-mail-inbox-preferences';
+import { AdminMailUnreadSummary } from '../lib/admin-mail-unread-summary';
 import type { AdminMailInboxFilters, AdminMailInboxMessagePage, AdminMailInboxMessageSummary } from '../models/admin-mail-inbox.data';
 
 type AdminMailInboxMessageSummaryViewModel = {
@@ -58,7 +60,6 @@ const DEFAULT_MAIL_INBOX_LIMIT = 50;
         FdUiPaginationComponent,
         AdminUtcDateTimePipe,
     ],
-    providers: [AdminMailInboxPreferences],
     templateUrl: './admin-mail-inbox.html',
     styleUrl: './admin-mail-inbox.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -93,6 +94,8 @@ export class AdminMailInboxComponent {
     private readonly dialogService = inject(FdUiDialogService);
     private readonly mailInboxFacade = inject(AdminMailInboxFacade);
     private readonly preferences = inject(AdminMailInboxPreferences);
+    private readonly mailUnread = inject(AdminMailUnreadSummary, { optional: true });
+    protected readonly unreadSummary = computed(() => this.mailUnread?.value() ?? null);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     protected readonly inboxPath = computed(() => (this.feedbackMailbox() ? '/feedback' : '/mail-inbox'));
@@ -147,10 +150,12 @@ export class AdminMailInboxComponent {
     protected readonly pageSize = DEFAULT_MAIL_INBOX_LIMIT;
     protected readonly pageNumber = computed(() => adminPage(this.appliedQuery().page ?? null));
     private readonly requestedPage = linkedSignal(() => this.buildPageRequest());
-    private readonly pageResource = rxResource({
+    private readonly pageResource: ResourceRef<AdminMailInboxMessagePage | null | undefined> = rxResource({
         params: this.requestedPage,
-        stream: ({ params }) =>
-            this.mailInboxFacade.getMessagePage(params.page, this.pageSize, params.filters).pipe(
+        stream: ({ params }) => {
+            const retained = this.pageResource.status() === 'reloading' ? this.pageResult() : null;
+            return this.mailInboxFacade.getMessagePage(params.page, this.pageSize, params.filters).pipe(
+                catchError((error: unknown) => (retained === null ? throwError(() => error) : of(retained))),
                 map(response => {
                     if (this.requestedPage() !== params || !adminRouteInputsMatch(this.route, this.appliedQuery())) {
                         return null;
@@ -161,11 +166,14 @@ export class AdminMailInboxComponent {
                     });
                     return correctingPage ? null : response;
                 }),
-            ),
+            );
+        },
     });
-    protected readonly pageResult = computed(() => (this.pageResource.hasValue() ? this.pageResource.value() : null));
+    protected readonly pageResult = computed<AdminMailInboxMessagePage | null>(() =>
+        this.pageResource.hasValue() ? this.pageResource.value() : null,
+    );
     protected readonly isLoading = computed(
-        () => this.pageResource.isLoading() || (this.pageResource.hasValue() && this.pageResource.value() === null),
+        () => this.pageResource.status() === 'loading' || (this.pageResource.hasValue() && this.pageResource.value() === null),
     );
     private readonly displayedPage = linkedSignal({
         source: () => ({ result: this.pageResult(), loading: this.isLoading() }),
@@ -189,6 +197,9 @@ export class AdminMailInboxComponent {
         }));
     });
     public constructor() {
+        adminVisibleRefresh()
+            .pipe(takeUntilDestroyed())
+            .subscribe(() => this.pageResource.reload());
         const fields = ['page', 'search', 'recipient', 'category', 'unread', 'fromAddress', 'period', 'from', 'to'] as const;
         connectAdminDevelopmentScreen({
             kind: 'admin-mail-inbox',
@@ -286,6 +297,7 @@ export class AdminMailInboxComponent {
                 id: message.id,
                 subject: message.subject,
                 onRead: (id: AdminId<'mail-inbox-message'>, readAtUtc: AdminUtcInstant) => {
+                    this.mailUnread?.invalidate();
                     this.displayedPage.update(page =>
                         page === null ? null : { ...page, items: page.items.map(item => (item.id === id ? { ...item, readAtUtc } : item)) },
                     );
