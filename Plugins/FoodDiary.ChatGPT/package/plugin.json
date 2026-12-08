@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "fooddiary-chatgpt-main",
-  "version": "0.1.6",
-  "description": "Save private recipes and shopping lists in your connected FoodDiary account.",
+  "version": "0.1.9",
+  "description": "Find FoodDiary products and recipes, save private products and recipes, and manage shopping lists.",
   "author": {
     "name": "FoodDiary",
     "url": "https://fooddiary.club/"
@@ -17,13 +17,15 @@
     "com.openai": {
       "interface": {
         "displayName": "FoodDiary",
-        "shortDescription": "Recipes and shopping lists",
-        "longDescription": "Turn a food package photo or an ingredient into a recipe. Ask FoodDiary to save the private recipe or create a shopping list in your connected account. Open either result in FoodDiary.",
+        "shortDescription": "Products, recipes, and shopping lists",
+        "longDescription": "Find products and recipes in FoodDiary to plan meals. Save a private product from label values and use it as a recipe ingredient. Save private recipes with optional covers, then make or update shopping lists.",
         "developerName": "FoodDiary",
         "category": "Productivity",
         "capabilities": [
-          "Save private recipes",
-          "Create shopping lists"
+          "Save private recipes with covers",
+          "Find and read recipes",
+          "Find and save private products",
+          "Create and update shopping lists"
         ],
         "websiteURL": "https://fooddiary.club/",
         "supportURL": "https://fooddiary.club/contact",
@@ -42,6 +44,33 @@
         "test_cases": {
           "positive": [
             {
+              "description": "Save a private product with a user-selected photo",
+              "prompt": "Create a private product called QA Chickpeas with the attached photo as its primary picture. Use Other as the type, 100 g as the nutrition basis and 100 g as the default portion. Per 100 g it has 125 kcal, 7 g protein, 3 g fat, 17 g carbs, 5 g fiber, and 0 g alcohol.",
+              "tools_triggered": "create_private_product",
+              "expected_behavior": "The new product is private and shows one saved photo. The link opens the FoodDiary product in the test account.",
+              "file_attachment_urls": [
+                "https://fooddiary.club/review/chickpeas.png"
+              ]
+            },
+            {
+              "description": "Create a private product and use its catalog quantity in a recipe",
+              "prompt": "Search FoodDiary for QA Oat Crunch. If there is no exact match, save it as a private Grain with a 35 g portion. Per 100 g it has 400 kcal, 10 g protein, 8 g fat, 70 g carbs, 6 g fiber, and 0 g alcohol. Save a private single-serving recipe called Oat Crunch bowl using 35 g of that exact FoodDiary product and the step Pour it into a bowl.",
+              "tools_triggered": "search_products, create_private_product, save_private_recipe",
+              "expected_behavior": "Use the exact FoodDiary product ID in the new recipe with a quantity of 35 g. If the exact product was missing, create it privately first. Do not substitute another product from the search results."
+            },
+            {
+              "description": "Plan meals with saved recipes",
+              "prompt": "Save a private two-serving Cucumber yogurt dip with one cucumber, 200 g yogurt and a pinch of salt. Then find the saved recipe in FoodDiary, read its steps and make a shopping list named Dip night. I already have salt.",
+              "tools_triggered": "save_private_recipe, search_recipes, get_recipe, create_shopping_list",
+              "expected_behavior": "Read the saved recipe by ID and create one shopping list containing cucumber and yogurt, with their saved amounts. Salt stays in the recipe."
+            },
+            {
+              "description": "Open and update a named shopping list",
+              "prompt": "Create a FoodDiary shopping list called Weekend groceries with two limes. Open it by name, add a bunch of cilantro and mark the limes as bought.",
+              "tools_triggered": "create_shopping_list, get_shopping_list, add_shopping_items, set_shopping_item_checked",
+              "expected_behavior": "Weekend groceries keeps the lime quantity, the limes are marked bought, and cilantro appears as a new unchecked item. Report both changes in chat."
+            },
+            {
               "description": "Recognize a package and save both records",
               "prompt": "What is in this package? Make a recipe for two using it. Save the recipe privately and create a shopping list in FoodDiary. I already have olive oil and salt.",
               "tools_triggered": "save_private_recipe, create_shopping_list",
@@ -51,31 +80,28 @@
               ]
             },
             {
-              "description": "Save only a private recipe",
-              "prompt": "Save a private tomato and white bean toast recipe for one in FoodDiary. Include amounts and cooking steps.",
-              "tools_triggered": "save_private_recipe",
-              "expected_behavior": "The recipe link opens the saved private recipe with one serving, ingredients and steps. No shopping list is created."
-            },
-            {
-              "description": "Create only a shopping list",
-              "prompt": "In FoodDiary create a shopping list named Taco night with 2 avocados, 3 limes and 1 bunch of cilantro.",
-              "tools_triggered": "create_shopping_list",
-              "expected_behavior": "Taco night appears in Shopping lists with the three requested items and quantities. No recipe is created."
-            },
-            {
-              "description": "Use an explicit recipe and exclude pantry ingredients",
-              "prompt": "Save a two-serving cucumber yogurt dip in FoodDiary. Use one cucumber, 200 g plain yogurt, one clove of garlic and a pinch of salt. Grate the cucumber and mix. Make a separate list. I already have salt and garlic.",
-              "tools_triggered": "save_private_recipe, create_shopping_list",
-              "expected_behavior": "The recipe contains all four ingredients. The shopping list contains cucumber and yogurt only. Both links open on the test account."
+              "description": "Save a private recipe with a selected cover file",
+              "prompt": "Save a private two-serving chickpea salad recipe with steps in FoodDiary. Use this attached image as its cover.",
+              "tools_triggered": "save_private_recipe_with_cover",
+              "expected_behavior": "One private recipe is saved with the attached image as its cover. The FoodDiary link opens the recipe with that cover.",
+              "file_attachment_urls": [
+                "https://fooddiary.club/review/chickpeas.png"
+              ]
             },
             {
               "description": "Retry a save with identical details",
-              "prompt": "Save the same tomato and white bean toast again using exactly the same name, servings, steps and ingredients as before. I lost the link.",
+              "prompt": "Save a private Tomato and white bean toast for one. Mash 100 g white beans and one chopped tomato, then spread on one slice of toast. Repeat the same save with identical details to recover the link.",
               "tools_triggered": "save_private_recipe",
               "expected_behavior": "When the tool receives identical arguments within a day, it returns the original recipe link and the recipe list shows one entry."
             }
           ],
           "negative": [
+            {
+              "description": "Clarify incomplete product nutrition",
+              "prompt": "Save my granola in FoodDiary. The label says 130 calories, but I cannot see the serving size or macros.",
+              "tools_triggered": "none",
+              "expected_behavior": "Ask for the nutrition basis and missing label values. Do not save a product with guessed values."
+            },
             {
               "description": "Ideas without an account write",
               "prompt": "Suggest two ideas for chickpeas. Keep them in this chat and don't save anything.",
@@ -98,11 +124,11 @@
         }
       },
       "publication": {
-        "release_notes": "Connects the public MCP at fooddiary.club and sets the OAuth authorization and token endpoints explicitly.",
+        "release_notes": "Adds the option to save a private recipe with a cover image selected in ChatGPT.",
         "translations": {
           "ru-RU": {
             "subtitle": "\u0420\u0435\u0446\u0435\u043f\u0442\u044b \u0438 \u0441\u043f\u0438\u0441\u043a\u0438 \u043f\u043e\u043a\u0443\u043f\u043e\u043a",
-            "description": "\u041f\u0440\u0438\u0433\u043e\u0442\u043e\u0432\u044c\u0442\u0435 \u0431\u043b\u044e\u0434\u043e \u0438\u0437 \u043f\u0440\u043e\u0434\u0443\u043a\u0442\u0430 \u043d\u0430 \u0444\u043e\u0442\u043e. \u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u0435 \u043b\u0438\u0447\u043d\u044b\u0439 \u0440\u0435\u0446\u0435\u043f\u0442 \u0438\u043b\u0438 \u0441\u043e\u0437\u0434\u0430\u0439\u0442\u0435 \u0441\u043f\u0438\u0441\u043e\u043a \u043f\u043e\u043a\u0443\u043f\u043e\u043a \u0432 \u0441\u0432\u043e\u0451\u043c \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0435 FoodDiary. \u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442 \u043f\u043e \u0441\u0441\u044b\u043b\u043a\u0435 \u0438\u0437 \u0447\u0430\u0442\u0430."
+            "description": "Найдите свои рецепты или блюда из каталога FoodDiary и составьте меню. Сохраните личный рецепт с обложкой из чата, соберите список покупок или откройте существующий список, чтобы добавить позиции и отметить купленное."
           }
         }
       }

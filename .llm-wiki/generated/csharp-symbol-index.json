@@ -8,23 +8,23 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5055,
-    "symbols": 5029,
-    "interfaceImplementationLinks": 229,
-    "dependencyInjectionRegistrations": 81,
+    "sourceFiles": 5078,
+    "symbols": 5059,
+    "interfaceImplementationLinks": 232,
+    "dependencyInjectionRegistrations": 83,
     "kinds": {
-      "class": 2589,
-      "enum": 83,
-      "interface": 449,
-      "record": 1749,
+      "class": 2601,
+      "enum": 84,
+      "interface": 452,
+      "record": 1763,
       "record class": 5,
       "record struct": 144,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 261,
-      "CommandHandler": 255,
+      "Command": 263,
+      "CommandHandler": 257,
       "Configuration": 112,
       "Controller": 121,
       "Entity": 114,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2135,
+      "Other": 2159,
       "Query": 328,
       "QueryHandler": 241,
       "ReadModelRepository": 33,
@@ -43,7 +43,7 @@
       "Repository": 110,
       "Request": 191,
       "Response": 292,
-      "Service": 183,
+      "Service": 185,
       "Validator": 242,
       "ValueObject": 183,
       "WriteRepository": 47
@@ -1500,10 +1500,24 @@
       "line": 7
     },
     {
+      "name": "IPluginImageImporter",
+      "kind": "interface",
+      "role": "Other",
+      "path": "FoodDiary.Presentation.Api/Policies/IPluginImageImporter.cs",
+      "line": 2
+    },
+    {
       "name": "OpenApiNumericRangeAttribute",
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Presentation.Api/Policies/OpenApiNumericRangeAttribute.cs",
+      "line": 4
+    },
+    {
+      "name": "PluginImageFile",
+      "kind": "record",
+      "role": "Other",
+      "path": "FoodDiary.Presentation.Api/Policies/PluginImageFile.cs",
       "line": 4
     },
     {
@@ -1539,7 +1553,14 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Presentation.Api/Policies/RecipePluginAccess.cs",
-      "line": 4
+      "line": 5
+    },
+    {
+      "name": "RecipePluginDiaryConsent",
+      "kind": "record",
+      "role": "Other",
+      "path": "FoodDiary.Presentation.Api/Policies/RecipePluginDiaryConsent.cs",
+      "line": 2
     },
     {
       "name": "RecipePluginLinks",
@@ -2764,7 +2785,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/RecipePluginServiceCollectionExtensions.cs",
-      "line": 10
+      "line": 16
     },
     {
       "name": "RequestObservabilityMiddleware",
@@ -11713,6 +11734,13 @@
       "line": 7
     },
     {
+      "name": "DiarySummaryPluginTools",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Dashboard/Presentation/Plugin/DiarySummaryPluginTools.cs",
+      "line": 15
+    },
+    {
       "name": "GetDailyAdviceHttpQuery",
       "kind": "record",
       "role": "Query",
@@ -16921,6 +16949,13 @@
       "line": 7
     },
     {
+      "name": "HydrationPluginTools",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Hydration/Presentation/Plugin/HydrationPluginTools.cs",
+      "line": 17
+    },
+    {
       "name": "CreateHydrationEntryHttpRequest",
       "kind": "record",
       "role": "Request",
@@ -19763,6 +19798,13 @@
       "line": 8
     },
     {
+      "name": "PrivateImageUploadService",
+      "kind": "class",
+      "role": "Service",
+      "path": "Modules/Images/Application/Services/PrivateImageUploadService.cs",
+      "line": 13
+    },
+    {
       "name": "RecipeImagePromotionService",
       "kind": "class",
       "role": "Service",
@@ -20132,6 +20174,13 @@
       "role": "Other",
       "path": "Modules/Images/Service.Contracts/Common/ImageAssetResolver.cs",
       "line": 7
+    },
+    {
+      "name": "IPrivateImageUploadService",
+      "kind": "interface",
+      "role": "Service",
+      "path": "Modules/Images/Service.Contracts/Common/IPrivateImageUploadService.cs",
+      "line": 5
     },
     {
       "name": "IRecipeImagePromotionService",
@@ -20883,11 +20932,18 @@
       "line": 27
     },
     {
+      "name": "DiaryEntryPluginTools",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/McpIntegration/Presentation/Diary/DiaryEntryPluginTools.cs",
+      "line": 22
+    },
+    {
       "name": "McpIntegrationPresentationExtensions",
       "kind": "class",
       "role": "Other",
       "path": "Modules/McpIntegration/Presentation/Extensions/McpIntegrationPresentationExtensions.cs",
-      "line": 20
+      "line": 23
     },
     {
       "name": "IMealPlanCatalogRecipeReader",
@@ -21301,6 +21357,48 @@
       "role": "QueryHandler",
       "path": "Modules/MealPlanning/Application/MealPlans/Queries/SearchCatalogRecipes/SearchCatalogRecipesQueryHandler.cs",
       "line": 7
+    },
+    {
+      "name": "ChangeShoppingListItemsCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ChangeShoppingListItemsCommand.cs",
+      "line": 6
+    },
+    {
+      "name": "ChangeShoppingListItemsCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ChangeShoppingListItemsCommandHandler.cs",
+      "line": 16
+    },
+    {
+      "name": "ShoppingListItemChange",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ShoppingListItemChange.cs",
+      "line": 2
+    },
+    {
+      "name": "Append",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ShoppingListItemChange.cs",
+      "line": 6
+    },
+    {
+      "name": "SetChecked",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ShoppingListItemChange.cs",
+      "line": 8
+    },
+    {
+      "name": "NewItem",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ShoppingListItemChange.cs",
+      "line": 9
     },
     {
       "name": "CreateShoppingListCommand",
@@ -21944,14 +22042,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Presentation/ShoppingLists/Plugin/ShoppingListPluginTools.cs",
-      "line": 16
+      "line": 20
     },
     {
       "name": "PluginShoppingItem",
       "kind": "record",
       "role": "Other",
       "path": "Modules/MealPlanning/Presentation/ShoppingLists/Plugin/ShoppingListPluginTools.cs",
-      "line": 52
+      "line": 144
     },
     {
       "name": "CreateShoppingListHttpRequest",
@@ -22105,6 +22203,27 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Meals/Application.Abstractions/Models/MealRecipeSourceReadModel.cs",
+      "line": 2
+    },
+    {
+      "name": "CorrectMealCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "CorrectMealCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs",
+      "line": 18
+    },
+    {
+      "name": "MealAmountCorrection",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Application/Commands/CorrectMeal/MealAmountCorrection.cs",
       "line": 2
     },
     {
@@ -23004,6 +23123,34 @@
       "line": 6
     },
     {
+      "name": "MealDiaryPluginTools",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
+      "line": 21
+    },
+    {
+      "name": "MealPortionPatch",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
+      "line": 156
+    },
+    {
+      "name": "SavedMealItem",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
+      "line": 167
+    },
+    {
+      "name": "EstimatedMealItem",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
+      "line": 173
+    },
+    {
       "name": "CreateMealFromRecognitionHttpRequest",
       "kind": "record",
       "role": "Request",
@@ -23106,7 +23253,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Meals/Service.Contracts/Models/MealAiSessionModel.cs",
-      "line": 2
+      "line": 6
     },
     {
       "name": "MealItemModel",
@@ -24436,7 +24583,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Products/Application/Commands/CreateProduct/CreateProductCommandHandler.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "CreateProductCommandValidator",
@@ -24633,6 +24780,13 @@
       "role": "Other",
       "path": "Modules/Products/Application/Common/ProductRevision.cs",
       "line": 7
+    },
+    {
+      "name": "ProductUnknownNutrients",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Products/Application/Common/ProductUnknownNutrients.cs",
+      "line": 6
     },
     {
       "name": "DependencyInjection",
@@ -24936,6 +25090,13 @@
       "line": 2
     },
     {
+      "name": "ProductNutrient",
+      "kind": "enum",
+      "role": "Other",
+      "path": "Modules/Products/Domain.Contracts/Enums/ProductNutrient.cs",
+      "line": 4
+    },
+    {
       "name": "ProductType",
       "kind": "enum",
       "role": "Other",
@@ -25017,7 +25178,7 @@
       "kind": "record",
       "role": "ValueObject",
       "path": "Modules/Products/Domain/ValueObjects/ProductMeasurementNutritionChanges.cs",
-      "line": 2
+      "line": 4
     },
     {
       "name": "ProductMeasurementNutritionUpdate",
@@ -25052,7 +25213,7 @@
       "kind": "record struct",
       "role": "ValueObject",
       "path": "Modules/Products/Domain/ValueObjects/ProductNutrition.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "FoodQualityGrade",
@@ -25221,6 +25382,20 @@
       "role": "Other",
       "path": "Modules/Products/Presentation/Mappings/ProductHttpResponseMappings.cs",
       "line": 10
+    },
+    {
+      "name": "ProductPluginTools",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Products/Presentation/Plugin/ProductPluginTools.cs",
+      "line": 19
+    },
+    {
+      "name": "ProductNutrition",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Products/Presentation/Plugin/ProductPluginTools.cs",
+      "line": 116
     },
     {
       "name": "ProductSuggestionRequestLimits",
@@ -25804,6 +25979,13 @@
       "line": 2
     },
     {
+      "name": "IRecipeCoverFileReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Recipes/Application.Abstractions/Common/IRecipeCoverFileReader.cs",
+      "line": 2
+    },
+    {
       "name": "IRecipeMutationTransactionRunner",
       "kind": "interface",
       "role": "Other",
@@ -25851,6 +26033,13 @@
       "role": "WriteRepository",
       "path": "Modules/Recipes/Application.Abstractions/Common/IRecipeWriteRepository.cs",
       "line": 4
+    },
+    {
+      "name": "RecipeCoverFileContent",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Recipes/Application.Abstractions/Common/RecipeCoverFileContent.cs",
+      "line": 2
     },
     {
       "name": "IRecipeModerationProvider",
@@ -26903,6 +27092,13 @@
       "line": 10
     },
     {
+      "name": "RecipeCoverProviderRegistration",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Recipes/Infrastructure/RecipeCoverProviderRegistration.cs",
+      "line": 6
+    },
+    {
       "name": "RecipesModuleRegistration",
       "kind": "class",
       "role": "Other",
@@ -26922,6 +27118,13 @@
       "role": "Service",
       "path": "Modules/Recipes/Infrastructure/Services/RecipeCatalogIdReadService.cs",
       "line": 8
+    },
+    {
+      "name": "RecipeCoverFileReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Recipes/Infrastructure/Services/RecipeCoverFileReader.cs",
+      "line": 6
     },
     {
       "name": "RecipeLookupService",
@@ -27064,25 +27267,32 @@
       "line": 8
     },
     {
+      "name": "PluginImageImporter",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Recipes/Presentation/Plugin/PluginImageImporter.cs",
+      "line": 8
+    },
+    {
       "name": "RecipePluginTools",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
-      "line": 16
+      "line": 21
     },
     {
       "name": "PluginRecipeStep",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
-      "line": 64
+      "line": 189
     },
     {
       "name": "PluginRecipeIngredient",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
-      "line": 66
+      "line": 191
     },
     {
       "name": "CatalogRecipeHttpRequest",
@@ -36306,10 +36516,24 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IPluginImageImporter",
+      "interfacePath": "FoodDiary.Presentation.Api/Policies/IPluginImageImporter.cs",
+      "implementation": "PluginImageImporter",
+      "implementationPath": "Modules/Recipes/Presentation/Plugin/PluginImageImporter.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IPostCommitActionQueue",
       "interfacePath": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IPostCommitActionQueue.cs",
       "implementation": "PostCommitActionQueue",
       "implementationPath": "Shared/FoodDiary.Application.Runtime/Common/Services/PostCommitActionQueue.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IPrivateImageUploadService",
+      "interfacePath": "Modules/Images/Service.Contracts/Common/IPrivateImageUploadService.cs",
+      "implementation": "PrivateImageUploadService",
+      "implementationPath": "Modules/Images/Application/Services/PrivateImageUploadService.cs",
       "confidence": "naming-convention"
     },
     {
@@ -36394,6 +36618,13 @@
       "interfacePath": "Modules/RecipeCommunity/Application.Abstractions/RecipeComments/Common/IRecipeCommentRepository.cs",
       "implementation": "RecipeCommentRepository",
       "implementationPath": "Modules/RecipeCommunity/Infrastructure/Persistence/RecipeComments/RecipeCommentRepository.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IRecipeCoverFileReader",
+      "interfacePath": "Modules/Recipes/Application.Abstractions/Common/IRecipeCoverFileReader.cs",
+      "implementation": "RecipeCoverFileReader",
+      "implementationPath": "Modules/Recipes/Infrastructure/Services/RecipeCoverFileReader.cs",
       "confidence": "naming-convention"
     },
     {
@@ -36973,6 +37204,13 @@
       "line": 236
     },
     {
+      "service": "IPluginImageImporter",
+      "implementation": "PluginImageImporter",
+      "lifetime": "Scoped",
+      "path": "FoodDiary.Web.Api/Extensions/RecipePluginServiceCollectionExtensions.cs",
+      "line": 29
+    },
+    {
       "service": "IAdminDashboardReadService",
       "implementation": "AdminDashboardReadService",
       "lifetime": "Scoped",
@@ -37146,6 +37384,13 @@
       "lifetime": "Scoped",
       "path": "Modules/Images/Application/DependencyInjection.cs",
       "line": 14
+    },
+    {
+      "service": "IPrivateImageUploadService",
+      "implementation": "PrivateImageUploadService",
+      "lifetime": "Scoped",
+      "path": "Modules/Images/Application/DependencyInjection.cs",
+      "line": 15
     },
     {
       "service": "IImageConfirmationTransactionRunner",

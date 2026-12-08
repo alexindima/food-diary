@@ -690,6 +690,7 @@
         "ClientId",
         "CodexClientId",
         "CodexRedirectUri",
+        "EnableDiaryTools",
         "Enabled",
         "EncryptionCertificatePassword",
         "EncryptionCertificatePath",

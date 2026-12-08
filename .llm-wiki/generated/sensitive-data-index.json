@@ -6,13 +6,13 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1876,
+    "candidateFields": 1879,
     "credential": 194,
     "identity": 234,
-    "health": 836,
+    "health": 839,
     "financial": 186,
     "privateContent": 426,
-    "boundaryFiles": 256,
+    "boundaryFiles": 258,
     "potentialLoggingLeads": 1,
     "externalTransferLeads": 3
   },
@@ -176,14 +176,14 @@
       "name": "SigningCertificatePassword",
       "type": "string?",
       "path": "FoodDiary.Web.Api/Options/RecipePluginOptions.cs",
-      "line": 15
+      "line": 16
     },
     {
       "category": "credential",
       "name": "EncryptionCertificatePassword",
       "type": "string?",
       "path": "FoodDiary.Web.Api/Options/RecipePluginOptions.cs",
-      "line": 17
+      "line": 18
     },
     {
       "category": "credential",
@@ -2868,6 +2868,13 @@
     },
     {
       "category": "health",
+      "name": "TotalCalories",
+      "type": "double?",
+      "path": "FoodDiary.ReadModel.Composition/MealPlanning/MealPlanCompositionReader.cs",
+      "line": 145
+    },
+    {
+      "category": "health",
       "name": "SnapshotCaloriesPerBase",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayProjection.cs",
@@ -2892,7 +2899,7 @@
       "name": "CaloriesPerBase",
       "type": "double",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 217
+      "line": 218
     },
     {
       "category": "health",
@@ -5689,6 +5696,13 @@
     },
     {
       "category": "health",
+      "name": "CaloriesKcal",
+      "type": "double?",
+      "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
+      "line": 173
+    },
+    {
+      "category": "health",
       "name": "Calories",
       "type": "double",
       "path": "Modules/Meals/Presentation/Requests/MealAiItemHttpRequest.cs",
@@ -5951,14 +5965,21 @@
       "name": "CaloriesPerBase",
       "type": "double",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 57
+      "line": 58
     },
     {
       "category": "health",
       "name": "CaloriesPerBase",
       "type": "double",
       "path": "Modules/Products/Domain/ValueObjects/ProductNutrition.cs",
-      "line": 7
+      "line": 8
+    },
+    {
+      "category": "health",
+      "name": "CaloriesKcal",
+      "type": "double?",
+      "path": "Modules/Products/Presentation/Plugin/ProductPluginTools.cs",
+      "line": 117
     },
     {
       "category": "health",
@@ -10277,21 +10298,21 @@
       "name": "Comment",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 211
+      "line": 212
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 212
+      "line": 213
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 213
+      "line": 214
     },
     {
       "category": "privateContent",
@@ -11845,21 +11866,21 @@
       "name": "ImageAssetId",
       "type": "Guid?",
       "path": "Modules/Meals/Service.Contracts/Models/MealAiSessionModel.cs",
-      "line": 6
+      "line": 9
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/Meals/Service.Contracts/Models/MealAiSessionModel.cs",
-      "line": 7
+      "line": 10
     },
     {
       "category": "privateContent",
       "name": "Notes",
       "type": "string?",
       "path": "Modules/Meals/Service.Contracts/Models/MealAiSessionModel.cs",
-      "line": 11
+      "line": 14
     },
     {
       "category": "privateContent",
@@ -11964,7 +11985,7 @@
       "name": "ImageAssetIds",
       "type": "IReadOnlyList<Guid>?",
       "path": "Modules/Products/Application/Commands/CreateProduct/CreateProductCommand.cs",
-      "line": 30
+      "line": 31
     },
     {
       "category": "privateContent",
@@ -12048,7 +12069,7 @@
       "name": "ImageAssetIds",
       "type": "IReadOnlyList<Guid>?",
       "path": "Modules/Products/Application/Commands/UpdateProduct/UpdateProductCommand.cs",
-      "line": 36
+      "line": 37
     },
     {
       "category": "privateContent",
@@ -12195,42 +12216,42 @@
       "name": "CommentMaxLength",
       "type": "comment,",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 129
+      "line": 132
     },
     {
       "category": "privateContent",
       "name": "ImageUrlMaxLength",
       "type": "imageUrl,",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 130
+      "line": 133
     },
     {
       "category": "privateContent",
       "name": "CommentMaxLength",
       "type": "comment,",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 204
+      "line": 208
     },
     {
       "category": "privateContent",
       "name": "CommentMaxLength",
       "type": "update.Comment,",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 276
+      "line": 280
     },
     {
       "category": "privateContent",
       "name": "ImageUrlMaxLength",
       "type": "imageUrl,",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 404
+      "line": 411
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageUrl,",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 615
+      "line": 622
     },
     {
       "category": "privateContent",
@@ -12321,7 +12342,7 @@
       "name": "ImageAssetIds",
       "type": "IReadOnlyList<Guid>?",
       "path": "Modules/Products/Presentation/Requests/CreateProductHttpRequest.cs",
-      "line": 24
+      "line": 25
     },
     {
       "category": "privateContent",
@@ -12370,7 +12391,7 @@
       "name": "ImageAssetIds",
       "type": "IReadOnlyList<Guid>?",
       "path": "Modules/Products/Presentation/Requests/UpdateProductHttpRequest.cs",
-      "line": 30
+      "line": 31
     },
     {
       "category": "privateContent",
@@ -14371,6 +14392,13 @@
       "fieldCount": 4
     },
     {
+      "path": "Modules/Meals/Presentation/Plugin/MealDiaryPluginTools.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 1
+    },
+    {
       "path": "Modules/Meals/Presentation/Requests/CreateMealHttpRequest.cs",
       "categories": [
         "privateContent"
@@ -14433,6 +14461,13 @@
         "privateContent"
       ],
       "fieldCount": 2
+    },
+    {
+      "path": "Modules/Products/Presentation/Plugin/ProductPluginTools.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 1
     },
     {
       "path": "Modules/Products/Presentation/Requests/CatalogProductHttpRequest.cs",

@@ -63,7 +63,8 @@ public static class ApiApplicationBuilderExtensions {
                     ? new RecipePluginDraftClient(plugin.ClientId, draftCallback)
                     : null;
                 app.MapRecipePluginOAuth(plugin.Issuer!, plugin.WebOrigin!, app.Services.GetService<AdminMcpAuthorizationSettings>(),
-                    authorizationIssuer: adminMcp?.Issuer, primaryTokenOrigin: plugin.PrimaryTokenOrigin, draftClient: draftClient);
+                    authorizationIssuer: adminMcp?.Issuer, primaryTokenOrigin: plugin.PrimaryTokenOrigin, draftClient: draftClient,
+                    enableDiaryTools: plugin.EnableDiaryTools);
             }
             if (adminMcp is not null) {
                 if (plugin is null && adminMcp.Issuer is { } adminIssuer) {

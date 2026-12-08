@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1709,
+    "productionProjectEdges": 1716,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -13,7 +13,7 @@
     "selectorUnreferencedComponents": 119,
     "routedStandaloneComponents": 76,
     "componentsWithoutDirectSpecs": 131,
-    "criticalSymbolsWithoutTestReferences": 55,
+    "criticalSymbolsWithoutTestReferences": 57,
     "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
@@ -6083,6 +6083,26 @@
     }
   ],
   "criticalSymbolsWithoutTestReferences": [
+    {
+      "name": "ChangeShoppingListItemsCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ChangeShoppingListItemsCommandHandler.cs",
+      "line": 16,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
+      "name": "CorrectMealCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs",
+      "line": 18,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
     {
       "name": "DeleteAdminDailyAdviceGroupCommandHandler",
       "role": "CommandHandler",

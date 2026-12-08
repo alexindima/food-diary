@@ -26,4 +26,7 @@ public interface IImageStorageService {
 
     Task<ImageObjectValidationResult> PromotePrivateImageAsync(ObjectStorageKey key, CancellationToken cancellationToken) =>
         Task.FromException<ImageObjectValidationResult>(new InvalidOperationException("Private image storage is not configured."));
+
+    Task WriteStagedObjectAsync(ObjectStorageKey key, string contentType, ReadOnlyMemory<byte> bytes, CancellationToken cancellationToken) =>
+        Task.FromException(new InvalidOperationException("Private image storage is not configured."));
 }

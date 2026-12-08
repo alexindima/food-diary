@@ -4,7 +4,7 @@
     "domainTypes": 299,
     "entities": 101,
     "valueObjects": 143,
-    "invariants": 663,
+    "invariants": 664,
     "persistenceMappings": 108,
     "indexes": 198,
     "relationships": 44
@@ -1520,7 +1520,7 @@
       "name": "ProductMeasurementNutritionChanges",
       "role": "value-object",
       "path": "Modules/Products/Domain/ValueObjects/ProductMeasurementNutritionChanges.cs",
-      "line": 2
+      "line": 4
     },
     {
       "area": "FoodDiary",
@@ -1555,7 +1555,7 @@
       "name": "ProductNutrition",
       "role": "value-object",
       "path": "Modules/Products/Domain/ValueObjects/ProductNutrition.cs",
-      "line": 6
+      "line": 7
     },
     {
       "area": "FoodDiary",
@@ -4329,35 +4329,35 @@
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(itemIdsToKeep)",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 63
+      "line": 74
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(quantity)",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 119
+      "line": 130
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Shopping list name is required.\", nameof(value))",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 125
+      "line": 136
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Shopping list name must be at most {NameMaxLength} characters.\")",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 130
+      "line": 141
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", nameof(userId))",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 136
+      "line": 147
     },
     {
       "area": "FoodDiary",
@@ -4399,56 +4399,56 @@
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Name is required.\", nameof(value))",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingListItem.cs",
-      "line": 171
+      "line": 181
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Name must be at most {NameMaxLength} characters.\")",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingListItem.cs",
-      "line": 176
+      "line": 186
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength} characters.\"))",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingListItem.cs",
-      "line": 187
+      "line": 197
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"Amount must be a finite number.\")",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingListItem.cs",
-      "line": 197
+      "line": 207
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Amount must be in range (0, {MaxAmount}].\"))",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingListItem.cs",
-      "line": 201
+      "line": 211
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"ShoppingListId is required.\", nameof(shoppingListId))",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingListItem.cs",
-      "line": 220
+      "line": 230
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"ProductId cannot be empty.\", nameof(productId))",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingListItem.cs",
-      "line": 226
+      "line": 236
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"ShoppingListItemId cannot be empty.\", nameof(id))",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingListItem.cs",
-      "line": 232
+      "line": 242
     },
     {
       "area": "FoodDiary",
@@ -4637,7 +4637,7 @@
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"SessionId is required.\", nameof(sessionId))",
       "path": "Modules/Meals/Domain/Entities/MealAiItem.cs",
-      "line": 77
+      "line": 95
     },
     {
       "area": "FoodDiary",
@@ -5015,173 +5015,166 @@
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(basis)",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 80
+      "line": 82
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Default portion must use the product measurement unit.\", nameof(defaultPortion))",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 82
+      "line": 84
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(changes)",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 234
+      "line": 238
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(changes.Barcode, nameof(changes))",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 235
+      "line": 239
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(changes.Brand, nameof(changes))",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 236
+      "line": 240
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(changes)",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 243
+      "line": 247
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(changes.Category, nameof(changes))",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 244
+      "line": 248
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(changes.Description, nameof(changes))",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 245
+      "line": 249
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(changes.Comment, nameof(changes))",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 246
+      "line": 250
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(changes)",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 319
+      "line": 323
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Default portion must use the product measurement unit.\", nameof(changes))",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 322
+      "line": 326
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(changes)",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 392
+      "line": 399
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(changes.ImageUrl, nameof(changes))",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 393
+      "line": 400
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(changes.ImageAssetId, nameof(changes))",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 394
+      "line": 401
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(fdcId), \"USDA FDC ID must be positive.\")",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 440
+      "line": 447
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"A USDA English name requires a USDA link.\")",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 454
+      "line": 461
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"A USDA English name is required.\", nameof(englishName))",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 458
+      "line": 465
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Product name is required.\", nameof(value))",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 494
+      "line": 501
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Product name must be at most {NameMaxLength} characters.\")",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 499
+      "line": 506
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength} characters.\"))",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 514
+      "line": 521
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Base amount for {unit} must be {canonicalAmount}.\"))",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 522
+      "line": 529
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 557
+      "line": 564
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(",
       "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 576
+      "line": 583
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", nameof(userId))",
-      "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 665
-    },
-    {
-      "area": "FoodDiary",
-      "type": "ArgumentException",
-      "message": "throw new ArgumentException($\"{clearParamName} cannot be true when {valueParamName} is provided.\", clearParamName)",
       "path": "Modules/Products/Domain/Entities/Product.cs",
       "line": 672
     },
@@ -5191,6 +5184,13 @@
       "message": "throw new ArgumentException($\"{clearParamName} cannot be true when {valueParamName} is provided.\", clearParamName)",
       "path": "Modules/Products/Domain/Entities/Product.cs",
       "line": 679
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException",
+      "message": "throw new ArgumentException($\"{clearParamName} cannot be true when {valueParamName} is provided.\", clearParamName)",
+      "path": "Modules/Products/Domain/Entities/Product.cs",
+      "line": 686
     },
     {
       "area": "FoodDiary",
@@ -5209,16 +5209,23 @@
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
+      "message": "throw new ArgumentOutOfRangeException(nameof(unknown))",
+      "path": "Modules/Products/Domain/ValueObjects/ProductNutrition.cs",
+      "line": 78
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"Value must be a finite number.\")",
       "path": "Modules/Products/Domain/ValueObjects/ProductNutrition.cs",
-      "line": 84
+      "line": 100
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"Value must be non-negative.\")",
       "path": "Modules/Products/Domain/ValueObjects/ProductNutrition.cs",
-      "line": 88
+      "line": 104
     },
     {
       "area": "FoodDiary",

@@ -8,6 +8,8 @@ public static class MealErrors {
         $"Meal with ID {id} was not found.",
         Kind: ErrorKind.NotFound);
 
+    public static Error Changed() => new("Meal.Changed", "Reload the meal before correcting it.", ErrorKind.Conflict);
+
     public static Error InvalidData(string message) => new(
         "Meal.InvalidData",
         message,

@@ -108,6 +108,13 @@ public sealed class S3ImageStorageService(
     public Task<ImageObjectValidationResult> ConfirmPrivateUploadedObjectAsync(ObjectStorageKey key, CancellationToken cancellationToken) =>
         ConfirmUploadedObjectAsync(key, keepPrivate: true, cancellationToken);
 
+    public Task WriteStagedObjectAsync(ObjectStorageKey key, string contentType, ReadOnlyMemory<byte> bytes, CancellationToken cancellationToken) {
+        if (!AllowedContentTypes.Contains(contentType) || bytes.Length == 0 || bytes.Length > _options.MaxUploadSizeBytes) {
+            throw new InvalidOperationException("The image is empty, too large, or has an unsupported type.");
+        }
+        return storageClient.PutObjectBytesAsync(_options.StagingBucket, key.Value, contentType, bytes, cancellationToken);
+    }
+
     private async Task<ImageObjectValidationResult> ConfirmUploadedObjectAsync(
         ObjectStorageKey key, bool keepPrivate, CancellationToken cancellationToken) {
         string objectKey = key.Value;

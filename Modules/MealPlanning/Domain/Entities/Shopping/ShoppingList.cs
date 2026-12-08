@@ -59,6 +59,17 @@ public sealed class ShoppingList : AggregateRoot<ShoppingListId> {
     public ShoppingListItem? FindItem(ShoppingListItemId id) =>
         _items.FirstOrDefault(item => item.Id == id);
 
+    public bool SetItemChecked(ShoppingListItemId id, bool isChecked) {
+        ShoppingListItem? item = FindItem(id);
+        if (item is null) {
+            return false;
+        }
+        if (item.SetChecked(isChecked)) {
+            SetModified();
+        }
+        return true;
+    }
+
     public void RemoveItemsExcept(IReadOnlySet<ShoppingListItemId> itemIdsToKeep) {
         ArgumentNullException.ThrowIfNull(itemIdsToKeep);
 

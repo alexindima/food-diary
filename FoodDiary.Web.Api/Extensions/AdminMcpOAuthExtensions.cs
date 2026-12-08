@@ -41,7 +41,7 @@ internal static class AdminMcpOAuthExtensions {
                 if (recipe is not null) {
                     string recipeResource = new Uri(recipe.Issuer!, RecipePluginAccess.ResourcePath).AbsoluteUri;
                     return services.AddMcpOAuthServer(oauth, [resource.AbsoluteUri, recipeResource],
-                            [.. AdminMcpAccess.Scopes, RecipePluginAccess.RecipeScope, RecipePluginAccess.ShoppingListScope],
+                            [.. AdminMcpAccess.Scopes, .. RecipePluginAccess.Scopes],
                             development, recipe.PrimaryTokenOrigin)
                         .AddMcpServer()
                         .WithTools<AdminMcpTools>()

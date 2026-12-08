@@ -7,7 +7,7 @@
     "outputs": 580,
     "apiCalls": 338,
     "templatesWithTranslations": 393,
-    "translationKeys": 2530,
+    "translationKeys": 2529,
     "consumerEdges": 1394,
     "consumedComponents": 334,
     "unconsumedComponents": 195
@@ -26438,13 +26438,11 @@
       "feature": "products",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail-summary/product-detail-summary.html",
       "keys": [
-        "GENERAL.UNITS.KCAL",
         "PRODUCT_CARD.QUALITY_SCORE",
         "PRODUCT_DETAIL.SUMMARY.BARCODE",
         "PRODUCT_DETAIL.SUMMARY.DEFAULT_PORTION",
         "PRODUCT_DETAIL.SUMMARY.PRODUCT_TYPE",
-        "PRODUCT_FAVORITES.NUTRITION_BASE",
-        "PRODUCT_FAVORITES.NUTRITION_UNKNOWN"
+        "PRODUCT_FAVORITES.NUTRITION_BASE"
       ]
     },
     {

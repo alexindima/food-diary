@@ -1,5 +1,8 @@
+using System.Text.Json.Serialization;
+
 namespace FoodDiary.Modules.Meals.Service.Contracts.Models;
 
+[method: JsonConstructor]
 public sealed record MealAiSessionModel(
     Guid Id,
     Guid MealId,

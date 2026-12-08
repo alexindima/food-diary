@@ -4,6 +4,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Modules.McpIntegration.Presentation.Admin;
+using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Models;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Presentation.Api.Filters;
 using FoodDiary.Presentation.Api.Policies;
 using Microsoft.AspNetCore.Authentication;
@@ -22,7 +25,7 @@ public static class McpIntegrationPresentationExtensions {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     extension(IServiceCollection services) {
-        public IMcpServerBuilder AddMcpIntegrationPresentation(Uri issuer, Uri? adminOrigin = null) {
+        public IMcpServerBuilder AddMcpIntegrationPresentation(Uri issuer, Uri? adminOrigin = null, bool enableDiaryTools = false) {
             string metadata = new Uri(issuer, RecipePluginAccess.ResourceMetadataPath).AbsoluteUri;
             string adminMetadata = new Uri(adminOrigin ?? issuer, AdminMcpAccess.ResourceMetadataPath).AbsoluteUri;
             return services.AddMcpServer()
@@ -34,11 +37,12 @@ public static class McpIntegrationPresentationExtensions {
                         bool isAdmin = http.Features.Get<AdminMcpOperator>() is not null;
                         result.Tools = [.. result.Tools.Where(tool => isAdmin
                             ? AdminMcpTools.ScopeFor(tool.Name) is { } scope && http.User.HasScope(scope)
-                            : RecipeScopeFor(tool.Name) is not null)];
+                            : RecipePluginAccess.ScopeFor(tool.Name) is { } recipeScope &&
+                              (recipeScope is RecipePluginAccess.RecipeScope or RecipePluginAccess.ShoppingListScope || http.User.HasScope(recipeScope)))];
                         return result;
                     })
                     .AddCallToolFilter(next => (context, cancellationToken) =>
-                        FilterCallAsync(context, next, metadata, adminMetadata, cancellationToken)));
+                        FilterCallAsync(context, next, metadata, adminMetadata, enableDiaryTools, cancellationToken)));
         }
     }
 
@@ -86,6 +90,7 @@ public static class McpIntegrationPresentationExtensions {
                 Challenge(context, issuer, isAdmin);
                 return;
             }
+            context.Response.Headers.CacheControl = "no-store";
         }
         context.User = principal;
         await next(context);
@@ -108,14 +113,19 @@ public static class McpIntegrationPresentationExtensions {
     private static async ValueTask<CallToolResult> FilterCallAsync(
         RequestContext<CallToolRequestParams> context,
         McpRequestHandler<CallToolRequestParams, CallToolResult> next,
-        string metadata, string adminMetadata, CancellationToken cancellationToken) {
+        string metadata, string adminMetadata, bool enableDiaryTools, CancellationToken cancellationToken) {
         IServiceProvider services = context.Services!;
         HttpContext http = services.GetRequiredService<IHttpContextAccessor>().HttpContext!;
         bool isAdmin = http.Features.Get<AdminMcpOperator>() is not null;
         if (context.Params?.Name is not { } name ||
-            (isAdmin ? AdminMcpTools.ScopeFor(name) : RecipeScopeFor(name)) is not { } scope) {
+            (isAdmin ? AdminMcpTools.ScopeFor(name) : RecipePluginAccess.ScopeFor(name)) is not { } scope) {
             return Error("This tool is unavailable.");
         }
+        bool diary = !isAdmin && RecipePluginAccess.IsDiaryScope(scope);
+        if (diary && !enableDiaryTools) {
+            return Error("This tool is unavailable.");
+        }
+
         ClaimsPrincipal user = http.User;
         if (!user.HasScope(scope)) {
             CallToolResult insufficient = Error("This operation needs additional FoodDiary permission.");
@@ -125,7 +135,17 @@ public static class McpIntegrationPresentationExtensions {
             };
             return insufficient;
         }
-        if (isAdmin) {
+        if (diary) {
+            IUserPrivacyStateReader privacy = services.GetRequiredService<IUserPrivacyStateReader>();
+            UserPrivacyStateModel? state = await privacy.GetAsync(new UserId(RecipePluginAccess.GetOwner(user)), cancellationToken);
+            if (state?.HealthAcceptedAtUtc is null || (state.HealthDeclinedAtUtc is { } declined && declined >= state.HealthAcceptedAtUtc)) {
+                return Error("Review your health data processing choices in FoodDiary privacy settings.");
+            }
+            http.Features.Set(new RecipePluginDiaryConsent(state.AiAcceptedAtUtc is not null));
+        }
+
+        if (isAdmin || name is not (RecipePluginAccess.RecipeTool or RecipePluginAccess.RecipeWithCoverTool or
+                RecipePluginAccess.ShoppingListTool or RecipePluginAccess.AddShoppingItemsTool or RecipePluginAccess.CreateProductTool)) {
             return await next(context, cancellationToken);
         }
 
@@ -139,7 +159,9 @@ public static class McpIntegrationPresentationExtensions {
         McpRequestHandler<CallToolRequestParams, CallToolResult> next,
         IIdempotencyStore store,
         string tool, Guid owner, CancellationToken cancellationToken) {
-        byte[] arguments = JsonSerializer.SerializeToUtf8Bytes(context.Params!.Arguments, Json);
+        byte[] arguments = tool is RecipePluginAccess.RecipeWithCoverTool or RecipePluginAccess.CreateProductTool
+            ? SerializeFileArguments(context.Params!)
+            : JsonSerializer.SerializeToUtf8Bytes(context.Params!.Arguments, Json);
         string hash = Convert.ToHexString(SHA256.HashData(arguments));
         string key = $"recipe-plugin:{owner:N}:{tool}:{hash}";
         var retention = TimeSpan.FromDays(1);
@@ -172,11 +194,17 @@ public static class McpIntegrationPresentationExtensions {
         return result;
     }
 
-    private static string? RecipeScopeFor(string tool) => tool switch {
-        RecipePluginAccess.RecipeTool => RecipePluginAccess.RecipeScope,
-        RecipePluginAccess.ShoppingListTool => RecipePluginAccess.ShoppingListScope,
-        _ => null,
-    };
+    private static byte[] SerializeFileArguments(CallToolRequestParams parameters) {
+        JsonNode? operation = JsonSerializer.SerializeToNode(parameters.Arguments, Json);
+        // ChatGPT can refresh the signed URL for the same file between attempts.
+        if (operation?["cover"] is JsonObject cover) {
+            operation["cover"] = cover["file_id"]?.DeepClone();
+        }
+        if (operation?["photos"] is JsonArray photos && photos.All(static photo => photo is JsonObject)) {
+            operation["photos"] = new JsonArray([.. photos.Select(static photo => photo!["file_id"]?.DeepClone())]);
+        }
+        return JsonSerializer.SerializeToUtf8Bytes(operation, Json);
+    }
 
     private static CallToolResult Error(string message) => new() {
         IsError = true,
