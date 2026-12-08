@@ -7,6 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OpenIddict.Abstractions;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace FoodDiary.Web.Api.Tests.Extensions;
 
@@ -51,6 +52,8 @@ public sealed class RecipePluginRegistrationTests {
         object existing = new();
         applications.FindByClientIdAsync("owned-fixture-client", CancellationToken.None).Returns(existing);
         applications.ValidateRedirectUriAsync(existing, "https://callback.example.test/", CancellationToken.None).Returns(registeredRedirectMatches);
+        applications.GetPermissionsAsync(existing, CancellationToken.None)
+            .Returns([Permissions.Prefixes.Resource + "https://mcp.example.test/api/mcp"]);
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         builder.Services.AddSingleton(applications);
         builder.Services.AddSingleton(new RecipePluginOptions {
@@ -70,6 +73,8 @@ public sealed class RecipePluginRegistrationTests {
         }
 
         await applications.Received(1).ValidateRedirectUriAsync(existing, "https://callback.example.test/", CancellationToken.None);
+        await applications.Received(registeredRedirectMatches ? 1 : 0).GetPermissionsAsync(existing, CancellationToken.None);
         await applications.DidNotReceive().CreateAsync(Arg.Any<OpenIddictApplicationDescriptor>(), Arg.Any<CancellationToken>());
+        await applications.DidNotReceive().UpdateAsync(Arg.Any<object>(), Arg.Any<OpenIddictApplicationDescriptor>(), Arg.Any<CancellationToken>());
     }
 }

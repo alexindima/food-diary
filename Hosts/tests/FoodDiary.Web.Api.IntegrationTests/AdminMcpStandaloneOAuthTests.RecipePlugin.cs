@@ -7,6 +7,8 @@ using FoodDiary.Presentation.Api.Policies;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using OpenIddict.Abstractions;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 using static FoodDiary.Web.Api.IntegrationTests.RecipePluginOAuthTests;
 
 namespace FoodDiary.Web.Api.IntegrationTests;
@@ -16,17 +18,22 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
     public async Task RecipePluginAndAdminMcpKeepSeparateResourcesOnTheExistingAuthorizationServer() {
         const string recipeClientId = "fooddiary-chatgpt";
         const string recipeCallback = "https://chatgpt.com/connector_platform_oauth_redirect";
+        var previousOrigin = new Uri("https://mcp.fooddiary.club/");
+        var previousResource = new Uri(previousOrigin, RecipePluginAccess.ResourcePath);
         Uri recipeOrigin = WebOrigin;
         var recipeResource = new Uri(recipeOrigin, RecipePluginAccess.ResourcePath);
-        await using WebApplicationFactory<Program> host = factory.WithWebHostBuilder(builder => {
-            builder.UseSetting("AllowedHosts", $"{WebOrigin.Host};{AdminOrigin.Host}");
-            builder.UseSetting("RecipePlugin:Enabled", "true");
-            builder.UseSetting("RecipePlugin:UseAdminMcpAuthorizationServer", "true");
-            builder.UseSetting("RecipePlugin:Issuer", recipeOrigin.AbsoluteUri);
-            builder.UseSetting("RecipePlugin:WebOrigin", WebOrigin.AbsoluteUri);
-            builder.UseSetting("RecipePlugin:ClientId", recipeClientId);
-            builder.UseSetting("RecipePlugin:RedirectUri", recipeCallback);
-        });
+        string previousPermission = Permissions.Prefixes.Resource + previousResource.AbsoluteUri;
+        string resourcePermission = Permissions.Prefixes.Resource + recipeResource.AbsoluteUri;
+
+        await using (WebApplicationFactory<Program> previousHost = CreateRecipeHost(previousOrigin)) {
+            await using AsyncServiceScope previousScope = previousHost.Services.CreateAsyncScope();
+            IOpenIddictApplicationManager clients = previousScope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+            object? registered = await clients.FindByClientIdAsync(recipeClientId);
+            Assert.NotNull(registered);
+            Assert.Contains(previousPermission, await clients.GetPermissionsAsync(registered), StringComparer.Ordinal);
+        }
+
+        await using WebApplicationFactory<Program> host = CreateRecipeHost(recipeOrigin);
         using HttpClient recipeApi = CreateStandaloneClient(host, recipeOrigin, cookies: false);
         using HttpClient oauth = CreateStandaloneClient(host, AdminOrigin, cookies: false);
         using HttpClient browser = CreateStandaloneClient(host, WebOrigin, cookies: true);
@@ -50,6 +57,13 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
         string recipeToken = recipeGrant.GetProperty("access_token").GetString()!;
 
         await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
+        IOpenIddictApplicationManager applications = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+        object? current = await applications.FindByClientIdAsync(recipeClientId);
+        Assert.NotNull(current);
+        IReadOnlyList<string> registeredPermissions = await applications.GetPermissionsAsync(current);
+        Assert.Contains(resourcePermission, registeredPermissions, StringComparer.Ordinal);
+        Assert.DoesNotContain(previousPermission, registeredPermissions, StringComparer.Ordinal);
+
         IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
         await roles.EnsureRoleAsync(factory.Operator.Id, RoleNames.Admin);
         try {
@@ -82,5 +96,15 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
         using HttpResponseMessage shoppingRead = await browser.GetAsync($"/api/v1/shopping-lists/{savedShopping.GetProperty("id").GetGuid():D}");
         Assert.Equal(HttpStatusCode.OK, recipeRead.StatusCode);
         Assert.Equal(HttpStatusCode.OK, shoppingRead.StatusCode);
+
+        WebApplicationFactory<Program> CreateRecipeHost(Uri origin) => factory.WithWebHostBuilder(builder => {
+            builder.UseSetting("AllowedHosts", $"{WebOrigin.Host};{AdminOrigin.Host};{origin.Host}");
+            builder.UseSetting("RecipePlugin:Enabled", "true");
+            builder.UseSetting("RecipePlugin:UseAdminMcpAuthorizationServer", "true");
+            builder.UseSetting("RecipePlugin:Issuer", origin.AbsoluteUri);
+            builder.UseSetting("RecipePlugin:WebOrigin", WebOrigin.AbsoluteUri);
+            builder.UseSetting("RecipePlugin:ClientId", recipeClientId);
+            builder.UseSetting("RecipePlugin:RedirectUri", recipeCallback);
+        });
     }
 }

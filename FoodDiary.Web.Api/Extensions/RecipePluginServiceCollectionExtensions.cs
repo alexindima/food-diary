@@ -59,6 +59,7 @@ internal static class RecipePluginServiceCollectionExtensions {
 
     private static async Task RegisterAsync(IOpenIddictApplicationManager applications, string clientId, Uri redirectUri,
         string displayName, string resource, CancellationToken cancellationToken) {
+        string resourcePermission = Permissions.Prefixes.Resource + resource;
         var client = new OpenIddictApplicationDescriptor {
             ClientId = clientId,
             ClientType = ClientTypes.Public,
@@ -70,15 +71,38 @@ internal static class RecipePluginServiceCollectionExtensions {
                 Permissions.ResponseTypes.Code,
                 Permissions.Prefixes.Scope + RecipePluginAccess.RecipeScope,
                 Permissions.Prefixes.Scope + RecipePluginAccess.ShoppingListScope,
-                Permissions.Prefixes.Resource + resource,
+                resourcePermission,
             },
             Requirements = { Requirements.Features.ProofKeyForCodeExchange },
         };
         object? existing = await applications.FindByClientIdAsync(clientId, cancellationToken);
         if (existing is null) {
             await applications.CreateAsync(client, cancellationToken);
-        } else if (!await applications.ValidateRedirectUriAsync(existing, redirectUri.AbsoluteUri, cancellationToken)) {
+            return;
+        }
+        if (!await applications.ValidateRedirectUriAsync(existing, redirectUri.AbsoluteUri, cancellationToken)) {
             throw new InvalidOperationException("RecipePlugin callback differs from the registered OAuth client.");
         }
+        if ((await applications.GetPermissionsAsync(existing, cancellationToken)).Contains(resourcePermission, StringComparer.Ordinal)) {
+            return;
+        }
+
+        var updated = new OpenIddictApplicationDescriptor();
+        await applications.PopulateAsync(updated, existing, cancellationToken);
+        string[] resourcePermissions = [.. updated.Permissions.Where(
+            permission => permission.StartsWith(Permissions.Prefixes.Resource, StringComparison.Ordinal))];
+        if (resourcePermissions is not [string previousPermission] ||
+            !Uri.TryCreate(previousPermission[Permissions.Prefixes.Resource.Length..], UriKind.Absolute, out Uri? previousResource) ||
+            !string.Equals(previousResource.AbsolutePath, RecipePluginAccess.ResourcePath, StringComparison.Ordinal)) {
+            throw new InvalidOperationException("The registered RecipePlugin client does not have a single public MCP resource.");
+        }
+
+        updated.Permissions.Remove(previousPermission);
+        updated.Permissions.Add(resourcePermission);
+        if (!client.Permissions.SetEquals(updated.Permissions) || !client.Requirements.SetEquals(updated.Requirements) ||
+            !string.Equals(updated.ClientType, ClientTypes.Public, StringComparison.Ordinal)) {
+            throw new InvalidOperationException("The registered RecipePlugin client differs from the configured OAuth client.");
+        }
+        await applications.UpdateAsync(existing, updated, cancellationToken);
     }
 }
