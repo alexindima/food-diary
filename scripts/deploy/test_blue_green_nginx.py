@@ -73,6 +73,7 @@ class NginxHandoverTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix="fd-handover-")
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
+        self.root.chmod(0o755)  # Nginx workers must be able to read owned static fixtures.
         (self.root / "logs").mkdir()
         (self.root / "temp").mkdir()
         (self.root / "html").mkdir()
@@ -89,7 +90,7 @@ class NginxHandoverTests(unittest.TestCase):
         self.addCleanup(self.close_backends)
         self.ports = {"blue": [self.servers[0].server_port, self.servers[1].server_port],
                       "green": [self.servers[2].server_port, self.servers[3].server_port]}
-        self.port, self.probe = available_port(), available_port()
+        self.port, self.probe, self.maintenance = available_port(), available_port(), available_port()
         source = (ROOT / "nginx/sites-enabled/fooddiary.club").read_text(encoding="utf-8")
         block = next(value for value in server_blocks(source) if "server_name fooddiary.club;" in value and "proxy_pass" in value)
         block = re.sub(r"^\s*(?:listen|http2|ssl_\w+|access_log|error_log)\s+[^;]+;", "", block, flags=re.MULTILINE)
@@ -143,9 +144,40 @@ include "{self.routing.as_posix()}";
                 self.process.wait(timeout=5)
             self.log.close()
 
-    def write_routes(self, color, affinity=False):
-        with patch.object(blue_green, "PROBE_PORT", self.probe):
-            blue_green.write_atomic(self.routing, blue_green.routes(color, self.ports, affinity), 0o644)
+    def write_routes(self, color, affinity=False, maintenance=False):
+        with patch.object(blue_green, "PROBE_PORT", self.probe), patch.object(blue_green, "MAINTENANCE_PORT", self.maintenance):
+            blue_green.write_atomic(self.routing, blue_green.routes(color, self.ports, affinity, maintenance), 0o644)
+
+    def test_maintenance_preserves_inflight_request_and_returns_retryable_503(self):
+        result = []
+        slow = threading.Thread(target=lambda: result.append(self.request("/api/slow")))
+        slow.start()
+        self.assertTrue(self.servers[0].entered.wait(3))
+        self.write_routes("blue", maintenance=True)
+        self.control("-t")
+        self.control("-s", "reload")
+        self.until(lambda: self.request("/api/probe")[0] == 503)
+        self.servers[0].release.set()
+        slow.join(timeout=3)
+        self.assertFalse(slow.is_alive())
+        self.assertEqual((200, b"blue"), (result[0][0], result[0][2]))
+        for path, method in (("/api/v1/products", "GET"), ("/api/mcp", "POST"),
+                             ("/hubs/notifications/negotiate", "POST"), ("/explore", "GET")):
+            for cookie in (None, "fd_api_slot=fooddiary_api_blue", "fd_api_slot=fooddiary_api_green"):
+                self.until(lambda: self.request(path, cookie=cookie, method=method)[0] == 503)
+                status, headers, body = self.request(path, cookie=cookie, method=method)
+                self.assertEqual(503, status)
+                self.assertEqual("30", headers.get("Retry-After"))
+                self.assertIn("no-store", headers.get("Cache-Control", ""))
+                self.assertEqual(b'{"error":"maintenance"}', body)
+        self.assertEqual(200, self.request("/index.html")[0])
+        self.assertEqual(404, self.request("/internal/version")[0])
+        self.servers[0].shutdown()
+        self.servers[0].server_close()
+        self.assertEqual(503, self.request("/api/v1/products")[0])
+        self.write_routes("green")
+        self.control("-s", "reload")
+        self.until(lambda: self.request("/api/probe")[2] == b"green")
 
     def request(self, path, cookie=None, method="GET"):
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=8)

@@ -119,6 +119,11 @@ if command == 'plan':
     print(mode)
 elif command == 'migration-started':
     marker.touch()
+elif command == 'begin-maintenance':
+    emit('maintenance_enabled')
+elif command == 'migrate' and (mode == 'maintenance' or os.environ.get('APPROVED_MIGRATION')):
+    marker.touch()
+    subprocess.run(prefix + ['run', '-T', '--rm', '--no-deps', 'db-init', 'update'], check=True)
 elif command in ('start-api', 'start-ssr'):
     service = api if command == 'start-api' else ssr
     subprocess.run(prefix + ['up', '-d', '--force-recreate', '--no-deps', service], check=True)
@@ -346,7 +351,10 @@ class DeployWorkflowTests(DeploymentFixture):
     def test_main_failure_stops_before_auxiliary_tasks(self):
         self.environment["FAIL_MAIN"] = "1"
         code, output = self.result(self.workflow())
-        self.assertEqual(31, code, output)
+        # The controller reports a sanitized deployment failure (exit 1), while
+        # the isolated provider still records the original initializer failure.
+        self.assertEqual(1, code, output)
+        self.assertTrue(any(row["name"] == "main_failed" for row in self.events), output)
         self.assertFalse(any(row["name"] in {"api_ready", "assets"} for row in self.events), output)
         self.assertFalse(any(row.get("service") in {"tech-radar", "mailrelay-db-init", "mailinbox-db-init", "bugtriage"}
                              for row in self.events), output)
@@ -422,6 +430,22 @@ class DeployWorkflowTests(DeploymentFixture):
         names = [row['name'] for row in self.events]
         self.assertLess(names.index('assets'), names.index('nginx_reload'))
         self.assertLess(names.index('nginx_reload'), names.index('retired'))
+
+    def test_maintenance_response_precedes_stopping_writers(self):
+        code, output = self.result(self.workflow())
+        self.assertEqual(0, code, output)
+        enabled = next(i for i, row in enumerate(self.events) if row['name'] == 'maintenance_enabled')
+        stopped = next(i for i, row in enumerate(self.events) if row['name'] == 'command' and 'stop' in row.get('arguments', []))
+        self.assertLess(enabled, stopped)
+
+    def test_approved_online_migration_finishes_before_candidate_without_stopping_writers(self):
+        self.environment.update(RELEASE_MODE='overlap', APPROVED_MIGRATION='1')
+        code, output = self.result(self.workflow())
+        self.assertEqual(0, code, output)
+        self.assertFalse(any(row['name'] == 'command' and 'stop' in row.get('arguments', []) for row in self.events))
+        migration = next(i for i, row in enumerate(self.events) if row['name'] == 'initializer_end' and row['service'] == 'db-init')
+        api = next(i for i, row in enumerate(self.events) if row['name'] == 'service' and row['service'] == 'api-green')
+        self.assertLess(migration, api)
 
 
 class ParallelTaskTests(DeploymentFixture):

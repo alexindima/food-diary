@@ -28,9 +28,9 @@ run to completion and verify application health for the selected release.
 
 Preflight queries the pinned candidate Initializer with `list` and the live
 PostgreSQL `__EFMigrationsHistory` in read-only mode. Exact matching ID sets allow
-overlap only after the first managed deployment and with an unchanged API
-contract fingerprint. Missing/pending IDs select
-maintenance. Unknown database IDs, changing history, unavailable dependencies,
+overlap after the first managed deployment with an unchanged API contract
+fingerprint. Pending IDs or a changed contract select maintenance unless the
+exact transition has the reviewed approval described below. Unknown database IDs, changing history, unavailable dependencies,
 unexpected active slots or inconsistent state block deployment before mutation.
 
 The first installation uses maintenance to replace the unverified legacy API
@@ -43,13 +43,77 @@ breaking APIs for old clients; selecting maintenance does not update old tabs.
 All images retain same-source signed-digest verification. CI computes the Git
 tree identity of the complete API integration snapshot directory, including
 `openapi-full-contract.json`, payload/error and focused behavior contracts. A
-changed or unknown fingerprint selects maintenance even for additive changes.
+changed or unknown fingerprint selects maintenance even for additive changes,
+unless the exact transition has an explicit bidirectional compatibility review.
 This conservative first version avoids publishing a new frontend against an old
 API with missing endpoints, and preserves rollback when both wire contracts agree.
 Snapshot equality still requires semantic backwards-compatibility review; it is
 not proof about authentication, cache or job behavior. Component builds are not skipped.
 
 ## Slots and publication
+
+### Planned maintenance responses
+
+Before stopping primary writers, `begin-maintenance` atomically routes both API
+slots, SSR and hub affinity to a loopback-only Nginx responder on port `5091`.
+It returns HTTP `503`, `Retry-After: 30`, `Cache-Control: no-store` and the fixed
+JSON body `{"error":"maintenance"}`. Static frontend assets remain available.
+Port `5091`, like probe port `5090`, must not overlap custom API/SSR bindings.
+No new public listener is added.
+
+The controller verifies the 503 through the real proxy and drains preceding
+Nginx workers before the workflow stops writers. Existing requests can finish
+within the existing bounded drain; long-lived sockets eventually reconnect.
+After candidate readiness and SSR warmup, the ordinary verified switch removes
+maintenance. The private plan records `reasons`, `pendingMigrations`,
+`maintenanceStartedAt`, `maintenanceEndedAt` and `maintenanceDurationSeconds`.
+Reasons and the measured interval are emitted in Actions logs. The interval
+includes enabling/draining maintenance through a successful proxy verification,
+not an inferred exact duration of all client failures.
+
+Backup failure before migration restarts previously running writers, waits for
+their readiness, then restores routing. After a migration attempt, failures keep
+or reestablish 503 routing and require forward recovery; old images are never
+automatically restarted. Inspect the saved plan before starting another release.
+
+### Reviewed overlap exceptions
+
+`scripts/deploy/overlap-approvals.json` is empty by default. A reviewed exception
+can permit online migration and/or a changed contract; this does not infer
+compatibility from SQL keywords, additive schema fields or HTTP response shapes.
+Add an entry with these fields:
+
+```json
+{
+  "fromSha": "<full previous deployed commit SHA>",
+  "toContractSha": "<candidate integration snapshot Git tree SHA>",
+  "migrations": {"<pending migration ID>": "<reviewed source SHA256>"},
+  "review": "<source-controlled review/test evidence reference>",
+  "bidirectionalCompatibility": true
+}
+```
+
+The review must establish compatibility of old/new API, workers and frontend,
+including frontend publication before the API switch, rollback to the old API
+against the migrated database, and partial migration failure. Prefer bounded,
+transactional data-only updates or reviewed expand migrations; destructive
+changes continue to require maintenance. An empty `migrations` object permits
+only an exact contract transition with no pending migrations.
+
+Calculate each migration digest with `release_compatibility.migration_hash`,
+which binds both implementation and Designer files and normalizes CRLF to LF.
+The workflow validates the policy against the authorized source SHA, contract
+tree and source hashes before producing `.deploy-overlap.json`. Host preflight
+requires the exact current candidate SHA, previous deployed SHA and complete
+pending migration ID set. A stale candidate attestation blocks preflight;
+unmatched reviews keep maintenance. Approval never overrides explicit
+maintenance, bootstrap, invalid database history, slot/readiness, Nginx image
+or capacity safeguards.
+
+Approved online migrations run after verified backup and before candidate
+startup while the previous API keeps serving. An initializer failure prevents
+candidate publication; the old API remains running on the reviewed compatible
+database. Online migration does not authorize automatic schema downgrade.
 
 | Slot | API service / host port | SSR service / host port | SSR API origin |
 | --- | --- | --- | --- |
