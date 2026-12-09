@@ -134,8 +134,8 @@ test("server serializes Compose and runs auxiliary chains between API readiness 
     assert.equal([...remote.matchAll(/trap - EXIT/gu)].length, 1);
     const primary = remote.slice(remote.indexOf("backup_dir=/var/backups/fooddiary"));
     const positions = [
-        "stop --timeout 60 api api-green telegram-bot job-manager", "pg_dump --format=custom", "pg_restore --list",
-        "docker compose --profile backend run -T --rm db-init update", "blue_green.py start-api",
+        "blue_green.py begin-maintenance", "stop --timeout 60 api api-green telegram-bot job-manager",
+        "pg_dump --format=custom", "pg_restore --list", "blue_green.py migrate", "blue_green.py start-api",
         'bash scripts/deploy/parallel_tasks.sh "$task_logs" 1', 'publish_frontend.py", "publish"',
         "blue_green.py start-ssr", "blue_green.py switch", "blue_green.py finish",
     ].map(value => primary.indexOf(value));
@@ -145,8 +145,13 @@ test("server serializes Compose and runs auxiliary chains between API readiness 
 
 test("handover preserves signed receipts and uses explicit migration/rollback barriers", async () => {
     assert.match(workflow, /release_mode=\$\(python3 scripts\/deploy\/blue_green\.py plan --mode "\$DEPLOY_MODE"\)/u);
-    assert.match(workflow, /if \[ "\$release_mode" = "maintenance" \]; then\s+docker compose[^\n]+stop/u);
-    assert.match(workflow, /if \[ "\$release_mode" = "maintenance" \]; then\s+python3 scripts\/deploy\/blue_green\.py migration-started/u);
+    assert.match(workflow, /if \[ "\$release_mode" = "maintenance" \]; then\s+python3 scripts\/deploy\/blue_green\.py begin-maintenance\s+docker compose[^\n]+stop/u);
+    assert.match(workflow, /python3 scripts\/deploy\/blue_green\.py migrate\s+python3 scripts\/deploy\/blue_green\.py start-api/u);
+    assert.doesNotMatch(workflow, /docker compose --profile backend run -T --rm db-init update/u);
+    const controller = await readFile(new URL("../../scripts/deploy/blue_green.py", import.meta.url), "utf8");
+    const migrate = controller.split("    def migrate(self):")[1].split("    def start(")[0];
+    assert.match(migrate, /plan\["phase"\] = "migration-started" if plan\["mode"\] == "maintenance" else "online-migration-started"/u);
+    assert.match(migrate, /self\.save\(plan\)\s+self\.compose\("run", "-T", "--rm", "--no-deps", "db-init", "update"\)/u);
     assert.match(workflow, /python3 scripts\/deploy\/blue_green\.py abort/u);
     assert.doesNotMatch(workflow, /force-recreate --no-deps nginx/u);
     assert.doesNotMatch(workflow, /\$SCP_CMD[^\n]*00-fooddiary-upstreams/u);
@@ -157,6 +162,8 @@ test("handover preserves signed receipts and uses explicit migration/rollback ba
     const ci = await readFile(new URL("../workflows/ci-tests.yml", import.meta.url), "utf8");
     const step = ci.split("- name: Test blue-green handover and real Nginx connection draining")[1].split("- name:")[0];
     assert.match(step, /test_blue_green\.py/u);
+    assert.match(step, /test_release_maintenance\.py/u);
+    assert.match(step, /test_release_compatibility\.py/u);
     assert.match(step, /test_blue_green_nginx\.py/u);
     assert.match(step, /FOODDIARY_NGINX_BINARY=\/usr\/sbin\/nginx/u);
     assert.doesNotMatch(step, /continue-on-error|if:/u);
