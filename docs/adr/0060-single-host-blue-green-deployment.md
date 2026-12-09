@@ -75,6 +75,25 @@ tabs/PWAs; maintenance alone cannot repair a breaking client contract.
 
 ## Enforcement
 
+### Amendment: controlled maintenance and reviewed overlap (2026-12-10)
+
+Maintenance explicitly serves a non-cacheable HTTP 503 with Retry-After through
+the existing ingress before stopping primary writers. Previous workers drain
+first; verified candidate readiness removes maintenance. Record the reason and
+maintenance interval in the private plan and Actions output. Pre-migration
+recovery restores old routing only after old writers are ready; post-migration
+failure retains controlled maintenance for forward recovery.
+
+The conservative migration/contract gates have one explicit exception: a
+source-controlled compatibility review for an exact previous deployed SHA,
+candidate contract tree and complete pending migration set. CI attests both
+migration source files against the authorized candidate revision; the host
+matches the candidate SHA and live history before using it. Reviews must cover
+mixed frontend/API/worker versions, rollback and partial migration failure.
+The approval list starts empty. Pending migrations are never classified as
+online-safe by naming or SQL heuristics. Other bootstrap, ingress, image,
+history and capacity safeguards remain mandatory.
+
 `scripts/deploy/test_blue_green.py` covers decisions, failures, state and recovery.
 `test_blue_green_nginx.py` exercises the production public locations with real
 Nginx, including an in-flight HTTP request, upgraded WebSocket, affinity, stale

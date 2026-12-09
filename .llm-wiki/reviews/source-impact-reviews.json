@@ -425,8 +425,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "7bdd0d61499cad189ce3bf69b9195995f4d56b6a6548eb2dd7a5dd90b4be6e0f",
-          "reviewReason": "Reviewed the SDK job after adding an exact-pin cache for the OpenAPI Generator JAR. Both a cached JAR and a mirror download undergo the existing SHA-256 check. User, Admin and Bot API contract export and generated-output verification still run on every SDK job."
+          "sha256": "1c4b9bbf2d887a97fc61e289a8c6a43dfe231efd87c65450cbea3d1869441f59",
+          "reviewReason": "Reviewed ci-tests.yml: only maintenance and release-compatibility Python test discovery commands were added to the existing deployment fixture step. API comparison baselines, semantic compatibility checks and FailOnBreaking are unchanged; reviewed overlap exceptions do not waive compatibility CI."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiApiCompatibility.ps1",
@@ -454,10 +454,10 @@
           "reviewReason": "Merged the reviewed FoodDiary plugin, OAuth consent branding and committed master fixes. Rebuilt indexes against the combined sources and reviewed module dependencies, API contracts, declared configuration and migration impact."
         }
       ],
-      "reason": "Merged the reviewed FoodDiary plugin, OAuth consent branding and committed master fixes. Rebuilt indexes against the combined sources and reviewed module dependencies, API contracts, declared configuration and migration impact.",
+      "reason": "Reviewed ci-tests.yml: only maintenance and release-compatibility Python test discovery commands were added to the existing deployment fixture step. API comparison baselines, semantic compatibility checks and FailOnBreaking are unchanged; reviewed overlap exceptions do not waive compatibility CI.",
       "baseRef": "origin/master",
-      "gitHead": "d77544f43ab181dbee0a03ccab39f8b44a46f3ce",
-      "reviewedAtUtc": "2026-12-08T17:22:34.2167073Z"
+      "gitHead": "e3feac0227bbc86d3e6484322ba5914ae7e12213",
+      "reviewedAtUtc": "2026-12-09T22:42:39.5013802Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -1208,14 +1208,14 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "7bdd0d61499cad189ce3bf69b9195995f4d56b6a6548eb2dd7a5dd90b4be6e0f",
-          "reviewReason": "The new cache applies only to the pinned Java dependency of the API SDK job. Reviewed job definitions and confirmed the Wiki jobs, gates, receipts and compiled-index pipeline are unchanged."
+          "sha256": "1c4b9bbf2d887a97fc61e289a8c6a43dfe231efd87c65450cbea3d1869441f59",
+          "reviewReason": "Reviewed the CI diff and index-pipeline workflow: added deployment Python tests do not alter Wiki index generation, focused/full shard selection, receipts or pre-push isolation. Existing7-stage Wiki verification passed without generated drift."
         }
       ],
-      "reason": "The new cache applies only to the pinned Java dependency of the API SDK job. Reviewed job definitions and confirmed the Wiki jobs, gates, receipts and compiled-index pipeline are unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "def697f3dd5aa989d41c7b008ce00a002b537df6",
-      "reviewedAtUtc": "2026-12-06T22:47:25.1516432Z"
+      "reason": "Reviewed the CI diff and index-pipeline workflow: added deployment Python tests do not alter Wiki index generation, focused/full shard selection, receipts or pre-push isolation. Existing7-stage Wiki verification passed without generated drift.",
+      "baseRef": "origin/master",
+      "gitHead": "e3feac0227bbc86d3e6484322ba5914ae7e12213",
+      "reviewedAtUtc": "2026-12-09T22:42:40.9018313Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1224,14 +1224,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "364c7eae38c9c4bbcbc8a8b54d2645cc2954277e4bf7da36c18cb2954b65d56f",
-          "reviewReason": "The sealed Admin Premium task adds one instruction outcome at the tail of the existing hash chain. The instruction-outcome-verify command passed. Collection, instruction sources and promotion behavior retain the documented contract."
+          "sha256": "719fae00a62be0e8bc129e384b5cb65a78232716f34a030080e9b232e459aada",
+          "reviewReason": "Reviewed the single task-finish outcome appended for blue-green-maintenance: it records root AGENTS fingerprint, task completion and cohort data in the existing hash chain. Instruction-outcome verification passes. No policy, thresholds, cohort algorithm or AGENTS instructions changed; the generic workflow remains accurate."
         }
       ],
-      "reason": "The sealed Admin Premium task adds one instruction outcome at the tail of the existing hash chain. The instruction-outcome-verify command passed. Collection, instruction sources and promotion behavior retain the documented contract.",
-      "baseRef": "HEAD",
-      "gitHead": "64844c331a8210ddd0fba89e64a62d6b0e481983",
-      "reviewedAtUtc": "2026-12-06T21:45:25.4889177Z"
+      "reason": "Reviewed the single task-finish outcome appended for blue-green-maintenance: it records root AGENTS fingerprint, task completion and cohort data in the existing hash chain. Instruction-outcome verification passes. No policy, thresholds, cohort algorithm or AGENTS instructions changed; the generic workflow remains accurate.",
+      "baseRef": "origin/master",
+      "gitHead": "e3feac0227bbc86d3e6484322ba5914ae7e12213",
+      "reviewedAtUtc": "2026-12-09T22:42:44.3370676Z"
     },
     {
       "pageId": "workflow-integration-scan",
@@ -1568,14 +1568,14 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "7bdd0d61499cad189ce3bf69b9195995f4d56b6a6548eb2dd7a5dd90b4be6e0f",
-          "reviewReason": "The workflow retains the existing CI and API compatibility result names and reporting contract. The new step restores only a checksum-verified build tool and leaves verification results and report evidence requirements intact."
+          "sha256": "1c4b9bbf2d887a97fc61e289a8c6a43dfe231efd87c65450cbea3d1869441f59",
+          "reviewReason": "Reviewed CI report publication against the two added deployment test commands: Wiki focused/full job aggregation, report timing, compatibility/dependency checks and optional governance provenance remain unchanged. The review-report page still describes the current workflow."
         }
       ],
-      "reason": "The workflow retains the existing CI and API compatibility result names and reporting contract. The new step restores only a checksum-verified build tool and leaves verification results and report evidence requirements intact.",
-      "baseRef": "HEAD",
-      "gitHead": "def697f3dd5aa989d41c7b008ce00a002b537df6",
-      "reviewedAtUtc": "2026-12-06T22:47:26.5510925Z"
+      "reason": "Reviewed CI report publication against the two added deployment test commands: Wiki focused/full job aggregation, report timing, compatibility/dependency checks and optional governance provenance remain unchanged. The review-report page still describes the current workflow.",
+      "baseRef": "origin/master",
+      "gitHead": "e3feac0227bbc86d3e6484322ba5914ae7e12213",
+      "reviewedAtUtc": "2026-12-09T22:42:42.2158661Z"
     },
     {
       "pageId": "workflow-risk-calibration",

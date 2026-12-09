@@ -433,6 +433,8 @@ jobs:
           DEPLOY_API_CONTRACT_SHA=$(git rev-parse "${SOURCE_COMMIT_SHA}:Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots")
           [[ "$DEPLOY_API_CONTRACT_SHA" =~ ^[0-9a-f]{40}$ ]]
           DEPLOY_IMAGE_TAG="sha-${{ env.SOURCE_COMMIT_SHA }}"
+          python3 scripts/deploy/release_compatibility.py --source-sha "$SOURCE_COMMIT_SHA" \
+            --contract-sha "$DEPLOY_API_CONTRACT_SHA" --output "${RUNNER_TEMP}/overlap.json"
           API_IMAGE_REF="${{ env.IMAGE_PREFIX }}/api@${{ steps.images.outputs.api }}"
           TELEGRAM_BOT_IMAGE_REF="${{ env.IMAGE_PREFIX }}/telegram-bot@${{ steps.images.outputs.telegram_bot }}"
           INITIALIZER_IMAGE_REF="${{ env.IMAGE_PREFIX }}/initializer@${{ steps.images.outputs.initializer }}"
@@ -450,6 +452,7 @@ jobs:
           echo "${{ secrets.GITHUB_TOKEN }}" | $SSH_CMD "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
           $SSH_CMD "mkdir -p /opt/fooddiary/nginx/sites-enabled /opt/fooddiary/Services/MailInbox/FoodDiary.MailInbox.WebApi /opt/fooddiary/scripts/deploy /var/www/storybook.fooddiary.club /var/log/nginx"
           $SCP_CMD scripts/deploy/blue_green.py root@${{ env.SERVER_IP }}:/opt/fooddiary/scripts/deploy/blue_green.py
+          $SCP_CMD "${RUNNER_TEMP}/overlap.json" root@${{ env.SERVER_IP }}:/opt/fooddiary/.deploy-overlap.json
           $SSH_CMD "flock -n /var/lock/fooddiary-deploy.lock python3 /opt/fooddiary/scripts/deploy/blue_green.py initialize-routing"
           $SCP_CMD docker-compose.yml root@${{ env.SERVER_IP }}:/opt/fooddiary/docker-compose.yml
           $SSH_CMD "install -d -m 0700 /opt/fooddiary/bugtriage"
@@ -578,6 +581,7 @@ jobs:
           install -d -m 0700 "$backup_dir"
           backup_file="$backup_dir/predeploy-$(date -u +%Y%m%dT%H%M%SZ)-${DEPLOY_COMMIT_SHA}-main.dump"
           if [ "$release_mode" = "maintenance" ]; then
+            python3 scripts/deploy/blue_green.py begin-maintenance
             docker compose --profile backend --profile full stop --timeout 60 api api-green telegram-bot job-manager
           fi
           if ! (
@@ -591,10 +595,9 @@ jobs:
           fi
           echo "Verified pre-migration database backup: $backup_file"
 
-          if [ "$release_mode" = "maintenance" ]; then
-            python3 scripts/deploy/blue_green.py migration-started
-            docker compose --profile backend run -T --rm db-init update
-          fi
+          # Unknown migrations require maintenance; reviewed online migrations run
+          # while the exact previous API remains available. No pending IDs is a no-op.
+          python3 scripts/deploy/blue_green.py migrate
           python3 scripts/deploy/blue_green.py start-api
           docker compose --profile full up -d --force-recreate --no-deps telegram-bot
           docker compose --profile full up -d --force-recreate --no-deps job-manager
