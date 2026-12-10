@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3018,
+    "typescriptFiles": 3020,
     "symbols": 904,
     "routes": 117,
     "features": 46,
-    "specs": 991,
+    "specs": 992,
     "localeFiles": 5,
     "roles": {
       "Component": 521,
@@ -4124,7 +4124,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/auth/lib/email-verification-realtime.service.ts",
-      "line": 13
+      "line": 14
     },
     {
       "name": "TelegramAuthFacade",
@@ -7169,7 +7169,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/food-recognition.service.ts",
-      "line": 53
+      "line": 54
     },
     {
       "name": "ImageUploadService",
@@ -7827,7 +7827,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification-realtime.service.ts",
-      "line": 20
+      "line": 21
     },
     {
       "name": "NotificationService",

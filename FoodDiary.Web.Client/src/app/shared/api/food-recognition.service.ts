@@ -30,6 +30,7 @@ import { type FoodRecognitionJob, RECOGNITION_PAGE_SIZE } from '../models/food-r
 import type { PageOf } from '../models/page-of.data';
 import { entityId, type FoodRecognitionId, optionalEntityId, type UserId } from '../models/semantics/entity-id';
 import { BrowserStorageService } from '../platform/browser-storage.service';
+import { realtimeReconnectPolicy } from '../realtime/reconnect-policy';
 import { recognitionJobFromSdk } from './sdk/ai-sdk.mapper';
 import { AiSdk } from './sdk/generated/api/ai.service';
 import { createSdkConnection } from './sdk/sdk-connection';
@@ -197,7 +198,7 @@ export class FoodRecognitionService {
                     accessTokenFactory: () => this.auth.getToken() ?? '',
                     headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 })
-                .withAutomaticReconnect()
+                .withAutomaticReconnect(realtimeReconnectPolicy)
                 .configureLogging(LogLevel.None)
                 .build();
             owner.connection = connection;

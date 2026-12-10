@@ -109,6 +109,63 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual("", stdout.getvalue())
         self.assertIn("Deployment handover failed:", stderr.getvalue())
 
+    def test_empty_migration_inventory_does_not_launch_initializer(self):
+        self.host.plan("maintenance")
+        plan = self.host.load()
+        plan["phase"] = "maintenance-ready"
+        self.host.save(plan)
+        self.host.migrate()
+        updates = [command for command in self.commands("update") if "db-init" in command]
+        self.assertEqual([], updates, "A verified empty migration inventory must not launch an initializer update.")
+        self.assertEqual("migrated", self.host.load()["phase"])
+
+    def test_exact_compatible_contract_without_migrations_can_overlap(self):
+        target = "d" * 40
+        self.host.environment["DEPLOY_API_CONTRACT_SHA"] = target
+        approval = {"schemaVersion": 1, "candidateSha": SHA, "targetContractSha": target,
+                    "transitions": [], "compatibility": {"fromSha": OLD_SHA,
+                    "fromContractSha": CONTRACT_SHA, "backwardCompatible": True,
+                    "auxiliaryUnchanged": True}}
+        (self.host.root / ".deploy-overlap.json").write_text(json.dumps(approval), encoding="utf-8")
+        self.assertEqual("overlap", self.host.plan(), "Exact verified compatible contracts must not force maintenance.")
+        self.assertEqual("verified-compatible-contract", self.host.load()["reasons"][0])
+
+    def test_compatible_report_cannot_bypass_pending_migrations_or_auxiliary_changes(self):
+        for pending, changed in ((True, False), (False, True)):
+            with self.subTest(pending=pending, auxiliary_changed=changed):
+                self.host.inventory = "applied 20261017130323_InitialBaseline\n" + ("pending " + NEXT + "\n" if pending else "")
+                approval = {"schemaVersion": 1, "candidateSha": SHA, "targetContractSha": CONTRACT_SHA,
+                            "transitions": [], "compatibility": {"fromSha": OLD_SHA,
+                            "fromContractSha": CONTRACT_SHA, "backwardCompatible": True,
+                            "auxiliaryUnchanged": not changed}}
+                (self.host.root / ".deploy-overlap.json").write_text(json.dumps(approval), encoding="utf-8")
+                self.assertEqual("maintenance", self.host.plan())
+
+    def test_stale_compatibility_baseline_stops_before_starting_candidates(self):
+        approval = {"schemaVersion": 1, "candidateSha": SHA, "targetContractSha": CONTRACT_SHA,
+                    "transitions": [], "compatibility": {"fromSha": "e" * 40,
+                    "fromContractSha": CONTRACT_SHA, "backwardCompatible": True, "auxiliaryUnchanged": True}}
+        (self.host.root / ".deploy-overlap.json").write_text(json.dumps(approval), encoding="utf-8")
+        with self.assertRaisesRegex(deployment.DeploymentError, "baseline changed"):
+            self.host.plan()
+        self.assertFalse(self.commands("up"))
+
+    def test_pre_migration_recovery_resumes_real_time_connections(self):
+        self.host.realtime_supported = True
+        self.host.plan("maintenance")
+        original = self.host.request
+        def request(url, **kwargs):
+            if f":{deployment.PROBE_PORT}/" in url and self.host.active_port == deployment.MAINTENANCE_PORT:
+                return 503, ""
+            return original(url, **kwargs)
+        self.host.request = request
+        self.host.begin_maintenance()
+        self.assertTrue(self.host.realtime_draining)
+        self.assertEqual(OLD_SHA, self.host.assert_realtime_source)
+        self.host.abort()
+        self.assertFalse(self.host.realtime_draining)
+        self.assertEqual(5000, self.host.active_port)
+
     def test_missing_nginx_prepares_logs_without_starting_dependencies(self):
         self.host.services.remove("nginx")
         self.host.plan("maintenance")

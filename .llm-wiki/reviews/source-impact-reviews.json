@@ -28,8 +28,8 @@
         },
         {
           "path": "docs/backend/PRODUCTION_RUNTIME_DIAGNOSTICS.md",
-          "sha256": "3660f3aa3e5e62682e1ccd8503dcfde13af1b8b0bb856fabba0987bfc999da31",
-          "reviewReason": "Verified the production diagnostics runbook against the Nginx rotation fix, PostgreSQL primary log attribution and opt-in MailRelay event recorder. The existing index link still points to the authoritative runbook."
+          "sha256": "f737a601e899c95a6a10319a6982fa637cb115e70b40d6a0f556bed0fe020dbf",
+          "reviewReason": "Reviewed deployment docs and current controller, workflow, middleware and reconnect tests: exact-baseline migration-free overlap, selective reconnectable hub drain, unchanged auxiliary deferral and post-primary frontend activation preserve existing rollback, privacy and long HTTP protections."
         },
         {
           "path": "docs/frontend/FRONTEND_OBSERVABILITY_BASELINE.md",
@@ -42,10 +42,10 @@
           "reviewReason": "Reviewed docs/README.md addition and index routing: the new deployment runbook is canonical operational documentation; modular monolith, hosts and discovery entrypoints remain accurate."
         }
       ],
-      "reason": "Verified the production diagnostics runbook against the Nginx rotation fix, PostgreSQL primary log attribution and opt-in MailRelay event recorder. The existing index link still points to the authoritative runbook.",
-      "baseRef": "HEAD",
-      "gitHead": "4faf9c9896dd353810bcd208ad52aef1c32b410e",
-      "reviewedAtUtc": "2026-12-06T08:45:40.0517367Z"
+      "reason": "Reviewed deployment docs and current controller, workflow, middleware and reconnect tests: exact-baseline migration-free overlap, selective reconnectable hub drain, unchanged auxiliary deferral and post-primary frontend activation preserve existing rollback, privacy and long HTTP protections.",
+      "baseRef": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
+      "gitHead": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
+      "reviewedAtUtc": "2026-12-10T12:13:58.3171251Z"
     },
     {
       "pageId": "module.frontend",
@@ -286,8 +286,8 @@
         },
         {
           "path": "Directory.Packages.props",
-          "sha256": "5b9ef4a3a6e87fbbbfeb11869e916d898dc281d4a726ab3cc69a889c73315428",
-          "reviewReason": "Merged the reviewed FoodDiary plugin, OAuth consent branding and committed master fixes. Rebuilt indexes against the combined sources and reviewed module dependencies, API contracts, declared configuration and migration impact."
+          "sha256": "4561b2b049e4b73973941280cc2d1cdc54293cc3b71a0c8a8c8f814e08aec9ec",
+          "reviewReason": "Reviewed final frozen controller, protocol middleware/filter, reconnect clients and deployment dependencies. Kernel filter follows the shared Filters convention. Pinning fixes the actual NU1903 restore blocker; locks preserve the maintained Newtonsoft13.0.4 declaration."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -305,10 +305,10 @@
           "reviewReason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace."
         }
       ],
-      "reason": "Merged the reviewed FoodDiary plugin, OAuth consent branding and committed master fixes. Rebuilt indexes against the combined sources and reviewed module dependencies, API contracts, declared configuration and migration impact.",
-      "baseRef": "origin/master",
-      "gitHead": "d77544f43ab181dbee0a03ccab39f8b44a46f3ce",
-      "reviewedAtUtc": "2026-12-08T17:22:33.4598454Z"
+      "reason": "Reviewed final frozen controller, protocol middleware/filter, reconnect clients and deployment dependencies. Kernel filter follows the shared Filters convention. Pinning fixes the actual NU1903 restore blocker; locks preserve the maintained Newtonsoft13.0.4 declaration.",
+      "baseRef": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
+      "gitHead": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
+      "reviewedAtUtc": "2026-12-10T12:26:03.3987516Z"
     },
     {
       "pageId": "system.runtime-topology",

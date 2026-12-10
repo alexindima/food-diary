@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1487,
     "ambiguousContracts": 34,
-    "consumerEdges": 12162,
-    "productionConsumerEdges": 6808,
-    "testConsumerEdges": 5354,
+    "consumerEdges": 12165,
+    "productionConsumerEdges": 6809,
+    "testConsumerEdges": 5356,
     "consumedContracts": 1487,
     "unconsumedContracts": 0
   },
@@ -67300,6 +67300,19 @@
         "FoodDiary.Presentation.Api/Features/Version/IApiVersionInfo.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "FoodDiary.Presentation.Api/Services/Deployment/DeploymentRealtimeDrainMiddleware.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IApiVersionInfo",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "FoodDiary.Presentation.Api/Features/Version/IApiVersionInfo.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.Web.Api/Build/ApiBuildInfo.cs",
       "isTest": false,
       "referenceCount": 1
@@ -67316,6 +67329,32 @@
       "consumerPath": "FoodDiary.Web.Api/Extensions/ApiAuthenticationServiceCollectionExtensions.cs",
       "isTest": false,
       "referenceCount": 1
+    },
+    {
+      "contract": "IApiVersionInfo",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "FoodDiary.Presentation.Api/Features/Version/IApiVersionInfo.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/DeploymentDrainIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IApiVersionInfo",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "FoodDiary.Presentation.Api/Features/Version/IApiVersionInfo.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Presentation.Api.Tests/Deployment/DeploymentRealtimeDrainTests.cs",
+      "isTest": true,
+      "referenceCount": 3
     },
     {
       "contract": "IApiVersionInfo",

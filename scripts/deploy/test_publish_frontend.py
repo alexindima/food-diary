@@ -286,9 +286,32 @@ class PublicationTests(unittest.TestCase):
             self.assertIn("/retained-assets;", named[1])
             self.assertIn("try_files $uri =404;", named[1])
 
-    def test_workflow_publishes_before_ssr_and_never_wipes_live_roots(self):
+    def test_prepare_keeps_old_html_and_manifest_until_activation(self):
+        first, second = self.build("A"), self.build("b")
+        self.publish(first, self.a)
+        publication.publish(second, self.root, self.b, require_ngsw=True, activate=False)
+        self.assertEqual(self.a, publication.pointer(self.root, "current"))
+        self.assertEqual((first / "ngsw.json").read_bytes(), (self.root / "current/ngsw.json").read_bytes())
+        self.assertEqual((first / "index.html").read_bytes(), (self.root / "current/index.html").read_bytes())
+        self.assertEqual((second / "chunk-bbbbbbbb.js").read_bytes(),
+                         (self.root / "retained-assets/chunk-bbbbbbbb.js").read_bytes())
+        publication.rollback(self.root, self.b, require_ngsw=True)
+        self.assertEqual(self.b, publication.pointer(self.root, "current"))
+        self.assertEqual(self.a, publication.pointer(self.root, "previous"))
+        self.assertEqual((second / "ngsw.json").read_bytes(), (self.root / "current/ngsw.json").read_bytes())
+
+    def test_prepare_failure_does_not_change_active_release(self):
+        first, second = self.build("A"), self.build("b")
+        self.publish(first, self.a)
+        (second / "chunk-bbbbbbbb.js").write_bytes(b"corrupt")
+        with self.assertRaises(publication.PublicationError):
+            publication.publish(second, self.root, self.b, require_ngsw=True, activate=False)
+        self.assertEqual(self.a, publication.pointer(self.root, "current"))
+
+    def test_workflow_prepares_before_ssr_and_activates_after_primary(self):
         workflow = (Path(__file__).resolve().parents[2] / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
-        self.assertLess(workflow.index('publish_frontend.py", "publish"'), workflow.index("blue_green.py start-ssr"))
+        self.assertLess(workflow.index('publish_frontend.py", "prepare"'), workflow.index("blue_green.py begin-maintenance"))
+        self.assertLess(workflow.index("blue_green.py finish"), workflow.index("publish_frontend.py activate"))
         self.assertNotIn("rm -rf /var/www/fooddiary.club", workflow)
         self.assertNotIn("rm -rf /var/www/admin.fooddiary.club", workflow)
         self.assertIn("--require-ngsw", workflow)

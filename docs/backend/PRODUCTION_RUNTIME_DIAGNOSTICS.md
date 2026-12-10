@@ -37,9 +37,14 @@ and brings the candidate API to readiness before starting auxiliary work.
 
 TechRadar, MailRelay, MailInbox and BugTriage run as named tasks, one at a time.
 A failed backup, migration or API startup stops deployment before the auxiliary
-tasks start. An auxiliary task failure keeps the deploy failed after all auxiliary
-tasks have run. Assets are published only after all tasks succeed, before new SSR
-and Nginx startup. The limit controls deployment concurrency. Running containers
+tasks start. Changed auxiliary implementations remain a prerequisite before the
+primary switch. Exact-source evidence that auxiliary build inputs are unchanged
+allows their restarts after primary completion, outside the site outage. Bot and
+JobManager recreation also follow primary completion. An auxiliary task failure
+keeps the deploy failed after all auxiliary tasks have run; a completed primary
+remains serving when a deferred auxiliary task fails.
+Assets are prepared before SSR startup; HTML and service-worker manifests activate
+after verified primary completion. The limit controls deployment concurrency. Running containers
 keep their normal CPU scheduling.
 The previous successful images and retained frontend releases remain the recovery
 references; a failed rollout can leave independent services updated, so inspect
@@ -51,6 +56,11 @@ GitHub deployment log after joining it. Successful deployments remove their
 temporary logs; failures report and retain the private directory for diagnosis.
 Remove that exact owned directory after incident review; do not change unrelated
 temporary directories. No environment file or secret value is added to logging.
+
+Each handover command emits elapsed seconds on stderr. The `plan` and
+`auxiliary-phase` stdout streams contain only their machine-readable tokens.
+Correlate these command timings and the task manager's start/finish markers;
+individual Docker lines inside task logs are buffered until the task finishes.
 
 `test_parallel_tasks.py` executes the actual remote shell with fixture commands
 and deterministic gates. It covers release overlap, sequential auxiliary work,

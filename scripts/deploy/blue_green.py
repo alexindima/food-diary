@@ -343,6 +343,25 @@ class Deployment:
             and entry.get("migrationIds") == pending and isinstance(entry.get("review"), str) and entry["review"].strip()
             for entry in transitions)
 
+    def verified_compatibility(self, sha, contract_sha, previous_state):
+        path = self.root / ".deploy-overlap.json"
+        if not path.exists() or previous_state is None:
+            return {}
+        evidence = json.loads(path.read_text(encoding="utf-8"))
+        if evidence.get("candidateSha") != sha or evidence.get("targetContractSha") != contract_sha:
+            raise DeploymentError("Compatibility evidence does not match the candidate.")
+        compatibility = evidence.get("compatibility")
+        if compatibility is None:
+            return {}
+        if (not isinstance(compatibility, dict) or set(compatibility) != {
+                "fromSha", "fromContractSha", "backwardCompatible", "auxiliaryUnchanged"}
+                or compatibility["fromSha"] != previous_state["sha"]
+                or compatibility["fromContractSha"] != previous_state.get("apiContractSha")
+                or type(compatibility["backwardCompatible"]) is not bool
+                or type(compatibility["auxiliaryUnchanged"]) is not bool):
+            raise DeploymentError("Deployed compatibility baseline changed or is invalid; regenerate evidence before handover.")
+        return compatibility
+
     def plan(self, requested="auto"):
         sha, tag = self.environment.get("DEPLOY_COMMIT_SHA", ""), self.environment.get("DEPLOY_IMAGE_TAG", "")
         contract_sha = self.environment.get("DEPLOY_API_CONTRACT_SHA", "")
@@ -400,10 +419,14 @@ class Deployment:
         pending = sorted(identifier for state, identifier in re.findall(
             r"^(applied|pending)\s+(\d{14}_[A-Za-z0-9_]+)\s*$", target, re.MULTILINE) if state == "pending")
         approved = self.approved_overlap(sha, contract_sha, previous_state, pending)
+        compatibility = self.verified_compatibility(sha, contract_sha, previous_state)
+        compatible_contract = not pending and compatibility.get("backwardCompatible") is True
         reasons = []
         if pending and not approved:
             reasons.append("pending-migrations")
-        if previous_state and previous_state.get("apiContractSha") != contract_sha and not approved:
+        if compatibility and compatibility.get("auxiliaryUnchanged") is not True and not approved:
+            reasons.append("auxiliary-implementation-changed")
+        if previous_state and previous_state.get("apiContractSha") != contract_sha and not (approved or compatible_contract):
             reasons.append("api-contract-changed")
         if requested == "maintenance":
             reasons.append("manual-maintenance")
@@ -437,8 +460,10 @@ class Deployment:
         plan = dict(schemaVersion=1, mode=mode, active=active, candidate=candidate, ports=ports, sha=sha, tag=tag, apiContractSha=contract_sha,
                     phase="planned", previousState=previous_state,
                     running=running, started=[], workers=[], pendingMigrations=pending,
-                    reasons=reasons or ["reviewed-compatible-transition" if approved else "unchanged-migrations-and-contract"],
-                    overlapApproved=bool(approved))
+                    reasons=reasons or ["reviewed-compatible-transition" if approved else
+                        "verified-compatible-contract" if compatible_contract else "unchanged-migrations-and-contract"],
+                    overlapApproved=bool(approved),
+                    auxiliaryPhase="after-primary" if compatibility.get("auxiliaryUnchanged") is True else "before-switch")
         if bootstrap_recovery:
             plan["recoveredFrom"] = bootstrap_recovery
         self.save(plan)
@@ -458,6 +483,7 @@ class Deployment:
         self.reload(plan)
         self.wait(lambda: self.request(f"http://127.0.0.1:{PROBE_PORT}/health/ready")[0] == 503,
                   30, "Nginx did not enable the maintenance response; writers remain running.")
+        self.drain_realtime(plan, True)
         self.drain(plan)
         plan["phase"] = "maintenance-ready"
         self.save(plan)
@@ -470,6 +496,11 @@ class Deployment:
         expected = "maintenance-ready" if plan["mode"] == "maintenance" else "planned"
         if plan["phase"] != expected or (plan["mode"] == "overlap" and not plan.get("overlapApproved")):
             raise DeploymentError("Migration requires maintenance or an exact reviewed overlap approval.")
+        if not plan.get("pendingMigrations"):
+            plan["phase"] = "migrated"
+            self.save(plan)
+            print("No pending primary migrations; initializer update skipped.")
+            return
         plan["phase"] = "migration-started" if plan["mode"] == "maintenance" else "online-migration-started"
         self.save(plan)
         self.compose("run", "-T", "--rm", "--no-deps", "db-init", "update")
@@ -573,6 +604,38 @@ class Deployment:
                 break
             time.sleep(1)
 
+    def drain_realtime(self, plan, enabled):
+        previous = plan.get("previousState")
+        if not previous:
+            return
+        if enabled:
+            plan["realtimeDrainRequested"] = True
+            self.save(plan)
+        port = plan["ports"][plan["active"]][0]
+        action = "drain" if enabled else "resume"
+        status, body = self.request(f"http://127.0.0.1:{port}/internal/deployment/realtime/{action}",
+                                    data=b"", headers={"X-FoodDiary-Deployment-Sha": previous["sha"]})
+        if status == 404:
+            if not enabled and plan.get("realtimeDrainSupported"):
+                raise DeploymentError("Previous API real-time drain could not be resumed.")
+            plan["realtimeDrainRequested"] = False
+            self.save(plan)
+            print("Previous API has no real-time drain control; retaining bounded legacy worker draining.")
+            return
+        try:
+            response = json.loads(body) if status == 200 else {}
+        except ValueError:
+            raise DeploymentError("Previous API real-time drain returned an invalid acknowledgement.") from None
+        if (not isinstance(response, dict) or response.get("commitSha") != previous["sha"]
+                or response.get("draining") is not enabled):
+            raise DeploymentError("Previous API real-time drain acknowledgement did not match.")
+        plan["realtimeDrainRequested"] = enabled
+        plan["realtimeDrainSupported"] = True
+        self.save(plan)
+        print(f"Previous API real-time connections {'draining' if enabled else 'resumed'}.")
+        if enabled and type(response.get("unsupportedConnections")) is int and response["unsupportedConnections"] > 0:
+            print("Some transports have no reconnect control; bounded worker draining remains enabled.")
+
     def finish(self):
         plan = self.load()
         if plan["phase"] not in ("switched", "retiring"):
@@ -588,6 +651,7 @@ class Deployment:
             write_atomic(self.route_path, routes(plan["candidate"], plan["ports"]), 0o644)
             self.reload(plan)
             self.wait(lambda: self.probe(plan), 30, "Final active-slot proxy probe failed.")
+            self.drain_realtime(plan, True)
             self.drain(plan)
             plan["phase"] = "retiring"
             self.save(plan)
@@ -615,6 +679,8 @@ class Deployment:
             port = plan["ports"][plan["active"]][0]
             if not self.healthy_api(port, plan["previousState"]["sha"] if plan["previousState"] else None):
                 raise DeploymentError("Previous API is unavailable; preserve both slots for explicit recovery.")
+            if plan.get("realtimeDrainRequested"):
+                self.drain_realtime(plan, False)
             if plan["phase"] in ("switching", "switched"):
                 plan["workers"] = sorted(set(plan["workers"]) | set(self.workers()))
                 write_atomic(self.route_path, routes(plan["active"], plan["ports"]), 0o644)
@@ -644,6 +710,8 @@ class Deployment:
                 self.wait(lambda: self.healthy_api(port, plan["previousState"]["sha"] if plan["previousState"] else None)
                           and self.request(f"http://127.0.0.1:{plan['ports'][plan['active']][1]}/health/ssr")[0] == 200,
                           180, "Previous release did not recover; maintenance remains enabled.")
+                if plan.get("realtimeDrainRequested"):
+                    self.drain_realtime(plan, False)
                 write_atomic(self.route_path, routes(plan["active"], plan["ports"]), 0o644)
                 self.reload(plan)
                 self.wait(lambda: self.healthy_api(PROBE_PORT, plan["previousState"]["sha"] if plan["previousState"] else None),
@@ -664,12 +732,13 @@ class Deployment:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("initialize-routing", "verify-ingress", "plan", "migration-started", "begin-maintenance", "migrate",
+    parser.add_argument("command", choices=("initialize-routing", "verify-ingress", "plan", "auxiliary-phase", "migration-started", "begin-maintenance", "migrate",
                                             "start-api", "start-ssr", "switch", "finish", "abort"))
     parser.add_argument("--root", type=Path, default=Path("/opt/fooddiary"))
     parser.add_argument("--mode", choices=("auto", "maintenance"), default="auto")
     arguments = parser.parse_args()
     deployment = Deployment(arguments.root)
+    started = time.monotonic()
     try:
         if arguments.command == "initialize-routing":
             deployment.initialize_routing()
@@ -684,6 +753,8 @@ def main():
             print("Primary release reasons: " + ", ".join(deployment.load()["reasons"]), file=sys.stderr)
         elif arguments.command == "begin-maintenance":
             deployment.begin_maintenance()
+        elif arguments.command == "auxiliary-phase":
+            print(deployment.load().get("auxiliaryPhase", "before-switch"))
         elif arguments.command == "migration-started":
             plan = deployment.load()
             plan["phase"] = "migration-started"
@@ -695,6 +766,8 @@ def main():
     except (DeploymentError, OSError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"Deployment handover failed: {error}", file=sys.stderr)
         return 1
+    finally:
+        print(f"Deployment phase {arguments.command}: {time.monotonic() - started:.1f}s elapsed.", file=sys.stderr)
     return 0
 
 

@@ -214,7 +214,7 @@ def stage(root, source, contents, identity):
     return destination
 
 
-def publish(source, root, identity, *, require_ngsw=False):
+def publish(source, root, identity, *, require_ngsw=False, activate=True):
     source = absolute_directory(source)
     root = absolute_directory(root, create=True)
     if source == root or source.is_relative_to(root) or root.is_relative_to(source):
@@ -233,12 +233,15 @@ def publish(source, root, identity, *, require_ngsw=False):
                 old = f"sha256-{digest}"
                 legacy_release = stage(root, root, legacy, old)
                 retain(root, legacy_release, legacy)
+                if not activate:
+                    switch(root, "current", old)
         directory = stage(root, source, contents, identity)
         validate_release(directory, require_ngsw=require_ngsw)
         retain(root, directory, contents)
-        if old and old != identity:
-            switch(root, "previous", old)
-        switch(root, "current", identity)
+        if activate:
+            if old and old != identity:
+                switch(root, "previous", old)
+            switch(root, "current", identity)
     return directory
 
 
@@ -286,11 +289,16 @@ def prune(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    publish_command = commands.add_parser("publish")
-    publish_command.add_argument("--source", required=True, type=Path)
-    publish_command.add_argument("--root", required=True, type=Path)
-    publish_command.add_argument("--release-id", required=True)
-    publish_command.add_argument("--require-ngsw", action="store_true")
+    for command in ("publish", "prepare"):
+        publish_command = commands.add_parser(command)
+        publish_command.add_argument("--source", required=True, type=Path)
+        publish_command.add_argument("--root", required=True, type=Path)
+        publish_command.add_argument("--release-id", required=True)
+        publish_command.add_argument("--require-ngsw", action="store_true")
+    activate_command = commands.add_parser("activate")
+    activate_command.add_argument("--root", required=True, type=Path)
+    activate_command.add_argument("--release-id", required=True)
+    activate_command.add_argument("--require-ngsw", action="store_true")
     rollback_command = commands.add_parser("rollback")
     rollback_command.add_argument("--root", required=True, type=Path)
     rollback_command.add_argument("--release-id")
@@ -299,9 +307,10 @@ def main():
     prune_command.add_argument("--root", required=True, type=Path)
     args = parser.parse_args()
     try:
-        if args.command == "publish":
-            result = publish(args.source, args.root, args.release_id, require_ngsw=args.require_ngsw)
-        elif args.command == "rollback":
+        if args.command in ("publish", "prepare"):
+            result = publish(args.source, args.root, args.release_id, require_ngsw=args.require_ngsw,
+                             activate=args.command == "publish")
+        elif args.command in ("rollback", "activate"):
             result = rollback(args.root, args.release_id, require_ngsw=args.require_ngsw)
         else:
             result = f"{prune(args.root)} release directories removed"

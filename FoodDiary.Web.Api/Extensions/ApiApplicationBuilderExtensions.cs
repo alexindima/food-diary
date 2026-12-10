@@ -1,11 +1,12 @@
 using System.Diagnostics.CodeAnalysis;
 using FoodDiary.Modules.Admin.Presentation.Extensions;
-using FoodDiary.Modules.Notifications.Presentation.Extensions;
+using FoodDiary.Modules.Ai.Presentation.Extensions;
 using FoodDiary.Modules.Identity.Presentation.Extensions;
 using FoodDiary.Modules.Identity.Presentation.Security;
 using FoodDiary.Modules.McpIntegration.Presentation.Extensions;
-using FoodDiary.Modules.Ai.Presentation.Extensions;
+using FoodDiary.Modules.Notifications.Presentation.Extensions;
 using FoodDiary.Presentation.Api.Extensions;
+using FoodDiary.Presentation.Api.Services.Deployment;
 using FoodDiary.Presentation.Api.Telemetry;
 using FoodDiary.Web.Api.Options;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -22,6 +23,7 @@ public static class ApiApplicationBuilderExtensions {
         public WebApplication UseApiPipeline() {
             app.Services.GetService<TracerProvider>();
             app.Services.GetService<MeterProvider>();
+            app.UseMiddleware<DeploymentRealtimeDrainMiddleware>();
             app.UseMiddleware<RequestObservabilityMiddleware>();
             app.UseExceptionHandler();
             app.UseForwardedHeaders();

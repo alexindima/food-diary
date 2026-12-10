@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import http.client
+import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
 from pathlib import Path
@@ -42,10 +43,13 @@ class Backend(BaseHTTPRequestHandler):
             self.send_header("Connection", "Upgrade")
             self.send_header("Sec-WebSocket-Accept", base64.b64encode(hashlib.sha1(key.encode()).digest()).decode())
             self.end_headers()
-            self.server.release.wait(8)
+            self.server.socket_release.wait(8)
             payload = self.server.color.encode()
             try:
-                self.connection.sendall(bytes((0x81, len(payload))) + payload)
+                if self.server.planned_socket_close:
+                    self.connection.sendall(b"\x88\x00")
+                else:
+                    self.connection.sendall(bytes((0x81, len(payload))) + payload)
             except OSError:
                 pass
             self.close_connection = True
@@ -61,6 +65,15 @@ class Backend(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self.rfile.read(int(self.headers.get("Content-Length", "0")))
+        if self.path == "/internal/deployment/realtime/drain":
+            self.server.planned_socket_close = True
+            self.server.socket_release.set()
+            body = json.dumps({"commitSha": "b" * 40, "draining": True}).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         self.do_GET()
 
     def log_message(self, *_):
@@ -85,6 +98,8 @@ class NginxHandoverTests(unittest.TestCase):
             backend.hosts = []
             backend.entered = threading.Event()
             backend.release = threading.Event()
+            backend.socket_release = threading.Event()
+            backend.planned_socket_close = False
             threading.Thread(target=backend.serve_forever, daemon=True).start()
             self.servers.append(backend)
         self.addCleanup(self.close_backends)
@@ -100,7 +115,7 @@ class NginxHandoverTests(unittest.TestCase):
         self.configuration = self.root / "nginx.conf"
         self.configuration.write_text(f'''daemon off;
 worker_processes 1;
-worker_shutdown_timeout 5s;
+worker_shutdown_timeout 210s;
 pid "{(self.root / 'nginx.pid').as_posix()}";
 error_log stderr;
 events {{}}
@@ -126,12 +141,14 @@ include "{self.routing.as_posix()}";
     def close_backends(self):
         for backend in self.servers:
             backend.release.set()
+            backend.socket_release.set()
             backend.shutdown()
             backend.server_close()
 
     def close_nginx(self):
         for backend in self.servers:
             backend.release.set()
+            backend.socket_release.set()
         try:
             self.control("-s", "quit")
             self.process.wait(timeout=10)
@@ -295,6 +312,7 @@ include "{self.routing.as_posix()}";
         self.until(lambda: self.request("/hubs/notifications/negotiate", method="POST")[2] == b"green")
         self.until(lambda: self.request("/explore")[2] == b"green-ssr")
         self.servers[0].release.set()
+        self.servers[0].socket_release.set()
         self.assertEqual(b"\x81\x04blue", stream.read(6), "Existing upgraded connection must survive reload")
         slow.join(timeout=3)
         self.assertFalse(slow.is_alive())
@@ -311,6 +329,67 @@ include "{self.routing.as_posix()}";
         for _ in range(5):
             self.assertEqual((200, b"green"), (lambda value: (value[0], value[2]))(self.request("/api/probe")))
         self.assertEqual(404, self.request("/internal/version")[0])
+
+    def test_controller_drains_websocket_without_waiting_210s_and_preserves_http(self):
+        socket_client = socket.create_connection(("127.0.0.1", self.port), timeout=8)
+        self.addCleanup(socket_client.close)
+        socket_client.sendall(("GET /hubs/notifications HTTP/1.1\r\nHost: fooddiary.club\r\n"
+                               "Upgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\n"
+                               "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n").encode())
+        stream = socket_client.makefile("rb")
+        self.addCleanup(stream.close)
+        self.assertIn(b"101", stream.readline())
+        while stream.readline().strip():
+            pass
+        result, failure = [], []
+        slow = threading.Thread(target=lambda: result.append(self.request("/api/slow")))
+        slow.start()
+        self.assertTrue(self.servers[0].entered.wait(3))
+        fixture = self
+        class FixtureDeployment(blue_green.Deployment):
+            def workers(self):
+                master = fixture.process.pid
+                children = Path(f"/proc/{master}/task/{master}/children").read_text().split()
+                workers = []
+                for child in children:
+                    try:
+                        command = Path(f"/proc/{child}/cmdline").read_bytes()
+                    except FileNotFoundError:
+                        continue
+                    if b"nginx: worker process" in command:
+                        workers.append(int(child))
+                return workers
+
+            def reload(self, plan):
+                fixture.control("-t")
+                fixture.control("-s", "reload")
+
+        controller = FixtureDeployment(self.root)
+        controller.route_path = self.routing
+        controller.save({"mode": "maintenance", "phase": "planned", "active": "blue", "candidate": "blue",
+                         "ports": self.ports, "previousState": {"sha": "b" * 40}})
+        started = time.monotonic()
+        def begin():
+            try:
+                controller.begin_maintenance()
+            except Exception as error:
+                failure.append(error)
+        with patch.object(blue_green, "PROBE_PORT", self.probe), patch.object(blue_green, "MAINTENANCE_PORT", self.maintenance):
+            thread = threading.Thread(target=begin)
+            thread.start()
+            try:
+                self.assertEqual(b"\x88\x00", stream.read(2))
+                self.assertFalse(result, "Draining hubs must leave the existing HTTP response running.")
+                self.assertTrue(thread.is_alive(), "The controller must still wait for ordinary HTTP.")
+            finally:
+                self.servers[0].release.set()
+                thread.join(timeout=6)
+                slow.join(timeout=3)
+        self.assertFalse(thread.is_alive())
+        self.assertFalse(failure, failure)
+        self.assertEqual((200, b"blue"), (result[0][0], result[0][2]))
+        self.assertLess(time.monotonic() - started, 8, "A reconnectable hub must not consume the 210s worker deadline.")
+        self.assertEqual("maintenance-ready", controller.load()["phase"])
 
 
 if __name__ == "__main__":

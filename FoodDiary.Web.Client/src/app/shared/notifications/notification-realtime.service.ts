@@ -8,6 +8,7 @@ import { AuthService } from '../../services/auth.service';
 import { FrontendLoggerService } from '../../services/frontend-logger.service';
 import { JwtDecoderService } from '../../services/jwt-decoder.service';
 import { buildRealtimeHubUrl } from '../lib/realtime-hub-url.utils';
+import { realtimeReconnectPolicy } from '../realtime/reconnect-policy';
 import { NotificationService } from './notification.service';
 
 const RECONCILIATION_INTERVAL_MS = 30_000;
@@ -154,7 +155,7 @@ export class NotificationRealtimeService {
                 accessTokenFactory: accessTokenFactoryAsync,
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },
             })
-            .withAutomaticReconnect()
+            .withAutomaticReconnect(realtimeReconnectPolicy)
             .configureLogging(LogLevel.Warning)
             .build();
         this.connection = connection;

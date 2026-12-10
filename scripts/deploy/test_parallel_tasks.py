@@ -117,6 +117,8 @@ api, ssr = ('api-green', 'client-ssr-green') if mode == 'overlap' else ('api', '
 emit('handover', command=command, mode=mode)
 if command == 'plan':
     print(mode)
+elif command == 'auxiliary-phase':
+    print(os.environ.get('AUXILIARY_PHASE', 'before-switch'))
 elif command == 'migration-started':
     marker.touch()
 elif command == 'begin-maintenance':
@@ -241,7 +243,7 @@ class DeploymentFixture(unittest.TestCase):
         # owns the shell/initializer/publication boundary only.
         (scripts / "blue_green.py").write_text(HANDOVER)
         (scripts / "publish_frontend.py").write_text(
-            "from trace_fixture import emit\nimport os, sys\nemit('assets')\n"
+            "from trace_fixture import emit\nimport os, sys\nemit('activation' if sys.argv[1] == 'activate' else 'preparation')\n"
             "sys.exit(41 if os.environ.get('FAIL_PUBLISH') else 0)\n")
         (application / "bugtriage").mkdir(exist_ok=True)
         (application / "bugtriage/deploy.py").write_text(BUG_TRIAGE)
@@ -262,19 +264,19 @@ class DeployWorkflowTests(DeploymentFixture):
         process = self.workflow()
         self.assertTrue(self.wait_for(lambda rows: any(row.get("gate") == "mail-inbox-health" for row in rows)))
         self.assertTrue(any(row["name"] == "api_ready" for row in self.events))
-        self.assertFalse(any(row["name"] in {"assets", "nginx_reload"} for row in self.events))
+        self.assertFalse(any(row["name"] in {"activation", "nginx_reload"} for row in self.events))
         self.release("mail-inbox-health")
         code, output = self.result(process)
         self.assertEqual(0, code, output)
         names = [row["name"] for row in self.events]
-        self.assertLess(names.index("mail_inbox_ready"), names.index("assets"))
+        self.assertLess(names.index("mail_inbox_ready"), names.index("activation"))
 
     def test_mail_inbox_health_failure_blocks_publication(self):
         self.environment["FAIL_MAIL_INBOX_HEALTH"] = "1"
         code, output = self.result(self.workflow())
         self.assertNotEqual(0, code, output)
         self.assertTrue(any(row["name"] == "service" and row["service"] == "mail-inbox" for row in self.events))
-        self.assertFalse(any(row["name"] in {"assets", "nginx_reload"} for row in self.events))
+        self.assertFalse(any(row["name"] in {"activation", "nginx_reload"} for row in self.events))
 
     def test_api_ready_does_not_wait_for_independent_bugtriage(self):
         self.make_gate("bugtriage")
@@ -282,13 +284,36 @@ class DeployWorkflowTests(DeploymentFixture):
         self.assertTrue(self.wait_for(lambda rows: any(row["name"] == "api_ready" for row in rows)),
                         "API readiness must not wait for independent BugTriage")
         self.assertTrue(self.wait_for(lambda rows: any(row.get("gate") == "bugtriage" for row in rows)))
-        self.assertFalse(any(row["name"] == "assets" for row in self.events))
+        self.assertFalse(any(row["name"] == "activation" for row in self.events))
         self.release("bugtriage")
         code, output = self.result(process)
         self.assertEqual(0, code, output)
         names = [row["name"] for row in self.events]
         self.assertLess(names.index("api_ready"), names.index("bugtriage_finished"))
-        self.assertLess(names.index("bugtriage_finished"), names.index("assets"))
+        self.assertLess(names.index("bugtriage_finished"), names.index("activation"))
+
+    def test_unchanged_auxiliary_tasks_wait_until_primary_is_serving(self):
+        self.environment["AUXILIARY_PHASE"] = "after-primary"
+        self.make_gate("bugtriage")
+        process = self.workflow()
+        self.assertTrue(self.wait_for(lambda rows: any(row.get("gate") == "bugtriage" for row in rows)))
+        names = [row["name"] for row in self.events]
+        self.assertIn("nginx_reload", names)
+        self.assertIn("retired", names)
+        self.assertIn("activation", names)
+        self.assertLess(names.index("retired"), names.index("activation"))
+        self.assertLess(names.index("activation"), names.index("bugtriage_started"))
+        self.release("bugtriage")
+        code, output = self.result(process)
+        self.assertEqual(0, code, output)
+
+    def test_deferred_auxiliary_failure_remains_a_deployment_failure(self):
+        self.environment["AUXILIARY_PHASE"] = "after-primary"
+        self.environment["FAIL_AUXILIARY"] = "1"
+        code, output = self.result(self.workflow())
+        self.assertNotEqual(0, code, output)
+        self.assertTrue(any(row["name"] == "retired" for row in self.events))
+        self.assertTrue(any(row["name"] == "activation" for row in self.events))
 
     def test_auxiliary_failure_blocks_frontend_after_primary_api_recovers(self):
         self.environment["FAIL_AUXILIARY"] = "1"
@@ -301,7 +326,7 @@ class DeployWorkflowTests(DeploymentFixture):
         code, output = self.result(process)
         self.assertNotEqual(0, code, output)
         self.assertTrue(any(row["name"] == "api_ready" for row in self.events), output)
-        self.assertFalse(any(row["name"] == "assets" for row in self.events), output)
+        self.assertFalse(any(row["name"] == "activation" for row in self.events), output)
 
     def test_backup_failure_restores_writers_without_any_migration(self):
         for variable in ("FAIL_BACKUP", "FAIL_VERIFY"):
@@ -311,7 +336,7 @@ class DeployWorkflowTests(DeploymentFixture):
                 code, output = self.result(self.workflow())
                 self.assertNotEqual(0, code, output)
                 self.assertFalse(any(row["name"] == "initializer_start" for row in self.events), output)
-                self.assertFalse(any(row["name"] == "assets" for row in self.events), output)
+                self.assertFalse(any(row["name"] == "activation" for row in self.events), output)
                 self.assertFalse(any(row["name"] == "service" and row["service"] in ("api", "mail-relay", "mail-inbox")
                                      for row in self.events), output)
                 self.assertTrue(any(row["name"] == "command" and "start" in row.get("arguments", [])
@@ -355,7 +380,7 @@ class DeployWorkflowTests(DeploymentFixture):
         # the isolated provider still records the original initializer failure.
         self.assertEqual(1, code, output)
         self.assertTrue(any(row["name"] == "main_failed" for row in self.events), output)
-        self.assertFalse(any(row["name"] in {"api_ready", "assets"} for row in self.events), output)
+        self.assertFalse(any(row["name"] in {"api_ready", "activation"} for row in self.events), output)
         self.assertFalse(any(row.get("service") in {"tech-radar", "mailrelay-db-init", "mailinbox-db-init", "bugtriage"}
                              for row in self.events), output)
         self.assertTrue(any(row.get("command") == "abort" for row in self.events), output)
@@ -392,6 +417,8 @@ class DeployWorkflowTests(DeploymentFixture):
         code, output = self.result(self.workflow())
         self.assertEqual(1, code, output)
         self.assertIn("exit status 41", output)
+        self.assertFalse(any(row["name"] == "maintenance_enabled" for row in self.events))
+        self.assertFalse(any(row["name"] == "initializer_start" for row in self.events))
         self.assertFalse(any(row["name"] == "service" and row["service"] == "client-ssr" for row in self.events))
         self.assertTrue(any(row["name"] == "command" and row.get("arguments") == ["rm", "fixture-image"]
                             for row in self.events), output)
@@ -411,11 +438,13 @@ class DeployWorkflowTests(DeploymentFixture):
         verified = index(lambda row: row["name"] == "backup_verified")
         migration = index(lambda row: row["name"] == "initializer_end" and row["service"] == "db-init")
         api = index(lambda row: row["name"] == "service" and row["service"] == "api")
-        assets = index(lambda row: row["name"] == "assets")
+        preparation = index(lambda row: row["name"] == "preparation")
+        activation = index(lambda row: row["name"] == "activation")
         ssr = index(lambda row: row["name"] == "service" and row["service"] == "client-ssr")
         nginx = index(lambda row: row["name"] == "nginx_reload")
-        self.assertEqual(sorted([stopped, backup, verified, migration, api, assets, ssr, nginx]),
-                         [stopped, backup, verified, migration, api, assets, ssr, nginx])
+        enabled = index(lambda row: row["name"] == "maintenance_enabled")
+        self.assertEqual(sorted([preparation, enabled, stopped, backup, verified, migration, api, ssr, nginx, activation]),
+                         [preparation, enabled, stopped, backup, verified, migration, api, ssr, nginx, activation])
         for i, row in enumerate(rows):
             if row["name"] == "service" and row["service"] in ("api", "telegram-bot", "job-manager"):
                 self.assertGreater(i, migration)
@@ -428,7 +457,7 @@ class DeployWorkflowTests(DeploymentFixture):
         self.assertFalse(any(row['name'] == 'initializer_start' and row['service'] == 'db-init' for row in self.events))
         self.assertTrue(any(row['name'] == 'service' and row['service'] == 'api-green' for row in self.events))
         names = [row['name'] for row in self.events]
-        self.assertLess(names.index('assets'), names.index('nginx_reload'))
+        self.assertLess(names.index('preparation'), names.index('nginx_reload'))
         self.assertLess(names.index('nginx_reload'), names.index('retired'))
 
     def test_maintenance_response_precedes_stopping_writers(self):
