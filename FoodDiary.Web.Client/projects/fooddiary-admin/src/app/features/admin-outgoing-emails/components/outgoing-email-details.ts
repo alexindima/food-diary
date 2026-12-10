@@ -15,6 +15,9 @@ import type { OutgoingEmail } from '../models/outgoing-email';
 })
 export class OutgoingEmailDetailsComponent {
     public readonly mail = input.required<OutgoingEmail>();
-    protected readonly sourceMessageId = computed(() => (this.mail().purpose === 'bug_report_received' ? this.mail().correlationId : null));
+    protected readonly sourceMessageId = computed(() => {
+        const { purpose, correlationId } = this.mail();
+        return purpose === 'bug_report_received' || purpose === 'admin_mail_reply' ? correlationId : null;
+    });
     public readonly closed = output();
 }

@@ -57,43 +57,18 @@
     color: var(--fd-color-text-muted);
 }
 
-.mail-details__status {
-    padding: calc(var(--fd-space-xxs) / 2) var(--fd-space-xs);
-    border-radius: var(--fd-radius-pill);
-    background: var(--fd-bg-status-info);
-    color: var(--fd-color-primary-700);
-}
-
-.mail-badge {
+.mail-badge--dmarc {
     display: inline-flex;
     align-items: center;
     min-height: 1.5rem;
     padding: calc(var(--fd-space-xxs) / 2) var(--fd-space-xs);
     border-radius: var(--fd-radius-pill);
-    background: var(--fd-bg-surface-muted);
-    color: var(--fd-color-slate-700);
-    white-space: nowrap;
-}
-
-.mail-badge--dmarc {
     background: var(--fd-bg-status-success);
     color: var(--fd-color-emerald-700);
 }
 
-.mail-read-state {
-    display: inline-flex;
-    align-items: center;
-    min-height: 1.5rem;
-    padding: calc(var(--fd-space-xxs) / 2) var(--fd-space-xs);
-    border-radius: var(--fd-radius-pill);
-    background: var(--fd-bg-surface-muted);
-    color: var(--fd-color-slate-700);
-    white-space: nowrap;
-}
-
-.mail-read-state--unread {
-    background: var(--fd-bg-status-warning);
-    color: var(--fd-color-text-strong);
+.mail-badge--dmarc[hidden] {
+    display: none;
 }
 
 .mail-fields {
@@ -110,17 +85,9 @@
     overflow-wrap: anywhere;
 }
 
-.mail-verification-warning,
 .dmarc-report__warning {
     color: var(--fd-color-text-strong);
     font-weight: var(--fd-font-weight-bold);
-}
-
-.mail-verification-warning {
-    display: block;
-}
-
-.dmarc-report__warning {
     margin: 0;
     padding: var(--fd-space-sm);
     border: var(--fd-border-width) solid var(--fd-color-amber-500);

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "freshness": {
-    "sourceFingerprint": "e121c5c90e964ef55bffea2c5a30e460be04bce8c6a55dc519ede793a041010d",
-    "sourceFileCount": 5080
+    "sourceFingerprint": "a3d7f42788d6f3f1b307c2251d4afa88e132c555845e6bc1cd09eb7222eb3c6d",
+    "sourceFileCount": 5087
   },
   "summary": {
     "composeServices": 20,
@@ -10,7 +10,7 @@
     "httpClients": 27,
     "webhooks": 22,
     "recurringJobRegistrations": 21,
-    "networkPolicies": 52
+    "networkPolicies": 53
   },
   "semantics": {
     "declared": "Compose fields describe repository declarations, not effective production exposure or IAM.",
@@ -2070,6 +2070,23 @@
       ],
       "behaviorSignals": [
         "cancellation-propagation-candidate"
+      ],
+      "behaviorSignalScope": "policy-file",
+      "evidenceStatus": "inferred-from-code",
+      "runtimeEvidenceRequired": [
+        "effective DNS result at connection time",
+        "effective proxy and redirect behavior"
+      ]
+    },
+    {
+      "name": "SendAdminMailReplyCommandHandler",
+      "path": "Modules/Admin/Application/Commands/SendAdminMailReply/SendAdminMailReplyCommandHandler.cs",
+      "securitySignals": [
+        "ip-address-policy"
+      ],
+      "behaviorSignals": [
+        "cancellation-propagation-candidate",
+        "idempotency"
       ],
       "behaviorSignalScope": "policy-file",
       "evidenceStatus": "inferred-from-code",

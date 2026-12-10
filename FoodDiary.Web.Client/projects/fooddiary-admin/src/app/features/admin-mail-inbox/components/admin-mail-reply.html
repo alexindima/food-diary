@@ -1,0 +1,46 @@
+<div class="fd-grid fd-gap-sm">
+    <div class="fd-row fd-align-center fd-gap-sm fd-wrap">
+        @if (message().replyAddress && !replyOpen()) {
+            <fd-ui-button #replyButton type="button" (click)="openReply()">{{ 'ADMIN_MAIL_INBOX.REPLY' | translate }}</fd-ui-button>
+        }
+        <a target="_blank" rel="noopener noreferrer" routerLink="/outgoing-emails" [queryParams]="{ correlationId: message().id }">{{
+            'ADMIN_MAIL_INBOX.RELATED_OUTGOING' | translate
+        }}</a>
+    </div>
+    @if (replyStatus() === 'queued') {
+        <p class="fd-ui-body-sm" role="status">{{ 'ADMIN_MAIL_INBOX.REPLY_QUEUED' | translate }}</p>
+    }
+    @if (replyOpen() && message().replyAddress; as address) {
+        <form method="post" class="mail-reply fd-grid fd-gap-sm" [formRoot]="replyForm">
+            <div class="fd-grid fd-gap-xxs">
+                <div class="mail-reply__address fd-ui-body-sm">
+                    {{ 'ADMIN_MAIL_INBOX.REPLY_FROM' | translate }} {{ address.fromAddress }}
+                </div>
+                <div class="mail-reply__address fd-ui-body-sm">{{ 'ADMIN_MAIL_INBOX.REPLY_TO' | translate }} {{ address.toAddress }}</div>
+            </div>
+            <fd-ui-textarea [label]="'ADMIN_MAIL_INBOX.REPLY_BODY' | translate" [rows]="5" [formField]="replyForm.textBody" />
+            @if (replyStatus() === 'failed') {
+                <p class="fd-ui-error-text" role="alert">{{ 'ADMIN_MAIL_INBOX.REPLY_FAILED' | translate }}</p>
+            }
+            <div class="fd-row fd-gap-sm fd-wrap">
+                <fd-ui-button
+                    type="submit"
+                    [disabled]="replyEmpty() || replyForm().invalid()"
+                    [disabledReason]="
+                        (replyEmpty() ? 'ADMIN_MAIL_INBOX.REPLY_BODY_REQUIRED' : 'ADMIN_MAIL_INBOX.REPLY_BODY_TOO_LONG') | translate
+                    "
+                    [loading]="isSending()"
+                    >{{ 'ADMIN_MAIL_INBOX.REPLY_SEND' | translate }}</fd-ui-button
+                >
+                <fd-ui-button
+                    type="button"
+                    variant="outline"
+                    [disabled]="isSending()"
+                    [disabledReason]="'ADMIN_MAIL_INBOX.REPLY_SENDING' | translate"
+                    (click)="closeReply()"
+                    >{{ 'ADMIN_MAIL_INBOX.REPLY_CANCEL' | translate }}</fd-ui-button
+                >
+            </div>
+        </form>
+    }
+</div>

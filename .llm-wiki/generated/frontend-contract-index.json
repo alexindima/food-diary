@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 530,
-    "componentsWithoutDirectSpecs": 131,
-    "inputs": 1929,
-    "outputs": 580,
-    "apiCalls": 338,
-    "templatesWithTranslations": 393,
-    "translationKeys": 2529,
-    "consumerEdges": 1394,
-    "consumedComponents": 334,
+    "components": 531,
+    "componentsWithoutDirectSpecs": 132,
+    "inputs": 1931,
+    "outputs": 581,
+    "apiCalls": 339,
+    "templatesWithTranslations": 394,
+    "translationKeys": 2538,
+    "consumerEdges": 1397,
+    "consumedComponents": 335,
     "unconsumedComponents": 195
   },
   "components": [
@@ -1108,6 +1108,35 @@
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/dialogs/admin-mail-message-dialog.spec.ts"
+    },
+    {
+      "class": "AdminMailReplyComponent",
+      "selector": "fd-admin-mail-reply",
+      "feature": "admin-mail-inbox",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mail-reply.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mail-reply.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mail-reply.scss"
+      ],
+      "inputs": [
+        {
+          "name": "message",
+          "type": "AdminMailInboxMessageDetails",
+          "required": true
+        },
+        {
+          "name": "isSending",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "isSendingChange",
+          "type": ""
+        }
+      ],
+      "specPath": null
     },
     {
       "class": "AdminMailboxViewsComponent",
@@ -19932,7 +19961,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/mail-inbox/messages/unread-summary",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/api/admin-mail-inbox.service.ts",
-      "line": 30,
+      "line": 31,
       "publicMethod": "getUnreadSummary",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/mail-inbox/messages`",
@@ -19944,7 +19973,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/mail-inbox/messages/page",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/api/admin-mail-inbox.service.ts",
-      "line": 57,
+      "line": 58,
       "publicMethod": "getMessagePage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/mail-inbox/messages`",
@@ -19956,7 +19985,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/mail-inbox/messages",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/api/admin-mail-inbox.service.ts",
-      "line": 78,
+      "line": 79,
       "publicMethod": "getMessages",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/mail-inbox/messages`",
@@ -19968,7 +19997,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/mail-inbox/messages/{id}",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/api/admin-mail-inbox.service.ts",
-      "line": 84,
+      "line": 85,
       "publicMethod": "getMessage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/mail-inbox/messages`",
@@ -19980,11 +20009,23 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/admin/mail-inbox/messages/{id}/read",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/api/admin-mail-inbox.service.ts",
-      "line": 90,
+      "line": 91,
       "publicMethod": "markMessageRead",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/mail-inbox/messages`",
       "resolvedUrlExpression": "/api/v{version}/admin/mail-inbox/messages/{id}/read"
+    },
+    {
+      "feature": "admin-mail-inbox",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/admin/mail-inbox/messages/{id}/reply",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/api/admin-mail-inbox.service.ts",
+      "line": 95,
+      "publicMethod": "sendReply",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "`${environment.apiUrls.auth.replace(/\\/auth$/, '')}/admin/mail-inbox/messages`",
+      "resolvedUrlExpression": "/api/v{version}/admin/mail-inbox/messages/{id}/reply"
     },
     {
       "feature": "admin-meal-plans",
@@ -24002,6 +24043,22 @@
     },
     {
       "feature": "admin-mail-inbox",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mail-reply.html",
+      "keys": [
+        "ADMIN_MAIL_INBOX.RELATED_OUTGOING",
+        "ADMIN_MAIL_INBOX.REPLY",
+        "ADMIN_MAIL_INBOX.REPLY_BODY",
+        "ADMIN_MAIL_INBOX.REPLY_CANCEL",
+        "ADMIN_MAIL_INBOX.REPLY_FAILED",
+        "ADMIN_MAIL_INBOX.REPLY_FROM",
+        "ADMIN_MAIL_INBOX.REPLY_QUEUED",
+        "ADMIN_MAIL_INBOX.REPLY_SEND",
+        "ADMIN_MAIL_INBOX.REPLY_SENDING",
+        "ADMIN_MAIL_INBOX.REPLY_TO"
+      ]
+    },
+    {
+      "feature": "admin-mail-inbox",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mailbox-views.html",
       "keys": [
         "ADMIN_MAIL_INBOX.MAILBOX_PREFERENCES",
@@ -24031,7 +24088,7 @@
         "ADMIN_MAIL_INBOX.NO_SUBJECT",
         "ADMIN_MAIL_INBOX.PROVENANCE",
         "ADMIN_MAIL_INBOX.READ_ERROR",
-        "ADMIN_MAIL_INBOX.RELATED_OUTGOING",
+        "ADMIN_MAIL_INBOX.SENDER_AUTHENTICATION",
         "ADMIN_MAIL_INBOX.TECHNICAL_DETAILS",
         "ADMIN_MAIL_INBOX.TO",
         "ADMIN_MAIL_INBOX.UNKNOWN_SENDER"
@@ -24077,7 +24134,6 @@
         "ADMIN_MAIL_INBOX.TABLE",
         "ADMIN_MAIL_INBOX.TYPE_FILTER",
         "ADMIN_MAIL_INBOX.UNREAD",
-        "ADMIN_MAIL_INBOX.UNVERIFIED_SHORT",
         "ADMIN_OVERVIEW.REFRESH",
         "ADMIN_PAGINATION.RANGE"
       ]
@@ -29424,6 +29480,21 @@
       ]
     },
     {
+      "component": "AdminMailReplyComponent",
+      "selector": "fd-admin-mail-reply",
+      "componentPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mail-reply.ts",
+      "consumerFeature": "admin-mail-inbox",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/dialogs/admin-mail-message-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "isSending",
+        "message"
+      ],
+      "outputsHandled": [
+        "isSendingChange"
+      ]
+    },
+    {
       "component": "AdminMailboxViewsComponent",
       "selector": "fd-admin-mailbox-views",
       "componentPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mailbox-views.ts",
@@ -32564,6 +32635,22 @@
       "inputsUsed": [
         "loading",
         "size",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "admin-mail-inbox",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mail-reply.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "disabled",
+        "disabledReason",
+        "loading",
         "type",
         "variant"
       ],
@@ -38185,6 +38272,7 @@
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/dialogs/admin-mail-message-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
+        "disableClose",
         "size",
         "title"
       ],
@@ -45145,6 +45233,19 @@
       "occurrences": 2,
       "inputsUsed": [
         "label"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiTextareaComponent",
+      "selector": "fd-ui-textarea",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/textarea/fd-ui-textarea.ts",
+      "consumerFeature": "admin-mail-inbox",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mail-reply.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "label",
+        "rows"
       ],
       "outputsHandled": []
     },

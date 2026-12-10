@@ -7,6 +7,7 @@ using FoodDiary.Modules.Admin.Application.Commands.ImportAdminDailyAdvices;
 using FoodDiary.Modules.Admin.Application.Commands.MarkAdminMailInboxMessageRead;
 using FoodDiary.Modules.Admin.Application.Commands.ReviewContentReport;
 using FoodDiary.Modules.Admin.Application.Commands.SendAdminEmailTemplateTest;
+using FoodDiary.Modules.Admin.Application.Commands.SendAdminMailReply;
 using FoodDiary.Modules.Admin.Application.Commands.SetAdminUserPassword;
 using FoodDiary.Modules.Admin.Application.Commands.StartAdminImpersonation;
 using FoodDiary.Modules.Admin.Application.Commands.UpdateAdminLesson;
@@ -20,6 +21,11 @@ using FoodDiary.Modules.Admin.Presentation.Requests;
 namespace FoodDiary.Modules.Admin.Presentation.Mappings;
 
 public static class AdminHttpMappings {
+    extension(SendAdminMailReplyHttpRequest request) {
+        public SendAdminMailReplyCommand ToCommand(Guid id) =>
+            new(id, request.SubmissionId, request.TextBody);
+    }
+
     extension(AdminDailyAdvicesImportHttpRequest request) {
         public ImportAdminDailyAdvicesCommand ToImportCommand() =>
             new(request.Version, request.Advices?.Select(item => item is null ? null! :

@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { AdminMailInboxDmarcReportHttpResponse } from './admin-mail-inbox-dmarc-report-http-response';
+import { AdminMailReplyAddressHttpResponse } from './admin-mail-reply-address-http-response';
 
 export interface AdminMailInboxMessageDetailsHttpResponse {
     category?: string;
@@ -22,6 +23,7 @@ export interface AdminMailInboxMessageDetailsHttpResponse {
     rawMime?: string | null;
     readAtUtc?: string | null;
     receivedAtUtc?: string;
+    replyAddress?: AdminMailReplyAddressHttpResponse | null;
     status?: string;
     subject?: string | null;
     textBody?: string | null;

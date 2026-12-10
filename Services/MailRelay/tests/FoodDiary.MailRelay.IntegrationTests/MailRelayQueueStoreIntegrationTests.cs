@@ -113,6 +113,22 @@ public sealed class MailRelayQueueStoreIntegrationTests(MailRelayEnvironmentFixt
             "reporter@example.com", CancellationToken.None, sort: "purpose-asc");
         Assert.Equal("bug_report_received", Assert.Single(firstByPurpose.Items).Purpose);
         Assert.Equal("password_reset", Assert.Single(secondByPurpose.Items).Purpose);
+
+        const string source = "source-message-id";
+        RelayEmailMessageRequest replyRequest = request with {
+            To = ["customer@example.com"], IdempotencyKey = "manual-reply-test", Purpose = "admin_mail_reply",
+            FromAddress = "feedback@example.com", Subject = "Re: Feedback", TextBody = "Thanks", CorrelationId = source,
+            ReplyTo = null, AutoSubmitted = false,
+        };
+        Guid replyId = await store.EnqueueAsync(replyRequest, CancellationToken.None);
+        Assert.Equal(replyId, await store.EnqueueAsync(replyRequest, CancellationToken.None));
+        OutgoingEmailJournalPage replies = await journal.GetPageAsync(1, 50, "admin_mail_reply", status: null, recipient: null,
+            CancellationToken.None, correlationId: source);
+        OutgoingEmailJournalEntry reply = Assert.Single(replies.Items);
+        Assert.Equal(replyId, reply.Id);
+        Assert.False(reply.ContentHidden);
+        Assert.Equal("Re: Feedback", reply.Subject);
+        Assert.Equal("Thanks", reply.TextBody);
     }
 
     [Fact]

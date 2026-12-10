@@ -33,6 +33,7 @@ export function adminMailInboxMessageDetailsFromSdk(response: AdminMailInboxMess
     return {
         ...value,
         dmarcReport: sdkMaybe(value.dmarcReport, adminMailInboxDmarcReportFromSdk),
+        replyAddress: sdkMaybe(value.replyAddress, address => requireSdkFields(address, ['fromAddress', 'toAddress'])),
         id: adminId<'mail-inbox-message'>(value.id),
         readAtUtc: optionalAdminUtcInstant(value.readAtUtc),
         receivedAtUtc: adminUtcInstant(value.receivedAtUtc),

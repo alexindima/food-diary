@@ -21,10 +21,10 @@ public sealed class MailRelayJournalReader(NpgsqlDataSource dataSource) : IMailR
         // Fail closed for historical/unclassified mail and credentials. Never return raw HTML or provider errors.
         const string projection = """
             select id, status, purpose, from_address, to_recipients_json::text,
-                case when purpose = 'bug_report_received' then subject else '' end,
+                case when purpose in ('bug_report_received', 'admin_mail_reply') then subject else '' end,
                 created_at_utc, sent_at_utc, attempt_count, max_attempts, correlation_id,
-                case when purpose = 'bug_report_received' then text_body else null end,
-                reply_to, in_reply_to
+                case when purpose in ('bug_report_received', 'admin_mail_reply') then text_body else null end,
+                reply_to, in_reply_to, purpose not in ('bug_report_received', 'admin_mail_reply')
             """;
         string order = sort switch {
             "created-asc" => "created_at_utc asc",
@@ -58,7 +58,7 @@ public sealed class MailRelayJournalReader(NpgsqlDataSource dataSource) : IMailR
                         JsonSerializer.Deserialize<string[]>(reader.GetString(4)) ?? [], reader.GetString(5),
                         MailRelayQueueRowMapper.GetDateTimeOffset(reader, 6), await reader.IsDBNullAsync(7, token) ? null : MailRelayQueueRowMapper.GetDateTimeOffset(reader, 7),
                         reader.GetInt32(8), reader.GetInt32(9), await reader.IsDBNullAsync(10, token) ? null : reader.GetString(10),
-                        await reader.IsDBNullAsync(11, token) ? null : reader.GetString(11), !string.Equals(reader.GetString(2), "bug_report_received", StringComparison.Ordinal),
+                        await reader.IsDBNullAsync(11, token) ? null : reader.GetString(11), reader.GetBoolean(14),
                         await reader.IsDBNullAsync(12, token) ? null : reader.GetString(12), await reader.IsDBNullAsync(13, token) ? null : reader.GetString(13)));
                 }
                 await reader.NextResultAsync(token);

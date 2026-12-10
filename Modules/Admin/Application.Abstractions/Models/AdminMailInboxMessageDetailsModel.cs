@@ -16,4 +16,5 @@ public sealed record AdminMailInboxMessageDetailsModel(
     DateTimeOffset? ContentPurgedAtUtc,
     AdminMailInboxDmarcReportModel? DmarcReport = null,
     string? EnvelopeFromAddress = null,
-    bool IsTrustedRelay = false);
+    bool IsTrustedRelay = false,
+    AdminMailReplyAddressModel? ReplyAddress = null);

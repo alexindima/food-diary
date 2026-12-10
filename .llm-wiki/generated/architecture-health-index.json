@@ -12,8 +12,8 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 119,
     "routedStandaloneComponents": 76,
-    "componentsWithoutDirectSpecs": 131,
-    "criticalSymbolsWithoutTestReferences": 57,
+    "componentsWithoutDirectSpecs": 132,
+    "criticalSymbolsWithoutTestReferences": 59,
     "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
@@ -2144,6 +2144,35 @@
       "outputs": [
         {
           "name": "retryAttachments",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "AdminMailReplyComponent",
+      "selector": "fd-admin-mail-reply",
+      "feature": "admin-mail-inbox",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mail-reply.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mail-reply.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mail-reply.scss"
+      ],
+      "inputs": [
+        {
+          "name": "message",
+          "type": "AdminMailInboxMessageDetails",
+          "required": true
+        },
+        {
+          "name": "isSending",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "isSendingChange",
           "type": ""
         }
       ],
@@ -6164,6 +6193,16 @@
       "coveredThrough": []
     },
     {
+      "name": "SendAdminMailReplyCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/SendAdminMailReply/SendAdminMailReplyCommandHandler.cs",
+      "line": 9,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "UpdateAdminDailyAdviceGroupCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/UpdateAdminDailyAdviceGroup/UpdateAdminDailyAdviceGroupCommandHandler.cs",
@@ -6568,6 +6607,16 @@
       "role": "Validator",
       "path": "Modules/Recipes/Application/Common/Validators/RecipeIngredientInputValidator.cs",
       "line": 5,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
+      "name": "SendAdminMailReplyCommandValidator",
+      "role": "Validator",
+      "path": "Modules/Admin/Application/Commands/SendAdminMailReply/SendAdminMailReplyCommandValidator.cs",
+      "line": 4,
       "testReferenceCount": 0,
       "testReferences": [],
       "coverageKind": "none",

@@ -100,14 +100,14 @@
         },
         {
           "path": "docs/backend/OUTGOING_MAIL.md",
-          "sha256": "4e0effd73457d28cb458314ffe1fcf3344efa1c223c805ee1f9ff0f84986d999",
-          "reviewReason": "The single-account Admin action commits one recipient receipt with the existing application outbox and uses Identity templates and the existing Feedback reply route. The MailRelay and MailInbox service boundaries are unchanged."
+          "sha256": "d1b427cabe954f2caeae041ba15380ed63f8ef8b4fd7262cb8e4fe5086e4d65c",
+          "reviewReason": "Reviewed OUTGOING_MAIL and Admin stored-address reply handler: approved client-package boundary, asynchronous MailRelay queue and independent BugTriage lifecycle remain accurate. New purpose admin_mail_reply exposes plain text only through authorized journal; no provider or host ownership change."
         }
       ],
-      "reason": "The single-account Admin action commits one recipient receipt with the existing application outbox and uses Identity templates and the existing Feedback reply route. The MailRelay and MailInbox service boundaries are unchanged.",
-      "baseRef": "origin/master",
-      "gitHead": "fba132f25f59e82ab20fa6f82686a73b64804117",
-      "reviewedAtUtc": "2026-12-07T12:47:17.0049056Z"
+      "reason": "Reviewed OUTGOING_MAIL and Admin stored-address reply handler: approved client-package boundary, asynchronous MailRelay queue and independent BugTriage lifecycle remain accurate. New purpose admin_mail_reply exposes plain text only through authorized journal; no provider or host ownership change.",
+      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
+      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
+      "reviewedAtUtc": "2026-12-09T23:54:03.4418527Z"
     },
     {
       "pageId": "module.primary-backend",
@@ -450,14 +450,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "35ed67e5f80448868e30a94869d7580603f62cd96ae04395895cf0a99bd9d860",
-          "reviewReason": "Merged the reviewed FoodDiary plugin, OAuth consent branding and committed master fixes. Rebuilt indexes against the combined sources and reviewed module dependencies, API contracts, declared configuration and migration impact."
+          "sha256": "52d260e7e9c416480977cae744ab74a3e3cfa42f079157b09e2af6e338f8b118",
+          "reviewReason": "Reviewed additive reply operation and nullable ReplyAddress against full snapshot and generated Admin SDK. Existing contract comparison semantics remain accurate; PresentationBoundary105 passed, SDK generation and33 tests passed; coordinated API/admin release uses auto maintenance."
         }
       ],
-      "reason": "Reviewed ci-tests.yml: only maintenance and release-compatibility Python test discovery commands were added to the existing deployment fixture step. API comparison baselines, semantic compatibility checks and FailOnBreaking are unchanged; reviewed overlap exceptions do not waive compatibility CI.",
-      "baseRef": "origin/master",
-      "gitHead": "e3feac0227bbc86d3e6484322ba5914ae7e12213",
-      "reviewedAtUtc": "2026-12-09T22:42:39.5013802Z"
+      "reason": "Reviewed additive reply operation and nullable ReplyAddress against full snapshot and generated Admin SDK. Existing contract comparison semantics remain accurate; PresentationBoundary105 passed, SDK generation and33 tests passed; coordinated API/admin release uses auto maintenance.",
+      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
+      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
+      "reviewedAtUtc": "2026-12-09T23:54:06.5157339Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -466,8 +466,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "634912f7164c836a7a033564a3149999c9c0c2a796d23f0fe76464da6a7b64b4",
-          "reviewReason": "Reviewed the regenerated graph and exact project matrix. The MCP presentation uses owner contracts for meals, hydration and privacy. The combined OAuth, Admin MCP and diary correction integration suite passed 37 tests."
+          "sha256": "92b5498299ce7e88709ab216e23788e164bf33a961483544023872e1fe187092",
+          "reviewReason": "Regenerated architecture projection adds one Admin reply address contract and its existing three consumer groups. No project/dependency matrix change, aggregate ownership change or contract domain references; current architecture review guidance still applies."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
@@ -490,10 +490,10 @@
           "reviewReason": "Reviewed the regenerated graph and exact project matrix. The MCP presentation uses owner contracts for meals, hydration and privacy. The combined OAuth, Admin MCP and diary correction integration suite passed 37 tests."
         }
       ],
-      "reason": "Reviewed the regenerated graph and exact project matrix. The MCP presentation uses owner contracts for meals, hydration and privacy. The combined OAuth, Admin MCP and diary correction integration suite passed 37 tests.",
-      "baseRef": "origin/master",
-      "gitHead": "b6f350de971a564d0240d0312850f2f5c1e16591",
-      "reviewedAtUtc": "2026-12-08T17:26:33.3593473Z"
+      "reason": "Regenerated architecture projection adds one Admin reply address contract and its existing three consumer groups. No project/dependency matrix change, aggregate ownership change or contract domain references; current architecture review guidance still applies.",
+      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
+      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
+      "reviewedAtUtc": "2026-12-09T23:54:04.2883363Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -803,8 +803,8 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/learning-promotions.json",
-          "sha256": "c07f2b3e50e92717c1e33c8daaa390399c097166547656d86331e2edefb3f3ba",
-          "reviewReason": "The sealed Admin MCP task added a cost-calibration observation to the append-only registry. learning-verify confirmed the registry and the observation is pending, with no change to approval, materialization, or rollback requirements."
+          "sha256": "ee6ac180e6c667f3469463b47222b62377a1b29d0a756ea152d3f49a7a4fc2b7",
+          "reviewReason": "Reviewed the five appended cost-calibration observations from sealed Admin mail release task. They remain unapproved hypotheses with append-only hashes; no policy, calibration, experiment or guidance was activated. Existing controlled promotion workflow stays accurate."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -842,10 +842,10 @@
           "reviewReason": "Reviewed the empty-check telemetry and orphan cost-estimate guards against the learning contracts. No observations are invented or silently promoted; original sealing, receipt hashes and candidate review remain required. Pure calibration and real empty-check retrospective regressions retain their assertions."
         }
       ],
-      "reason": "The sealed Admin MCP task added a cost-calibration observation to the append-only registry. learning-verify confirmed the registry and the observation is pending, with no change to approval, materialization, or rollback requirements.",
-      "baseRef": "066845d04ce7d04200528e18f066dddb13905fd4",
-      "gitHead": "b0131337c39e42e2ee52eda241e917af08929418",
-      "reviewedAtUtc": "2026-12-06T13:47:29.8533488Z"
+      "reason": "Reviewed the five appended cost-calibration observations from sealed Admin mail release task. They remain unapproved hypotheses with append-only hashes; no policy, calibration, experiment or guidance was activated. Existing controlled promotion workflow stays accurate.",
+      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
+      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
+      "reviewedAtUtc": "2026-12-10T00:40:26.2640732Z"
     },
     {
       "pageId": "workflow-controlled-repair-loop",
@@ -1224,14 +1224,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "719fae00a62be0e8bc129e384b5cb65a78232716f34a030080e9b232e459aada",
-          "reviewReason": "Reviewed the single task-finish outcome appended for blue-green-maintenance: it records root AGENTS fingerprint, task completion and cohort data in the existing hash chain. Instruction-outcome verification passes. No policy, thresholds, cohort algorithm or AGENTS instructions changed; the generic workflow remains accurate."
+          "sha256": "604f1ec144a4c1da032cd09102433894e72a43f9d10f063c2d3f9e4ddb869a95",
+          "reviewReason": "Reviewed the single task-finish instruction outcome for the Admin mail release. It records current guide fingerprints and completed score100 without editing AGENTS, policy or risk floors. Existing append-only evidence workflow is unchanged."
         }
       ],
-      "reason": "Reviewed the single task-finish outcome appended for blue-green-maintenance: it records root AGENTS fingerprint, task completion and cohort data in the existing hash chain. Instruction-outcome verification passes. No policy, thresholds, cohort algorithm or AGENTS instructions changed; the generic workflow remains accurate.",
-      "baseRef": "origin/master",
-      "gitHead": "e3feac0227bbc86d3e6484322ba5914ae7e12213",
-      "reviewedAtUtc": "2026-12-09T22:42:44.3370676Z"
+      "reason": "Reviewed the single task-finish instruction outcome for the Admin mail release. It records current guide fingerprints and completed score100 without editing AGENTS, policy or risk floors. Existing append-only evidence workflow is unchanged.",
+      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
+      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
+      "reviewedAtUtc": "2026-12-10T00:40:25.2920854Z"
     },
     {
       "pageId": "workflow-integration-scan",
@@ -1266,8 +1266,8 @@
         },
         {
           "path": ".llm-wiki/knowledge/eval-promotions.json",
-          "sha256": "aead7588ebed0caba272a9e6f31a86468e4ae993c847772fa2ea559798b30e3c",
-          "reviewReason": "The sealed Admin MCP task appended one pending cost-signal eval candidate. eval-verify validated the registry and the candidate has not been applied to the active evaluation suite."
+          "sha256": "c15b27953a4277894ed57599191137785ca307c2ee6fb1552defdc6cd2e8612d",
+          "reviewReason": "Reviewed the new unapproved eval observation for the completed Admin mail release: cost signals,46source paths and expected policy/check sets. No active eval case, approval or application changed; existing observed-to-approved-to-applied lifecycle remains accurate."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -1290,10 +1290,10 @@
           "reviewReason": "Reviewed changed evidence, review, CLI and test contracts. Canonicalization preserves real requirement/source/check drift detection and original payload integrity. Recovery validates original logs/command/checkout/fingerprints under an exclusive lease and preserves actual failure codes. UTF-8 and additive progress diagnostics do not promote silence or wrapper success into passing evidence; focused behavior, lease, canonical mapping and execution-result regressions passed."
         }
       ],
-      "reason": "The sealed Admin MCP task appended one pending cost-signal eval candidate. eval-verify validated the registry and the candidate has not been applied to the active evaluation suite.",
-      "baseRef": "066845d04ce7d04200528e18f066dddb13905fd4",
-      "gitHead": "b0131337c39e42e2ee52eda241e917af08929418",
-      "reviewedAtUtc": "2026-12-06T13:47:31.5048135Z"
+      "reason": "Reviewed the new unapproved eval observation for the completed Admin mail release: cost signals,46source paths and expected policy/check sets. No active eval case, approval or application changed; existing observed-to-approved-to-applied lifecycle remains accurate.",
+      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
+      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
+      "reviewedAtUtc": "2026-12-10T00:40:24.3936564Z"
     },
     {
       "pageId": "workflow-model-routing",
@@ -1610,8 +1610,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "7de473ed5a0a950fbd8969bf99916b952991de755be6aedd352e78d7913171f6",
-          "reviewReason": "Verified that adding the unread-summary query DTO changes the runtime source fingerprint and file count. The generated inventory of hosts, clients, jobs and workers is unchanged."
+          "sha256": "022181f07d8c31941b0ce8471f4f2e23b9ade69e5972587162eb45366adf1e65",
+          "reviewReason": "Reviewed final runtime projection after controller mapping repair. Existing transport delegation, cancellation/idempotency and journal privacy remain; no Compose, network, secret or host ownership changes. Inferred runtime signals still require operational evidence as documented."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1619,10 +1619,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Verified that adding the unread-summary query DTO changes the runtime source fingerprint and file count. The generated inventory of hosts, clients, jobs and workers is unchanged.",
-      "baseRef": "origin/master",
-      "gitHead": "4db3b00d57f04a1f577d9da1f4b249353c3a05a8",
-      "reviewedAtUtc": "2026-12-08T18:18:48.0868778Z"
+      "reason": "Reviewed final runtime projection after controller mapping repair. Existing transport delegation, cancellation/idempotency and journal privacy remain; no Compose, network, secret or host ownership changes. Inferred runtime signals still require operational evidence as documented.",
+      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
+      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
+      "reviewedAtUtc": "2026-12-10T00:05:27.4123886Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1977,14 +1977,14 @@
         },
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "21445c90b08e07ac38353df5eb45dd278e38b44560876d793853a97dc9c04a04",
-          "reviewReason": "Reviewed the repository catalog. Only source coordinates for AdminMailInboxController moved. Route templates and owning module still match the unchanged OpenAPI contract validated by the snapshot suite."
+          "sha256": "26db7d594c980e094c4bcdb97207f6a2f770884a1d3c203c2bcebfa666a03eb5",
+          "reviewReason": "Reviewed final catalog after moving request construction to existing AdminHttpMappings; discovery paths update only, query/context workflow still accurately describes source-owned navigation."
         }
       ],
-      "reason": "Reviewed the repository catalog. Only source coordinates for AdminMailInboxController moved. Route templates and owning module still match the unchanged OpenAPI contract validated by the snapshot suite.",
-      "baseRef": "origin/master",
-      "gitHead": "4db3b00d57f04a1f577d9da1f4b249353c3a05a8",
-      "reviewedAtUtc": "2026-12-08T18:18:47.2338600Z"
+      "reason": "Reviewed final catalog after moving request construction to existing AdminHttpMappings; discovery paths update only, query/context workflow still accurately describes source-owned navigation.",
+      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
+      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
+      "reviewedAtUtc": "2026-12-10T00:05:24.9982266Z"
     },
     {
       "pageId": "workflow.review-diff",

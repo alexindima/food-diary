@@ -1,0 +1,12 @@
+.mail-reply {
+    min-width: 0;
+    padding: var(--fd-space-md);
+    border: var(--fd-border-default);
+    border-radius: var(--fd-radius-md);
+    background: var(--fd-bg-surface-muted);
+    overflow-wrap: anywhere;
+}
+
+.mail-reply__address {
+    color: var(--fd-color-text-muted);
+}

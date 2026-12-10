@@ -13,6 +13,7 @@ import type {
     AdminMailInboxMessagePage,
     AdminMailInboxMessageSummary,
     AdminMailInboxUnreadCounts,
+    AdminMailReplyDraft,
 } from '../models/admin-mail-inbox.data';
 import {
     adminMailInboxMessageDetailsFromSdk,
@@ -88,5 +89,13 @@ export class AdminMailInboxService {
 
     public markMessageRead(id: AdminId<'mail-inbox-message'>): Observable<void> {
         return this.sdk.client.postAdminMailInboxMessagesByIdRead({ version: this.sdk.version, id });
+    }
+
+    public sendReply(id: AdminId<'mail-inbox-message'>, draft: AdminMailReplyDraft): Observable<void> {
+        return this.sdk.client.postAdminMailInboxMessagesByIdReply({
+            version: this.sdk.version,
+            id,
+            sendAdminMailReplyHttpRequest: draft,
+        });
     }
 }

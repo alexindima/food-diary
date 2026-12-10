@@ -12,7 +12,7 @@ import { selectAdminTableSort } from '../../../../testing/select-admin-table-sor
 import type { AdminMailInboxMessageDetailsHttpResponse } from '../../../shared/api/sdk/generated/model/admin-mail-inbox-message-details-http-response';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';
-import type { AdminMailInboxMessageDetails } from '../models/admin-mail-inbox.data';
+import type { AdminMailInboxMessageDetails, AdminMailReplyDraft } from '../models/admin-mail-inbox.data';
 import { AdminMailMessageDialogComponent } from './admin-mail-message-dialog';
 
 const message: AdminMailInboxMessageDetails = {
@@ -25,6 +25,7 @@ const message: AdminMailInboxMessageDetails = {
     readAtUtc: null,
     textBody: 'QA message',
 };
+const mailUrl = `${environment.apiUrls.auth.replace(/\/auth$/, '')}/admin/mail-inbox/messages/${message.id}`;
 
 describe('mail message read state', () => {
     it('keeps content and unread state after failure, shows recovery and retries without duplicate writes', async () => {
@@ -74,7 +75,7 @@ describe('mail message read state', () => {
         pending.next();
         fixture.detectChanges();
         expect(host.querySelector('[role="alert"]')).toBeNull();
-        expect(host.querySelector('.mail-read-state')?.textContent.trim()).toBe('ADMIN_MAIL_INBOX.MESSAGE_READ');
+        expect(host.querySelector('.mail-body')?.textContent).toContain('QA message');
         expect(onRead).toHaveBeenCalledOnce();
     });
 });
@@ -101,7 +102,7 @@ function renderMailOverHttp(): {
 }
 
 describe('mail message HTTP details', () => {
-    const url = `${environment.apiUrls.auth.replace(/\/auth$/, '')}/admin/mail-inbox/messages/${message.id}`;
+    const url = mailUrl;
 
     it('renders a read DMARC report with no listed recipients and preserves its raw source', async () => {
         const { fixture, requests, onRead } = renderMailOverHttp();
@@ -136,29 +137,29 @@ describe('mail message HTTP details', () => {
         const pending = requests.expectOne({ method: 'POST', url: `${url}/read` });
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('.mail-read-state--unread')).not.toBeNull();
+        expect(host.querySelector('.mail-body')?.textContent).toContain('QA message');
         fixture.destroy();
         expect(pending.cancelled).toBe(true);
         expect(onRead).not.toHaveBeenCalled();
         requests.verify();
     });
 
-    it('shows the read acknowledgement before a parent closes the dialog and reloads the message on reopening', async () => {
+    it('acknowledges the read before the parent closes the dialog and reloads the message on reopening', async () => {
         const { fixture, requests, onRead } = renderMailOverHttp();
         requests.expectOne({ method: 'GET', url }).flush(message);
         await settleDetailsAsync(fixture);
         const host = fixture.nativeElement as HTMLElement;
         const pending = requests.expectOne({ method: 'POST', url: `${url}/read` });
-        let badgeAtClose: string | undefined;
+        let contentAtClose: string | null | undefined;
         onRead.mockImplementationOnce(() => {
             fixture.detectChanges();
-            badgeAtClose = host.querySelector('.mail-read-state')?.textContent.trim();
+            contentAtClose = host.querySelector('.mail-body')?.textContent;
             fixture.destroy();
         });
 
         pending.flush(null);
 
-        expect(badgeAtClose).toBe('ADMIN_MAIL_INBOX.MESSAGE_READ');
+        expect(contentAtClose).toContain('QA message');
         expect(onRead).toHaveBeenCalledExactlyOnceWith(message.id, expect.any(String));
 
         const reopened = TestBed.createComponent(AdminMailMessageDialogComponent);
@@ -166,11 +167,69 @@ describe('mail message HTTP details', () => {
         requests.expectOne({ method: 'GET', url }).flush({ ...message, readAtUtc: message.receivedAtUtc });
         await settleDetailsAsync(reopened);
         const reopenedHost = reopened.nativeElement as HTMLElement;
-        expect(reopenedHost.querySelector('.mail-read-state')?.textContent.trim()).toBe('ADMIN_MAIL_INBOX.MESSAGE_READ');
+        expect(reopenedHost.querySelector('.mail-body')?.textContent).toContain('QA message');
         requests.expectNone({ method: 'POST', url: `${url}/read` });
         requests.verify();
     });
 });
+
+describe('mail reply HTTP submission', () => {
+    const url = mailUrl;
+    it('keeps technical details out of the header and retries a reply with the same submission ID', async () => {
+        const { fixture, requests } = renderMailOverHttp();
+        requests.expectOne({ method: 'GET', url }).flush({
+            ...message,
+            fromAddress: 'sender@example.test',
+            status: 'received',
+            readAtUtc: message.receivedAtUtc,
+            replyAddress: { fromAddress: 'feedback@fooddiary.club', toAddress: 'reply@example.test' },
+        });
+        await settleDetailsAsync(fixture);
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('.mail-details__header')?.textContent).not.toMatch(/HEADER_FROM_UNVERIFIED|received|MESSAGE_READ/);
+        expect(host.querySelector('.mail-technical')?.textContent).toContain('HEADER_FROM_UNVERIFIED');
+        const reply = requiredControl(host, 'fd-admin-mail-reply button', HTMLButtonElement);
+        expect(reply.textContent.trim()).toBe('ADMIN_MAIL_INBOX.REPLY');
+        reply.click();
+        fixture.detectChanges();
+        const composer = requiredControl(host, 'form', HTMLFormElement);
+        const textarea = requiredControl(composer, 'textarea', HTMLTextAreaElement);
+        const send = requiredControl(composer, 'button[type="submit"]', HTMLButtonElement);
+        expect(composer.textContent).toContain('feedback@fooddiary.club');
+        expect(composer.textContent).toContain('reply@example.test');
+        expect(send.disabled).toBe(true);
+        textarea.value = 'Thanks for the note.';
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+        send.click();
+        const failed = requests.expectOne({ method: 'POST', url: `${url}/reply` });
+        const payload = failed.request.body as AdminMailReplyDraft;
+        expect(payload.textBody).toBe('Thanks for the note.');
+        expect(payload.submissionId).toMatch(/^[\da-f-]{36}$/u);
+        failed.flush({}, { status: 502, statusText: 'Unavailable' });
+        await settleDetailsAsync(fixture);
+        expect(textarea.value).toBe('Thanks for the note.');
+        expect(host.querySelector('[role="alert"]')?.textContent).toContain('REPLY_FAILED');
+
+        send.click();
+        const retry = requests.expectOne({ method: 'POST', url: `${url}/reply` });
+        expect(retry.request.body).toEqual(failed.request.body);
+        retry.flush(null);
+        await settleDetailsAsync(fixture);
+        expect(host.querySelector('form')).toBeNull();
+        expect(host.querySelector('[role="status"]')?.textContent).toContain('REPLY_QUEUED');
+        expect(host.querySelector<HTMLAnchorElement>('a[href*="outgoing-emails"]')?.href).toContain('correlationId=message-id');
+        requests.verify();
+    });
+});
+
+function requiredControl<T extends HTMLElement>(host: HTMLElement, selector: string, elementType: new () => T): T {
+    const element = host.querySelector(selector);
+    if (!(element instanceof elementType)) {
+        throw new Error(`Expected a control matching ${selector}.`);
+    }
+    return element;
+}
 
 it('sorts DMARC results using either the primary or legacy verdict fields', async () => {
     const fixture = await renderMessageAsync({

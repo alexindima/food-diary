@@ -167,6 +167,7 @@ export class AdminOutgoingEmailsComponent {
         'account_created',
         'password_reset',
         'bug_report_received',
+        'admin_mail_reply',
         'diary_feedback',
         'subscription_cancellation',
         'dietologist_invitation',

@@ -16,4 +16,5 @@ public sealed record AdminMailInboxMessageDetailsHttpResponse(
     DateTimeOffset? ContentPurgedAtUtc,
     AdminMailInboxDmarcReportHttpResponse? DmarcReport = null,
     string? EnvelopeFromAddress = null,
-    bool IsTrustedRelay = false);
+    bool IsTrustedRelay = false,
+    AdminMailReplyAddressHttpResponse? ReplyAddress = null);

@@ -8,23 +8,23 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5079,
-    "symbols": 5060,
+    "sourceFiles": 5086,
+    "symbols": 5067,
     "interfaceImplementationLinks": 232,
     "dependencyInjectionRegistrations": 83,
     "kinds": {
-      "class": 2601,
+      "class": 2604,
       "enum": 84,
       "interface": 452,
-      "record": 1764,
+      "record": 1768,
       "record class": 5,
       "record struct": 144,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 263,
-      "CommandHandler": 257,
+      "Command": 264,
+      "CommandHandler": 258,
       "Configuration": 112,
       "Controller": 121,
       "Entity": 114,
@@ -35,16 +35,16 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2159,
+      "Other": 2161,
       "Query": 329,
       "QueryHandler": 241,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
-      "Request": 191,
-      "Response": 292,
+      "Request": 192,
+      "Response": 293,
       "Service": 185,
-      "Validator": 242,
+      "Validator": 243,
       "ValueObject": 183,
       "WriteRepository": 47
     }
@@ -3341,6 +3341,13 @@
       "line": 2
     },
     {
+      "name": "AdminMailReplyAddressModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminMailReplyAddressModel.cs",
+      "line": 2
+    },
+    {
       "name": "AdminMcpOperationReadModel",
       "kind": "record",
       "role": "Other",
@@ -3702,6 +3709,27 @@
       "kind": "class",
       "role": "Validator",
       "path": "Modules/Admin/Application/Commands/SendAdminEmailTemplateTest/SendAdminEmailTemplateTestCommandValidator.cs",
+      "line": 4
+    },
+    {
+      "name": "SendAdminMailReplyCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Admin/Application/Commands/SendAdminMailReply/SendAdminMailReplyCommand.cs",
+      "line": 5
+    },
+    {
+      "name": "SendAdminMailReplyCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/SendAdminMailReply/SendAdminMailReplyCommandHandler.cs",
+      "line": 9
+    },
+    {
+      "name": "SendAdminMailReplyCommandValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/Admin/Application/Commands/SendAdminMailReply/SendAdminMailReplyCommandValidator.cs",
       "line": 4
     },
     {
@@ -5175,6 +5203,13 @@
       "line": 2
     },
     {
+      "name": "AdminMailReplyAddress",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Infrastructure/Integrations/MailInbox/AdminMailReplyAddress.cs",
+      "line": 7
+    },
+    {
       "name": "BugAcknowledgementOptions",
       "kind": "class",
       "role": "Options",
@@ -5564,7 +5599,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Admin/Presentation/Mappings/AdminHttpMappings.cs",
-      "line": 21
+      "line": 22
     },
     {
       "name": "AdminHttpQueryMappings",
@@ -5966,6 +6001,13 @@
       "line": 4
     },
     {
+      "name": "SendAdminMailReplyHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Admin/Presentation/Requests/SendAdminMailReplyHttpRequest.cs",
+      "line": 5
+    },
+    {
       "name": "UpdateAdminAchievementDefinitionHttpRequest",
       "kind": "record",
       "role": "Request",
@@ -6285,6 +6327,13 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/Admin/Presentation/Responses/AdminMailInboxUnreadSummaryHttpResponse.cs",
+      "line": 2
+    },
+    {
+      "name": "AdminMailReplyAddressHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Admin/Presentation/Responses/AdminMailReplyAddressHttpResponse.cs",
       "line": 2
     },
     {

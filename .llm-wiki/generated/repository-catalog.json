@@ -20,7 +20,7 @@
     "extractedApplicationModules": 34,
     "backendBusinessModules": 34,
     "controllers": 118,
-    "endpoints": 397,
+    "endpoints": 398,
     "agentGuides": 298,
     "documentationPages": 255
   },
@@ -15524,6 +15524,11 @@
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/admin/mail-inbox/messages/{id:guid}/read",
             "line": 47
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/admin/mail-inbox/messages/{id:guid}/reply",
+            "line": 53
           }
         ]
       },

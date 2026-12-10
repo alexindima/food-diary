@@ -5,12 +5,12 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7335,
+    "productionFiles": 7345,
     "wikiToolFiles": 227,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1089,
+    "criticalSymbols": 1091,
     "criticalSymbolsWithTestReferences": 1032,
-    "criticalSymbolsWithoutTestReferences": 57,
+    "criticalSymbolsWithoutTestReferences": 59,
     "debtMarkers": 12
   },
   "hotspots": [
@@ -8362,19 +8362,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/api/admin-mail-inbox-sdk.mapper.ts",
-      "nonBlankLines": 52,
+      "nonBlankLines": 53,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.04
+      "structuralRiskScore": 1.06
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/api/admin-mail-inbox.service.ts",
-      "nonBlankLines": 85,
+      "nonBlankLines": 93,
       "decisionPoints": 12,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 19.7
+      "structuralRiskScore": 19.86
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-dmarc-reports.ts",
@@ -8383,6 +8383,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 1.12
+    },
+    {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mail-reply.ts",
+      "nonBlankLines": 85,
+      "decisionPoints": 5,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 9.2
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mailbox-views.ts",
@@ -8394,11 +8402,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/dialogs/admin-mail-message-dialog.ts",
-      "nonBlankLines": 147,
-      "decisionPoints": 9,
+      "nonBlankLines": 135,
+      "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.44
+      "structuralRiskScore": 13.2
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/dialogs/mail-message-content.ts",
@@ -8434,11 +8442,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/lib/admin-mail-inbox.facade.ts",
-      "nonBlankLines": 26,
+      "nonBlankLines": 30,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.52
+      "structuralRiskScore": 0.6
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/lib/admin-mail-unread-summary.ts",
@@ -8450,11 +8458,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/models/admin-mail-inbox.data.ts",
-      "nonBlankLines": 66,
+      "nonBlankLines": 68,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.32
+      "structuralRiskScore": 1.36
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/pages/admin-dmarc.ts",
@@ -8714,11 +8722,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-outgoing-emails/components/outgoing-email-details.ts",
-      "nonBlankLines": 18,
-      "decisionPoints": 0,
+      "nonBlankLines": 21,
+      "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.36
+      "structuralRiskScore": 1.92
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-outgoing-emails/components/outgoing-status-counts.ts",
@@ -8746,11 +8754,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-outgoing-emails/pages/admin-outgoing-emails.ts",
-      "nonBlankLines": 274,
+      "nonBlankLines": 275,
       "decisionPoints": 30,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 50.48
+      "structuralRiskScore": 50.5
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-public/pages/unauthorized.ts",
@@ -9258,11 +9266,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-mail-inbox.service.ts",
-      "nonBlankLines": 474,
-      "decisionPoints": 49,
+      "nonBlankLines": 560,
+      "decisionPoints": 61,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 82.98
+      "structuralRiskScore": 102.7
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-meal-plans.service.ts",
@@ -9842,11 +9850,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-mail-inbox-message-details-http-response.ts",
-      "nonBlankLines": 28,
+      "nonBlankLines": 30,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.56
+      "structuralRiskScore": 0.6
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-mail-inbox-message-page-http-response.ts",
@@ -9871,6 +9879,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.28
+    },
+    {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-mail-reply-address-http-response.ts",
+      "nonBlankLines": 13,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.26
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-outgoing-email-http-response.ts",
@@ -10346,11 +10362,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/models.ts",
-      "nonBlankLines": 135,
+      "nonBlankLines": 137,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.7
+      "structuralRiskScore": 2.74
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/recipe-moderation-item.ts",
@@ -10423,6 +10439,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.28
+    },
+    {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/send-admin-mail-reply-http-request.ts",
+      "nonBlankLines": 13,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.26
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/update-admin-achievement-definition-http-request.ts",
@@ -22242,11 +22266,11 @@
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Common/AdminMailInboxErrors.cs",
-      "nonBlankLines": 8,
+      "nonBlankLines": 12,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.16
+      "structuralRiskScore": 0.24
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Common/BugAcknowledgementCandidate.cs",
@@ -22562,11 +22586,11 @@
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Models/AdminMailInboxMessageDetailsModel.cs",
-      "nonBlankLines": 18,
+      "nonBlankLines": 19,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.36
+      "structuralRiskScore": 0.38
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Models/AdminMailInboxMessagePageModel.cs",
@@ -22586,6 +22610,14 @@
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Models/AdminMailInboxUnreadSummaryModel.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminMailReplyAddressModel.cs",
       "nonBlankLines": 2,
       "decisionPoints": 0,
       "criticalSymbols": 0,
@@ -23015,6 +23047,30 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 2.4
+    },
+    {
+      "path": "Modules/Admin/Application/Commands/SendAdminMailReply/SendAdminMailReplyCommand.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
+      "path": "Modules/Admin/Application/Commands/SendAdminMailReply/SendAdminMailReplyCommandHandler.cs",
+      "nonBlankLines": 40,
+      "decisionPoints": 7,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 1,
+      "structuralRiskScore": 18.3
+    },
+    {
+      "path": "Modules/Admin/Application/Commands/SendAdminMailReply/SendAdminMailReplyCommandValidator.cs",
+      "nonBlankLines": 9,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 1,
+      "structuralRiskScore": 7.18
     },
     {
       "path": "Modules/Admin/Application/Commands/SendBugAcknowledgements/SendBugAcknowledgementsCommandHandler.cs",
@@ -24689,6 +24745,14 @@
       "structuralRiskScore": 15.26
     },
     {
+      "path": "Modules/Admin/Infrastructure/Integrations/MailInbox/AdminMailReplyAddress.cs",
+      "nonBlankLines": 50,
+      "decisionPoints": 13,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 20.5
+    },
+    {
       "path": "Modules/Admin/Infrastructure/Integrations/MailInbox/BugAcknowledgementOptions.cs",
       "nonBlankLines": 6,
       "decisionPoints": 0,
@@ -24722,11 +24786,11 @@
     },
     {
       "path": "Modules/Admin/Infrastructure/Integrations/MailInbox/MailInboxClientAdminMailInboxReader.cs",
-      "nonBlankLines": 92,
+      "nonBlankLines": 93,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.84
+      "structuralRiskScore": 4.86
     },
     {
       "path": "Modules/Admin/Infrastructure/Persistence/AdminDbContext.cs",
@@ -24930,11 +24994,11 @@
     },
     {
       "path": "Modules/Admin/Presentation/Controllers/AdminMailInboxController.cs",
-      "nonBlankLines": 46,
+      "nonBlankLines": 53,
       "decisionPoints": 0,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.92
+      "structuralRiskScore": 3.06
     },
     {
       "path": "Modules/Admin/Presentation/Controllers/AdminModerationController.cs",
@@ -25130,11 +25194,11 @@
     },
     {
       "path": "Modules/Admin/Presentation/Mappings/AdminHttpMappings.cs",
-      "nonBlankLines": 186,
+      "nonBlankLines": 191,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.72
+      "structuralRiskScore": 3.82
     },
     {
       "path": "Modules/Admin/Presentation/Mappings/AdminHttpQueryMappings.cs",
@@ -25154,11 +25218,11 @@
     },
     {
       "path": "Modules/Admin/Presentation/Mappings/AdminMailInboxHttpResponseMappings.cs",
-      "nonBlankLines": 71,
+      "nonBlankLines": 72,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.42
+      "structuralRiskScore": 1.44
     },
     {
       "path": "Modules/Admin/Presentation/Mappings/AdminMarketingHttpResponseMappings.cs",
@@ -25593,6 +25657,14 @@
       "structuralRiskScore": 0.08
     },
     {
+      "path": "Modules/Admin/Presentation/Requests/SendAdminMailReplyHttpRequest.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
       "path": "Modules/Admin/Presentation/Requests/UpdateAdminAchievementDefinitionHttpRequest.cs",
       "nonBlankLines": 13,
       "decisionPoints": 0,
@@ -25930,11 +26002,11 @@
     },
     {
       "path": "Modules/Admin/Presentation/Responses/AdminMailInboxMessageDetailsHttpResponse.cs",
-      "nonBlankLines": 18,
+      "nonBlankLines": 19,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.36
+      "structuralRiskScore": 0.38
     },
     {
       "path": "Modules/Admin/Presentation/Responses/AdminMailInboxMessagePageHttpResponse.cs",
@@ -25954,6 +26026,14 @@
     },
     {
       "path": "Modules/Admin/Presentation/Responses/AdminMailInboxUnreadSummaryHttpResponse.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/Admin/Presentation/Responses/AdminMailReplyAddressHttpResponse.cs",
       "nonBlankLines": 2,
       "decisionPoints": 0,
       "criticalSymbols": 0,
@@ -61823,6 +61903,16 @@
       "coveredThrough": []
     },
     {
+      "name": "SendAdminMailReplyCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/Commands/SendAdminMailReply/SendAdminMailReplyCommandHandler.cs",
+      "line": 9,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "SendBugAcknowledgementsCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/SendBugAcknowledgements/SendBugAcknowledgementsCommandHandler.cs",
@@ -69996,6 +70086,16 @@
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminValidatorTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "SendAdminMailReplyCommandValidator",
+      "role": "Validator",
+      "path": "Modules/Admin/Application/Commands/SendAdminMailReply/SendAdminMailReplyCommandValidator.cs",
+      "line": 4,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
       "coveredThrough": []
     },
     {

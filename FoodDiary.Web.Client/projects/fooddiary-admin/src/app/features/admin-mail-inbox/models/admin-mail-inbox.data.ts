@@ -33,7 +33,10 @@ export type AdminMailInboxMessageDetails = AdminMailInboxMessageSummary & {
     rawMime?: string | null;
     contentPurgedAtUtc?: AdminUtcInstant | null;
     dmarcReport?: AdminMailInboxDmarcReport | null;
+    replyAddress?: { fromAddress: string; toAddress: string } | null;
 };
+
+export type AdminMailReplyDraft = { submissionId: string; textBody: string };
 
 export type AdminMailInboxDmarcReport = {
     isSourceVerified?: boolean;

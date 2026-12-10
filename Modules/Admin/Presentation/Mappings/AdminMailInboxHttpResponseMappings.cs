@@ -43,7 +43,8 @@ public static class AdminMailInboxHttpResponseMappings {
                 model.ContentPurgedAtUtc,
                 model.DmarcReport?.ToHttpResponse(),
                 model.EnvelopeFromAddress,
-                model.IsTrustedRelay);
+                model.IsTrustedRelay,
+                model.ReplyAddress is { } reply ? new AdminMailReplyAddressHttpResponse(reply.FromAddress, reply.ToAddress) : null);
         }
     }
 

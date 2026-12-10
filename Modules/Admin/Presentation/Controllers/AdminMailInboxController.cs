@@ -49,4 +49,12 @@ public sealed class AdminMailInboxController(ISender mediator) : BaseApiControll
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     public Task<IActionResult> MarkRead(Guid id) =>
         HandleNoContent(id.ToMarkMailInboxMessageReadCommand());
+
+    [HttpPost("{id:guid}/reply")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> SendReply(Guid id, [FromBody] SendAdminMailReplyHttpRequest request) =>
+        HandleNoContent(request.ToCommand(id));
 }

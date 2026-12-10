@@ -11,6 +11,64 @@ const GUIDANCE_DESKTOP_WIDTH = 1440;
 const GUIDANCE_TIMEOUT_MS = 120_000;
 const FEEDBACK_TOKEN = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 
+for (const [language, width, replyLabel, bodyLabel, sendLabel, queuedLabel] of [
+    ['en', GUIDANCE_DESKTOP_WIDTH, 'Reply', 'Your reply', 'Send', 'Reply queued for sending.'],
+    ['ru', GUIDANCE_MOBILE_WIDTH, 'Ответить', 'Ваш ответ', 'Отправить', 'Ответ добавлен в очередь на отправку.'],
+] as const) {
+    test(`sends an inbox reply with a focused editor in ${language} at ${width}px`, async ({ page }) => {
+        const id = '00000000-0000-4000-8000-000000000106';
+        const message = {
+            id,
+            subject: 'Diary feedback',
+            fromAddress: 'sender@example.test',
+            toRecipients: ['feedback@fooddiary.club'],
+            readAtUtc: '2026-12-06T22:05:00Z',
+            receivedAtUtc: '2026-12-06T22:05:00Z',
+            isTrustedRelay: false,
+            category: 'general',
+            status: 'received',
+        };
+        let replies = 0;
+        await page.setViewportSize({ width, height: 850 });
+        await authenticateAdminAsync(page, language);
+        await page.route('**/api/v1/admin/mail-inbox/messages/**', async route => {
+            const pathname = new URL(route.request().url()).pathname;
+            if (pathname.endsWith('/reply')) {
+                expect(route.request().postDataJSON()).toEqual({ textBody: 'Thanks!', submissionId: expect.any(String) });
+                replies++;
+                await route.fulfill({ status: 204 });
+            } else if (pathname.endsWith('/page')) {
+                await route.fulfill(jsonResponse({ items: [message], totalItems: 1, readCount: 1, unreadCount: 0 }));
+            } else if (pathname.endsWith(id)) {
+                await route.fulfill(
+                    jsonResponse({
+                        ...message,
+                        textBody: 'The diary is working well.',
+                        replyAddress: { fromAddress: 'feedback@fooddiary.club', toAddress: 'reply@example.test' },
+                    }),
+                );
+            } else {
+                await route.fulfill(jsonResponse({ totalUnread: 0, commonUnread: 0, byMailbox: {} }));
+            }
+        });
+
+        await page.goto('/feedback');
+        await page.getByRole('row').filter({ hasText: message.subject }).click();
+        const dialog = page.getByRole('dialog');
+        const reply = dialog.getByRole('button', { name: replyLabel, exact: true });
+        await reply.press('Enter');
+        const body = dialog.getByRole('textbox', { name: `${bodyLabel} *`, exact: true });
+        await expect(body).toBeFocused();
+        await expect(dialog.getByText('reply@example.test')).toBeVisible();
+        await body.fill('Thanks!');
+        await dialog.getByRole('button', { name: sendLabel, exact: true }).click();
+        await expect(dialog.getByRole('status')).toHaveText(queuedLabel);
+        await expect(reply).toBeFocused();
+        await expect(dialog.locator('a[href*="outgoing-emails"]')).toHaveAttribute('href', `/outgoing-emails?correlationId=${id}`);
+        expect(replies).toBe(1);
+    });
+}
+
 test('reviews a localized diary feedback email and disables the action after confirmation and reload', async ({ page }) => {
     const userId = '00000000-0000-4000-8000-000000000105';
     const recipient = 'feedback-qa@example.com';

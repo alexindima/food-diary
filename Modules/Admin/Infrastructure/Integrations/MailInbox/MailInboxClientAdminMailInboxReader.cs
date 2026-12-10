@@ -74,7 +74,8 @@ file static class MailInboxClientAdminMailInboxMappings {
             response.ContentPurgedAtUtc,
             response.DmarcReport?.ToModel(),
             response.EnvelopeFromAddress,
-            response.IsTrustedRelay);
+            response.IsTrustedRelay,
+            AdminMailReplyAddress.Resolve(response));
     }
 
     private static AdminMailInboxDmarcReportModel ToModel(this DmarcReportResponse response) =>

@@ -8,6 +8,7 @@ import type {
     AdminMailInboxMessageDetails,
     AdminMailInboxMessagePage,
     AdminMailInboxMessageSummary,
+    AdminMailReplyDraft,
 } from '../models/admin-mail-inbox.data';
 
 @Service()
@@ -28,5 +29,9 @@ export class AdminMailInboxFacade {
 
     public markMessageRead(id: AdminId<'mail-inbox-message'>): Observable<void> {
         return this.mailInboxService.markMessageRead(id);
+    }
+
+    public sendReply(id: AdminId<'mail-inbox-message'>, draft: AdminMailReplyDraft): Observable<void> {
+        return this.mailInboxService.sendReply(id, draft);
     }
 }

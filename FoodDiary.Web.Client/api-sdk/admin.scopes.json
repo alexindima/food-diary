@@ -121,7 +121,8 @@
             "GET /api/v{version}/admin/mail-inbox/messages/page": "getAdminMailInboxMessagesPage",
             "GET /api/v{version}/admin/mail-inbox/messages/unread-summary": "getAdminMailInboxUnreadSummary",
             "GET /api/v{version}/admin/mail-inbox/messages/{id}": "getAdminMailInboxMessagesById",
-            "POST /api/v{version}/admin/mail-inbox/messages/{id}/read": "postAdminMailInboxMessagesByIdRead"
+            "POST /api/v{version}/admin/mail-inbox/messages/{id}/read": "postAdminMailInboxMessagesByIdRead",
+            "POST /api/v{version}/admin/mail-inbox/messages/{id}/reply": "postAdminMailInboxMessagesByIdReply"
         },
         "prefix": "/api/v{version}/admin/mail-inbox"
     },

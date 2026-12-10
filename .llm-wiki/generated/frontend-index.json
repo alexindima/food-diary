@@ -8,14 +8,14 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3015,
-    "symbols": 903,
+    "typescriptFiles": 3018,
+    "symbols": 904,
     "routes": 117,
     "features": 46,
     "specs": 991,
     "localeFiles": 5,
     "roles": {
-      "Component": 520,
+      "Component": 521,
       "Directive": 22,
       "Facade": 92,
       "Other": 42,
@@ -305,6 +305,7 @@
         "AdminMailInboxPreferences",
         "AdminMailInboxService",
         "AdminMailMessageDialogComponent",
+        "AdminMailReplyComponent",
         "AdminMailUnreadSummary",
         "AdminMailboxViewsComponent"
       ],
@@ -2800,7 +2801,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/api/admin-mail-inbox.service.ts",
-      "line": 24
+      "line": 25
     },
     {
       "name": "AdminDmarcReportsComponent",
@@ -2808,6 +2809,13 @@
       "selector": "fd-admin-dmarc-reports",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-dmarc-reports.ts",
       "line": 27
+    },
+    {
+      "name": "AdminMailReplyComponent",
+      "role": "Component",
+      "selector": "fd-admin-mail-reply",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mail-reply.ts",
+      "line": 34
     },
     {
       "name": "AdminMailboxViewsComponent",
@@ -2821,7 +2829,7 @@
       "role": "Component",
       "selector": "fd-admin-mail-message-dialog",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/dialogs/admin-mail-message-dialog.ts",
-      "line": 54
+      "line": 51
     },
     {
       "name": "AdminMailInboxPreferences",
@@ -2835,7 +2843,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/lib/admin-mail-inbox.facade.ts",
-      "line": 14
+      "line": 15
     },
     {
       "name": "AdminMailUnreadSummary",
@@ -3318,7 +3326,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-mail-inbox.service.ts",
-      "line": 70
+      "line": 78
     },
     {
       "name": "AdminMealPlansSdk",
@@ -8674,8 +8682,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2004,
-      "russianProperties": 2004,
+      "englishProperties": 2016,
+      "russianProperties": 2016,
       "countsMatch": true
     },
     {

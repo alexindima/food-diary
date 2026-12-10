@@ -3556,6 +3556,61 @@
       ]
     },
     {
+      "Path": "/api/v{version}/admin/mail-inbox/messages/{id}/reply",
+      "Operations": [
+        {
+          "Method": "post",
+          "HasRequestBody": true,
+          "RequestBody": {
+            "Required": false,
+            "Content": [
+              {
+                "MediaType": "application/*\u002Bjson",
+                "Reference": "#/components/schemas/SendAdminMailReplyHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "application/json",
+                "Reference": "#/components/schemas/SendAdminMailReplyHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "text/json",
+                "Reference": "#/components/schemas/SendAdminMailReplyHttpRequest",
+                "Nullable": false
+              }
+            ]
+          },
+          "ResponseCodes": [
+            "204",
+            "400",
+            "401",
+            "403",
+            "404",
+            "409",
+            "413",
+            "500",
+            "502"
+          ],
+          "PathParameters": [
+            {
+              "Name": "id",
+              "Location": "path",
+              "Required": true,
+              "Type": "string",
+              "Format": "uuid"
+            },
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "Path": "/api/v{version}/admin/meal-plans",
       "Operations": [
         {
@@ -25255,6 +25310,12 @@
           "Nullable": false
         },
         {
+          "Name": "replyAddress",
+          "Required": false,
+          "Reference": "#/components/schemas/AdminMailReplyAddressHttpResponse",
+          "Nullable": false
+        },
+        {
           "Name": "status",
           "Required": false,
           "Type": "string",
@@ -25405,6 +25466,23 @@
           "Type": "integer",
           "Format": "int64",
           "Nullable": false
+        }
+      ]
+    },
+    {
+      "Name": "AdminMailReplyAddressHttpResponse",
+      "Properties": [
+        {
+          "Name": "fromAddress",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "toAddress",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
         }
       ]
     },
@@ -37829,6 +37907,24 @@
         },
         {
           "Name": "type",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "SendAdminMailReplyHttpRequest",
+      "Properties": [
+        {
+          "Name": "submissionId",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
+          "Nullable": false
+        },
+        {
+          "Name": "textBody",
           "Required": false,
           "Type": "string",
           "Nullable": true
