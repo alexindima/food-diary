@@ -229,13 +229,13 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: assembly-isolated
 - Declared owned entities: AdminImpersonationSession
-- Public contract files: 86
+- Public contract files: 91
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 86
+- Public contract types: 91
 - Interfaces: 18
 - DTO/read-model/projection types: 28
 - Enums: 3
@@ -271,7 +271,7 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - `record AdminBillingCancellationReasonReadModel`
 - `record AdminBillingCancellationReportReadModel`
 - `record AdminBillingListFilter`
-- ... 56 more type(s)
+- ... 61 more type(s)
 
 ## Focused Tests
 
@@ -303,10 +303,10 @@ Test paths below are discovery evidence, not proof that a boundary assertion exe
 - [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminJournalValidatorTests.cs`
 - [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminLessonFeatureTests.cs`
 - [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpDraftCleanupTests.cs`
+- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpInboxTests.cs`
 - [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs`
 - [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs`
 - [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpReadTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminRegistrationStatsTests.cs`
 
 ## Working Rule
 

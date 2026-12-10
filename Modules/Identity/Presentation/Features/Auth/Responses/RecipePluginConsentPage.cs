@@ -288,6 +288,9 @@ internal static class RecipePluginConsentPage {
     }
 
     private static void AppendAdminPermissions(StringBuilder page, OpenIddictRequest request, bool russian) {
+        if (request.HasScope(AdminMcpAccess.ReadMailScope)) {
+            AppendPermission(page, russian ? "Читать входящую почту FoodDiary" : "Read FoodDiary inbox messages");
+        }
         if (request.HasScope(AdminMcpAccess.ReadUsersScope)) {
             AppendPermission(page, russian ? "Искать учётные записи" : "Look up accounts");
         }

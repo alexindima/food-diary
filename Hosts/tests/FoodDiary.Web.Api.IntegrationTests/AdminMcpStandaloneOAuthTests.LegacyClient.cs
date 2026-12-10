@@ -18,12 +18,14 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
     private const string LegacyScopes = AdminMcpAccess.ReadUsersScope + " " + AdminMcpAccess.DeactivateUserScope + " " + AdminMcpAccess.WritePremiumScope;
     private const string PreviousScopes = LegacyScopes + " " + AdminMcpAccess.ReadSupportScope + " " + AdminMcpAccess.ReadReportsScope +
         " " + AdminMcpAccess.RunSmokeScope + " " + AdminMcpAccess.CreateQaAccountScope;
+    private const string BeforeMailScopes = PreviousScopes + " " + AdminMcpAccess.ReadFeedbackScope;
     private const string SupportTool = "get_account_support_summary";
 
     [RequiresDockerTheory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task StartupUpgradesPersistedLegacyClientWithoutExpandingExistingGrant(bool includesSupportTools) {
+    [InlineData(LegacyScopes)]
+    [InlineData(PreviousScopes)]
+    [InlineData(BeforeMailScopes)]
+    public async Task StartupUpgradesPersistedLegacyClientWithoutExpandingExistingGrant(string originalScopes) {
         DirectoryInfo certificates = Directory.CreateTempSubdirectory("fooddiary-admin-oauth-");
         string signingPath = Path.Combine(certificates.FullName, "signing.pfx");
         string encryptionPath = Path.Combine(certificates.FullName, "encryption.pfx");
@@ -32,7 +34,6 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
             await WriteOAuthCertificateAsync(signingPath, fixturePassword, X509KeyUsageFlags.DigitalSignature);
             await WriteOAuthCertificateAsync(encryptionPath, fixturePassword, X509KeyUsageFlags.KeyEncipherment);
             await using WebApplicationFactory<Program> legacy = ConfiguredHost();
-            string originalScopes = includesSupportTools ? PreviousScopes : LegacyScopes;
             string registrationId = await PersistLegacyClientAsync(legacy.Services, originalScopes);
             using HttpClient browser = CreateStandaloneClient(legacy, WebOrigin, cookies: true);
             using HttpClient oauth = CreateStandaloneClient(legacy, AdminOrigin, cookies: false);
@@ -43,16 +44,16 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
             await using WebApplicationFactory<Program> upgraded = ConfiguredHost();
             await AssertUpgradedClientAsync(upgraded.Services, registrationId);
             using HttpClient upgradedOauth = CreateStandaloneClient(upgraded, AdminOrigin, cookies: false);
-            await AssertLegacyToolsAsync(upgradedOauth, original, includesSupportTools);
+            await AssertLegacyToolsAsync(upgradedOauth, original, originalScopes);
             using HttpResponseMessage refresh = await RefreshAdminAsync(upgradedOauth, original.GetProperty("refresh_token").GetString()!);
             Assert.Equal(HttpStatusCode.OK, refresh.StatusCode);
-            await AssertLegacyToolsAsync(upgradedOauth, await refresh.Content.ReadFromJsonAsync<JsonElement>(), includesSupportTools);
+            await AssertLegacyToolsAsync(upgradedOauth, await refresh.Content.ReadFromJsonAsync<JsonElement>(), originalScopes);
 
             using HttpClient upgradedBrowser = CreateStandaloneClient(upgraded, WebOrigin, cookies: true);
             await CookieAuthenticationScenario.LoginAsync(upgradedBrowser, factory.Operator.Email!);
-            JsonElement fresh = await ConnectAsync(upgradedBrowser, upgradedOauth, AdminMcpAccess.ReadSupportScope, browserNavigation: true,
+            JsonElement fresh = await ConnectAsync(upgradedBrowser, upgradedOauth, AdminMcpAccess.ReadMailScope, browserNavigation: true,
                 AdminMcpAccess.ClientId, Callback, Resource);
-            Assert.Equal([SupportTool], await ReadToolNamesAsync(upgradedOauth, fresh), StringComparer.Ordinal);
+            Assert.Equal([GetInboxMessageTool, ListInboxMessagesTool], await ReadToolNamesAsync(upgradedOauth, fresh), StringComparer.Ordinal);
         } finally {
             File.Delete(encryptionPath);
             File.Delete(signingPath);
@@ -98,23 +99,28 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
                 StringComparer.Ordinal));
     }
 
-    private async Task AssertLegacyToolsAsync(HttpClient oauth, JsonElement grant, bool includesSupportTools) {
+    private async Task AssertLegacyToolsAsync(HttpClient oauth, JsonElement grant, string originalScopes) {
         string?[] tools = await ReadToolNamesAsync(oauth, grant);
+        bool includesSupportTools = !string.Equals(originalScopes, LegacyScopes, StringComparison.Ordinal);
+        bool includesFeedbackTool = string.Equals(originalScopes, BeforeMailScopes, StringComparison.Ordinal);
+        List<string> expected = [LookupTool, "get_admin_operation_status", "prepare_manual_premium_extension", "prepare_user_deactivation"];
         if (includesSupportTools) {
-            Assert.Equal(new[] {
-                    LookupTool, SupportTool, "get_admin_operation_status", "get_production_audit_status",
-                    "get_qa_account_operation_status", "get_registration_conversion", "get_registration_stats",
-                    "prepare_manual_premium_extension", "prepare_qa_account_creation", "prepare_user_deactivation", "run_dashboard_smoke_check",
-                }, tools, StringComparer.Ordinal);
-        } else {
-            Assert.Equal([LookupTool, "get_admin_operation_status", "prepare_manual_premium_extension", "prepare_user_deactivation"],
-                tools, StringComparer.Ordinal);
+            expected.AddRange([SupportTool, "get_production_audit_status", "get_qa_account_operation_status", "get_registration_conversion",
+                "get_registration_stats", "prepare_qa_account_creation", "run_dashboard_smoke_check"]);
         }
+        if (includesFeedbackTool) {
+            expected.Add(DiaryFeedbackTool);
+        }
+        Assert.Equal(expected.Order(StringComparer.Ordinal), tools, StringComparer.Ordinal);
         string access = grant.GetProperty("access_token").GetString()!;
         using HttpResponseMessage support = await SendMcpAsync(oauth, access, SupportTool, new { email = factory.Operator.Email }, AdminMcpAccess.ResourcePath);
         JsonElement supportResult = await ReadMcpResultAsync(support);
         Assert.Equal(!includesSupportTools, supportResult.TryGetProperty("isError", out JsonElement isError) && isError.GetBoolean());
-        await AssertMissingToolResultAsync(oauth, access, DiaryFeedbackTool, new { },
+        if (!includesFeedbackTool) {
+            await AssertMissingToolResultAsync(oauth, access, DiaryFeedbackTool, new { },
+                "This operation needs additional FoodDiary permission.");
+        }
+        await AssertMissingToolResultAsync(oauth, access, ListInboxMessagesTool, new { },
             "This operation needs additional FoodDiary permission.");
     }
 

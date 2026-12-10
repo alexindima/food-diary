@@ -660,6 +660,10 @@
             "version": null
           },
           {
+            "name": "Microsoft.Bcl.Cryptography",
+            "version": null
+          },
+          {
             "name": "Microsoft.CodeAnalysis.Common",
             "version": null
           },
@@ -1166,6 +1170,10 @@
           },
           {
             "name": "FluentValidation.DependencyInjectionExtensions",
+            "version": null
+          },
+          {
+            "name": "MimeKit.Core",
             "version": null
           }
         ]
@@ -6249,6 +6257,10 @@
             "version": null
           },
           {
+            "name": "Microsoft.Bcl.Cryptography",
+            "version": null
+          },
+          {
             "name": "Microsoft.EntityFrameworkCore",
             "version": null
           },
@@ -6290,6 +6302,10 @@
         ],
         "packageReferences": [
           {
+            "name": "Microsoft.Bcl.Cryptography",
+            "version": null
+          },
+          {
             "name": "Microsoft.EntityFrameworkCore",
             "version": null
           },
@@ -6329,6 +6345,10 @@
         "packageReferences": [
           {
             "name": "Asp.Versioning.Mvc",
+            "version": null
+          },
+          {
+            "name": "Microsoft.Bcl.Cryptography",
             "version": null
           },
           {
@@ -7611,6 +7631,10 @@
           "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
         ],
         "packageReferences": [
+          {
+            "name": "Microsoft.Bcl.Cryptography",
+            "version": null
+          },
           {
             "name": "ModelContextProtocol.AspNetCore",
             "version": null
@@ -11562,6 +11586,10 @@
         "packageReferences": [
           {
             "name": "Microsoft.AspNetCore.DataProtection",
+            "version": null
+          },
+          {
+            "name": "Microsoft.Bcl.Cryptography",
             "version": null
           },
           {

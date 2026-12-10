@@ -22,6 +22,11 @@
           "reviewReason": "The backend module map now includes the MCP transport module in the main API. The index already directs readers to the owning map and its application boundaries remain accurate."
         },
         {
+          "path": "docs/README.md",
+          "sha256": "f6df1ef4a2fd36aa6ba151e6f7526f69991203b05083f1339ab11b8285731e97",
+          "reviewReason": "Reviewed docs/README.md addition and index routing: the new deployment runbook is canonical operational documentation; modular monolith, hosts and discovery entrypoints remain accurate."
+        },
+        {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
           "sha256": "4c88657f30d20a3b98c73d9d8d81ff59694d7fca304edd6a555922913f9fe9be",
           "reviewReason": "Read navigation and updated baseline: bounded numeric Telegram loop summaries reuse Loki, with a dedicated dashboard and intake/failure alerts; original monitoring, tracing-off decision and safe logging constraints remain accurate."
@@ -35,11 +40,6 @@
           "path": "docs/frontend/FRONTEND_OBSERVABILITY_BASELINE.md",
           "sha256": "237282689f12f8aacd68690871d47fedf5bdac98f2d5672136f8850ecc614c06",
           "reviewReason": "Reviewed index navigation against the current observability baselines: linked documents now describe bounded host probes, current rules, frontend parsing and disabled traces; no navigation or architecture claim changed."
-        },
-        {
-          "path": "docs/README.md",
-          "sha256": "f6df1ef4a2fd36aa6ba151e6f7526f69991203b05083f1339ab11b8285731e97",
-          "reviewReason": "Reviewed docs/README.md addition and index routing: the new deployment runbook is canonical operational documentation; modular monolith, hosts and discovery entrypoints remain accurate."
         }
       ],
       "reason": "Reviewed deployment docs and current controller, workflow, middleware and reconnect tests: exact-baseline migration-free overlap, selective reconnectable hub drain, unchanged auxiliary deferral and post-primary frontend activation preserve existing rollback, privacy and long HTTP protections.",
@@ -286,8 +286,8 @@
         },
         {
           "path": "Directory.Packages.props",
-          "sha256": "4561b2b049e4b73973941280cc2d1cdc54293cc3b71a0c8a8c8f814e08aec9ec",
-          "reviewReason": "Reviewed final frozen controller, protocol middleware/filter, reconnect clients and deployment dependencies. Kernel filter follows the shared Filters convention. Pinning fixes the actual NU1903 restore blocker; locks preserve the maintained Newtonsoft13.0.4 declaration."
+          "sha256": "011dba7c8053198258141aa55fe14f5f65d9cb42f2ebec1f9d043630ce1536ea",
+          "reviewReason": "Reviewed the combined dependency declarations: retain master explicit Microsoft.Bcl.Cryptography references and version 10.0.16, without duplicate central entries or global transitive pinning. Existing project inventory and ownership remain accurate; dependency locks match master."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -305,10 +305,10 @@
           "reviewReason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace."
         }
       ],
-      "reason": "Reviewed final frozen controller, protocol middleware/filter, reconnect clients and deployment dependencies. Kernel filter follows the shared Filters convention. Pinning fixes the actual NU1903 restore blocker; locks preserve the maintained Newtonsoft13.0.4 declaration.",
-      "baseRef": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
-      "gitHead": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
-      "reviewedAtUtc": "2026-12-10T12:26:03.3987516Z"
+      "reason": "Reviewed the combined dependency declarations: retain master explicit Microsoft.Bcl.Cryptography references and version 10.0.16, without duplicate central entries or global transitive pinning. Existing project inventory and ownership remain accurate; dependency locks match master.",
+      "baseRef": "origin/master",
+      "gitHead": "ef9b4cdcc34568669ba4db981897b5e80287b5a3",
+      "reviewedAtUtc": "2026-12-10T19:41:24.3217627Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -1610,8 +1610,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "e31be9a6d1edd8e284f27cd8ba09533071f0ff7bdd6bb86c9a05de05fbc92510",
-          "reviewReason": "Reviewed regenerated runtime topology against the new reconnect policy, shared hub filter and host wiring. This is an inventory update; scanner selection, behavior-signal scope, SQLite ownership and recovery behavior do not change. Actual controller, SignalR and pinned Linux checks verify the changed runtime behavior."
+          "sha256": "eb94b0651c3a5b9414ba5342dd1927c7f4b693650ddd079b7e6f1a5282aac118",
+          "reviewReason": "Reviewed the regenerated combined topology against master: four private deployment transport primitives change only source freshness; the inventory remains unchanged. Existing runtime guidance continues to require owning implementation and shutdown/readiness evidence. Admin inbox additions and their existing review are preserved."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1619,10 +1619,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Reviewed regenerated runtime topology against the new reconnect policy, shared hub filter and host wiring. This is an inventory update; scanner selection, behavior-signal scope, SQLite ownership and recovery behavior do not change. Actual controller, SignalR and pinned Linux checks verify the changed runtime behavior.",
-      "baseRef": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
-      "gitHead": "850163b5cd4df502db9462383c8a7ea284bc18e7",
-      "reviewedAtUtc": "2026-12-10T13:37:44.4222937Z"
+      "reason": "Reviewed the regenerated combined topology against master: four private deployment transport primitives change only source freshness; the inventory remains unchanged. Existing runtime guidance continues to require owning implementation and shutdown/readiness evidence. Admin inbox additions and their existing review are preserved.",
+      "baseRef": "origin/master",
+      "gitHead": "ef9b4cdcc34568669ba4db981897b5e80287b5a3",
+      "reviewedAtUtc": "2026-12-10T19:40:29.5045121Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1977,8 +1977,8 @@
         },
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "26db7d594c980e094c4bcdb97207f6a2f770884a1d3c203c2bcebfa666a03eb5",
-          "reviewReason": "Reviewed final catalog after moving request construction to existing AdminHttpMappings; discovery paths update only, query/context workflow still accurately describes source-owned navigation."
+          "sha256": "21f1223f0631d51a6c23eb951b5e540501e333f988d35dbe7cd6cdfb977ff627",
+          "reviewReason": "Regenerated project inventory for the Admin MCP mail reader and the explicit patched cryptography references. The query route, ranking behavior, and source lookup contract still match this page."
         }
       ],
       "reason": "Reviewed final catalog after moving request construction to existing AdminHttpMappings; discovery paths update only, query/context workflow still accurately describes source-owned navigation.",

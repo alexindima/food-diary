@@ -312,6 +312,7 @@
           "FoodDiary.Modules.Users.Presentation.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Users.Presentation.Mappings": "[1.0.0, )",
           "FoodDiary.Presentation.Api": "[1.0.0, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "OpenIddict.Server.AspNetCore": "[7.9.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.23.0, )"
         }

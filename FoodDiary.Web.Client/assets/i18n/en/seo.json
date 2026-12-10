@@ -136,7 +136,7 @@
     "CALORIE_COUNTER_PAGE": {
         "EYEBROW": "Food Diary",
         "TITLE": "Calorie tracker for meals and daily totals",
-        "SUBTITLE": "Add foods and portions, see your daily calorie total, and compare it with the target you set. Protein, fat and carbs are shown alongside calories.",
+        "SUBTITLE": "Food Diary tracks calories and macros. Log foods and portions to see your daily calorie total and compare it with the target you set.",
         "PRIMARY_ACTION": "Start free",
         "SECONDARY_ACTION": "See the app",
         "CHIPS": {

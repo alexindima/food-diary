@@ -730,6 +730,7 @@
         "dependencies": {
           "FoodDiary.Modules.Identity.Domain": "[1.0.0, )",
           "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Microsoft.EntityFrameworkCore": "[11.0.0, )",
           "Microsoft.EntityFrameworkCore.Relational": "[11.0.0, )",
           "OpenIddict.EntityFrameworkCore": "[7.9.0, )"
@@ -1081,6 +1082,7 @@
           "FoodDiary.Modules.Wearables.PersistenceModel": "[1.0.0, )",
           "FoodDiary.Persistence.Abstractions": "[1.0.0, )",
           "Microsoft.AspNetCore.DataProtection": "[11.0.0, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Microsoft.EntityFrameworkCore": "[11.0.0, )",
           "Microsoft.Extensions.Configuration": "[11.0.0, )",
           "Microsoft.Extensions.Http": "[11.0.0, )",

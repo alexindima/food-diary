@@ -53,6 +53,48 @@ public sealed class AdminMcpOAuthRegistrationTests {
         Assert.Empty(scopes.ReceivedCalls());
     }
 
+    [Fact]
+    public async Task InitializationAddsMailScopeToAnExistingClient() {
+        var callback = new Uri("http://127.0.0.1:15473/callback");
+        var resource = new Uri("https://mcp.example.test/admin");
+        var operatorId = Guid.NewGuid();
+        var previous = new OpenIddictApplicationDescriptor {
+            Permissions = {
+                OpenIddictConstants.Permissions.Endpoints.Authorization,
+                OpenIddictConstants.Permissions.Endpoints.Token,
+                OpenIddictConstants.Permissions.Endpoints.Revocation,
+                OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode,
+                OpenIddictConstants.Permissions.GrantTypes.RefreshToken,
+                OpenIddictConstants.Permissions.ResponseTypes.Code,
+                OpenIddictConstants.Permissions.Prefixes.Resource + resource.AbsoluteUri,
+            },
+        };
+        const string mailPermission = OpenIddictConstants.Permissions.Prefixes.Scope + AdminMcpAccess.ReadMailScope;
+        previous.Permissions.UnionWith(AdminMcpAccess.Scopes.Where(scope => !string.Equals(scope, AdminMcpAccess.ReadMailScope, StringComparison.Ordinal))
+            .Select(scope => OpenIddictConstants.Permissions.Prefixes.Scope + scope));
+        object existing = new();
+        IOpenIddictApplicationManager applications = Substitute.For<IOpenIddictApplicationManager>();
+        applications.FindByClientIdAsync(AdminMcpAccess.ClientId, CancellationToken.None).Returns(existing);
+        applications.GetClientTypeAsync(existing, CancellationToken.None).Returns(OpenIddictConstants.ClientTypes.Public);
+        applications.GetRequirementsAsync(existing, CancellationToken.None).Returns([OpenIddictConstants.Requirements.Features.ProofKeyForCodeExchange]);
+        applications.GetRedirectUrisAsync(existing, CancellationToken.None).Returns([callback.AbsoluteUri]);
+        applications.GetPermissionsAsync(existing, CancellationToken.None).Returns([.. previous.Permissions]);
+        IOpenIddictScopeManager scopes = Substitute.For<IOpenIddictScopeManager>();
+        WebApplicationBuilder builder = WebApplication.CreateBuilder();
+        builder.Services.AddSingleton(applications);
+        builder.Services.AddSingleton(scopes);
+        builder.Services.AddSingleton(new AdminMcpOptions { Enabled = true, OperatorUserId = operatorId, RedirectUri = callback });
+        builder.Services.AddSingleton(new AdminMcpAuthorizationSettings(resource, operatorId, callback, TimeSpan.FromHours(1)));
+        await using WebApplication app = builder.Build();
+
+        await app.InitializeAdminMcpOAuthAsync(CancellationToken.None);
+
+        await applications.Received(1).UpdateAsync(existing, Arg.Is<OpenIddictApplicationDescriptor>(descriptor =>
+            descriptor.Permissions.SetEquals(previous.Permissions.Append(mailPermission))), CancellationToken.None);
+        await scopes.Received(1).CreateAsync(Arg.Is<OpenIddictScopeDescriptor>(descriptor =>
+            descriptor.Name == AdminMcpAccess.ReadMailScope && descriptor.Resources.Contains(resource.AbsoluteUri)), CancellationToken.None);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

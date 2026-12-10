@@ -14,6 +14,7 @@ sources:
   - Services/MailInbox/FoodDiary.MailInbox.WebApi/AGENTS.md
   - Services/BugTriage/AGENTS.md
   - docs/backend/BUG_TRIAGE.md
+  - docs/backend/BACKEND_RUNBOOKS.md
   - docs/backend/OUTGOING_MAIL.md
   - docs/adr/0036-independent-bug-triage-service.md
 ---
@@ -53,6 +54,11 @@ Primary FoodDiary projects interact with these services only through their
 client packages. Admin Infrastructure owns the MailInbox bridge and
 `Shared/FoodDiary.Email.MailRelay` owns outbound transport; server-side service
 projects must not leak into the primary backend dependency graph.
+
+Admin MCP reads incoming messages through Admin's read-only MailInbox queries.
+The `admin:mail:read` scope covers paged headers and plain-text message reads.
+See the [backend runbook](../../docs/backend/BACKEND_RUNBOOKS.md) for consent
+and Codex configuration.
 
 The same shared MailRelay adapter exposes the outgoing journal to Admin through
 email contracts. Admin owns the optional bug acknowledgement poller and opaque

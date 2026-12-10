@@ -1,11 +1,11 @@
 # Temporary dependency constraints
 
-## NuGet Microsoft.Bcl.Cryptography transitive pin
+## NuGet Microsoft.Bcl.Cryptography minimum
 
 Reviewed on 2026-12-10. IdentityModel 8.23.0 and the available 8.25.0 parent
-release still request Microsoft.Bcl.Cryptography 10.0.2. Central transitive
-pinning selects the patched 10.0.16 for existing consumers without adding unused
-direct references to application projects. The prior version blocks ordinary
+release still request Microsoft.Bcl.Cryptography 10.0.2. The central version and explicit references at the existing consumption
+boundaries select the patched 10.0.16. This retains the master branch correction
+without enabling repository-wide transitive pinning. The prior version blocks ordinary
 restore with NU1903 for
 [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg).
 

@@ -104,8 +104,10 @@ internal static class AdminMcpOAuthExtensions {
             }
 
             var previousPermissions = new HashSet<string>(client.Permissions, StringComparer.Ordinal);
-            previousPermissions.Remove(Permissions.Prefixes.Scope + AdminMcpAccess.ReadFeedbackScope);
+            previousPermissions.Remove(Permissions.Prefixes.Scope + AdminMcpAccess.ReadMailScope);
             bool isPreviousRegistration = previousPermissions.SetEquals(registeredPermissions);
+            previousPermissions.Remove(Permissions.Prefixes.Scope + AdminMcpAccess.ReadFeedbackScope);
+            isPreviousRegistration |= previousPermissions.SetEquals(registeredPermissions);
             previousPermissions.ExceptWith(new[] {
                 AdminMcpAccess.ReadSupportScope, AdminMcpAccess.ReadReportsScope,
                 AdminMcpAccess.RunSmokeScope, AdminMcpAccess.CreateQaAccountScope,

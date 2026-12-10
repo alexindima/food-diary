@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5090,
-    "symbols": 5071,
+    "sourceFiles": 5098,
+    "symbols": 5079,
     "interfaceImplementationLinks": 232,
     "dependencyInjectionRegistrations": 83,
     "kinds": {
-      "class": 2607,
+      "class": 2610,
       "enum": 84,
       "interface": 452,
-      "record": 1769,
+      "record": 1774,
       "record class": 5,
       "record struct": 144,
       "struct": 1,
@@ -35,9 +35,9 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2165,
-      "Query": 329,
-      "QueryHandler": 241,
+      "Other": 2169,
+      "Query": 331,
+      "QueryHandler": 243,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
@@ -4678,6 +4678,13 @@
       "line": 16
     },
     {
+      "name": "GetAdminMcpInboxMessageQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/GetAdminMcpInboxMessage/GetAdminMcpInboxMessageQueryHandler.cs",
+      "line": 11
+    },
+    {
       "name": "GetAdminMcpOperationQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -4874,6 +4881,13 @@
       "line": 8
     },
     {
+      "name": "ListAdminMcpInboxMessagesQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/Queries/ListAdminMcpInboxMessages/ListAdminMcpInboxMessagesQueryHandler.cs",
+      "line": 11
+    },
+    {
       "name": "LookupAdminMcpUserQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -5049,6 +5063,27 @@
       "line": 2
     },
     {
+      "name": "AdminMcpInboxMessage",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminMcpInboxMessage.cs",
+      "line": 2
+    },
+    {
+      "name": "AdminMcpInboxMessagePage",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminMcpInboxMessagePage.cs",
+      "line": 2
+    },
+    {
+      "name": "AdminMcpInboxMessageSummary",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Models/AdminMcpInboxMessageSummary.cs",
+      "line": 2
+    },
+    {
       "name": "AdminMcpOperationKind",
       "kind": "enum",
       "role": "Other",
@@ -5119,6 +5154,13 @@
       "line": 6
     },
     {
+      "name": "GetAdminMcpInboxMessageQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Admin/Contracts/Queries/GetAdminMcpInboxMessage/GetAdminMcpInboxMessageQuery.cs",
+      "line": 6
+    },
+    {
       "name": "GetAdminMcpOperationQuery",
       "kind": "record",
       "role": "Query",
@@ -5145,6 +5187,13 @@
       "role": "Query",
       "path": "Modules/Admin/Contracts/Queries/GetAdminRegistrationStats/GetAdminRegistrationStatsQuery.cs",
       "line": 8
+    },
+    {
+      "name": "ListAdminMcpInboxMessagesQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Admin/Contracts/Queries/ListAdminMcpInboxMessages/ListAdminMcpInboxMessagesQuery.cs",
+      "line": 6
     },
     {
       "name": "LookupAdminMcpUserQuery",
@@ -21014,6 +21063,13 @@
       "role": "Other",
       "path": "Modules/McpIntegration/Presentation/Admin/AdminMcpTools.cs",
       "line": 27
+    },
+    {
+      "name": "AdminMcpTools",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/McpIntegration/Presentation/Admin/AdminMcpTools.Inbox.cs",
+      "line": 10
     },
     {
       "name": "DiaryEntryPluginTools",

@@ -21,6 +21,8 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
     : IClassFixture<AdminMcpStandaloneOAuthTests.StandaloneFactory> {
     private const string Callback = "http://127.0.0.1:38107/callback";
     private const string LookupTool = "find_user_by_email";
+    private const string ListInboxMessagesTool = "list_inbox_messages";
+    private const string GetInboxMessageTool = "get_inbox_message";
     private const string DiscoveryPath = "/.well-known/oauth-authorization-server";
     private const string JwksPath = "/.well-known/jwks";
     private static readonly Uri AdminOrigin = new("https://admin.fooddiary.club/");
@@ -93,8 +95,8 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
         using HttpResponseMessage listResponse = await oauth.SendAsync(list);
         JsonElement tools = await ReadMcpResultAsync(listResponse);
         Assert.Equal(new[] {
-                DiaryFeedbackTool, LookupTool, "get_account_support_summary", "get_admin_operation_status", "get_production_audit_status",
-                "get_qa_account_operation_status", "get_registration_conversion", "get_registration_stats", "prepare_manual_premium_extension",
+                DiaryFeedbackTool, LookupTool, "get_account_support_summary", "get_admin_operation_status", GetInboxMessageTool, "get_production_audit_status",
+                "get_qa_account_operation_status", "get_registration_conversion", "get_registration_stats", ListInboxMessagesTool, "prepare_manual_premium_extension",
                 "prepare_qa_account_creation", "prepare_user_deactivation", "run_dashboard_smoke_check",
             },
             tools.GetProperty("tools").EnumerateArray().Select(tool => tool.GetProperty("name").GetString()).Order(StringComparer.Ordinal), StringComparer.Ordinal);
@@ -122,6 +124,10 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
         Assert.DoesNotContain(limitedTools.GetProperty("tools").EnumerateArray(),
             tool => string.Equals(tool.GetProperty("name").GetString(), DiaryFeedbackTool, StringComparison.Ordinal));
         await AssertMissingToolResultAsync(oauth, limitedAccess, DiaryFeedbackTool, new { email = target.Email },
+            "This operation needs additional FoodDiary permission.");
+        await AssertMissingToolResultAsync(oauth, limitedAccess, ListInboxMessagesTool, new { },
+            "This operation needs additional FoodDiary permission.");
+        await AssertMissingToolResultAsync(oauth, limitedAccess, GetInboxMessageTool, new { messageId = Guid.NewGuid() },
             "This operation needs additional FoodDiary permission.");
         using HttpResponseMessage limitedReport = await SendMcpAsync(oauth, limitedAccess, "get_registration_conversion", new { }, AdminMcpAccess.ResourcePath);
         Assert.True((await ReadMcpResultAsync(limitedReport)).GetProperty("isError").GetBoolean());
