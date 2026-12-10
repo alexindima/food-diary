@@ -6,6 +6,7 @@
   <ItemGroup>
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="MimeKit.Core" />
   </ItemGroup>
 
   <ItemGroup>

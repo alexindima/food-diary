@@ -24,7 +24,7 @@ using ModelContextProtocol.Server;
 namespace FoodDiary.Modules.McpIntegration.Presentation.Admin;
 
 [McpServerToolType]
-public sealed class AdminMcpTools(ISender sender, IHttpContextAccessor http, AdminMcpLinks links) {
+public sealed partial class AdminMcpTools(ISender sender, IHttpContextAccessor http, AdminMcpLinks links) {
     private const string LookupTool = "find_user_by_email";
     private const string DeactivateTool = "prepare_user_deactivation";
     private const string PremiumTool = "prepare_manual_premium_extension";
@@ -160,6 +160,7 @@ public sealed class AdminMcpTools(ISender sender, IHttpContextAccessor http, Adm
         PremiumTool => AdminMcpAccess.WritePremiumScope,
         AccountSupportTool => AdminMcpAccess.ReadSupportScope,
         DiaryFeedbackTool => AdminMcpAccess.ReadFeedbackScope,
+        ListInboxMessagesTool or GetInboxMessageTool => AdminMcpAccess.ReadMailScope,
         RegistrationStatsTool or RegistrationConversionTool or AuditStatusTool => AdminMcpAccess.ReadReportsScope,
         DashboardSmokeTool => AdminMcpAccess.RunSmokeScope,
         PrepareQaAccountTool or QaAccountStatusTool => AdminMcpAccess.CreateQaAccountScope,

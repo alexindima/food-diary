@@ -286,8 +286,8 @@
         },
         {
           "path": "Directory.Packages.props",
-          "sha256": "5b9ef4a3a6e87fbbbfeb11869e916d898dc281d4a726ab3cc69a889c73315428",
-          "reviewReason": "Merged the reviewed FoodDiary plugin, OAuth consent branding and committed master fixes. Rebuilt indexes against the combined sources and reviewed module dependencies, API contracts, declared configuration and migration impact."
+          "sha256": "6aa59ef0c3656cd72b63564418e94892a801138526b3dad8b69bcaddbdd7ff01",
+          "reviewReason": "Admin Application directly references MimeKit.Core 5.0.0 to read HTML-only inbox mail as text. The catalog still discovers the package through the existing central version and project reference inputs. Locked restores passed for the solution and the Linux container target."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -305,10 +305,10 @@
           "reviewReason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace."
         }
       ],
-      "reason": "Merged the reviewed FoodDiary plugin, OAuth consent branding and committed master fixes. Rebuilt indexes against the combined sources and reviewed module dependencies, API contracts, declared configuration and migration impact.",
-      "baseRef": "origin/master",
-      "gitHead": "d77544f43ab181dbee0a03ccab39f8b44a46f3ce",
-      "reviewedAtUtc": "2026-12-08T17:22:33.4598454Z"
+      "reason": "Admin Application directly references MimeKit.Core 5.0.0 to read HTML-only inbox mail as text. The catalog still discovers the package through the existing central version and project reference inputs. Locked restores passed for the solution and the Linux container target.",
+      "baseRef": "HEAD",
+      "gitHead": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
+      "reviewedAtUtc": "2026-12-10T14:13:46.3447519Z"
     },
     {
       "pageId": "system.runtime-topology",
