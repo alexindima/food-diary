@@ -1,5 +1,7 @@
 """Regression tests for planned downtime and narrowly reviewed overlap."""
 
+from contextlib import redirect_stderr, redirect_stdout
+import io
 import json
 import tempfile
 import unittest
@@ -79,6 +81,33 @@ class MaintenanceTests(unittest.TestCase):
         self.host.abort()
         self.assertFalse(self.commands("start"), "Already running writers must not enter Compose's dependency startup.")
         self.assertEqual("complete", self.host.load()["phase"])
+
+    def test_plan_command_outputs_only_mode_after_recovering_maintenance(self):
+        self.host.plan("maintenance")
+        previous = self.host.load()
+        previous.update(phase="maintenance-enabling", maintenanceStartedAt=100)
+        self.host.save(previous)
+        self.host.environment["DEPLOY_API_CONTRACT_SHA"] = "d" * 40
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr), \
+                patch.object(deployment, "Deployment", return_value=self.host), \
+                patch.object(deployment.sys, "argv", ["blue_green.py", "plan"]):
+            self.assertEqual(0, deployment.main())
+        self.assertEqual("maintenance\n", stdout.getvalue(), "Shell mode selection must not contain recovery diagnostics.")
+        self.assertIn("Maintenance duration:", stderr.getvalue())
+        self.assertIn("Primary release reasons: api-contract-changed", stderr.getvalue())
+        self.assertEqual("planned", self.host.load()["phase"])
+        self.assertIn("api", self.host.services)
+
+    def test_failed_plan_command_emits_no_mode(self):
+        self.host.environment["DEPLOY_COMMIT_SHA"] = "invalid"
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr), \
+                patch.object(deployment, "Deployment", return_value=self.host), \
+                patch.object(deployment.sys, "argv", ["blue_green.py", "plan"]):
+            self.assertEqual(1, deployment.main())
+        self.assertEqual("", stdout.getvalue())
+        self.assertIn("Deployment handover failed:", stderr.getvalue())
 
     def test_missing_nginx_prepares_logs_without_starting_dependencies(self):
         self.host.services.remove("nginx")

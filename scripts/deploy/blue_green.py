@@ -5,6 +5,7 @@ The production entrypoint is deploy.yml; this module never applies migrations.
 """
 
 import argparse
+from contextlib import redirect_stdout
 from datetime import datetime, timezone
 from http.client import HTTPException
 from http.cookiejar import CookieJar
@@ -675,7 +676,11 @@ def main():
         elif arguments.command == "verify-ingress":
             deployment.verify_ingress()
         elif arguments.command == "plan":
-            print(deployment.plan(arguments.mode))
+            # The shell captures stdout as a mode token. Recovery may emit
+            # diagnostics, so keep all planner progress on stderr.
+            with redirect_stdout(sys.stderr):
+                mode = deployment.plan(arguments.mode)
+            print(mode)
             print("Primary release reasons: " + ", ".join(deployment.load()["reasons"]), file=sys.stderr)
         elif arguments.command == "begin-maintenance":
             deployment.begin_maintenance()
