@@ -286,8 +286,8 @@
         },
         {
           "path": "Directory.Packages.props",
-          "sha256": "6aa59ef0c3656cd72b63564418e94892a801138526b3dad8b69bcaddbdd7ff01",
-          "reviewReason": "Admin Application directly references MimeKit.Core 5.0.0 to read HTML-only inbox mail as text. The catalog still discovers the package through the existing central version and project reference inputs. Locked restores passed for the solution and the Linux container target."
+          "sha256": "011dba7c8053198258141aa55fe14f5f65d9cb42f2ebec1f9d043630ce1536ea",
+          "reviewReason": "Pin the patched Microsoft.Bcl.Cryptography version required by the existing authentication dependency graph. The repository catalog continues to describe the same inventory and boundaries."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -305,10 +305,10 @@
           "reviewReason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace."
         }
       ],
-      "reason": "Admin Application directly references MimeKit.Core 5.0.0 to read HTML-only inbox mail as text. The catalog still discovers the package through the existing central version and project reference inputs. Locked restores passed for the solution and the Linux container target.",
+      "reason": "Pin the patched Microsoft.Bcl.Cryptography version required by the existing authentication dependency graph. The repository catalog continues to describe the same inventory and boundaries.",
       "baseRef": "HEAD",
-      "gitHead": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
-      "reviewedAtUtc": "2026-12-10T14:13:46.3447519Z"
+      "gitHead": "bd8953ba7d5709d7d0f51fcb41c27ca5d8979259",
+      "reviewedAtUtc": "2026-12-10T14:57:22.7420458Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -1610,8 +1610,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "022181f07d8c31941b0ce8471f4f2e23b9ade69e5972587162eb45366adf1e65",
-          "reviewReason": "Reviewed final runtime projection after controller mapping repair. Existing transport delegation, cancellation/idempotency and journal privacy remain; no Compose, network, secret or host ownership changes. Inferred runtime signals still require operational evidence as documented."
+          "sha256": "b833cdc4ce4f54db2d30b1c2926d6b1d01d12b1059f3ec93f358fcb7e09455a2",
+          "reviewReason": "Refreshed source fingerprints for the Admin MCP inbox additions. Existing deployable hosts, workers, and integration boundaries are unchanged; the topology review procedure still applies."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1619,10 +1619,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Reviewed final runtime projection after controller mapping repair. Existing transport delegation, cancellation/idempotency and journal privacy remain; no Compose, network, secret or host ownership changes. Inferred runtime signals still require operational evidence as documented.",
-      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
-      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
-      "reviewedAtUtc": "2026-12-10T00:05:27.4123886Z"
+      "reason": "Refreshed source fingerprints for the Admin MCP inbox additions. Existing deployable hosts, workers, and integration boundaries are unchanged; the topology review procedure still applies.",
+      "baseRef": "HEAD",
+      "gitHead": "bd8953ba7d5709d7d0f51fcb41c27ca5d8979259",
+      "reviewedAtUtc": "2026-12-10T15:05:03.7833496Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1977,14 +1977,14 @@
         },
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "26db7d594c980e094c4bcdb97207f6a2f770884a1d3c203c2bcebfa666a03eb5",
-          "reviewReason": "Reviewed final catalog after moving request construction to existing AdminHttpMappings; discovery paths update only, query/context workflow still accurately describes source-owned navigation."
+          "sha256": "21f1223f0631d51a6c23eb951b5e540501e333f988d35dbe7cd6cdfb977ff627",
+          "reviewReason": "Regenerated project inventory for the Admin MCP mail reader and the explicit patched cryptography references. The query route, ranking behavior, and source lookup contract still match this page."
         }
       ],
-      "reason": "Reviewed final catalog after moving request construction to existing AdminHttpMappings; discovery paths update only, query/context workflow still accurately describes source-owned navigation.",
-      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
-      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
-      "reviewedAtUtc": "2026-12-10T00:05:24.9982266Z"
+      "reason": "Regenerated project inventory for the Admin MCP mail reader and the explicit patched cryptography references. The query route, ranking behavior, and source lookup contract still match this page.",
+      "baseRef": "HEAD",
+      "gitHead": "bd8953ba7d5709d7d0f51fcb41c27ca5d8979259",
+      "reviewedAtUtc": "2026-12-10T15:05:03.0658864Z"
     },
     {
       "pageId": "workflow.review-diff",
