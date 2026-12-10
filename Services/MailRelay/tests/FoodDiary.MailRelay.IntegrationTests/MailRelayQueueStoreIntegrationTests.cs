@@ -116,9 +116,15 @@ public sealed class MailRelayQueueStoreIntegrationTests(MailRelayEnvironmentFixt
 
         const string source = "source-message-id";
         RelayEmailMessageRequest replyRequest = request with {
-            To = ["customer@example.com"], IdempotencyKey = "manual-reply-test", Purpose = "admin_mail_reply",
-            FromAddress = "feedback@example.com", Subject = "Re: Feedback", TextBody = "Thanks", CorrelationId = source,
-            ReplyTo = null, AutoSubmitted = false,
+            To = ["customer@example.com"],
+            IdempotencyKey = "manual-reply-test",
+            Purpose = "admin_mail_reply",
+            FromAddress = "feedback@example.com",
+            Subject = "Re: Feedback",
+            TextBody = "Thanks",
+            CorrelationId = source,
+            ReplyTo = null,
+            AutoSubmitted = false,
         };
         Guid replyId = await store.EnqueueAsync(replyRequest, CancellationToken.None);
         Assert.Equal(replyId, await store.EnqueueAsync(replyRequest, CancellationToken.None));

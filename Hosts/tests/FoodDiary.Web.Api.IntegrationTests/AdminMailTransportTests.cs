@@ -24,10 +24,15 @@ public sealed class AdminMailTransportTests(TransportApiWebApplicationFactory fa
                 services.AddHttpClient("IMailInboxClient")
                     .ConfigurePrimaryHttpMessageHandler(() => new ReplyTestHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) {
                         Content = JsonContent.Create(new {
-                            id = messageId, messageId = "parent@example.test", fromAddress = "sender@example.test",
-                            toRecipients = new[] { "feedback@fooddiary.club" }, subject = "Original",
+                            id = messageId,
+                            messageId = "parent@example.test",
+                            fromAddress = "sender@example.test",
+                            toRecipients = new[] { "feedback@fooddiary.club" },
+                            subject = "Original",
                             rawMime = $"From: Sender <sender@example.test>\r\n{replyTo}Subject: Original\r\n\r\nMessage",
-                            category = "general", status = "received", receivedAtUtc = DateTimeOffset.UnixEpoch,
+                            category = "general",
+                            status = "received",
+                            receivedAtUtc = DateTimeOffset.UnixEpoch,
                         }),
                     })));
                 services.AddHttpClient("IMailRelayClient")

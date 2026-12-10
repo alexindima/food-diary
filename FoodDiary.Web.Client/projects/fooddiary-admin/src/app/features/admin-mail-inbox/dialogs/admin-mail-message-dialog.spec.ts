@@ -175,6 +175,34 @@ describe('mail message HTTP details', () => {
 
 describe('mail reply HTTP submission', () => {
     const url = mailUrl;
+    it('rejects a whitespace-only reply even when the form submits without the disabled send button', async () => {
+        const { fixture, requests } = renderMailOverHttp();
+        requests.expectOne({ method: 'GET', url }).flush({
+            ...message,
+            readAtUtc: message.receivedAtUtc,
+            replyAddress: { fromAddress: 'feedback@fooddiary.club', toAddress: 'reply@example.test' },
+        });
+        await settleDetailsAsync(fixture);
+        const host = fixture.nativeElement as HTMLElement;
+        requiredControl(host, 'fd-admin-mail-reply button', HTMLButtonElement).click();
+        fixture.detectChanges();
+        const composer = requiredControl(host, 'form', HTMLFormElement);
+        const textarea = requiredControl(composer, 'textarea', HTMLTextAreaElement);
+        textarea.value = ' \n ';
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+        expect(requiredControl(composer, 'button[type="submit"]', HTMLButtonElement).disabled).toBe(true);
+
+        composer.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await settleDetailsAsync(fixture);
+
+        requests.expectNone({ method: 'POST', url: `${url}/reply` });
+        expect(textarea.value).toBe(' \n ');
+        expect(composer.isConnected).toBe(true);
+        expect(host.querySelector('[role="status"]')).toBeNull();
+        requests.verify();
+    });
+
     it('keeps technical details out of the header and retries a reply with the same submission ID', async () => {
         const { fixture, requests } = renderMailOverHttp();
         requests.expectOne({ method: 'GET', url }).flush({
