@@ -803,8 +803,8 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/learning-promotions.json",
-          "sha256": "ee6ac180e6c667f3469463b47222b62377a1b29d0a756ea152d3f49a7a4fc2b7",
-          "reviewReason": "Reviewed the five appended cost-calibration observations from sealed Admin mail release task. They remain unapproved hypotheses with append-only hashes; no policy, calibration, experiment or guidance was activated. Existing controlled promotion workflow stays accurate."
+          "sha256": "0532692a5a8c4eb3508c4d7536b35216f56ccdd6d595cded3b1c2db07bef47ed",
+          "reviewReason": "Reviewed the appended sealed-task observation and candidate: it remains a reviewable cost-calibration hypothesis, with append-only hashes and no approval, application, policy or durable-memory change. The existing promotion and experiment boundaries remain accurate."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -842,10 +842,10 @@
           "reviewReason": "Reviewed the empty-check telemetry and orphan cost-estimate guards against the learning contracts. No observations are invented or silently promoted; original sealing, receipt hashes and candidate review remain required. Pure calibration and real empty-check retrospective regressions retain their assertions."
         }
       ],
-      "reason": "Reviewed the five appended cost-calibration observations from sealed Admin mail release task. They remain unapproved hypotheses with append-only hashes; no policy, calibration, experiment or guidance was activated. Existing controlled promotion workflow stays accurate.",
-      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
-      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
-      "reviewedAtUtc": "2026-12-10T00:40:26.2640732Z"
+      "reason": "Reviewed the appended sealed-task observation and candidate: it remains a reviewable cost-calibration hypothesis, with append-only hashes and no approval, application, policy or durable-memory change. The existing promotion and experiment boundaries remain accurate.",
+      "baseRef": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
+      "gitHead": "850163b5cd4df502db9462383c8a7ea284bc18e7",
+      "reviewedAtUtc": "2026-12-10T13:37:42.6621295Z"
     },
     {
       "pageId": "workflow-controlled-repair-loop",
@@ -1224,14 +1224,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "604f1ec144a4c1da032cd09102433894e72a43f9d10f063c2d3f9e4ddb869a95",
-          "reviewReason": "Reviewed the single task-finish instruction outcome for the Admin mail release. It records current guide fingerprints and completed score100 without editing AGENTS, policy or risk floors. Existing append-only evidence workflow is unchanged."
+          "sha256": "77cd526977b474495bad16aa607f06c85a3c5346c0609f042a4ea48edeab337d",
+          "reviewReason": "Reviewed the single appended instruction-outcome observation from the sealed deployment task. It binds existing instruction fingerprints and measured task outcome; no AGENTS, instruction experiment or governing requirement changed. The documented append-only observation workflow remains accurate."
         }
       ],
-      "reason": "Reviewed the single task-finish instruction outcome for the Admin mail release. It records current guide fingerprints and completed score100 without editing AGENTS, policy or risk floors. Existing append-only evidence workflow is unchanged.",
-      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
-      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
-      "reviewedAtUtc": "2026-12-10T00:40:25.2920854Z"
+      "reason": "Reviewed the single appended instruction-outcome observation from the sealed deployment task. It binds existing instruction fingerprints and measured task outcome; no AGENTS, instruction experiment or governing requirement changed. The documented append-only observation workflow remains accurate.",
+      "baseRef": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
+      "gitHead": "850163b5cd4df502db9462383c8a7ea284bc18e7",
+      "reviewedAtUtc": "2026-12-10T13:37:45.5707235Z"
     },
     {
       "pageId": "workflow-integration-scan",
@@ -1266,8 +1266,8 @@
         },
         {
           "path": ".llm-wiki/knowledge/eval-promotions.json",
-          "sha256": "c15b27953a4277894ed57599191137785ca307c2ee6fb1552defdc6cd2e8612d",
-          "reviewReason": "Reviewed the new unapproved eval observation for the completed Admin mail release: cost signals,46source paths and expected policy/check sets. No active eval case, approval or application changed; existing observed-to-approved-to-applied lifecycle remains accurate."
+          "sha256": "9992cfed6ce90bcdb8850e65a36b555da7f04d20c9828edf9d55cefd6c7eec57",
+          "reviewReason": "Reviewed the new observed eval candidate and its exact path/check expectations from the sealed retrospective. It has not been approved or applied, so the active eval suite and policy remain unchanged; the documented observation-versus-activation boundary still holds."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -1290,10 +1290,10 @@
           "reviewReason": "Reviewed changed evidence, review, CLI and test contracts. Canonicalization preserves real requirement/source/check drift detection and original payload integrity. Recovery validates original logs/command/checkout/fingerprints under an exclusive lease and preserves actual failure codes. UTF-8 and additive progress diagnostics do not promote silence or wrapper success into passing evidence; focused behavior, lease, canonical mapping and execution-result regressions passed."
         }
       ],
-      "reason": "Reviewed the new unapproved eval observation for the completed Admin mail release: cost signals,46source paths and expected policy/check sets. No active eval case, approval or application changed; existing observed-to-approved-to-applied lifecycle remains accurate.",
-      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
-      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
-      "reviewedAtUtc": "2026-12-10T00:40:24.3936564Z"
+      "reason": "Reviewed the new observed eval candidate and its exact path/check expectations from the sealed retrospective. It has not been approved or applied, so the active eval suite and policy remain unchanged; the documented observation-versus-activation boundary still holds.",
+      "baseRef": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
+      "gitHead": "850163b5cd4df502db9462383c8a7ea284bc18e7",
+      "reviewedAtUtc": "2026-12-10T13:37:41.1718778Z"
     },
     {
       "pageId": "workflow-model-routing",
@@ -1610,8 +1610,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "022181f07d8c31941b0ce8471f4f2e23b9ade69e5972587162eb45366adf1e65",
-          "reviewReason": "Reviewed final runtime projection after controller mapping repair. Existing transport delegation, cancellation/idempotency and journal privacy remain; no Compose, network, secret or host ownership changes. Inferred runtime signals still require operational evidence as documented."
+          "sha256": "e31be9a6d1edd8e284f27cd8ba09533071f0ff7bdd6bb86c9a05de05fbc92510",
+          "reviewReason": "Reviewed regenerated runtime topology against the new reconnect policy, shared hub filter and host wiring. This is an inventory update; scanner selection, behavior-signal scope, SQLite ownership and recovery behavior do not change. Actual controller, SignalR and pinned Linux checks verify the changed runtime behavior."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1619,10 +1619,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Reviewed final runtime projection after controller mapping repair. Existing transport delegation, cancellation/idempotency and journal privacy remain; no Compose, network, secret or host ownership changes. Inferred runtime signals still require operational evidence as documented.",
-      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
-      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
-      "reviewedAtUtc": "2026-12-10T00:05:27.4123886Z"
+      "reason": "Reviewed regenerated runtime topology against the new reconnect policy, shared hub filter and host wiring. This is an inventory update; scanner selection, behavior-signal scope, SQLite ownership and recovery behavior do not change. Actual controller, SignalR and pinned Linux checks verify the changed runtime behavior.",
+      "baseRef": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
+      "gitHead": "850163b5cd4df502db9462383c8a7ea284bc18e7",
+      "reviewedAtUtc": "2026-12-10T13:37:44.4222937Z"
     },
     {
       "pageId": "workflow-security-review",
