@@ -9,6 +9,7 @@ import type { CreateProductHttpRequest } from '../../src/app/shared/api/sdk/gene
 import { expect, readSessionCookie, test } from './owned-runtime';
 import { HTTP_CREATED, HTTP_NO_CONTENT, HTTP_OK, wireRecord, wireRecords, wireString } from './wire-values';
 
+const BROWSER_ACTION_TIMEOUT_MILLISECONDS = 15_000;
 const FILTER_DAY = 15;
 const ADJACENT_DAY = 16;
 const PDF_HEADER_BYTES = 5;
@@ -95,6 +96,7 @@ test('ordinary-user login, cookie refresh and reload reach the same owned profil
 });
 
 test('meal date filtering excludes the adjacent day and exports a real PDF', async ({ page, request, owned }) => {
+    page.setDefaultTimeout(BROWSER_ACTION_TIMEOUT_MILLISECONDS);
     // Keep the calendar in the fixture month as the real CI date advances.
     await page.clock.setFixedTime(new Date('2026-09-15T12:00:00Z'));
     const headers = owned.headers;
@@ -136,14 +138,9 @@ test('meal date filtering excludes the adjacent day and exports a real PDF', asy
         const dialog = page.getByRole('dialog');
         for (const label of ['Date from', 'Date to']) {
             await dialog.getByRole('combobox', { name: label, exact: true }).click();
-            const day = page.getByRole('gridcell', { name: 'September 15, 2026', exact: true });
-            for (let month = 0; month < 2 && (await day.count()) === 0; month++) {
-                const title = page.locator('fd-ui-calendar .fd-ui-calendar__title');
-                const oldTitle = await title.innerText();
-                await page.getByRole('button', { name: 'Previous month', exact: true }).click();
-                await expect(title).not.toHaveText(oldTitle);
-            }
-            await day.click();
+            const calendar = page.getByRole('dialog', { name: label, exact: true });
+            await expect(calendar).toBeVisible();
+            await calendar.getByRole('gridcell', { name: 'September 15, 2026', exact: true }).click();
         }
         const filtered = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/meals/overview', {
             timeout: 15_000,
