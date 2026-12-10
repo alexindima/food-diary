@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5094,
-    "symbols": 5075,
+    "sourceFiles": 5098,
+    "symbols": 5079,
     "interfaceImplementationLinks": 232,
     "dependencyInjectionRegistrations": 83,
     "kinds": {
-      "class": 2607,
+      "class": 2610,
       "enum": 84,
       "interface": 452,
-      "record": 1773,
+      "record": 1774,
       "record class": 5,
       "record struct": 144,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2165,
+      "Other": 2169,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
@@ -1388,6 +1388,13 @@
       "line": 18
     },
     {
+      "name": "DeploymentRealtimeHubFilter",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Presentation.Api/Filters/DeploymentRealtimeHubFilter.cs",
+      "line": 6
+    },
+    {
       "name": "EnableIdempotencyAttribute",
       "kind": "class",
       "role": "Other",
@@ -1666,6 +1673,27 @@
       "role": "Other",
       "path": "FoodDiary.Presentation.Api/Security/SecretComparison.cs",
       "line": 5
+    },
+    {
+      "name": "DeploymentRealtimeConnections",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Presentation.Api/Services/Deployment/DeploymentRealtimeConnections.cs",
+      "line": 6
+    },
+    {
+      "name": "DeploymentRealtimeDrainMiddleware",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Presentation.Api/Services/Deployment/DeploymentRealtimeDrainMiddleware.cs",
+      "line": 10
+    },
+    {
+      "name": "DeploymentRealtimeDrainState",
+      "kind": "record",
+      "role": "Other",
+      "path": "FoodDiary.Presentation.Api/Services/Deployment/DeploymentRealtimeDrainState.cs",
+      "line": 2
     },
     {
       "name": "UserIdProvider",
@@ -2659,14 +2687,14 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/ApiApplicationBuilderExtensions.cs",
-      "line": 20
+      "line": 21
     },
     {
       "name": "ApiAuthenticationServiceCollectionExtensions",
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/ApiAuthenticationServiceCollectionExtensions.cs",
-      "line": 24
+      "line": 26
     },
     {
       "name": "ApiAuthorizationMiddlewareResultHandler",
@@ -37306,7 +37334,7 @@
       "implementation": "ApiAuthorizationMiddlewareResultHandler",
       "lifetime": "Singleton",
       "path": "FoodDiary.Web.Api/Extensions/ApiAuthenticationServiceCollectionExtensions.cs",
-      "line": 79
+      "line": 86
     },
     {
       "service": "IIdempotencyStore",

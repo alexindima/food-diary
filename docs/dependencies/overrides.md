@@ -1,5 +1,19 @@
 # Temporary dependency constraints
 
+## NuGet Microsoft.Bcl.Cryptography minimum
+
+Reviewed on 2026-12-10. IdentityModel 8.23.0 and the available 8.25.0 parent
+release still request Microsoft.Bcl.Cryptography 10.0.2. The central version and explicit references at the existing consumption
+boundaries select the patched 10.0.16. This retains the master branch correction
+without enabling repository-wide transitive pinning. The prior version blocks ordinary
+restore with NU1903 for
+[GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg).
+
+Remove this pin when supported IdentityModel parents resolve a patched version
+without it. Verify the complete locked dependency graph and authentication tests
+before removing it. This package correction does not certify the separately
+installed .NET runtime or container base images.
+
 ## Mobile Capacitor CLI tar override
 
 Reviewed on 2026-12-04. The mobile workspace overrides `tar` to `8.1.2` only

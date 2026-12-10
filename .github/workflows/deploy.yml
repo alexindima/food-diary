@@ -229,6 +229,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ env.SOURCE_COMMIT_SHA }}
+          fetch-depth: 0
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -433,8 +434,6 @@ jobs:
           DEPLOY_API_CONTRACT_SHA=$(git rev-parse "${SOURCE_COMMIT_SHA}:Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots")
           [[ "$DEPLOY_API_CONTRACT_SHA" =~ ^[0-9a-f]{40}$ ]]
           DEPLOY_IMAGE_TAG="sha-${{ env.SOURCE_COMMIT_SHA }}"
-          python3 scripts/deploy/release_compatibility.py --source-sha "$SOURCE_COMMIT_SHA" \
-            --contract-sha "$DEPLOY_API_CONTRACT_SHA" --output "${RUNNER_TEMP}/overlap.json"
           API_IMAGE_REF="${{ env.IMAGE_PREFIX }}/api@${{ steps.images.outputs.api }}"
           TELEGRAM_BOT_IMAGE_REF="${{ env.IMAGE_PREFIX }}/telegram-bot@${{ steps.images.outputs.telegram_bot }}"
           INITIALIZER_IMAGE_REF="${{ env.IMAGE_PREFIX }}/initializer@${{ steps.images.outputs.initializer }}"
@@ -448,6 +447,18 @@ jobs:
           TECH_RADAR_IMAGE_REF="${{ env.IMAGE_PREFIX }}/tech-radar@${{ steps.images.outputs.tech_radar }}"
           SSH_CMD="ssh -T -i ~/.ssh/id_rsa -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 root@${{ env.SERVER_IP }}"
           SCP_CMD="scp -i ~/.ssh/id_rsa -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o ConnectTimeout=30"
+
+          # Read only the saved source fingerprints; never copy the host env.
+          $SSH_CMD "python3 -" > "${RUNNER_TEMP}/deploy-baseline.json" <<'BASELINE_EOF'
+          import json
+          from pathlib import Path
+          path = Path('/opt/fooddiary/.deploy-state.json')
+          state = json.loads(path.read_text()) if path.exists() else None
+          print(json.dumps({key: state[key] for key in ('sha', 'apiContractSha')} if state else None))
+          BASELINE_EOF
+          python3 scripts/deploy/release_compatibility.py --source-sha "$SOURCE_COMMIT_SHA" \
+            --contract-sha "$DEPLOY_API_CONTRACT_SHA" --baseline "${RUNNER_TEMP}/deploy-baseline.json" \
+            --output "${RUNNER_TEMP}/overlap.json"
 
           echo "${{ secrets.GITHUB_TOKEN }}" | $SSH_CMD "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
           $SSH_CMD "mkdir -p /opt/fooddiary/nginx/sites-enabled /opt/fooddiary/Services/MailInbox/FoodDiary.MailInbox.WebApi /opt/fooddiary/scripts/deploy /var/www/storybook.fooddiary.club /var/log/nginx"
@@ -577,36 +588,14 @@ jobs:
           # No initializer is allowed to mutate a database during this preflight.
           release_mode=$(python3 scripts/deploy/blue_green.py plan --mode "$DEPLOY_MODE")
           echo "Primary release mode: $release_mode"
+          auxiliary_phase=$(python3 scripts/deploy/blue_green.py auxiliary-phase)
+          case "$auxiliary_phase" in before-switch|after-primary) ;; *) echo 'Invalid auxiliary placement' >&2; exit 1;; esac
+          echo "Auxiliary deployment phase: $auxiliary_phase"
           backup_dir=/var/backups/fooddiary
           install -d -m 0700 "$backup_dir"
           backup_file="$backup_dir/predeploy-$(date -u +%Y%m%dT%H%M%SZ)-${DEPLOY_COMMIT_SHA}-main.dump"
-          if [ "$release_mode" = "maintenance" ]; then
-            python3 scripts/deploy/blue_green.py begin-maintenance
-            docker compose --profile backend --profile full stop --timeout 60 api api-green telegram-bot job-manager
-          fi
-          if ! (
-            umask 077
-            docker compose exec -T postgres sh -c 'exec pg_dump --format=custom --username "$POSTGRES_USER" "$POSTGRES_DB"' < /dev/null > "$backup_file" &&
-              test -s "$backup_file" &&
-              docker compose exec -T postgres pg_restore --list < "$backup_file" > /dev/null
-          ); then
-            echo "Pre-migration backup failed; handover recovery will preserve or restart existing writers."
-            exit 1
-          fi
-          echo "Verified pre-migration database backup: $backup_file"
-
-          # Unknown migrations require maintenance; reviewed online migrations run
-          # while the exact previous API remains available. No pending IDs is a no-op.
-          python3 scripts/deploy/blue_green.py migrate
-          python3 scripts/deploy/blue_green.py start-api
-          docker compose --profile full up -d --force-recreate --no-deps telegram-bot
-          docker compose --profile full up -d --force-recreate --no-deps job-manager
-
-          # Run each auxiliary chain to completion after the API is ready.
-          bash scripts/deploy/parallel_tasks.sh "$task_logs" 1 \
-            deploy_tech_radar deploy_mailrelay deploy_mailinbox deploy_bugtriage
-
-          # Publish assets before SSR can return HTML referencing the new image.
+          # Prepare immutable assets before maintenance, keeping old HTML/manifest active
+          # until the new API and SSR have passed their handover probes.
           # TemporaryDirectory removes only its own extraction; releases remain.
           id=$(docker create "$CLIENT_IMAGE_REF")
           python3 - "$id" "$CLIENT_IMAGE_REF" <<'PYTHON_EOF'
@@ -626,13 +615,11 @@ jobs:
                   source.mkdir()
                   subprocess.run(["docker", "cp", f"{container}:/usr/share/nginx/{image_path}/.", str(source)], check=True)
                   subprocess.run([
-                      "python3", "/opt/fooddiary/scripts/deploy/publish_frontend.py", "publish",
+                      "python3", "/opt/fooddiary/scripts/deploy/publish_frontend.py", "prepare",
                       "--source", str(source), "--root", f"/var/www/{site}",
                       "--release-id", release_id, *flags,
                   ], check=True)
           PYTHON_EOF
-
-          python3 scripts/deploy/blue_green.py start-ssr
 
           mkdir -p /var/www/storybook.fooddiary.club
           rm -rf /var/www/storybook.fooddiary.club/*
@@ -640,6 +627,35 @@ jobs:
           chmod -R a+rX /var/www/storybook.fooddiary.club
           docker rm "$id"
           id=""
+
+          if [ "$release_mode" = "maintenance" ]; then
+            python3 scripts/deploy/blue_green.py begin-maintenance
+            docker compose --profile backend --profile full stop --timeout 60 api api-green telegram-bot job-manager
+          fi
+          if ! (
+            umask 077
+            docker compose exec -T postgres sh -c 'exec pg_dump --format=custom --username "$POSTGRES_USER" "$POSTGRES_DB"' < /dev/null > "$backup_file" &&
+              test -s "$backup_file" &&
+              docker compose exec -T postgres pg_restore --list < "$backup_file" > /dev/null
+          ); then
+            echo "Pre-migration backup failed; handover recovery will preserve or restart existing writers."
+            exit 1
+          fi
+          echo "Verified pre-migration database backup: $backup_file"
+
+          # Unknown migrations require maintenance; reviewed online migrations run
+          # while the exact previous API remains available. No pending IDs is a no-op.
+          python3 scripts/deploy/blue_green.py migrate
+          python3 scripts/deploy/blue_green.py start-api
+
+          # Changed implementations retain their dependency barrier. Identical
+          # implementations can finish after primary traffic is restored.
+          if [ "$auxiliary_phase" = "before-switch" ]; then
+            bash scripts/deploy/parallel_tasks.sh "$task_logs" 1 \
+              deploy_tech_radar deploy_mailrelay deploy_mailinbox deploy_bugtriage
+          fi
+
+          python3 scripts/deploy/blue_green.py start-ssr
 
           # The hardened container drops DAC_OVERRIDE. Keep existing host log
           # files owned by root so nginx can open them after every recreate.
@@ -693,6 +709,18 @@ jobs:
 
           # Retire the old slots only after public origin/proxy checks pass.
           python3 scripts/deploy/blue_green.py finish
+
+          release_id="sha256-${CLIENT_IMAGE_REF##*@sha256:}"
+          python3 scripts/deploy/publish_frontend.py activate --root /var/www/fooddiary.club \
+            --release-id "$release_id" --require-ngsw
+          python3 scripts/deploy/publish_frontend.py activate --root /var/www/admin.fooddiary.club \
+            --release-id "$release_id"
+          docker compose --profile full up -d --force-recreate --no-deps telegram-bot
+          docker compose --profile full up -d --force-recreate --no-deps job-manager
+          if [ "$auxiliary_phase" = "after-primary" ]; then
+            bash scripts/deploy/parallel_tasks.sh "$task_logs" 1 \
+              deploy_tech_radar deploy_mailrelay deploy_mailinbox deploy_bugtriage
+          fi
 
           for site_root in /var/www/fooddiary.club /var/www/admin.fooddiary.club; do
             python3 scripts/deploy/publish_frontend.py prune --root "$site_root" ||

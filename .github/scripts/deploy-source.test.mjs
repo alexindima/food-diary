@@ -124,7 +124,7 @@ test("database readiness runs before server uploads and writer shutdown", () => 
     assert.ok(deployment < workflow.indexOf("stop --timeout 60 api api-green telegram-bot job-manager"));
 });
 
-test("server serializes Compose and runs auxiliary chains between API readiness and asset publication", () => {
+test("server serializes Compose and places auxiliary chains around the verified primary handover", () => {
     const remote = workflow.split("<< 'SCRIPT_EOF'\n")[1].split("          SCRIPT_EOF")[0];
     assert.ok(workflow.indexOf("$SCP_CMD scripts/deploy/parallel_tasks.sh") < workflow.indexOf("bash /tmp/deploy.sh"));
     assert.match(remote, /^          export COMPOSE_PARALLEL_LIMIT=1$/mu);
@@ -134,13 +134,18 @@ test("server serializes Compose and runs auxiliary chains between API readiness 
     assert.equal([...remote.matchAll(/trap - EXIT/gu)].length, 1);
     const primary = remote.slice(remote.indexOf("backup_dir=/var/backups/fooddiary"));
     const positions = [
+        'publish_frontend.py", "prepare"',
         "blue_green.py begin-maintenance", "stop --timeout 60 api api-green telegram-bot job-manager",
         "pg_dump --format=custom", "pg_restore --list", "blue_green.py migrate", "blue_green.py start-api",
-        'bash scripts/deploy/parallel_tasks.sh "$task_logs" 1', 'publish_frontend.py", "publish"',
+        'bash scripts/deploy/parallel_tasks.sh "$task_logs" 1',
         "blue_green.py start-ssr", "blue_green.py switch", "blue_green.py finish",
     ].map(value => primary.indexOf(value));
     assert.ok(positions.every(value => value >= 0));
     assert.deepEqual(positions, [...positions].sort((left, right) => left - right));
+    assert.ok(primary.indexOf('if [ "$auxiliary_phase" = "before-switch" ]') < primary.indexOf("blue_green.py start-ssr"));
+    assert.ok(primary.indexOf('if [ "$auxiliary_phase" = "after-primary" ]') > primary.indexOf("blue_green.py finish"));
+    assert.ok(primary.indexOf("publish_frontend.py activate") > primary.indexOf("blue_green.py finish"));
+    assert.ok(primary.lastIndexOf('bash scripts/deploy/parallel_tasks.sh "$task_logs" 1') > primary.indexOf("blue_green.py finish"));
 });
 
 test("handover preserves signed receipts and uses explicit migration/rollback barriers", async () => {

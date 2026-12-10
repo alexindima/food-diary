@@ -26,6 +26,22 @@ class CompatibilityTests(unittest.TestCase):
         return compatibility.attest(self.root, {"schemaVersion": 1, "transitions": entries if entries is not None else [self.entry]},
                                     "a" * 40, contract)
 
+    def test_backward_compatibility_requires_exact_complete_report(self):
+        baseline = {"sha": "b" * 40, "apiContractSha": "c" * 40}
+        report = {"baseRef": baseline["sha"], "snapshotPath": compatibility.SNAPSHOTS + "/openapi-full-contract.json",
+                  "payloadSnapshotPath": compatibility.SNAPSHOTS + "/payload-contract-snapshots.json",
+                  "breakingCount": 0, "behavioralRestrictionCount": 0, "behavioralCompatibility": {"status": "compatible"}}
+        evidence = compatibility.compatibility_evidence(baseline, report, False)
+        self.assertTrue(evidence["backwardCompatible"])
+        self.assertTrue(evidence["auxiliaryUnchanged"])
+        for field in ("breakingCount", "behavioralRestrictionCount"):
+            restricted = {**report, field: 1}
+            self.assertFalse(compatibility.compatibility_evidence(baseline, restricted, True)["backwardCompatible"])
+        with self.assertRaisesRegex(ValueError, "baseline"):
+            compatibility.compatibility_evidence(baseline, {**report, "baseRef": "e" * 40}, False)
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            compatibility.compatibility_evidence(baseline, {**report, "breakingCount": None}, False)
+
     def test_no_approvals_grants_no_exception(self):
         self.assertEqual([], self.attest([])["transitions"])
 

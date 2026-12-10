@@ -95,6 +95,8 @@ test('ordinary-user login, cookie refresh and reload reach the same owned profil
 });
 
 test('meal date filtering excludes the adjacent day and exports a real PDF', async ({ page, request, owned }) => {
+    // Keep the calendar in the fixture month as the real CI date advances.
+    await page.clock.setFixedTime(new Date('2026-09-15T12:00:00Z'));
     const headers = owned.headers;
     const marker = `Owned calendar ${randomUUID()}`;
     const ids: string[] = [];

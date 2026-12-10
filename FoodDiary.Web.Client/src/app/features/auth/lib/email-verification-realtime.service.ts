@@ -4,6 +4,7 @@ import type { HubConnection } from '@microsoft/signalr';
 import { environment } from '../../../../environments/environment';
 import type { AuthService } from '../../../services/auth.service';
 import { buildRealtimeHubUrl } from '../../../shared/lib/realtime-hub-url.utils';
+import { realtimeReconnectPolicy } from '../../../shared/realtime/reconnect-policy';
 
 export function toEmailVerificationHubUrl(authBaseUrl: string): string {
     return buildRealtimeHubUrl(authBaseUrl, '/hubs/email-verification');
@@ -39,7 +40,7 @@ export class EmailVerificationRealtimeService {
                     accessTokenFactory: () => authService.getToken() ?? '',
                     headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 })
-                .withAutomaticReconnect()
+                .withAutomaticReconnect(realtimeReconnectPolicy)
                 .configureLogging(LogLevel.Warning)
                 .build();
             this.connection = connection;

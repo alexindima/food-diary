@@ -1,23 +1,25 @@
+using System.Text;
+using FoodDiary.Authentication.Contracts.Options;
+using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
+using FoodDiary.Modules.Identity.Presentation.Security;
+using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Presentation.Api.Features.Version;
+using FoodDiary.Presentation.Api.Filters;
+using FoodDiary.Presentation.Api.Security;
+using FoodDiary.Presentation.Api.Services.Deployment;
+using FoodDiary.Web.Api.Build;
+using FoodDiary.Web.Api.Extensions.Filters;
+using FoodDiary.Web.Api.Options;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.RateLimiting;
-using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
-using FoodDiary.Authentication.Contracts.Options;
-using System.Text;
-using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Presentation.Api.Features.Version;
-using FoodDiary.Presentation.Api.Security;
-using FoodDiary.Web.Api.Build;
-using FoodDiary.Web.Api.Options;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 using Microsoft.IdentityModel.Tokens;
-using FoodDiary.Modules.Identity.Presentation.Security;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.SignalR;
-using FoodDiary.Web.Api.Extensions.Filters;
 using StackExchange.Redis;
 
 namespace FoodDiary.Web.Api.Extensions;
@@ -25,8 +27,13 @@ namespace FoodDiary.Web.Api.Extensions;
 public static class ApiAuthenticationServiceCollectionExtensions {
     extension(IServiceCollection services) {
         internal IServiceCollection AddApiAuthentication(IConfiguration configuration) {
+            services.AddSingleton<DeploymentRealtimeConnections>();
+            services.AddSingleton<DeploymentRealtimeHubFilter>();
             services.AddSingleton<SessionSecurityHubFilter>();
-            ISignalRServerBuilder signalR = services.AddSignalR(options => options.AddFilter<SessionSecurityHubFilter>());
+            ISignalRServerBuilder signalR = services.AddSignalR(options => {
+                options.AddFilter<DeploymentRealtimeHubFilter>();
+                options.AddFilter<SessionSecurityHubFilter>();
+            });
             string? redisConnectionString = configuration.GetConnectionString("Redis");
             if (!string.IsNullOrWhiteSpace(redisConnectionString)) {
                 signalR.AddStackExchangeRedis(redisConnectionString, options => {

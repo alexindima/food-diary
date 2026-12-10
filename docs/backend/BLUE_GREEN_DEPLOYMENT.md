@@ -29,7 +29,8 @@ run to completion and verify application health for the selected release.
 Preflight queries the pinned candidate Initializer with `list` and the live
 PostgreSQL `__EFMigrationsHistory` in read-only mode. Exact matching ID sets allow
 overlap after the first managed deployment with an unchanged API contract
-fingerprint. Pending IDs or a changed contract select maintenance unless the
+fingerprint or a source-attested backward-compatible contract comparison.
+Pending IDs and changed auxiliary implementations select maintenance unless the
 exact transition has the reviewed approval described below. Unknown database IDs, changing history, unavailable dependencies,
 unexpected active slots or inconsistent state block deployment before mutation.
 
@@ -43,11 +44,14 @@ breaking APIs for old clients; selecting maintenance does not update old tabs.
 All images retain same-source signed-digest verification. CI computes the Git
 tree identity of the complete API integration snapshot directory, including
 `openapi-full-contract.json`, payload/error and focused behavior contracts. A
-changed or unknown fingerprint selects maintenance even for additive changes,
-unless the exact transition has an explicit bidirectional compatibility review.
-This conservative first version avoids publishing a new frontend against an old
-API with missing endpoints, and preserves rollback when both wire contracts agree.
-Snapshot equality still requires semantic backwards-compatibility review; it is
+changed fingerprint can overlap without pending migrations when the canonical
+API comparison reports zero breaking changes and zero behavioral restrictions.
+The runner reads only the deployed SHA and contract fingerprint, verifies them
+against Git, and attests the result from a clean authorized source checkout.
+The host rejects a changed baseline instead of using stale evidence.
+An unknown or incompatible comparison retains maintenance. New static HTML
+activates only after the candidate API and SSR pass the actual proxy checks.
+Contract comparison still requires semantic backwards-compatibility review; it is
 not proof about authentication, cache or job behavior. Component builds are not skipped.
 
 ## Slots and publication
@@ -63,13 +67,29 @@ No new public listener is added.
 
 The controller verifies the 503 through the real proxy and drains preceding
 Nginx workers before the workflow stops writers. Existing requests can finish
-within the existing bounded drain; long-lived sockets eventually reconnect.
+within the existing bounded drain. Before waiting, the controller requests
+reconnect-permitted closure of the previous API's real-time connections through
+its private deployment control. This avoids waiting 210 seconds for an idle hub.
+An older API without that control retains the existing bounded drain.
 After candidate readiness and SSR warmup, the ordinary verified switch removes
 maintenance. The private plan records `reasons`, `pendingMigrations`,
 `maintenanceStartedAt`, `maintenanceEndedAt` and `maintenanceDurationSeconds`.
 Reasons and the measured interval are emitted in Actions logs. The interval
 includes enabling/draining maintenance through a successful proxy verification,
 not an inferred exact duration of all client failures.
+
+The real-time control runs before forwarded-header processing. It accepts only
+host-local POSTs (raw loopback or an explicitly configured private Docker host
+gateway), a local Host and an exact current-source header. Browser Origins and
+all forwarding headers are rejected. It reports source/state/counts only.
+`RequestClose` permits reconnect; security-driven terminal hub closes remain
+unchanged. Pre-migration recovery resumes hub admission before restoring ingress.
+All three browser hub clients keep capped retries through a long maintenance
+window; logout still stops their connections.
+
+An empty verified pending-migration inventory skips the initializer update.
+The backup and maintenance-readiness checks still run, and the migration/recovery
+phase barriers remain enforced.
 
 Backup failure before migration restarts previously running writers, waits for
 their readiness, then restores routing. After a migration attempt, failures keep
@@ -84,8 +104,9 @@ An absent or ambiguous container identity stops automatic recovery.
 ### Reviewed overlap exceptions
 
 `scripts/deploy/overlap-approvals.json` is empty by default. A reviewed exception
-can permit online migration and/or a changed contract; this does not infer
-compatibility from SQL keywords, additive schema fields or HTTP response shapes.
+can permit online migration, changed auxiliary implementations and/or a changed
+contract outside the automatic path. SQL safety is never inferred from keywords
+or API compatibility results.
 Add an entry with these fields:
 
 ```json
@@ -99,7 +120,7 @@ Add an entry with these fields:
 ```
 
 The review must establish compatibility of old/new API, workers and frontend,
-including frontend publication before the API switch, rollback to the old API
+including staged frontend assets, activation after the verified API switch, rollback to the old API
 against the migrated database, and partial migration failure. Prefer bounded,
 transactional data-only updates or reviewed expand migrations; destructive
 changes continue to require maintenance. An empty `migrations` object permits
@@ -136,8 +157,15 @@ Private host overrides must apply shared API environment and host aliases to
 both `api` and `api-green`; API-only overrides deliberately fail this check.
 
 `scripts/deploy/blue_green.py` warms and checks the candidate API's exact SHA/tag,
-then the workflow runs its auxiliary tasks one at a time. Existing atomic
-static publication runs before candidate SSR starts. SSR health and `/explore`
+then changed auxiliary implementations run one at a time before candidate SSR.
+When auxiliary source/build inputs are unchanged against the exact baseline,
+their restarts run after primary completion. Bot and JobManager recreation also
+follow primary completion. Every auxiliary failure still fails the overall run;
+a failure after primary completion leaves the verified new primary serving.
+Assets are staged and retained before entering maintenance, with current HTML
+and service-worker manifests unchanged. After primary completion, explicit
+activation atomically switches the two sites to their validated staged releases.
+SSR health and `/explore`
 warmup must pass before Nginx can route requests to it.
 The `/explore` cold render has a separate 30-second request timeout and a
 90-second retry window for timeouts and non-200 responses, both at SSR startup
@@ -192,7 +220,8 @@ No new capability or writer restart is needed for a running proxy.
 
 Nginx configuration is checked before reload. Handover preserves old SignalR
 slot cookies for 30 seconds, then maps stale cookies to the current slot. Old
-workers drain for 210 seconds; the controller's 215-second wait and subsequent
+workers retain their 210-second shutdown budget; the controller first requests
+closure of old-slot hubs after affinity grace, then waits up to 215 seconds and gives the application a subsequent
 60-second application stop bound retirement. Existing upgraded sockets can
 reconnect after their drain deadline. This is not durable message replay.
 
@@ -214,7 +243,7 @@ HTTPS before retrying Deploy.
 Overlap requires at least 256 MiB available RAM and 768 MiB available RAM plus
 free swap before each candidate startup. These are admission thresholds, not a
 guarantee about peak memory. API startup is serialized against initializers; SSR
-startup follows API readiness and auxiliary completion. Measure swap, request
+startup follows API readiness and any changed auxiliary prerequisite. Measure swap, request
 latency and peak RSS on the first authorized deployment before tuning thresholds.
 
 Private `.deploy-plan.json` records the in-flight phase and owned candidate

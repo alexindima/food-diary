@@ -55,6 +55,8 @@ class Host(deployment.Deployment):
         self.nginx_failure = False
         self.proxy_failure = False
         self.active_port = 5000
+        self.realtime_supported = False
+        self.realtime_draining = False
         self.worker_snapshots = deque()
         self.ingress_listeners = ""
         self.nginx_pids = (2000, 2001)
@@ -119,6 +121,12 @@ class Host(deployment.Deployment):
         self.events.append(("http", url))
         port = int(url.split(":")[2].split("/")[0])
         port = self.active_port if port == deployment.PROBE_PORT else port
+        if "/internal/deployment/realtime/" in url:
+            if not self.realtime_supported:
+                return 404, ""
+            self.assert_realtime_source = (headers or {}).get("X-FoodDiary-Deployment-Sha")
+            self.realtime_draining = url.endswith("/drain")
+            return 200, json.dumps({"commitSha": self.versions.get(port, ""), "draining": self.realtime_draining})
         if url.endswith("/internal/version"):
             sha = self.versions.get(port, "")
             return 200, json.dumps({"commitSha": sha, "imageTag": "sha-" + sha})

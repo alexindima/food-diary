@@ -22,30 +22,30 @@
           "reviewReason": "The backend module map now includes the MCP transport module in the main API. The index already directs readers to the owning map and its application boundaries remain accurate."
         },
         {
+          "path": "docs/README.md",
+          "sha256": "f6df1ef4a2fd36aa6ba151e6f7526f69991203b05083f1339ab11b8285731e97",
+          "reviewReason": "Reviewed docs/README.md addition and index routing: the new deployment runbook is canonical operational documentation; modular monolith, hosts and discovery entrypoints remain accurate."
+        },
+        {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
           "sha256": "4c88657f30d20a3b98c73d9d8d81ff59694d7fca304edd6a555922913f9fe9be",
           "reviewReason": "Read navigation and updated baseline: bounded numeric Telegram loop summaries reuse Loki, with a dedicated dashboard and intake/failure alerts; original monitoring, tracing-off decision and safe logging constraints remain accurate."
         },
         {
           "path": "docs/backend/PRODUCTION_RUNTIME_DIAGNOSTICS.md",
-          "sha256": "3660f3aa3e5e62682e1ccd8503dcfde13af1b8b0bb856fabba0987bfc999da31",
-          "reviewReason": "Verified the production diagnostics runbook against the Nginx rotation fix, PostgreSQL primary log attribution and opt-in MailRelay event recorder. The existing index link still points to the authoritative runbook."
+          "sha256": "f737a601e899c95a6a10319a6982fa637cb115e70b40d6a0f556bed0fe020dbf",
+          "reviewReason": "Reviewed deployment docs and current controller, workflow, middleware and reconnect tests: exact-baseline migration-free overlap, selective reconnectable hub drain, unchanged auxiliary deferral and post-primary frontend activation preserve existing rollback, privacy and long HTTP protections."
         },
         {
           "path": "docs/frontend/FRONTEND_OBSERVABILITY_BASELINE.md",
           "sha256": "237282689f12f8aacd68690871d47fedf5bdac98f2d5672136f8850ecc614c06",
           "reviewReason": "Reviewed index navigation against the current observability baselines: linked documents now describe bounded host probes, current rules, frontend parsing and disabled traces; no navigation or architecture claim changed."
-        },
-        {
-          "path": "docs/README.md",
-          "sha256": "f6df1ef4a2fd36aa6ba151e6f7526f69991203b05083f1339ab11b8285731e97",
-          "reviewReason": "Reviewed docs/README.md addition and index routing: the new deployment runbook is canonical operational documentation; modular monolith, hosts and discovery entrypoints remain accurate."
         }
       ],
-      "reason": "Verified the production diagnostics runbook against the Nginx rotation fix, PostgreSQL primary log attribution and opt-in MailRelay event recorder. The existing index link still points to the authoritative runbook.",
-      "baseRef": "HEAD",
-      "gitHead": "4faf9c9896dd353810bcd208ad52aef1c32b410e",
-      "reviewedAtUtc": "2026-12-06T08:45:40.0517367Z"
+      "reason": "Reviewed deployment docs and current controller, workflow, middleware and reconnect tests: exact-baseline migration-free overlap, selective reconnectable hub drain, unchanged auxiliary deferral and post-primary frontend activation preserve existing rollback, privacy and long HTTP protections.",
+      "baseRef": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
+      "gitHead": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
+      "reviewedAtUtc": "2026-12-10T12:13:58.3171251Z"
     },
     {
       "pageId": "module.frontend",
@@ -287,7 +287,7 @@
         {
           "path": "Directory.Packages.props",
           "sha256": "011dba7c8053198258141aa55fe14f5f65d9cb42f2ebec1f9d043630ce1536ea",
-          "reviewReason": "Pin the patched Microsoft.Bcl.Cryptography version required by the existing authentication dependency graph. The repository catalog continues to describe the same inventory and boundaries."
+          "reviewReason": "Reviewed the combined dependency declarations: retain master explicit Microsoft.Bcl.Cryptography references and version 10.0.16, without duplicate central entries or global transitive pinning. Existing project inventory and ownership remain accurate; dependency locks match master."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -305,10 +305,10 @@
           "reviewReason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace."
         }
       ],
-      "reason": "Pin the patched Microsoft.Bcl.Cryptography version required by the existing authentication dependency graph. The repository catalog continues to describe the same inventory and boundaries.",
-      "baseRef": "HEAD",
-      "gitHead": "bd8953ba7d5709d7d0f51fcb41c27ca5d8979259",
-      "reviewedAtUtc": "2026-12-10T14:57:22.7420458Z"
+      "reason": "Reviewed the combined dependency declarations: retain master explicit Microsoft.Bcl.Cryptography references and version 10.0.16, without duplicate central entries or global transitive pinning. Existing project inventory and ownership remain accurate; dependency locks match master.",
+      "baseRef": "origin/master",
+      "gitHead": "ef9b4cdcc34568669ba4db981897b5e80287b5a3",
+      "reviewedAtUtc": "2026-12-10T19:41:24.3217627Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -803,8 +803,8 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/learning-promotions.json",
-          "sha256": "ee6ac180e6c667f3469463b47222b62377a1b29d0a756ea152d3f49a7a4fc2b7",
-          "reviewReason": "Reviewed the five appended cost-calibration observations from sealed Admin mail release task. They remain unapproved hypotheses with append-only hashes; no policy, calibration, experiment or guidance was activated. Existing controlled promotion workflow stays accurate."
+          "sha256": "0532692a5a8c4eb3508c4d7536b35216f56ccdd6d595cded3b1c2db07bef47ed",
+          "reviewReason": "Reviewed the appended sealed-task observation and candidate: it remains a reviewable cost-calibration hypothesis, with append-only hashes and no approval, application, policy or durable-memory change. The existing promotion and experiment boundaries remain accurate."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -842,10 +842,10 @@
           "reviewReason": "Reviewed the empty-check telemetry and orphan cost-estimate guards against the learning contracts. No observations are invented or silently promoted; original sealing, receipt hashes and candidate review remain required. Pure calibration and real empty-check retrospective regressions retain their assertions."
         }
       ],
-      "reason": "Reviewed the five appended cost-calibration observations from sealed Admin mail release task. They remain unapproved hypotheses with append-only hashes; no policy, calibration, experiment or guidance was activated. Existing controlled promotion workflow stays accurate.",
-      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
-      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
-      "reviewedAtUtc": "2026-12-10T00:40:26.2640732Z"
+      "reason": "Reviewed the appended sealed-task observation and candidate: it remains a reviewable cost-calibration hypothesis, with append-only hashes and no approval, application, policy or durable-memory change. The existing promotion and experiment boundaries remain accurate.",
+      "baseRef": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
+      "gitHead": "850163b5cd4df502db9462383c8a7ea284bc18e7",
+      "reviewedAtUtc": "2026-12-10T13:37:42.6621295Z"
     },
     {
       "pageId": "workflow-controlled-repair-loop",
@@ -1224,14 +1224,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "604f1ec144a4c1da032cd09102433894e72a43f9d10f063c2d3f9e4ddb869a95",
-          "reviewReason": "Reviewed the single task-finish instruction outcome for the Admin mail release. It records current guide fingerprints and completed score100 without editing AGENTS, policy or risk floors. Existing append-only evidence workflow is unchanged."
+          "sha256": "77cd526977b474495bad16aa607f06c85a3c5346c0609f042a4ea48edeab337d",
+          "reviewReason": "Reviewed the single appended instruction-outcome observation from the sealed deployment task. It binds existing instruction fingerprints and measured task outcome; no AGENTS, instruction experiment or governing requirement changed. The documented append-only observation workflow remains accurate."
         }
       ],
-      "reason": "Reviewed the single task-finish instruction outcome for the Admin mail release. It records current guide fingerprints and completed score100 without editing AGENTS, policy or risk floors. Existing append-only evidence workflow is unchanged.",
-      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
-      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
-      "reviewedAtUtc": "2026-12-10T00:40:25.2920854Z"
+      "reason": "Reviewed the single appended instruction-outcome observation from the sealed deployment task. It binds existing instruction fingerprints and measured task outcome; no AGENTS, instruction experiment or governing requirement changed. The documented append-only observation workflow remains accurate.",
+      "baseRef": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
+      "gitHead": "850163b5cd4df502db9462383c8a7ea284bc18e7",
+      "reviewedAtUtc": "2026-12-10T13:37:45.5707235Z"
     },
     {
       "pageId": "workflow-integration-scan",
@@ -1266,8 +1266,8 @@
         },
         {
           "path": ".llm-wiki/knowledge/eval-promotions.json",
-          "sha256": "c15b27953a4277894ed57599191137785ca307c2ee6fb1552defdc6cd2e8612d",
-          "reviewReason": "Reviewed the new unapproved eval observation for the completed Admin mail release: cost signals,46source paths and expected policy/check sets. No active eval case, approval or application changed; existing observed-to-approved-to-applied lifecycle remains accurate."
+          "sha256": "9992cfed6ce90bcdb8850e65a36b555da7f04d20c9828edf9d55cefd6c7eec57",
+          "reviewReason": "Reviewed the new observed eval candidate and its exact path/check expectations from the sealed retrospective. It has not been approved or applied, so the active eval suite and policy remain unchanged; the documented observation-versus-activation boundary still holds."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -1290,10 +1290,10 @@
           "reviewReason": "Reviewed changed evidence, review, CLI and test contracts. Canonicalization preserves real requirement/source/check drift detection and original payload integrity. Recovery validates original logs/command/checkout/fingerprints under an exclusive lease and preserves actual failure codes. UTF-8 and additive progress diagnostics do not promote silence or wrapper success into passing evidence; focused behavior, lease, canonical mapping and execution-result regressions passed."
         }
       ],
-      "reason": "Reviewed the new unapproved eval observation for the completed Admin mail release: cost signals,46source paths and expected policy/check sets. No active eval case, approval or application changed; existing observed-to-approved-to-applied lifecycle remains accurate.",
-      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
-      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
-      "reviewedAtUtc": "2026-12-10T00:40:24.3936564Z"
+      "reason": "Reviewed the new observed eval candidate and its exact path/check expectations from the sealed retrospective. It has not been approved or applied, so the active eval suite and policy remain unchanged; the documented observation-versus-activation boundary still holds.",
+      "baseRef": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
+      "gitHead": "850163b5cd4df502db9462383c8a7ea284bc18e7",
+      "reviewedAtUtc": "2026-12-10T13:37:41.1718778Z"
     },
     {
       "pageId": "workflow-model-routing",
@@ -1610,8 +1610,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "b833cdc4ce4f54db2d30b1c2926d6b1d01d12b1059f3ec93f358fcb7e09455a2",
-          "reviewReason": "Refreshed source fingerprints for the Admin MCP inbox additions. Existing deployable hosts, workers, and integration boundaries are unchanged; the topology review procedure still applies."
+          "sha256": "eb94b0651c3a5b9414ba5342dd1927c7f4b693650ddd079b7e6f1a5282aac118",
+          "reviewReason": "Reviewed the regenerated combined topology against master: four private deployment transport primitives change only source freshness; the inventory remains unchanged. Existing runtime guidance continues to require owning implementation and shutdown/readiness evidence. Admin inbox additions and their existing review are preserved."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1619,10 +1619,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Refreshed source fingerprints for the Admin MCP inbox additions. Existing deployable hosts, workers, and integration boundaries are unchanged; the topology review procedure still applies.",
-      "baseRef": "HEAD",
-      "gitHead": "bd8953ba7d5709d7d0f51fcb41c27ca5d8979259",
-      "reviewedAtUtc": "2026-12-10T15:05:03.7833496Z"
+      "reason": "Reviewed the regenerated combined topology against master: four private deployment transport primitives change only source freshness; the inventory remains unchanged. Existing runtime guidance continues to require owning implementation and shutdown/readiness evidence. Admin inbox additions and their existing review are preserved.",
+      "baseRef": "origin/master",
+      "gitHead": "ef9b4cdcc34568669ba4db981897b5e80287b5a3",
+      "reviewedAtUtc": "2026-12-10T19:40:29.5045121Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1981,10 +1981,10 @@
           "reviewReason": "Regenerated project inventory for the Admin MCP mail reader and the explicit patched cryptography references. The query route, ranking behavior, and source lookup contract still match this page."
         }
       ],
-      "reason": "Regenerated project inventory for the Admin MCP mail reader and the explicit patched cryptography references. The query route, ranking behavior, and source lookup contract still match this page.",
-      "baseRef": "HEAD",
-      "gitHead": "bd8953ba7d5709d7d0f51fcb41c27ca5d8979259",
-      "reviewedAtUtc": "2026-12-10T15:05:03.0658864Z"
+      "reason": "Reviewed final catalog after moving request construction to existing AdminHttpMappings; discovery paths update only, query/context workflow still accurately describes source-owned navigation.",
+      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
+      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
+      "reviewedAtUtc": "2026-12-10T00:05:24.9982266Z"
     },
     {
       "pageId": "workflow.review-diff",

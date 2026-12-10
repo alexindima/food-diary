@@ -23,10 +23,11 @@ Regular switching tests configuration and reloads the running Nginx master.
 
 The candidate Initializer's read-only migration inventory must agree with the
 live database history. Unknown/ahead histories block deployment. For managed
-releases with identical migration sets and API contract snapshots, keep the active slot serving while the
-candidate warms, verify its exact SHA/tag and readiness, publish static assets,
+releases with identical migration sets and unchanged or verified backward-compatible API contracts, keep the active slot serving while the
+candidate warms, verify its exact SHA/tag and readiness, prepare static assets,
 warm matching SSR, then switch and probe the actual proxy. State is committed
-only after successful checks and bounded retirement. Candidate failure before
+only after successful checks and bounded retirement. Activate staged static HTML
+after this verified primary completion. Candidate failure before
 switch leaves the active slot alone; a failed switch restores its routing.
 
 An uninitialized deployment takes the maintenance path once, establishing the
@@ -67,8 +68,9 @@ longer deployment while connections drain.
 All images continue to be built, signed and verified by digest for the same
 authorized source revision. Component build skipping is a separate change.
 The API integration snapshot directory's Git tree identity is retained per
-release. A changed/unknown fingerprint uses maintenance, including additive API
-changes in this first implementation. Matching snapshots protect the frontend
+release. The initial implementation used maintenance for any changed fingerprint;
+the shorter-critical-path amendment below permits verified compatible changes.
+Matching snapshots protect the frontend
 publication/rollback window; snapshot equality cannot certify database, cache,
 queue or behavior compatibility. HTTP compatibility remains a release requirement, including old
 tabs/PWAs; maintenance alone cannot repair a breaking client contract.
@@ -93,6 +95,33 @@ mixed frontend/API/worker versions, rollback and partial migration failure.
 The approval list starts empty. Pending migrations are never classified as
 online-safe by naming or SQL heuristics. Other bootstrap, ingress, image,
 history and capacity safeguards remain mandatory.
+
+### Amendment: shorter primary critical path (2026-12-10)
+
+For migration-free overlap, the authorized source may attest the canonical API
+comparison against the exact deployed SHA and snapshot tree. Zero breaking changes
+and zero behavioral restrictions permit a backward-compatible transition; stale
+or incomplete baseline evidence cannot authorize it. Unknown SQL safety still
+requires the exact reviewed migration exception above. Changed auxiliary
+implementations also retain maintenance unless their exact transition is reviewed.
+
+Prepare immutable frontend assets before maintenance starts, retaining them for both
+worker generations. Keep current HTML and service-worker manifests unchanged
+until the API/SSR handover is verified and primary state is committed. A later
+activation or deferred auxiliary failure fails the workflow but preserves that
+verified primary and its backward-compatible old frontend.
+
+Source-identical auxiliary implementations and background-worker recreation can
+finish after primary completion. Changed auxiliary build inputs keep their
+prerequisite barrier, and auxiliary startup remains serialized on this host.
+An empty verified migration inventory skips the no-op initializer update.
+
+Host-local, exact-source real-time control requests a reconnect-permitted hub
+close before waiting for old Nginx workers. It resumes admission on safe recovery.
+This does not shorten the 210-second ordinary-request budget or abort ordinary
+HTTP. Old API versions retain legacy bounded draining. Browser clients continue
+capped reconnect attempts through longer maintenance; intentional logout and
+security-driven terminal closure keep their existing semantics.
 
 `scripts/deploy/test_blue_green.py` covers decisions, failures, state and recovery.
 `test_blue_green_nginx.py` exercises the production public locations with real
