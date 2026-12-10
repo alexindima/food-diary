@@ -164,8 +164,12 @@ include "{self.routing.as_posix()}";
         for path, method in (("/api/v1/products", "GET"), ("/api/mcp", "POST"),
                              ("/hubs/notifications/negotiate", "POST"), ("/explore", "GET")):
             for cookie in (None, "fd_api_slot=fooddiary_api_blue", "fd_api_slot=fooddiary_api_green"):
-                self.until(lambda: self.request(path, cookie=cookie, method=method)[0] == 503)
-                status, headers, body = self.request(path, cookie=cookie, method=method)
+                def maintenance_response():
+                    response = self.request(path, cookie=cookie, method=method)
+                    return response if response[0] == 503 else None
+                # Retiring workers can still accept a fresh connection. Validate
+                # the response that satisfied the wait, rather than a second one.
+                status, headers, body = self.until(maintenance_response)
                 self.assertEqual(503, status)
                 self.assertEqual("30", headers.get("Retry-After"))
                 self.assertIn("no-store", headers.get("Cache-Control", ""))
@@ -192,8 +196,9 @@ include "{self.routing.as_posix()}";
         deadline = time.monotonic() + 8
         while True:
             try:
-                if predicate():
-                    return
+                result = predicate()
+                if result:
+                    return result
             except OSError:
                 pass
             if self.process.poll() is not None or time.monotonic() >= deadline:
