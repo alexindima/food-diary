@@ -76,6 +76,11 @@ their readiness, then restores routing. After a migration attempt, failures keep
 or reestablish 503 routing and require forward recovery; old images are never
 automatically restarted. Inspect the saved plan before starting another release.
 
+Recovery leaves writers that are already running untouched. Stopped writers are
+resolved to one existing Compose container each and started by container ID;
+this preserves their old image without re-running removed `db-init` containers.
+An absent or ambiguous container identity stops automatic recovery.
+
 ### Reviewed overlap exceptions
 
 `scripts/deploy/overlap-approvals.json` is empty by default. A reviewed exception
@@ -175,6 +180,15 @@ the selected API version/readiness and SSR through the actual proxy. Public
 `/internal/version` stays denied; do not expose the probe listener externally.
 The private listener sends `Host: localhost` upstream. Nginx upstream group names
 contain underscores and must not become API request hostnames.
+
+Before each configuration check and reload, the controller makes existing active
+`*.log` files root-owned. Their modes, groups and archives remain unchanged.
+Rotation and Nginx can hand files to the workers, while the hardened root master
+does not have `DAC_OVERRIDE`; preparing only at the final switch is too late for
+maintenance activation or recovery. Initial bootstrap uses a one-off Nginx
+container without binding ports. After validation, the controller prepares log
+ownership again and sends HUP to the existing master through Docker.
+No new capability or writer restart is needed for a running proxy.
 
 Nginx configuration is checked before reload. Handover preserves old SignalR
 slot cookies for 30 seconds, then maps stale cookies to the current slot. Old

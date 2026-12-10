@@ -507,14 +507,33 @@ class Deployment:
         return [int(row.split()[0]) for row in output.splitlines() if "nginx: worker process" in row]
 
     def reload(self, plan):
-        if not self.running("nginx"):
+        nginx = self.running("nginx")
+        if not nginx:
             if plan["mode"] != "maintenance":
                 raise DeploymentError("Nginx disappeared during handover.")
+            self.prepare_nginx_logs(nginx)
             self.compose("up", "-d", "--no-deps", "nginx")
         elif plan["mode"] == "maintenance":
+            self.prepare_nginx_logs(nginx)
             self.compose("up", "-d", "--no-deps", "nginx")
+        nginx = self.running("nginx")
+        if not nginx:
+            raise DeploymentError("Managed Nginx is not running; routing was not reloaded.")
+        self.prepare_nginx_logs(nginx)
         self.compose("exec", "-T", "nginx", "nginx", "-t")
-        self.compose("exec", "-T", "nginx", "nginx", "-s", "reload")
+        # Config validation can hand log ownership back to workers. Prepare again
+        # and signal the existing master without another config-parsing process.
+        self.prepare_nginx_logs(nginx)
+        self.run("docker", "kill", "--signal=HUP", nginx)
+
+    def prepare_nginx_logs(self, nginx):
+        arguments = ("/var/log/nginx", "-maxdepth", "1", "-type", "f", "-name", "*.log",
+                     "-exec", "chown", "root", "{}", "+")
+        if nginx:
+            self.compose("exec", "-T", "nginx", "find", *arguments)
+        else:
+            # One-off ownership preparation does not bind ports or start writers.
+            self.compose("run", "-T", "--rm", "--no-deps", "--entrypoint", "find", "nginx", *arguments)
 
     def probe(self, plan, port=PROBE_PORT):
         return self.healthy_api(port, plan["sha"], plan["tag"]) and self.request(f"http://127.0.0.1:{port}/health/ssr")[0] == 200
@@ -607,8 +626,18 @@ class Deployment:
         elif plan["phase"] in ("planned", "maintenance-enabling", "maintenance-ready"):
             # No migration was attempted. Restart only previously running writers.
             writers = [name for name in plan["running"] if name in ("api", "api-green", "telegram-bot", "job-manager")]
-            if writers:
-                self.compose("start", *writers)
+            containers = []
+            for writer in writers:
+                if self.running(writer):
+                    continue
+                previous = self.compose("ps", "--all", "--quiet", writer).stdout.split()
+                if len(previous) != 1:
+                    raise DeploymentError(f"Previous writer '{writer}' cannot be resolved uniquely; inspect recovery state.")
+                containers.extend(previous)
+            if containers:
+                # Start the existing old images without Compose re-evaluating
+                # completed one-shot dependencies that no longer have containers.
+                self.run("docker", "start", *containers)
             if plan["phase"] != "planned":
                 port = plan["ports"][plan["active"]][0]
                 self.wait(lambda: self.healthy_api(port, plan["previousState"]["sha"] if plan["previousState"] else None)

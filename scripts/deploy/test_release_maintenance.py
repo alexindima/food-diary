@@ -58,6 +58,55 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual(deployment.routes("blue", maintenance=True), self.host.route_path.read_text())
         self.assertFalse(self.commands("start"))
 
+    def test_reload_prepares_rotated_logs_before_validation_and_signal(self):
+        self.host.plan("maintenance")
+        self.host.reload(self.host.load())
+        commands = [event[0] for event in self.host.events if isinstance(event[0], tuple)]
+        checks = [index for index, command in enumerate(commands) if command[-1] == "-t"]
+        signals = [index for index, command in enumerate(commands) if command[:3] == ("docker", "kill", "--signal=HUP")]
+        preparations = [index for index, command in enumerate(commands) if "chown" in command and "*.log" in command]
+        self.assertTrue(preparations, "Rotated worker-owned logs must be prepared for the root master.")
+        self.assertEqual(len(checks), 1)
+        self.assertEqual(len(signals), 1)
+        self.assertTrue(any(index < checks[0] for index in preparations))
+        self.assertTrue(any(checks[0] < index < signals[0] for index in preparations))
+
+    def test_failed_maintenance_activation_does_not_restart_running_writers(self):
+        self.host.plan("maintenance")
+        plan = self.host.load()
+        plan.update(phase="maintenance-enabling", maintenanceStartedAt=100)
+        self.host.save(plan)
+        self.host.abort()
+        self.assertFalse(self.commands("start"), "Already running writers must not enter Compose's dependency startup.")
+        self.assertEqual("complete", self.host.load()["phase"])
+
+    def test_missing_nginx_prepares_logs_without_starting_dependencies(self):
+        self.host.services.remove("nginx")
+        self.host.plan("maintenance")
+        self.host.reload(self.host.load())
+        commands = [event[0] for event in self.host.events if isinstance(event[0], tuple)]
+        preparation = next(index for index, command in enumerate(commands)
+                           if "run" in command and "nginx" in command and "find" in command)
+        startup = next(index for index, command in enumerate(commands) if "up" in command)
+        self.assertLess(preparation, startup)
+        self.assertIn("--no-deps", commands[preparation])
+        self.assertFalse(self.commands("start"))
+        self.assertIn("api", self.host.services)
+
+    def test_recovery_refuses_ambiguous_previous_container_identity(self):
+        self.host.plan("maintenance")
+        self.host.services.remove("api")
+        original = self.host.compose
+        def compose(*arguments, **kwargs):
+            result = original(*arguments, **kwargs)
+            if arguments == ("ps", "--all", "--quiet", "api"):
+                result.stdout = "id-api\nid-foreign\n"
+            return result
+        self.host.compose = compose
+        with self.assertRaisesRegex(deployment.DeploymentError, "uniquely"):
+            self.host.abort()
+        self.assertFalse(self.commands("start"))
+
     def test_failed_post_migration_switch_restores_503_without_old_images(self):
         self.host.plan("maintenance")
         plan = self.host.load()

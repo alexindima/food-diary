@@ -11,6 +11,7 @@ import unittest
 import uuid
 
 import install_nginx_logrotate as installer
+import blue_green as deployment
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -92,7 +93,7 @@ ENTRYPOINT []
         docker("run", "--detach", "--name", name, *arguments)
         return name
 
-    def nginx_case(self, managed, idle_vhosts=(), *, previous_managed=False):
+    def nginx_case(self, managed, idle_vhosts=(), *, previous_managed=False, reload_after_rotation=False):
         logs = self.volume()
         vhosts = ("fooddiary", "fooddiary.admin", "fooddiary.storybook",
                   "fooddiary.techradar", "fooddiary.disabled-idn")
@@ -214,6 +215,37 @@ for path do grep -Fq "$marker" "$path" || exit 1; done
                 errors = docker("logs", nginx).stderr
                 errors += docker("exec", nginx, "cat", *(path + ".1" for path in diagnostic_logs)).stdout
                 self.assertIn("Permission denied", errors)
+
+        if reload_after_rotation:
+            archives_before = docker("exec", nginx, "stat", "-c", "%u:%g:%a", *rotated_logs).stdout
+            started_before = docker("inspect", "--format", "{{.State.StartedAt}}", nginx).stdout
+            denied = docker("exec", nginx, "nginx", "-t", check=False)
+            self.assertNotEqual(denied.returncode, 0, "Worker-owned logs must reproduce the hardened master's failure.")
+            self.assertIn("Permission denied", denied.stderr)
+            config.write_text(config.read_text().replace("return 200 'ok';", "return 200 'reloaded';"), encoding="utf-8")
+            owner = self
+            class FixtureDeployment(deployment.Deployment):
+                def running(self, service):
+                    owner.assertEqual(service, "nginx")
+                    return nginx
+
+                def compose(self, *arguments, **kwargs):
+                    owner.assertEqual(arguments[:3], ("exec", "-T", "nginx"))
+                    return docker("exec", nginx, *arguments[3:], **kwargs)
+
+                def run(self, *arguments, **kwargs):
+                    owner.assertEqual(arguments, ("docker", "kill", "--signal=HUP", nginx))
+                    return docker(*arguments[1:], **kwargs)
+
+            FixtureDeployment(self.fixture).reload({"mode": "overlap"})
+            wait_for(lambda: docker("exec", nginx, "wget", "-qO-", "--header", "Host: main.test",
+                                   "http://127.0.0.1:8080/reload-proof", check=False).stdout == "reloaded",
+                     "The existing hardened Nginx master did not apply the new configuration")
+            self.assertEqual(archives_before, docker("exec", nginx, "stat", "-c", "%u:%g:%a", *rotated_logs).stdout)
+            self.assertEqual(started_before, docker("inspect", "--format", "{{.State.StartedAt}}", nginx).stdout)
+
+    def test_hardened_nginx_reload_after_rotation(self):
+        self.nginx_case(True, reload_after_rotation=True)
 
     def test_legacy_rotation_reproduces_permission_failure(self):
         self.nginx_case(False)

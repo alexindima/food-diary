@@ -44,6 +44,7 @@ class Host(deployment.Deployment):
         self.events = []
         self.config = configuration()
         self.services = {"api", "client-ssr", "telegram-bot", "job-manager", "nginx"}
+        self.containers = set(self.services)
         self.versions = {5000: OLD_SHA}
         self.applied = [BASELINE]
         self.inventory = "applied  " + BASELINE + "\n"
@@ -69,7 +70,8 @@ class Host(deployment.Deployment):
             if "config" in arguments:
                 output = json.dumps(self.config)
             elif "ps" in arguments:
-                output = "id-" + arguments[-1] if arguments[-1] in self.services else ""
+                known = self.containers | self.services if "--all" in arguments else self.services
+                output = "id-" + arguments[-1] if arguments[-1] in known else ""
             elif "list" in arguments:
                 output = self.inventory
             elif "postgres" in arguments:
@@ -78,6 +80,7 @@ class Host(deployment.Deployment):
             elif "up" in arguments:
                 service = arguments[-1]
                 self.services.add(service)
+                self.containers.add(service)
                 if service in ("api", "api-green"):
                     self.versions[5000 if service == "api" else 5001] = OLD_SHA if self.bad_version else SHA
             elif "stop" in arguments or "start" in arguments:
@@ -90,12 +93,6 @@ class Host(deployment.Deployment):
             elif arguments[-1] == "-t" and self.nginx_failure:
                 self.nginx_failure = False
                 raise deployment.DeploymentError("Nginx config rejected")
-            elif arguments[-1] == "reload":
-                port = int(self.route_path.read_text().split("upstream fooddiary_api { server 127.0.0.1:")[1].split(";")[0])
-                if self.proxy_failure and port == 5001:
-                    self.proxy_failure = False
-                    raise deployment.DeploymentError("Nginx reload failed")
-                self.active_port = port
         elif arguments[:2] == ("docker", "top") and arguments[-1] == "pid":
             output = "PID\n" + "\n".join(map(str, self.nginx_pids))
         elif arguments[:2] == ("docker", "top"):
@@ -106,6 +103,14 @@ class Host(deployment.Deployment):
             output = "nginx-image"
         elif arguments[:3] == ("docker", "image", "inspect"):
             output = "other-image" if self.nginx_mismatch else "nginx-image"
+        elif arguments[:2] == ("docker", "start"):
+            self.services.update(identifier.removeprefix("id-") for identifier in arguments[2:])
+        elif arguments[:3] == ("docker", "kill", "--signal=HUP"):
+            port = int(self.route_path.read_text().split("upstream fooddiary_api { server 127.0.0.1:")[1].split(";")[0])
+            if self.proxy_failure and port == 5001:
+                self.proxy_failure = False
+                raise deployment.DeploymentError("Nginx reload failed")
+            self.active_port = port
         else:
             raise AssertionError(f"Unexpected external command: {arguments}")
         return subprocess.CompletedProcess(arguments, 0, output, "")
@@ -510,7 +515,7 @@ class BlueGreenTests(unittest.TestCase):
         self.host.services.discard("api")  # Shell stops writers, then backup fails.
         self.host.services.discard("job-manager")
         self.host.abort()
-        self.assertEqual(("api", "job-manager"), self.commands("start")[0][-2:])
+        self.assertEqual(("docker", "start", "id-api", "id-job-manager"), self.commands("start")[0])
         self.assertIn("api", self.host.services)
         self.assertNotIn("telegram-bot", self.host.services)
 
