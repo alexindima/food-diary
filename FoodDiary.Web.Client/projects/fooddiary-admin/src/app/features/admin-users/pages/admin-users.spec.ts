@@ -1,13 +1,13 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { NavigationEnd, provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDateInputComponent, FdUiTableColumnsDialogComponent } from 'fd-ui-kit';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
-import { firstValueFrom, of, Subject, throwError } from 'rxjs';
+import { filter, firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import enCore from '../../../../../../../assets/i18n/en/core.json';
@@ -211,6 +211,38 @@ it('applies only the final search text and reloads from page one', async () => {
         lastActiveFrom: '',
         lastActiveTo: '',
     });
+});
+
+it('discards a pending search when going back to an earlier filter state', async () => {
+    await setupComponentAsync();
+    const router = TestBed.inject(Router);
+    router.setUpLocationChangeListener();
+    await router.navigateByUrl('/?role=Support');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const search = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('fd-ui-input input');
+    if (search === null) {
+        throw new Error('Expected the search filter.');
+    }
+
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+        search.value = 'pending search';
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+        const back = firstValueFrom(router.events.pipe(filter(event => event instanceof NavigationEnd)));
+        TestBed.inject(Location).back();
+        await back;
+        await vi.runAllTimersAsync();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(search.value).toBe('');
+        expect(router.url).toBe('/');
+        expect(usersService.getUsers).toHaveBeenCalledTimes(EXPECTED_ACTION_COUNT);
+        expect(usersService.getUsers).toHaveBeenLastCalledWith(FIRST_PAGE, PAGE_SIZE, null, expect.objectContaining({ role: '' }));
+    } finally {
+        vi.useRealTimers();
+    }
 });
 
 describe('AdminUsersComponent activity', () => {
