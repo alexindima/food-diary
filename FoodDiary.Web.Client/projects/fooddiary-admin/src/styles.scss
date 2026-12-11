@@ -53,6 +53,14 @@ body {
     }
 }
 
+.admin-pagination-range {
+    margin: 0;
+}
+
+fd-ui-pagination:empty {
+    display: none;
+}
+
 // Keep a common field width when filters wrap, including projected period fields.
 .admin-filter-bar {
     display: grid;

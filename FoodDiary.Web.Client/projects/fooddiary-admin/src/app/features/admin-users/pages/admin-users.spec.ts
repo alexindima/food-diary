@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
-import { FdUiTableColumnsDialogComponent } from 'fd-ui-kit';
+import { FdUiDateInputComponent, FdUiTableColumnsDialogComponent } from 'fd-ui-kit';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
@@ -139,7 +139,7 @@ describe('AdminUsersComponent', () => {
     it('exposes persistent names for the user filters', () => {
         const element = fixture.nativeElement as HTMLElement;
         const searchInput = element.querySelector<HTMLInputElement>('fd-ui-input input');
-        const statusButton = element.querySelector<HTMLButtonElement>('.admin-filter-bar > fd-ui-select button');
+        const statusButton = element.querySelector<HTMLButtonElement>('button#admin-users-status');
         if (searchInput === null || statusButton === null) {
             throw new Error('Expected user filter controls to render.');
         }
@@ -152,27 +152,12 @@ describe('AdminUsersComponent', () => {
         expect(statusButton.labels.item(0).textContent).toContain('User status');
     });
 
-    it('should update search and reload from page 1', async () => {
-        component['onSearchChange']('john');
-        await fixture.whenStable();
-
-        expect(component['draftSearch']()).toBe('john');
-        expect(component['draftPage']()).toBe(FIRST_PAGE);
-        expect(usersService.getUsers).toHaveBeenLastCalledWith(FIRST_PAGE, PAGE_SIZE, 'john', {
-            status: 'active',
-            role: '',
-            emailConfirmed: '',
-            lastActiveFrom: '',
-            lastActiveTo: '',
-        });
-    });
-
     it('should update status and reload', async () => {
-        component['onStatusChange']('inactive');
+        component['changeFilter']({ status: 'inactive' });
         await fixture.whenStable();
 
-        expect(component['draftStatus']()).toBe('inactive');
-        expect(component['draftPage']()).toBe(FIRST_PAGE);
+        expect(component['filters']().status).toBe('inactive');
+        expect(component['filters']().page).toBe(FIRST_PAGE);
         expect(usersService.getUsers).toHaveBeenLastCalledWith(FIRST_PAGE, PAGE_SIZE, null, {
             status: 'inactive',
             role: '',
@@ -185,7 +170,7 @@ describe('AdminUsersComponent', () => {
     it('should change page only within valid bounds', async () => {
         component['goToPage'](SECOND_PAGE);
         await fixture.whenStable();
-        expect(component['draftPage']()).toBe(SECOND_PAGE);
+        expect(component['filters']().page).toBe(SECOND_PAGE);
         expect(usersService.getUsers).toHaveBeenLastCalledWith(SECOND_PAGE, PAGE_SIZE, null, {
             status: 'active',
             role: '',
@@ -203,6 +188,31 @@ describe('AdminUsersComponent', () => {
     });
 });
 
+it('applies only the final search text and reloads from page one', async () => {
+    await setupComponentAsync();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/?page=2&role=Support');
+    await fixture.whenStable();
+    component['changeTextFilter']('search', 'jo');
+    component['changeTextFilter']('search', 'john');
+    expect(usersService.getUsers).toHaveBeenCalledTimes(SECOND_PAGE);
+    await vi.waitFor(() => {
+        expect(router.parseUrl(router.url).queryParams).toMatchObject({ page: '1', search: 'john' });
+    });
+    await fixture.whenStable();
+
+    expect(component['draftSearch']()).toBe('john');
+    expect(component['filters']().page).toBe(FIRST_PAGE);
+    expect(usersService.getUsers.mock.calls).toHaveLength(EXPECTED_ACTION_COUNT);
+    expect(usersService.getUsers).toHaveBeenLastCalledWith(FIRST_PAGE, PAGE_SIZE, 'john', {
+        status: 'active',
+        role: 'Support',
+        emailConfirmed: '',
+        lastActiveFrom: '',
+        lastActiveTo: '',
+    });
+});
+
 describe('AdminUsersComponent activity', () => {
     beforeEach(async () => {
         await setupComponentAsync();
@@ -214,9 +224,16 @@ describe('AdminUsersComponent activity', () => {
         await firstValueFrom(translate.use('ru'));
         const first = pagedUsers.items[0];
         const items: AdminUser[] = [
-            { ...first, lastLoginAtUtc: adminUtcInstant('2026-01-02T23:50:00Z'), lastActiveAtUtc: null, isEmailConfirmed: false },
-            { ...first, id: adminId<'user'>('u2'), email: null, username: null, roles: [], telegramUserId: TELEGRAM_ID },
-            { ...first, id: adminId<'user'>('u3'), email: null },
+            {
+                ...first,
+                createdOnUtc: adminUtcInstant('2026-01-02T23:40:00Z'),
+                lastLoginAtUtc: adminUtcInstant('2026-01-02T23:50:00Z'),
+                lastActiveAtUtc: null,
+                isEmailConfirmed: false,
+            },
+            { ...first, id: adminId<'user'>('u2'), email: 'second@example.com' },
+            { ...first, id: adminId<'user'>('u3'), email: null, username: null, roles: [], telegramUserId: TELEGRAM_ID },
+            { ...first, id: adminId<'user'>('u4'), email: null },
         ];
         usersService.getUsers.mockReturnValueOnce(of({ ...pagedUsers, items }));
         component['loadUsers']();
@@ -227,19 +244,23 @@ describe('AdminUsersComponent activity', () => {
         expect(headings).toEqual(
             expect.arrayContaining([expect.stringContaining('Последний вход'), expect.stringContaining('Был активен')]),
         );
+        expect(headings).not.toContain('Email подтверждён');
         const rows = [...element.querySelectorAll('tbody tr')].map(row =>
             [...row.querySelectorAll('td')].map(cell => cell.textContent.trim()),
         );
-        expect(rows[0]).toEqual(expect.arrayContaining([expect.stringContaining('23:50:00'), 'Нет данных', 'Нет']));
-        expect(rows[1]).toEqual(expect.arrayContaining([`Telegram · ${TELEGRAM_ID}`, '-', '—']));
-        expect(rows[2][0]).toBe('—');
+        expect(rows[0]).toEqual(expect.arrayContaining([expect.stringContaining('23:50:00'), 'Нет данных']));
+        expect(rows[0].at(-1)).toContain('23:40:00');
+        expect(rows[2]).toEqual(expect.arrayContaining([`Telegram · ${TELEGRAM_ID}`, '-']));
+        expect(rows[3][0]).toBe('—');
+        const icons = [...element.querySelectorAll('tbody td fd-ui-icon[role="img"]')];
+        expect(icons.map(icon => icon.getAttribute('aria-label'))).toEqual(['Email не подтверждён', 'Email подтверждён']);
         expect(element.textContent).toContain('Был активен с');
         expect(element.textContent).toContain('Был активен по');
         expect(element.textContent).toContain('Только кандидаты на письмо');
         expect(element.textContent).not.toContain('\uFFFD');
     });
 
-    it('preserves the first activity filter from the URL on apply and resets it when removed', async () => {
+    it('preserves the first activity filter from the URL when another filter changes and resets it when removed', async () => {
         const router = TestBed.inject(Router);
         await router.navigateByUrl('/?lastActiveFrom=2030-01-02&lastActiveFrom=2030-02-01&lastActiveTo=2030-01-03');
         await fixture.whenStable();
@@ -252,7 +273,7 @@ describe('AdminUsersComponent activity', () => {
                 lastActiveTo: '2030-01-03',
             }),
         );
-        component['applyFilters']();
+        component['changeFilter']({ emailConfirmed: 'true' });
         await fixture.whenStable();
         expect(router.url).toContain('lastActiveFrom=2030-01-02');
         expect(router.url).not.toContain('lastLogin');
@@ -451,9 +472,7 @@ it('applies the expired-trial filter alongside diary candidates and preserves th
         input => input.labels?.item(0).textContent.includes('ADMIN_USER.EXPIRED_TRIAL_WITHOUT_SUBSCRIPTION_ONLY') === true,
     );
     expect(checkbox).toBeDefined();
-    const apply = findControl(root, '.admin-filter-bar > fd-ui-button button');
     checkbox?.click();
-    apply.click();
     await fixture.whenStable();
     expect(router.parseUrl(router.url).queryParams).toMatchObject({
         feedbackCandidatesOnly: 'true',
@@ -467,7 +486,6 @@ it('applies the expired-trial filter alongside diary candidates and preserves th
     );
 
     checkbox?.click();
-    apply.click();
     await fixture.whenStable();
     expect(router.url).not.toContain('expiredTrialWithoutSubscriptionOnly');
     expect(router.parseUrl(router.url).queryParams).toMatchObject({ feedbackCandidatesOnly: 'true', role: 'Support' });
@@ -488,11 +506,8 @@ describe('Admin users feedback candidates', () => {
         }
         expect(checkbox.labels).toHaveLength(1);
         expect(checkbox.labels?.item(0).textContent).toContain('ADMIN_USER.FEEDBACK_CANDIDATES_ONLY');
-        const apply = findControl(root, '.admin-filter-bar > fd-ui-button button');
         expect(checkbox.checked).toBe(false);
         checkbox.click();
-        expect(router.url).not.toContain('feedbackCandidatesOnly');
-        apply.click();
         await fixture.whenStable();
 
         expect(router.parseUrl(router.url).queryParams).toMatchObject({ page: '1', role: 'Support', feedbackCandidatesOnly: 'true' });
@@ -504,7 +519,6 @@ describe('Admin users feedback candidates', () => {
         );
 
         checkbox.click();
-        apply.click();
         await fixture.whenStable();
 
         expect(router.url).not.toContain('feedbackCandidatesOnly');
@@ -551,7 +565,7 @@ describe('Admin users filters and pagination', () => {
         }
         role.value = 'Support';
         role.dispatchEvent(new Event('input', { bubbles: true }));
-        findControl(root, 'fd-ui-select:has(button[id="admin-users-field-1"]) button').click();
+        findControl(root, 'button#admin-users-email-confirmed').click();
         fixture.detectChanges();
         findControl(TestBed.inject(DOCUMENT), '[role="option"]:has(span[title="ADMIN_USER.NO"])').click();
         fixture.detectChanges();
@@ -564,10 +578,12 @@ describe('Admin users filters and pagination', () => {
             null,
             expect.objectContaining({ role: '', lastActiveFrom: '2026-01-02', lastActiveTo: '2026-01-03' }),
         );
-        findControl(root, '.admin-filter-bar > fd-ui-button button').click();
+        await vi.waitFor(() => {
+            expect(router.parseUrl(router.url).queryParams).toMatchObject({ role: 'Support' });
+        });
         await fixture.whenStable();
 
-        expect(router.parseUrl(router.url).queryParams).toEqual({ page: '1', status: 'active', role: 'Support', emailConfirmed: 'false' });
+        expect(router.parseUrl(router.url).queryParams).toEqual({ page: '1', role: 'Support', emailConfirmed: 'false' });
         expect(usersService.getUsers).toHaveBeenLastCalledWith(FIRST_PAGE, PAGE_SIZE, null, {
             status: 'active',
             role: 'Support',
@@ -597,6 +613,38 @@ describe('Admin users filters and pagination', () => {
     });
 });
 
+it('applies a custom registration period automatically when both dates are selected', async () => {
+    await setupComponentAsync();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/?page=2&status=inactive');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const period = fixture.debugElement.query(By.css('fd-admin-period'));
+    period.query(By.directive(FdUiSelectComponent)).injector.get(FdUiSelectComponent).value.set('custom');
+    fixture.detectChanges();
+    const [start, end] = period.queryAll(By.directive(FdUiDateInputComponent)).map(field => field.injector.get(FdUiDateInputComponent));
+
+    start.value.set('2026-01-02');
+    await fixture.whenStable();
+    expect(router.parseUrl(router.url).queryParams).toEqual({ page: '2', status: 'inactive' });
+    expect(usersService.getUsers).toHaveBeenCalledTimes(SECOND_PAGE);
+    end.value.set('2026-01-03');
+    await fixture.whenStable();
+
+    expect(router.parseUrl(router.url).queryParams).toEqual({
+        status: 'inactive',
+        period: 'custom',
+        from: '2026-01-02',
+        to: '2026-01-03',
+    });
+    expect(usersService.getUsers).toHaveBeenLastCalledWith(
+        FIRST_PAGE,
+        PAGE_SIZE,
+        null,
+        expect.objectContaining({ status: 'inactive', from: '2026-01-02', to: '2026-01-03' }),
+    );
+});
+
 it('retries the applied role while keeping the edited role available', async () => {
     await setupComponentAsync();
     const router = TestBed.inject(Router);
@@ -619,7 +667,7 @@ it('restores the first active page when the status select model is cleared', asy
     const router = TestBed.inject(Router);
     await router.navigate([], { queryParams: { page: SECOND_PAGE, status: 'inactive', role: 'Support' } });
     fixture.detectChanges();
-    const select = fixture.debugElement.query(By.css('.admin-filter-bar > fd-ui-select')).injector.get(FdUiSelectComponent);
+    const select = fixture.debugElement.query(By.css('fd-ui-select:has(button#admin-users-status)')).injector.get(FdUiSelectComponent);
     expect(select.value()).toBe('inactive');
 
     select.value.set(null);

@@ -83,6 +83,7 @@
     grid-template-columns: minmax(0, 1fr);
 }
 .mail-list {
+    grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     overflow-x: auto;
 }

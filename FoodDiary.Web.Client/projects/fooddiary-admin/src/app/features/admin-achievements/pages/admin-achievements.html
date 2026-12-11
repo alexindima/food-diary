@@ -34,15 +34,17 @@
                 <p>{{ 'ADMIN_ACHIEVEMENTS.EMPTY' | translate }}</p>
             }
         }
-        <p class="fd-ui-body-xs">
-            {{ 'ADMIN_PAGINATION.RANGE' | translate: { start: rangeStart(), end: rangeEnd(), total: filteredItems().length } }}
-        </p>
-        <fd-ui-pagination
-            [length]="filteredItems().length"
-            [pageSize]="pageSize"
-            [pageIndex]="pageIndex()"
-            (pageIndexChange)="goToPage($event)"
-        />
+        <div class="fd-grid fd-gap-md">
+            <p class="admin-pagination-range fd-ui-body-xs">
+                {{ 'ADMIN_PAGINATION.RANGE' | translate: { start: rangeStart(), end: rangeEnd(), total: filteredItems().length } }}
+            </p>
+            <fd-ui-pagination
+                [length]="filteredItems().length"
+                [pageSize]="pageSize"
+                [pageIndex]="pageIndex()"
+                (pageIndexChange)="goToPage($event)"
+            />
+        </div>
     </section>
 
     <form method="post" class="editor fd-grid fd-gap-md" [formRoot]="form" (submit)="save()">

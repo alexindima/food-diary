@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, type WritableSignal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -9,7 +9,7 @@ import { ADMIN_DATE_TEXT_LENGTH } from './admin-query';
 
 @Component({
     selector: 'fd-admin-period',
-    host: { '[class.admin-period-inline]': 'inline()' },
+    host: { '[class.admin-period-inline]': 'inline()', '[class.admin-period-auto-apply]': 'autoApply()' },
     imports: [TranslatePipe, FdUiButtonComponent, FdUiDateInputComponent, FdUiSelectComponent],
     styleUrl: './admin-period-control.scss',
     templateUrl: './admin-period-control.html',
@@ -25,6 +25,7 @@ export class AdminPeriodControlComponent {
     public readonly periodTo = input.required<string | undefined>();
     public readonly queryPrefix = input('');
     public readonly inline = input(false);
+    public readonly autoApply = input(false);
     public readonly defaultPeriod = input('all');
     public readonly label = input('ADMIN_COMMON.PERIOD');
     private readonly urlPeriod = computed(() => {
@@ -55,6 +56,13 @@ export class AdminPeriodControlComponent {
     protected select(value: string | null): void {
         this.preset.set(value ?? 'all');
         if (value !== 'custom') {
+            this.apply();
+        }
+    }
+
+    protected changeDate(field: WritableSignal<string | Date | null>, value: string | Date | null): void {
+        field.set(value);
+        if (this.autoApply() && (this.period() === 'custom' || (this.from() !== null && this.to() !== null))) {
             this.apply();
         }
     }

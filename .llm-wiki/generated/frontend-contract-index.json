@@ -3,12 +3,12 @@
   "summary": {
     "components": 531,
     "componentsWithoutDirectSpecs": 132,
-    "inputs": 1931,
+    "inputs": 1932,
     "outputs": 581,
     "apiCalls": 339,
     "templatesWithTranslations": 394,
     "translationKeys": 2538,
-    "consumerEdges": 1397,
+    "consumerEdges": 1399,
     "consumedComponents": 335,
     "unconsumedComponents": 195
   },
@@ -2215,7 +2215,9 @@
       "feature": "admin-users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table-cell.ts",
       "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table-cell.html",
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table-cell.scss"
+      ],
       "inputs": [
         {
           "name": "column",
@@ -9641,6 +9643,11 @@
         },
         {
           "name": "inline",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "autoApply",
           "type": "",
           "required": false
         },
@@ -24605,7 +24612,6 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users.html",
       "keys": [
         "ADMIN_COMMON.ALL",
-        "ADMIN_COMMON.APPLY",
         "ADMIN_NAV.ACCOUNTS",
         "ADMIN_SUBTITLE.ACCOUNTS",
         "ADMIN_USER.ACTIVE_FROM",
@@ -29748,6 +29754,7 @@
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users.html",
       "occurrences": 1,
       "inputsUsed": [
+        "autoApply",
         "inline",
         "label",
         "period",
@@ -33044,7 +33051,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "admin-users",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users.html",
-      "occurrences": 3,
+      "occurrences": 2,
       "inputsUsed": [
         "type",
         "variant"
@@ -36808,6 +36815,18 @@
       "component": "FdUiCardComponent",
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "admin-users",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "density"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/daily-progress-card/daily-progress-card.html",
       "occurrences": 1,
@@ -37972,6 +37991,8 @@
         "clearAriaLabel",
         "id",
         "label",
+        "max",
+        "min",
         "value"
       ],
       "outputsHandled": [
@@ -39898,6 +39919,21 @@
       "occurrences": 1,
       "inputsUsed": [
         "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "admin-users",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table-cell.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "decorative",
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },

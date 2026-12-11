@@ -1934,6 +1934,7 @@
         "RELATED": "Связанные записи",
         "REGISTRATION_PERIOD": "Период регистрации",
         "CONFIRMED": "Email подтверждён",
+        "UNCONFIRMED": "Email не подтверждён",
         "YES": "Да",
         "NO": "Нет",
         "ACTIVE_FROM": "Был активен с",

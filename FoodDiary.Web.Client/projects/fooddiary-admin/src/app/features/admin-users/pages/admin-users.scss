@@ -4,6 +4,26 @@
     max-width: 100%;
 }
 
+.admin-users__filter-row,
+.admin-users__filter-pair {
+    display: grid;
+    align-items: start;
+    gap: var(--fd-space-md);
+}
+
+.admin-users__filter-row {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+
+.admin-users__filter-pair {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
+.admin-users__filter-options {
+    padding-top: var(--fd-space-sm);
+    border-top: var(--fd-border-default);
+}
+
 .admin-users__section {
     padding-top: var(--fd-space-md);
     border-top: var(--fd-border-default);
@@ -28,6 +48,11 @@
 .users-table {
     width: 100%;
     border-collapse: collapse;
+}
+
+:host(fd-admin-users-table) > fd-ui-pagination:not(:empty) {
+    display: block;
+    margin-block-start: var(--fd-space-md);
 }
 
 .users-table-scroll:where(:focus-visible) {

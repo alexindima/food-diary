@@ -94,6 +94,7 @@ describe('Admin Accounts table preferences', () => {
                     { id: 'roles' },
                     { id: 'roles', visible: 'false' },
                     { id: 'retired', visible: true },
+                    { id: 'confirmed', visible: true },
                     { id: 'registered', visible: false },
                     { id: 'registered', visible: true },
                     { id: 'account', visible: false },

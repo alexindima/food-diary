@@ -1,19 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, linkedSignal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, NavigationStart, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiDateInputComponent } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiDateInputComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCheckboxComponent } from 'fd-ui-kit/checkbox/fd-ui-checkbox';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { fdUiCoerceInputTextValue, FdUiInputComponent, type FdUiInputValue } from 'fd-ui-kit/input/fd-ui-input';
 import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
-import { finalize, map } from 'rxjs';
+import { concatMap, filter, finalize, map, merge, Subject, switchMap, takeUntil, tap, timer } from 'rxjs';
 
 import { connectAdminDevelopmentScreen } from '../../../shared/development/admin-development-screen';
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/admin-pagination';
-import { adminPeriod } from '../../../shared/period/admin-period';
+import { adminPeriod, adminPeriodInputDate } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, adminQueryValue, firstAdminQueryValue } from '../../../shared/period/admin-query';
 import { applyAdminTableSortAsync, createAdminTableColumnsDialog } from '../../../shared/table/admin-table';
@@ -26,6 +26,7 @@ import { ADMIN_USERS_TABLE, type AdminUsersSort, DEFAULT_ADMIN_USERS_SORT, parse
 import { AdminUsersTableComponent } from './admin-users-table';
 
 const ADMIN_USERS_PAGE_SIZE = 20;
+const TEXT_FILTER_DELAY_MS = 300;
 
 type UserListFilters = {
     page: number;
@@ -40,6 +41,7 @@ type UserListFilters = {
 };
 
 type UserListRequest = { page: number; search: string | null; filters: Record<string, string> };
+type FilterChange = Partial<Record<keyof Omit<UserListFilters, 'page'>, string | null>>;
 
 function adminUserStatus(value: string | null): AdminUserStatusFilter {
     return value === 'deleted' || value === 'inactive' ? value : 'active';
@@ -48,6 +50,7 @@ function adminUserStatus(value: string | null): AdminUserStatusFilter {
 @Component({
     selector: 'fd-admin-users',
     imports: [
+        FdUiCardComponent,
         FdUiDateInputComponent,
         AdminLoadErrorComponent,
         AdminPeriodControlComponent,
@@ -104,7 +107,7 @@ export class AdminUsersComponent {
     }));
     private readonly periodInputs = computed(() => ({ period: this.period() ?? null, from: this.from() ?? null, to: this.to() ?? null }));
     private readonly registrationPeriod = computed(() => adminPeriod(convertToParamMap(this.periodInputs())));
-    private readonly appliedFilters = computed((): UserListFilters => {
+    protected readonly filters = computed((): UserListFilters => {
         const query = this.queryFilters();
         return {
             page: adminPage(query.page),
@@ -148,28 +151,50 @@ export class AdminUsersComponent {
         computation: ({ result, loading }, previous): PagedResponse<AdminUser> | null =>
             result ?? (loading ? (previous?.value ?? null) : null),
     });
-    private readonly draftDefaults = computed(() => ({ ...this.appliedFilters(), period: this.registrationPeriod() }));
     protected readonly users = computed(() => this.retainedPage()?.items ?? []);
     protected readonly totalPages = computed(() => this.retainedPage()?.totalPages ?? 1);
     protected readonly totalItems = computed(() => this.retainedPage()?.totalItems ?? 0);
-    protected readonly draftPage = linkedSignal(() => this.draftDefaults().page);
-    protected readonly draftSearch = linkedSignal(() => this.draftDefaults().search);
-    protected readonly draftStatus = linkedSignal(() => this.draftDefaults().status);
-    protected readonly draftRole = linkedSignal(() => this.draftDefaults().role);
-    protected readonly draftConfirmed = linkedSignal(() => this.draftDefaults().emailConfirmed);
-    protected readonly draftLastActiveFrom = linkedSignal(() => this.draftDefaults().lastActiveFrom);
-    protected readonly draftLastActiveTo = linkedSignal(() => this.draftDefaults().lastActiveTo);
-    protected readonly draftFeedbackCandidatesOnly = linkedSignal(() => this.draftDefaults().feedbackCandidatesOnly);
-    protected readonly draftExpiredTrialOnly = linkedSignal(() => this.draftDefaults().expiredTrialWithoutSubscriptionOnly);
+    protected readonly hasResults = computed(() => this.retainedPage() !== null);
+    protected readonly draftSearch = linkedSignal(() => this.search() ?? '');
+    protected readonly draftRole = linkedSignal(() => this.role() ?? '');
     protected readonly limit = ADMIN_USERS_PAGE_SIZE;
+    private readonly filterChanges = new Subject<FilterChange>();
+    private readonly textFilterChanges = new Subject<void>();
 
     public constructor() {
+        const historyNavigation = this.router.events.pipe(
+            filter(event => event instanceof NavigationStart && event.navigationTrigger === 'popstate'),
+            tap(() => {
+                this.draftSearch.set(this.filters().search);
+                this.draftRole.set(this.filters().role);
+            }),
+        );
+        const debouncedTextChanges = this.textFilterChanges.pipe(
+            switchMap(() => timer(TEXT_FILTER_DELAY_MS).pipe(takeUntil(historyNavigation))),
+            map(() => ({
+                search: adminQueryValue(this.draftSearch()),
+                role: adminQueryValue(this.draftRole()),
+            })),
+        );
+        merge(this.filterChanges, debouncedTextChanges)
+            .pipe(
+                concatMap(async queryParams => {
+                    await this.router.navigate([], {
+                        relativeTo: this.route,
+                        queryParamsHandling: 'merge',
+                        queryParams: { ...queryParams, page: 1 },
+                    });
+                }),
+                takeUntilDestroyed(),
+            )
+            .subscribe();
+
         connectAdminDevelopmentScreen({
             kind: 'admin-users',
             filterFields: Object.keys(this.queryFilters()),
             read: () => ({
                 filters: this.queryFilters(),
-                page: this.draftPage(),
+                page: this.filters().page,
                 totalItems: this.totalItems(),
                 totalPages: this.totalPages(),
                 loading: this.isLoading(),
@@ -188,22 +213,12 @@ export class AdminUsersComponent {
         });
     }
 
-    protected applyFilters(): void {
-        void this.router.navigate([], {
-            relativeTo: this.route,
-            queryParamsHandling: 'merge',
-            queryParams: {
-                search: adminQueryValue(this.draftSearch()),
-                status: this.draftStatus(),
-                role: adminQueryValue(this.draftRole()),
-                emailConfirmed: adminQueryValue(this.draftConfirmed()),
-                lastActiveFrom: adminQueryValue(this.draftLastActiveFrom()),
-                lastActiveTo: adminQueryValue(this.draftLastActiveTo()),
-                feedbackCandidatesOnly: this.draftFeedbackCandidatesOnly() ? 'true' : null,
-                expiredTrialWithoutSubscriptionOnly: this.draftExpiredTrialOnly() ? 'true' : null,
-                page: this.draftPage(),
-            },
-        });
+    protected changeFilter(change: FilterChange): void {
+        this.filterChanges.next(change);
+    }
+
+    protected changeActivityDate(field: 'lastActiveFrom' | 'lastActiveTo', value: string | Date | null): void {
+        this.changeFilter({ [field]: adminPeriodInputDate(value) });
     }
 
     protected loadUsers(): void {
@@ -231,16 +246,10 @@ export class AdminUsersComponent {
             });
     }
 
-    protected onSearchChange(value: FdUiInputValue): void {
-        this.draftSearch.set(fdUiCoerceInputTextValue(value));
-        this.draftPage.set(1);
-        this.applyFilters();
-    }
-
-    protected onStatusChange(value: string | null): void {
-        this.draftStatus.set(adminUserStatus(value));
-        this.draftPage.set(1);
-        this.applyFilters();
+    protected changeTextFilter(field: 'search' | 'role', value: FdUiInputValue): void {
+        const draft = field === 'search' ? this.draftSearch : this.draftRole;
+        draft.set(fdUiCoerceInputTextValue(value));
+        this.textFilterChanges.next();
     }
 
     protected goToPage(page: number): void {
@@ -248,8 +257,7 @@ export class AdminUsersComponent {
             return;
         }
 
-        this.draftPage.set(page);
-        this.applyFilters();
+        void this.router.navigate([], { relativeTo: this.route, queryParamsHandling: 'merge', queryParams: { page } });
     }
 
     protected openDetails(user: AdminUser): void {
@@ -258,7 +266,6 @@ export class AdminUsersComponent {
 
     private refreshAfterCreate(): void {
         const currentPage = this.page();
-        this.draftPage.set(1);
         if (currentPage === undefined || currentPage === '1') {
             this.loadUsers();
             return;
@@ -272,7 +279,7 @@ export class AdminUsersComponent {
     }
 
     private buildRequest(): UserListRequest | undefined {
-        const { page, search, feedbackCandidatesOnly, expiredTrialWithoutSubscriptionOnly, ...filters } = this.appliedFilters();
+        const { page, search, feedbackCandidatesOnly, expiredTrialWithoutSubscriptionOnly, ...filters } = this.filters();
         const range = this.registrationPeriod();
         if (range === null) {
             return undefined;

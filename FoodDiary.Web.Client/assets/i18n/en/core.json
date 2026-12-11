@@ -1512,6 +1512,7 @@
         "RELATED": "Related records",
         "REGISTRATION_PERIOD": "Registration period",
         "CONFIRMED": "Email confirmed",
+        "UNCONFIRMED": "Email not confirmed",
         "YES": "Yes",
         "NO": "No",
         "ACTIVE_FROM": "Last active from",

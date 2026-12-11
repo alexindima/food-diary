@@ -229,7 +229,7 @@ test.describe('admin sign-in', () => {
         await page.getByLabel('Email').fill('admin@example.com');
         await page.getByLabel('Password').fill('Password123!');
         await page.getByRole('button', { name: 'Login', exact: true }).click();
-        await expect(page.getByRole('cell', { name: 'admin@example.com', exact: true })).toBeVisible();
+        await expect(page.getByRole('table').getByText('admin@example.com', { exact: true })).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Аккаунты', exact: true })).toBeVisible();
         await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
         await expect(page).toHaveURL(/\/users\?page=2$/);
@@ -552,7 +552,7 @@ test('sorts Accounts from page one and restores the table preferences for each a
     });
     const table = page.getByRole('table');
     const headers = table.getByRole('columnheader');
-    const configuredHeaders = [/Account/u, 'Roles', 'Premium access', /Last sign-in/u, /Last active/u, /Registered/u, 'Email confirmed'];
+    const configuredHeaders = [/Account/u, 'Roles', 'Premium access', /Last sign-in/u, /Registered/u, /Last active/u];
     const openColumns = page.getByRole('button', { name: 'Configure columns' });
     const dialog = page.getByRole('dialog', { name: 'Account table columns' });
 
@@ -642,6 +642,74 @@ test.describe('shared Admin reporting period', () => {
     });
 });
 
+test('aligns email status icons and applies Accounts filters directly on desktop and mobile', async ({ page }) => {
+    const data = [
+        { id: 'confirmed', email: 'confirmed@example.test', isEmailConfirmed: true },
+        { id: 'unconfirmed', email: 'pending@example.test', isEmailConfirmed: false },
+        { id: 'telegram', email: null, telegramUserId: 794221, isEmailConfirmed: false },
+    ].map(account => ({
+        username: null,
+        isActive: true,
+        createdOnUtc: '2026-12-02T20:05:18Z',
+        lastActiveAtUtc: '2026-12-02T21:19:09Z',
+        roles: [],
+        ...account,
+    }));
+    await page.setViewportSize({ width: GUIDANCE_DESKTOP_WIDTH, height: 850 });
+    await authenticateAdminAsync(page, 'ru');
+    await page.route('**/api/v1/admin/users?**', async route => {
+        const query = new URL(route.request().url()).searchParams;
+        const items = query.get('emailConfirmed') === 'false' ? data.filter(account => account.id === 'unconfirmed') : data;
+        await route.fulfill(jsonResponse({ data: items, page: Number(query.get('page')), limit: 20, totalItems: 21, totalPages: 2 }));
+    });
+    await page.goto('/users?page=2');
+
+    const table = page.getByRole('table');
+    const confirmed = table.getByRole('row').filter({ hasText: 'confirmed@example.test' });
+    const unconfirmed = table.getByRole('row').filter({ hasText: 'pending@example.test' });
+    const telegram = table.getByRole('row').filter({ hasText: 'Telegram' });
+    await expect(confirmed.getByRole('img', { name: 'Email подтверждён', exact: true })).toBeVisible();
+    await expect(unconfirmed.getByRole('img', { name: 'Email не подтверждён', exact: true })).toBeVisible();
+    await expect(telegram.getByRole('img')).toHaveCount(0);
+    await expect(table.getByRole('columnheader', { name: 'Email подтверждён', exact: true })).toHaveCount(0);
+    await expect(confirmed.getByRole('cell', { name: /20:05:18/u })).toBeVisible();
+    await expect(confirmed.getByRole('cell', { name: /21:19:09/u })).toBeVisible();
+    const iconSizes = await table.getByRole('img').evaluateAll(icons =>
+        icons.map(icon => {
+            const { width, height, x } = icon.getBoundingClientRect();
+            return { width, height, x };
+        }),
+    );
+    expect(iconSizes[0].width).toBeGreaterThan(0);
+    expect(iconSizes[0]).toEqual(iconSizes[1]);
+
+    const activeFrom = page.locator('fd-ui-date-input').filter({ has: page.locator('#admin-users-last-active-from') });
+    const activeTo = page.locator('fd-ui-date-input').filter({ has: page.locator('#admin-users-last-active-to') });
+    const fromPosition = await activeFrom.boundingBox();
+    const toPosition = await activeTo.boundingBox();
+    const registrationPosition = await page.locator('fd-admin-period').boundingBox();
+    expect(fromPosition?.y).toEqual(toPosition?.y);
+    expect(registrationPosition?.y).toEqual(fromPosition?.y);
+    expect(fromPosition?.x).toBeLessThan(toPosition?.x ?? 0);
+
+    await page.setViewportSize({ width: GUIDANCE_MOBILE_WIDTH, height: 850 });
+    const filters = page.locator('.admin-users__filters');
+    const fitsViewport = await filters.evaluate(panel => {
+        const bounds = panel.getBoundingClientRect();
+        return bounds.x >= 0 && bounds.right <= document.documentElement.clientWidth && panel.scrollWidth <= panel.clientWidth;
+    });
+    expect(fitsViewport).toBe(true);
+    await expect(filters.getByRole('button', { name: 'Применить', exact: true })).toHaveCount(0);
+    await filters.getByRole('button', { name: 'Email подтверждён', exact: true }).press('Enter');
+    await page.getByRole('option', { name: 'Нет', exact: true }).click();
+    await expect(page).toHaveURL(/page=1.*emailConfirmed=false/u);
+    await expect(unconfirmed).toBeVisible();
+    await expect(confirmed).toHaveCount(0);
+    await filters.getByText('Только кандидаты на письмо', { exact: true }).click();
+    await expect(filters.getByRole('checkbox', { name: 'Только кандидаты на письмо' })).toBeChecked();
+    await expect(page).toHaveURL(/emailConfirmed=false.*feedbackCandidatesOnly=true/u);
+});
+
 for (const [timezoneId, instant, expectedActivity] of [
     ['Asia/Tbilisi', '2026-12-02T21:19:09Z', 'Dec 2, 2026, 9:19:09 PM'],
     ['America/Los_Angeles', '2026-12-02T02:19:09Z', 'Dec 2, 2026, 2:19:09 AM'],
@@ -656,8 +724,7 @@ for (const [timezoneId, instant, expectedActivity] of [
             await page.goto('/users');
 
             const row = page.getByRole('row').filter({ hasText: 'admin@example.com' });
-            await expect(row.getByRole('cell', { name: 'Dec 2, 2026', exact: true })).toBeVisible();
-            await expect(row.getByRole('cell', { name: expectedActivity, exact: true })).toBeVisible();
+            await expect(row.getByRole('cell', { name: expectedActivity, exact: true })).toHaveCount(2);
         });
     });
 }

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiIconComponent } from 'fd-ui-kit';
 
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import type { AdminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
@@ -10,13 +11,15 @@ import type { AdminUsersColumnId } from '../models/admin-users-table.models';
 type Cell =
     | { text: string }
     | { key: string; params?: { id: number } }
-    | { instant: AdminUtcInstant; format: 'medium' | 'mediumDate' }
+    | { email: string; confirmed: boolean }
+    | { instant: AdminUtcInstant }
     | { premium: AdminPremiumLabel };
 
 @Component({
     selector: 'td[fdAdminUsersColumn]',
-    imports: [AdminUtcDateTimePipe, TranslatePipe],
+    imports: [AdminUtcDateTimePipe, FdUiIconComponent, TranslatePipe],
     templateUrl: './admin-users-table-cell.html',
+    styleUrl: './admin-users-table-cell.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminUsersTableCellComponent {
@@ -44,11 +47,8 @@ export class AdminUsersTableCellComponent {
             case 'lastActive': {
                 return utcCell(user.lastActiveAtUtc);
             }
-            case 'confirmed': {
-                return emailConfirmationCell(user);
-            }
             case 'registered': {
-                return { instant: user.createdOnUtc, format: 'mediumDate' };
+                return utcCell(user.createdOnUtc);
             }
         }
     });
@@ -61,7 +61,7 @@ function premiumCell(access: AdminUser['premiumAccess']): Cell {
 function accountCell(user: AdminUser): Cell {
     const email = user.email ?? '';
     if (email.length > 0) {
-        return { text: email };
+        return { email, confirmed: user.isEmailConfirmed };
     }
     const telegramId = user.telegramUserId ?? 0;
     if (telegramId !== 0) {
@@ -75,11 +75,6 @@ function textCell(value: string | null | undefined): Cell {
     return { text: text.length > 0 ? text : '-' };
 }
 
-function emailConfirmationCell(user: AdminUser): Cell {
-    const email = user.email ?? '';
-    return email.length > 0 ? { key: user.isEmailConfirmed ? 'ADMIN_USER.YES' : 'ADMIN_USER.NO' } : { text: '—' };
-}
-
 function utcCell(instant: AdminUtcInstant | null | undefined): Cell {
-    return instant === null || instant === undefined ? { key: 'ADMIN_USER.ACTIVITY_UNKNOWN' } : { instant, format: 'medium' };
+    return instant === null || instant === undefined ? { key: 'ADMIN_USER.ACTIVITY_UNKNOWN' } : { instant };
 }

@@ -1,0 +1,15 @@
+.account-email {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fd-space-xs);
+    white-space: nowrap;
+}
+
+.account-email__status {
+    flex: 0 0 var(--fd-size-icon-sm);
+    color: var(--fd-color-danger);
+}
+
+.account-email__status--confirmed {
+    color: var(--fd-color-success);
+}

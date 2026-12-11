@@ -10,84 +10,102 @@
     </div>
 </header>
 <div class="admin-users fd-grid fd-gap-md">
-    <div class="admin-filter-bar">
-        <fd-admin-period
-            label="ADMIN_USER.REGISTRATION_PERIOD"
-            [inline]="true"
-            [period]="period()"
-            [periodFrom]="from()"
-            [periodTo]="to()"
-        />
-        <fd-ui-input
-            [label]="'ADMIN_USER.LIST.SEARCH' | translate"
-            [placeholder]="'ADMIN_USER.LIST.SEARCH_PLACEHOLDER' | translate"
-            [value]="draftSearch()"
-            (valueChange)="onSearchChange($event)"
-        />
+    @let applied = filters();
+    <fd-ui-card class="admin-users__filters" density="compact">
+        <div class="fd-grid fd-gap-md">
+            <div class="admin-users__filter-row">
+                <div class="admin-users__filter-pair">
+                    <fd-ui-input
+                        [label]="'ADMIN_USER.LIST.SEARCH' | translate"
+                        [placeholder]="'ADMIN_USER.LIST.SEARCH_PLACEHOLDER' | translate"
+                        [value]="draftSearch()"
+                        (valueChange)="changeTextFilter('search', $event)"
+                    />
+                    <fd-ui-select
+                        [id]="'admin-users-status'"
+                        [label]="'ADMIN_USER.LIST.STATUS' | translate"
+                        [options]="[
+                            { value: 'active', label: ('ADMIN_USER.LIST.ACTIVE' | translate) },
+                            { value: 'inactive', label: ('ADMIN_USER.LIST.INACTIVE' | translate) },
+                            { value: 'deleted', label: ('ADMIN_USER.LIST.DELETED' | translate) },
+                        ]"
+                        [value]="applied.status"
+                        (valueChange)="changeFilter({ status: $event ?? 'active' })"
+                    />
+                </div>
+                <div class="admin-users__filter-pair">
+                    <fd-ui-input
+                        [label]="'ADMIN_USER.ROLES' | translate"
+                        [value]="draftRole()"
+                        (valueChange)="changeTextFilter('role', $event)"
+                    />
+                    <fd-ui-select
+                        [id]="'admin-users-email-confirmed'"
+                        [label]="'ADMIN_USER.CONFIRMED' | translate"
+                        [value]="applied.emailConfirmed"
+                        [options]="[
+                            { value: '', label: ('ADMIN_COMMON.ALL' | translate) },
+                            { value: 'true', label: ('ADMIN_USER.YES' | translate) },
+                            { value: 'false', label: ('ADMIN_USER.NO' | translate) },
+                        ]"
+                        (valueChange)="changeFilter({ emailConfirmed: $event || null })"
+                    />
+                </div>
+            </div>
+            <div class="admin-users__filter-row">
+                <fd-admin-period
+                    label="ADMIN_USER.REGISTRATION_PERIOD"
+                    [inline]="true"
+                    [autoApply]="true"
+                    [period]="period()"
+                    [periodFrom]="from()"
+                    [periodTo]="to()"
+                />
+                <div class="admin-users__filter-pair">
+                    <fd-ui-date-input
+                        [id]="'admin-users-last-active-from'"
+                        [clearAriaLabel]="`${('COMMON.CLEAR' | translate)}: ${('ADMIN_USER.ACTIVE_FROM' | translate)}`"
+                        [label]="'ADMIN_USER.ACTIVE_FROM' | translate"
+                        [max]="applied.lastActiveTo || undefined"
+                        [value]="applied.lastActiveFrom"
+                        (valueChange)="changeActivityDate('lastActiveFrom', $event)"
+                    />
+                    <fd-ui-date-input
+                        [id]="'admin-users-last-active-to'"
+                        [clearAriaLabel]="`${('COMMON.CLEAR' | translate)}: ${('ADMIN_USER.ACTIVE_TO' | translate)}`"
+                        [label]="'ADMIN_USER.ACTIVE_TO' | translate"
+                        [min]="applied.lastActiveFrom || undefined"
+                        [value]="applied.lastActiveTo"
+                        (valueChange)="changeActivityDate('lastActiveTo', $event)"
+                    />
+                </div>
+            </div>
+            <div class="admin-users__filter-options fd-row fd-wrap fd-gap-md">
+                <fd-ui-checkbox
+                    [label]="'ADMIN_USER.FEEDBACK_CANDIDATES_ONLY' | translate"
+                    [checked]="applied.feedbackCandidatesOnly"
+                    (checkedChange)="changeFilter({ feedbackCandidatesOnly: $event ? 'true' : null })"
+                />
+                <fd-ui-checkbox
+                    [label]="'ADMIN_USER.EXPIRED_TRIAL_WITHOUT_SUBSCRIPTION_ONLY' | translate"
+                    [checked]="applied.expiredTrialWithoutSubscriptionOnly"
+                    (checkedChange)="changeFilter({ expiredTrialWithoutSubscriptionOnly: $event ? 'true' : null })"
+                />
+            </div>
+        </div>
+    </fd-ui-card>
 
-        <fd-ui-select
-            [label]="'ADMIN_USER.LIST.STATUS' | translate"
-            [options]="[
-                { value: 'active', label: ('ADMIN_USER.LIST.ACTIVE' | translate) },
-                { value: 'inactive', label: ('ADMIN_USER.LIST.INACTIVE' | translate) },
-                { value: 'deleted', label: ('ADMIN_USER.LIST.DELETED' | translate) },
-            ]"
-            [value]="draftStatus()"
-            (valueChange)="onStatusChange($event)"
-        />
-
-        <fd-ui-input
-            [label]="'ADMIN_USER.ROLES' | translate"
-            [value]="draftRole()"
-            (valueChange)="draftRole.set($event?.toString() || '')"
-        />
-        <fd-ui-select
-            [id]="'admin-users-field-1'"
-            [label]="'ADMIN_USER.CONFIRMED' | translate"
-            [value]="draftConfirmed()"
-            [options]="[
-                { value: '', label: ('ADMIN_COMMON.ALL' | translate) },
-                { value: 'true', label: ('ADMIN_USER.YES' | translate) },
-                { value: 'false', label: ('ADMIN_USER.NO' | translate) },
-            ]"
-            (valueChange)="draftConfirmed.set($event?.toString() ?? '')"
-        />
-        <fd-ui-date-input
-            [id]="'admin-users-field-2'"
-            [clearAriaLabel]="`${('COMMON.CLEAR' | translate)}: ${('ADMIN_USER.ACTIVE_FROM' | translate)}`"
-            [label]="'ADMIN_USER.ACTIVE_FROM' | translate"
-            [value]="draftLastActiveFrom()"
-            (valueChange)="draftLastActiveFrom.set($event?.toString() ?? '')"
-        />
-        <fd-ui-date-input
-            [id]="'admin-users-field-3'"
-            [clearAriaLabel]="`${('COMMON.CLEAR' | translate)}: ${('ADMIN_USER.ACTIVE_TO' | translate)}`"
-            [label]="'ADMIN_USER.ACTIVE_TO' | translate"
-            [value]="draftLastActiveTo()"
-            (valueChange)="draftLastActiveTo.set($event?.toString() ?? '')"
-        />
-        <fd-ui-checkbox
-            [label]="'ADMIN_USER.FEEDBACK_CANDIDATES_ONLY' | translate"
-            [checked]="draftFeedbackCandidatesOnly()"
-            (checkedChange)="draftFeedbackCandidatesOnly.set($event)"
-        />
-        <fd-ui-checkbox
-            [label]="'ADMIN_USER.EXPIRED_TRIAL_WITHOUT_SUBSCRIPTION_ONLY' | translate"
-            [checked]="draftExpiredTrialOnly()"
-            (checkedChange)="draftExpiredTrialOnly.set($event)"
-        />
-        <fd-ui-button (click)="draftPage.set(1); applyFilters()">{{ 'ADMIN_COMMON.APPLY' | translate }}</fd-ui-button>
-    </div>
-
-    @if (isLoading()) {
-        <p>{{ 'ADMIN_USER.LIST.LOADING' | translate }}</p>
-    } @else if (loadFailed()) {
+    @if (loadFailed()) {
         <fd-admin-load-error (retry)="loadUsers()" />
+    } @else if (isLoading() && !hasResults()) {
+        <p role="status">{{ 'ADMIN_USER.LIST.LOADING' | translate }}</p>
     } @else {
         <fd-admin-users-table
+            [attr.aria-busy]="isLoading()"
+            [attr.inert]="isLoading() ? '' : null"
             [users]="users()"
             [totalItems]="totalItems()"
-            [page]="draftPage()"
+            [page]="applied.page"
             [pageSize]="limit"
             [totalPages]="totalPages()"
             [columns]="tablePreferences.columns()"

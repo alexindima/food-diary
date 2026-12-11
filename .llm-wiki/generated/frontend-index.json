@@ -3193,7 +3193,7 @@
       "role": "Component",
       "selector": "td[fdAdminUsersColumn]",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table-cell.ts",
-      "line": 22
+      "line": 25
     },
     {
       "name": "AdminUsersTableComponent",
@@ -3207,7 +3207,7 @@
       "role": "Component",
       "selector": "fd-admin-users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users.ts",
-      "line": 65
+      "line": 68
     },
     {
       "name": "BaseService",
@@ -8682,8 +8682,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2016,
-      "russianProperties": 2016,
+      "englishProperties": 2017,
+      "russianProperties": 2017,
       "countsMatch": true
     },
     {

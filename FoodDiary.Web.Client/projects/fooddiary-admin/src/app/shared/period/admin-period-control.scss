@@ -2,6 +2,7 @@
     display: block;
     margin-block: var(--fd-space-md);
 }
+
 fd-ui-select {
     width: min(100%, 22rem);
 }
@@ -24,5 +25,21 @@ fd-ui-select {
         order: 1;
         margin: 0;
         color: var(--fd-color-text-muted);
+    }
+}
+
+:host(.admin-period-auto-apply) {
+    display: grid;
+    gap: var(--fd-space-xs);
+    margin: 0;
+
+    .admin-period-fields {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+        gap: var(--fd-space-md);
+    }
+
+    fd-ui-select {
+        grid-column: 1 / -1;
     }
 }

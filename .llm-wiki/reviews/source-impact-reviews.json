@@ -466,8 +466,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "92b5498299ce7e88709ab216e23788e164bf33a961483544023872e1fe187092",
-          "reviewReason": "Regenerated architecture projection adds one Admin reply address contract and its existing three consumer groups. No project/dependency matrix change, aggregate ownership change or contract domain references; current architecture review guidance still applies."
+          "sha256": "16fee690b3225888595c8b1eda98e63e50dcf84bf694a02f721b9277444c1bab",
+          "reviewReason": "Reviewed the generated architecture projection against the Admin Accounts change. Its only delta records the new stylesheet for the account cell. Dependency direction, project edges, selector ownership, and removal guidance remain accurate. The strict affected verification and Admin build passed."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
@@ -490,10 +490,10 @@
           "reviewReason": "Reviewed the regenerated graph and exact project matrix. The MCP presentation uses owner contracts for meals, hydration and privacy. The combined OAuth, Admin MCP and diary correction integration suite passed 37 tests."
         }
       ],
-      "reason": "Regenerated architecture projection adds one Admin reply address contract and its existing three consumer groups. No project/dependency matrix change, aggregate ownership change or contract domain references; current architecture review guidance still applies.",
-      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
-      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
-      "reviewedAtUtc": "2026-12-09T23:54:04.2883363Z"
+      "reason": "Reviewed the generated architecture projection against the Admin Accounts change. Its only delta records the new stylesheet for the account cell. Dependency direction, project edges, selector ownership, and removal guidance remain accurate. The strict affected verification and Admin build passed.",
+      "baseRef": "b413b49b7f7a6cf68ca7089ead569fba0f92c0dc",
+      "gitHead": "8a27718d136baa59559a6a4cc2c5d4e9d0520aca",
+      "reviewedAtUtc": "2026-12-11T23:16:40.7426283Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

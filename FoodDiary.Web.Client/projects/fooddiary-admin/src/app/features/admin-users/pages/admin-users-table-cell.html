@@ -1,8 +1,22 @@
 @let value = cell();
-@if ('key' in value) {
+@if ('email' in value) {
+    @let status = (value.confirmed ? 'ADMIN_USER.CONFIRMED' : 'ADMIN_USER.UNCONFIRMED') | translate;
+    <span class="account-email">
+        <fd-ui-icon
+            class="account-email__status"
+            size="sm"
+            [class.account-email__status--confirmed]="value.confirmed"
+            [name]="value.confirmed ? 'check' : 'close'"
+            [decorative]="false"
+            [ariaLabel]="status"
+            [attr.title]="status"
+        />
+        <span>{{ value.email }}</span>
+    </span>
+} @else if ('key' in value) {
     {{ value.key | translate: value.params }}
 } @else if ('instant' in value) {
-    {{ value.instant | adminUtcDateTime: value.format }}
+    {{ value.instant | adminUtcDateTime: 'medium' }}
 } @else if ('premium' in value) {
     @if (value.premium.date; as date) {
         {{ value.premium.key | translate: { date: (date | adminUtcDateTime: 'mediumDate') } }}

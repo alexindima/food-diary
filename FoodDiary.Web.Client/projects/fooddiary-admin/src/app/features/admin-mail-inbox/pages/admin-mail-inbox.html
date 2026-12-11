@@ -69,7 +69,7 @@
     </div>
 
     <div class="mail-layout fd-grid fd-gap-md fd-align-start">
-        <section class="mail-list" [attr.aria-label]="'ADMIN_MAIL_INBOX.TABLE' | translate">
+        <section class="mail-list fd-grid fd-gap-md" [attr.aria-label]="'ADMIN_MAIL_INBOX.TABLE' | translate">
             @if (isLoading()) {
                 <p>{{ 'ADMIN_MAIL_INBOX.LOADING' | translate }}</p>
             } @else if (loadFailed()) {
@@ -144,7 +144,7 @@
                         }
                     </tbody>
                 </table>
-                <p class="fd-ui-body-xs">
+                <p class="admin-pagination-range fd-ui-body-xs">
                     {{ 'ADMIN_PAGINATION.RANGE' | translate: { start: rangeStart(), end: rangeEnd(), total: totalItems() } }}
                 </p>
                 <fd-ui-pagination
