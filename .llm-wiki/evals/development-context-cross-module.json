@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "description": "Source-grounded regression set from the December audit. Every declaration must be linked to all specified consumers in one answer. This is a tuning set, not an independent quality estimate.",
+  "thresholds": {
+    "minimumSqlitePrimaryRate": 1,
+    "minimumScopeRecallRate": 1,
+    "minimumSqlTopTenRecallRate": 1,
+    "minimumCompleteBundleRate": 1,
+    "minimumFocusedChecksRate": 1,
+    "minimumExpectedLayersRate": 1,
+    "minimumExplainableRankingRate": 1,
+    "minimumContextBundleReadyRate": 1,
+    "minimumUnplannedQueryRate": 1,
+    "maximumAverageExpandedScopePaths": 12,
+    "maximumP95DurationMilliseconds": 20000,
+    "maximumWarmP95DurationMilliseconds": 10000,
+    "maximumCompactCharacters": 120000
+  },
+  "cases": [
+    {
+      "id": "cross-module-01",
+      "intent": "Где при сохранении еды продукт попадает в недавно использованные? Нужны создание и редактирование приёма пищи.",
+      "query": "Где при сохранении еды продукт попадает в недавно использованные? Нужны создание и редактирование приёма пищи.",
+      "plannedPath": null,
+      "expectedLayers": [],
+      "expectedPaths": [
+        "Modules/RecentItems/Contracts/Common/IRecentItemUsageRecorder.cs",
+        "Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs",
+        "Modules/Meals/Application/Commands/UpdateMeal/UpdateMealCommandHandler.cs",
+        "Modules/RecentItems/Infrastructure/Persistence/RecentItems/PostCommitRecentItemUsageRecorder.cs"
+      ],
+      "requiredContract": {
+        "declarationPath": "Modules/RecentItems/Contracts/Common/IRecentItemUsageRecorder.cs",
+        "consumerPaths": [
+          "Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs",
+          "Modules/Meals/Application/Commands/UpdateMeal/UpdateMealCommandHandler.cs"
+        ]
+      }
+    },
+    {
+      "id": "cross-module-02",
+      "intent": "Как результат распознавания еды по фотографии превращается в запись приёма пищи?",
+      "query": "Как результат распознавания еды по фотографии превращается в запись приёма пищи?",
+      "plannedPath": null,
+      "expectedLayers": [],
+      "expectedPaths": [
+        "Modules/Ai/Contracts/Queries/GetCompletedFoodRecognition/GetCompletedFoodRecognitionQuery.cs",
+        "Modules/Meals/Application/Commands/CreateMealFromRecognition/CreateMealFromRecognitionCommandHandler.cs",
+        "Modules/Ai/Application/Queries/GetCompletedFoodRecognition/GetCompletedFoodRecognitionQueryHandler.cs"
+      ],
+      "requiredContract": {
+        "declarationPath": "Modules/Ai/Contracts/Queries/GetCompletedFoodRecognition/GetCompletedFoodRecognitionQuery.cs",
+        "consumerPaths": [
+          "Modules/Meals/Application/Commands/CreateMealFromRecognition/CreateMealFromRecognitionCommandHandler.cs"
+        ]
+      }
+    },
+    {
+      "id": "cross-module-03",
+      "intent": "Какие дни с записями еды учитываются при пересчёте достижений и недельных целей?",
+      "query": "Какие дни с записями еды учитываются при пересчёте достижений и недельных целей?",
+      "plannedPath": null,
+      "expectedLayers": [],
+      "expectedPaths": [
+        "Modules/Meals/Contracts/Queries/ReadDistinctMealDates/ReadDistinctMealDatesQuery.cs",
+        "Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs",
+        "Modules/WeeklyGoals/Application/Common/WeeklyGoalProgressReader.cs",
+        "Modules/Meals/Application/Queries/ReadDistinctMealDates/ReadDistinctMealDatesQueryHandler.cs"
+      ],
+      "requiredContract": {
+        "declarationPath": "Modules/Meals/Contracts/Queries/ReadDistinctMealDates/ReadDistinctMealDatesQuery.cs",
+        "consumerPaths": [
+          "Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs",
+          "Modules/WeeklyGoals/Application/Common/WeeklyGoalProgressReader.cs"
+        ]
+      }
+    },
+    {
+      "id": "cross-module-04",
+      "intent": "Откуда в TDEE берётся суточная калорийность из дневника питания?",
+      "query": "Откуда в TDEE берётся суточная калорийность из дневника питания?",
+      "plannedPath": null,
+      "expectedLayers": [],
+      "expectedPaths": [
+        "Modules/Meals/Contracts/Common/IMealDailyCalorieReadService.cs",
+        "Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs"
+      ],
+      "requiredContract": {
+        "declarationPath": "Modules/Meals/Contracts/Common/IMealDailyCalorieReadService.cs",
+        "consumerPaths": [
+          "Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs"
+        ]
+      }
+    },
+    {
+      "id": "cross-module-05",
+      "intent": "Кто передаёт статистику питания из дневника на главный экран и в сводку по циклу?",
+      "query": "Кто передаёт статистику питания из дневника на главный экран и в сводку по циклу?",
+      "plannedPath": null,
+      "expectedLayers": [],
+      "expectedPaths": [
+        "Modules/Meals/Contracts/Common/IMealNutritionStatisticsReadService.cs",
+        "Modules/Dashboard/Application/Services/DashboardStatisticsReadService.cs",
+        "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/GetCycleNutritionSummaryQueryHandler.cs"
+      ],
+      "requiredContract": {
+        "declarationPath": "Modules/Meals/Contracts/Common/IMealNutritionStatisticsReadService.cs",
+        "consumerPaths": [
+          "Modules/Dashboard/Application/Services/DashboardStatisticsReadService.cs",
+          "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/GetCycleNutritionSummaryQueryHandler.cs"
+        ]
+      }
+    },
+    {
+      "id": "cross-module-06",
+      "intent": "Как пересчёт КБЖУ приёма пищи получает данные о рецепте?",
+      "query": "Как пересчёт КБЖУ приёма пищи получает данные о рецепте?",
+      "plannedPath": null,
+      "expectedLayers": [],
+      "expectedPaths": [
+        "Modules/Recipes/Contracts/Common/IRecipeLookupService.cs",
+        "Modules/Meals/Application/Services/MealNutritionService.cs"
+      ],
+      "requiredContract": {
+        "declarationPath": "Modules/Recipes/Contracts/Common/IRecipeLookupService.cs",
+        "consumerPaths": [
+          "Modules/Meals/Application/Services/MealNutritionService.cs"
+        ]
+      }
+    },
+    {
+      "id": "cross-module-07",
+      "intent": "Где проверяются права на фото перед запуском распознавания еды?",
+      "query": "Где проверяются права на фото перед запуском распознавания еды?",
+      "plannedPath": null,
+      "expectedLayers": [],
+      "expectedPaths": [
+        "Modules/Images/Service.Contracts/Common/IImageAssetAccessService.cs",
+        "Modules/Ai/Application/Commands/StartFoodRecognition/StartFoodRecognitionCommandHandler.cs"
+      ],
+      "requiredContract": {
+        "declarationPath": "Modules/Images/Service.Contracts/Common/IImageAssetAccessService.cs",
+        "consumerPaths": [
+          "Modules/Ai/Application/Commands/StartFoodRecognition/StartFoodRecognitionCommandHandler.cs"
+        ]
+      }
+    },
+    {
+      "id": "cross-module-08",
+      "intent": "Как профиль пользователя влияет на расчёт TDEE?",
+      "query": "Как профиль пользователя влияет на расчёт TDEE?",
+      "plannedPath": null,
+      "expectedLayers": [],
+      "expectedPaths": [
+        "Modules/Users/Contracts/Common/IUserTdeeProfileReadService.cs",
+        "Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs"
+      ],
+      "requiredContract": {
+        "declarationPath": "Modules/Users/Contracts/Common/IUserTdeeProfileReadService.cs",
+        "consumerPaths": [
+          "Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs"
+        ]
+      }
+    },
+    {
+      "id": "cross-module-09",
+      "intent": "Через какую модель данные о продукте попадают в расчёт пищевой ценности блюда?",
+      "query": "Через какую модель данные о продукте попадают в расчёт пищевой ценности блюда?",
+      "plannedPath": null,
+      "expectedLayers": [],
+      "expectedPaths": [
+        "Modules/Products/Contracts/Models/ProductOverviewReadItem.cs",
+        "Modules/Meals/Application/Services/MealNutritionCalculator.cs"
+      ],
+      "requiredContract": {
+        "declarationPath": "Modules/Products/Contracts/Models/ProductOverviewReadItem.cs",
+        "consumerPaths": [
+          "Modules/Meals/Application/Services/MealNutritionCalculator.cs"
+        ]
+      }
+    },
+    {
+      "id": "cross-module-10",
+      "intent": "Где собирается SQL-проекция списка продуктов с частотой использования?",
+      "query": "Где собирается SQL-проекция списка продуктов с частотой использования?",
+      "plannedPath": null,
+      "expectedLayers": [],
+      "expectedPaths": [
+        "Modules/Products/Contracts/Common/IProductOverviewReadService.cs",
+        "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs"
+      ],
+      "requiredContract": {
+        "declarationPath": "Modules/Products/Contracts/Common/IProductOverviewReadService.cs",
+        "consumerPaths": [
+          "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs"
+        ]
+      }
+    },
+    {
+      "id": "cross-module-11",
+      "intent": "Какая фоновая задача запускает отправку уведомлений о голодании?",
+      "query": "Какая фоновая задача запускает отправку уведомлений о голодании?",
+      "plannedPath": null,
+      "expectedLayers": [],
+      "expectedPaths": [
+        "Modules/Fasting/Contracts/Commands/SendFastingNotifications/SendFastingNotificationsCommand.cs",
+        "FoodDiary.JobManager/Services/FastingNotificationJob.cs"
+      ],
+      "requiredContract": {
+        "declarationPath": "Modules/Fasting/Contracts/Commands/SendFastingNotifications/SendFastingNotificationsCommand.cs",
+        "consumerPaths": [
+          "FoodDiary.JobManager/Services/FastingNotificationJob.cs"
+        ]
+      }
+    },
+    {
+      "id": "cross-module-12",
+      "intent": "Кто по расписанию повторно отправляет в Telegram подтверждение отмены подписки?",
+      "query": "Кто по расписанию повторно отправляет в Telegram подтверждение отмены подписки?",
+      "plannedPath": null,
+      "expectedLayers": [],
+      "expectedPaths": [
+        "Modules/Billing/Contracts/Commands/SendTelegramCancellationConfirmations/SendTelegramCancellationConfirmationsCommand.cs",
+        "FoodDiary.JobManager/Services/BillingCancellationTelegramJob.cs",
+        "Modules/Billing/Application/Commands/SendTelegramCancellationConfirmations/SendTelegramCancellationConfirmationsCommandHandler.cs"
+      ],
+      "requiredContract": {
+        "declarationPath": "Modules/Billing/Contracts/Commands/SendTelegramCancellationConfirmations/SendTelegramCancellationConfirmationsCommand.cs",
+        "consumerPaths": [
+          "FoodDiary.JobManager/Services/BillingCancellationTelegramJob.cs"
+        ]
+      }
+    },
+    {
+      "id": "cross-module-13",
+      "intent": "Где обрабатывается повторная отправка команды с тем же ключом идемпотентности?",
+      "query": "Где обрабатывается повторная отправка команды с тем же ключом идемпотентности?",
+      "plannedPath": null,
+      "expectedLayers": [],
+      "expectedPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IReplayableCommand.cs",
+        "Shared/FoodDiary.Application.Runtime/Common/Behaviors/CommandTransactionBehavior.cs"
+      ],
+      "requiredContract": {
+        "declarationPath": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IReplayableCommand.cs",
+        "consumerPaths": [
+          "Shared/FoodDiary.Application.Runtime/Common/Behaviors/CommandTransactionBehavior.cs"
+        ]
+      }
+    }
+  ]
+}

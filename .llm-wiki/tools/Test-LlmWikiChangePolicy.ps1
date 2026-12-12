@@ -18,6 +18,8 @@ $policyPath = Join-Path $wikiRoot 'policies/change-policies.json'
 . (Join-Path $PSScriptRoot 'LlmWikiGitPaths.ps1')
 $requestedBaseRef = $BaseRef
 $BaseRef = Resolve-LlmWikiCommitRef -RepositoryRoot $repositoryRoot -Ref $BaseRef
+$workspaceHead = Test-LlmWikiWorkspaceHeadRef $HeadRef
+$historicalHead = if (-not $workspaceHead) { Resolve-LlmWikiCommitRef -RepositoryRoot $repositoryRoot -Ref $HeadRef }
 
 function ConvertTo-RepositoryPath {
     param([string]$Path)
@@ -26,10 +28,9 @@ function ConvertTo-RepositoryPath {
 }
 
 if (-not $PSBoundParameters.ContainsKey('ChangedPath')) {
-    $workspaceHead = Test-LlmWikiWorkspaceHeadRef $HeadRef
     $gitArguments = @('diff', '--name-only', '--diff-filter=ACMRD', $BaseRef)
     if (-not $workspaceHead) {
-        $gitArguments += $HeadRef
+        $gitArguments += $historicalHead
     }
     $gitArguments += '--'
     $ChangedPath = @(Invoke-LlmWikiGitPathList -RepositoryRoot $repositoryRoot -Arguments $gitArguments -FailureMessage "git diff failed for base '$BaseRef' and head '$HeadRef'.")
@@ -65,12 +66,53 @@ $requiredChecksById = [ordered]@{}
 $reviewObligationsById = [ordered]@{}
 $violations = [System.Collections.Generic.List[object]]::new()
 
+# Evidence init, refresh and lineage all evaluate this policy, including in
+# isolated Git checkouts without a graph. Use the reviewed inventory directly
+# and bind each obligation to the exact affected files, never to a search hit.
+function Get-PrivacyInventory {
+    $relative = '.llm-wiki/generated/sensitive-data-index.json'
+    if ($workspaceHead) {
+        $path = Join-Path $repositoryRoot $relative
+        if ([IO.File]::Exists($path)) { return [IO.File]::ReadAllText($path) }
+        return
+    }
+    # Revisions predating the inventory retain path-based rules. Never borrow
+    # a newer index from the checkout when a historical blob is absent.
+    $entry = Invoke-LlmWikiGitCommand -RepositoryRoot $repositoryRoot -Arguments @('ls-tree', '--name-only', $historicalHead, '--', $relative)
+    if ($entry.Lines.Count -eq 0) { return }
+    return (Invoke-LlmWikiGitCommand -RepositoryRoot $repositoryRoot -Arguments @('cat-file', 'blob', ($historicalHead + ':' + $relative))).StandardOutput
+}
+
+$indexedPrivacyRules = @{}
+$sourcePaths = @($changedPaths | Where-Object { $_ -match '\.cs$' -and $_ -notmatch '(^|/)(tests|Migrations)/' })
+$needsInventory = -not $testOnlyChange -and $sourcePaths.Count -gt 0
+$inventoryText = if ($needsInventory) { Get-PrivacyInventory }
+if ($null -ne $inventoryText) {
+    $sourceSet = [Collections.Generic.HashSet[string]]::new([string[]]$sourcePaths, [StringComparer]::OrdinalIgnoreCase)
+    $inventory = [System.Text.Json.JsonDocument]::Parse($inventoryText.TrimStart([char]0xFEFF))
+    try {
+        foreach ($section in @('fields', 'boundaryFiles', 'potentialLogging', 'externalTransfers')) {
+            $items = [System.Text.Json.JsonElement]::new()
+            if (-not $inventory.RootElement.TryGetProperty($section, [ref]$items)) { continue }
+            foreach ($entry in $items.EnumerateArray()) {
+                $path = $entry.GetProperty('path').GetString()
+                if ($sourceSet.Contains($path)) {
+                    # Boundary, logging and provider leads require a lifecycle
+                    # review. In-process fields alone use the narrower check.
+                    $indexedPrivacyRules[$path] = if ($section -eq 'fields') { 'privacy-data-structure' } else { 'privacy-data-lifecycle' }
+                }
+            }
+        }
+    } finally { $inventory.Dispose() }
+}
+
 foreach ($rule in $policy.rules) {
     if ($testOnlyChange -and $rule.id -ne 'llm-wiki') { continue }
     $matchingPaths = @(
         $changedPaths | Where-Object {
             $candidatePath = $_
             $included = @($rule.pathPatterns | Where-Object { $candidatePath -match $_ }).Count -gt 0
+            if ($indexedPrivacyRules[$candidatePath] -eq $rule.id) { $included = $true }
             $excluded = @($rule.excludePatterns | Where-Object { $candidatePath -match $_ }).Count -gt 0
             $included -and -not $excluded
         }
@@ -94,6 +136,9 @@ foreach ($rule in $policy.rules) {
         }
     }
     foreach ($obligation in @($rule.reviewObligations)) {
+        if ($obligation.id -in @('privacy-structure-review', 'privacy-lifecycle-review', 'security-review')) {
+            foreach ($path in $matchingPaths) { $indexedPrivacyRules.Remove($path) }
+        }
         if (-not $reviewObligationsById.Contains($obligation.id)) {
             $reviewObligationsById[$obligation.id] = [pscustomobject][ordered]@{
                 id = $obligation.id
@@ -225,6 +270,7 @@ $result = [ordered]@{
     violations = @($violations)
     valid = $violations.Count -eq 0
 }
+if ($needsInventory -and $null -eq $inventoryText) { $result.privacyInventory = 'unavailable-path-rules-only' }
 
 if ($Format -eq 'Json') {
     $result | ConvertTo-Json -Depth 10

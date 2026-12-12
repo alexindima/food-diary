@@ -9,6 +9,8 @@ tags:
   - frontend
   - visual-qa
 sources:
+  - .llm-wiki/tools/Invoke-LlmWikiVisualQa.ps1
+  - .llm-wiki/tools/Invoke-LlmWikiVisualQa.mjs
   - FoodDiary.Web.Client/package.json
   - FoodDiary.Web.Client/AGENTS.md
   - .agents/skills/fooddiary-browser-qa/SKILL.md

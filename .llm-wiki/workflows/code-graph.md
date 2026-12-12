@@ -5,6 +5,11 @@ kind: workflow
 status: current
 summary: Query an incremental SQLite symbol and consumer graph as the primary Development MCP code-context route without replacing governed Wiki evidence or committed project knowledge.
 sources:
+  - .llm-wiki/tools/LlmWiki.SqliteReader/CompiledIndexReader.cs
+  - .llm-wiki/tools/LlmWiki.SqliteReader/LlmWiki.SqliteReader.csproj
+  - .llm-wiki/tools/code-graph-path-layout.mjs
+  - .llm-wiki/tools/roslyn-extractor/LlmWiki.RoslynExtractor.csproj
+  - .llm-wiki/tools/typescript-extractor.mjs
   - .llm-wiki/tools/roslyn-extractor/Program.cs
   - .llm-wiki/tools/Test-LlmWikiRoslynExtractor.ps1
   - .llm-wiki/tools/code-graph.mjs

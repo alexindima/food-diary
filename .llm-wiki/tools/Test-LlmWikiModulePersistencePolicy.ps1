@@ -48,4 +48,14 @@ foreach ($case in $cases) {
         }
     }
 }
-Write-Host "Module persistence policy regression passed: $($cases.Count) cases; matched rule and required integration check verified."
+$mealPath = 'Modules/Meals/Domain/Entities/Meal.cs'
+$transferPath = 'Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs'
+$readerPath = 'FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs'
+$mixed = & $evaluator -ChangedPath @($mealPath, $transferPath, $readerPath) -Format Json | ConvertFrom-Json
+$structurePaths = @($mixed.matchedRules | Where-Object id -eq 'privacy-data-structure' | ForEach-Object matchedPaths)
+$lifecyclePaths = @($mixed.matchedRules | Where-Object id -eq 'privacy-data-lifecycle' | ForEach-Object matchedPaths)
+if (($structurePaths -join ',') -cne $mealPath -or ($lifecyclePaths -join ',') -cne $transferPath -or
+    'privacy-structure-review' -notin $mixed.reviewObligations.id -or 'privacy-lifecycle-review' -notin $mixed.reviewObligations.id) {
+    throw 'Privacy obligations must cover the exact indexed field and provider paths without attaching to a database transaction.'
+}
+Write-Host "Module persistence policy regression passed: $($cases.Count) cases, integration checks and scoped privacy obligations verified."

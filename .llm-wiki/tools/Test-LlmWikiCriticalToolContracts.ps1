@@ -9,6 +9,24 @@ function Assert-CriticalTool([bool]$Condition, [string]$Message) {
     if (-not $Condition) { throw $Message }
 }
 
+# The source review gate can only route a tool change if a current, maintained
+# page declares the path. Exercise the real resolver, including nested projects.
+& {
+    . (Join-Path $PSScriptRoot 'LlmWikiGitPaths.ps1')
+    $paths = Invoke-LlmWikiGitPathList -RepositoryRoot $repositoryRoot `
+        -Arguments @('ls-files', '--cached', '--others', '--exclude-standard', '--', '.llm-wiki/tools') `
+        -FailureMessage 'Unable to enumerate Wiki tool sources.'
+    $tools = @($paths | Where-Object {
+        $_ -match '\.(ps1|mjs|cs|csproj)$' -and $_ -notmatch '/Test-|\.test\.' -and
+            [IO.File]::Exists((Join-Path $repositoryRoot $_))
+    })
+    Assert-CriticalTool ($tools.Count -gt 0) 'The Wiki tool source inventory is empty.'
+    $report = & (Join-Path $PSScriptRoot 'Get-LlmWikiImpact.ps1') -ChangedPath $tools -Format Json | ConvertFrom-Json
+    $declared = @($report.impacts | Where-Object { $_.Status -eq 'current' -and -not $_.GeneratedBy } | ForEach-Object ChangedSources)
+    $missing = @($tools | Where-Object { $_ -cnotin $declared })
+    Assert-CriticalTool ($missing.Count -eq 0) "Declare each tool in the sources of its maintained Wiki page. Missing $($missing -join ', ')."
+}
+
 # An empty JSON envelope is not one successful benchmark result.
 $benchmarkAst = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'Measure-LlmWikiCodeGraph.ps1'), [ref]$null, [ref]$null)
 $measureFunction = $benchmarkAst.Find({ param($Node) $Node -is [Management.Automation.Language.FunctionDefinitionAst] -and $Node.Name -eq 'Measure-Graph' }, $true)

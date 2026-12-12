@@ -10,6 +10,7 @@ tags:
   - acceptance
   - planning
 sources:
+  - .llm-wiki/tools/LlmWikiRequirementCriteria.ps1
   - .llm-wiki/tools/Manage-LlmWikiRequirementModel.ps1
   - .llm-wiki/tools/Test-LlmWikiGovernedAuthenticationStart.ps1
   - .llm-wiki/tools/Manage-LlmWikiAcceptanceMatrix.ps1

@@ -484,6 +484,7 @@ Assert-Adaptive ($patternExtension.profile -eq 'pattern-extension') 'Grounded ex
 Assert-Adaptive (-not $patternExtension.requiresDesign -and -not $patternExtension.requiresWorkspace) 'Pattern extension retained governed design ceremony.'
 Assert-Adaptive ((@(Get-AdaptiveIds @($patternExtension.stages | Where-Object required)) -join ',') -eq 'precedent-brief,compatibility-delta,implementation,focused-verification,completion') 'Pattern extension did not retain the precedent-focused five-stage route.'
 
+& (Join-Path $PSScriptRoot 'Test-LlmWikiProductJourney.ps1')
 $replanJourney = & (Join-Path $PSScriptRoot 'Find-LlmWikiProductJourney.ps1') `
     -Query 'Preserve acceptance evidence during delivery replan.' `
     -Format Json | ConvertFrom-Json

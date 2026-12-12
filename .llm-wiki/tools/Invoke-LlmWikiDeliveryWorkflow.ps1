@@ -49,50 +49,10 @@ function Restore-WorkspaceSnapshot([hashtable]$Snapshot) {
         [IO.File]::WriteAllBytes($target, [byte[]]$entry.Value)
     }
 }
-function Sync-CompletedAcceptanceChecks {
-    $acceptancePath = Join-Path $absoluteWorkspace 'acceptance-matrix.json'
-    $evidencePath = Join-Path $absoluteWorkspace 'evidence.json'
-    if (-not (Test-Path -LiteralPath $acceptancePath -PathType Leaf) -or -not (Test-Path -LiteralPath $evidencePath -PathType Leaf)) {
-        return @()
-    }
-    $matrix = Get-Content -LiteralPath $acceptancePath -Raw | ConvertFrom-Json
-    $evidence = Get-Content -LiteralPath $evidencePath -Raw | ConvertFrom-Json
-    $completedChecks = @($evidence.checks | Where-Object { $_.status -in @('passed', 'passed-with-known-baseline-failures', 'not-applicable') -and $_.PSObject.Properties['id'] })
-    if ($completedChecks.Count -eq 0) { return @() }
-    $criteria = @($matrix.criteria)
-    $stopWords = @('acceptance', 'behavior', 'change', 'complete', 'correctly', 'implemented', 'observable', 'outcome', 'requested', 'remains', 'verified')
-    $links = [Collections.Generic.List[object]]::new()
-    foreach ($criterion in $criteria) {
-        $existingIds = @($criterion.mapping.checkIds | Where-Object { $_ })
-        $criterionText = @(
-            [string]$criterion.text
-            @($criterion.mapping.changedPaths)
-            @($criterion.mapping.testPaths)
-        ) -join ' '
-        $hasBehavioralAnchor = @($criterion.mapping.changedPaths).Count + @($criterion.mapping.scenarioIds).Count + @($criterion.mapping.testPaths).Count -gt 0
-        $tokens = @([regex]::Matches($criterionText.ToLowerInvariant(), '[\p{L}\p{Nd}]{4,}') | ForEach-Object Value | Where-Object { $_ -notin $stopWords } | Sort-Object -Unique)
-        $matches = @($completedChecks | Where-Object {
-            $checkText = "$($_.id) $($_.command)".ToLowerInvariant()
-            $criteria.Count -eq 1 -or $hasBehavioralAnchor -or @($tokens | Where-Object { $checkText.Contains($_) }).Count -gt 0
-        })
-        $newIds = @($matches | ForEach-Object { [string]$_.id } | Where-Object { $_ -notin $existingIds } | Sort-Object -Unique)
-        if ($newIds.Count -eq 0) { continue }
-        $criterion.mapping.checkIds = @($existingIds + $newIds | Sort-Object -Unique)
-        foreach ($id in $newIds) {
-            $linkReason = if ($criteria.Count -eq 1) { 'single-criterion-completed-check' } elseif ($hasBehavioralAnchor) { 'anchored-criterion-required-check' } else { 'semantic-check-affinity' }
-            $links.Add([pscustomobject][ordered]@{ criterionId = [string]$criterion.id; checkId = $id; reason = $linkReason })
-        }
-    }
-    if ($links.Count -gt 0) {
-        [IO.File]::WriteAllText($acceptancePath, (($matrix | ConvertTo-Json -Depth 20) + [Environment]::NewLine), [Text.UTF8Encoding]::new($false))
-    }
-    return @($links)
-}
 function Get-DeliveryAssessment {
     $requirements = Invoke-JsonTool 'Manage-LlmWikiRequirementModel.ps1' @{ Action = 'assess'; WorkspacePath = $workspace }
     $conformance = Invoke-JsonTool 'Manage-LlmWikiPlanConformance.ps1' @{ Action = 'assess'; WorkspacePath = $workspace }
     $proof = Invoke-JsonTool 'Manage-LlmWikiProofOfChange.ps1' @{ Action = 'assess'; WorkspacePath = $workspace }
-    $automaticCheckLinks = @(Sync-CompletedAcceptanceChecks)
     $acceptance = Invoke-JsonTool 'Manage-LlmWikiAcceptanceMatrix.ps1' @{
         Action = 'validate'
         Path = "$workspace/acceptance-matrix.json"
@@ -118,6 +78,10 @@ function Get-DeliveryAssessment {
     $lineage = Invoke-JsonTool 'Test-LlmWikiEvidenceLineage.ps1' @{ WorkspacePath = $workspace }
     $invalidLineageCheckIds = @($lineage.items | Where-Object { $_.kind -eq 'check' -and -not $_.valid } | ForEach-Object id)
     $invalidLineageReviewIds = @($lineage.items | Where-Object { $_.kind -eq 'review' -and -not $_.valid } | ForEach-Object id)
+    $recordedCheckIds = @($evidence.checks | ForEach-Object id)
+    $recordedReviewIds = @($evidence.reviews | ForEach-Object id)
+    $missingChecks = @($packet.policy.requiredChecks | Where-Object { $_.id -notin $recordedCheckIds })
+    $missingReviews = @($packet.policy.reviewObligations | Where-Object { $_.id -notin $recordedReviewIds })
     $unresolvedChecks = @($evidence.checks | Where-Object { $_.status -notin @('passed', 'passed-with-known-baseline-failures', 'not-applicable') -or $_.id -in $invalidLineageCheckIds })
     $unresolvedReviews = @(
         @($evidence.reviews | Where-Object status -notin @('completed', 'not-applicable')) +
@@ -134,10 +98,8 @@ function Get-DeliveryAssessment {
             mapped = $mappedEvidence.Count -gt 0
             mappingCount = $mappedEvidence.Count
             evidenceNote = [string]$criterion.resolution.evidenceNote
-            proven = [string]$criterion.status -in @('satisfied', 'not-applicable') -and (
-                [string]$criterion.status -eq 'not-applicable' -or
-                -not [string]::IsNullOrWhiteSpace([string]$criterion.resolution.evidenceNote) -or
-                @($mapping.checkIds).Count + @($mapping.reviewIds).Count -gt 0)
+            proven = [string]$criterion.status -in @('satisfied', 'not-applicable') -and
+                $criterion.id -notin @($acceptance.unmapped + $acceptance.unverified + $acceptance.nonAtomic)
         }
     }
     $coreGates = @(
@@ -147,15 +109,16 @@ function Get-DeliveryAssessment {
         [pscustomobject][ordered]@{ id = 'plan-conformance'; passed = [bool]$conformance.valid; summary = "$($conformance.conformance.classification.changedPathCount) changed, $(@($conformance.conformance.classification.unplannedAllowedPaths).Count) unplanned, $(@($conformance.conformance.classification.outOfScopePaths).Count) out of scope" }
         [pscustomobject][ordered]@{ id = 'proof-of-change'; passed = (-not [bool]$proof.applicable -or [bool]$proof.valid); summary = $(if ([bool]$proof.applicable) { "$(@($proof.proof.findings).Count) proof finding(s)$(if (@($proof.proof.findings).Count -gt 0) { ': ' + (@($proof.proof.findings | ForEach-Object { "$($_.criterionId)/$($_.id)" }) -join ', ') })" } else { 'not yet applicable' }) }
     )
-    $evidencePassed = $unresolvedChecks.Count + $unresolvedReviews.Count -eq 0
+    $evidencePassed = $unresolvedChecks.Count + $unresolvedReviews.Count + $missingChecks.Count + $missingReviews.Count -eq 0
     $gates = @($coreGates) + @(
-        [pscustomobject][ordered]@{ id = 'evidence'; passed = $evidencePassed -and [bool]$lineage.valid; summary = "$($unresolvedChecks.Count) unresolved check(s), $($unresolvedReviews.Count) unresolved review(s), $(@($lineage.issues).Count) lineage issue(s)" }
+        [pscustomobject][ordered]@{ id = 'evidence'; passed = $evidencePassed -and [bool]$lineage.valid; summary = "$($unresolvedChecks.Count) unresolved check(s), $($unresolvedReviews.Count) unresolved review(s), $($missingChecks.Count + $missingReviews.Count) missing obligation(s), $(@($lineage.issues).Count) lineage issue(s)" }
     )
     $nextActions = [Collections.Generic.List[string]]::new()
     foreach ($gate in @($gates | Where-Object { -not $_.passed })) { $nextActions.Add("Resolve delivery gate '$($gate.id)': $($gate.summary)") }
     foreach ($criterion in @($coverage | Where-Object { -not $_.proven })) { $nextActions.Add("Map and prove acceptance criterion $($criterion.id).") }
     foreach ($check in $unresolvedChecks) { $nextActions.Add("Record current evidence for check '$($check.id)'.") }
     foreach ($review in $unresolvedReviews) { $nextActions.Add("Resolve review '$($review.id)'.") }
+    foreach ($missing in @($missingChecks + $missingReviews)) { $nextActions.Add("Refresh task evidence for missing obligation '$($missing.id)'.") }
     [pscustomobject][ordered]@{
         schemaVersion = 1
         workspace = $workspace
@@ -166,12 +129,14 @@ function Get-DeliveryAssessment {
             gates = @($coreGates | Where-Object id -in @('packet-freshness', 'requirements', 'plan-conformance', 'proof-of-change'))
         }
         governanceCompleteness = [pscustomobject][ordered]@{
-            verdict = $(if ([bool]$acceptance.valid -and $evidencePassed) { 'complete' } else { 'incomplete' })
+            verdict = $(if ([bool]$acceptance.valid -and $evidencePassed -and [bool]$lineage.valid) { 'complete' } else { 'incomplete' })
             gates = @($gates | Where-Object id -in @('acceptance', 'evidence'))
         }
         gates = $gates
         requirementCoverage = @($coverage)
-        automaticCheckLinks = @($automaticCheckLinks)
+        # Retain the response shape. Only explicit acceptance-map links may
+        # turn a completed check into evidence for a product criterion.
+        automaticCheckLinks = @()
         evidenceLineage = $lineage
         journeyImpact = @($journeys.journeys)
         nextActions = @($nextActions)
@@ -248,13 +213,13 @@ if ($Action -eq 'replan') {
         schemaVersion = 1
         action = 'critique'
         workspace = $workspace
-        valid = [bool]$critique.valid -and $approved
+        valid = [bool]$assessment.valid -and [bool]$critique.valid -and $approved
         verdict = [string]$critique.critique.verdict
         score = [double]$critique.critique.score
         findings = @($critique.critique.findings)
         reviewAreas = @($critique.critique.reviewAreas)
         deliveryGates = @($assessment.gates)
-        note = 'Critique is an adverse completion review; integrity-valid output may still reject the change.'
+        note = 'The score and verdict describe the critique. Validity also requires all delivery gates to pass.'
     }
 } else {
     $assessment = if ($null -ne $AssessmentInput) { $AssessmentInput } else { Get-DeliveryAssessment }
@@ -275,6 +240,7 @@ if ($Format -eq 'Json') {
     Write-Host $result.note
 } elseif ($Action -eq 'critique') {
     Write-Host "Delivery critique: verdict=$($result.verdict), score=$($result.score)/100, valid=$($result.valid)"
+    foreach ($gate in @($result.deliveryGates | Where-Object { -not $_.passed })) { Write-Host " - BLOCK $($gate.id): $($gate.summary)" }
     foreach ($finding in @($result.findings)) { Write-Host " - [$($finding.severity)] $($finding.area)/$($finding.id): $($finding.summary)" }
 } else {
     Write-Host "Delivery ${Action}: valid=$($result.valid), workspace=$workspace"

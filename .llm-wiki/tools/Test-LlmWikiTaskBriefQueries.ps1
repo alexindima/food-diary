@@ -6,6 +6,27 @@ $manager = Join-Path $PSScriptRoot 'Manage-LlmWikiCodeGraph.ps1'
 $briefTool = Join-Path $PSScriptRoot 'Get-LlmWikiTaskBrief.ps1'
 $null = & $manager -Action build -Format Json
 
+# Packet refresh supplies an already resolved diff. Inferring a fresh scope
+# from its Wiki objective used to cap the same six risk points at four.
+$refreshPath = '.llm-wiki/tools/Get-LlmWikiTaskBrief.ps1'
+$refreshArgs = @{
+    Intent = 'Review Wiki tooling'
+    Format = 'Json'
+    DiffInput = [pscustomobject]@{ changedPaths = @($refreshPath); scopes = @('Wiki'); warnings = @(); wikiPages = @(); generatedActions = @() }
+    PolicyInput = [pscustomobject]@{ matchedRules = @([pscustomobject]@{ id = 'dependency-npm' }); violations = @('fixture'); requiredChecks = @(); reviewObligations = @() }
+    OwnershipInput = [pscustomobject]@{ directModules = @(); downstreamModules = @(); ownershipGuides = @() }
+    RolloutInput = [pscustomobject]@{ flags = @{} }
+    DecisionInput = [pscustomobject]@{}
+    SkipTestPlan = $true
+}
+$implicitRefresh = & $briefTool @refreshArgs | ConvertFrom-Json
+$explicitRefresh = & $briefTool @refreshArgs -ChangedPath $refreshPath | ConvertFrom-Json
+if ($implicitRefresh.analysis.mode -ne 'git-diff' -or @($implicitRefresh.analysis.inferredPaths).Count -gt 0 -or
+    $implicitRefresh.risk.score -lt 6 -or $implicitRefresh.risk.score -ne $explicitRefresh.risk.score -or
+    $implicitRefresh.risk.calibration -ne $explicitRefresh.risk.calibration) {
+    throw 'Implicit and explicit task refresh disagree about the same resolved Git diff.'
+}
+
 $immutableHead = (& git -C $PSScriptRoot rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $immutableHead -notmatch '^[a-f0-9]{40}$') { throw 'Unable to pin HEAD for the historical brief fixture.' }
 $revisionArguments = @{

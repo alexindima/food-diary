@@ -413,7 +413,9 @@ $changedTypeNames = @($effectivePaths | Where-Object {
             foreach ($match in [regex]::Matches($sourceText, $pattern)) {
                 # A mediator entrypoint shared by thousands of handlers cannot
                 # establish a consumer relationship without the declaring type.
-                if ($searchCSharpConsumers -and $patternIndex -gt 0 -and $match.Groups[1].Value -in @('Handle', 'HandleAsync')) { continue }
+                if ($searchCSharpConsumers -and $patternIndex -gt 0 -and (
+                    $match.Groups[1].Value -in @('Handle', 'HandleAsync') -or $match.Value -match '^\s*private\b'
+                )) { continue }
                 if ($match.Groups[1].Value.Length -ge 5) {
                     $name = $match.Groups[1].Value
                     if ($patternIndex -eq 0) { $null = $changedDeclaredTypeNames.Add($name) }
@@ -513,6 +515,10 @@ if ($changedCSharpConsumerNames.Count -gt 0) {
     foreach ($relativeSource in $trackedCSharpFiles) {
         $normalizedSource = $relativeSource.Replace('\', '/')
         if ($normalizedSource -in $changedPaths -or $normalizedSource -match '(?i)(^|/)(tests?|__tests__)/|\.Tests?/') { continue }
+        if ($null -ne $nativeScanner) {
+            $code = [IO.File]::ReadAllText([IO.Path]::Combine($repositoryRoot, $relativeSource))
+            if (-not $nativeScanner::HasIdentifier($code, $changedCSharpConsumerNames)) { continue }
+        }
         $directory = [IO.Path]::GetDirectoryName([IO.Path]::Combine($repositoryRoot, $relativeSource))
         $null = $consumerDirectories.Add($directory)
     }

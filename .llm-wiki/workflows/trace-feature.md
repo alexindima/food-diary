@@ -10,6 +10,7 @@ tags:
   - backend
   - frontend
 sources:
+  - .llm-wiki/tools/Find-LlmWikiTraceCandidates.ps1
   - .llm-wiki/tools/Find-LlmWikiTrace.ps1
   - .llm-wiki/tools/Find-LlmWikiFrontendTrace.ps1
   - .llm-wiki/tools/Test-LlmWikiFrontendTraceQueries.ps1
@@ -22,6 +23,10 @@ sources:
 ---
 
 # Trace an existing feature
+
+For broad requests such as `trace user flow for meals`, inspect
+`entryCandidates` first. The tool leaves `chain` empty until you rerun the
+trace with an exact symbol or endpoint. Use `-Module` to narrow ambiguous names.
 
 With `-Fast`, a PascalCase identifier query with no graph matches returns an
 explicit `status: no-match`, warnings, and recovery steps without a full source

@@ -3,6 +3,8 @@ id: workflow.query-context
 kind: workflow
 status: current
 sources:
+  - .llm-wiki/tools/Get-LlmWikiContextExplanation.ps1
+  - .llm-wiki/tools/Write-LlmWikiContextQueryObservation.ps1
   - .llm-wiki/policies/change-policies.json
   - .llm-wiki/tools/Find-LlmWikiContext.ps1
   - .llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1

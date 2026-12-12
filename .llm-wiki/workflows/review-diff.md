@@ -3,6 +3,9 @@ id: workflow.review-diff
 kind: workflow
 status: current
 sources:
+  - .llm-wiki/tools/Get-LlmWikiConcurrentDrift.ps1
+  - .llm-wiki/tools/LlmWikiChangeSemantics.ps1
+  - .llm-wiki/tools/LlmWikiGitRenames.ps1
   - .llm-wiki/tools/Get-LlmWikiDiffContext.ps1
   - .llm-wiki/tools/Get-LlmWikiImpact.ps1
   - .llm-wiki/tools/Add-LlmWikiSourceReview.ps1

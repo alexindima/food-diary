@@ -77,6 +77,7 @@
         @{ Pattern = '^\.llm-wiki/tools/code-graph\.mjs$|^FoodDiary\.Development\.Mcp/Wiki/(SqliteContextSearchReader|SqliteWikiContextSearch|SqliteFlowScopeReader|WikiQueryService|DevelopmentContextEvaluationRunner)\.cs$|^Tooling/tests/FoodDiary\.Development\.Mcp\.Tests/(SqliteWikiContextSearchTests|SqliteFlowScopeReaderTests|WikiQueryServiceTests)[^/]*\.cs$'; Groups = @('context-bundle') }
         @{ Pattern = '^\.llm-wiki/tools/(Get-LlmWikiTaskHandoff|Test-LlmWikiTaskHandoff)\.ps1$'; Groups = @('governed-delivery') }
         @{ Pattern = '^\.llm-wiki/tools/code-graph-batch\.mjs$'; Groups = @('context-bundle') }
+        @{ Pattern = '^FoodDiary\.Development\.Mcp/(Wiki/SqliteModuleContractReader|Protocol/ModuleContract(Link|Scope))\.cs$|^\.llm-wiki/tools/Build-LlmWikiBackendContractIndex\.ps1$'; Groups = @('context-bundle') }
         @{ Pattern = '^\.llm-wiki/tools/(LlmWikiSourceInventory|Test-LlmWikiSourceInventory)\.ps1$'; Groups = @('domain-data-query') }
         @{ Pattern = '^\.llm-wiki/tools/LlmWikiGitPaths\.ps1$'; Groups = @('api-compatibility') }
         @{ Pattern = '^\.llm-wiki/tools/(Manage-LlmWikiModelRouting|Manage-LlmWikiVerificationPlan)\.ps1$'; Groups = @('strict-shapes') }

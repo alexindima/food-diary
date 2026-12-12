@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([ValidateSet('All', 'Dependencies', 'Assembly', 'Time', 'Unicode', 'ReadOnly', 'OutputLimit', 'Comparison', 'Session', 'Mutex')][string]$Case = 'All')
+param([ValidateSet('All', 'Dependencies', 'Assembly', 'Time', 'Unicode', 'ReadOnly', 'OutputLimit', 'Comparison', 'Acceptance', 'Session', 'Mutex')][string]$Case = 'All')
 
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -19,11 +19,43 @@ function Initialize-AuditGit([string]$Root) {
     $null = & git -C $Root -c user.name=WikiFixture -c user.email=wiki-fixture@example.invalid commit --quiet -m baseline
     Assert-Audit ($LASTEXITCODE -eq 0) 'Private fixture baseline must commit successfully.'
 }
-$cases = if ($Case -eq 'All') { @('Dependencies', 'Assembly', 'Time', 'Unicode', 'ReadOnly', 'OutputLimit', 'Comparison', 'Session', 'Mutex') } else { @($Case) }
+$cases = if ($Case -eq 'All') { @('Dependencies', 'Assembly', 'Time', 'Unicode', 'ReadOnly', 'OutputLimit', 'Comparison', 'Acceptance', 'Session', 'Mutex') } else { @($Case) }
 foreach ($scenario in $cases) {
     $fixture = New-LlmWikiSmokeFixtureDirectory -RepositoryRoot $repositoryRoot -Name "audit-$scenario" -IndependentRepository
     try {
         switch ($scenario) {
+            'Acceptance' {
+                $tool = Join-Path $PSScriptRoot 'Manage-LlmWikiAcceptanceMatrix.ps1'
+                $matrixPath = Join-Path $fixture 'acceptance-matrix.json'
+                $evidencePath = Join-Path $fixture 'evidence.json'
+                '{"checks":[],"reviews":[]}' | Set-Content -LiteralPath $evidencePath
+                $criterion = @{ id = 'AC-001'; text = 'The reader retains the query.'; status = 'pending'
+                    resolution = @{ reason = $null; evidenceNote = $null }
+                    mapping = @{ changedPaths = @('reader.cs'); scenarioIds = @(); testPaths = @(); checkIds = @(); reviewIds = @() } }
+                @{ objective = 'Retain query'; criteria = @($criterion) } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $matrixPath
+                & $tool resolve -Path $matrixPath -CriterionId 'AC-001' -AcceptanceStatus not-applicable -Reason 'The reader was removed.'
+                $saved = Get-Content -LiteralPath $matrixPath -Raw
+                foreach ($variant in @('valid', 'unknown', 'missing-status', 'blank-reason', 'missing-reason', 'missing-resolution', 'empty', 'note', 'invalid-note')) {
+                    $matrix = $saved | ConvertFrom-Json
+                    $row = $matrix.criteria[0]
+                    switch ($variant) {
+                        'unknown' { $row.status = 'done' }
+                        'missing-status' { $row.PSObject.Properties.Remove('status') }
+                        'blank-reason' { $row.resolution.reason = '  ' }
+                        'missing-reason' { $row.resolution.PSObject.Properties.Remove('reason') }
+                        'missing-resolution' { $row.PSObject.Properties.Remove('resolution') }
+                        'empty' { $matrix.criteria = @() }
+                        'note' { $row.status = 'satisfied'; $row.resolution.evidenceNote = 'Observed the query in the reader output.' }
+                        'invalid-note' { $row.status = 'satisfied'; $row.resolution.evidenceNote = $false }
+                    }
+                    $matrix | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $matrixPath
+                    $result = & $tool validate -Path $matrixPath -EvidencePath $evidencePath -RequireEvidence -Format Json | ConvertFrom-Json
+                    Assert-Audit ($result.valid -eq ($variant -in @('valid', 'note'))) "Unexpected acceptance result for $variant."
+                    if ($variant -like '*-reason') {
+                        Assert-Audit ('AC-001' -in $result.unverified) 'An unjustified exemption must not count as proven in delivery.'
+                    }
+                }
+            }
             'Comparison' {
                 $tools = Copy-AuditTools $fixture @('Get-LlmWikiReviewReport.ps1', 'Get-LlmWikiReleaseReadiness.ps1', 'LlmWikiChangePacket.ps1', 'LlmWikiJson.ps1', 'LlmWikiSubstantiveReview.ps1')
                 @'
@@ -42,6 +74,143 @@ param($BaseRef='HEAD',$Format)
                 Assert-Audit ([IO.File]::ReadAllText((Join-Path $tools 'observed-base.txt')) -ceq 'selected-base') 'Review readiness must compare the requested baseline.'
                 $report = & $reportTool -BaseRef 'selected-base' -HeadRef 'selected-head' -Format Json | ConvertFrom-Json
                 Assert-Audit (($report.dimensions | Where-Object id -eq 'api-compatibility').status -ceq 'not-assessed') 'Unsupported committed-head API comparison must remain not-assessed.'
+
+                # Exercise the saved/current packet comparison without rebuilding a live graph.
+                $tools = Copy-AuditTools $fixture @('Manage-LlmWikiImpactSimulation.ps1', 'LlmWikiImplementationBrief.ps1',
+                    'Manage-LlmWikiAcceptanceMatrix.ps1', 'LlmWikiRequirementCriteria.ps1', 'LlmWikiGitRenames.ps1', 'LlmWikiGitPaths.ps1')
+                $policies = [IO.Directory]::CreateDirectory((Join-Path $fixture '.llm-wiki/policies'))
+                Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../policies/workspace-policies.json') -Destination $policies.FullName
+                $workspace = '.artifacts/llm-wiki/tasks/comparison'
+                $taskRoot = [IO.Directory]::CreateDirectory((Join-Path $fixture $workspace)).FullName
+                $manifest = @{ objective = 'Wiki cross-module impact'; git = @{ base = 'HEAD' }; scope = @{ plannedPaths = @('contract.cs') } }
+                $manifest | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $taskRoot 'change-manifest.json')
+                $packet = @{
+                    fingerprint = 'fixture'
+                    diff = @{ changedPaths = @('contract.cs'); scopes = @('Backend') }
+                    ownership = @{ directModules = @('RecentItems'); downstreamModules = @('Meals') }
+                    brief = @{
+                        risk = @{ level = 'medium'; score = 6; reasons = @('contract') }
+                        requiredChecks = @(); reviewObligations = @()
+                        backendContractImpact = @{ productionConsumers = @(); testConsumers = @() }
+                        privacyImpact = @{ fields = @(); boundaries = @(); potentialLogging = @(); externalTransfers = @() }
+                    }
+                }
+                $packet | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $taskRoot 'change-packet.json')
+                'param($BaseRef,$Objective,$ChangedPath,$Format); Get-Content -Raw (Join-Path $PSScriptRoot "current.json")' | Set-Content (Join-Path $tools 'Get-LlmWikiChangePacket.ps1')
+                function Compare-AuditImpact {
+                    $packet | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $tools 'current.json')
+                    (& (Join-Path $tools 'Manage-LlmWikiImpactSimulation.ps1') assess -WorkspacePath $workspace -Format Json | ConvertFrom-Json).simulation
+                }
+                $baseline = Compare-AuditImpact
+                Assert-Audit $baseline.valid 'Identical saved and refreshed impact must agree.'
+                $packet.brief.risk.score = 4
+                $riskOnly = Compare-AuditImpact
+                Assert-Audit (($riskOnly.findings.id -join ',') -eq 'packet-risk-stale') 'Calibration drift must remain blocking without reporting dependency drift.'
+                $packet.brief.risk.score = 6
+                $packet.brief.backendContractImpact.productionConsumers = @(@{ consumerPath = 'Meals/Handler.cs' })
+                $consumerOnly = Compare-AuditImpact
+                Assert-Audit (($consumerOnly.findings.id -join ',') -eq 'packet-metadata-stale' -and
+                    $consumerOnly.actual.blastRadiusScore -eq $baseline.actual.blastRadiusScore + 2) 'An external consumer alone must change dependency metadata and production impact.'
+                $packet.brief.backendContractImpact.testConsumers = @(@{ consumerPath = 'Meals/tests/HandlerTests.cs' })
+                $packet.brief.privacyImpact = @{ fields = @('email'); boundaries = @('request'); potentialLogging = @('log'); externalTransfers = @('provider') }
+                $packet.diff.changedPaths += 'request.cs'
+                $packet | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $taskRoot 'change-packet.json')
+                $packet.diff.changedPaths = @('contract.cs')
+                $packet.brief.backendContractImpact = @{ productionConsumers = @(); testConsumers = @() }
+                $packet.brief.privacyImpact = @{}
+                @'
+param($BaseRef,$Objective,$ChangedPath,$Format)
+if ('request.cs' -in $ChangedPath) { Get-Content -Raw (Join-Path $PSScriptRoot '../../.artifacts/llm-wiki/tasks/comparison/change-packet.json') }
+else { Get-Content -Raw (Join-Path $PSScriptRoot 'current.json') }
+'@ | Set-Content (Join-Path $tools 'Get-LlmWikiChangePacket.ps1')
+                $delta = Compare-AuditImpact
+                Assert-Audit ($delta.comparison.unexpected.consumers.Count -eq 1 -and $delta.comparison.unexpected.testConsumers.Count -eq 1 -and
+                    $delta.comparison.unexpected.privacyBindings.Count -eq 4 -and $delta.comparison.scoreDelta -eq 18 -and
+                    'unexpected-privacyBindings' -in $delta.findings.id) 'Forecast comparison lost, merged, or double-counted production, test or privacy records.'
+
+                $matrixPath = Join-Path $taskRoot 'acceptance-matrix.json'
+                $evidencePath = Join-Path $taskRoot 'evidence.json'
+                $criterion = @{ id = 'AC-001'; text = 'The reader retains the query.'; status = 'satisfied'; resolution = @{ evidenceNote = '' }
+                    mapping = @{ changedPaths = @('reader.cs'); scenarioIds = @(); testPaths = @(); checkIds = @('focused'); reviewIds = @('review') } }
+                @{ objective = 'Retain query'; criteria = @($criterion) } | ConvertTo-Json -Depth 10 | Set-Content $matrixPath
+                $evidence = @{ checks = @(@{id='focused'; status='not-applicable'}, @{id='unrelated'; status='passed'}); reviews = @(@{id='review'; status='not-applicable'}) }
+                foreach ($status in @('not-applicable', 'passed')) {
+                    $evidence.checks[0].status = $status
+                    $evidence | ConvertTo-Json -Depth 10 | Set-Content $evidencePath
+                    $result = & (Join-Path $tools 'Manage-LlmWikiAcceptanceMatrix.ps1') validate -Path $matrixPath -EvidencePath $evidencePath -RequireEvidence -Format Json | ConvertFrom-Json
+                    Assert-Audit ($result.valid -eq ($status -eq 'passed')) 'Only a successful linked check can prove this satisfied criterion.'
+                }
+                'param($EvidencePath,$Format); ''{"valid":true,"issues":[]}''' | Set-Content (Join-Path $tools 'Test-LlmWikiEvidenceLineage.ps1')
+                $packet.policy = @{ violations = @(); matchedRules = @(); requiredChecks = @(); reviewObligations = @(@{ id = 'privacy-lifecycle-review' }) }
+                $packet.rollout = @{ flags = @{} }
+                $packet.brief.architectureHealthImpact = @{ dependencyViolations = @(); untrackedProductionProjects = @(); moduleCycleNodes = @() }
+                $packet.brief.privacyImpact = @{ fields = @(); boundaries = @(); potentialLogging = @(); externalTransfers = @('provider') }
+                $privacyPacket = $packet | ConvertTo-Json -Depth 10 | ConvertFrom-Json
+                foreach ($reviewId in @('unrelated-security-review', 'privacy-lifecycle-review')) {
+                    $evidence.reviews = @(@{ id = $reviewId; status = 'completed' })
+                    $evidence | ConvertTo-Json -Depth 10 | Set-Content $evidencePath
+                    $readiness = & (Join-Path $tools 'Get-LlmWikiReleaseReadiness.ps1') -PacketInput $privacyPacket -EvidencePath $evidencePath -Format Json | ConvertFrom-Json
+                    $privacy = $readiness.dimensions | Where-Object id -eq 'privacy'
+                    $expected = if ($reviewId -eq 'privacy-lifecycle-review') { 'pass' } else { 'fail' }
+                    Assert-Audit ($privacy.status -eq $expected) 'An external transfer must require review evidence from the current policy.'
+                }
+
+                # Keep the linked acceptance check green. Removing a different
+                # required item must still fail the delivery evidence gate.
+                $tools = Copy-AuditTools $fixture @('Invoke-LlmWikiDeliveryWorkflow.ps1', 'Test-LlmWikiChangePolicy.ps1')
+                'param($Action,$WorkspacePath,$Format); ''{"valid":true,"model":{"classification":{"criteriaCount":1},"findings":[]}}''' | Set-Content (Join-Path $tools 'Manage-LlmWikiRequirementModel.ps1')
+                'param($Action,$WorkspacePath,$Format); ''{"valid":true,"conformance":{"classification":{"changedPathCount":1,"unplannedAllowedPaths":[],"outOfScopePaths":[]}}}''' | Set-Content (Join-Path $tools 'Manage-LlmWikiPlanConformance.ps1')
+                'param($Action,$WorkspacePath,$Format); ''{"valid":true,"applicable":false}''' | Set-Content (Join-Path $tools 'Manage-LlmWikiProofOfChange.ps1')
+                'param($Query,$ChangedPath,$Limit,$Format); ''{"journeys":[]}''' | Set-Content (Join-Path $tools 'Find-LlmWikiProductJourney.ps1')
+                'param($WorkspacePath,$Format); ''{"valid":true,"issues":[],"items":[]}''' | Set-Content (Join-Path $tools 'Test-LlmWikiEvidenceLineage.ps1')
+                '{}' | Set-Content (Join-Path $taskRoot 'task-contract.json')
+                'class Contract {}' | Set-Content (Join-Path $fixture 'contract.cs')
+                $packet.inputs = @{ objective = 'Retain query' }
+                $packet.policy.requiredChecks = @(@{ id = 'focused' }, @{ id = 'required' })
+                $packet | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $taskRoot 'change-packet.json')
+                foreach ($missingId in @('', 'required', 'privacy-lifecycle-review')) {
+                    $evidence.checks = @(@{ id = 'focused'; status = 'passed' }, @{ id = 'required'; status = 'passed' } | Where-Object { $_.id -ne $missingId })
+                    $evidence.reviews = @(@{ id = 'privacy-lifecycle-review'; status = 'completed' } | Where-Object { $_.id -ne $missingId })
+                    $evidence | ConvertTo-Json -Depth 10 | Set-Content $evidencePath
+                    $delivery = & (Join-Path $tools 'Invoke-LlmWikiDeliveryWorkflow.ps1') status -WorkspacePath $workspace -Format Json | ConvertFrom-Json
+                    $gate = $delivery.assessment.gates | Where-Object id -eq 'evidence'
+                    Assert-Audit ($gate.passed -eq (-not $missingId) -and $delivery.valid -eq (-not $missingId)) "Delivery did not detect missing obligation '$missingId'."
+                    if ($missingId) {
+                        Assert-Audit (($delivery.assessment.nextActions -join ' ') -like "*$missingId*") 'Delivery must identify the missing obligation.'
+                    }
+                }
+
+                # An immutable range must use its own inventory even when the
+                # checkout has different fields or no generated files at all.
+                Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../policies/change-policies.json') -Destination $policies.FullName
+                Initialize-AuditGit $fixture
+                $initial = (& git -C $fixture rev-parse HEAD).Trim()
+                $generated = [IO.Directory]::CreateDirectory((Join-Path $fixture '.llm-wiki/generated')).FullName
+                $inventoryPath = Join-Path $generated 'sensitive-data-index.json'
+                $consumer = 'Modules/Probe/Contracts/Result.cs'
+                $null = [IO.Directory]::CreateDirectory((Join-Path $fixture 'Modules/Probe/Contracts'))
+                'public record Result(string Email);' | Set-Content (Join-Path $fixture $consumer)
+                $inventory = @{ fields = @(@{ path = $consumer }); boundaryFiles = @(); potentialLogging = @(); externalTransfers = @() }
+                $inventory | ConvertTo-Json -Depth 5 | Set-Content $inventoryPath
+                Initialize-AuditGit $fixture
+                $pinned = (& git -C $fixture rev-parse HEAD).Trim()
+                $inventory.boundaryFiles = @(@{ path = $consumer })
+                $inventory | ConvertTo-Json -Depth 5 | Set-Content $inventoryPath
+                $policyTool = Join-Path $tools 'Test-LlmWikiChangePolicy.ps1'
+                $localPolicy = & $policyTool -ChangedPath $consumer -HeadRef HEAD -Format Json | ConvertFrom-Json
+                $fixedPolicy = & $policyTool -BaseRef $initial -HeadRef $pinned -Format Json | ConvertFrom-Json
+                Assert-Audit ('privacy-lifecycle-review' -in $localPolicy.reviewObligations.id -and
+                    'privacy-structure-review' -in $fixedPolicy.reviewObligations.id -and
+                    'privacy-lifecycle-review' -notin $fixedPolicy.reviewObligations.id) 'An immutable privacy review must use the inventory from the pinned Git tree.'
+                $legacy = & $policyTool -ChangedPath $consumer -HeadRef $initial -Format Json | ConvertFrom-Json
+                Assert-Audit ($legacy.privacyInventory -eq 'unavailable-path-rules-only' -and
+                    -not @($legacy.reviewObligations | Where-Object id -like 'privacy-*').Count) 'A pre-index revision must not import current privacy entries.'
+                [IO.File]::Delete($inventoryPath)
+                $unindexed = & $policyTool -ChangedPath 'Modules/Users/Contracts/Result.cs' -Format Json | ConvertFrom-Json
+                Assert-Audit ($unindexed.privacyInventory -eq 'unavailable-path-rules-only' -and
+                    'privacy-lifecycle-review' -in $unindexed.reviewObligations.id) 'A checkout without the inventory must preserve explicit path rules.'
+                $fixedPolicy = & $policyTool -ChangedPath $consumer -HeadRef $pinned -Format Json | ConvertFrom-Json
+                Assert-Audit ('privacy-structure-review' -in $fixedPolicy.reviewObligations.id) 'A missing working-tree index must not hide the pinned inventory.'
             }
             'Session' {
                 $tools = Copy-AuditTools $fixture @('Manage-LlmWikiTaskBaseline.ps1', 'Resolve-LlmWikiSession.ps1', 'LlmWikiJson.ps1', 'LlmWikiGitPaths.ps1', 'LlmWikiProcess.ps1')

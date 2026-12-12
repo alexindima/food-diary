@@ -28,7 +28,7 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         Execute("""
             CREATE TABLE metadata(key TEXT PRIMARY KEY, value TEXT);
             INSERT INTO metadata VALUES ('change_set_fingerprint','current'), ('query_source:contracts',$value);
-            CREATE TABLE query_documents(category TEXT, record_kind TEXT, payload_json TEXT);
+            CREATE TABLE module_contract_edges(symbol TEXT, declaration TEXT, consumer TEXT, is_test INTEGER, definition_count INTEGER);
             """, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Source))));
         AddEdge(Create);
         AddEdge(Update);
@@ -52,6 +52,47 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
             () => Assert.Equal([Test], link.TestPaths),
             () => Assert.False(result.Truncated),
             () => Assert.Equal(0, result.AmbiguousContracts));
+    }
+
+    [Fact]
+    public async Task ReadAsync_NamedImplementationSurvivesNoisyEarlierCandidatesWithoutListingItsOwnerAsAConsumer() {
+        const string implementation = "Modules/RecentItems/Infrastructure/PostCommitRecentItemUsageRecorder.cs";
+        const string crowded = "Modules/Catalog/Application/Overview.cs";
+        AddEdge(implementation);
+        for (int i = 0; i < 8; i++) {
+            string name = FormattableString.Invariant($"Model{i}");
+            AddEdge(crowded, name, [$"Modules/Other/Contracts/{name}.cs"]);
+        }
+        ModuleContractScope scope = await _reader.ReadAsync([crowded, implementation], "current", CancellationToken.None);
+        Assert.True(scope.Truncated);
+        Assert.Equal(Symbol, scope.Links[0].Symbol);
+        Assert.Equal([Create, Update], scope.Links[0].ConsumerPaths);
+    }
+
+    [Fact]
+    public async Task ReadAsync_PreservesIndexedCasingForExplicitWindowsPathsOnly() {
+        Execute("""
+            CREATE TABLE query_documents(category TEXT, path TEXT);
+            CREATE TABLE compiled_index_records(index_name TEXT, record_kind TEXT, path TEXT);
+            INSERT INTO query_documents SELECT 'contracts', consumer FROM module_contract_edges;
+            INSERT INTO compiled_index_records SELECT 'csharp-symbols', 'symbol', declaration FROM module_contract_edges;
+            """, "");
+        foreach (string path in new[] { Definition.ToLowerInvariant(), Update.ToUpperInvariant() }) {
+            SqliteModuleContractReader explicitReader = new(_root, path);
+            ModuleContractScope result = await explicitReader.ReadAsync([path], "current", CancellationToken.None);
+            Assert.True(result.Ready, result.UnavailableReason);
+            if (OperatingSystem.IsWindows()) {
+                ModuleContractLink link = Assert.Single(result.Links);
+                Assert.Equal(Definition, link.DeclarationPath);
+                if (path.Equals(Update, StringComparison.OrdinalIgnoreCase)) {
+                    Assert.Equal(Update, link.ConsumerPaths[0]);
+                }
+            } else {
+                Assert.Empty(result.Links);
+            }
+            ModuleContractScope automatic = await _reader.ReadAsync([path], "current", CancellationToken.None);
+            Assert.Empty(automatic.Links);
+        }
     }
 
     [Fact]
@@ -85,9 +126,134 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         Assert.Multiple(
             () => Assert.True(result.Truncated),
             () => Assert.Equal(4, link.ConsumerPaths.Count),
+            () => Assert.Equal(14, link.ConsumerCount),
+            () => Assert.Equal(2, link.ConsumerAreaCount),
+            () => Assert.Equal(13, link.TestCount),
             () => Assert.Equal(Update, link.ConsumerPaths[0]),
             () => Assert.Equal(2, link.TestPaths.Count),
             () => Assert.Contains(Test, link.TestPaths, StringComparer.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("FoodDiary.JobManager/Services/Worker.cs")]
+    [InlineData("FoodDiary.ReadModel.Composition/RecentItemsAdapter.cs")]
+    [InlineData("FoodDiary.Web.Api/Program.cs")]
+    [InlineData("FoodDiary.Initializer/Services/Seeder.cs")]
+    public async Task ReadAsync_RecognizesExternalConsumersAndSamplesDistinctAreas(string external) {
+        for (int i = 0; i < 6; i++) {
+            AddEdge(FormattableString.Invariant($"Modules/Another/Application/A{i}.cs"));
+        }
+        AddEdge(external);
+        AddEdge("FoodDiary.Infrastructure/Migrations/Read.cs");
+        AddEdge("FoodDiary.Development.Mcp/Wiki/Routing.cs");
+        AddEdge("Modules/Another/tests/Fake.cs");
+        AddEdge("Modules/Another/../Invalid.cs");
+
+        ModuleContractScope result = await _reader.ReadAsync([external], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(result.Links);
+        Assert.Multiple(
+            () => Assert.Equal(external, link.ConsumerPaths[0]),
+            () => Assert.Contains(Create, link.ConsumerPaths, StringComparer.Ordinal),
+            () => Assert.Equal(9, link.ConsumerCount),
+            () => Assert.Equal(3, link.ConsumerAreaCount),
+            () => Assert.Equal([external.Split('/')[0], "Another", "Meals"], link.ConsumerAreas),
+            () => Assert.True(result.Truncated));
+    }
+
+    [Fact]
+    public async Task ReadAsync_ReportsSharedPolicyFromDeclarationOrForeignConsumer() {
+        const string policy = "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IReplayableCommand.cs";
+        const string command = "Modules/Products/Application/Commands/CreateProduct/CreateProductCommand.cs";
+        const string runtime = "Shared/FoodDiary.Application.Runtime/Common/Behaviors/CommandTransactionBehavior.cs";
+        const string controller = "FoodDiary.Presentation.Api/Controllers/BaseApiController.cs";
+        foreach (string consumer in new[] { command, runtime, controller }) {
+            AddEdge(consumer, "IReplayableCommand", [policy]);
+        }
+        foreach (string seed in new[] { policy, command, runtime, controller }) {
+            ModuleContractScope result = await _reader.ReadAsync([seed], "current", CancellationToken.None);
+            ModuleContractLink link = Assert.Single(result.Links);
+            Assert.Multiple(
+                () => Assert.Equal("Shared", link.OwnerModule),
+                () => Assert.Equal(policy, link.DeclarationPath),
+                () => Assert.Equal(3, link.ConsumerCount),
+                () => Assert.Contains(command, link.ConsumerPaths, StringComparer.Ordinal));
+        }
+    }
+
+    [Fact]
+    public async Task ReadAsync_KeepsHandlerTestEvidenceSeparateFromDirectReferences() {
+        const string handlerTest = "Modules/Meals/tests/MealsFeatureTests.CreateCommandTests.cs";
+        AddEdge(handlerTest, "CreateMealCommandHandler", [Create], isTest: true);
+        AddEdge(Test, "CreateMealCommandHandler", [Create], isTest: true);
+        AddEdge("Modules/Other/tests/Unrelated.cs", "UnrelatedHandler", ["Modules/Other/Application/UnrelatedHandler.cs"], isTest: true);
+        AddEdge("Modules/Other/tests/Ambiguous.cs", "UpdateMealCommandHandler", [Update, "Modules/Other/Application/UpdateMealCommandHandler.cs"], isTest: true);
+        AddEdge("Modules/Other/tests/Other.cs", "OtherType", [Create], isTest: true);
+
+        ModuleContractScope result = await _reader.ReadAsync([Definition], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(result.Links);
+        Assert.Multiple(
+            () => Assert.Equal([Test], link.TestPaths),
+            () => Assert.Equal([handlerTest], link.HandlerTestPaths),
+            () => Assert.Equal(1, link.HandlerTestCount),
+            () => Assert.False(result.Truncated));
+    }
+
+    [Fact]
+    public async Task ReadAsync_CountsHandlerTestsEvenWhenTheirCallerIsOutsideTheSample() {
+        for (int i = 0; i < 6; i++) {
+            string handler = FormattableString.Invariant($"Modules/Meals/Application/Z{i}Handler.cs");
+            AddEdge(handler);
+            AddEdge(FormattableString.Invariant($"Modules/Meals/tests/Z{i}Tests.cs"),
+                FormattableString.Invariant($"Z{i}Handler"), [handler], isTest: true);
+        }
+        ModuleContractScope result = await _reader.ReadAsync([Definition], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(result.Links);
+        Assert.Equal(4, link.ConsumerPaths.Count);
+        Assert.Equal(6, link.HandlerTestCount);
+        Assert.Equal(2, link.HandlerTestPaths!.Count);
+    }
+
+    [Fact]
+    public async Task ReadAsync_DoesNotLetCommonIdsDisplaceFocusedPortsOrExplicitDeclarations() {
+        const string id = "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs";
+        AddEdge(Create, "UserId", [id]);
+        for (int i = 0; i < 8; i++) {
+            string symbol = FormattableString.Invariant($"A{i}Id");
+            AddEdge(Create, symbol, [$"Modules/Other/Domain.Contracts/{symbol}.cs"]);
+        }
+        ModuleContractScope result = await _reader.ReadAsync([Create, id], "current", CancellationToken.None);
+        Assert.Multiple(
+            () => Assert.Equal("UserId", result.Links[0].Symbol),
+            () => Assert.Equal(Symbol, result.Links[1].Symbol),
+            () => Assert.Equal(10, result.MatchingContracts),
+            () => Assert.Equal(6, result.Links.Count),
+            () => Assert.True(result.Truncated));
+    }
+
+    [Fact]
+    public async Task ReadAsync_PrefersEarlierConsumersAndBoundsTheAreaSummary() {
+        const string secondary = "Modules/Recipes/Application/UnrelatedHandler.cs";
+        for (int i = 0; i < 15; i++) {
+            AddEdge(FormattableString.Invariant($"Modules/Other{i}/Application/Reader.cs"));
+        }
+        ModuleContractScope result = await _reader.ReadAsync([Update, secondary, Create], "current", CancellationToken.None);
+        ModuleContractLink primary = result.Links[0];
+        Assert.Multiple(
+            () => Assert.Equal(Symbol, primary.Symbol),
+            () => Assert.Equal(Update, primary.ConsumerPaths[0]),
+            () => Assert.Equal(Create, primary.ConsumerPaths[1]),
+            () => Assert.Equal(16, primary.ConsumerAreaCount),
+            () => Assert.Equal(12, primary.ConsumerAreas!.Count),
+            () => Assert.Equal("Meals", primary.ConsumerAreas![0]),
+            () => Assert.True(result.Truncated));
+    }
+
+    [Fact]
+    public async Task ReadAsync_ExplainsMissingProjectionInsteadOfReturningEmptyResults() {
+        Execute("DROP TABLE module_contract_edges;", "");
+        ModuleContractScope result = await _reader.ReadAsync([Definition], "current", CancellationToken.None);
+        Assert.False(result.Ready);
+        Assert.Equal("backend-contract-edges-missing", result.UnavailableReason);
     }
 
     [Theory]
@@ -117,7 +283,12 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
     }
 
     private void AddEdge(string path, string symbol = Symbol, string[]? definitions = null, bool isTest = false) =>
-        Execute("INSERT INTO query_documents VALUES ('contracts','consumer',$value);",
+        Execute("""
+            INSERT INTO module_contract_edges
+            SELECT json_extract($value,'$.contract'), value, json_extract($value,'$.consumerPath'),
+                   json_extract($value,'$.isTest'), json_array_length($value,'$.definitionPaths')
+            FROM json_each($value,'$.definitionPaths');
+            """,
             JsonSerializer.Serialize(new { contract = symbol, definitionPaths = definitions ?? [Definition], consumerPath = path, isTest }));
 
     private void Execute(string sql, string value) {

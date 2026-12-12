@@ -35,11 +35,120 @@ function Get-Area([string]$Path) {
     return 'FoodDiary'
 }
 
+$sourcePaths = @(
+    $cacheInputs |
+        Where-Object {
+            $_ -match '\.cs$' -and
+            [IO.File]::Exists([IO.Path]::Combine($repositoryRoot, $_))
+        } |
+        Sort-Object -Unique
+)
+
+# Models, enums and value objects often share names with properties. Require a
+# public declaration, the owner's namespace and a foreign production reference.
+# Handler references are test-only evidence, kept distinct from contract tests.
+function Get-SupplementalReferencePaths {
+    $candidates = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+    $ambiguousHandlers = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    $existing = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($item in $symbolIndex.symbols) {
+        if ($item.kind -eq 'interface' -or $item.role -in @('Command', 'Query', 'Event', 'Request', 'Response')) {
+            $null = $existing.Add($item.name)
+        }
+    }
+    foreach ($item in $symbolIndex.symbols) {
+        if ($existing.Contains($item.name)) { continue }
+        $handler = $item.role -in @('CommandHandler', 'QueryHandler', 'Handler')
+        if ($handler) {
+            if ($item.path -notmatch '^Modules/[^/]+/Application/') { continue }
+        } elseif ($item.path -notmatch '^Modules/[^/]+/(?:Contracts|Service\.Contracts|Application\.Abstractions|Domain\.Contracts|Presentation\.Contracts)/') {
+            continue
+        }
+        $file = [IO.Path]::Combine($repositoryRoot, $item.path)
+        if (-not [IO.File]::Exists($file)) { continue }
+        $declaration = [IO.File]::ReadAllText($file)
+        if (-not $handler -and $declaration -cnotmatch ('(?m)^public\s+(?:(?:sealed|abstract|closed|static|partial|readonly)\s+)*(?:class|struct|record(?:\s+(?:class|struct))?|enum|union)\s+' + [regex]::Escape($item.name) + '\b')) { continue }
+        if ($declaration -cnotmatch '(?m)^\s*namespace\s+([\w.]+)\s*[;{]') { continue }
+        if ($handler -and $candidates.ContainsKey($item.name) -and $candidates[$item.name].Declaration -cne $item.path) {
+            $null = $ambiguousHandlers.Add($item.name)
+        }
+        $candidates[$item.name] = [pscustomobject]@{
+            Namespace = $Matches[1]; Module = $item.path.Split('/')[1]; Handler = $handler; Declaration = $item.path
+            Paths = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+            External = $false
+        }
+    }
+    $result = [pscustomobject]@{ ReferencePaths = @{}; HandlerTestEdges = @(); TextOnlyTestMentions = @() }
+    $textOnly = [Collections.Generic.List[object]]::new()
+    $tokens = [regex]::new('\b[A-Z]\w*\b(?!\s*:)', [Text.RegularExpressions.RegexOptions]::Compiled)
+    $propertyType = [regex]::new('\b(?:double|decimal|int|long|string|bool|Guid)\??\s+\z')
+    $imports = [regex]::new('(?m)^\s*(?:(?:global\s+)?using|namespace)\s+(?:global::)?([\w.]+)\s*[;{]')
+    $trivia = [regex]::new('(?s)/\*.*?\*/|//[^\r\n]*|""".*?"""|@"(?:""|[^"])*"|"(?:\\.|[^"\\])*"')
+    foreach ($path in $sourcePaths) {
+        $isTest = $path -match '(^|/)(tests|[^/]+\.Tests)/' -or $path -match 'Tests?\.cs$'
+        if (-not $isTest -and $path -notmatch '^(?:Modules/[^/]+|FoodDiary\.(?:JobManager|ReadModel\.Composition|Web\.Api|Initializer|Presentation\.Api|Infrastructure)|Shared/[^/]+)/') { continue }
+        $content = [IO.File]::ReadAllText([IO.Path]::Combine($repositoryRoot, $path))
+        $body = $trivia.Replace($content, ' ')
+        if ($isTest -and $body.Length -ne $content.Length) {
+            # Keep text references in the full inventory for architecture and
+            # snapshot tests. They are not direct examples of using the type.
+            $mentions = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+            foreach ($token in [regex]::Matches($content, '\b[A-Z]\w*\b')) {
+                if ($existing.Contains($token.Value)) { $null = $mentions.Add($token.Value) }
+            }
+            foreach ($token in [regex]::Matches($body, '\b[A-Z]\w*\b')) { $null = $mentions.Remove($token.Value) }
+            foreach ($symbol in $mentions) {
+                $textOnly.Add([ordered]@{ contract = $symbol; consumerPath = $path })
+            }
+        }
+        $namespaces = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        foreach ($import in $imports.Matches($body)) { $null = $namespaces.Add($import.Groups[1].Value) }
+        foreach ($mention in $tokens.Matches($body)) {
+            $candidate = $candidates[$mention.Value]
+            if ($null -eq $candidate) { continue }
+            if (($candidate.Handler -and -not $isTest) -or $candidate.Paths.Contains($path)) { continue }
+            if (-not $body.Contains($candidate.Namespace + '.' + $mention.Value) -and
+                (-not $namespaces.Contains($candidate.Namespace) -or ($mention.Index -gt 0 -and $body[$mention.Index - 1] -eq '.') -or
+                    $propertyType.IsMatch($body.Substring([Math]::Max(0, $mention.Index - 32), [Math]::Min(32, $mention.Index))))) { continue }
+            $null = $candidate.Paths.Add($path)
+            if ($candidate.Handler -or (-not $isTest -and -not $path.StartsWith("Modules/$($candidate.Module)/", [StringComparison]::Ordinal))) {
+                $candidate.External = $true
+            }
+        }
+    }
+    $result.TextOnlyTestMentions = @($textOnly | Sort-Object contract, consumerPath)
+    # Handlers are implementation details. Their test references are already
+    # scoped by namespace and test path, so keep them out of both contract
+    # scanners and all public-contract counts and impact calculations.
+    $result.HandlerTestEdges = @(
+        foreach ($name in @($candidates.Keys | Sort-Object)) {
+            $candidate = $candidates[$name]
+            if (-not $candidate.External) { continue }
+            if (-not $candidate.Handler) {
+                $result.ReferencePaths[$name] = $candidate.Paths
+                continue
+            }
+            if ($ambiguousHandlers.Contains($name)) { continue }
+            foreach ($testPath in @($candidate.Paths | Sort-Object)) {
+                [pscustomobject][ordered]@{
+                    contract = $name
+                    definitionPaths = @($candidate.Declaration)
+                    consumerPath = $testPath
+                    isTest = $true
+                }
+            }
+        }
+    )
+    return $result
+}
+
+$supplemental = Get-SupplementalReferencePaths
+$referencePaths = $supplemental.ReferencePaths
 $contractSymbols = @(
     $symbolIndex.symbols |
         Where-Object {
             $_.role -in @('Command', 'Query', 'Event', 'Request', 'Response') -or
-            $_.kind -eq 'interface'
+            $_.kind -eq 'interface' -or $referencePaths.ContainsKey($_.name)
         } |
         Sort-Object name, path
 )
@@ -74,19 +183,12 @@ $contractsByName = @{}
 foreach ($contract in $contracts) { $contractsByName[$contract.name] = $contract }
 
 $consumerEdges = [System.Collections.Generic.List[object]]::new()
-$sourcePaths = @(
-    $cacheInputs |
-        Where-Object {
-            $_ -match '\.cs$' -and
-            (Test-Path -LiteralPath (Join-Path $repositoryRoot $_) -PathType Leaf)
-        } |
-        Sort-Object -Unique
-)
 
 function Add-ConsumerEdges([string]$Path, [object[]]$Reference) {
     foreach ($item in $Reference) {
         $contract = $contractsByName[[string]$item.name]
         if ($path -in @($contract.definitionPaths)) { continue }
+        if ($referencePaths.ContainsKey($contract.name) -and -not $referencePaths[$contract.name].Contains($Path)) { continue }
         $consumerEdges.Add([pscustomobject]@{
             contract = $contract.name
             roles = $contract.roles
@@ -106,6 +208,9 @@ if (-not $DisableCompiledScanner) {
         $compiledIndex = & (Join-Path $PSScriptRoot 'Invoke-LlmWikiContractReferenceExtractor.ps1') `
             -RepositoryRoot $repositoryRoot `
             -Path $sourcePaths `
+            -ReferencePaths $referencePaths `
+            -HandlerTestEdges $supplemental.HandlerTestEdges `
+            -TextOnlyTestMentions $supplemental.TextOnlyTestMentions `
             -Contract $contracts `
             -BuildBackendIndex
         $scannerMode = 'compiled-aho-corasick'
@@ -147,6 +252,8 @@ if ($null -ne $compiledIndex) {
         }
         contracts = $contracts
         consumerEdges = @($consumerEdges | Sort-Object contract, isTest, consumerPath)
+        handlerTestEdges = $supplemental.HandlerTestEdges
+        textOnlyTestMentions = $supplemental.TextOnlyTestMentions
     }
     $jsonText = ConvertTo-LlmWikiCanonicalJson $result -Depth 10
     $contractCount = $result.summary.contracts

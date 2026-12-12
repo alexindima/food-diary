@@ -268,6 +268,7 @@ if (@($requirementModel.model.recommendations).Count -gt 0 -and ($pendingCriteri
 }
 foreach ($finding in @($impactSimulation.simulation.findings)) {
     if ($finding.id -eq 'packet-metadata-stale') { $nextActions.Add("Refresh stale dependency metadata: ./.llm-wiki/wiki.ps1 task-refresh -WorkspacePath $normalizedWorkspacePath") }
+    elseif ($finding.id -eq 'packet-risk-stale') { $nextActions.Add("Refresh the saved risk assessment with ./.llm-wiki/wiki.ps1 task-refresh -WorkspacePath $normalizedWorkspacePath") }
     else { $nextActions.Add("Replan or review forecast drift '$($finding.id)' ($($finding.count) unexpected impact(s)).") }
 }
 if ($unresolvedChecks.Count -gt 0) {

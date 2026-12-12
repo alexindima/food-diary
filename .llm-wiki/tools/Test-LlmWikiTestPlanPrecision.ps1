@@ -7,6 +7,12 @@ $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'Test-LlmWikiNativeTestDiscovery.ps1')
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $tool = Join-Path $PSScriptRoot 'Get-LlmWikiTestPlan.ps1'
+$mealPlan = & $tool -ChangedPath 'Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs' -NoBaseline -Format Json | ConvertFrom-Json
+$requiredMealTests = @($mealPlan.focusedTestDetails | Where-Object priority -eq 'required' | ForEach-Object path)
+if (-not ($requiredMealTests -match '/MealsFeatureTests\.CreateCommandTests\.cs$') -or
+    ($requiredMealTests -match '/(WikiQueryServiceTests|SqliteModuleContractReaderTests|CollaborationAuditInterceptorTests)\.cs$')) {
+    throw "CreateMeal must select behavior tests without a fixture string or a private method name from elsewhere. Got $($requiredMealTests -join ', ')"
+}
 $nodeSource = 'scripts/ai/task-frontend-workspace.mjs'
 $nodeTest = 'scripts/ai/task-runtime.test.mjs'
 $nodeCommand = "node --test $nodeTest"

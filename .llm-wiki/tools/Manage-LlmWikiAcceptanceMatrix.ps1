@@ -274,8 +274,6 @@ switch ($Action) {
         $unverified = [System.Collections.Generic.List[string]]::new()
         $nonAtomic = [System.Collections.Generic.List[string]]::new()
         foreach ($item in @($matrix.criteria)) {
-            if ($item.status -in @('satisfied', 'not-applicable') -and $item.resolution.PSObject.Properties['criterionFingerprint'] -and
-                [string]$item.resolution.criterionFingerprint -cne (Get-LlmWikiCriterionFingerprint $item)) { $unverified.Add($item.id) }
             if (-not (Test-LlmWikiCriterionAtomic ([string]$item.text) $requirementPolicy)) { $nonAtomic.Add([string]$item.id) }
             $mappingCount = @(
                 @($item.mapping.scenarioIds) +
@@ -285,30 +283,47 @@ switch ($Action) {
                 @($item.mapping.testPaths)
             ).Count
             if ($mappingCount -eq 0) { $unmapped.Add($item.id) }
-            if ($item.status -in @('pending', 'rejected')) { $unresolved.Add($item.id) }
+            # A saved matrix can predate the current resolve checks. Validate
+            # the resolution again without changing the persisted artifact.
+            if (-not $item.PSObject.Properties['status'] -or $item.status -isnot [string] -or
+                $item.status -notin @('satisfied', 'not-applicable')) {
+                $unresolved.Add($item.id)
+                continue
+            }
+            if (-not $item.PSObject.Properties['resolution'] -or $null -eq $item.resolution -or
+                ($item.resolution.PSObject.Properties['criterionFingerprint'] -and
+                    [string]$item.resolution.criterionFingerprint -cne (Get-LlmWikiCriterionFingerprint $item))) {
+                $unverified.Add($item.id)
+                continue
+            }
+            if ($item.status -eq 'not-applicable' -and (-not $item.resolution.PSObject.Properties['reason'] -or
+                $item.resolution.reason -isnot [string] -or [string]::IsNullOrWhiteSpace($item.resolution.reason))) {
+                $unverified.Add($item.id)
+            }
             if ($item.status -eq 'satisfied') {
-                $verified = -not [string]::IsNullOrWhiteSpace([string]$item.resolution.evidenceNote)
+                $verified = $item.resolution.PSObject.Properties['evidenceNote'] -and
+                    $item.resolution.evidenceNote -is [string] -and -not [string]::IsNullOrWhiteSpace($item.resolution.evidenceNote)
                 if ($null -ne $evidence) {
                     foreach ($id in @($item.mapping.checkIds)) {
                         $entry = $evidence.checks | Where-Object id -eq $id | Select-Object -First 1
-                        if ($null -ne $entry -and $entry.status -in @('passed', 'passed-with-known-baseline-failures', 'not-applicable')) { $verified = $true }
+                        if ($null -ne $entry -and $entry.status -in @('passed', 'passed-with-known-baseline-failures')) { $verified = $true }
                     }
                     foreach ($id in @($item.mapping.reviewIds)) {
                         $entry = $evidence.reviews | Where-Object id -eq $id | Select-Object -First 1
-                        if ($null -ne $entry -and $entry.status -in @('completed', 'not-applicable')) { $verified = $true }
+                        if ($null -ne $entry -and $entry.status -eq 'completed') { $verified = $true }
                     }
                 }
                 if (-not $verified) { $unverified.Add($item.id) }
             }
         }
         $evidenceMissing = [bool]$RequireEvidence -and $null -eq $evidence
-        $valid = $unmapped.Count -eq 0 -and $unresolved.Count -eq 0 -and $unverified.Count -eq 0 -and $nonAtomic.Count -eq 0 -and -not $evidenceMissing
+        $valid = @($matrix.criteria).Count -gt 0 -and $unmapped.Count -eq 0 -and $unresolved.Count -eq 0 -and $unverified.Count -eq 0 -and $nonAtomic.Count -eq 0 -and -not $evidenceMissing
         $result = [pscustomobject][ordered]@{
             valid = $valid
             objective = $matrix.objective
             criteriaCount = @($matrix.criteria).Count
-            satisfiedCount = @($matrix.criteria | Where-Object status -eq 'satisfied').Count
-            notApplicableCount = @($matrix.criteria | Where-Object status -eq 'not-applicable').Count
+            satisfiedCount = @($matrix.criteria | Where-Object { $_.PSObject.Properties['status'] -and $_.status -eq 'satisfied' }).Count
+            notApplicableCount = @($matrix.criteria | Where-Object { $_.PSObject.Properties['status'] -and $_.status -eq 'not-applicable' }).Count
             unmapped = @($unmapped)
             unresolved = @($unresolved)
             unverified = @($unverified)
@@ -318,6 +333,7 @@ switch ($Action) {
         }
         if ($Format -eq 'Json') { $result | ConvertTo-Json -Depth 8 } else {
             Write-Host "Acceptance matrix: $(if ($valid) { 'valid' } else { 'invalid' }); $($result.satisfiedCount)/$($result.criteriaCount) satisfied, $($result.notApplicableCount) not applicable."
+            if ($result.criteriaCount -eq 0) { Write-Host ' - EMPTY: At least one acceptance criterion is required.' }
             foreach ($id in $unmapped) { Write-Host " - UNMAPPED: $id" }
             foreach ($id in $unresolved) { Write-Host " - UNRESOLVED: $id" }
             foreach ($id in $unverified) { Write-Host " - UNVERIFIED: $id" }

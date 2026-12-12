@@ -246,11 +246,17 @@ public sealed class WikiQueryService(
         ModuleContractScope? moduleContracts = null;
         if (useSqlContext && contextSearch is SqliteWikiContextSearch && repositoryRoot is not null) {
             // Contract links are evidence for navigation. They never widen the change plan.
-            string[] seeds = [.. planningScopePaths.Take(explicitPath is null && exactSource is null && !requestsFlow ? 1 : 12)
-                .Where(path => path.StartsWith("Modules/", StringComparison.OrdinalIgnoreCase) &&
-                    path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))];
+            // A generated client DTO or a page may outrank a real caller.
+            // Filter first. Keep an exact source/path anchored and let a
+            // question explore a small number of alternative code candidates.
+            int seedBudget = explicitPath is null && exactSource is null && !requestsFlow ? 4 : 12;
+            IEnumerable<string> candidates = explicitPath is null && requestsFlow
+                ? sqlContext!.Candidates.Take(5).Select(c => c.Path).Concat(planningScopePaths)
+                : planningScopePaths;
+            string[] seeds = [.. candidates.Where(SqliteModuleContractReader.SupportsSeed)
+                .Distinct(StringComparer.Ordinal).Take(seedBudget)];
             if (seeds.Length > 0) {
-                moduleContracts = await new SqliteModuleContractReader(repositoryRoot)
+                moduleContracts = await new SqliteModuleContractReader(repositoryRoot, explicitPath)
                     .ReadAsync(seeds, fullSnapshot.Fingerprint, cancellationToken);
                 if (!moduleContracts.Ready) {
                     errors.Add(new DevelopmentContextComponentError("module-contracts",
@@ -268,7 +274,8 @@ public sealed class WikiQueryService(
                 ScopeMismatch: false, EffectiveLayers: layers, CrossLayerScope: layers.Length > 1,
                 HeadRevision: fullSnapshot.GitHead, SqlContextSearch: sqlContext,
                 ContextRetrievalSource: useSqlContext ? "sqlite" : "unavailable", ContextFallbackReason: contextUnavailableReason,
-                FlowScope: flowScope, PlanningScopePaths: [], NavigationOnly: true, ModuleContracts: moduleContracts);
+                FlowScope: flowScope, PlanningScopePaths: [], NavigationOnly: true, ModuleContracts: moduleContracts,
+                ExactFileNameMatch: GetFileNameMatch(query, sqlContext));
         }
         ChangeSetSnapshot snapshot = await snapshots
             .GetAsync(planningScopePaths, cancellationToken);
@@ -354,7 +361,21 @@ public sealed class WikiQueryService(
             ContextFallbackReason: contextUnavailableReason,
             FlowScope: flowScope,
             PlanningScopePaths: planningScopePaths,
-            ModuleContracts: moduleContracts);
+            ModuleContracts: moduleContracts, ExactFileNameMatch: GetFileNameMatch(query, sqlContext));
+    }
+
+    private static bool? GetFileNameMatch(string query, WikiContextSearchResult? context) {
+        string value = query.Trim();
+        if (context is not { Ready: true, Fresh: true } || value.Length < 3 ||
+            (!value.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) &&
+             !value.EndsWith(".ts", StringComparison.OrdinalIgnoreCase) &&
+             !(char.IsUpper(value[0]) && value.Skip(1).Any(char.IsUpper))) ||
+            value.Any(c => !(char.IsLetterOrDigit(c) || c is '_' or '.' or '-'))) {
+            return null;
+        }
+        return context.Candidates.Any(candidate =>
+            Path.GetFileName(candidate.Path).Equals(value, StringComparison.OrdinalIgnoreCase) ||
+            Path.GetFileNameWithoutExtension(candidate.Path).Equals(value, StringComparison.OrdinalIgnoreCase));
     }
 
     private static string? GetExactSource(string query, IReadOnlyList<WikiContextSearchCandidate> candidates) {
@@ -405,7 +426,7 @@ public sealed class WikiQueryService(
         string recovery = unavailableReason switch {
             "sqlite-error-5" =>
                 "The SQLite projection is locked by its writer. Retry after the graph writer completes.",
-            "snapshot-mismatch" =>
+            "snapshot-mismatch" or "graph-refresh-" + DevelopmentMcpErrorCodes.SnapshotChanged =>
                 "The worktree changed while the projection was refreshed. Retry after the worktree stabilizes.",
             "typescript-projection-incomplete" =>
                 "Restore the frontend TypeScript dependency and run ./.llm-wiki/wiki.ps1 graph-build before retrying.",

@@ -9,6 +9,7 @@ tags:
   - planning
   - risk
 sources:
+  - .llm-wiki/tools/Get-LlmWikiToolingContext.ps1
   - .llm-wiki/tools/Get-LlmWikiTaskBrief.ps1
   - .llm-wiki/tools/Ensure-LlmWikiSqliteProjection.ps1
   - .llm-wiki/tools/Get-LlmWikiDiffContext.ps1
@@ -24,6 +25,10 @@ sources:
 Wiki-only index maintenance uses the tooling scope without adding product EF
 paths from the word `indexes`. Explicit database intent and mixed product/Wiki
 paths retain their database planning obligations.
+
+When a change packet supplies its Git diff, the brief uses those paths even
+if the objective also matches other tools. An inferred scope can cap risk
+during discovery. A resolved diff retains its evidence-based score on refresh.
 
 When scoped impact detects a missing or stale published-source projection, the
 brief uses the existing SQLite query recovery to refresh it once and retry.

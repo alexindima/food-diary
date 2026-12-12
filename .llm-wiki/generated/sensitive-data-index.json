@@ -6,13 +6,13 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1887,
-    "credential": 194,
-    "identity": 239,
-    "health": 839,
-    "financial": 189,
-    "privateContent": 426,
-    "boundaryFiles": 258,
+    "candidateFields": 1933,
+    "credential": 188,
+    "identity": 229,
+    "health": 891,
+    "financial": 209,
+    "privateContent": 416,
+    "boundaryFiles": 269,
     "potentialLoggingLeads": 1,
     "externalTransferLeads": 3
   },
@@ -40,13 +40,6 @@
     },
     {
       "category": "credential",
-      "name": "FOODDIARY_ConnectionStrings__DefaultConnection",
-      "type": "set",
-      "path": "FoodDiary.Initializer/Program.cs",
-      "line": 86
-    },
-    {
-      "category": "credential",
       "name": "Token",
       "type": "string",
       "path": "FoodDiary.Presentation.Api/Filters/IdempotencyReservation.cs",
@@ -58,6 +51,20 @@
       "type": "string?",
       "path": "FoodDiary.Presentation.Api/Filters/InMemoryIdempotencyStore.cs",
       "line": 161
+    },
+    {
+      "category": "credential",
+      "name": "AccessToken",
+      "type": "string?",
+      "path": "FoodDiary.Telegram.Bot/Api/BotApiRequestContext.cs",
+      "line": 3
+    },
+    {
+      "category": "credential",
+      "name": "ApiSecret",
+      "type": "string?",
+      "path": "FoodDiary.Telegram.Bot/Api/BotApiRequestContext.cs",
+      "line": 3
     },
     {
       "category": "credential",
@@ -93,13 +100,6 @@
       "type": "string",
       "path": "FoodDiary.Telegram.Bot/Operations/BotDiaryClient.cs",
       "line": 29
-    },
-    {
-      "category": "credential",
-      "name": "Token",
-      "type": "require",
-      "path": "FoodDiary.Telegram.Bot/Program.cs",
-      "line": 18
     },
     {
       "category": "credential",
@@ -142,20 +142,6 @@
       "type": "string?",
       "path": "FoodDiary.Web.Api/Options/AdminMcpOptions.cs",
       "line": 18
-    },
-    {
-      "category": "credential",
-      "name": "PasswordLogin",
-      "type": "FixedWindowPolicyOptions",
-      "path": "FoodDiary.Web.Api/Options/ApiRateLimitingOptions.cs",
-      "line": 21
-    },
-    {
-      "category": "credential",
-      "name": "SecretVerification",
-      "type": "FixedWindowPolicyOptions",
-      "path": "FoodDiary.Web.Api/Options/ApiRateLimitingOptions.cs",
-      "line": 76
     },
     {
       "category": "credential",
@@ -226,6 +212,13 @@
       "type": "string",
       "path": "Modules/Admin/Application/Commands/SetAdminUserPassword/SetAdminUserPasswordCommand.cs",
       "line": 9
+    },
+    {
+      "category": "credential",
+      "name": "ConfirmationToken",
+      "type": "string?",
+      "path": "Modules/Admin/Application/Models/AdminDiaryFeedbackPreview.cs",
+      "line": 10
     },
     {
       "category": "credential",
@@ -425,13 +418,6 @@
     },
     {
       "category": "credential",
-      "name": "TokenHashMaxLength",
-      "type": "tokenHash,",
-      "path": "Modules/Dietologist/Domain/Entities/DietologistInvitation.cs",
-      "line": 45
-    },
-    {
-      "category": "credential",
       "name": "Token",
       "type": "string",
       "path": "Modules/Dietologist/Presentation/Requests/AcceptInvitationHttpRequest.cs",
@@ -447,9 +433,30 @@
     {
       "category": "credential",
       "name": "CurrentPassword",
+      "type": "string?",
+      "path": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQuery.cs",
+      "line": 13
+    },
+    {
+      "category": "credential",
+      "name": "CurrentPassword",
       "type": "string",
       "path": "Modules/Export/Presentation/Requests/SensitiveCycleExportHttpRequest.cs",
       "line": 16
+    },
+    {
+      "category": "credential",
+      "name": "ExistingRefreshToken",
+      "type": "string?",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Models/AuthenticationClientContext.cs",
+      "line": 10
+    },
+    {
+      "category": "credential",
+      "name": "ExistingBrowserCredential",
+      "type": "string?",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Models/AuthenticationClientContext.cs",
+      "line": 12
     },
     {
       "category": "credential",
@@ -506,6 +513,13 @@
       "type": "string",
       "path": "Modules/Identity/Application/Authentication/Commands/CreateBrowserSession/CreateBrowserSessionCommand.cs",
       "line": 9
+    },
+    {
+      "category": "credential",
+      "name": "ExistingCredential",
+      "type": "string?",
+      "path": "Modules/Identity/Application/Authentication/Commands/CreateBrowserSession/CreateBrowserSessionCommand.cs",
+      "line": 10
     },
     {
       "category": "credential",
@@ -708,6 +722,20 @@
       "name": "NewPassword",
       "type": "string",
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/ConfirmPasswordResetHttpRequest.cs",
+      "line": 8
+    },
+    {
+      "category": "credential",
+      "name": "Password",
+      "type": "string?",
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/DisconnectTelegramHttpRequest.cs",
+      "line": 7
+    },
+    {
+      "category": "credential",
+      "name": "GoogleCredential",
+      "type": "string?",
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/DisconnectTelegramHttpRequest.cs",
       "line": 8
     },
     {
@@ -929,13 +957,6 @@
     },
     {
       "category": "credential",
-      "name": "PasswordResetSentAtUtc",
-      "type": "normalizedIssuedAtUtc,",
-      "path": "Modules/Users/Domain/Entities/User.Credentials.cs",
-      "line": 123
-    },
-    {
-      "category": "credential",
       "name": "Password",
       "type": "string",
       "path": "Modules/Users/Domain/Entities/User.cs",
@@ -982,27 +1003,6 @@
       "type": "DateTime?",
       "path": "Modules/Users/Domain/Entities/User.cs",
       "line": 34
-    },
-    {
-      "category": "credential",
-      "name": "HasPassword",
-      "type": "Password,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 433
-    },
-    {
-      "category": "credential",
-      "name": "PasswordResetTokenHash",
-      "type": "EmailConfirmationSentAtUtc,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 439
-    },
-    {
-      "category": "credential",
-      "name": "PasswordResetSentAtUtc",
-      "type": "PasswordResetTokenExpiresAtUtc,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 441
     },
     {
       "category": "credential",
@@ -1216,27 +1216,6 @@
     },
     {
       "category": "credential",
-      "name": "ConnectionStrings__DefaultConnection",
-      "type": "Set",
-      "path": "Services/MailInbox/FoodDiary.MailInbox.Initializer/Program.cs",
-      "line": 49
-    },
-    {
-      "category": "credential",
-      "name": "FOODDIARY_ConnectionStrings__DefaultConnection",
-      "type": "set",
-      "path": "Services/MailInbox/FoodDiary.MailInbox.Initializer/Program.cs",
-      "line": 49
-    },
-    {
-      "category": "credential",
-      "name": "MAILINBOX_ConnectionStrings__DefaultConnection",
-      "type": "set",
-      "path": "Services/MailInbox/FoodDiary.MailInbox.Initializer/Program.cs",
-      "line": 49
-    },
-    {
-      "category": "credential",
       "name": "MetadataApiKey",
       "type": "string",
       "path": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Options/MailInboxHttpOptions.cs",
@@ -1255,13 +1234,6 @@
       "type": "string",
       "path": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Options/MailInboxHttpOptions.cs",
       "line": 17
-    },
-    {
-      "category": "credential",
-      "name": "DatabasePasswordKeys",
-      "type": "in",
-      "path": "Services/MailInbox/FoodDiary.MailInbox.WebApi/MailInboxHostConfiguration.cs",
-      "line": 132
     },
     {
       "category": "credential",
@@ -1321,24 +1293,10 @@
     },
     {
       "category": "credential",
-      "name": "ConnectionStrings__DefaultConnection",
-      "type": "set",
-      "path": "Services/MailRelay/FoodDiary.MailRelay.Initializer/Program.cs",
-      "line": 44
-    },
-    {
-      "category": "credential",
-      "name": "FOODDIARY_ConnectionStrings__DefaultConnection",
-      "type": "set",
-      "path": "Services/MailRelay/FoodDiary.MailRelay.Initializer/Program.cs",
-      "line": 44
-    },
-    {
-      "category": "credential",
-      "name": "MAILRELAY_ConnectionStrings__DefaultConnection",
-      "type": "set",
-      "path": "Services/MailRelay/FoodDiary.MailRelay.Initializer/Program.cs",
-      "line": 44
+      "name": "Token",
+      "type": "string?",
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Presentation/Features/Email/Requests/AwsSesSnsWebhookHttpRequest.cs",
+      "line": 16
     },
     {
       "category": "credential",
@@ -1374,13 +1332,6 @@
       "type": "string",
       "path": "Shared/FoodDiary.Email.Contracts/Email/Common/EmailOptions.cs",
       "line": 11
-    },
-    {
-      "category": "financial",
-      "name": "Transaction",
-      "type": "SqliteTransaction",
-      "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "line": 135
     },
     {
       "category": "financial",
@@ -1437,13 +1388,6 @@
       "type": "IQueryable<WebPushSubscription>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
       "line": 99
-    },
-    {
-      "category": "financial",
-      "name": "BillingRenewal",
-      "type": "UsersCleanup,",
-      "path": "FoodDiary.JobManager/Services/RecurringJobIds.cs",
-      "line": 31
     },
     {
       "category": "financial",
@@ -1531,13 +1475,6 @@
     },
     {
       "category": "financial",
-      "name": "Billing",
-      "type": "FixedWindowPolicyOptions",
-      "path": "FoodDiary.Web.Api/Options/ApiRateLimitingOptions.cs",
-      "line": 81
-    },
-    {
-      "category": "financial",
       "name": "ExternalSubscriptionId",
       "type": "string",
       "path": "Modules/Admin/Application.Abstractions/Models/AdminBillingCancellationReadModel.cs",
@@ -1598,6 +1535,27 @@
       "type": "string?",
       "path": "Modules/Admin/Application.Abstractions/Models/AdminBillingPaymentReadModel.cs",
       "line": 18
+    },
+    {
+      "category": "financial",
+      "name": "Tax",
+      "type": "decimal?",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminBillingPaymentReadModel.cs",
+      "line": 25
+    },
+    {
+      "category": "financial",
+      "name": "PayoutCurrency",
+      "type": "string?",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminBillingPaymentReadModel.cs",
+      "line": 28
+    },
+    {
+      "category": "financial",
+      "name": "PayoutEarnings",
+      "type": "decimal?",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminBillingPaymentReadModel.cs",
+      "line": 29
     },
     {
       "category": "financial",
@@ -1818,6 +1776,27 @@
     },
     {
       "category": "financial",
+      "name": "Tax",
+      "type": "decimal?",
+      "path": "Modules/Admin/Presentation/Responses/AdminBillingPaymentHttpResponse.cs",
+      "line": 25
+    },
+    {
+      "category": "financial",
+      "name": "PayoutCurrency",
+      "type": "string?",
+      "path": "Modules/Admin/Presentation/Responses/AdminBillingPaymentHttpResponse.cs",
+      "line": 28
+    },
+    {
+      "category": "financial",
+      "name": "PayoutEarnings",
+      "type": "decimal?",
+      "path": "Modules/Admin/Presentation/Responses/AdminBillingPaymentHttpResponse.cs",
+      "line": 29
+    },
+    {
+      "category": "financial",
       "name": "Currency",
       "type": "string",
       "path": "Modules/Admin/Presentation/Responses/AdminBillingRevenueCurrencyHttpResponse.cs",
@@ -1937,6 +1916,13 @@
     },
     {
       "category": "financial",
+      "name": "ExternalPaymentMethodId",
+      "type": "string?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingCancellationRequestModel.cs",
+      "line": 4
+    },
+    {
+      "category": "financial",
       "name": "ExternalSubscriptionId",
       "type": "string",
       "path": "Modules/Billing/Application.Abstractions/Models/BillingCancellationTelegramSnapshotModel.cs",
@@ -1958,6 +1944,27 @@
     },
     {
       "category": "financial",
+      "name": "Amount",
+      "type": "decimal?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingCheckoutSessionModel.cs",
+      "line": 9
+    },
+    {
+      "category": "financial",
+      "name": "Currency",
+      "type": "string?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingCheckoutSessionModel.cs",
+      "line": 10
+    },
+    {
+      "category": "financial",
+      "name": "SubscriptionPeriodSeconds",
+      "type": "int?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingCheckoutSessionModel.cs",
+      "line": 11
+    },
+    {
+      "category": "financial",
       "name": "ExistingCustomerId",
       "type": "string?",
       "path": "Modules/Billing/Application.Abstractions/Models/BillingCheckoutSessionRequestModel.cs",
@@ -1969,6 +1976,20 @@
       "type": "string",
       "path": "Modules/Billing/Application.Abstractions/Models/BillingPortalSessionRequestModel.cs",
       "line": 3
+    },
+    {
+      "category": "financial",
+      "name": "PaddleMonthlyPriceId",
+      "type": "string?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingPublicConfigModel.cs",
+      "line": 7
+    },
+    {
+      "category": "financial",
+      "name": "PaddleYearlyPriceId",
+      "type": "string?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingPublicConfigModel.cs",
+      "line": 8
     },
     {
       "category": "financial",
@@ -2042,6 +2063,13 @@
     },
     {
       "category": "financial",
+      "name": "ExternalSubscriptionId",
+      "type": "string?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingSubscriptionOverviewReadModel.cs",
+      "line": 14
+    },
+    {
+      "category": "financial",
       "name": "ExternalCustomerId",
       "type": "string",
       "path": "Modules/Billing/Application.Abstractions/Models/BillingWebhookEventModel.cs",
@@ -2084,6 +2112,41 @@
     },
     {
       "category": "financial",
+      "name": "ExternalPaymentId",
+      "type": "string?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingWebhookEventModel.cs",
+      "line": 23
+    },
+    {
+      "category": "financial",
+      "name": "RelatedTransactionId",
+      "type": "string?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingWebhookEventModel.cs",
+      "line": 24
+    },
+    {
+      "category": "financial",
+      "name": "Tax",
+      "type": "decimal?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingWebhookEventModel.cs",
+      "line": 28
+    },
+    {
+      "category": "financial",
+      "name": "PayoutCurrency",
+      "type": "string?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingWebhookEventModel.cs",
+      "line": 31
+    },
+    {
+      "category": "financial",
+      "name": "PayoutEarnings",
+      "type": "decimal?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingWebhookEventModel.cs",
+      "line": 32
+    },
+    {
+      "category": "financial",
       "name": "InvoicePayload",
       "type": "string",
       "path": "Modules/Billing/Application.Abstractions/Models/TelegramStarsUpdateModel.cs",
@@ -2091,17 +2154,52 @@
     },
     {
       "category": "financial",
+      "name": "Currency",
+      "type": "string?",
+      "path": "Modules/Billing/Application.Abstractions/Models/TelegramStarsUpdateModel.cs",
+      "line": 4
+    },
+    {
+      "category": "financial",
+      "name": "PaymentChargeId",
+      "type": "string?",
+      "path": "Modules/Billing/Application.Abstractions/Models/TelegramStarsUpdateModel.cs",
+      "line": 4
+    },
+    {
+      "category": "financial",
+      "name": "TotalAmount",
+      "type": "int?",
+      "path": "Modules/Billing/Application.Abstractions/Models/TelegramStarsUpdateModel.cs",
+      "line": 4
+    },
+    {
+      "category": "financial",
+      "name": "PaymentOccurredAtUtc",
+      "type": "DateTime?",
+      "path": "Modules/Billing/Application.Abstractions/Models/TelegramStarsUpdateModel.cs",
+      "line": 5
+    },
+    {
+      "category": "financial",
+      "name": "SubscriptionExpirationUtc",
+      "type": "DateTime?",
+      "path": "Modules/Billing/Application.Abstractions/Models/TelegramStarsUpdateModel.cs",
+      "line": 5
+    },
+    {
+      "category": "financial",
+      "name": "SubscriptionState",
+      "type": "string?",
+      "path": "Modules/Billing/Application.Abstractions/Models/TelegramStarsUpdateModel.cs",
+      "line": 6
+    },
+    {
+      "category": "financial",
       "name": "CheckoutAccepted",
       "type": "TelegramStarsUpdateResultModel",
       "path": "Modules/Billing/Application.Abstractions/Models/TelegramStarsUpdateResultModel.cs",
       "line": 7
-    },
-    {
-      "category": "financial",
-      "name": "ITransactionalCommand",
-      "type": "IRequest<Result<BillingPortalSessionModel>>,",
-      "path": "Modules/Billing/Application/Commands/CreatePortalSession/CreatePortalSessionCommand.cs",
-      "line": 9
     },
     {
       "category": "financial",
@@ -2116,13 +2214,6 @@
       "type": "BillingSubscription?",
       "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookProcessingContext.cs",
       "line": 7
-    },
-    {
-      "category": "financial",
-      "name": "ITransactionalCommand",
-      "type": "IRequest<Result>,",
-      "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/ProcessBillingWebhookCommand.cs",
-      "line": 12
     },
     {
       "category": "financial",
@@ -2168,6 +2259,20 @@
     },
     {
       "category": "financial",
+      "name": "PaddleMonthlyPriceId",
+      "type": "string?",
+      "path": "Modules/Billing/Application/Models/BillingOverviewModel.cs",
+      "line": 22
+    },
+    {
+      "category": "financial",
+      "name": "PaddleYearlyPriceId",
+      "type": "string?",
+      "path": "Modules/Billing/Application/Models/BillingOverviewModel.cs",
+      "line": 23
+    },
+    {
+      "category": "financial",
       "name": "HasSubscriptionAccess",
       "type": "bool",
       "path": "Modules/Billing/Contracts/Models/UserPremiumSupportModel.cs",
@@ -2200,13 +2305,6 @@
       "type": "string",
       "path": "Modules/Billing/Domain/Entities/BillingCancellation.cs",
       "line": 23
-    },
-    {
-      "category": "financial",
-      "name": "ExternalSubscriptionId",
-      "type": "subscription.ExternalSubscriptionId,",
-      "path": "Modules/Billing/Domain/Entities/BillingCancellation.cs",
-      "line": 68
     },
     {
       "category": "financial",
@@ -2574,6 +2672,48 @@
     },
     {
       "category": "financial",
+      "name": "Currency",
+      "type": "string?",
+      "path": "Modules/Billing/Presentation/Requests/TelegramStarsUpdateHttpRequest.cs",
+      "line": 10
+    },
+    {
+      "category": "financial",
+      "name": "TotalAmount",
+      "type": "int?",
+      "path": "Modules/Billing/Presentation/Requests/TelegramStarsUpdateHttpRequest.cs",
+      "line": 11
+    },
+    {
+      "category": "financial",
+      "name": "PaymentChargeId",
+      "type": "string?",
+      "path": "Modules/Billing/Presentation/Requests/TelegramStarsUpdateHttpRequest.cs",
+      "line": 12
+    },
+    {
+      "category": "financial",
+      "name": "SubscriptionExpirationUtc",
+      "type": "DateTime?",
+      "path": "Modules/Billing/Presentation/Requests/TelegramStarsUpdateHttpRequest.cs",
+      "line": 13
+    },
+    {
+      "category": "financial",
+      "name": "PaymentOccurredAtUtc",
+      "type": "DateTime?",
+      "path": "Modules/Billing/Presentation/Requests/TelegramStarsUpdateHttpRequest.cs",
+      "line": 14
+    },
+    {
+      "category": "financial",
+      "name": "SubscriptionState",
+      "type": "string?",
+      "path": "Modules/Billing/Presentation/Requests/TelegramStarsUpdateHttpRequest.cs",
+      "line": 17
+    },
+    {
+      "category": "financial",
       "name": "SubscriptionStatus",
       "type": "string?",
       "path": "Modules/Billing/Presentation/Responses/BillingOverviewHttpResponse.cs",
@@ -2595,17 +2735,24 @@
     },
     {
       "category": "financial",
+      "name": "PaddleMonthlyPriceId",
+      "type": "string?",
+      "path": "Modules/Billing/Presentation/Responses/BillingOverviewHttpResponse.cs",
+      "line": 22
+    },
+    {
+      "category": "financial",
+      "name": "PaddleYearlyPriceId",
+      "type": "string?",
+      "path": "Modules/Billing/Presentation/Responses/BillingOverviewHttpResponse.cs",
+      "line": 23
+    },
+    {
+      "category": "financial",
       "name": "CheckoutApproved",
       "type": "bool",
       "path": "Modules/Billing/Presentation/Responses/TelegramStarsUpdateHttpResponse.cs",
       "line": 3
-    },
-    {
-      "category": "financial",
-      "name": "ITransactionalCommand",
-      "type": "IRequest<Result>,",
-      "path": "Modules/Marketing/Application/Commands/RecordMarketingAttribution/RecordMarketingAttributionCommand.cs",
-      "line": 25
     },
     {
       "category": "financial",
@@ -2637,27 +2784,6 @@
     },
     {
       "category": "financial",
-      "name": "IRequiresTransaction",
-      "type": "IRequest<Unit>,",
-      "path": "Modules/Users/Contracts/Commands/EnsureUserPremiumRole/EnsureUserPremiumRoleCommand.cs",
-      "line": 9
-    },
-    {
-      "category": "financial",
-      "name": "IRequiresTransaction",
-      "type": "IRequest<Unit>,",
-      "path": "Modules/Users/Contracts/Commands/RemoveUserPremiumRole/RemoveUserPremiumRoleCommand.cs",
-      "line": 8
-    },
-    {
-      "category": "financial",
-      "name": "IRequiresTransaction",
-      "type": "IRequest<Result<UserBillingProfileModel>>,",
-      "path": "Modules/Users/Contracts/Commands/StartUserPremiumTrial/StartUserPremiumTrialCommand.cs",
-      "line": 13
-    },
-    {
-      "category": "financial",
       "name": "WebPushSubscriptions",
       "type": "IReadOnlyList<ProfileWebPushSubscriptionModel>",
       "path": "Modules/Users/Contracts/Models/ProfileOverviewModel.cs",
@@ -2669,34 +2795,6 @@
       "type": "IReadOnlyList<WebPushSubscriptionHttpResponse>",
       "path": "Modules/Users/Presentation/Responses/ProfileOverviewHttpResponse.cs",
       "line": 10
-    },
-    {
-      "category": "financial",
-      "name": "NpgsqlTransaction",
-      "type": "Func<NpgsqlConnection,",
-      "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayPostgresExecutor.cs",
-      "line": 61
-    },
-    {
-      "category": "financial",
-      "name": "ITransactionalCommand",
-      "type": "IRequest<TResponse>,",
-      "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs",
-      "line": 5
-    },
-    {
-      "category": "financial",
-      "name": "CurrentTransaction",
-      "type": "DbTransaction?",
-      "path": "Shared/FoodDiary.Persistence.Abstractions/IModuleTransactionCoordinator.cs",
-      "line": 8
-    },
-    {
-      "category": "financial",
-      "name": "ActiveTransaction",
-      "type": "DbTransaction?",
-      "path": "Shared/FoodDiary.Persistence.Runtime/Persistence/Shared/PersistenceSession.cs",
-      "line": 18
     },
     {
       "category": "health",
@@ -3113,10 +3211,24 @@
     },
     {
       "category": "health",
+      "name": "Nutrition",
+      "type": "BotMealNutrition?",
+      "path": "FoodDiary.Telegram.Bot/Operations/BotPhotoCheckpoint.cs",
+      "line": 8
+    },
+    {
+      "category": "health",
       "name": "NutritionErrorCode",
       "type": "string?",
       "path": "FoodDiary.Telegram.Bot/Operations/BotRecognitionJob.cs",
       "line": 3
+    },
+    {
+      "category": "health",
+      "name": "Nutrition",
+      "type": "BotMealNutrition?",
+      "path": "FoodDiary.Telegram.Bot/Operations/BotRecognitionJob.cs",
+      "line": 4
     },
     {
       "category": "health",
@@ -3463,6 +3575,20 @@
     },
     {
       "category": "health",
+      "name": "Nutrition",
+      "type": "FoodNutritionModel?",
+      "path": "Modules/Ai/Contracts/Models/FoodRecognitionJobModel.cs",
+      "line": 13
+    },
+    {
+      "category": "health",
+      "name": "NutritionErrorCode",
+      "type": "string?",
+      "path": "Modules/Ai/Contracts/Models/FoodRecognitionJobModel.cs",
+      "line": 15
+    },
+    {
+      "category": "health",
       "name": "Calories",
       "type": "decimal?",
       "path": "Modules/Ai/Contracts/Models/ProductLabelModel.cs",
@@ -3474,6 +3600,13 @@
       "type": "string?",
       "path": "Modules/Ai/Contracts/Models/RecipeImportDraftModel.cs",
       "line": 11
+    },
+    {
+      "category": "health",
+      "name": "Nutrition",
+      "type": "RecipeImportNutritionModel?",
+      "path": "Modules/Ai/Contracts/Models/RecipeImportDraftModel.cs",
+      "line": 13
     },
     {
       "category": "health",
@@ -3535,6 +3668,13 @@
       "category": "health",
       "name": "AuthorNutrition",
       "type": "string?",
+      "path": "Modules/Ai/Presentation/Responses/RecipeImportHttpResponse.cs",
+      "line": 6
+    },
+    {
+      "category": "health",
+      "name": "Nutrition",
+      "type": "RecipeImportNutritionHttpResponse?",
       "path": "Modules/Ai/Presentation/Responses/RecipeImportHttpResponse.cs",
       "line": 6
     },
@@ -3754,6 +3894,13 @@
       "type": "int?",
       "path": "Modules/Cycles/Application/Commands/CreateCycle/CreateCycleCommand.cs",
       "line": 11
+    },
+    {
+      "category": "health",
+      "name": "CycleTrackingConsentGranted",
+      "type": "bool?",
+      "path": "Modules/Cycles/Application/Commands/CreateCycle/CreateCycleCommand.cs",
+      "line": 22
     },
     {
       "category": "health",
@@ -4219,6 +4366,13 @@
     },
     {
       "category": "health",
+      "name": "CycleTrackingConsentGranted",
+      "type": "bool?",
+      "path": "Modules/Cycles/Presentation/Requests/CreateCycleHttpRequest.cs",
+      "line": 17
+    },
+    {
+      "category": "health",
       "name": "AverageCycleLength",
       "type": "int",
       "path": "Modules/Cycles/Presentation/Requests/UpdateCycleSettingsHttpRequest.cs",
@@ -4300,6 +4454,13 @@
       "type": "int",
       "path": "Modules/Dashboard/Application.Abstractions/Models/DashboardBodyReadModel.cs",
       "line": 10
+    },
+    {
+      "category": "health",
+      "name": "HydrationHistory",
+      "type": "DashboardHydrationHistoryModel?",
+      "path": "Modules/Dashboard/Application.Abstractions/Models/DashboardBodyReadModel.cs",
+      "line": 11
     },
     {
       "category": "health",
@@ -4499,6 +4660,55 @@
     },
     {
       "category": "health",
+      "name": "Hydration",
+      "type": "HydrationDailyModel?",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardSnapshotModel.cs",
+      "line": 22
+    },
+    {
+      "category": "health",
+      "name": "CurrentFastingSession",
+      "type": "FastingSessionModel?",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardSnapshotModel.cs",
+      "line": 24
+    },
+    {
+      "category": "health",
+      "name": "WeightTrend",
+      "type": "IReadOnlyList<WeightEntrySummaryModel>?",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardSnapshotModel.cs",
+      "line": 25
+    },
+    {
+      "category": "health",
+      "name": "WaistTrend",
+      "type": "IReadOnlyList<WaistEntrySummaryModel>?",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardSnapshotModel.cs",
+      "line": 26
+    },
+    {
+      "category": "health",
+      "name": "TdeeInsight",
+      "type": "TdeeInsightModel?",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardSnapshotModel.cs",
+      "line": 29
+    },
+    {
+      "category": "health",
+      "name": "CurrentCycle",
+      "type": "CycleModel?",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardSnapshotModel.cs",
+      "line": 30
+    },
+    {
+      "category": "health",
+      "name": "HydrationHistory",
+      "type": "DashboardHydrationHistoryModel?",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardSnapshotModel.cs",
+      "line": 32
+    },
+    {
+      "category": "health",
       "name": "TotalCalories",
       "type": "double",
       "path": "Modules/Dashboard/Contracts/Models/DashboardStatisticsBucketReadModel.cs",
@@ -4566,6 +4776,55 @@
       "type": "DashboardWaistHttpResponse",
       "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
       "line": 19
+    },
+    {
+      "category": "health",
+      "name": "Hydration",
+      "type": "HydrationDailyHttpResponse?",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
+      "line": 21
+    },
+    {
+      "category": "health",
+      "name": "CurrentFastingSession",
+      "type": "FastingSessionHttpResponse?",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
+      "line": 23
+    },
+    {
+      "category": "health",
+      "name": "WeightTrend",
+      "type": "IReadOnlyList<WeightEntrySummaryHttpResponse>?",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
+      "line": 24
+    },
+    {
+      "category": "health",
+      "name": "WaistTrend",
+      "type": "IReadOnlyList<WaistEntrySummaryHttpResponse>?",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
+      "line": 25
+    },
+    {
+      "category": "health",
+      "name": "TdeeInsight",
+      "type": "TdeeInsightHttpResponse?",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
+      "line": 28
+    },
+    {
+      "category": "health",
+      "name": "CurrentCycle",
+      "type": "CycleHttpResponse?",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
+      "line": 29
+    },
+    {
+      "category": "health",
+      "name": "HydrationHistory",
+      "type": "DashboardHydrationHistoryHttpResponse?",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
+      "line": 31
     },
     {
       "category": "health",
@@ -4790,27 +5049,6 @@
       "type": "bool",
       "path": "Modules/Dietologist/Domain/Entities/DietologistInvitation.cs",
       "line": 27
-    },
-    {
-      "category": "health",
-      "name": "ShareFasting",
-      "type": "ShareProfile,",
-      "path": "Modules/Dietologist/Domain/Entities/DietologistInvitation.cs",
-      "line": 100
-    },
-    {
-      "category": "health",
-      "name": "ShareHydration",
-      "type": "ShareGoals,",
-      "path": "Modules/Dietologist/Domain/Entities/DietologistInvitation.cs",
-      "line": 100
-    },
-    {
-      "category": "health",
-      "name": "ShareWaist",
-      "type": "ShareWeight,",
-      "path": "Modules/Dietologist/Domain/Entities/DietologistInvitation.cs",
-      "line": 100
     },
     {
       "category": "health",
@@ -5059,48 +5297,6 @@
     },
     {
       "category": "health",
-      "name": "FastingOccurrence",
-      "type": "FastingPlan,",
-      "path": "Modules/Fasting/Application/Commands/StartFasting/FastingStartFactory.cs",
-      "line": 17
-    },
-    {
-      "category": "health",
-      "name": "FastingOccurrence",
-      "type": "FastingPlan,",
-      "path": "Modules/Fasting/Application/Commands/StartFasting/FastingStartFactory.cs",
-      "line": 25
-    },
-    {
-      "category": "health",
-      "name": "FastingOccurrence",
-      "type": "FastingPlan,",
-      "path": "Modules/Fasting/Application/Commands/StartFasting/FastingStartFactory.cs",
-      "line": 28
-    },
-    {
-      "category": "health",
-      "name": "FastingOccurrence",
-      "type": "FastingPlan,",
-      "path": "Modules/Fasting/Application/Commands/StartFasting/FastingStartFactory.cs",
-      "line": 56
-    },
-    {
-      "category": "health",
-      "name": "FastingOccurrence",
-      "type": "FastingPlan,",
-      "path": "Modules/Fasting/Application/Commands/StartFasting/FastingStartFactory.cs",
-      "line": 62
-    },
-    {
-      "category": "health",
-      "name": "FastingOccurrence",
-      "type": "FastingPlan,",
-      "path": "Modules/Fasting/Application/Commands/StartFasting/FastingStartFactory.cs",
-      "line": 84
-    },
-    {
-      "category": "health",
       "name": "CycleStartSequence",
       "type": "int",
       "path": "Modules/Fasting/Application/Services/FastingCyclicTransitionPlanner.cs",
@@ -5304,6 +5500,13 @@
     },
     {
       "category": "health",
+      "name": "TotalCalories",
+      "type": "double?",
+      "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanRecipeSnapshot.cs",
+      "line": 10
+    },
+    {
+      "category": "health",
       "name": "TargetCaloriesPerDay",
       "type": "double?",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Requests/SaveCatalogMealPlanHttpRequest.cs",
@@ -5416,6 +5619,20 @@
     },
     {
       "category": "health",
+      "name": "CaloriesFrom",
+      "type": "double?",
+      "path": "Modules/Meals/Application/Queries/GetMealsOverview/GetMealsOverviewQuery.cs",
+      "line": 15
+    },
+    {
+      "category": "health",
+      "name": "CaloriesTo",
+      "type": "double?",
+      "path": "Modules/Meals/Application/Queries/GetMealsOverview/GetMealsOverviewQuery.cs",
+      "line": 16
+    },
+    {
+      "category": "health",
       "name": "IsNutritionAutoCalculated",
       "type": "bool",
       "path": "Modules/Meals/Application/Services/MealNutritionInput.cs",
@@ -5434,6 +5651,20 @@
       "type": "double",
       "path": "Modules/Meals/Application/Services/MealNutritionSummary.cs",
       "line": 4
+    },
+    {
+      "category": "health",
+      "name": "CaloriesFrom",
+      "type": "double?",
+      "path": "Modules/Meals/Contracts/Common/MealQueryFilters.cs",
+      "line": 9
+    },
+    {
+      "category": "health",
+      "name": "CaloriesTo",
+      "type": "double?",
+      "path": "Modules/Meals/Contracts/Common/MealQueryFilters.cs",
+      "line": 10
     },
     {
       "category": "health",
@@ -5556,27 +5787,6 @@
     },
     {
       "category": "health",
-      "name": "IsNutritionAutoCalculated",
-      "type": "Id,",
-      "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 230
-    },
-    {
-      "category": "health",
-      "name": "PreMealSatietyLevel",
-      "type": "ImageAssetId,",
-      "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 288
-    },
-    {
-      "category": "health",
-      "name": "ManualCalories",
-      "type": "IsNutritionAutoCalculated,",
-      "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 311
-    },
-    {
-      "category": "health",
       "name": "Calories",
       "type": "double",
       "path": "Modules/Meals/Domain/Entities/MealAiItem.cs",
@@ -5654,6 +5864,13 @@
     },
     {
       "category": "health",
+      "name": "ManualCalories",
+      "type": "double?",
+      "path": "Modules/Meals/Domain/ValueObjects/MealNutritionUpdate.cs",
+      "line": 11
+    },
+    {
+      "category": "health",
       "name": "TotalCalories",
       "type": "double",
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealNutritionStatisticsReadService.cs",
@@ -5724,10 +5941,52 @@
     },
     {
       "category": "health",
+      "name": "ManualCalories",
+      "type": "double?",
+      "path": "Modules/Meals/Presentation/Requests/CreateMealHttpRequest.cs",
+      "line": 12
+    },
+    {
+      "category": "health",
+      "name": "CaloriesFrom",
+      "type": "double?",
+      "path": "Modules/Meals/Presentation/Requests/GetMealsHttpQuery.cs",
+      "line": 12
+    },
+    {
+      "category": "health",
+      "name": "CaloriesTo",
+      "type": "double?",
+      "path": "Modules/Meals/Presentation/Requests/GetMealsHttpQuery.cs",
+      "line": 13
+    },
+    {
+      "category": "health",
+      "name": "CaloriesFrom",
+      "type": "double?",
+      "path": "Modules/Meals/Presentation/Requests/GetMealsOverviewHttpQuery.cs",
+      "line": 13
+    },
+    {
+      "category": "health",
+      "name": "CaloriesTo",
+      "type": "double?",
+      "path": "Modules/Meals/Presentation/Requests/GetMealsOverviewHttpQuery.cs",
+      "line": 14
+    },
+    {
+      "category": "health",
       "name": "Calories",
       "type": "double",
       "path": "Modules/Meals/Presentation/Requests/MealAiItemHttpRequest.cs",
       "line": 8
+    },
+    {
+      "category": "health",
+      "name": "ManualCalories",
+      "type": "double?",
+      "path": "Modules/Meals/Presentation/Requests/UpdateMealHttpRequest.cs",
+      "line": 12
     },
     {
       "category": "health",
@@ -5791,6 +6050,20 @@
       "type": "int",
       "path": "Modules/Meals/Service.Contracts/Models/MealModel.cs",
       "line": 27
+    },
+    {
+      "category": "health",
+      "name": "CaloriesFrom",
+      "type": "double?",
+      "path": "Modules/Meals/Service.Contracts/Queries/GetMeals/GetMealsQuery.cs",
+      "line": 15
+    },
+    {
+      "category": "health",
+      "name": "CaloriesTo",
+      "type": "double?",
+      "path": "Modules/Meals/Service.Contracts/Queries/GetMeals/GetMealsQuery.cs",
+      "line": 16
     },
     {
       "category": "health",
@@ -5950,6 +6223,34 @@
       "category": "health",
       "name": "CaloriesFrom",
       "type": "double?",
+      "path": "Modules/Products/Application/Queries/GetProducts/GetProductsQuery.cs",
+      "line": 16
+    },
+    {
+      "category": "health",
+      "name": "CaloriesTo",
+      "type": "double?",
+      "path": "Modules/Products/Application/Queries/GetProducts/GetProductsQuery.cs",
+      "line": 17
+    },
+    {
+      "category": "health",
+      "name": "CaloriesFrom",
+      "type": "double?",
+      "path": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQuery.cs",
+      "line": 17
+    },
+    {
+      "category": "health",
+      "name": "CaloriesTo",
+      "type": "double?",
+      "path": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQuery.cs",
+      "line": 18
+    },
+    {
+      "category": "health",
+      "name": "CaloriesFrom",
+      "type": "double?",
       "path": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQueryHandler.cs",
       "line": 34
     },
@@ -5962,17 +6263,24 @@
     },
     {
       "category": "health",
-      "name": "CaloriesTo",
-      "type": "CaloriesFrom,",
-      "path": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQueryHandler.cs",
-      "line": 39
-    },
-    {
-      "category": "health",
       "name": "CaloriesPerBase",
       "type": "double",
       "path": "Modules/Products/Contracts/Models/ProductOverviewReadItem.cs",
       "line": 24
+    },
+    {
+      "category": "health",
+      "name": "CaloriesFrom",
+      "type": "double?",
+      "path": "Modules/Products/Contracts/Models/ProductQueryFilters.cs",
+      "line": 8
+    },
+    {
+      "category": "health",
+      "name": "CaloriesTo",
+      "type": "double?",
+      "path": "Modules/Products/Contracts/Models/ProductQueryFilters.cs",
+      "line": 9
     },
     {
       "category": "health",
@@ -5987,6 +6295,20 @@
       "type": "double",
       "path": "Modules/Products/Domain/Entities/Product.cs",
       "line": 58
+    },
+    {
+      "category": "health",
+      "name": "CaloriesPerBase",
+      "type": "double?",
+      "path": "Modules/Products/Domain/ValueObjects/ProductMeasurementNutritionChanges.cs",
+      "line": 8
+    },
+    {
+      "category": "health",
+      "name": "CaloriesPerBase",
+      "type": "double?",
+      "path": "Modules/Products/Domain/ValueObjects/ProductMeasurementNutritionUpdate.cs",
+      "line": 11
     },
     {
       "category": "health",
@@ -6015,6 +6337,34 @@
       "type": "double",
       "path": "Modules/Products/Presentation/Requests/CreateProductHttpRequest.cs",
       "line": 16
+    },
+    {
+      "category": "health",
+      "name": "CaloriesFrom",
+      "type": "double?",
+      "path": "Modules/Products/Presentation/Requests/GetProductsHttpQuery.cs",
+      "line": 12
+    },
+    {
+      "category": "health",
+      "name": "CaloriesTo",
+      "type": "double?",
+      "path": "Modules/Products/Presentation/Requests/GetProductsHttpQuery.cs",
+      "line": 13
+    },
+    {
+      "category": "health",
+      "name": "CaloriesFrom",
+      "type": "double?",
+      "path": "Modules/Products/Presentation/Requests/GetProductsOverviewHttpQuery.cs",
+      "line": 14
+    },
+    {
+      "category": "health",
+      "name": "CaloriesTo",
+      "type": "double?",
+      "path": "Modules/Products/Presentation/Requests/GetProductsOverviewHttpQuery.cs",
+      "line": 15
     },
     {
       "category": "health",
@@ -6137,6 +6487,34 @@
     },
     {
       "category": "health",
+      "name": "CaloriesFrom",
+      "type": "double?",
+      "path": "Modules/Recipes/Application/Queries/GetRecipes/GetRecipesQuery.cs",
+      "line": 16
+    },
+    {
+      "category": "health",
+      "name": "CaloriesTo",
+      "type": "double?",
+      "path": "Modules/Recipes/Application/Queries/GetRecipes/GetRecipesQuery.cs",
+      "line": 17
+    },
+    {
+      "category": "health",
+      "name": "CaloriesFrom",
+      "type": "double?",
+      "path": "Modules/Recipes/Application/Queries/GetRecipesOverview/GetRecipesOverviewQuery.cs",
+      "line": 17
+    },
+    {
+      "category": "health",
+      "name": "CaloriesTo",
+      "type": "double?",
+      "path": "Modules/Recipes/Application/Queries/GetRecipesOverview/GetRecipesOverviewQuery.cs",
+      "line": 18
+    },
+    {
+      "category": "health",
       "name": "Calories",
       "type": "double",
       "path": "Modules/Recipes/Application/Services/RecipeManualNutritionValidator.cs",
@@ -6193,6 +6571,20 @@
     },
     {
       "category": "health",
+      "name": "CaloriesFrom",
+      "type": "double?",
+      "path": "Modules/Recipes/Contracts/Models/RecipeQueryFilters.cs",
+      "line": 7
+    },
+    {
+      "category": "health",
+      "name": "CaloriesTo",
+      "type": "double?",
+      "path": "Modules/Recipes/Contracts/Models/RecipeQueryFilters.cs",
+      "line": 8
+    },
+    {
+      "category": "health",
       "name": "TotalCalories",
       "type": "double?",
       "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
@@ -6211,13 +6603,6 @@
       "type": "double?",
       "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
       "line": 71
-    },
-    {
-      "category": "health",
-      "name": "ManualCalories",
-      "type": "IsNutritionAutoCalculated,",
-      "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
-      "line": 574
     },
     {
       "category": "health",
@@ -6295,6 +6680,34 @@
       "type": "double?",
       "path": "Modules/Recipes/Presentation/Requests/CreateRecipeHttpRequest.cs",
       "line": 15
+    },
+    {
+      "category": "health",
+      "name": "CaloriesFrom",
+      "type": "double?",
+      "path": "Modules/Recipes/Presentation/Requests/GetRecipesHttpQuery.cs",
+      "line": 13
+    },
+    {
+      "category": "health",
+      "name": "CaloriesTo",
+      "type": "double?",
+      "path": "Modules/Recipes/Presentation/Requests/GetRecipesHttpQuery.cs",
+      "line": 14
+    },
+    {
+      "category": "health",
+      "name": "CaloriesFrom",
+      "type": "double?",
+      "path": "Modules/Recipes/Presentation/Requests/GetRecipesOverviewHttpQuery.cs",
+      "line": 15
+    },
+    {
+      "category": "health",
+      "name": "CaloriesTo",
+      "type": "double?",
+      "path": "Modules/Recipes/Presentation/Requests/GetRecipesOverviewHttpQuery.cs",
+      "line": 16
     },
     {
       "category": "health",
@@ -6585,13 +6998,6 @@
     },
     {
       "category": "health",
-      "name": "GenderMaxLength",
-      "type": "value,",
-      "path": "Modules/Usda/Domain/Entities/DailyReferenceValue.cs",
-      "line": 33
-    },
-    {
-      "category": "health",
       "name": "GramWeight",
       "type": "double",
       "path": "Modules/Usda/Domain/Entities/UsdaFoodPortion.cs",
@@ -6638,6 +7044,55 @@
       "type": "double?",
       "path": "Modules/Users/Application/Commands/UpdateGoals/UpdateGoalsCommand.cs",
       "line": 16
+    },
+    {
+      "category": "health",
+      "name": "MondayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Application/Commands/UpdateGoals/UpdateGoalsCommand.cs",
+      "line": 18
+    },
+    {
+      "category": "health",
+      "name": "TuesdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Application/Commands/UpdateGoals/UpdateGoalsCommand.cs",
+      "line": 19
+    },
+    {
+      "category": "health",
+      "name": "WednesdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Application/Commands/UpdateGoals/UpdateGoalsCommand.cs",
+      "line": 20
+    },
+    {
+      "category": "health",
+      "name": "ThursdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Application/Commands/UpdateGoals/UpdateGoalsCommand.cs",
+      "line": 21
+    },
+    {
+      "category": "health",
+      "name": "FridayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Application/Commands/UpdateGoals/UpdateGoalsCommand.cs",
+      "line": 22
+    },
+    {
+      "category": "health",
+      "name": "SaturdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Application/Commands/UpdateGoals/UpdateGoalsCommand.cs",
+      "line": 23
+    },
+    {
+      "category": "health",
+      "name": "SundayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Application/Commands/UpdateGoals/UpdateGoalsCommand.cs",
+      "line": 24
     },
     {
       "category": "health",
@@ -6715,6 +7170,20 @@
       "type": "string?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
       "line": 40
+    },
+    {
+      "category": "health",
+      "name": "Weight",
+      "type": "MeasuredWeightKg?",
+      "path": "Modules/Users/Contracts/Commands/InitializePendingBodyGoals/InitializePendingBodyGoalsCommand.cs",
+      "line": 11
+    },
+    {
+      "category": "health",
+      "name": "Waist",
+      "type": "MeasuredWaistCm?",
+      "path": "Modules/Users/Contracts/Commands/InitializePendingBodyGoals/InitializePendingBodyGoalsCommand.cs",
+      "line": 12
     },
     {
       "category": "health",
@@ -6799,6 +7268,13 @@
       "type": "double?",
       "path": "Modules/Users/Contracts/Models/GoalsModel.cs",
       "line": 22
+    },
+    {
+      "category": "health",
+      "name": "HydrationGoal",
+      "type": "double?",
+      "path": "Modules/Users/Contracts/Models/GoalsModel.cs",
+      "line": 23
     },
     {
       "category": "health",
@@ -6991,10 +7467,24 @@
     },
     {
       "category": "health",
+      "name": "StartWaistCm",
+      "type": "double?",
+      "path": "Modules/Users/Contracts/Models/UserDesiredWaistModel.cs",
+      "line": 5
+    },
+    {
+      "category": "health",
       "name": "DesiredWeightKg",
       "type": "double?",
       "path": "Modules/Users/Contracts/Models/UserDesiredWeightModel.cs",
       "line": 4
+    },
+    {
+      "category": "health",
+      "name": "StartWeightKg",
+      "type": "double?",
+      "path": "Modules/Users/Contracts/Models/UserDesiredWeightModel.cs",
+      "line": 5
     },
     {
       "category": "health",
@@ -7313,6 +7803,13 @@
     },
     {
       "category": "health",
+      "name": "FastingPushNotificationsEnabled",
+      "type": "bool?",
+      "path": "Modules/Users/Domain.Contracts/ValueObjects/UserPreferenceUpdate.cs",
+      "line": 10
+    },
+    {
+      "category": "health",
       "name": "TargetWaistCm",
       "type": "double",
       "path": "Modules/Users/Domain/Entities/Tracking/WaistGoal.cs",
@@ -7488,153 +7985,6 @@
     },
     {
       "category": "health",
-      "name": "TuesdayCalories",
-      "type": "MondayCalories,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 298
-    },
-    {
-      "category": "health",
-      "name": "ThursdayCalories",
-      "type": "WednesdayCalories,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 300
-    },
-    {
-      "category": "health",
-      "name": "SaturdayCalories",
-      "type": "FridayCalories,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 302
-    },
-    {
-      "category": "health",
-      "name": "DesiredWaistCm",
-      "type": "DesiredWeightKg,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 315
-    },
-    {
-      "category": "health",
-      "name": "MondayCalories",
-      "type": "CalorieCyclingEnabled,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 317
-    },
-    {
-      "category": "health",
-      "name": "WednesdayCalories",
-      "type": "TuesdayCalories,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 319
-    },
-    {
-      "category": "health",
-      "name": "FridayCalories",
-      "type": "ThursdayCalories,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 321
-    },
-    {
-      "category": "health",
-      "name": "SundayCalories",
-      "type": "SaturdayCalories,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 323
-    },
-    {
-      "category": "health",
-      "name": "HydrationGoal",
-      "type": "StepGoal,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 358
-    },
-    {
-      "category": "health",
-      "name": "BirthDate",
-      "type": "LastName,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 370
-    },
-    {
-      "category": "health",
-      "name": "WeightKg",
-      "type": "Gender,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 372
-    },
-    {
-      "category": "health",
-      "name": "ActivityLevel",
-      "type": "HeightCm,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 374
-    },
-    {
-      "category": "health",
-      "name": "FastingPushNotificationsEnabled",
-      "type": "PushNotificationsEnabled,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 382
-    },
-    {
-      "category": "health",
-      "name": "FastingCheckInReminderHours",
-      "type": "SocialPushNotificationsEnabled,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 384
-    },
-    {
-      "category": "health",
-      "name": "Gender",
-      "type": "BirthDate,",
-      "path": "Modules/Users/Domain/Entities/User.Profile.cs",
-      "line": 175
-    },
-    {
-      "category": "health",
-      "name": "HeightCm",
-      "type": "WeightKg,",
-      "path": "Modules/Users/Domain/Entities/User.Profile.cs",
-      "line": 175
-    },
-    {
-      "category": "health",
-      "name": "Gender",
-      "type": "gender,",
-      "path": "Modules/Users/Domain/Entities/User.Profile.cs",
-      "line": 186
-    },
-    {
-      "category": "health",
-      "name": "HeightCm",
-      "type": "height,",
-      "path": "Modules/Users/Domain/Entities/User.Profile.cs",
-      "line": 187
-    },
-    {
-      "category": "health",
-      "name": "WeightKg",
-      "type": "weight,",
-      "path": "Modules/Users/Domain/Entities/User.Profile.cs",
-      "line": 187
-    },
-    {
-      "category": "health",
-      "name": "Gender",
-      "type": "BirthDate,",
-      "path": "Modules/Users/Domain/Entities/User.Tdee.cs",
-      "line": 14
-    },
-    {
-      "category": "health",
-      "name": "HeightCm",
-      "type": "WeightKg,",
-      "path": "Modules/Users/Domain/Entities/User.Tdee.cs",
-      "line": 14
-    },
-    {
-      "category": "health",
       "name": "HydrationGoal",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/UserGoalRevision.cs",
@@ -7688,34 +8038,6 @@
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/UserGoalRevision.cs",
       "line": 29
-    },
-    {
-      "category": "health",
-      "name": "TuesdayCalories",
-      "type": "MondayCalories,",
-      "path": "Modules/Users/Domain/Entities/UserGoalRevision.cs",
-      "line": 58
-    },
-    {
-      "category": "health",
-      "name": "SaturdayCalories",
-      "type": "FridayCalories,",
-      "path": "Modules/Users/Domain/Entities/UserGoalRevision.cs",
-      "line": 59
-    },
-    {
-      "category": "health",
-      "name": "ThursdayCalories",
-      "type": "WednesdayCalories,",
-      "path": "Modules/Users/Domain/Entities/UserGoalRevision.cs",
-      "line": 59
-    },
-    {
-      "category": "health",
-      "name": "HydrationGoal",
-      "type": "WaterGoal,",
-      "path": "Modules/Users/Domain/Entities/UserGoalRevision.cs",
-      "line": 60
     },
     {
       "category": "health",
@@ -7824,34 +8146,6 @@
     },
     {
       "category": "health",
-      "name": "TuesdayCalories",
-      "type": "MondayCalories,",
-      "path": "Modules/Users/Domain/Entities/UserNutritionProfile.cs",
-      "line": 46
-    },
-    {
-      "category": "health",
-      "name": "SaturdayCalories",
-      "type": "FridayCalories,",
-      "path": "Modules/Users/Domain/Entities/UserNutritionProfile.cs",
-      "line": 47
-    },
-    {
-      "category": "health",
-      "name": "ThursdayCalories",
-      "type": "WednesdayCalories,",
-      "path": "Modules/Users/Domain/Entities/UserNutritionProfile.cs",
-      "line": 47
-    },
-    {
-      "category": "health",
-      "name": "HydrationGoal",
-      "type": "WaterGoal,",
-      "path": "Modules/Users/Domain/Entities/UserNutritionProfile.cs",
-      "line": 48
-    },
-    {
-      "category": "health",
       "name": "FastingPushNotificationsEnabled",
       "type": "bool",
       "path": "Modules/Users/Domain/Entities/UserPreferences.cs",
@@ -7908,6 +8202,20 @@
     },
     {
       "category": "health",
+      "name": "ActivityLevel",
+      "type": "ActivityLevel?",
+      "path": "Modules/Users/Domain/ValueObjects/UserActivityUpdate.cs",
+      "line": 8
+    },
+    {
+      "category": "health",
+      "name": "HydrationGoal",
+      "type": "double?",
+      "path": "Modules/Users/Domain/ValueObjects/UserActivityUpdate.cs",
+      "line": 10
+    },
+    {
+      "category": "health",
       "name": "DesiredWeightKg",
       "type": "double?",
       "path": "Modules/Users/Domain/ValueObjects/UserGoalState.cs",
@@ -7919,6 +8227,118 @@
       "type": "double?",
       "path": "Modules/Users/Domain/ValueObjects/UserGoalState.cs",
       "line": 11
+    },
+    {
+      "category": "health",
+      "name": "MondayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalState.cs",
+      "line": 13
+    },
+    {
+      "category": "health",
+      "name": "TuesdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalState.cs",
+      "line": 14
+    },
+    {
+      "category": "health",
+      "name": "WednesdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalState.cs",
+      "line": 15
+    },
+    {
+      "category": "health",
+      "name": "ThursdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalState.cs",
+      "line": 16
+    },
+    {
+      "category": "health",
+      "name": "FridayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalState.cs",
+      "line": 17
+    },
+    {
+      "category": "health",
+      "name": "SaturdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalState.cs",
+      "line": 18
+    },
+    {
+      "category": "health",
+      "name": "SundayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalState.cs",
+      "line": 19
+    },
+    {
+      "category": "health",
+      "name": "DesiredWeightKg",
+      "type": "DesiredWeightKg?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalUpdate.cs",
+      "line": 12
+    },
+    {
+      "category": "health",
+      "name": "DesiredWaistCm",
+      "type": "DesiredWaistCm?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalUpdate.cs",
+      "line": 13
+    },
+    {
+      "category": "health",
+      "name": "MondayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalUpdate.cs",
+      "line": 15
+    },
+    {
+      "category": "health",
+      "name": "TuesdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalUpdate.cs",
+      "line": 16
+    },
+    {
+      "category": "health",
+      "name": "WednesdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalUpdate.cs",
+      "line": 17
+    },
+    {
+      "category": "health",
+      "name": "ThursdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalUpdate.cs",
+      "line": 18
+    },
+    {
+      "category": "health",
+      "name": "FridayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalUpdate.cs",
+      "line": 19
+    },
+    {
+      "category": "health",
+      "name": "SaturdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalUpdate.cs",
+      "line": 20
+    },
+    {
+      "category": "health",
+      "name": "SundayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalUpdate.cs",
+      "line": 21
     },
     {
       "category": "health",
@@ -7947,6 +8367,34 @@
       "type": "FieldChange<ProfileHeightCm>",
       "path": "Modules/Users/Domain/ValueObjects/UserPersonalInfoChanges.cs",
       "line": 12
+    },
+    {
+      "category": "health",
+      "name": "BirthDate",
+      "type": "DateTime?",
+      "path": "Modules/Users/Domain/ValueObjects/UserPersonalInfoUpdate.cs",
+      "line": 7
+    },
+    {
+      "category": "health",
+      "name": "Gender",
+      "type": "string?",
+      "path": "Modules/Users/Domain/ValueObjects/UserPersonalInfoUpdate.cs",
+      "line": 8
+    },
+    {
+      "category": "health",
+      "name": "WeightKg",
+      "type": "ProfileWeightKg?",
+      "path": "Modules/Users/Domain/ValueObjects/UserPersonalInfoUpdate.cs",
+      "line": 9
+    },
+    {
+      "category": "health",
+      "name": "HeightCm",
+      "type": "ProfileHeightCm?",
+      "path": "Modules/Users/Domain/ValueObjects/UserPersonalInfoUpdate.cs",
+      "line": 10
     },
     {
       "category": "health",
@@ -8048,48 +8496,6 @@
     },
     {
       "category": "health",
-      "name": "BirthDate",
-      "type": "LastName,",
-      "path": "Modules/Users/Domain/ValueObjects/UserProfileState.cs",
-      "line": 54
-    },
-    {
-      "category": "health",
-      "name": "WeightKg",
-      "type": "Gender,",
-      "path": "Modules/Users/Domain/ValueObjects/UserProfileState.cs",
-      "line": 56
-    },
-    {
-      "category": "health",
-      "name": "ActivityLevel",
-      "type": "HeightCm,",
-      "path": "Modules/Users/Domain/ValueObjects/UserProfileState.cs",
-      "line": 58
-    },
-    {
-      "category": "health",
-      "name": "FastingPushNotificationsEnabled",
-      "type": "PushNotificationsEnabled,",
-      "path": "Modules/Users/Domain/ValueObjects/UserProfileState.cs",
-      "line": 68
-    },
-    {
-      "category": "health",
-      "name": "FastingCheckInFollowUpReminderHours",
-      "type": "FastingCheckInReminderHours,",
-      "path": "Modules/Users/Domain/ValueObjects/UserProfileState.cs",
-      "line": 71
-    },
-    {
-      "category": "health",
-      "name": "UserNutritionProfile",
-      "type": "or",
-      "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileWriteGuardInterceptor.cs",
-      "line": 17
-    },
-    {
-      "category": "health",
       "name": "DesiredWaistCm",
       "type": "double?",
       "path": "Modules/Users/Presentation.Contracts/Responses/UserDesiredWaistHttpResponse.cs",
@@ -8108,6 +8514,13 @@
       "type": "double?",
       "path": "Modules/Users/Presentation.Contracts/Responses/UserDesiredWeightHttpResponse.cs",
       "line": 4
+    },
+    {
+      "category": "health",
+      "name": "StartWeightKg",
+      "type": "double?",
+      "path": "Modules/Users/Presentation.Contracts/Responses/UserDesiredWeightHttpResponse.cs",
+      "line": 5
     },
     {
       "category": "health",
@@ -8241,6 +8654,55 @@
       "type": "double?",
       "path": "Modules/Users/Presentation/Goals/Requests/UpdateGoalsHttpRequest.cs",
       "line": 11
+    },
+    {
+      "category": "health",
+      "name": "MondayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Presentation/Goals/Requests/UpdateGoalsHttpRequest.cs",
+      "line": 13
+    },
+    {
+      "category": "health",
+      "name": "TuesdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Presentation/Goals/Requests/UpdateGoalsHttpRequest.cs",
+      "line": 14
+    },
+    {
+      "category": "health",
+      "name": "WednesdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Presentation/Goals/Requests/UpdateGoalsHttpRequest.cs",
+      "line": 15
+    },
+    {
+      "category": "health",
+      "name": "ThursdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Presentation/Goals/Requests/UpdateGoalsHttpRequest.cs",
+      "line": 16
+    },
+    {
+      "category": "health",
+      "name": "FridayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Presentation/Goals/Requests/UpdateGoalsHttpRequest.cs",
+      "line": 17
+    },
+    {
+      "category": "health",
+      "name": "SaturdayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Presentation/Goals/Requests/UpdateGoalsHttpRequest.cs",
+      "line": 18
+    },
+    {
+      "category": "health",
+      "name": "SundayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Presentation/Goals/Requests/UpdateGoalsHttpRequest.cs",
+      "line": 19
     },
     {
       "category": "health",
@@ -8580,13 +9042,6 @@
     },
     {
       "category": "identity",
-      "name": "BillingCancellationEmail",
-      "type": "BillingWebhookInbox,",
-      "path": "FoodDiary.JobManager/Services/RecurringJobIds.cs",
-      "line": 33
-    },
-    {
-      "category": "identity",
       "name": "TelegramStarsPrice",
       "type": "int?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
@@ -8654,20 +9109,6 @@
       "type": "string",
       "path": "FoodDiary.Web.Api/Options/AdminDashboardSmokeOptions.cs",
       "line": 16
-    },
-    {
-      "category": "identity",
-      "name": "TelegramLogin",
-      "type": "FixedWindowPolicyOptions",
-      "path": "FoodDiary.Web.Api/Options/ApiRateLimitingOptions.cs",
-      "line": 23
-    },
-    {
-      "category": "identity",
-      "name": "TelegramOperations",
-      "type": "FixedWindowPolicyOptions",
-      "path": "FoodDiary.Web.Api/Options/ApiRateLimitingOptions.cs",
-      "line": 24
     },
     {
       "category": "identity",
@@ -8965,6 +9406,13 @@
     },
     {
       "category": "identity",
+      "name": "EmailConfirmed",
+      "type": "bool?",
+      "path": "Modules/Admin/Presentation/Requests/GetAdminUsersHttpQuery.cs",
+      "line": 20
+    },
+    {
+      "category": "identity",
       "name": "Email",
       "type": "string?",
       "path": "Modules/Admin/Presentation/Responses/AdminAiUsageUserHttpResponse.cs",
@@ -9092,9 +9540,30 @@
     {
       "category": "identity",
       "name": "TelegramUserId",
+      "type": "long?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingCheckoutSessionRequestModel.cs",
+      "line": 9
+    },
+    {
+      "category": "identity",
+      "name": "TelegramStarsPrice",
+      "type": "int?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingPublicConfigModel.cs",
+      "line": 9
+    },
+    {
+      "category": "identity",
+      "name": "TelegramUserId",
       "type": "long",
       "path": "Modules/Billing/Application.Abstractions/Models/TelegramStarsUpdateModel.cs",
       "line": 3
+    },
+    {
+      "category": "identity",
+      "name": "TelegramStarsPrice",
+      "type": "int?",
+      "path": "Modules/Billing/Application/Models/BillingOverviewModel.cs",
+      "line": 25
     },
     {
       "category": "identity",
@@ -9102,13 +9571,6 @@
       "type": "bool",
       "path": "Modules/Billing/Contracts/Models/UserPremiumSupportModel.cs",
       "line": 4
-    },
-    {
-      "category": "identity",
-      "name": "TelegramStars",
-      "type": "provider,",
-      "path": "Modules/Billing/Domain.Contracts/BillingProviderNames.cs",
-      "line": 10
     },
     {
       "category": "identity",
@@ -9175,10 +9637,10 @@
     },
     {
       "category": "identity",
-      "name": "ITelegramDiaryContentTransfer",
-      "type": "IUserDataPurgeParticipant,",
-      "path": "Modules/BodyMetrics/Infrastructure/Persistence/BodyMetricsUserDataPurgeParticipant.cs",
-      "line": 10
+      "name": "TelegramStarsPrice",
+      "type": "int?",
+      "path": "Modules/Billing/Presentation/Responses/BillingOverviewHttpResponse.cs",
+      "line": 25
     },
     {
       "category": "identity",
@@ -9280,13 +9742,6 @@
     },
     {
       "category": "identity",
-      "name": "EmailMaxLength",
-      "type": "dietologistEmail,",
-      "path": "Modules/Dietologist/Domain/Entities/DietologistInvitation.cs",
-      "line": 43
-    },
-    {
-      "category": "identity",
       "name": "DietologistEmail",
       "type": "string",
       "path": "Modules/Dietologist/Domain/Events/DietologistInvitationDeclinedDomainEvent.cs",
@@ -9340,13 +9795,6 @@
       "type": "string?",
       "path": "Modules/Dietologist/Presentation/Responses/RecommendationCommentHttpResponse.cs",
       "line": 9
-    },
-    {
-      "category": "identity",
-      "name": "ITelegramDiaryContentTransfer",
-      "type": "IUserDataPurgeParticipant,",
-      "path": "Modules/Hydration/Infrastructure/Persistence/HydrationUserDataPurgeParticipant.cs",
-      "line": 10
     },
     {
       "category": "identity",
@@ -9595,13 +10043,6 @@
     },
     {
       "category": "identity",
-      "name": "ITelegramOperationPolicy",
-      "type": "ITelegramIdentityPolicy,",
-      "path": "Modules/Identity/Infrastructure/Providers/Options/TelegramClientOptions.cs",
-      "line": 6
-    },
-    {
-      "category": "identity",
       "name": "Email",
       "type": "string",
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/LoginHttpRequest.cs",
@@ -9651,22 +10092,8 @@
     },
     {
       "category": "identity",
-      "name": "EmailAddress",
-      "type": "Required,",
-      "path": "Modules/Identity/Presentation/Features/Auth/Requests/StartTelegramBackupEmailHttpRequest.cs",
-      "line": 5
-    },
-    {
-      "category": "identity",
       "name": "Email",
       "type": "string",
-      "path": "Modules/Identity/Presentation/Features/Auth/Requests/TelegramBackupEmailHttpRequest.cs",
-      "line": 7
-    },
-    {
-      "category": "identity",
-      "name": "EmailAddress",
-      "type": "Required,",
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/TelegramBackupEmailHttpRequest.cs",
       "line": 7
     },
@@ -9707,20 +10134,6 @@
     },
     {
       "category": "identity",
-      "name": "ITelegramDiaryContentTransfer",
-      "type": "IUserDataPurgeParticipant,",
-      "path": "Modules/Images/Infrastructure/Persistence/ImagesUserDataPurgeParticipant.cs",
-      "line": 13
-    },
-    {
-      "category": "identity",
-      "name": "ITelegramDiaryContentTransfer",
-      "type": "IUserDataPurgeParticipant,",
-      "path": "Modules/Meals/Infrastructure/Persistence/MealsUserDataPurgeParticipant.cs",
-      "line": 8
-    },
-    {
-      "category": "identity",
       "name": "UserAgent",
       "type": "string?",
       "path": "Modules/Notifications/Application.Abstractions/Common/WebPushSubscriptionData.cs",
@@ -9756,20 +10169,6 @@
     },
     {
       "category": "identity",
-      "name": "UserAgentMaxLength",
-      "type": "userAgent,",
-      "path": "Modules/Notifications/Domain/Entities/WebPushSubscription.cs",
-      "line": 43
-    },
-    {
-      "category": "identity",
-      "name": "UserAgentMaxLength",
-      "type": "userAgent,",
-      "path": "Modules/Notifications/Domain/Entities/WebPushSubscription.cs",
-      "line": 60
-    },
-    {
-      "category": "identity",
       "name": "UserAgent",
       "type": "string?",
       "path": "Modules/Notifications/Presentation.Contracts/Responses/WebPushSubscriptionHttpResponse.cs",
@@ -9778,23 +10177,16 @@
     {
       "category": "identity",
       "name": "UserAgent",
+      "type": "string?",
+      "path": "Modules/Notifications/Presentation/Requests/UpsertWebPushSubscriptionHttpRequest.cs",
+      "line": 8
+    },
+    {
+      "category": "identity",
+      "name": "UserAgent",
       "type": "string",
       "path": "Modules/OpenFoodFacts/Infrastructure/Providers/Options/OpenFoodFactsApiOptions.cs",
       "line": 9
-    },
-    {
-      "category": "identity",
-      "name": "ITelegramDiaryContentTransfer",
-      "type": "IUserDataPurgeParticipant,",
-      "path": "Modules/Products/Infrastructure/Persistence/ProductsUserDataPurgeParticipant.cs",
-      "line": 13
-    },
-    {
-      "category": "identity",
-      "name": "ITelegramDiaryContentTransfer",
-      "type": "IUserDataPurgeParticipant,",
-      "path": "Modules/Recipes/Infrastructure/Persistence/RecipesUserDataPurgeParticipant.cs",
-      "line": 14
     },
     {
       "category": "identity",
@@ -9823,6 +10215,13 @@
       "type": "string",
       "path": "Modules/Users/Contracts/Common/TelegramDiaryProof.cs",
       "line": 6
+    },
+    {
+      "category": "identity",
+      "name": "EmailConfirmed",
+      "type": "bool?",
+      "path": "Modules/Users/Contracts/Common/UserAdministrationFilter.cs",
+      "line": 9
     },
     {
       "category": "identity",
@@ -9900,6 +10299,13 @@
       "type": "string?",
       "path": "Modules/Users/Contracts/Models/UserBillingProfileModel.cs",
       "line": 7
+    },
+    {
+      "category": "identity",
+      "name": "TelegramUserId",
+      "type": "long?",
+      "path": "Modules/Users/Contracts/Models/UserBillingProfileModel.cs",
+      "line": 16
     },
     {
       "category": "identity",
@@ -9987,10 +10393,10 @@
     },
     {
       "category": "identity",
-      "name": "EmailConfirmationSentAtUtc",
-      "type": "normalizedIssuedAtUtc,",
-      "path": "Modules/Users/Domain/Entities/User.Credentials.cs",
-      "line": 81
+      "name": "Email",
+      "type": "string?",
+      "path": "Modules/Users/Contracts/Queries/GetUserAdministrationState/GetUserAdministrationStateQuery.cs",
+      "line": 7
     },
     {
       "category": "identity",
@@ -10064,23 +10470,16 @@
     },
     {
       "category": "identity",
-      "name": "IsEmailConfirmed",
-      "type": "MustChangePassword,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 435
-    },
-    {
-      "category": "identity",
-      "name": "EmailConfirmationTokenExpiresAtUtc",
-      "type": "EmailConfirmationTokenHash,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 437
-    },
-    {
-      "category": "identity",
       "name": "TelegramUserId",
       "type": "long?",
       "path": "Modules/Users/Domain/ValueObjects/UserAccountState.cs",
+      "line": 4
+    },
+    {
+      "category": "identity",
+      "name": "IsEmailConfirmed",
+      "type": "bool?",
+      "path": "Modules/Users/Domain/ValueObjects/UserAdminSecurityUpdate.cs",
       "line": 4
     },
     {
@@ -10124,20 +10523,6 @@
       "type": "bool",
       "path": "Modules/Users/Presentation.Contracts/Responses/UserHttpResponse.cs",
       "line": 39
-    },
-    {
-      "category": "identity",
-      "name": "EmailAddress",
-      "type": "Required,",
-      "path": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Export/MailInboxExportController.cs",
-      "line": 19
-    },
-    {
-      "category": "identity",
-      "name": "EmailAddress",
-      "type": "Required,",
-      "path": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Export/MailInboxExportController.cs",
-      "line": 35
     },
     {
       "category": "identity",
@@ -10222,6 +10607,13 @@
       "type": "string",
       "path": "Services/MailRelay/FoodDiary.MailRelay.Presentation/Features/Email/Requests/CreateMailRelaySuppressionHttpRequest.cs",
       "line": 4
+    },
+    {
+      "category": "identity",
+      "name": "Email",
+      "type": "string?",
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Presentation/Features/Email/Requests/GetMailRelayCollectionHttpQuery.cs",
+      "line": 6
     },
     {
       "category": "identity",
@@ -10464,6 +10856,13 @@
     {
       "category": "privateContent",
       "name": "ImageAssetId",
+      "type": "Guid?",
+      "path": "FoodDiary.Telegram.Bot/Operations/BotPhotoCheckpoint.cs",
+      "line": 6
+    },
+    {
+      "category": "privateContent",
+      "name": "ImageAssetId",
       "type": "BotImageAssetId",
       "path": "FoodDiary.Telegram.Bot/Operations/BotRecognitionJob.cs",
       "line": 3
@@ -10603,9 +11002,23 @@
     },
     {
       "category": "privateContent",
+      "name": "AdditionalImageAssetIds",
+      "type": "IReadOnlyList<Guid>?",
+      "path": "Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommand.cs",
+      "line": 7
+    },
+    {
+      "category": "privateContent",
       "name": "ImageAssetId",
       "type": "Guid",
       "path": "Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommand.cs",
+      "line": 7
+    },
+    {
+      "category": "privateContent",
+      "name": "AdditionalImageAssetIds",
+      "type": "IReadOnlyList<Guid>?",
+      "path": "Modules/Ai/Application/Commands/StartFoodRecognition/StartFoodRecognitionCommand.cs",
       "line": 7
     },
     {
@@ -10666,6 +11079,13 @@
     },
     {
       "category": "privateContent",
+      "name": "Notes",
+      "type": "string?",
+      "path": "Modules/Ai/Contracts/Models/FoodNutritionModel.cs",
+      "line": 11
+    },
+    {
+      "category": "privateContent",
       "name": "ImageAssetId",
       "type": "Guid",
       "path": "Modules/Ai/Contracts/Models/FoodRecognitionImageModel.cs",
@@ -10696,6 +11116,13 @@
       "category": "privateContent",
       "name": "Notes",
       "type": "string?",
+      "path": "Modules/Ai/Contracts/Models/FoodVisionModel.cs",
+      "line": 5
+    },
+    {
+      "category": "privateContent",
+      "name": "Notes",
+      "type": "string?",
       "path": "Modules/Ai/Contracts/Models/ProductLabelModel.cs",
       "line": 6
     },
@@ -10712,20 +11139,6 @@
       "type": "string",
       "path": "Modules/Ai/Domain/Entities/AiPromptTemplate.cs",
       "line": 16
-    },
-    {
-      "category": "privateContent",
-      "name": "PromptTextMaxLength",
-      "type": "promptText,",
-      "path": "Modules/Ai/Domain/Entities/AiPromptTemplate.cs",
-      "line": 32
-    },
-    {
-      "category": "privateContent",
-      "name": "PromptTextMaxLength",
-      "type": "promptText,",
-      "path": "Modules/Ai/Domain/Entities/AiPromptTemplate.cs",
-      "line": 41
     },
     {
       "category": "privateContent",
@@ -10764,8 +11177,8 @@
     },
     {
       "category": "privateContent",
-      "name": "ImageAssetId",
-      "type": "Guid",
+      "name": "AdditionalImageAssetIds",
+      "type": "IReadOnlyList<Guid>?",
       "path": "Modules/Ai/Presentation/Requests/StartFoodRecognitionHttpRequest.cs",
       "line": 3
     },
@@ -10773,6 +11186,20 @@
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "Guid",
+      "path": "Modules/Ai/Presentation/Requests/StartFoodRecognitionHttpRequest.cs",
+      "line": 3
+    },
+    {
+      "category": "privateContent",
+      "name": "Notes",
+      "type": "string?",
+      "path": "Modules/Ai/Presentation/Responses/FoodNutritionHttpResponse.cs",
+      "line": 11
+    },
+    {
+      "category": "privateContent",
+      "name": "ImageAssetId",
+      "type": "Guid",
       "path": "Modules/Ai/Presentation/Responses/FoodRecognitionImageHttpResponse.cs",
       "line": 3
     },
@@ -10796,6 +11223,13 @@
       "type": "string",
       "path": "Modules/Ai/Presentation/Responses/FoodRecognitionJobHttpResponse.cs",
       "line": 4
+    },
+    {
+      "category": "privateContent",
+      "name": "Notes",
+      "type": "string?",
+      "path": "Modules/Ai/Presentation/Responses/FoodVisionHttpResponse.cs",
+      "line": 7
     },
     {
       "category": "privateContent",
@@ -10862,6 +11296,13 @@
     },
     {
       "category": "privateContent",
+      "name": "DayNotes",
+      "type": "IReadOnlyCollection<CycleDayNoteReadModel>?",
+      "path": "Modules/Cycles/Application.Abstractions/Models/CycleProfileReadModel.cs",
+      "line": 29
+    },
+    {
+      "category": "privateContent",
       "name": "Notes",
       "type": "string?",
       "path": "Modules/Cycles/Application.Abstractions/Models/FertilitySignalReadModel.cs",
@@ -10906,6 +11347,13 @@
       "category": "privateContent",
       "name": "Notes",
       "type": "string?",
+      "path": "Modules/Cycles/Application/Commands/UpsertCycleDay/UpsertCycleDayCommand.cs",
+      "line": 17
+    },
+    {
+      "category": "privateContent",
+      "name": "Notes",
+      "type": "string?",
       "path": "Modules/Cycles/Application/Commands/UpsertCycleFactor/UpsertCycleFactorCommand.cs",
       "line": 13
     },
@@ -10941,8 +11389,22 @@
       "category": "privateContent",
       "name": "Notes",
       "type": "string?",
+      "path": "Modules/Cycles/Contracts/Models/CycleLogDayModel.cs",
+      "line": 9
+    },
+    {
+      "category": "privateContent",
+      "name": "Notes",
+      "type": "string?",
       "path": "Modules/Cycles/Contracts/Models/CycleModel.cs",
       "line": 18
+    },
+    {
+      "category": "privateContent",
+      "name": "DayNotes",
+      "type": "IReadOnlyCollection<CycleDayNoteModel>?",
+      "path": "Modules/Cycles/Contracts/Models/CycleModel.cs",
+      "line": 30
     },
     {
       "category": "privateContent",
@@ -11023,6 +11485,20 @@
     },
     {
       "category": "privateContent",
+      "name": "DayNotes",
+      "type": "IReadOnlyCollection<CycleDayNoteHttpResponse>?",
+      "path": "Modules/Cycles/Presentation.Contracts/Responses/CycleHttpResponse.cs",
+      "line": 28
+    },
+    {
+      "category": "privateContent",
+      "name": "Notes",
+      "type": "string?",
+      "path": "Modules/Cycles/Presentation.Contracts/Responses/CycleLogDayHttpResponse.cs",
+      "line": 9
+    },
+    {
+      "category": "privateContent",
       "name": "Notes",
       "type": "string?",
       "path": "Modules/Cycles/Presentation.Contracts/Responses/FertilitySignalHttpResponse.cs",
@@ -11062,6 +11538,13 @@
       "type": "bool",
       "path": "Modules/Cycles/Presentation/Requests/FertilitySignalHttpModel.cs",
       "line": 9
+    },
+    {
+      "category": "privateContent",
+      "name": "Notes",
+      "type": "string?",
+      "path": "Modules/Cycles/Presentation/Requests/UpsertCycleDayHttpRequest.cs",
+      "line": 11
     },
     {
       "category": "privateContent",
@@ -11163,13 +11646,6 @@
     },
     {
       "category": "privateContent",
-      "name": "MaxNotesLength",
-      "type": "notes,",
-      "path": "Modules/Exercises/Application/Common/ExerciseEntryInputValidation.cs",
-      "line": 48
-    },
-    {
-      "category": "privateContent",
       "name": "Notes",
       "type": "string?",
       "path": "Modules/Exercises/Contracts/Models/ExerciseEntryModel.cs",
@@ -11184,24 +11660,10 @@
     },
     {
       "category": "privateContent",
-      "name": "NotesMaxLength",
-      "type": "notes,",
-      "path": "Modules/Exercises/Domain/Entities/Tracking/ExerciseEntry.cs",
-      "line": 64
-    },
-    {
-      "category": "privateContent",
       "name": "Notes",
       "type": "string?",
       "path": "Modules/Exercises/Domain/Entities/Tracking/ExerciseEntry.cs",
       "line": 129
-    },
-    {
-      "category": "privateContent",
-      "name": "NotesMaxLength",
-      "type": "notes,",
-      "path": "Modules/Exercises/Domain/Entities/Tracking/ExerciseEntry.cs",
-      "line": 148
     },
     {
       "category": "privateContent",
@@ -11363,6 +11825,13 @@
       "type": "string?",
       "path": "Modules/Fasting/Presentation.Contracts/Responses/FastingSessionHttpResponse.cs",
       "line": 27
+    },
+    {
+      "category": "privateContent",
+      "name": "Notes",
+      "type": "string?",
+      "path": "Modules/Fasting/Presentation/Requests/StartFastingHttpRequest.cs",
+      "line": 11
     },
     {
       "category": "privateContent",
@@ -11716,41 +12185,6 @@
     },
     {
       "category": "privateContent",
-      "name": "CommentMaxLength",
-      "type": "comment,",
-      "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 72
-    },
-    {
-      "category": "privateContent",
-      "name": "ImageUrlMaxLength",
-      "type": "imageUrl,",
-      "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 73
-    },
-    {
-      "category": "privateContent",
-      "name": "CommentMaxLength",
-      "type": "comment,",
-      "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 83
-    },
-    {
-      "category": "privateContent",
-      "name": "ImageUrlMaxLength",
-      "type": "imageUrl,",
-      "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 100
-    },
-    {
-      "category": "privateContent",
-      "name": "ImageUrl",
-      "type": "Comment,",
-      "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 286
-    },
-    {
-      "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "Modules/Meals/Domain/Entities/MealAiSession.cs",
@@ -11765,24 +12199,10 @@
     },
     {
       "category": "privateContent",
-      "name": "NotesMaxLength",
-      "type": "notes,",
-      "path": "Modules/Meals/Domain/Entities/MealAiSession.cs",
-      "line": 44
-    },
-    {
-      "category": "privateContent",
       "name": "SnapshotImageUrl",
       "type": "string?",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
       "line": 31
-    },
-    {
-      "category": "privateContent",
-      "name": "SnapshotImageUrlMaxLength",
-      "type": "imageUrl,",
-      "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 210
     },
     {
       "category": "privateContent",
@@ -11986,13 +12406,6 @@
       "type": "string?",
       "path": "Modules/OpenFoodFacts/Domain/Entities/OpenFoodFactsProduct.cs",
       "line": 14
-    },
-    {
-      "category": "privateContent",
-      "name": "ImageUrlMaxLength",
-      "type": "imageUrl,",
-      "path": "Modules/OpenFoodFacts/Domain/Entities/OpenFoodFactsProduct.cs",
-      "line": 73
     },
     {
       "category": "privateContent",
@@ -12269,48 +12682,6 @@
     },
     {
       "category": "privateContent",
-      "name": "CommentMaxLength",
-      "type": "comment,",
-      "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 132
-    },
-    {
-      "category": "privateContent",
-      "name": "ImageUrlMaxLength",
-      "type": "imageUrl,",
-      "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 133
-    },
-    {
-      "category": "privateContent",
-      "name": "CommentMaxLength",
-      "type": "comment,",
-      "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 208
-    },
-    {
-      "category": "privateContent",
-      "name": "CommentMaxLength",
-      "type": "update.Comment,",
-      "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 280
-    },
-    {
-      "category": "privateContent",
-      "name": "ImageUrlMaxLength",
-      "type": "imageUrl,",
-      "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 411
-    },
-    {
-      "category": "privateContent",
-      "name": "ImageAssetId",
-      "type": "ImageUrl,",
-      "path": "Modules/Products/Domain/Entities/Product.cs",
-      "line": 622
-    },
-    {
-      "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId",
       "path": "Modules/Products/Domain/Entities/ProductImage.cs",
@@ -12336,6 +12707,13 @@
       "type": "string?",
       "path": "Modules/Products/Domain/ValueObjects/ProductIdentityState.cs",
       "line": 12
+    },
+    {
+      "category": "privateContent",
+      "name": "Comment",
+      "type": "string?",
+      "path": "Modules/Products/Domain/ValueObjects/ProductIdentityUpdate.cs",
+      "line": 16
     },
     {
       "category": "privateContent",
@@ -12780,55 +13158,6 @@
     },
     {
       "category": "privateContent",
-      "name": "CommentMaxLength",
-      "type": "comment,",
-      "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
-      "line": 110
-    },
-    {
-      "category": "privateContent",
-      "name": "ImageUrlMaxLength",
-      "type": "imageUrl,",
-      "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
-      "line": 112
-    },
-    {
-      "category": "privateContent",
-      "name": "CommentMaxLength",
-      "type": "update.Comment,",
-      "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
-      "line": 179
-    },
-    {
-      "category": "privateContent",
-      "name": "ImageUrlMaxLength",
-      "type": "update.ImageUrl,",
-      "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
-      "line": 181
-    },
-    {
-      "category": "privateContent",
-      "name": "CommentMaxLength",
-      "type": "comment,",
-      "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
-      "line": 355
-    },
-    {
-      "category": "privateContent",
-      "name": "ImageUrlMaxLength",
-      "type": "imageUrl,",
-      "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
-      "line": 419
-    },
-    {
-      "category": "privateContent",
-      "name": "ImageAssetId",
-      "type": "ImageUrl,",
-      "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
-      "line": 545
-    },
-    {
-      "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId",
       "path": "Modules/Recipes/Domain/Entities/RecipeImage.cs",
@@ -12854,13 +13183,6 @@
       "type": "ImageAssetId?",
       "path": "Modules/Recipes/Domain/Entities/RecipeStep.cs",
       "line": 33
-    },
-    {
-      "category": "privateContent",
-      "name": "ImageAssetId",
-      "type": "ImageUrl,",
-      "path": "Modules/Recipes/Domain/Entities/RecipeStep.cs",
-      "line": 118
     },
     {
       "category": "privateContent",
@@ -12920,17 +13242,24 @@
     },
     {
       "category": "privateContent",
-      "name": "ImageUrlMaxLength",
-      "type": "imageUrl,",
-      "path": "Modules/Recipes/Domain/ValueObjects/RecipeStepContentState.cs",
-      "line": 23
+      "name": "Comment",
+      "type": "string?",
+      "path": "Modules/Recipes/Domain/ValueObjects/RecipeUpdate.cs",
+      "line": 10
     },
     {
       "category": "privateContent",
-      "name": "ImageUrlMaxLength",
-      "type": "imageUrl,",
-      "path": "Modules/Recipes/Domain/ValueObjects/RecipeStepContentState.cs",
-      "line": 35
+      "name": "ImageUrl",
+      "type": "string?",
+      "path": "Modules/Recipes/Domain/ValueObjects/RecipeUpdate.cs",
+      "line": 14
+    },
+    {
+      "category": "privateContent",
+      "name": "ImageAssetId",
+      "type": "ImageAssetId?",
+      "path": "Modules/Recipes/Domain/ValueObjects/RecipeUpdate.cs",
+      "line": 16
     },
     {
       "category": "privateContent",
@@ -13180,13 +13509,6 @@
     {
       "category": "privateContent",
       "name": "ProfileImageAssetId",
-      "type": "ProfileImage,",
-      "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 376
-    },
-    {
-      "category": "privateContent",
-      "name": "ProfileImageAssetId",
       "type": "ImageAssetId?",
       "path": "Modules/Users/Domain/ValueObjects/UserProfileMediaState.cs",
       "line": 7
@@ -13195,15 +13517,15 @@
       "category": "privateContent",
       "name": "ProfileImageAssetId",
       "type": "ImageAssetId?",
-      "path": "Modules/Users/Domain/ValueObjects/UserProfileState.cs",
-      "line": 17
+      "path": "Modules/Users/Domain/ValueObjects/UserProfileMediaUpdate.cs",
+      "line": 7
     },
     {
       "category": "privateContent",
       "name": "ProfileImageAssetId",
-      "type": "ProfileImage,",
+      "type": "ImageAssetId?",
       "path": "Modules/Users/Domain/ValueObjects/UserProfileState.cs",
-      "line": 61
+      "line": 17
     },
     {
       "category": "privateContent",
@@ -13241,6 +13563,13 @@
         "credential"
       ],
       "fieldCount": 1
+    },
+    {
+      "path": "FoodDiary.Telegram.Bot/Api/BotApiRequestContext.cs",
+      "categories": [
+        "credential"
+      ],
+      "fieldCount": 2
     },
     {
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/AuthenticationHttpResponse.cs",
@@ -13406,7 +13735,7 @@
       "fieldCount": 2
     },
     {
-      "path": "FoodDiary.Telegram.Bot/Operations/BotRecognitionJob.cs",
+      "path": "FoodDiary.Telegram.Bot/Operations/BotPhotoCheckpoint.cs",
       "categories": [
         "health",
         "privateContent"
@@ -13414,11 +13743,12 @@
       "fieldCount": 2
     },
     {
-      "path": "FoodDiary.Telegram.Bot/Program.cs",
+      "path": "FoodDiary.Telegram.Bot/Operations/BotRecognitionJob.cs",
       "categories": [
-        "credential"
+        "health",
+        "privateContent"
       ],
-      "fieldCount": 1
+      "fieldCount": 3
     },
     {
       "path": "FoodDiary.Telegram.Bot/TelegramBotOptions.cs",
@@ -13485,6 +13815,13 @@
       "fieldCount": 1
     },
     {
+      "path": "Modules/Admin/Presentation/Requests/GetAdminUsersHttpQuery.cs",
+      "categories": [
+        "identity"
+      ],
+      "fieldCount": 1
+    },
+    {
       "path": "Modules/Admin/Presentation/Responses/AdminAiPromptHttpResponse.cs",
       "categories": [
         "privateContent"
@@ -13520,7 +13857,7 @@
         "financial",
         "identity"
       ],
-      "fieldCount": 9
+      "fieldCount": 12
     },
     {
       "path": "Modules/Admin/Presentation/Responses/AdminBillingRevenueCurrencyHttpResponse.cs",
@@ -13636,14 +13973,15 @@
       "categories": [
         "privateContent"
       ],
-      "fieldCount": 1
+      "fieldCount": 2
     },
     {
       "path": "Modules/Ai/Presentation/Responses/FoodNutritionHttpResponse.cs",
       "categories": [
-        "health"
+        "health",
+        "privateContent"
       ],
-      "fieldCount": 1
+      "fieldCount": 2
     },
     {
       "path": "Modules/Ai/Presentation/Responses/FoodNutritionItemHttpResponse.cs",
@@ -13668,6 +14006,13 @@
       "fieldCount": 4
     },
     {
+      "path": "Modules/Ai/Presentation/Responses/FoodVisionHttpResponse.cs",
+      "categories": [
+        "privateContent"
+      ],
+      "fieldCount": 1
+    },
+    {
       "path": "Modules/Ai/Presentation/Responses/ProductLabelHttpResponse.cs",
       "categories": [
         "health",
@@ -13680,7 +14025,7 @@
       "categories": [
         "health"
       ],
-      "fieldCount": 1
+      "fieldCount": 2
     },
     {
       "path": "Modules/Ai/Presentation/Responses/RecipeImportNutritionHttpResponse.cs",
@@ -13702,7 +14047,7 @@
         "financial",
         "identity"
       ],
-      "fieldCount": 2
+      "fieldCount": 8
     },
     {
       "path": "Modules/Billing/Application.Abstractions/Models/TelegramStarsUpdateResultModel.cs",
@@ -13732,15 +14077,16 @@
         "financial",
         "identity"
       ],
-      "fieldCount": 2
+      "fieldCount": 8
     },
     {
       "path": "Modules/Billing/Presentation/Responses/BillingOverviewHttpResponse.cs",
       "categories": [
         "credential",
-        "financial"
+        "financial",
+        "identity"
       ],
-      "fieldCount": 4
+      "fieldCount": 7
     },
     {
       "path": "Modules/Billing/Presentation/Responses/TelegramStarsUpdateHttpResponse.cs",
@@ -13821,14 +14167,15 @@
         "health",
         "privateContent"
       ],
-      "fieldCount": 2
+      "fieldCount": 3
     },
     {
       "path": "Modules/Cycles/Presentation.Contracts/Responses/CycleLogDayHttpResponse.cs",
       "categories": [
-        "health"
+        "health",
+        "privateContent"
       ],
-      "fieldCount": 1
+      "fieldCount": 2
     },
     {
       "path": "Modules/Cycles/Presentation.Contracts/Responses/CycleNutritionSummaryHttpResponse.cs",
@@ -13886,7 +14233,7 @@
         "health",
         "privateContent"
       ],
-      "fieldCount": 2
+      "fieldCount": 3
     },
     {
       "path": "Modules/Cycles/Presentation/Requests/FertilitySignalHttpModel.cs",
@@ -13899,6 +14246,13 @@
       "path": "Modules/Cycles/Presentation/Requests/UpdateCycleSettingsHttpRequest.cs",
       "categories": [
         "health"
+      ],
+      "fieldCount": 1
+    },
+    {
+      "path": "Modules/Cycles/Presentation/Requests/UpsertCycleDayHttpRequest.cs",
+      "categories": [
+        "privateContent"
       ],
       "fieldCount": 1
     },
@@ -13928,7 +14282,7 @@
       "categories": [
         "health"
       ],
-      "fieldCount": 3
+      "fieldCount": 10
     },
     {
       "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardStatisticsHttpResponse.cs",
@@ -14069,6 +14423,13 @@
       "fieldCount": 4
     },
     {
+      "path": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQuery.cs",
+      "categories": [
+        "credential"
+      ],
+      "fieldCount": 1
+    },
+    {
       "path": "Modules/Export/Infrastructure/Services/DiaryPdf/DiaryPdfGenerator.ImageProcessing.cs",
       "categories": [
         "health"
@@ -14109,6 +14470,13 @@
         "privateContent"
       ],
       "fieldCount": 2
+    },
+    {
+      "path": "Modules/Fasting/Presentation/Requests/StartFastingHttpRequest.cs",
+      "categories": [
+        "privateContent"
+      ],
+      "fieldCount": 1
     },
     {
       "path": "Modules/Fasting/Presentation/Requests/UpdateFastingCheckInHttpRequest.cs",
@@ -14240,13 +14608,6 @@
       "fieldCount": 1
     },
     {
-      "path": "Modules/Identity/Infrastructure/Providers/Options/TelegramClientOptions.cs",
-      "categories": [
-        "identity"
-      ],
-      "fieldCount": 1
-    },
-    {
       "path": "Modules/Identity/Infrastructure/Providers/Options/TelegramOidcOptions.cs",
       "categories": [
         "credential"
@@ -14255,6 +14616,13 @@
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/ConfirmPasswordResetHttpRequest.cs",
+      "categories": [
+        "credential"
+      ],
+      "fieldCount": 2
+    },
+    {
+      "path": "Modules/Identity/Presentation/Features/Auth/Requests/DisconnectTelegramHttpRequest.cs",
       "categories": [
         "credential"
       ],
@@ -14324,14 +14692,14 @@
       "categories": [
         "identity"
       ],
-      "fieldCount": 2
+      "fieldCount": 1
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/TelegramBackupEmailHttpRequest.cs",
       "categories": [
         "identity"
       ],
-      "fieldCount": 2
+      "fieldCount": 1
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/TelegramBotAuthHttpRequest.cs",
@@ -14457,9 +14825,24 @@
     {
       "path": "Modules/Meals/Presentation/Requests/CreateMealHttpRequest.cs",
       "categories": [
+        "health",
         "privateContent"
       ],
-      "fieldCount": 3
+      "fieldCount": 4
+    },
+    {
+      "path": "Modules/Meals/Presentation/Requests/GetMealsHttpQuery.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 2
+    },
+    {
+      "path": "Modules/Meals/Presentation/Requests/GetMealsOverviewHttpQuery.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 2
     },
     {
       "path": "Modules/Meals/Presentation/Requests/MealAiItemHttpRequest.cs",
@@ -14478,9 +14861,10 @@
     {
       "path": "Modules/Meals/Presentation/Requests/UpdateMealHttpRequest.cs",
       "categories": [
+        "health",
         "privateContent"
       ],
-      "fieldCount": 3
+      "fieldCount": 4
     },
     {
       "path": "Modules/Meals/Presentation/Responses/MealDaySummaryHttpResponse.cs",
@@ -14509,6 +14893,13 @@
         "health"
       ],
       "fieldCount": 3
+    },
+    {
+      "path": "Modules/Notifications/Presentation/Requests/UpsertWebPushSubscriptionHttpRequest.cs",
+      "categories": [
+        "identity"
+      ],
+      "fieldCount": 1
     },
     {
       "path": "Modules/OpenFoodFacts/Presentation/Responses/OpenFoodFactsProductHttpResponse.cs",
@@ -14540,6 +14931,20 @@
         "privateContent"
       ],
       "fieldCount": 5
+    },
+    {
+      "path": "Modules/Products/Presentation/Requests/GetProductsHttpQuery.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 2
+    },
+    {
+      "path": "Modules/Products/Presentation/Requests/GetProductsOverviewHttpQuery.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 2
     },
     {
       "path": "Modules/Products/Presentation/Requests/UpdateProductHttpRequest.cs",
@@ -14610,6 +15015,20 @@
         "privateContent"
       ],
       "fieldCount": 6
+    },
+    {
+      "path": "Modules/Recipes/Presentation/Requests/GetRecipesHttpQuery.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 2
+    },
+    {
+      "path": "Modules/Recipes/Presentation/Requests/GetRecipesOverviewHttpQuery.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 2
     },
     {
       "path": "Modules/Recipes/Presentation/Requests/RecipeStepHttpRequest.cs",
@@ -14767,7 +15186,7 @@
       "categories": [
         "health"
       ],
-      "fieldCount": 1
+      "fieldCount": 2
     },
     {
       "path": "Modules/Users/Presentation.Contracts/Responses/UserHttpResponse.cs",
@@ -14798,7 +15217,7 @@
       "categories": [
         "health"
       ],
-      "fieldCount": 2
+      "fieldCount": 9
     },
     {
       "path": "Modules/Users/Presentation/Goals/Responses/GoalsHttpResponse.cs",
@@ -14914,20 +15333,6 @@
       "fieldCount": 1
     },
     {
-      "path": "Services/MailInbox/FoodDiary.MailInbox.Initializer/Program.cs",
-      "categories": [
-        "credential"
-      ],
-      "fieldCount": 3
-    },
-    {
-      "path": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Export/MailInboxExportController.cs",
-      "categories": [
-        "identity"
-      ],
-      "fieldCount": 2
-    },
-    {
       "path": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Options/MailInboxHttpOptions.cs",
       "categories": [
         "credential"
@@ -14939,7 +15344,7 @@
       "categories": [
         "credential"
       ],
-      "fieldCount": 2
+      "fieldCount": 1
     },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Application/Emails/Commands/RemoveMailRelaySuppression/RemoveMailRelaySuppressionCommand.cs",
@@ -15027,25 +15432,11 @@
       "fieldCount": 1
     },
     {
-      "path": "Services/MailRelay/FoodDiary.MailRelay.Infrastructure/Services/MailRelayPostgresExecutor.cs",
-      "categories": [
-        "financial"
-      ],
-      "fieldCount": 1
-    },
-    {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Initializer/InitializerCommand.cs",
       "categories": [
         "credential"
       ],
       "fieldCount": 1
-    },
-    {
-      "path": "Services/MailRelay/FoodDiary.MailRelay.Initializer/Program.cs",
-      "categories": [
-        "credential"
-      ],
-      "fieldCount": 3
     },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Presentation/Features/Email/Requests/AwsSesBouncedRecipientHttpRequest.cs",
@@ -15062,7 +15453,21 @@
       "fieldCount": 1
     },
     {
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Presentation/Features/Email/Requests/AwsSesSnsWebhookHttpRequest.cs",
+      "categories": [
+        "credential"
+      ],
+      "fieldCount": 1
+    },
+    {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Presentation/Features/Email/Requests/CreateMailRelaySuppressionHttpRequest.cs",
+      "categories": [
+        "identity"
+      ],
+      "fieldCount": 1
+    },
+    {
+      "path": "Services/MailRelay/FoodDiary.MailRelay.Presentation/Features/Email/Requests/GetMailRelayCollectionHttpQuery.cs",
       "categories": [
         "identity"
       ],

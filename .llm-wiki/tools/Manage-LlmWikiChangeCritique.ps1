@@ -140,6 +140,8 @@ function New-Critique([string]$CreatedAtUtc) {
     if (-not $impact.valid) {
         if (@($impact.simulation.findings | Where-Object id -eq 'packet-metadata-stale').Count -gt 0) {
             Add-Finding $findings 'architecture-metadata-stale' 'architecture' 'major' 'Saved dependency metadata predates the current compiled indexes.' 'Refresh task metadata, then reassess impact before deciding whether replanning is needed.' @('packet-metadata-stale') "./.llm-wiki/wiki.ps1 task-refresh -WorkspacePath $workspace"
+        } elseif (@($impact.simulation.findings | Where-Object id -eq 'packet-risk-stale').Count -gt 0) {
+            Add-Finding $findings 'packet-risk-stale' 'verification' 'major' 'The saved risk assessment differs from the current change packet.' 'Refresh the task packet and reassess verification obligations.' @('packet-risk-stale') "./.llm-wiki/wiki.ps1 task-refresh -WorkspacePath $workspace"
         } else {
             Add-Finding $findings 'architecture-impact-drift' 'architecture' 'major' 'Observed architectural impact exceeds the forecast.' 'Review unexpected impact and replan or narrow the implementation.' @(Get-Ids @($impact.simulation.findings))
         }

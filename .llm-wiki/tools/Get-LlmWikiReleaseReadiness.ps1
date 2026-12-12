@@ -225,7 +225,8 @@ $missingPrivacySections = @('fields', 'boundaries', 'potentialLogging' | Where-O
     $null -eq $privacyImpact -or -not $privacyImpact.PSObject.Properties[$_] -or $null -eq $privacyImpact.$_
 })
 $privacyImpactCount = if ($missingPrivacySections.Count -eq 0) {
-    Get-ItemCount @(@($privacyImpact.fields) + @($privacyImpact.boundaries) + @($privacyImpact.potentialLogging))
+    $transfers = @(if ($privacyImpact.PSObject.Properties['externalTransfers']) { $privacyImpact.externalTransfers })
+    Get-ItemCount @(@($privacyImpact.fields) + @($privacyImpact.boundaries) + @($privacyImpact.potentialLogging) + $transfers)
 } else { 0 }
 if ($missingPrivacySections.Count -gt 0) {
     Add-Dimension 'privacy' 5 'not-assessed' "Privacy impact summary is incomplete; regenerate the packet. Missing sections: $($missingPrivacySections -join ', ')."
@@ -234,13 +235,17 @@ if ($missingPrivacySections.Count -gt 0) {
 } elseif ($null -eq $evidence) {
     Add-Dimension 'privacy' 5 'not-assessed' "$privacyImpactCount privacy-sensitive impact item(s) lack evidence."
 } else {
-    $privacyReviews = @($evidence.reviews | Where-Object {
-        $_.id -match 'privacy|security' -and $_.status -in @('completed', 'not-applicable')
-    })
-    if ((Get-ItemCount $privacyReviews) -gt 0) {
+    $privacyReviewIds = @(Get-Ids @($packet.policy.reviewObligations) | Where-Object { $_ -match '^(privacy-|security-)' })
+    $resolvedIds = @(Get-Ids @($evidence.reviews | Where-Object {
+        $_.status -eq 'completed' -or ($_.status -eq 'not-applicable' -and -not [string]::IsNullOrWhiteSpace([string]$_.reason))
+    }))
+    $openIds = @($privacyReviewIds | Where-Object { $_ -notin $resolvedIds })
+    if ($privacyReviewIds.Count -eq 0) {
+        Add-Dimension 'privacy' 5 'fail' 'Privacy impact has no policy obligation. Refresh the sensitive-data index and task packet before recording evidence.'
+    } elseif ($openIds.Count -eq 0) {
         Add-Dimension 'privacy' 5 'pass' "$privacyImpactCount privacy-sensitive item(s) have resolved privacy/security review evidence."
     } else {
-        Add-Dimension 'privacy' 5 'fail' 'Privacy-sensitive impact exists without a resolved privacy/security review.'
+        Add-Dimension 'privacy' 5 'fail' "Resolve the required privacy/security review(s): $($openIds -join ', ')."
     }
 }
 

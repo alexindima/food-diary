@@ -269,9 +269,12 @@ declared names are included in the complete changed-name set. Matching tests
 still receive the same direct and declaration-specific evidence.
 
 Modern PowerShell batches test-file discovery and text matching in a native .NET
-helper. It uses the same regular expressions, boundaries, hidden/system filtering
-and directory exclusions, retains file order, and rereads source contents on each
-request. Bounded parallel reads also cover behavioral intent matching; captured
+helper. The C# scanner confirms identifier matches with Roslyn, so a path in a
+fixture string or a comment alone cannot establish a direct type dependency.
+Private method names and common mediator entry points do not establish consumers
+in other projects. Check the selected test's assertions before assuming coverage.
+The helper retains file order and directory exclusions and rereads source contents
+on each request. Bounded parallel reads also cover behavioral intent matching. Captured
 contents are shared only within that request. Windows PowerShell retains the
 original scanner. Content-addressed compiled helpers are shared through the
 source repository's ignored artifacts, with an exclusive publication lease and

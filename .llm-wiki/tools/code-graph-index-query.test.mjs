@@ -43,6 +43,29 @@ test('removing and restoring generated JSON invalidates all query and compiled r
       assert.equal(database.prepare(`SELECT COUNT(*) n FROM ${table}`).get().n, 0, table);
     }
     assert.equal(database.prepare("SELECT COUNT(*) n FROM metadata WHERE key LIKE 'query_source:%'").get().n, 0);
+    const contracts = resolve(generated, 'backend-contract-index.json');
+    writeFileSync(contracts, JSON.stringify({ consumerEdges: [
+      { contract: 'Lookup', consumerPath: 'Handler.cs', definitionPaths: ['A.cs', 'B.cs'], isTest: false },
+      { contract: 'Item', consumerPath: 'ItemTests.cs', definitionPaths: ['Item.cs'], isTest: true },
+      { contract: 'Item', consumerPath: 'FixtureTests.cs', definitionPaths: ['Item.cs'], isTest: true },
+    ], textOnlyTestMentions: [
+      { contract: 'Item', consumerPath: 'FixtureTests.cs' },
+    ], handlerTestEdges: [
+      { contract: 'WorkHandler', consumerPath: 'WorkTests.cs', definitionPaths: ['WorkHandler.cs'], isTest: true },
+    ] }));
+    refresh(database);
+    refresh(database);
+    assert.equal(database.prepare("SELECT COUNT(*) n FROM query_documents WHERE category='contracts'").get().n, 3);
+    database.exec('DROP TABLE module_contract_edges');
+    refresh(database);
+    assert.deepEqual(database.prepare('SELECT symbol, declaration, consumer, is_test, definition_count FROM module_contract_edges ORDER BY declaration')
+      .all().map(row => Object.values(row)), [
+        ['Lookup', 'A.cs', 'Handler.cs', 0, 2], ['Lookup', 'B.cs', 'Handler.cs', 0, 2], ['Item', 'Item.cs', 'ItemTests.cs', 1, 1],
+        ['WorkHandler', 'WorkHandler.cs', 'WorkTests.cs', 1, 1],
+      ]);
+    rmSync(contracts);
+    refresh(database);
+    assert.equal(database.prepare('SELECT COUNT(*) n FROM module_contract_edges').get().n, 0);
     populate();
   } finally {
     database.close();

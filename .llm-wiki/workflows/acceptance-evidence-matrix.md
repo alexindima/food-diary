@@ -10,6 +10,7 @@ tags:
   - evidence
   - requirements
 sources:
+  - .llm-wiki/tools/Invoke-LlmWikiDeliveryWorkflow.ps1
   - .llm-wiki/tools/Manage-LlmWikiAcceptanceMatrix.ps1
   - .llm-wiki/tools/Get-LlmWikiChangePacket.ps1
   - .llm-wiki/tools/Manage-LlmWikiEvidence.ps1
@@ -67,7 +68,11 @@ Resolve only after observing evidence:
 ./.llm-wiki/wiki.ps1 acceptance-validate -RequireEvidence -FailOnInvalid
 ```
 
-Validation rejects unmapped, pending, rejected, or satisfied-but-unverified criteria. A satisfied criterion needs either an explicit evidence note or a mapped check/review resolved in the evidence bundle. `not-applicable` requires a reason.
+Validation rejects unmapped, pending, rejected, or satisfied-but-unverified
+criteria. A satisfied criterion needs an evidence note, a mapped passing
+check or a mapped completed review. A `not-applicable` entry requires a
+reason and cannot prove a satisfied criterion. Delivery status and validation
+leave the matrix unchanged. Use `acceptance-map` to link the relevant checks.
 
 Visual and browser-backed criteria may map to a review resolved through
 `evidence-artifact`. The evidence bundle stores the artifact kind, workspace

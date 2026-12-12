@@ -172,15 +172,20 @@
       "pageSha256": "dda98eda2eb309e3b3fbd9a27a16c2c57c52cb119caa496350661615eb24a2d8",
       "sources": [
         {
+          "path": ".llm-wiki/generated/architecture-health-index.json",
+          "sha256": "064110e41b1c907c22a411b4a2fb9dd61233cdf6f8af82aacac0a47a50c67651",
+          "reviewReason": "Updated candidate counts reflect more contract definitions. The enforced reference matrix and distinction between candidates and violations still apply."
+        },
+        {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
           "sha256": "39582d4c71e4a488fce6a63a78c183e5533412108cf4fb9e5449914d91116a2e",
           "reviewReason": "Reviewed command-policy contract dependencies, JobManager notification types and integration-test references. The dependency direction, architecture index schema and drift review process remain unchanged."
         }
       ],
-      "reason": "Reviewed command-policy contract dependencies, JobManager notification types and integration-test references. The dependency direction, architecture index schema and drift review process remain unchanged.",
+      "reason": "Updated candidate counts reflect more contract definitions. The enforced reference matrix and distinction between candidates and violations still apply.",
       "baseRef": "HEAD",
-      "gitHead": "87f68eb3544c2a3d7badb2a4903383ec42a3fb4f",
-      "reviewedAtUtc": "2026-12-12T01:58:28.1797483Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:23.6515177Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -225,6 +230,22 @@
       "reviewedAtUtc": "2026-12-12T00:12:17.5381953Z"
     },
     {
+      "pageId": "system.frontend-contract-index",
+      "pagePath": ".llm-wiki/system/frontend-contract-index.md",
+      "pageSha256": "8cd7b19b56de15ff82413951470ae51ea7dd9d77c0a2217bcf6c8a94ba97f7b9",
+      "sources": [
+        {
+          "path": ".llm-wiki/wiki.ps1",
+          "sha256": "15eb682a8de43f1b99f27abbedfeb9deb725ed08aca110e8fc68ee9cbbf337be",
+          "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
+        }
+      ],
+      "reason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs.",
+      "baseRef": "HEAD",
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:23.9176799Z"
+    },
+    {
       "pageId": "system.frontend-index",
       "pagePath": ".llm-wiki/system/frontend-index.md",
       "pageSha256": "938f08206922cef9b8b6a264c2b7d6170ea950522bd5207e30506d356d2752c8",
@@ -241,8 +262,8 @@
         },
         {
           "path": ".llm-wiki/wiki.ps1",
-          "sha256": "68b1dddaa57fc400a1eb4247f0b5a6e3dde5e5de987aca5f09f60257b185d594",
-          "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
+          "sha256": "15eb682a8de43f1b99f27abbedfeb9deb725ed08aca110e8fc68ee9cbbf337be",
+          "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
@@ -255,10 +276,10 @@
           "reviewReason": "Reviewed the production client build budget. The workspace still uses the same frontend projects and entry points. Production now rejects raw initial bundles above 1 MB, which does not alter the index project and routing facts."
         }
       ],
-      "reason": "The inventory and check commands still produce the documented views. Name coordinates, repository-relative exclusions and atomic publication affect how those records are built.",
+      "reason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs.",
       "baseRef": "HEAD",
-      "gitHead": "81dc3b2304e329c7a8c941a80d90b3cc2fecc1d7",
-      "reviewedAtUtc": "2026-12-12T00:12:18.6899535Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:24.0674918Z"
     },
     {
       "pageId": "system.knowledge-model",
@@ -267,8 +288,8 @@
       "sources": [
         {
           "path": "AGENTS.md",
-          "sha256": "e1fbe3addf1f9d82b773f58620adfc5fa7727a2c10c02c526d2a201b1ce54479",
-          "reviewReason": "MCP navigation adds a way to locate declarations and consumers. Scoped guides, authoritative source checks and the required change reviews still apply."
+          "sha256": "1dd93551ec1f23985ba0cff478a14f24fefeac3583a8a235b2d62a24c220b067",
+          "reviewReason": "Root discovery now points to the command guide. Code, accepted decisions and project guides still take precedence over derived navigation."
         },
         {
           "path": "docs/adr/README.md",
@@ -281,10 +302,10 @@
           "reviewReason": "Reviewed README and ADR catalog changes: accepted ADR0060 records a durable deployment boundary; source authority, generated navigation and evidence obligations remain accurate."
         }
       ],
-      "reason": "MCP navigation adds a way to locate declarations and consumers. Scoped guides, authoritative source checks and the required change reviews still apply.",
+      "reason": "Root discovery now points to the command guide. Code, accepted decisions and project guides still take precedence over derived navigation.",
       "baseRef": "HEAD",
-      "gitHead": "81dc3b2304e329c7a8c941a80d90b3cc2fecc1d7",
-      "reviewedAtUtc": "2026-12-12T00:12:19.7561047Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:24.2014469Z"
     },
     {
       "pageId": "system.quality-index",
@@ -292,20 +313,15 @@
       "pageSha256": "3267886afdde55adba6dc5f88a736d87b332315e7229ce0fa40dcc8d11a8614f",
       "sources": [
         {
-          "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "cf63649527799c8fa76b2e1a561d6162e6cb9bff6d3b8cd1badd0ce4b81f2149",
-          "reviewReason": "Verified the two production entries against the structural formula. Program has one additional line. WikiQueryService adds the fingerprint guard and remains between the same two hotspots. Coverage meanings and the ranking algorithm are unchanged."
-        },
-        {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "44bce8add3993658ee84b8a8e39e7a4117f34dd3ea6ccf6fc33f333b7e7debf4",
-          "reviewReason": "Verified the two production entries against the structural formula. Program has one additional line. WikiQueryService adds the fingerprint guard and remains between the same two hotspots. Coverage meanings and the ranking algorithm are unchanged."
+          "sha256": "9348dd2cf4dbe0a23f0694ce45f63cb1a5442c979a128d6d227e97d4e88d4130",
+          "reviewReason": "Changed C# sizes and symbol coordinates update hotspot data. The index still reports text references separately from focused test discovery."
         }
       ],
-      "reason": "Verified the two production entries against the structural formula. Program has one additional line. WikiQueryService adds the fingerprint guard and remains between the same two hotspots. Coverage meanings and the ranking algorithm are unchanged.",
+      "reason": "Changed C# sizes and symbol coordinates update hotspot data. The index still reports text references separately from focused test discovery.",
       "baseRef": "HEAD",
-      "gitHead": "87f68eb3544c2a3d7badb2a4903383ec42a3fb4f",
-      "reviewedAtUtc": "2026-12-12T01:59:30.5647108Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:24.584669Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -356,18 +372,18 @@
     {
       "pageId": "system.runtime-topology",
       "pagePath": ".llm-wiki/system/runtime-topology.md",
-      "pageSha256": "06441558b389ee0bde0d820e2807913cb726066db308c3d3966d00492d60b26d",
+      "pageSha256": "b5a8393e735d74953c376f270ed759c4ca0349cf28a636eac49b27dfcf0e2040",
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "1c71145cc9114985248390e0db94a4cbe4dfdddee421c384d377e1c33a3b81c3",
-          "reviewReason": "Checked the normalized source fingerprint for the MCP query service and entrypoint against the 5111 inputs of this revision. The resulting inventory of services, workers and integrations is unchanged."
+          "sha256": "d5c9474dcf0dae8926e425b644168017fdd1b554255e5f355df98e0713d05034",
+          "reviewReason": "Only the input fingerprint changed. Deployment declarations, client and worker detection and the runtime review procedure are intact."
         }
       ],
-      "reason": "Checked the normalized source fingerprint for the MCP query service and entrypoint against the 5111 inputs of this revision. The resulting inventory of services, workers and integrations is unchanged.",
+      "reason": "Only the input fingerprint changed. Deployment declarations, client and worker detection and the runtime review procedure are intact.",
       "baseRef": "HEAD",
-      "gitHead": "87f68eb3544c2a3d7badb2a4903383ec42a3fb4f",
-      "reviewedAtUtc": "2026-12-12T01:59:31.2137329Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:24.7301866Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -479,6 +495,11 @@
       "pageSha256": "20d3e15e2bb4fde9b589aafd6671e66c2285642e4cc94f00ffa9e46457598140",
       "sources": [
         {
+          "path": ".llm-wiki/generated/architecture-health-index.json",
+          "sha256": "064110e41b1c907c22a411b4a2fb9dd61233cdf6f8af82aacac0a47a50c67651",
+          "reviewReason": "Updated candidate counts reflect more contract definitions. The enforced reference matrix and distinction between candidates and violations still apply."
+        },
+        {
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
           "sha256": "4b953d81c7099333bc0fd1ada8692cfebd8a631857e690fabbaf10d43540fa8e",
           "reviewReason": "Reviewed conservative removal diagnostics: retained JSON projection inputs are never marked removable solely by a limited text scan. This agrees with the existing dynamic-consumer and behavior-proof guidance; dependency drift enforcement and SQLite query contracts are unchanged."
@@ -499,10 +520,10 @@
           "reviewReason": "Reviewed command-policy contract dependencies, JobManager notification types and integration-test references. The dependency direction, architecture index schema and drift review process remain unchanged."
         }
       ],
-      "reason": "Reviewed command-policy contract dependencies, JobManager notification types and integration-test references. The dependency direction, architecture index schema and drift review process remain unchanged.",
+      "reason": "Updated candidate counts reflect more contract definitions. The enforced reference matrix and distinction between candidates and violations still apply.",
       "baseRef": "HEAD",
-      "gitHead": "87f68eb3544c2a3d7badb2a4903383ec42a3fb4f",
-      "reviewedAtUtc": "2026-12-12T01:58:27.769933Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:24.9162244Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -511,19 +532,19 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/Build-LlmWikiBackendContractIndex.ps1",
-          "sha256": "f0070014d7fa9b55febede241fad2923f1ec616afc910769e14fdff31ea7471b",
-          "reviewReason": "The backend contract index still exposes definition and consumer paths. Test references now trigger regeneration, and missing sources invalidate the corresponding SQLite records."
+          "sha256": "91a481eecef480900a2e08970741fea2c4eeb6c3a2799630a5dacb6a39e3d025",
+          "reviewReason": "Cross-module model and host references extend the inventory. Direct consumers, handler test hints and ambiguous names still require source confirmation before assessing compatibility."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "13ee32f27292007856f6252163dbc0d126239cdf293d68501becee3ba5c7bc34",
-          "reviewReason": "The backend contract index still exposes definition and consumer paths. Test references now trigger regeneration, and missing sources invalidate the corresponding SQLite records."
+          "sha256": "4ff5ea960fc602974ba334798212188aaf66c0fe0239096e02b52cf60348e520",
+          "reviewReason": "Cross-module model and host references extend the inventory. Direct consumers, handler test hints and ambiguous names still require source confirmation before assessing compatibility."
         }
       ],
-      "reason": "The backend contract index still exposes definition and consumer paths. Test references now trigger regeneration, and missing sources invalidate the corresponding SQLite records.",
+      "reason": "Cross-module model and host references extend the inventory. Direct consumers, handler test hints and ambiguous names still require source confirmation before assessing compatibility.",
       "baseRef": "HEAD",
-      "gitHead": "81dc3b2304e329c7a8c941a80d90b3cc2fecc1d7",
-      "reviewedAtUtc": "2026-12-12T00:12:23.1959663Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:25.0866405Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -532,8 +553,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "a307f82e153026b4da2c2156aead62bc3f760e4941ffc482f836f975c4d50fda",
-          "reviewReason": "Reviewed the planning workflows against the additive brief output. Focused runnable test commands and missing-evidence warnings now survive planning and compaction. Policy requirements remain independently derived, and the existing scope and risk inputs are preserved."
+          "sha256": "cf663b14f4041114032e2b46e54863c498bfdbf88d50422602bd839ed4a30b24",
+          "reviewReason": "Brief now uses confirmed diff scope for risk and preserves production and test consumers. Existing instructions to confirm inferred paths and inspect planned checks remain valid."
         },
         {
           "path": ".llm-wiki/tools/Manage-LlmWikiEvidence.ps1",
@@ -541,10 +562,10 @@
           "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
         }
       ],
-      "reason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint.",
+      "reason": "Brief now uses confirmed diff scope for risk and preserves production and test consumers. Existing instructions to confirm inferred paths and inspect planned checks remain valid.",
       "baseRef": "HEAD",
-      "gitHead": "a3d642dc28950544b0cd350d5441574e946cede2",
-      "reviewedAtUtc": "2026-12-01T21:21:48.5142701Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:25.2550161Z"
     },
     {
       "pageId": "workflow-change-packet",
@@ -558,14 +579,14 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "a307f82e153026b4da2c2156aead62bc3f760e4941ffc482f836f975c4d50fda",
-          "reviewReason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control."
+          "sha256": "cf663b14f4041114032e2b46e54863c498bfdbf88d50422602bd839ed4a30b24",
+          "reviewReason": "Brief now uses confirmed diff scope for risk and preserves production and test consumers. Existing instructions to confirm inferred paths and inspect planned checks remain valid."
         }
       ],
-      "reason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control.",
+      "reason": "Brief now uses confirmed diff scope for risk and preserves production and test consumers. Existing instructions to confirm inferred paths and inspect planned checks remain valid.",
       "baseRef": "HEAD",
-      "gitHead": "4d22864e96bf882e94969ce7054cbbd020563a80",
-      "reviewedAtUtc": "2026-12-01T19:54:18.3944367Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:25.4397806Z"
     },
     {
       "pageId": "workflow-code-graph",
@@ -675,14 +696,14 @@
         },
         {
           "path": ".llm-wiki/tools/Manage-LlmWikiTaskWorkspace.ps1",
-          "sha256": "a32ec105b1170d0a122da785fdf4a76fded808deca9b69f15c531d101d6c60c1",
-          "reviewReason": "Reviewed the affected workflow contracts against the final sources: generic query guides now depend on generators; packet contents and dependent receipt invalidation are synchronized; completion uses observed stages and content-bound successful assessment reuse. Required checks, substantive review, independent saved-critique verification, final seals and learning hooks retain their gates. Regression evidence covers source/log/policy drift, cache corruption and failures, metadata refresh and verdict tampering."
+          "sha256": "6e4b044f42b98dedff513d19140907b29bc37443775c3036249bbafad6c48a00",
+          "reviewReason": "Workspace refresh preserves explicit acceptance links. No changes to confidence weights, bounded repair attempts or the planned path comparison."
         }
       ],
-      "reason": "Reviewed the declared changed owners for .llm-wiki/workflows/confidence-ledger.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment.",
+      "reason": "Workspace refresh preserves explicit acceptance links. No changes to confidence weights, bounded repair attempts or the planned path comparison.",
       "baseRef": "HEAD",
-      "gitHead": "aff2322c6746f2440b83c92190f432de7d94ff65",
-      "reviewedAtUtc": "2026-11-06T22:43:44.2882319Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:25.6666027Z"
     },
     {
       "pageId": "workflow-context-budget-optimization",
@@ -883,14 +904,14 @@
         },
         {
           "path": ".llm-wiki/tools/Manage-LlmWikiTaskWorkspace.ps1",
-          "sha256": "a32ec105b1170d0a122da785fdf4a76fded808deca9b69f15c531d101d6c60c1",
-          "reviewReason": "Reviewed the affected workflow contracts against the final sources: generic query guides now depend on generators; packet contents and dependent receipt invalidation are synchronized; completion uses observed stages and content-bound successful assessment reuse. Required checks, substantive review, independent saved-critique verification, final seals and learning hooks retain their gates. Regression evidence covers source/log/policy drift, cache corruption and failures, metadata refresh and verdict tampering."
+          "sha256": "6e4b044f42b98dedff513d19140907b29bc37443775c3036249bbafad6c48a00",
+          "reviewReason": "Workspace refresh preserves explicit acceptance links. No changes to confidence weights, bounded repair attempts or the planned path comparison."
         }
       ],
-      "reason": "Reviewed the declared changed owners for .llm-wiki/workflows/controlled-repair-loop.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment.",
+      "reason": "Workspace refresh preserves explicit acceptance links. No changes to confidence weights, bounded repair attempts or the planned path comparison.",
       "baseRef": "HEAD",
-      "gitHead": "aff2322c6746f2440b83c92190f432de7d94ff65",
-      "reviewedAtUtc": "2026-11-06T22:43:45.2141444Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:25.922916Z"
     },
     {
       "pageId": "workflow-cost-aware-verification",
@@ -1145,8 +1166,18 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "a307f82e153026b4da2c2156aead62bc3f760e4941ffc482f836f975c4d50fda",
-          "reviewReason": "Reviewed the planning workflows against the additive brief output. Focused runnable test commands and missing-evidence warnings now survive planning and compaction. Policy requirements remain independently derived, and the existing scope and risk inputs are preserved."
+          "sha256": "cf663b14f4041114032e2b46e54863c498bfdbf88d50422602bd839ed4a30b24",
+          "reviewReason": "Brief now uses confirmed diff scope for risk and preserves production and test consumers. Existing instructions to confirm inferred paths and inspect planned checks remain valid."
+        },
+        {
+          "path": ".llm-wiki/tools/LlmWikiImplementationBrief.ps1",
+          "sha256": "ea9631d97bda7e76d47e800b6a47b973dc38bdddae48d1194e047f49906ac94c",
+          "reviewReason": "Brief now uses confirmed diff scope for risk and preserves production and test consumers. Existing instructions to confirm inferred paths and inspect planned checks remain valid."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiGovernedAuthenticationStart.ps1",
+          "sha256": "54cb77fc7c3f0f13d56e8edcd73e88bab25d217ee590b24413a226c26cfbf13b",
+          "reviewReason": "Brief now uses confirmed diff scope for risk and preserves production and test consumers. Existing instructions to confirm inferred paths and inspect planned checks remain valid."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiImplementationPlan.ps1",
@@ -1154,10 +1185,10 @@
           "reviewReason": "Reviewed the strict-mode readiness regression appended to the implementation-plan suite. Planner normalization and phase generation remain unchanged; supplied scalar privacy impact, complete empty impact, and abbreviated summaries now have explicit consumer assertions."
         }
       ],
-      "reason": "Reviewed the planning workflows against the additive brief output. Focused runnable test commands and missing-evidence warnings now survive planning and compaction. Policy requirements remain independently derived, and the existing scope and risk inputs are preserved.",
+      "reason": "Brief now uses confirmed diff scope for risk and preserves production and test consumers. Existing instructions to confirm inferred paths and inspect planned checks remain valid.",
       "baseRef": "HEAD",
-      "gitHead": "4d22864e96bf882e94969ce7054cbbd020563a80",
-      "reviewedAtUtc": "2026-12-01T19:54:17.0134533Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:26.7764626Z"
     },
     {
       "pageId": "workflow-independent-change-critique",
@@ -1190,15 +1221,25 @@
           "reviewReason": "Reviewed changed evidence, review, CLI and test contracts. Canonicalization preserves real requirement/source/check drift detection and original payload integrity. Recovery validates original logs/command/checkout/fingerprints under an exclusive lease and preserves actual failure codes. UTF-8 and additive progress diagnostics do not promote silence or wrapper success into passing evidence; focused behavior, lease, canonical mapping and execution-result regressions passed."
         },
         {
+          "path": ".llm-wiki/tools/Manage-LlmWikiChangeCritique.ps1",
+          "sha256": "39791809620d2fa4403afad1fc0e28d5d39c3c11f7d1befb8aadbd537f24ca2f",
+          "reviewReason": "Critique no longer treats inapplicable checks as behavioral proof. Automatic assessment and a source-bound substantive review remain distinct."
+        },
+        {
+          "path": ".llm-wiki/tools/Manage-LlmWikiTaskWorkspace.ps1",
+          "sha256": "6e4b044f42b98dedff513d19140907b29bc37443775c3036249bbafad6c48a00",
+          "reviewReason": "Critique no longer treats inapplicable checks as behavioral proof. Automatic assessment and a source-bound substantive review remain distinct."
+        },
+        {
           "path": ".llm-wiki/tools/Test-LlmWikiBehaviorWorkflow.ps1",
           "sha256": "63de4d8c3e63f257a8a6c38c6cbe38bb6375d3f07d6909d337baf8cd7edb15c9",
           "reviewReason": "Reviewed unchanged manifest and critique semantics: regression evidence uses the existing bundle and lineage, and the focused fixture now covers both runs and stale handoff reporting."
         }
       ],
-      "reason": "Reviewed the declared changed owners for .llm-wiki/workflows/independent-change-critique.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment.",
+      "reason": "Critique no longer treats inapplicable checks as behavioral proof. Automatic assessment and a source-bound substantive review remain distinct.",
       "baseRef": "HEAD",
-      "gitHead": "aff2322c6746f2440b83c92190f432de7d94ff65",
-      "reviewedAtUtc": "2026-11-06T22:43:46.8895515Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:27.0559971Z"
     },
     {
       "pageId": "workflow-index-pipeline",
@@ -1254,14 +1295,14 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "a307f82e153026b4da2c2156aead62bc3f760e4941ffc482f836f975c4d50fda",
-          "reviewReason": "Reviewed the planning workflows against the additive brief output. Focused runnable test commands and missing-evidence warnings now survive planning and compaction. Policy requirements remain independently derived, and the existing scope and risk inputs are preserved."
+          "sha256": "cf663b14f4041114032e2b46e54863c498bfdbf88d50422602bd839ed4a30b24",
+          "reviewReason": "Brief now uses confirmed diff scope for risk and preserves production and test consumers. Existing instructions to confirm inferred paths and inspect planned checks remain valid."
         }
       ],
-      "reason": "Reviewed the planning workflows against the additive brief output. Focused runnable test commands and missing-evidence warnings now survive planning and compaction. Policy requirements remain independently derived, and the existing scope and risk inputs are preserved.",
+      "reason": "Brief now uses confirmed diff scope for risk and preserves production and test consumers. Existing instructions to confirm inferred paths and inspect planned checks remain valid.",
       "baseRef": "HEAD",
-      "gitHead": "4d22864e96bf882e94969ce7054cbbd020563a80",
-      "reviewedAtUtc": "2026-12-01T19:54:17.8398564Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:27.3105298Z"
     },
     {
       "pageId": "workflow-learned-regression-evals",
@@ -1381,12 +1422,17 @@
           "path": ".llm-wiki/tools/Get-LlmWikiTaskHandoff.ps1",
           "sha256": "492353120af92ad464618d5be23a4dca4bc984d5b615a0c6f838b37b4434aadc",
           "reviewReason": "Reviewed the declared changed owners for .llm-wiki/workflows/plan-diff-conformance.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment."
+        },
+        {
+          "path": ".llm-wiki/tools/Manage-LlmWikiTaskWorkspace.ps1",
+          "sha256": "6e4b044f42b98dedff513d19140907b29bc37443775c3036249bbafad6c48a00",
+          "reviewReason": "Workspace refresh preserves explicit acceptance links. No changes to confidence weights, bounded repair attempts or the planned path comparison."
         }
       ],
-      "reason": "Reviewed the declared changed owners for .llm-wiki/workflows/plan-diff-conformance.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment.",
+      "reason": "Workspace refresh preserves explicit acceptance links. No changes to confidence weights, bounded repair attempts or the planned path comparison.",
       "baseRef": "HEAD",
-      "gitHead": "aff2322c6746f2440b83c92190f432de7d94ff65",
-      "reviewedAtUtc": "2026-11-06T22:43:48.2106904Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:27.5633027Z"
     },
     {
       "pageId": "workflow-post-task-retrospective",
@@ -1426,13 +1472,13 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "2109e7ea880c3a3aca1ba616276b99b3eee96635627cad22f62f069d927a3996",
-          "reviewReason": "Reviewed the exercise response against the existing AtomicCommandReceipts retention and user purge rules. Exercise field locations moved. IRequiresTransaction is a marker misclassified as a financial field. Privacy query and review instructions still apply."
+          "sha256": "b7229f877ebc0122c509fc3ab378bf0b3ffdc4476384f429eaa1bf8e66c74ac5",
+          "reviewReason": "Technical transaction names are filtered from financial candidates. Explicit scope, privacy boundaries and source confirmation still govern discovery. No change to query persistence."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "13ee32f27292007856f6252163dbc0d126239cdf293d68501becee3ba5c7bc34",
-          "reviewReason": "Missing JSON sources now invalidate projected records. Bounded SQL queries, source hashes and confirmation of the selected source paths remain necessary."
+          "sha256": "4ff5ea960fc602974ba334798212188aaf66c0fe0239096e02b52cf60348e520",
+          "reviewReason": "Technical transaction names are filtered from financial candidates. Explicit scope, privacy boundaries and source confirmation still govern discovery. No change to query persistence."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1440,26 +1486,36 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "Reviewed the exercise response against the existing AtomicCommandReceipts retention and user purge rules. Exercise field locations moved. IRequiresTransaction is a marker misclassified as a financial field. Privacy query and review instructions still apply.",
+      "reason": "Technical transaction names are filtered from financial candidates. Explicit scope, privacy boundaries and source confirmation still govern discovery. No change to query persistence.",
       "baseRef": "HEAD",
-      "gitHead": "2bb73ca51d384744e168c47d9d26a290d515b282",
-      "reviewedAtUtc": "2026-12-12T00:39:16.9205633Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:27.8588155Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
       "pagePath": ".llm-wiki/workflows/product-journey-impact.md",
-      "pageSha256": "a9831185cd84a2852b0d427375c97e941a27016fe0769f11665bfb0f5fee8146",
+      "pageSha256": "c39088433a4ca5765233c6149c0948035a3e1eb7e8233c751b31752ef38ebaa5",
       "sources": [
         {
+          "path": ".llm-wiki/knowledge/product-journeys.json",
+          "sha256": "ac78ad5417c0adb09c85fda6e20a36550e04b0be30edde0a2e535f41bd13c39a",
+          "reviewReason": "Russian intent variants and specific outbox owners improve navigation. Stable scenario identifiers, explicit selection and downstream proof requirements remain valid."
+        },
+        {
           "path": ".llm-wiki/tools/Find-LlmWikiProductJourney.ps1",
-          "sha256": "bee7296a7f43abc971975a4d754b5adeaca49c72917349c2a66f5e18222a4e54",
-          "reviewReason": "ADR 0017 and backend architecture documents now describe the central Domain compatibility seam and the verified acyclic project graph."
+          "sha256": "1030ba15efe9e8934136bd4d12413f07144567830708c5ad5a8d11e37c663b81",
+          "reviewReason": "Russian intent variants and specific outbox owners improve navigation. Stable scenario identifiers, explicit selection and downstream proof requirements remain valid."
+        },
+        {
+          "path": ".llm-wiki/tools/Invoke-LlmWikiDeliveryWorkflow.ps1",
+          "sha256": "00920b1d9c146587385b8eda146978c17a1bde8642c2e6a99d65892bb9582a0a",
+          "reviewReason": "Russian intent variants and specific outbox owners improve navigation. Stable scenario identifiers, explicit selection and downstream proof requirements remain valid."
         }
       ],
-      "reason": "ADR 0017 and backend architecture documents now describe the central Domain compatibility seam and the verified acyclic project graph.",
+      "reason": "Russian intent variants and specific outbox owners improve navigation. Stable scenario identifiers, explicit selection and downstream proof requirements remain valid.",
       "baseRef": "HEAD",
-      "gitHead": "ea16933690500f00a8a920ea398ef90a03d27835",
-      "reviewedAtUtc": "2026-08-29T18:41:52.8987066Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:28.2124671Z"
     },
     {
       "pageId": "workflow-proof-of-change",
@@ -1483,19 +1539,19 @@
         },
         {
           "path": ".llm-wiki/tools/Manage-LlmWikiAcceptanceMatrix.ps1",
-          "sha256": "d3aee9f6a0ab8d7696a6c1f9a45fa743374980cd80990133d3e0b484ea00e36f",
-          "reviewReason": "Reviewed criterion-text-bound acceptance resolutions and packet-content invalidation; proof still requires current mappings and evidence, with no new path to satisfy a criterion."
+          "sha256": "7996027b285308d64af5a82d395d89a1f3f6fb0d904bb98064d1e28d8b032f03",
+          "reviewReason": "Explicit links and positive check evidence are required for automated proof. The documented review channels, task-local notes and report freshness rules remain applicable."
         },
         {
           "path": ".llm-wiki/tools/Manage-LlmWikiTaskWorkspace.ps1",
-          "sha256": "a32ec105b1170d0a122da785fdf4a76fded808deca9b69f15c531d101d6c60c1",
-          "reviewReason": "Reviewed criterion-text-bound acceptance resolutions and packet-content invalidation; proof still requires current mappings and evidence, with no new path to satisfy a criterion."
+          "sha256": "6e4b044f42b98dedff513d19140907b29bc37443775c3036249bbafad6c48a00",
+          "reviewReason": "Explicit links and positive check evidence are required for automated proof. The documented review channels, task-local notes and report freshness rules remain applicable."
         }
       ],
-      "reason": "Reviewed the declared changed owners for .llm-wiki/workflows/proof-of-change.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment.",
+      "reason": "Explicit links and positive check evidence are required for automated proof. The documented review channels, task-local notes and report freshness rules remain applicable.",
       "baseRef": "HEAD",
-      "gitHead": "aff2322c6746f2440b83c92190f432de7d94ff65",
-      "reviewedAtUtc": "2026-11-06T22:43:48.971Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:28.4600389Z"
     },
     {
       "pageId": "workflow-quality-risk",
@@ -1524,15 +1580,25 @@
       "pageSha256": "3984ba7389acf0a24f8f8a71ea4ec6d5e79962d4b1439d3878bf7d3d28070bb5",
       "sources": [
         {
+          "path": ".llm-wiki/tools/Get-LlmWikiReleaseReadiness.ps1",
+          "sha256": "06b3db2cb0e5aa03212aee440e7e9ca871258901c9bddd85daf08fa9ee647106",
+          "reviewReason": "Explicit links and positive check evidence are required for automated proof. The documented review channels, task-local notes and report freshness rules remain applicable."
+        },
+        {
+          "path": ".llm-wiki/tools/Manage-LlmWikiAcceptanceMatrix.ps1",
+          "sha256": "7996027b285308d64af5a82d395d89a1f3f6fb0d904bb98064d1e28d8b032f03",
+          "reviewReason": "Explicit links and positive check evidence are required for automated proof. The documented review channels, task-local notes and report freshness rules remain applicable."
+        },
+        {
           "path": ".llm-wiki/tools/Manage-LlmWikiEvidence.ps1",
           "sha256": "688eab971329b575644c69f8230d43d6bcd5fbe0f4b622ff6221a6e22876d1b3",
           "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
         }
       ],
-      "reason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint.",
+      "reason": "Explicit links and positive check evidence are required for automated proof. The documented review channels, task-local notes and report freshness rules remain applicable.",
       "baseRef": "HEAD",
-      "gitHead": "a3d642dc28950544b0cd350d5441574e946cede2",
-      "reviewedAtUtc": "2026-12-01T21:21:49.3349802Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:28.7315172Z"
     },
     {
       "pageId": "workflow-requirement-intelligence",
@@ -1579,12 +1645,17 @@
           "path": ".github/workflows/ci-tests.yml",
           "sha256": "1c4b9bbf2d887a97fc61e289a8c6a43dfe231efd87c65450cbea3d1869441f59",
           "reviewReason": "Reviewed CI report publication against the two added deployment test commands: Wiki focused/full job aggregation, report timing, compatibility/dependency checks and optional governance provenance remain unchanged. The review-report page still describes the current workflow."
+        },
+        {
+          "path": ".llm-wiki/tools/Get-LlmWikiReleaseReadiness.ps1",
+          "sha256": "06b3db2cb0e5aa03212aee440e7e9ca871258901c9bddd85daf08fa9ee647106",
+          "reviewReason": "Explicit links and positive check evidence are required for automated proof. The documented review channels, task-local notes and report freshness rules remain applicable."
         }
       ],
-      "reason": "Reviewed CI report publication against the two added deployment test commands: Wiki focused/full job aggregation, report timing, compatibility/dependency checks and optional governance provenance remain unchanged. The review-report page still describes the current workflow.",
-      "baseRef": "origin/master",
-      "gitHead": "e3feac0227bbc86d3e6484322ba5914ae7e12213",
-      "reviewedAtUtc": "2026-12-09T22:42:42.2158661Z"
+      "reason": "Explicit links and positive check evidence are required for automated proof. The documented review channels, task-local notes and report freshness rules remain applicable.",
+      "baseRef": "HEAD",
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:29.0206794Z"
     },
     {
       "pageId": "workflow-risk-calibration",
@@ -1619,8 +1690,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "1c71145cc9114985248390e0db94a4cbe4dfdddee421c384d377e1c33a3b81c3",
-          "reviewReason": "The Development MCP now passes the repository root during evaluation and avoids a redundant refresh on an exact worktree fingerprint match. The regenerated runtime topology differs only in the source fingerprint. Its registrations, workers, clients, and operational guidance remain unchanged."
+          "sha256": "d5c9474dcf0dae8926e425b644168017fdd1b554255e5f355df98e0713d05034",
+          "reviewReason": "Only the input fingerprint changed. Deployment declarations, client and worker detection and the runtime review procedure are intact."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1628,10 +1699,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "The Development MCP now passes the repository root during evaluation and avoids a redundant refresh on an exact worktree fingerprint match. The regenerated runtime topology differs only in the source fingerprint. Its registrations, workers, clients, and operational guidance remain unchanged.",
+      "reason": "Only the input fingerprint changed. Deployment declarations, client and worker detection and the runtime review procedure are intact.",
       "baseRef": "HEAD",
-      "gitHead": "87f68eb3544c2a3d7badb2a4903383ec42a3fb4f",
-      "reviewedAtUtc": "2026-12-12T01:59:29.5002995Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:29.3665764Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1640,8 +1711,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "0ec607707d10c954f4f9caef60e2463ade779a18bad3bd2ff488971680c7bf5d",
-          "reviewReason": "A provider callback or notification over HTTP now includes webhook in search. No service or provider is selected by name. Security evidence still needs confirmation in the owning code and tests."
+          "sha256": "7f460e525ced3d1bc236766b8e589c3536a2dc3b9fd2d3cc865e57af38a25e27",
+          "reviewReason": "Bilingual aliases and graph-based test discovery retain the rule budget and notification selector. The retired AI repository selector has no current path or module alias. Review still distinguishes provider data from technical transactions and requires source confirmation."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1655,14 +1726,14 @@
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiSensitiveDataIndex.ps1",
-          "sha256": "386c895cf244a28567b11106622de79949d557175a6b6b597ed12bcaf239fd42",
-          "reviewReason": "The updated recall terms and atomic publication preserve the sensitive data and topology categories used for the independent review."
+          "sha256": "9f2b5435ac8b4c04a58b4287eafb454d8b431839984ff84cf56998f13f797162",
+          "reviewReason": "Bilingual aliases and graph-based test discovery retain the rule budget and notification selector. The retired AI repository selector has no current path or module alias. Review still distinguishes provider data from technical transactions and requires source confirmation."
         }
       ],
-      "reason": "A provider callback or notification over HTTP now includes webhook in search. No service or provider is selected by name. Security evidence still needs confirmation in the owning code and tests.",
+      "reason": "Bilingual aliases and graph-based test discovery retain the rule budget and notification selector. The retired AI repository selector has no current path or module alias. Review still distinguishes provider data from technical transactions and requires source confirmation.",
       "baseRef": "HEAD",
-      "gitHead": "4708211969be082d8b07f8f9c481f38383dc8a58",
-      "reviewedAtUtc": "2026-12-12T02:12:15.0714557Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T12:05:45.1905112Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -1755,14 +1826,14 @@
       "sources": [
         {
           "path": ".llm-wiki/wiki.ps1",
-          "sha256": "68b1dddaa57fc400a1eb4247f0b5a6e3dde5e5de987aca5f09f60257b185d594",
-          "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
+          "sha256": "15eb682a8de43f1b99f27abbedfeb9deb725ed08aca110e8fc68ee9cbbf337be",
+          "reviewReason": "Opt-in local command counters do not change dispatch receipts or health probes. Incremental graph retries still require a matching snapshot before success."
         }
       ],
-      "reason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint.",
+      "reason": "Opt-in local command counters do not change dispatch receipts or health probes. Incremental graph retries still require a matching snapshot before success.",
       "baseRef": "HEAD",
-      "gitHead": "a3d642dc28950544b0cd350d5441574e946cede2",
-      "reviewedAtUtc": "2026-12-01T21:21:50.2873915Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:30.2325284Z"
     },
     {
       "pageId": "workflow-task-scheduler",
@@ -1951,12 +2022,17 @@
           "path": ".llm-wiki/tools/LlmWikiEvidenceCommands.ps1",
           "sha256": "c32220d1dfb8416edb8191a229efb8c698f14c819611fd6efaac7bfc56e87041",
           "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiChangePolicy.ps1",
+          "sha256": "9d6a6e0d135d42c3dd5e8cd89f11c67cf52e1d7fc67524a39cc2261b40d502d6",
+          "reviewReason": "Policy and readiness use the same privacy inventory. Evidence still records canonical commands and distinct review obligations through the existing allowlist."
         }
       ],
-      "reason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance.",
+      "reason": "Policy and readiness use the same privacy inventory. Evidence still records canonical commands and distinct review obligations through the existing allowlist.",
       "baseRef": "HEAD",
-      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
-      "reviewedAtUtc": "2026-12-02T02:21:04.3166114Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:26.3743048Z"
     },
     {
       "pageId": "workflow.frontend-contract-review",
@@ -2043,19 +2119,19 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "13ee32f27292007856f6252163dbc0d126239cdf293d68501becee3ba5c7bc34",
-          "reviewReason": "The FTS count and suffix queries use existing SQLite indexes. New frontend resources follow the same graph writer, freshness and recovery protocol."
+          "sha256": "4ff5ea960fc602974ba334798212188aaf66c0fe0239096e02b52cf60348e520",
+          "reviewReason": "Opt-in local command counters do not change dispatch receipts or health probes. Incremental graph retries still require a matching snapshot before success."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
-          "sha256": "68b1dddaa57fc400a1eb4247f0b5a6e3dde5e5de987aca5f09f60257b185d594",
-          "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
+          "sha256": "15eb682a8de43f1b99f27abbedfeb9deb725ed08aca110e8fc68ee9cbbf337be",
+          "reviewReason": "Opt-in local command counters do not change dispatch receipts or health probes. Incremental graph retries still require a matching snapshot before success."
         }
       ],
-      "reason": "The FTS count and suffix queries use existing SQLite indexes. New frontend resources follow the same graph writer, freshness and recovery protocol.",
+      "reason": "Opt-in local command counters do not change dispatch receipts or health probes. Incremental graph retries still require a matching snapshot before success.",
       "baseRef": "HEAD",
-      "gitHead": "81dc3b2304e329c7a8c941a80d90b3cc2fecc1d7",
-      "reviewedAtUtc": "2026-12-12T00:12:32.2973956Z"
+      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
+      "reviewedAtUtc": "2026-12-12T11:46:29.9466161Z"
     }
   ]
 }

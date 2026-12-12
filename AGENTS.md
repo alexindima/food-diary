@@ -71,9 +71,12 @@ For project discovery, prefer the FoodDiary Development MCP tools when available
 change impact, `trace_backend_flow` for an exact backend flow, and `get_test_plan`
 for verification planning. Read `get_server_status` to establish runtime identity.
 For cross-module discovery, start with `get_development_context` and
-`navigationOnly: true` using a handler or contract name. Follow
-`moduleContracts.links` from the declaration to consumers and tests, check
-the reported gaps and confirm the intended path in source before planning.
+`navigationOnly: true`. Describe the symptom and the affected features, or
+use a known handler or contract. Follow `moduleContracts.links` from each
+declaration to consumers, jobs and tests. Check `consumerAreas`, counts,
+ambiguities and truncation. Narrow a second lookup to the relevant symbol
+or run `./.llm-wiki/wiki.ps1 contract-consumers -Query <symbol> -Format Json`.
+Confirm the call sites in source before using `plannedPath` for executable checks.
 Angular CLI, GitHub and Trello MCP are separate servers. If FoodDiary tools are
 absent or startup fails, run `node scripts/ai/development-mcp-diagnostics.mjs` once
 to check project configuration, handshake, tool inventory and server status.

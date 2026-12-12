@@ -12,7 +12,7 @@ import { findIdentityCandidates } from './code-graph-identity.mjs';
 import { createContextSourceReader, replaceContextSearchRecords, repairMissingContextMirrors } from './code-graph-context-projection.mjs';
 import { runGraphProcess } from './code-graph-process.mjs';
 import { ensureDotnetToolRuntime } from './code-graph-dotnet-runtime.mjs';
-import { collectGraphInputs, frontendResourceKind, frontendResourceTerms } from './code-graph-inputs.mjs';
+import { buildStableSnapshot, collectGraphInputs, frontendResourceKind, frontendResourceTerms } from './code-graph-inputs.mjs';
 import { discoverProjectOwnership, createProjectOwnershipResolver, inspectProjectionOwnership, inspectProjectionCompleteness } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
 import { createFrontendTraceSourceReader } from './code-graph-frontend-trace.mjs';
@@ -23,7 +23,7 @@ const defaultDatabasePath = resolve(repositoryRoot, '.artifacts/llm-wiki/code-gr
 const parserVersion = '15-named-import-function-consumers-v2';
 const contextSearchSchemaVersion = '10';
 const compiledIndexSchemaVersion = '4';
-const queryDocumentSchemaVersion = '9';
+const queryDocumentSchemaVersion = '10';
 const roslynProject = resolve(repositoryRoot, '.llm-wiki/tools/roslyn-extractor/LlmWiki.RoslynExtractor.csproj');
 const roslynDll = resolve(repositoryRoot, '.llm-wiki/tools/roslyn-extractor/bin/Release/net11.0/LlmWiki.RoslynExtractor.dll');
 const typescriptExtractor = resolve(repositoryRoot, '.llm-wiki/tools/typescript-extractor.mjs');
@@ -542,6 +542,19 @@ function openDatabaseForBuild(databasePath) {
 }
 
 function refreshQueryLayer(database) {
+  const hasContractTable = database.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'module_contract_edges'").get();
+  // Store the navigation keys alongside the full query documents, within
+  // the same writer transaction. Include every definition of ambiguous types.
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS module_contract_edges(
+      symbol TEXT NOT NULL, declaration TEXT, consumer TEXT NOT NULL,
+      is_test INTEGER NOT NULL, definition_count INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS ix_contract_symbol ON module_contract_edges(symbol);
+    CREATE INDEX IF NOT EXISTS ix_contract_declaration ON module_contract_edges(declaration);
+    CREATE INDEX IF NOT EXISTS ix_contract_consumer ON module_contract_edges(consumer) WHERE is_test = 0;
+  `);
+  const insertEdge = database.prepare('INSERT INTO module_contract_edges(symbol, declaration, consumer, is_test, definition_count) VALUES (?, ?, ?, ?, ?)');
   const sources = [
     ['modules', 'docs/architecture/backend-modules.json'],
     ['contracts', '.llm-wiki/generated/backend-contract-index.json'],
@@ -563,6 +576,7 @@ function refreshQueryLayer(database) {
     const absolutePath = resolve(repositoryRoot, sourcePath);
     const metadataKey = 'query_source:' + category;
     if (!existsSync(absolutePath)) {
+      if (category === 'contracts') database.exec('DELETE FROM module_contract_edges');
       const records = replaceCategory.run(category).changes;
       const hashes = database.prepare('DELETE FROM metadata WHERE key = ?').run(metadataKey).changes;
       if (records || hashes) refreshed += 1;
@@ -570,7 +584,8 @@ function refreshQueryLayer(database) {
     }
     const text = readFileSync(absolutePath, 'utf8');
     const contentHash = normalizedTextHash(text);
-    if (!schemaChanged && database.prepare('SELECT value FROM metadata WHERE key = ?').get(metadataKey)?.value === contentHash) continue;
+    if (!schemaChanged && (category !== 'contracts' || hasContractTable) &&
+        database.prepare('SELECT value FROM metadata WHERE key = ?').get(metadataKey)?.value === contentHash) continue;
     const document = JSON.parse(text);
     const records = [];
     if (category === 'modules') {
@@ -578,7 +593,20 @@ function refreshQueryLayer(database) {
     } else if (category === 'contracts') {
       let ordinal = 0;
       for (const value of document.contracts ?? []) records.push({ key: value.id ?? value.name ?? value.symbol ?? JSON.stringify(value), path: value.path ?? value.sourcePath ?? '', kind: 'contract', ordinal: ordinal++, value });
-      for (const value of document.consumerEdges ?? []) records.push({ key: `consumer:${value.contract ?? ''}:${value.consumerPath ?? ''}:${ordinal}`, path: value.consumerPath ?? '', kind: 'consumer', ordinal: ordinal++, value });
+      database.exec('DELETE FROM module_contract_edges');
+      for (const value of document.consumerEdges ?? []) {
+        records.push({ key: `consumer:${value.contract ?? ''}:${value.consumerPath ?? ''}:${ordinal}`, path: value.consumerPath ?? '', kind: 'consumer', ordinal: ordinal++, value });
+      }
+      // Handler examples support test navigation only. Publishing them as
+      // contract documents would turn private implementation edits into API changes.
+      const textOnly = new Set((document.textOnlyTestMentions ?? []).map(row => row.contract + ':' + row.consumerPath));
+      for (const value of [...(document.consumerEdges ?? []), ...(document.handlerTestEdges ?? [])]) {
+        if (value.isTest && textOnly.has(value.contract + ':' + value.consumerPath)) continue;
+        const definitions = value.definitionPaths ?? [];
+        for (const path of definitions.length ? definitions : [null]) {
+          insertEdge.run(value.contract, path, value.consumerPath, value.isTest ? 1 : 0, definitions.length);
+        }
+      }
     } else if (category === 'frontend-contracts') {
       let ordinal = 0;
       for (const value of document.components ?? []) records.push({ key: `component:${value.class ?? ''}:${value.path ?? ''}`, path: value.path ?? '', kind: 'component', ordinal: ordinal++, value });
@@ -1192,7 +1220,8 @@ async function build(database, force = false, skipTypeScript = false) {
     recordGraphPhase('finalSourceSnapshot', phaseStarted);
     phaseStarted = performance.now();
     if (completedChangeSet.fingerprint !== startingChangeSet.fingerprint) {
-      throw new Error('Worktree changed while the code graph was being refreshed; retry the build.');
+      throw Object.assign(new Error('WIKI_SNAPSHOT_CHANGED: Worktree changed while the code graph was being refreshed. Retry after edits settle.'),
+        { code: 'WIKI_SNAPSHOT_CHANGED', fingerprint: completedChangeSet.fingerprint });
     }
     database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)')
       .run('change_set_fingerprint', completedChangeSet.fingerprint);
@@ -2961,7 +2990,9 @@ try {
       database = opened.database;
       try {
         const completeBuild = async () => {
-          const buildResult = await build(database, options.force === 'true', options['skip-typescript'] === 'true');
+          const buildResult = await buildStableSnapshot(
+            () => build(database, options.force === 'true', options['skip-typescript'] === 'true'),
+            changeSetSnapshot, graphCancellation.signal);
           const ownershipStarted = performance.now();
           const ownership = inspectProjectionOwnership(database, discoverProjectOwnership(repositoryPaths()), true);
           recordGraphPhase('ownershipValidation', ownershipStarted);

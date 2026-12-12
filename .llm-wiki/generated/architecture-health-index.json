@@ -8,7 +8,7 @@
     "moduleCycleNodes": 0,
     "backendBusinessModules": 34,
     "moduleHotspotReviewCandidates": 4,
-    "ambiguousBackendContracts": 34,
+    "ambiguousBackendContracts": 35,
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 120,
     "routedStandaloneComponents": 76,
@@ -409,6 +409,25 @@
       "definitionPaths": [
         "FoodDiary.Telegram.Bot/Api/Generated/Model/CreateMealFromRecognitionHttpRequest.cs",
         "Modules/Meals/Presentation/Requests/CreateMealFromRecognitionHttpRequest.cs"
+      ],
+      "ambiguous": true,
+      "collisionClassification": "ambiguous"
+    },
+    {
+      "name": "DashboardLayoutHttpModel",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "class",
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "FoodDiary.Telegram.Bot/Api/Generated/Model/DashboardLayoutHttpModel.cs",
+        "Modules/Users/Presentation.Contracts/Models/DashboardLayoutHttpModel.cs"
       ],
       "ambiguous": true,
       "collisionClassification": "ambiguous"

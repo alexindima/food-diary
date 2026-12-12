@@ -10,6 +10,10 @@ tags:
   - ci
   - indexes
 sources:
+  - .llm-wiki/tools/Get-LlmWikiStaleDisposition.ps1
+  - .llm-wiki/tools/LlmWikiGeneratedArtifacts.ps1
+  - .llm-wiki/tools/LlmWikiCollections.ps1
+  - .llm-wiki/tools/Test-LlmWikiCriticalToolContracts.ps1
   - .llm-wiki/tools/Test-LlmWikiAuditSystem.ps1
   - .llm-wiki/tools/Test-LlmWikiProjectionSnapshot.cs
   - .llm-wiki/tools/wiki-system-audit.test.mjs

@@ -145,6 +145,93 @@ foreach ($line in $compactCommandLines) {
     if ($line.Trim().Split(' ')[1] -in $experimental) { throw "Experimental command leaked into daily help: $line" }
 }
 
+$developHelp = @(& $wikiPath develop -Help 6>&1) -join [Environment]::NewLine
+if ($developHelp -notmatch 'develop -Intent .+PlannedPath' -or $developHelp -notmatch 'baseline') {
+    throw 'Develop help must explain the required intent, planned paths and baseline capture.'
+}
+if (@($detailedCommandLines | Where-Object { $_ -notmatch ' -Help$' }).Count) {
+    throw 'A copyable catalog entry could run an action instead of displaying its help.'
+}
+$catalog = & $wikiPath help -Detailed -Format Json | ConvertFrom-Json
+if (@(Compare-Object $declaredCommands $catalog.commands.command).Count) {
+    throw 'The machine-readable catalog must include all registered commands exactly once.'
+}
+$parameterNames = @($ast.ParamBlock.Parameters.Name.VariablePath.UserPath)
+foreach ($entry in $catalog.commands) {
+    if (-not $entry.purpose -or -not $entry.routeLine -or $entry.purpose -match 'command-specific error') {
+        throw "Incomplete help for $($entry.command)."
+    }
+    foreach ($name in $entry.parameters) {
+        if ($name -notin $parameterNames) { throw "Unknown route parameter '$name' for $($entry.command)." }
+    }
+    if ($entry.tier -eq 'experimental' -and $entry.group -notin @('workflow','diagnostics','administration','frozen')) {
+        throw "Experimental command requires a lifecycle decision: $($entry.command)."
+    }
+    if ($entry.tier -eq 'core' -and $entry.usageKind -ne 'syntax') {
+        throw "Daily commands must supply action-specific syntax: $($entry.command)."
+    }
+    foreach ($match in [regex]::Matches($entry.usage, '(?:^|\s|\[)-([A-Za-z]+)')) {
+        $name = $match.Groups[1].Value
+        if ($name -in @('Intent','PlannedPath')) { $name = @{ Intent='Objective'; PlannedPath='ProposedPath' }[$name] }
+        # Invoke-WikiTool automatically forwards these when the target accepts them.
+        if ($name -notin $entry.parameters -and $name -notin @('Format','CompiledIndexSource')) {
+            throw "Unbound help parameter -$name for $($entry.command)."
+        }
+    }
+}
+$frozen = @($catalog.commands | Where-Object group -eq 'frozen')
+if ($frozen.Count -ne 57 -or 'task-cache-reuse' -notin $frozen.command -or 'task-dispatch-snapshot-prune' -notin $frozen.command) {
+    throw 'Review compatibility and observed demand before changing the frozen command set.'
+}
+$summary = & $wikiPath help -Tier experimental -Format Json | ConvertFrom-Json
+if ($summary.tier -ne 'experimental' -or $summary.groups.frozen -ne $frozen.Count -or
+    @($summary.examples | Where-Object { $_.Split(' ')[0] -in $frozen.command }).Count) {
+    throw 'Experimental help must disclose frozen compatibility routes without recommending them.'
+}
+$cacheHelp = & $wikiPath task-cache-reuse -Help -Format Json | ConvertFrom-Json
+if ($cacheHelp.group -ne 'frozen' -or 'CheckId' -notin $cacheHelp.parameters -or $cacheHelp.usage -notmatch '-DryRun') {
+    throw 'The cache compatibility route lost its check selector or safe preview.'
+}
+$repositoryRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+foreach ($tier in $registry.tiers) {
+    $examples = @($tier.helpEntries)
+    if ($tier.id -eq 'core') { $examples += @($tier.crossModuleExamples) }
+    foreach ($example in $examples) {
+        $syntax = [Management.Automation.Language.Parser]::ParseInput("wiki.ps1 $example", [ref]$tokens, [ref]$parseErrors)
+        $elements = $syntax.EndBlock.Statements[0].PipelineElements[0].CommandElements
+        $entry = $catalog.commands | Where-Object command -eq $elements[1].Value
+        if ($parseErrors.Count -or $syntax.EndBlock.Statements.Count -ne 1 -or
+            $syntax.EndBlock.Statements[0].PipelineElements.Count -ne 1 -or -not $entry -or $entry.tier -ne $tier.id) {
+            throw "Invalid help example: $example"
+        }
+        for ($index = 2; $index -lt $elements.Count; $index++) {
+            $element = $elements[$index]
+            if ($element -isnot [Management.Automation.Language.CommandParameterAst]) { continue }
+            $parameter = $element.ParameterName
+            if ($parameter -in @('Intent', 'PlannedPath')) { $parameter = @{ Intent='Objective'; PlannedPath='ProposedPath' }[$parameter] }
+            if ($parameter -ne 'Help' -and $parameter -notin $entry.parameters) { throw "Unbound -$parameter in '$example'." }
+            if ($parameter -in @('ChangedPath','ProposedPath') -and -not (Test-Path -LiteralPath (Join-Path $repositoryRoot $elements[$index + 1].Value))) {
+                throw "Help example uses a stale source path: $example"
+            }
+        }
+    }
+}
+
+. (Join-Path $PSScriptRoot 'LlmWikiSmokeSandbox.ps1')
+$usageRoot = New-LlmWikiSmokeFixtureDirectory -RepositoryRoot $repositoryRoot -Name 'usage'
+$writer = Join-Path $PSScriptRoot 'Write-LlmWikiCommandUsage.ps1'
+& $writer -UsageRoot $usageRoot -Command 'help' -Source operator
+if (@(Get-ChildItem $usageRoot).Count) { throw 'Counting help must never create usage records.' }
+1..8 | ForEach-Object -Parallel {
+    & $using:writer -UsageRoot $using:usageRoot -Command 'context-policy' -Source automation
+} -ThrottleLimit 4
+& $writer -UsageRoot $usageRoot -Command 'CONTEXT-POLICY' -Source operator
+$counts = Get-ChildItem $usageRoot -Filter '*.json' | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json }
+if (($counts.automation.'context-policy' | Measure-Object -Sum).Sum -ne 8 -or
+    ($counts.operator.'context-policy' | Measure-Object -Sum).Sum -ne 1) {
+    throw 'Concurrent experimental command counts were lost or attributed to the wrong source.'
+}
+
 $healthClause = $commandSwitches[0].Clauses | Where-Object { $_.Item1.Extent.Text -eq "'health'" } | Select-Object -First 1
 $fullVerificationClause = $commandSwitches[0].Clauses | Where-Object { $_.Item1.Extent.Text -eq "'verify-full'" } | Select-Object -First 1
 $fullVerificationTry = $fullVerificationClause.Item2.FindAll({

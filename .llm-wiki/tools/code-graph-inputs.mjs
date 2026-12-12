@@ -1,6 +1,21 @@
 import { createHash } from 'node:crypto';
 import { stat, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+
+// The caller holds the writer lock. A retry starts a new transaction and
+// validates its own complete snapshot, never the prior build's output.
+export async function buildStableSnapshot(build, snapshot, signal) {
+  try {
+    return await build();
+  } catch (error) {
+    if (error.code !== 'WIKI_SNAPSHOT_CHANGED' || error.rollbackError || !error.fingerprint) throw error;
+    await delay(200, undefined, { signal });
+    if (snapshot().fingerprint !== error.fingerprint) throw error;
+    signal.throwIfAborted();
+    return await build();
+  }
+}
 
 export function frontendResourceKind(path) {
   if (!path.startsWith('FoodDiary.Web.Client/')) return null;

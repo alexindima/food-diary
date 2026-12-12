@@ -83,8 +83,12 @@ public sealed class SqliteWikiContextSearch : IWikiContextSearch, IWikiFlowScope
             .Where(path => string.Equals(SqliteFlowScopeReader.Stage(path), "tests", StringComparison.Ordinal))];
         string[] pool = [.. seedPaths.Concat(backendPaths).Concat(focusedFrontend).Concat(relatedPaths).Concat(testPaths)
             .Distinct(StringComparer.OrdinalIgnoreCase)];
-        List<string> selected = [.. seedPaths.Where(path => !path.Contains("/generated/", StringComparison.OrdinalIgnoreCase) &&
-            !path.Contains("/fooddiary-admin/", StringComparison.OrdinalIgnoreCase)).Take(3)];
+        bool asksForAdmin = queryTerms.Contains("admin", StringComparer.OrdinalIgnoreCase);
+        bool asksForGenerated = queryTerms.Any(term => term is "sdk" or "generated");
+        bool IsPrimary(string path) =>
+            (asksForGenerated || !path.Contains("/generated/", StringComparison.OrdinalIgnoreCase)) &&
+            (asksForAdmin || !path.Contains("/fooddiary-admin/", StringComparison.OrdinalIgnoreCase));
+        List<string> selected = [.. seedPaths.Where(IsPrimary).Take(3)];
         string[] expectedStages = includeTests
             ? ["frontend", "endpoint", "handler", "service", "infrastructure", "tests"]
             : ["frontend", "endpoint", "handler", "infrastructure"];
@@ -98,14 +102,18 @@ public sealed class SqliteWikiContextSearch : IWikiContextSearch, IWikiFlowScope
         }
         foreach (string stage in expectedStages) {
             if (selected.Any(path => string.Equals(SqliteFlowScopeReader.Stage(path), stage, StringComparison.Ordinal))) { continue; }
-            string? path = (string.Equals(stage, "tests", StringComparison.Ordinal) ? testPaths : pool).FirstOrDefault(path => string.Equals(SqliteFlowScopeReader.Stage(path), stage, StringComparison.Ordinal));
+            IEnumerable<string> stagePaths = (stage is "tests" ? testPaths : pool)
+                .Where(path => string.Equals(SqliteFlowScopeReader.Stage(path), stage, StringComparison.Ordinal));
+            string? path = stagePaths.FirstOrDefault(IsPrimary) ?? stagePaths.FirstOrDefault();
             if (path is not null) { selected.Add(path); }
         }
         // Detailed multi-stage requests get room for intermediate commands and
         // workers; ordinary client/server navigation retains its ten-path budget.
         int limit = includeTests || requestsWorker ? 12 : 10;
-        string[] paths = [.. selected.Concat(backendPaths.Take(6)).Concat(relatedPaths.Where(path => SqliteFlowScopeReader.Stage(path) is "handler" or "service").Take(5))
-            .Concat(focusedFrontend.Take(3)).Concat(seedPaths).Concat(relatedPaths)
+        IEnumerable<string> remaining = backendPaths.Take(6)
+            .Concat(relatedPaths.Where(path => SqliteFlowScopeReader.Stage(path) is "handler" or "service").Take(5))
+            .Concat(focusedFrontend.Take(3)).Concat(seedPaths).Concat(relatedPaths);
+        string[] paths = [.. selected.Concat(remaining.OrderByDescending(IsPrimary))
             .Distinct(StringComparer.OrdinalIgnoreCase).Take(limit)];
         DevelopmentFlowLink[] evidence = [.. graph.Links.Where(link => paths.Contains(link.TargetPath, StringComparer.OrdinalIgnoreCase))];
         return new DevelopmentFlowScope(Ready: true, paths, evidence,

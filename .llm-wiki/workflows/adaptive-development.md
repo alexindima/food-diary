@@ -11,6 +11,8 @@ tags:
   - design
   - handoff
 sources:
+  - .llm-wiki/tools/Get-LlmWikiUiContinuation.ps1
+  - .llm-wiki/tools/LlmWikiResearchPrimitives.ps1
   - docs/ai/AI_WORKFLOW.md
   - docs/ai/AI_DEVELOPMENT.md
   - .llm-wiki/tools/LlmWikiGitHistory.ps1

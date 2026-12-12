@@ -5,6 +5,8 @@ status: current
 title: Promote repeated task learnings under review
 summary: Aggregate retrospective hypotheses across independent tasks and require evidence-backed human decisions before they become durable guidance or calibration inputs.
 sources:
+  - .llm-wiki/tools/Format-LlmWikiLearningExperimentResult.ps1
+  - .llm-wiki/tools/Format-LlmWikiLearningResults.ps1
   - .llm-wiki/tools/Manage-LlmWikiLearningPromotion.ps1
   - .llm-wiki/tools/Manage-LlmWikiLearningExperiment.ps1
   - .llm-wiki/tools/Manage-LlmWikiLearningHealth.ps1

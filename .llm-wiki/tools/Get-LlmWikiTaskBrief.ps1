@@ -72,14 +72,16 @@ if ($cacheEligible) {
 $common = @{ BaseRef = $BaseRef; Format = 'Json' }
 if ($PSBoundParameters.ContainsKey('HeadRef')) { $common.HeadRef = $HeadRef }
 $effectivePaths = @(
-    @($ChangedPath) + @($ProposedPath) |
+    $(if ($null -ne $DiffInput) { $DiffInput.changedPaths } else { @($ChangedPath) + @($ProposedPath) }) |
         Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
         Sort-Object -Unique
 )
 $callerPathCount = $effectivePaths.Count
 $proposedPathCount = @($ProposedPath | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) }).Count
 $workspaceHead = Test-LlmWikiWorkspaceHeadRef $HeadRef
-$useIntentScope = $workspaceHead -and $callerPathCount -eq 0
+# A composed packet already selected its Git scope, including a possible empty
+# diff. Intent inference here would cap the risk of that same diff on refresh.
+$useIntentScope = $null -eq $DiffInput -and $workspaceHead -and $callerPathCount -eq 0
 $inferredPaths = @()
 $intentCompiledResult = $null
 $intentIndexDiagnostics = $null
@@ -222,7 +224,7 @@ if ($useIntentScope -and $identitySessionIntent) {
     $effectivePaths = @($identitySessionGroundingPaths)
     $inferredPaths = @($identitySessionGroundingPaths)
 }
-if ($effectivePaths.Count -gt 0) {
+if ($effectivePaths.Count -gt 0 -or $null -ne $DiffInput) {
     $common.ChangedPath = $effectivePaths
 } elseif ($workspaceHead -and -not [string]::IsNullOrWhiteSpace($Intent)) {
     # Intent-first planning must not silently absorb an unrelated dirty worktree.

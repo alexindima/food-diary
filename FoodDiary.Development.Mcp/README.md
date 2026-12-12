@@ -77,14 +77,29 @@ the checkout produces `invalid_repository_path`.
   bounds an unscoped plan to that source. Alternative lexical matches stay
   visible in `expandedScopePaths`. Explicit paths and flow requests retain
   their own scope.
-  For module sources, inspect `moduleContracts.links` for declaration owners,
-  consumers from other modules and related test files. For example, follow
+  Start with a symptom and the affected features. For a general question,
+  up to four eligible code candidates seed the contract lookup independently
+  of client and documentation hits. For exact files, inspect
+  `exactFileNameMatch` when present. A false value describes the ranked
+  candidates only. Inspect `moduleContracts.links` for declaration owners,
+  consumers from other modules, jobs, read models and tests. For example, follow
   `IRecentItemUsageRecorder` from RecentItems to the CreateMeal and UpdateMeal
   handlers in Meals. Verify each link before adding paths to a plan. The reader
   checks the contract index hash and snapshot, reports ambiguous definitions
-  and limits results to six contracts with four consumers and two tests each.
+  and returns up to six of `matchingContracts`. Each link samples up to four
+  consumer paths across distinct areas, twelve `consumerAreas`, two direct
+  test references and two `handlerTestPaths` for consuming handlers.
+  Compare `consumerCount`, `consumerAreaCount`, `testCount` and
+  `handlerTestCount` before assuming a list is complete. These static
+  references are examples. Inspect the test behavior before claiming coverage.
   Check `truncated` and use `./.llm-wiki/wiki.ps1 contract-consumers -Query IRecentItemUsageRecorder`
   for a wider list.
+  The Node writer indexes the navigation keys in `module_contract_edges`
+  in the same transaction as the source documents. After a snapshot conflict,
+  the writer can retry once after rollback if the new fingerprint has settled.
+  A repeat conflict still fails. Use `runtimeGuidance` and `indexGuidance`
+  in server status to distinguish running code, generated content and full
+  verification. SQLite freshness is checked on each lookup.
   An explicit file bounds `planningScopePaths` and selects the ordinary planner
   with executable commands. Workspace files such as `Dockerfile` and `.slnx`
   use their file identity. An explicit directory bounds planning to the directory

@@ -22,7 +22,7 @@
     "controllers": 118,
     "endpoints": 398,
     "agentGuides": 298,
-    "documentationPages": 255
+    "documentationPages": 256
   },
   "dotnet": {
     "projects": [
@@ -18454,6 +18454,7 @@
       "docs/ai/STATISTICS_MODULE_EXTRACTION_WIKI_REPORT.md",
       "docs/ai/WEARABLES_WIKI_EVIDENCE_REPORT.md",
       "docs/ai/WEEKLY_CHECKIN_EXTRACTION_WIKI_EVALUATION.md",
+      "docs/ai/WIKI_COMMANDS.md",
       "docs/ai/admin-module-extraction-wiki-findings.md",
       "docs/ai/admin-ownership-inventory.md",
       "docs/ai/admin-products-integration.md",

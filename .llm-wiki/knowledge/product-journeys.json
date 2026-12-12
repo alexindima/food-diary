@@ -26,7 +26,7 @@
       "id": "FD-AI-PHOTO",
       "title": "Food photo upload and AI analysis",
       "aliases": ["food photo", "image analysis", "openai", "ai photo", "recognition", "annotation", "распознавание еды", "распознать еду", "анализ фото еды", "распознавание по фото", "распознать блюдо"],
-      "pathPatterns": ["AnalyzeFoodImage", "OpenAi", "AiPhoto", "ai-photo", "FoodImage", "Images", "image-analysis"],
+      "pathPatterns": ["AnalyzeFoodImage", "OpenAi", "AiPhoto", "ai-photo", "FoodImage", "ImageUpload", "image-upload", "image-analysis", "Modules/Images/.*/(ConfirmUpload|GetUploadUrl)/"],
       "risk": "critical",
       "scenarios": ["upload-photo", "provider-analysis", "structured-result", "annotation-overlay", "provider-failure", "unsupported-image"],
       "requiredReviewAreas": ["privacy", "provider-boundary", "security", "responsive-ui"],
@@ -35,7 +35,7 @@
     {
       "id": "FD-MEAL",
       "title": "Meal and meal tracking",
-      "aliases": ["meal", "food diary", "dashboard", "nutrition", "приём пищи", "приёма пищи", "приёмы пищи", "дневник питания", "план питания"],
+      "aliases": ["meal", "food diary", "dashboard", "nutrition", "приём пищи", "приёма пищи", "приёмы пищи", "дневник питания", "план питания", "завтрак", "обед", "ужин", "перекус"],
       "pathPatterns": ["Meal", "Dashboard", "Nutrition"],
       "risk": "feature",
       "scenarios": ["create-meal", "edit-meal", "delete-meal", "daily-summary", "nutrition-totals"],
@@ -45,8 +45,8 @@
     {
       "id": "FD-WEIGHT",
       "title": "Weight entries, goal lifecycle, and progress history",
-      "aliases": ["weight", "weight history", "weight goal", "body weight", "progress chart", "вес", "цель веса"],
-      "pathPatterns": ["WeightHistory", "WeightGoal", "weight-history", "weight-goal", "weight-summary", "weight-trend"],
+      "aliases": ["weight", "weight history", "weight goal", "body weight", "progress chart", "вес", "цель веса", "история веса", "историю веса", "истории веса", "запись веса", "взвешивание"],
+      "pathPatterns": ["WeightHistory", "WeightGoal", "WeightEntr", "weight-history", "weight-goal", "weight-summary", "weight-trend"],
       "risk": "feature",
       "scenarios": ["weight-entry-today-date-label", "weight-goal-first-create", "weight-goal-replace", "weight-goal-cancel", "weight-goal-history", "weight-goal-gain-direction", "weight-goal-chart-range-independence"],
       "requiredReviewAreas": ["domain-invariants", "api-compatibility", "migration-safety", "localization", "responsive-ui"],
@@ -55,7 +55,7 @@
     {
       "id": "FD-CYCLE",
       "title": "Menstrual cycle tracking, prediction, and history",
-      "aliases": ["cycle", "cycle tracking", "menstrual", "period", "period history", "prediction", "цикл", "менструация"],
+      "aliases": ["cycle", "cycle tracking", "menstrual", "period", "period history", "prediction", "цикл", "цикла", "цикле", "менструация", "менструации"],
       "pathPatterns": ["Cycle", "Menstrual", "PeriodStart", "cycle-tracking", "cycle-history", "cycle-prediction"],
       "risk": "feature",
       "scenarios": ["confirm-period-start", "edit-period-boundaries", "view-cycle-history", "recalculate-prediction", "reject-overlapping-period", "preserve-private-health-data"],
@@ -75,8 +75,8 @@
     {
       "id": "FD-BILLING",
       "title": "Subscription, billing, and payment lifecycle",
-      "aliases": ["billing", "subscription", "payment", "stripe", "paddle", "paid plan", "pricing plan", "checkout", "billing webhook", "webhook idempotency", "duplicate payment", "provider replay", "подписка", "подписки", "подписку", "оплата подписки", "тарифный план", "повторный платёж"],
-      "pathPatterns": ["Billing", "Subscription", "Payment", "Stripe", "Paddle", "Checkout"],
+      "aliases": ["billing", "subscription", "payment", "stripe", "paddle", "paid plan", "pricing plan", "checkout", "billing webhook", "webhook idempotency", "duplicate payment", "provider replay", "подписка", "подписки", "подписку", "оплата", "оплату", "оплаты", "тарифный план", "повторный платёж", "двойное списание", "списали дважды"],
+      "pathPatterns": ["Billing", "(?<!WebPush)Subscription", "Payment", "Stripe", "Paddle", "Checkout"],
       "risk": "critical",
       "scenarios": ["start-checkout", "payment-callback", "activate-subscription", "renewal", "cancellation", "failed-payment", "idempotent-webhook"],
       "requiredReviewAreas": ["security", "financial-data", "webhook", "rollout"],
@@ -85,12 +85,72 @@
     {
       "id": "FD-MAIL",
       "title": "Transactional email delivery",
-      "aliases": ["email", "mail", "outbox", "template", "notification", "письмо", "письма", "отправка почты", "уведомление", "уведомления"],
-      "pathPatterns": ["Email", "MailRelay", "MailInbox", "Outbox", "Template"],
+      "aliases": ["email", "mail", "e-mail", "письмо", "письма", "письме", "писем", "отправка почты", "электронная почта"],
+      "pathPatterns": ["Email", "MailRelay", "MailInbox", "MailOutbox", "MailTemplate"],
       "risk": "critical",
       "scenarios": ["compose-template", "enqueue-message", "background-delivery", "provider-failure", "retry", "test-email"],
       "requiredReviewAreas": ["privacy", "delivery", "background-jobs", "operability"],
       "evidenceHints": ["sender tests", "outbox tests", "job tests", "delivery observability"]
+    },
+    {
+      "id": "FD-FASTING",
+      "title": "Fasting timers, schedule and reminders",
+      "aliases": ["fasting", "голодание", "голодания", "голодании", "голоданию", "голоданием", "пищевое окно"],
+      "pathPatterns": ["Fasting"],
+      "risk": "feature",
+      "scenarios": ["start-fasting", "extend-active-fasting", "end-fasting", "skip-cyclic-day", "send-fasting-notifications"],
+      "requiredReviewAreas": ["domain-invariants", "privacy", "background-jobs", "localization"],
+      "evidenceHints": ["ExtendActiveFastingCommandHandler", "FastingNotificationJob -> SendFastingNotificationsCommandHandler", "fasting schedule and time zone tests"]
+    },
+    {
+      "id": "FD-HYDRATION",
+      "title": "Water intake and daily totals",
+      "aliases": ["hydration", "water intake", "drink water", "вода", "воду", "воды", "гидратация", "гидратации", "водный баланс"],
+      "pathPatterns": ["Hydration", "water-intake"],
+      "risk": "feature",
+      "scenarios": ["add-water", "edit-water", "delete-water", "recalculate-daily-total"],
+      "requiredReviewAreas": ["domain-invariants", "privacy", "localization"],
+      "evidenceHints": ["HydrationEntriesController", "DeleteHydrationEntryCommandHandler", "ReadHydrationDailyTotalQueryHandler", "dashboard totals tests"]
+    },
+    {
+      "id": "FD-NOTIFICATIONS",
+      "title": "Notifications, reminders and Web Push delivery",
+      "aliases": ["notification", "notifications", "reminder", "reminders", "web push", "webpush", "уведомление", "уведомления", "уведомлений", "напоминание", "напоминания", "напоминаний", "пуш"],
+      "pathPatterns": ["Modules/Notifications/", "WebPush", "web-push", "FastingNotification", "ReminderJob", "NotificationHub", "NotificationCleanupJob"],
+      "risk": "feature",
+      "scenarios": ["schedule-reminder", "select-delivery-channel", "deliver-web-push", "retry-delivery", "read-notification"],
+      "requiredReviewAreas": ["privacy", "delivery", "background-jobs", "operability"],
+      "evidenceHints": ["IUserNotificationProfileService", "NotificationHub", "NotificationWebPushOutboxJob -> INotificationWebPushOutboxProcessor", "verify that a scheduler exists for this reminder"]
+    },
+    {
+      "id": "FD-ACHIEVEMENTS",
+      "title": "Achievement evaluation and reconciliation",
+      "aliases": ["achievements", "achievement", "gamification", "достижение", "достижения", "достижений"],
+      "pathPatterns": ["AchievementEvaluation", "ReconcileAchievements", "AchievementDefinition"],
+      "risk": "feature",
+      "scenarios": ["enqueue-evaluation", "evaluate-achievements", "reconcile-achievements"],
+      "requiredReviewAreas": ["domain-invariants", "background-jobs", "operability"],
+      "evidenceHints": ["IAchievementEvaluationOutbox", "AchievementEvaluationOutboxJob -> AchievementEvaluationOutboxProcessor", "ReconcileAchievementsCommandHandler"]
+    },
+    {
+      "id": "FD-IMAGE-CLEANUP",
+      "title": "Image deletion and orphan cleanup",
+      "aliases": ["delete image", "image deletion", "orphan images", "удаление изображения", "удалить изображение", "удалить фото", "очистка изображений"],
+      "pathPatterns": ["ImageObjectDeletion", "DeleteImageAsset", "ProcessOwnedImageDeletions", "CleanupOrphanImages"],
+      "risk": "feature",
+      "scenarios": ["delete-image", "queue-object-deletion", "process-deletion", "cleanup-orphans"],
+      "requiredReviewAreas": ["privacy", "provider-boundary", "background-jobs"],
+      "evidenceHints": ["DeleteImageAssetCommandHandler", "ImageObjectDeletionOutboxJob -> ImageObjectDeletionOutboxProcessor", "CleanupOrphanImagesCommandHandler"]
+    },
+    {
+      "id": "FD-RECENT",
+      "title": "Recent products and recipes after a meal change",
+      "aliases": ["recent items", "recent products", "recent recipes", "недавние продукты", "недавние рецепты", "IRecentItemUsageRecorder"],
+      "pathPatterns": ["RecentItems", "RecentItemUsageRecorder", "recent-items"],
+      "risk": "feature",
+      "scenarios": ["record-meal-usage", "read-recent-products", "read-recent-recipes"],
+      "requiredReviewAreas": ["domain-invariants", "privacy"],
+      "evidenceHints": ["Meals callers of IRecentItemUsageRecorder", "PostCommitRecentItemUsageRecorder", "ReadRecentProductsQueryHandler", "ReadRecentRecipesQueryHandler"]
     },
     {
       "id": "FD-TELEGRAM",

@@ -9,6 +9,7 @@ tags:
   - ownership
   - impact
 sources:
+  - .llm-wiki/tools/Find-LlmWikiIntentOwnership.ps1
   - docs/architecture/module-dependencies.json
   - .llm-wiki/tools/Get-LlmWikiOwnershipImpact.ps1
 ---
@@ -17,6 +18,10 @@ sources:
 
 Ownership analysis accepts the compiled diff used by a change packet, avoiding
 duplicate module and guide discovery.
+
+Before selecting files, use `ownership -Query '<intent>'` to find candidate
+owners. This mode can abstain and leaves downstream modules empty. Confirm
+the entry point in source and pass `-ChangedPath` to assess dependent modules.
 
 Run before a cross-module change or review:
 

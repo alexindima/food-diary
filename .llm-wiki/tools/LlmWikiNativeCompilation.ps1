@@ -51,7 +51,18 @@ function Get-LlmWikiCompiledToolType {
         $temporaryReceipt = "$temporary.json"
         try {
             Write-Verbose "Native tool ${ClassName}: compiling; elapsedMs=$([Math]::Round($nativeTimer.Elapsed.TotalMilliseconds,2))"
-            Add-Type -TypeDefinition $source.Replace('namespace LlmWiki.TestDiscovery {', "namespace $namespace {") -OutputAssembly $temporary -ErrorAction Stop
+            $compilerArguments = @{}
+            if ($SourceFile -eq 'LlmWikiTestSourceScanner.cs') {
+                # Use the parser shipped with this pwsh, including on an offline checkout.
+                # The bundled compiler may target an older System.Runtime than the host.
+                $compilerArguments.CompilerOptions = '/nowarn:1701'
+                $compilerArguments.ReferencedAssemblies = @(
+                    (Get-ChildItem -LiteralPath (Join-Path $PSHOME 'ref') -Filter '*.dll').FullName
+                    [Microsoft.CodeAnalysis.SyntaxTree].Assembly.Location
+                    [Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree].Assembly.Location
+                )
+            }
+            Add-Type -TypeDefinition $source.Replace('namespace LlmWiki.TestDiscovery {', "namespace $namespace {") -OutputAssembly $temporary -ErrorAction Stop @compilerArguments
             Write-Verbose "Native tool ${ClassName}: compilation complete; elapsedMs=$([Math]::Round($nativeTimer.Elapsed.TotalMilliseconds,2))"
             $bytes = [IO.File]::ReadAllBytes($temporary)
             $sha = [Security.Cryptography.SHA256]::Create()

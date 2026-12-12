@@ -3,11 +3,17 @@ id: workflow.evals
 kind: workflow
 status: current
 sources:
+  - .llm-wiki/tools/Complete-LlmWikiUnseenContextCorpus.ps1
+  - .llm-wiki/tools/New-LlmWikiUnseenContextCorpus.ps1
+  - .llm-wiki/tools/Measure-LlmWikiContextLatency.ps1
+  - .llm-wiki/tools/Measure-LlmWikiContextConcurrency.ps1
+  - .llm-wiki/tools/Write-LlmWikiContextEvaluationSnapshot.ps1
   - .llm-wiki/evals/behavioral-instructions.json
   - .llm-wiki/tools/Invoke-LlmWikiBehavioralEvaluation.ps1
   - .llm-wiki/evals/context-search-conversational.json
   - .llm-wiki/evals/context-search-conversational-paraphrases.json
   - .llm-wiki/evals/development-context-cross-layer.json
+  - .llm-wiki/evals/development-context-cross-module.json
   - .llm-wiki/evals/development-context-flow-coverage.json
   - .llm-wiki/evals/development-context-historical.json
   - .llm-wiki/evals/development-context-symptoms.json
@@ -24,6 +30,14 @@ sources:
 ---
 
 # AI Development Evals
+
+Run `./.llm-wiki/tools/Test-LlmWikiDevelopmentContextEvaluation.ps1` to
+evaluate all development-context corpora against the current .NET reader.
+The cross-module set checks that one link contains the specified declaration
+and all expected consumers. A file in an unrelated candidate list cannot
+satisfy that condition. Use the symptom and cross-layer sets to check the
+rank and final scope independently. Treat the source-informed examples as
+regression tests. Keep separate paraphrases for exploratory assessment.
 
 Behavioral instruction evaluation is an explicit, separate mode:
 

@@ -100,14 +100,16 @@
         "test-plan -Intent 'Check usage recording after a meal change' -PlannedPath Modules/RecentItems/Contracts/Common/IRecentItemUsageRecorder.cs"
       ],
       "helpEntries": [
-        "context -Query '<question or exact file>' -Compact -Format Json",
-        "trace -Query '<handler, route, or component>'",
-        "research|test-plan -Intent '<task>' [-PlannedPath <path[]>]",
-        "develop|start -Intent '<task>' [-PlannedPath <path[]>]",
-        "next|status [-WorkspacePath <task>]",
-        "health -QualityArea Wiki; repair-verify",
-        "verify-fast|verify|completion",
-        "handoff [-WorkspacePath <task>]"
+        "context -Query IRecentItemUsageRecorder -Compact -Format Json",
+        "trace -Query CreateMealCommandHandler",
+        "journeys -Query 'Показать прогноз цикла' -Format Json",
+        "research -Help",
+        "develop -Help",
+        "start -Help",
+        "next -Help",
+        "health -QualityArea Wiki",
+        "verify -Help",
+        "handoff -Help"
       ]
     },
     {
@@ -196,11 +198,17 @@
         "verification-list",
         "verification-record"
       ],
-      "helpEntries": []
+      "helpEntries": [
+        "task-start -Help",
+        "phase-next -Help",
+        "evidence-run -Help",
+        "delivery-validate -Help",
+        "task-finish -Help"
+      ]
     },
     {
       "id": "experimental",
-      "description": "Advanced orchestration, learning, routing, and context optimization; compatibility is preserved but adoption must be measured.",
+      "description": "Optional retrieval diagnostics, workflow internals, administration and frozen compatibility routes.",
       "commands": [
         "context-concurrency",
         "context-drift",
@@ -405,7 +413,70 @@
         "verification-telemetry-verify",
         "verification-telemetry-archive"
       ],
-      "helpEntries": []
+      "helpEntries": [
+        "context-explain -Query IRecentItemUsageRecorder -Format Json",
+        "context-policy -Help",
+        "context-latency -Help",
+        "task-context-show -Help",
+        "task-dispatch-metrics -Help"
+      ],
+      "families": {
+        "diagnostics": {
+          "Get-LlmWikiContextExplanation.ps1": "Explain why a source was ranked for a query.",
+          "Measure-LlmWikiContextLatency.ps1": "Measure retrieval latency against a query corpus.",
+          "Measure-LlmWikiContextConcurrency.ps1": "Exercise retrieval under parallel queries.",
+          "Get-LlmWikiConcurrentDrift.ps1": "Inspect context drift during concurrent work.",
+          "Test-LlmWikiContextRankingPolicy.ps1": "Validate the ranking policy.",
+          "New-LlmWikiUnseenContextCorpus.ps1": "Create a draft holdout corpus for independent review.",
+          "Complete-LlmWikiUnseenContextCorpus.ps1": "Freeze a reviewed holdout corpus."
+        },
+        "workflow": {
+          "Manage-LlmWikiModelRouting.ps1": "Choose and verify a model for a task.",
+          "Manage-LlmWikiModelRoutingOutcome.ps1": "Record and inspect outcomes of model choices.",
+          "Manage-LlmWikiInstructionOutcome.ps1": "Track instruction outcomes and improvement candidates.",
+          "Manage-LlmWikiContextBundle.ps1": "Prepare, compare or inspect a bounded task context.",
+          "Manage-LlmWikiContextBudget.ps1": "Check the task context against its size budget.",
+          "Manage-LlmWikiContextBenchmark.ps1": "Compare task context against benchmark metrics.",
+          "Manage-LlmWikiContextSecurity.ps1": "Evaluate sensitive content in a task context.",
+          "Manage-LlmWikiRepairLoop.ps1": "Track repair attempts after a failed check.",
+          "Manage-LlmWikiFailurePrediction.ps1": "Estimate failure risk for verification planning.",
+          "Manage-LlmWikiVerificationCost.ps1": "Estimate verification cost from previous runs.",
+          "Manage-LlmWikiConfidenceLedger.ps1": "Track supporting evidence for confidence in a change.",
+          "Manage-LlmWikiRetrospective.ps1": "Compare planned work with its outcome and checks.",
+          "Manage-LlmWikiLearningPromotion.ps1": "Review, apply or roll back proposed Wiki improvements.",
+          "Manage-LlmWikiVerificationTelemetry.ps1": "Inspect or archive verification telemetry.",
+          "Manage-LlmWikiContextFeedback.ps1": "Track which context helped a task.",
+          "Manage-LlmWikiQualityAdjustment.ps1": "Track adjustments used to calibrate quality assessments.",
+          "Manage-LlmWikiTaskSimilarity.ps1": "Find related tasks and check reusable evidence.",
+          "Manage-LlmWikiEvalPromotion.ps1": "Review, apply or roll back evaluation cases."
+        },
+        "administration": {
+          "Get-LlmWikiAgentFleetCoverage.ps1": "Inspect task coverage by available agents.",
+          "Get-LlmWikiDispatchMetrics.ps1": "Inspect assignment and completion metrics.",
+          "Get-LlmWikiTaskSchedule.ps1": "List runnable work under concurrency limits.",
+          "Manage-LlmWikiAgentRegistry.ps1": "Manage agent registration, availability and quarantine.",
+          "Manage-LlmWikiDispatchWatchdog.ps1": "Review stalled task dispatches and watchdog history.",
+          "Manage-LlmWikiOrchestrationCycle.ps1": "Run an orchestration cycle or inspect its records.",
+          "Manage-LlmWikiSchedulePlan.ps1": "Create, inspect or claim a scheduling plan.",
+          "Manage-LlmWikiTaskDecomposition.ps1": "Split workspace tasks into smaller assignments.",
+          "Manage-LlmWikiTaskDispatch.ps1": "Track an assignment from dispatch to completion or failure.",
+          "Manage-LlmWikiTaskLease.ps1": "Manage time-limited ownership of tasks.",
+          "Manage-LlmWikiWorkspaceCircuit.ps1": "Inspect or change the workspace circuit breaker.",
+          "Test-LlmWikiOrchestrationLineage.ps1": "Audit the lineage of orchestration decisions."
+        },
+        "frozen": {
+          "Manage-LlmWikiInstructionExperiment.ps1": "Review legacy experiments with alternative instructions.",
+          "Manage-LlmWikiContextExperiment.ps1": "Compare context strategies for a workspace experiment.",
+          "Manage-LlmWikiContextStrategy.ps1": "Review, apply or roll back a context strategy.",
+          "Manage-LlmWikiContextOutcome.ps1": "Inspect outcomes of context selection strategies.",
+          "Manage-LlmWikiRepairLearning.ps1": "Review proposed lessons from repairs.",
+          "Manage-LlmWikiLearningExperiment.ps1": "Inspect or operate shadow and canary experiments.",
+          "Manage-LlmWikiLearningHealth.ps1": "Review health and waivers for prior learning changes.",
+          "Manage-LlmWikiMemory.ps1": "Inspect or update the legacy task memory registry.",
+          "Manage-LlmWikiDispatchMetricsSnapshot.ps1": "Compare or maintain historical dispatch snapshots. For current metrics use task-dispatch-metrics.",
+          "Manage-LlmWikiEvidenceCache.ps1": "Locate or reuse previous verification evidence. Prefer current workspace checks with evidence-run."
+        }
+      }
     }
   ]
 }

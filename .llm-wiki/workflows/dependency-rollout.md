@@ -9,6 +9,7 @@ tags:
   - dependencies
   - deployment
 sources:
+  - .llm-wiki/tools/LlmWikiDependencyManifest.ps1
   - .llm-wiki/tools/Get-LlmWikiDependencyChanges.ps1
   - .llm-wiki/tools/Test-LlmWikiDependencyManifest.ps1
   - .llm-wiki/tools/Get-LlmWikiRolloutPlan.ps1

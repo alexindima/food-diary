@@ -3,6 +3,8 @@ id: workflow.change-policy
 kind: workflow
 status: current
 sources:
+  - .llm-wiki/tools/Test-LlmWikiModulePersistencePolicy.ps1
+  - .llm-wiki/generated/sensitive-data-index.json
   - .llm-wiki/policies/change-policies.json
   - .llm-wiki/tools/Test-LlmWikiChangePolicy.ps1
   - AGENTS.md
@@ -37,6 +39,13 @@ mail-service infrastructure under `Services/MailInbox` and `Services/MailRelay`.
 paths still match during extraction diffs. Migration and test paths remain
 excluded from this rule. The focused policy group exercises current real paths
 and positive and negative path cases in its persistence regression.
+
+For changed C# files, the policy also matches exact paths in the reviewed
+sensitive-data inventory. In-process fields receive a structure review.
+Boundary, logging and external transfer leads receive a lifecycle review.
+Existing privacy or security obligations for the same path take precedence.
+Refresh the index and task packet before recording a newly required review.
+
 Angular TypeScript/templates require public component-contract review. Pure
 CSS/SCSS changes retain rendered visual and accessibility review without
 claiming that selectors, inputs, outputs, translations, or API shape changed.

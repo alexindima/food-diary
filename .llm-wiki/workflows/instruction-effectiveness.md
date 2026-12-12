@@ -11,6 +11,9 @@ tags:
   - learning
   - outcomes
 sources:
+  - .llm-wiki/tools/Manage-LlmWikiInstructionExperiment.ps1
+  - .llm-wiki/tools/Test-LlmWikiOutcomeViews.ps1
+  - .llm-wiki/tools/LlmWikiOutcomeViewFixture.ps1
   - .llm-wiki/tools/Manage-LlmWikiInstructionOutcome.ps1
   - .llm-wiki/knowledge/instruction-outcomes.json
   - .llm-wiki/policies/workspace-policies.json

@@ -6,6 +6,27 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, wri
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { collectGraphInputs, frontendResourceKind, frontendResourceTerms } from './code-graph-inputs.mjs';
+import * as inputs from './code-graph-inputs.mjs';
+
+test('a rolled-back graph build may retry once only after the snapshot stabilizes', async () => {
+  assert.equal(typeof inputs.buildStableSnapshot, 'function');
+  const signal = new AbortController().signal;
+  const conflict = Object.assign(new Error('concurrent source edit'), { code: 'WIKI_SNAPSHOT_CHANGED', fingerprint: 'B' });
+  let calls = 0;
+  const run = () => inputs.buildStableSnapshot(async () => {
+    if (++calls === 1) throw conflict;
+    return { changeSetFingerprint: 'B' };
+  }, () => ({ fingerprint: 'B' }), signal);
+  assert.equal((await run()).changeSetFingerprint, 'B');
+  assert.equal(calls, 2);
+  for (const [error, after, expected] of [[conflict, 'B', 2], [conflict, 'C', 1],
+    [new Error('bad index'), 'B', 1], [Object.assign(new Error(), conflict, { rollbackError: 'busy' }), 'B', 1]]) {
+    calls = 0;
+    await assert.rejects(inputs.buildStableSnapshot(async () => { calls++; throw error; }, () => ({ fingerprint: after }), signal),
+      e => e === error);
+    assert.equal(calls, expected);
+  }
+});
 
 test('frontend context only includes client assets and bounds selectors and translation keys', () => {
   const client = 'FoodDiary.Web.Client/';

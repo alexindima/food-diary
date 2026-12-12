@@ -127,6 +127,10 @@ public sealed class PowerShellWikiCommandExecutorTests {
         Assert.Matches("^[a-f0-9]{64}$", result.IndexFingerprint);
         Assert.Equal(result.IndexesMatchWorktree, string.Equals(result.DeepFreshness, "verified", StringComparison.Ordinal));
         Assert.True(new[] { "verified", "unverified", "stale" }.Contains(result.GenerationFreshness, StringComparer.Ordinal));
+        Assert.Contains("fingerprint", result.RuntimeGuidance, StringComparison.OrdinalIgnoreCase);
+        ServerStatus generatedOnly = result with { IndexFilesPresent = true, IndexesMatchWorktree = false, GenerationFreshness = "verified" };
+        Assert.Contains("Generated indexes are current", generatedOnly.IndexGuidance, StringComparison.Ordinal);
+        Assert.Contains("wiki.ps1 verify", generatedOnly.IndexGuidance, StringComparison.Ordinal);
         Assert.Equal(Environment.ProcessId, result.RuntimeIdentity.ProcessId);
         Assert.Equal("startup-head", result.RuntimeIdentity.RepositoryHeadAtStartup);
         Assert.False(result.RunningCodeMatchesRepositoryHead);

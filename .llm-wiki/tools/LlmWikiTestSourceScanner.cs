@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace LlmWiki.TestDiscovery {
     public sealed class ScanResult {
@@ -13,10 +14,10 @@ namespace LlmWiki.TestDiscovery {
 
     public static class Scanner {
         public static ScanResult Scan(string repositoryRoot, string[] roots, Regex[] patterns, Regex[] declaredPatterns) {
-            return Scan(repositoryRoot, roots, patterns, declaredPatterns, null, false);
+            return Scan(repositoryRoot, roots, patterns, declaredPatterns, null, false, true);
         }
 
-        public static ScanResult Scan(string repositoryRoot, string[] roots, Regex[] patterns, Regex[] declaredPatterns, Dictionary<string, string> contents, bool csharpOnly) {
+        public static ScanResult Scan(string repositoryRoot, string[] roots, Regex[] patterns, Regex[] declaredPatterns, Dictionary<string, string> contents, bool csharpOnly, bool identifiersOnly = false) {
             var result = new ScanResult { Contents = contents ?? new Dictionary<string, string>(StringComparer.Ordinal) };
             var excluded = new HashSet<string>(new[] { "bin", "obj", ".artifacts", "node_modules" }, StringComparer.OrdinalIgnoreCase);
             var suffix = new Regex(@"\.(spec|test)\.ts$", RegexOptions.IgnoreCase);
@@ -57,6 +58,11 @@ namespace LlmWiki.TestDiscovery {
                 // Captured contents are read-only during the parallel pass.
                 if (!result.Contents.TryGetValue(file.FullName, out content)) { content = File.ReadAllText(file.FullName); }
                 texts[index] = content;
+                if (!Matches(patterns, content)) { return; }
+                // Parse only candidates. Keep the original text for subsequent behavior queries.
+                if (identifiersOnly && file.Extension.Equals(".cs", StringComparison.OrdinalIgnoreCase)) {
+                    content = Identifiers(content);
+                }
                 direct[index] = Matches(patterns, content);
                 declared[index] = direct[index] && Matches(declaredPatterns, content);
             });
@@ -69,6 +75,21 @@ namespace LlmWiki.TestDiscovery {
                 if (declared[index]) { result.Declared.Add(relative); }
             }
             return result;
+        }
+
+        public static bool HasIdentifier(string content, HashSet<string> identifiers) {
+            foreach (var token in CSharpSyntaxTree.ParseText(content).GetRoot().DescendantTokens()) {
+                if (token.RawKind == (int)SyntaxKind.IdentifierToken && identifiers.Contains(token.ValueText)) { return true; }
+            }
+            return false;
+        }
+
+        private static string Identifiers(string content) {
+            var names = new System.Text.StringBuilder();
+            foreach (var token in CSharpSyntaxTree.ParseText(content).GetRoot().DescendantTokens()) {
+                if (token.RawKind == (int)SyntaxKind.IdentifierToken) { names.AppendLine(token.ValueText); }
+            }
+            return names.ToString();
         }
 
         private static bool Matches(Regex[] patterns, string content) {

@@ -34,7 +34,7 @@ if (buildBackendIndex) {
         Console.Error.WriteLine("Backend-index mode requires contract metadata.");
         return 2;
     }
-    BackendIndex index = BuildBackendIndex(input.Paths, input.Contracts, scanner);
+    BackendIndex index = BuildBackendIndex(input.Paths, input.Contracts, scanner, input.ReferencePaths, input.HandlerTestEdges ?? [], input.TextOnlyTestMentions ?? []);
     Console.Error.WriteLine($"LLM_WIKI_METRICS contracts={index.Summary.Contracts};consumerEdges={index.Summary.ConsumerEdges}");
     Console.Write(CanonicalJson(index, serializerOptions));
     return 0;
@@ -50,7 +50,8 @@ foreach (string path in input.Paths.Distinct(StringComparer.Ordinal)) {
 Console.WriteLine(JsonSerializer.Serialize(results, serializerOptions));
 return 0;
 
-static BackendIndex BuildBackendIndex(string[] paths, ContractInput[] contracts, MultiPatternScanner scanner) {
+static BackendIndex BuildBackendIndex(string[] paths, ContractInput[] contracts, MultiPatternScanner scanner,
+    Dictionary<string, HashSet<string>>? referencePaths, HandlerTestEdge[] handlerTestEdges, TestMention[] textOnlyTestMentions) {
     Dictionary<string, ContractInput> contractsByName = contracts.ToDictionary(contract => contract.Name, StringComparer.Ordinal);
     var edges = new List<ConsumerEdge>();
     foreach (string pathValue in paths.Distinct(StringComparer.Ordinal)) {
@@ -58,6 +59,8 @@ static BackendIndex BuildBackendIndex(string[] paths, ContractInput[] contracts,
         foreach (ReferenceCount reference in scanner.Count(File.ReadAllText(pathValue))) {
             ContractInput contract = contractsByName[reference.Name];
             if (contract.DefinitionPaths.Contains(path, StringComparer.OrdinalIgnoreCase)) continue;
+            if (referencePaths != null && referencePaths.TryGetValue(reference.Name, out var pathsForSymbol) &&
+                !pathsForSymbol.Contains(path)) continue;
             edges.Add(new ConsumerEdge(
                 contract.Name,
                 contract.Roles,
@@ -82,7 +85,7 @@ static BackendIndex BuildBackendIndex(string[] paths, ContractInput[] contracts,
         sortedEdges.Count(edge => edge.IsTest),
         consumed.Count,
         contracts.Count(contract => !consumed.Contains(contract.Name)));
-    return new BackendIndex(1, summary, contracts, sortedEdges);
+    return new BackendIndex(1, summary, contracts, sortedEdges, handlerTestEdges, textOnlyTestMentions);
 }
 
 static string CanonicalJson<T>(T value, JsonSerializerOptions serializerOptions) {
@@ -216,10 +219,13 @@ sealed class MultiPatternScanner {
     }
 }
 
-sealed record ScannerInput(string[] Paths, string[]? Names = null, ContractInput[]? Contracts = null);
+sealed record ScannerInput(string[] Paths, string[]? Names = null, ContractInput[]? Contracts = null,
+    Dictionary<string, HashSet<string>>? ReferencePaths = null, HandlerTestEdge[]? HandlerTestEdges = null, TestMention[]? TextOnlyTestMentions = null);
 sealed record FileReferenceResult(string Path, IReadOnlyList<ReferenceCount> References);
 sealed record ReferenceCount(string Name, int Count);
 sealed record ContractInput(string Name, string[] Roles, string[] Kinds, string[] Areas, string[] DefinitionPaths, bool Ambiguous, string CollisionClassification);
 sealed record ConsumerEdge(string Contract, string[] Roles, string[] DefinitionPaths, string ConsumerArea, string ConsumerPath, bool IsTest, int ReferenceCount);
 sealed record BackendSummary(int Contracts, int AmbiguousContracts, int ConsumerEdges, int ProductionConsumerEdges, int TestConsumerEdges, int ConsumedContracts, int UnconsumedContracts);
-sealed record BackendIndex(int SchemaVersion, BackendSummary Summary, ContractInput[] Contracts, ConsumerEdge[] ConsumerEdges);
+sealed record HandlerTestEdge(string Contract, string[] DefinitionPaths, string ConsumerPath, bool IsTest);
+sealed record TestMention(string Contract, string ConsumerPath);
+sealed record BackendIndex(int SchemaVersion, BackendSummary Summary, ContractInput[] Contracts, ConsumerEdge[] ConsumerEdges, HandlerTestEdge[] HandlerTestEdges, TestMention[] TextOnlyTestMentions);

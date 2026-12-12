@@ -1259,6 +1259,7 @@ public sealed partial class WikiQueryServiceTests {
             headRevision: null, navigationOnly, CancellationToken.None);
 
         Assert.Equal(navigationOnly, result.NavigationOnly);
+        Assert.True(result.ExactFileNameMatch);
         Assert.Contains(other, result.ExpandedScopePaths, StringComparer.Ordinal);
         Assert.False(result.PartialSuccess);
         if (navigationOnly) {
@@ -1273,6 +1274,22 @@ public sealed partial class WikiQueryServiceTests {
                 Arg.Is<IReadOnlyList<string>>(args => args.Contains(handler) && args.Contains(other) == ambiguous),
                 Arg.Any<CancellationToken>());
         }
+    }
+
+    [Fact]
+    public async Task GetDevelopmentContextAsync_UnmatchedIdentifierLabelsAlternativesWithoutInventingAnExactSource() {
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(CreateSqlContext(ready: true, fresh: true));
+        WikiQueryService service = new(_executor, _snapshots, contextSearch: search);
+        DevelopmentContext result = await service.GetDevelopmentContextAsync(
+            "Find by identifier", "ZXNoSuchDomainHandler970315", plannedPath: null, baseRevision: null,
+            headRevision: null, navigationOnly: true, CancellationToken.None);
+
+        Assert.False(result.ExactFileNameMatch);
+        Assert.Contains(result.ToCompact().RetrievalWarnings, warning => warning.Contains("No exact file name", StringComparison.Ordinal));
+        Assert.Empty(result.PlanningScopePaths!);
     }
 
     private static WikiCommandResult CreateResult(

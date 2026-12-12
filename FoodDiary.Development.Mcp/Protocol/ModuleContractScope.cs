@@ -5,6 +5,7 @@ public sealed record ModuleContractScope(
     IReadOnlyList<ModuleContractLink> Links,
     bool Truncated,
     int AmbiguousContracts,
-    string? UnavailableReason = null) {
-    public string Interpretation => "Indexed type references connect a module contract to foreign consumers and example tests. Check source for runtime behavior and test coverage.";
+    string? UnavailableReason = null,
+    int MatchingContracts = 0) {
+    public string Interpretation => "Counts precede sampling. Consumer paths cross module or project boundaries. Test paths mention the contract. Handler test paths mention a consuming handler. Verify runtime behavior and coverage in source.";
 }

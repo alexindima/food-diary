@@ -441,6 +441,10 @@ foreach ($group in @($smokeGroups | Sort-Object)) {
             if (-not $?) { exit 1 }
             & (Join-Path $toolsRoot 'Test-LlmWikiDevelopmentContextEvaluation.ps1') -CorpusPath (Join-Path $toolsRoot '../evals/development-context-flow-coverage.json')
             if (-not $?) { exit 1 }
+            foreach ($scenario in @('cross-module', 'cross-layer', 'symptoms')) {
+                & (Join-Path $toolsRoot 'Test-LlmWikiDevelopmentContextEvaluation.ps1') -CorpusPath (Join-Path $toolsRoot "../evals/development-context-$scenario.json") -SkipBuild
+                if (-not $?) { exit 1 }
+            }
         }
         'context-feedback' {
             & (Join-Path $toolsRoot 'Test-LlmWikiContextFeedbackMetrics.ps1')

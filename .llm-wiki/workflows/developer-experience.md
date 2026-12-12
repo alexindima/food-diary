@@ -9,6 +9,11 @@ tags:
   - developer-experience
   - planning
 sources:
+  - docs/ai/WIKI_COMMANDS.md
+  - .llm-wiki/tools/Show-LlmWikiCommandHelp.ps1
+  - .llm-wiki/tools/Show-LlmWikiHelp.ps1
+  - .llm-wiki/tools/Write-LlmWikiCommandUsage.ps1
+  - .llm-wiki/tools/Write-LlmWikiWorkflowMetric.ps1
   - .llm-wiki/tools/Manage-LlmWikiTaskBaseline.ps1
   - .llm-wiki/tools/Resolve-LlmWikiSession.ps1
   - .llm-wiki/tools/LlmWikiFrontendTestRunner.ps1

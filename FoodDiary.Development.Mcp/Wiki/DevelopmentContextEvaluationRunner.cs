@@ -74,8 +74,13 @@ internal static class DevelopmentContextEvaluationRunner {
                     (evaluationCase.ForbiddenTopPathPrefixes ?? []).Any(prefix => candidate.Path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)));
             bool namedTestsPresent = (evaluationCase.ExpectedTestPaths ?? []).All(path => HasNamedTest(context.TestPlan, path));
             bool requiredScopePathsPresent = (evaluationCase.RequiredScopePaths ?? []).All(path => context.ExpandedScopePaths.Contains(path, StringComparer.OrdinalIgnoreCase));
+            bool contractPresent = evaluationCase.RequiredContract is not { } required ||
+                (context.ModuleContracts is { Ready: true } contracts && contracts.Links.Any(link =>
+                    string.Equals(link.DeclarationPath, required.DeclarationPath, StringComparison.Ordinal) &&
+                    required.ConsumerPaths.All(path => link.ConsumerPaths.Contains(path, StringComparer.Ordinal))));
             bool contextBundleReady = scopeHit && sqlTopTenHit && expectedLayersPresent &&
-                completeBundle && focusedChecksPresent && explainableRanking && preciseRanking && namedTestsPresent && requiredScopePathsPresent;
+                completeBundle && focusedChecksPresent && explainableRanking && preciseRanking && namedTestsPresent && requiredScopePathsPresent &&
+                contractPresent;
             bool unplannedQuery = string.IsNullOrWhiteSpace(evaluationCase.PlannedPath);
             int compactCharacters = JsonSerializer.Serialize(context.ToCompact(), OutputOptions).Length;
             results.Add(new EvaluationResult(
@@ -99,7 +104,8 @@ internal static class DevelopmentContextEvaluationRunner {
                 [.. context.ExpandedScopePaths.Take(20)], preciseRanking, namedTestsPresent, requiredScopePathsPresent,
                 [.. (evaluationCase.RequiredScopePaths ?? []).Where(path =>
                     !context.ExpandedScopePaths.Contains(path, StringComparer.OrdinalIgnoreCase))],
-                context.FlowScope?.DurationMilliseconds));
+                context.FlowScope?.DurationMilliseconds, contractPresent,
+                [.. context.ModuleContracts?.Links.Select(link => link.Symbol) ?? []]));
         }
 
         double sqlitePrimaryRate = Rate(results.Count(result => result.SqlitePrimary), results.Count);
@@ -128,7 +134,7 @@ internal static class DevelopmentContextEvaluationRunner {
         double warmP95DurationMilliseconds = warmDurations[warmP95Index];
         double coldStartDurationMilliseconds = results[0].DurationMilliseconds;
         int maximumCompactCharacters = results.Max(result => result.CompactCharacters);
-        bool passed = results.All(result => result.PreciseRanking && result.NamedTestsPresent && result.RequiredScopePathsPresent) &&
+        bool passed = results.All(result => result.PreciseRanking && result.NamedTestsPresent && result.RequiredScopePathsPresent && result.RequiredContractPresent) &&
             sqlitePrimaryRate >= corpus.Thresholds.MinimumSqlitePrimaryRate &&
             scopeRecallRate >= corpus.Thresholds.MinimumScopeRecallRate &&
             sqlTopTenRecallRate >= corpus.Thresholds.MinimumSqlTopTenRecallRate &&
@@ -219,6 +225,8 @@ internal static class DevelopmentContextEvaluationRunner {
             string.IsNullOrWhiteSpace(evaluationCase.Intent) ||
             string.IsNullOrWhiteSpace(evaluationCase.Query) ||
             evaluationCase.ExpectedPaths.Length == 0 ||
+            (evaluationCase.RequiredContract is { } contract &&
+             (string.IsNullOrWhiteSpace(contract.DeclarationPath) || contract.ConsumerPaths is not { Length: > 0 })) ||
             evaluationCase.MaximumExpectedRank is < 1 or > 20)) {
             throw new InvalidDataException("Development-context evaluation contains an invalid case.");
         }
@@ -259,7 +267,10 @@ internal static class DevelopmentContextEvaluationRunner {
         int? MaximumExpectedRank = null,
         string[]? ForbiddenTopPathPrefixes = null,
         string[]? ExpectedTestPaths = null,
-        string[]? RequiredScopePaths = null);
+        string[]? RequiredScopePaths = null,
+        ExpectedContract? RequiredContract = null);
+
+    private sealed record ExpectedContract(string DeclarationPath, string[] ConsumerPaths);
 
     private sealed record EvaluationResult(
         string Id,
@@ -284,5 +295,7 @@ internal static class DevelopmentContextEvaluationRunner {
         bool NamedTestsPresent,
         bool RequiredScopePathsPresent,
         string[] MissingRequiredScopePaths,
-        double? FlowExpansionDurationMilliseconds);
+        double? FlowExpansionDurationMilliseconds,
+        bool RequiredContractPresent,
+        string[] ReturnedContracts);
 }

@@ -197,6 +197,11 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor {
         string output = await standardOutput;
         string error = await standardError;
         if (process.ExitCode != 0) {
+            if (error.Contains("WIKI_SNAPSHOT_CHANGED:", StringComparison.Ordinal)) {
+                throw new DevelopmentMcpException(
+                    DevelopmentMcpErrorCodes.SnapshotChanged,
+                    "The worktree changed during graph refresh. Retry when source edits have settled.");
+            }
             throw new DevelopmentMcpException(
                 DevelopmentMcpErrorCodes.WikiCommandFailed,
                 $"Wiki command '{command}' failed with exit code " +

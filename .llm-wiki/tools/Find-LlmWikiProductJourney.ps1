@@ -31,22 +31,24 @@ $repositoryAssessment = $normalizedQuery -match '\b(audit|assessment|evaluate|re
     ($assessmentDimensionCount -ge 3 -or ($explicitRepositoryWideIntent -and $assessmentDimensionCount -ge 2))
 $journeyMatches = [Collections.Generic.List[object]]::new()
 function Test-QueryPhrase([string]$Text, [string]$Phrase) {
-    if ([string]::IsNullOrWhiteSpace($Text) -or [string]::IsNullOrWhiteSpace($Phrase)) { return $false }
+    if ([string]::IsNullOrWhiteSpace($Phrase) -or -not $Text.Contains($Phrase, [StringComparison]::OrdinalIgnoreCase)) { return $false }
     $pattern = '(?<![\p{L}\p{Nd}])' + [regex]::Escape($Phrase) + '(?![\p{L}\p{Nd}])'
-    return [regex]::IsMatch($Text, $pattern, [Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    return [regex]::IsMatch($Text, $pattern, 'IgnoreCase, CultureInvariant')
 }
 $moduleManifestPath = Join-Path $wikiRoot '../docs/architecture/backend-modules.json'
 $explicitModules = @()
-if (Test-Path -LiteralPath $moduleManifestPath -PathType Leaf) {
+if ($paths.Count -and $queryText -and (Test-Path -LiteralPath $moduleManifestPath -PathType Leaf)) {
     $moduleManifest = Get-Content -LiteralPath $moduleManifestPath -Raw | ConvertFrom-Json
     $explicitModules = @($moduleManifest.modules.PSObject.Properties.Name | Where-Object {
         Test-QueryPhrase $queryText ([string]$_)
     })
 }
 foreach ($journey in @($catalog.journeys)) {
-    $matchedAliases = @($journey.aliases | Where-Object {
-        Test-QueryPhrase $normalizedQuery (([string]$_).ToLowerInvariant().Replace('ё', 'е'))
-    } | Sort-Object -Unique)
+    $matchedAliases = @(if ($normalizedQuery) {
+        $journey.aliases | Where-Object {
+            Test-QueryPhrase $normalizedQuery (([string]$_).ToLowerInvariant().Replace('ё', 'е'))
+        } | Sort-Object -Unique
+    })
     $matchedPaths = @($paths | Where-Object {
         $candidate = $_
         @($journey.pathPatterns | Where-Object { $candidate -match [string]$_ }).Count -gt 0

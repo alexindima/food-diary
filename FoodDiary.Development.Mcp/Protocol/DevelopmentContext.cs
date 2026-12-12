@@ -23,7 +23,8 @@ public sealed record DevelopmentContext(
     DevelopmentFlowScope? FlowScope = null,
     IReadOnlyList<string>? PlanningScopePaths = null,
     bool NavigationOnly = false,
-    ModuleContractScope? ModuleContracts = null) {
+    ModuleContractScope? ModuleContracts = null,
+    bool? ExactFileNameMatch = null) {
     public IReadOnlyList<string> SuggestedStartingPaths => ExpandedScopePaths.Take(3).ToArray();
     public IReadOnlyList<string> AdditionalCandidatePaths => ExpandedScopePaths.Skip(3).ToArray();
     public string ScopeInterpretation => NavigationOnly
@@ -52,6 +53,9 @@ public sealed record DevelopmentContext(
                 "unavailable" => ["No fresh ranked source candidates are available. Inspect component errors or provide a planned path."],
                 _ => [],
             };
+            if (ExactFileNameMatch is false) {
+                warnings = [.. warnings, "No exact file name among ranked candidates. Check symbol declarations in source before using an alternative."];
+            }
             return FlowScope is { Ready: true, MissingStages.Count: > 0 } flow
                 ? [.. warnings, $"The bounded flow scope has no source evidence for these stages: {string.Join(", ", flow.MissingStages)}. Continue discovery before choosing an edit scope."]
                 : warnings;

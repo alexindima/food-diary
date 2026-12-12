@@ -3,6 +3,7 @@ id: system.sensitive-data-index
 kind: system
 status: current
 sources:
+  - .llm-wiki/tools/Test-LlmWikiCatalogControllers.ps1
   - .llm-wiki/tools/Build-LlmWikiSensitiveDataIndex.ps1
   - .llm-wiki/tools/Find-LlmWikiSensitiveData.ps1
   - .llm-wiki/generated/sensitive-data-index.json
@@ -19,6 +20,11 @@ never runtime values.
 
 Every item is a candidate requiring source inspection. Name matching cannot prove
 that a field contains personal data or that a logging call emits its value.
+
+The declaration scan includes positional record parameters with optional
+`null` or `default` values. It excludes database transaction handles, call
+arguments and lists of implemented interfaces. A monetary observation named
+`Transaction` remains a financial candidate.
 
 Generic fields named `Amount` are financial candidates only in a billing,
 payment, subscription, invoice, price, currency, transaction, refund, or payout

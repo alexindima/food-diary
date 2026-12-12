@@ -188,14 +188,21 @@ try {
             -EvidenceNote 'Governed lifecycle regression evidence.' | Out-Null
     }
 
+    $matrixBeforeAssessment = [IO.File]::ReadAllText($acceptancePath)
+    $deliveryStatus = & (Join-Path $repositoryRoot '.llm-wiki/wiki.ps1') delivery-status `
+        -WorkspacePath $workspacePath -Format Json | ConvertFrom-Json
+    if (@($deliveryStatus.assessment.automaticCheckLinks).Count -ne 0 -or
+        [IO.File]::ReadAllText($acceptancePath) -cne $matrixBeforeAssessment) {
+        throw 'Reading delivery status changed the acceptance matrix or linked an unrelated check.'
+    }
     $deliveryValidation = & (Join-Path $repositoryRoot '.llm-wiki/wiki.ps1') delivery-validate `
         -WorkspacePath $workspacePath `
         -FailOnInvalid `
         -Format Json | ConvertFrom-Json
     if (-not $deliveryValidation.valid) { throw 'Governed lifecycle delivery validation did not pass.' }
-    $validatedAcceptance = Get-Content -LiteralPath $acceptancePath -Raw | ConvertFrom-Json
-    if (@($deliveryValidation.assessment.automaticCheckLinks).Count -eq 0 -or @($validatedAcceptance.criteria | Where-Object { 'wiki-verify' -notin @($_.mapping.checkIds) }).Count -gt 0) {
-        throw 'Delivery validation did not automatically link the completed required check to anchored acceptance criteria.'
+    if (@($deliveryValidation.assessment.automaticCheckLinks).Count -ne 0 -or
+        [IO.File]::ReadAllText($acceptancePath) -cne $matrixBeforeAssessment) {
+        throw 'Delivery validation changed the acceptance matrix or linked an unrelated check.'
     }
     & (Join-Path $repositoryRoot '.llm-wiki/wiki.ps1') task-proof-seal `
         -WorkspacePath $workspacePath `

@@ -4,6 +4,9 @@ param(
     [Parameter(Mandatory)][string[]]$Path,
     [string[]]$Name,
     [object[]]$Contract,
+    [hashtable]$ReferencePaths = @{},
+    [object[]]$HandlerTestEdges = @(),
+    [object[]]$TextOnlyTestMentions = @(),
     [switch]$BuildBackendIndex
 )
 
@@ -54,7 +57,7 @@ try {
 }
 
 $payload = if ($BuildBackendIndex) {
-    [ordered]@{ paths = @($Path); contracts = @($Contract) } | ConvertTo-Json -Depth 8 -Compress
+    [ordered]@{ paths = @($Path); contracts = @($Contract); referencePaths = $ReferencePaths; handlerTestEdges = $HandlerTestEdges; textOnlyTestMentions = $TextOnlyTestMentions } | ConvertTo-Json -Depth 8 -Compress
 } else {
     [ordered]@{ paths = @($Path); names = @($Name) } | ConvertTo-Json -Compress
 }

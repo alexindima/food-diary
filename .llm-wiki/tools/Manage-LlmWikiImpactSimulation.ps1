@@ -74,8 +74,14 @@ function Get-ImpactSnapshot([object]$Packet) {
         @($brief.domainDataImpact.mappings)
     )
     $contracts = @($brief.backendContractImpact.contracts)
-    $consumers = @($brief.backendContractImpact.downstreamConsumers)
+    # Preserve the older packet keys when comparing a saved packet with the
+    # current projection. Signatures deduplicate simultaneous old/new keys.
+    $consumers = @($brief.backendContractImpact.productionConsumers) + @($brief.backendContractImpact.downstreamConsumers)
     $privacy = @(
+        @($brief.privacyImpact.fields) +
+        @($brief.privacyImpact.boundaries) +
+        @($brief.privacyImpact.potentialLogging) +
+        @($brief.privacyImpact.externalTransfers) +
         @($brief.privacyImpact.changedCandidates) +
         @($brief.privacyImpact.boundaryFiles)
     )
@@ -88,6 +94,7 @@ function Get-ImpactSnapshot([object]$Packet) {
         reviewObligations = @(Get-Ids @($Packet.brief.reviewObligations))
         contracts = @(Get-Signatures $contracts)
         consumers = @(Get-Signatures $consumers)
+        testConsumers = @(Get-Signatures @($brief.backendContractImpact.testConsumers))
         runtimeBindings = @(Get-Signatures $runtime)
         dataBindings = @(Get-Signatures $data)
         frontendBindings = @(Get-Signatures $frontend)
@@ -191,6 +198,8 @@ function Get-Comparison([object]$Forecast, [object]$Actual) {
         modules = @(Get-Unexpected @($Actual.directModules + $Actual.downstreamModules) @($Forecast.directModules + $Forecast.downstreamModules))
         contracts = @(Get-Unexpected $Actual.contracts $Forecast.contracts)
         consumers = @(Get-Unexpected @($Actual.consumers + $Actual.frontendConsumers) @($Forecast.consumers + $Forecast.frontendConsumers))
+        testConsumers = @(Get-Unexpected $Actual.testConsumers $Forecast.testConsumers)
+        privacyBindings = @(Get-Unexpected $Actual.privacyBindings $Forecast.privacyBindings)
         runtimeBindings = @(Get-Unexpected $Actual.runtimeBindings $Forecast.runtimeBindings)
         dataBindings = @(Get-Unexpected $Actual.dataBindings $Forecast.dataBindings)
         frontendBindings = @(Get-Unexpected $Actual.frontendBindings $Forecast.frontendBindings)
@@ -202,6 +211,8 @@ function Get-Comparison([object]$Forecast, [object]$Actual) {
         modules = @(Get-Unexpected @($Forecast.directModules + $Forecast.downstreamModules) @($Actual.directModules + $Actual.downstreamModules))
         contracts = @(Get-Unexpected $Forecast.contracts $Actual.contracts)
         consumers = @(Get-Unexpected @($Forecast.consumers + $Forecast.frontendConsumers) @($Actual.consumers + $Actual.frontendConsumers))
+        testConsumers = @(Get-Unexpected $Forecast.testConsumers $Actual.testConsumers)
+        privacyBindings = @(Get-Unexpected $Forecast.privacyBindings $Actual.privacyBindings)
         runtimeBindings = @(Get-Unexpected $Forecast.runtimeBindings $Actual.runtimeBindings)
         dataBindings = @(Get-Unexpected $Forecast.dataBindings $Actual.dataBindings)
         frontendBindings = @(Get-Unexpected $Forecast.frontendBindings $Actual.frontendBindings)
@@ -252,12 +263,18 @@ function Get-Assessment {
         & (Join-Path $PSScriptRoot 'Get-LlmWikiChangePacket.ps1') -BaseRef ([string]$manifest.git.base) -Objective ([string]$manifest.objective) -ChangedPath $actualPaths -Format Json | ConvertFrom-Json
     }
     $currentActual = Get-ImpactSnapshot $currentPacket
-    $metadataStale = (Get-Hash $actual) -cne (Get-Hash $currentActual)
+    # Calibration is not dependency metadata. Keep risk drift visible and
+    # blocking, but report it separately from changed dependency records.
+    $metadataStale = (Get-Hash ($actual | Select-Object * -ExcludeProperty risk)) -cne (Get-Hash ($currentActual | Select-Object * -ExcludeProperty risk))
+    $riskStale = (Get-Hash $actual.risk) -cne (Get-Hash $currentActual.risk)
     $actual = $currentActual
     $comparison = Get-Comparison $forecast $actual
     $findings = [Collections.Generic.List[object]]::new()
     if ($metadataStale) {
         $findings.Add([pscustomobject][ordered]@{ id = 'packet-metadata-stale'; severity = 'block'; count = 1; maximum = 0; nextCommand = "./.llm-wiki/wiki.ps1 task-refresh -WorkspacePath $normalizedWorkspace" })
+    }
+    if ($riskStale) {
+        $findings.Add([pscustomobject][ordered]@{ id = 'packet-risk-stale'; severity = 'block'; count = 1; maximum = 0; nextCommand = "./.llm-wiki/wiki.ps1 task-refresh -WorkspacePath $normalizedWorkspace" })
     }
     $limits = [ordered]@{
         scopes = [int]$impactPolicy.maximumUnexpectedScopes
@@ -266,6 +283,7 @@ function Get-Assessment {
         consumers = [int]$impactPolicy.maximumUnexpectedConsumers
         runtimeBindings = [int]$impactPolicy.maximumUnexpectedRuntimeBindings
         dataBindings = [int]$impactPolicy.maximumUnexpectedDataBindings
+        privacyBindings = [int]$impactPolicy.maximumUnexpectedDataBindings
         frontendBindings = [int]$impactPolicy.maximumUnexpectedFrontendBindings
     }
     foreach ($entry in $limits.GetEnumerator()) {

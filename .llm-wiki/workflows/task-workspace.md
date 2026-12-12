@@ -10,6 +10,9 @@ tags:
   - bootstrap
   - governance
 sources:
+  - .llm-wiki/tools/Invoke-LlmWikiDeliveryFinalization.ps1
+  - .llm-wiki/tools/LlmWikiTaskAuditHelpers.ps1
+  - .llm-wiki/tools/Write-LlmWikiWorkspaceOutcome.ps1
   - .llm-wiki/tools/LlmWikiAssessmentRunner.ps1
   - .llm-wiki/tools/Test-LlmWikiFeedbackReliability.ps1
   - .llm-wiki/tools/Initialize-LlmWikiTaskWorkspace.ps1

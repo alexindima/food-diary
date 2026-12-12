@@ -76,6 +76,16 @@ public class CreateItem {}
     Write-ControllerFixture 'Modules/Probe/tests/Presentation/Post.cs' '[Fact] public void Post() {}'
     Write-ControllerFixture 'Modules/Probe/AGENTS.md' 'Probe guide'
     Write-ControllerFixture 'Modules/Probe/Infrastructure/ProbeOptions.cs' 'public class ProbeOptions { public string Email { get; set; } }'
+    Write-ControllerFixture 'Modules/Probe/Infrastructure/Read.cs' @'
+public record Reader(SqliteTransaction Transaction, DbTransaction? CurrentTransaction) : IRequest<Result>, ITransactionalCommand;
+public class Connection {
+    public Func<NpgsqlConnection, NpgsqlTransaction, Result> Run { get; }
+    public void Read() { Consume(value, Email); }
+}
+'@
+    Write-ControllerFixture 'Modules/Probe/Domain/Observation.cs' @'
+public record Observation(BillingMoneyObservation Transaction, FieldChange<string> ImageUrl, FieldChange<Guid> ImageAssetId, string? AccessToken = null);
+'@
     Write-ControllerFixture 'Modules/Probe/Infrastructure/ItemConfiguration.cs' 'public class ItemConfiguration : IEntityTypeConfiguration<Item> {}'
     Write-ControllerFixture 'Modules/Probe/appsettings.json' '{"Probe":{"Enabled":true}}'
     foreach ($excluded in @('.artifacts', 'Modules/Probe/obj')) {
@@ -109,10 +119,17 @@ public class CreateItem {}
     $sensitive = [IO.File]::ReadAllText((Join-Path $fixture '.llm-wiki/generated/sensitive-data-index.json')) | ConvertFrom-Json
     $config = [IO.File]::ReadAllText((Join-Path $fixture '.llm-wiki/generated/configuration-index.json')) | ConvertFrom-Json
     if ('ProbeOptions' -notin $symbols.symbols.name -or 'ExcludedOptions' -in $symbols.symbols.name -or
-        @($sensitive.fields).Count -ne 1 -or $sensitive.fields[0].path -cne 'Modules/Probe/Infrastructure/ProbeOptions.cs' -or
+        @($sensitive.fields | Where-Object path -eq 'Modules/Probe/Infrastructure/ProbeOptions.cs').Count -ne 1 -or
         @($config.optionTypes).Count -ne 1 -or $config.optionTypes[0].type -cne 'ProbeOptions' -or
         @($config.configurationFiles).Count -ne 1 -or $config.configurationFiles[0].path -cne 'Modules/Probe/appsettings.json') {
         throw 'Expected production symbols, fields and configuration only in a nested checkout.'
+    }
+    if (@($sensitive.fields).Count -ne 5 -or
+        ($sensitive.fields | Where-Object name -eq 'Transaction').type -cne 'BillingMoneyObservation' -or
+        ($sensitive.fields | Where-Object name -eq 'ImageUrl').type -cne 'FieldChange<string>' -or
+        ($sensitive.fields | Where-Object name -eq 'ImageAssetId').type -cne 'FieldChange<Guid>' -or
+        ($sensitive.fields | Where-Object name -eq 'AccessToken').category -cne 'credential') {
+        throw 'Privacy inventory confused database transactions or argument lists with declarations, or lost real financial and credential fields.'
     }
     $item = @($domain.domainTypes | Where-Object name -ceq 'Item')
     if ($item.Count -ne 1 -or $item[0].line -ne 3 -or $item[0].path -cne 'Modules/Probe/Domain/Entities/Item.cs' -or

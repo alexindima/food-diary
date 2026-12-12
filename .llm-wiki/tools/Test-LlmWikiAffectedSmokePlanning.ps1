@@ -128,6 +128,8 @@ foreach ($rankingSource in @(
     'FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs'
     'FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs'
     '.llm-wiki/evals/development-context-flow-coverage.json'
+    '.llm-wiki/evals/development-context-cross-module.json'
+    'FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs'
     '.llm-wiki/tools/Test-LlmWikiDevelopmentContextEvaluation.ps1'
     'Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.QueryPreparation.cs'
 )) {

@@ -21,6 +21,17 @@ $categories = [ordered]@{
     privateContent = '(?i)(MessageBody|MessageContent|Comment|Notes|Prompt|ImageUrl|ImageAsset|ReportReason)'
 }
 
+# Match declaration positions, including positional records and properties with
+# attributes. A comma can separate generic arguments inside a type, but cannot
+# end it. Otherwise calls and base-interface lists look like field declarations.
+$declaration = [regex]'(?mx)
+    (?: ^ | (?<=[({,;}\]]) ) [ \t]*
+    (?:(?:public|private|internal|protected|required|readonly|static|virtual|override|sealed) [ \t]+)*
+    (?<type> [A-Za-z_][A-Za-z0-9_.]*
+        (?: < (?: [A-Za-z0-9_?,.\[\] \t] | (?<nested><) | (?<-nested>>) )+ (?(nested)(?!)) > )?
+        (?:\[\])? \?? )
+    [ \t]+ (?<name>[A-Z][A-Za-z0-9_]*) \s* (?= \{ | [,;)] | =\s*(?:null|default)\b )'
+
 $fields = [System.Collections.Generic.List[object]]::new()
 $potentialLogging = [System.Collections.Generic.List[object]]::new()
 $boundaryFiles = [System.Collections.Generic.List[object]]::new()
@@ -35,12 +46,12 @@ foreach ($file in $sourceFiles) {
     $content = [System.IO.File]::ReadAllText($file.FullName)
     $path = ConvertTo-RepositoryPath $file.FullName
     $fileFields = [System.Collections.Generic.List[object]]::new()
-    foreach ($match in [regex]::Matches(
-        $content,
-        '(?m)(?:public\s+)?(?:required\s+)?(?<type>[A-Za-z_][A-Za-z0-9_?<>,.\[\]]*)\s+(?<name>[A-Z][A-Za-z0-9_]*)\s*(?:\{|[,;)])')) {
+    foreach ($match in $declaration.Matches($content)) {
         $name = $match.Groups['name'].Value
         $declaredType = $match.Groups['type'].Value
-        if ($declaredType -in @('class', 'interface', 'record', 'struct', 'enum', 'new', 'as', 'is') -or
+        if ($declaredType -in @('class', 'interface', 'record', 'struct', 'enum', 'new', 'as', 'is', 'return', 'throw', 'or', 'in', 'set', 'var') -or
+            $declaredType -match '(^|\.)(?:I?Db(?:Context)?|Sqlite|Sql|Npgsql|MySql|Oracle)Transaction\??$' -or
+            $declaredType -match '(^|\.)FixedWindowPolicyOptions\??$' -or
             $name -in @('CancellationToken', 'CancellationTokenSource') -or
             $name -match 'Syntax$' -or
             $name -match '^(I[A-Z].*(Repository|Service|Provider|Client|Gateway))$' -or
@@ -60,7 +71,7 @@ foreach ($file in $sourceFiles) {
             if ($financialContext) { $category = 'financial' }
         }
         if ($null -eq $category) { continue }
-        $line = 1 + [regex]::Matches($content.Substring(0, $match.Index), "`n").Count
+        $line = 1 + [regex]::Matches($content.Substring(0, $match.Groups['name'].Index), "`n").Count
         $item = [pscustomobject]@{
             category = $category
             name = $name

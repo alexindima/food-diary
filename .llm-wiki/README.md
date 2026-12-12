@@ -123,9 +123,11 @@ the stable daily path, `governed` for durable task and evidence state, and
 optimization. Every facade command is classified exactly once, and the catalog
 regression rejects missing, duplicate, or unknown registrations. Compact and
 detailed help are generated from this registry instead of a second inline
-catalog. Experimental
-commands preserve compatibility, but should not expand or graduate without
-observed use and outcome evidence.
+catalog. See [command selection and lifecycle](../docs/ai/WIKI_COMMANDS.md).
+Use `help -Tier experimental` for group counts and `help -Detailed -Format Json`
+for per-command status. Frozen commands remain callable for existing workspaces.
+Assess observed usage, direct script dependencies and rollback requirements
+before retiring an entry point.
 
 Task identity is owned by the Wiki, not by a Codex-specific environment
 variable. `develop` creates an internal UUID under the repository Git directory;

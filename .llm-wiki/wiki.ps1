@@ -193,6 +193,10 @@ param(
     [string]$PolicyPath = '.llm-wiki/policies/workspace-policies.json',
     [switch]$Detailed,
     [switch]$Help,
+    [ValidateSet('all', 'core', 'governed', 'experimental')]
+    [string]$Tier = 'all',
+    [ValidateSet('operator', 'automation')]
+    [string]$CountUsageAs,
     [switch]$IncludeSealed,
     [Nullable[int]]$StaleAfterDays,
     [Nullable[int]]$EvidenceMaxAgeDays,
@@ -280,7 +284,7 @@ if (-not [string]::IsNullOrWhiteSpace($RequestFile)) {
     }
     foreach ($property in $request.arguments.PSObject.Properties) {
         $parameterName = [string]$property.Name
-        if ($parameterName -in @('Command', 'RequestFile') -or
+        if ($parameterName -in @('Command', 'RequestFile', 'CountUsageAs') -or
             -not $MyInvocation.MyCommand.Parameters.ContainsKey($parameterName)) {
             throw "Unsupported LLM Wiki request-file parameter '$parameterName'."
         }
@@ -318,7 +322,7 @@ $env:GIT_CONFIG_COUNT = [string]($gitConfigCount + 1)
 $toolsRoot = Join-Path $PSScriptRoot 'tools'
 if ($Format -eq 'Json') { $InformationPreference = 'Ignore' }
 if ($Help) {
-    & (Join-Path $toolsRoot 'Show-LlmWikiCommandHelp.ps1') -Command $Command
+    & (Join-Path $toolsRoot 'Show-LlmWikiCommandHelp.ps1') -Command $Command -Format $Format
     return
 }
 $explicitChangedPathInput = $PSBoundParameters.ContainsKey('ChangedPath') -or $PSBoundParameters.ContainsKey('ChangedPathList')
@@ -686,6 +690,15 @@ $indexCommandTools = @{
     'modules' = 'Build-LlmWikiModulePages.ps1'
 }
 
+if ($CountUsageAs -and -not $env:CI -and -not $env:LLM_WIKI_READ_ONLY_SNAPSHOT_ROOT -and
+    -not $env:LLM_WIKI_SMOKE_SANDBOX -and -not ((Get-PSCallStack).ScriptName -match '[/\\](Test-|[^/\\]*Smoke)')) {
+    try {
+        & (Join-Path $toolsRoot 'Write-LlmWikiCommandUsage.ps1') -Command $Command -Source $CountUsageAs `
+            -UsageRoot (Join-Path $PSScriptRoot '../.artifacts/llm-wiki/command-usage')
+    } catch {
+        Write-Verbose 'Unable to count this invocation. Continuing without a usage record.'
+    }
+}
 $wikiDispatchParameters = @{} + $PSBoundParameters
 $wikiDispatch = {
 $PSBoundParameters = $wikiDispatchParameters
@@ -3013,7 +3026,7 @@ switch ($Command) {
         }
     }
     default {
-        & (Join-Path $toolsRoot 'Show-LlmWikiHelp.ps1') -Tier core -Detailed:$Detailed
+        & (Join-Path $toolsRoot 'Show-LlmWikiHelp.ps1') -Tier $Tier -Detailed:$Detailed -Format $Format
         break
     }
 }

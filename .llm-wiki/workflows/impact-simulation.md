@@ -10,6 +10,7 @@ tags:
   - planning
   - blast-radius
 sources:
+  - .llm-wiki/tools/Test-LlmWikiAuditRegression.ps1
   - .llm-wiki/tools/Manage-LlmWikiImpactSimulation.ps1
   - .llm-wiki/tools/Get-LlmWikiChangePacket.ps1
   - .llm-wiki/tools/Get-LlmWikiDiffContext.ps1
@@ -66,8 +67,9 @@ For an active workspace, the manifest's planned paths form the forecast and
 the stored packet supplies the actual path set. Both projections are compiled
 against the current indexes. If the stored dependency records differ, the
 `packet-metadata-stale` finding requires `task-refresh` before another impact
-assessment. This is metadata drift; current unexpected impacts remain separate
-findings and still require review or replanning:
+assessment. A change to the saved risk assessment alone produces
+`packet-risk-stale` and also requires `task-refresh`. Review unexpected
+impacts separately and replan when necessary.
 
 ```powershell
 ./.llm-wiki/wiki.ps1 task-impact-assess `
@@ -76,9 +78,11 @@ findings and still require review or replanning:
 ```
 
 Unexpected impacts are classified by dimension. Strict defaults permit no
-unforecast scope, module, contract, consumer, runtime, data, or frontend
-bindings. Missing forecast impacts are retained as useful overestimation
-feedback but do not block completion.
+unforecast scope, module, contract, production consumer, runtime, data,
+privacy or frontend bindings. The comparison lists `testConsumers` separately
+to guide verification without inflating production impact. Privacy bindings
+include candidate fields, boundaries, logging leads and external transfers.
+Missing forecast impacts remain visible without blocking completion.
 
 Task completion seals `impact-simulation.json`. The receipt binds the
 manifest, actual packet, forecast packet fingerprint, policy, both impact

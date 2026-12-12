@@ -41,6 +41,15 @@ try {
     if (($expected -join '|') -cne (($scan.Direct | Sort-Object) -join '|') -or $scan.Declared.Count -ne 3 -or $scan.Contents.Count -ne 5) {
         throw "Native scanner changed legacy boundaries, casing, Unicode, file filters or hidden/build exclusion. Expected direct: $($expected -join ', '); actual: $($scan.Direct -join ', '); declared: $($scan.Declared.Count) (expected 3); contents: $($scan.Contents.Count) (expected 5)."
     }
+    $symbolRoot = Join-Path $fixture 'symbol-tests'
+    $null = New-Item -ItemType Directory -Path $symbolRoot
+    [IO.File]::WriteAllText((Join-Path $symbolRoot 'Fixture.cs'), 'class Case { string path = @"src/BillingHandler.cs"; /* ExecuteAsync */ string raw = """BillingHandler"""; }')
+    [IO.File]::WriteAllText((Join-Path $symbolRoot 'Code.cs'), 'class Case { string name = $"{nameof(BillingHandler)}"; }')
+    [IO.File]::WriteAllText((Join-Path $symbolRoot 'Member.cs'), 'class Case { void Run() => service.ExecuteAsync("BillingHandler"); }')
+    $symbols = $scanner::Scan($fixture, [string[]]@('symbol-tests'), [regex[]]$patterns, [regex[]]$declared)
+    if (($symbols.Declared -join ',') -ne 'symbol-tests/Code.cs' -or ($symbols.Direct | Sort-Object) -join ',' -ne 'symbol-tests/Code.cs,symbol-tests/Member.cs') {
+        throw "Only identifiers in C# code count as direct references. Got $($symbols.Declared -join ',')."
+    }
     $membersOnly = $scanner::Scan($fixture, [string[]]@('tests'), [regex[]]$patterns, [regex[]]@($null))
     $empty = $scanner::Scan($fixture, [string[]]@('tests'), $null, $null)
     if (($membersOnly.Direct -join '|') -cne ($scan.Direct -join '|') -or $membersOnly.Declared.Count -ne 0 -or $empty.Direct.Count -ne 0) {

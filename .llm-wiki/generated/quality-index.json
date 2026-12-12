@@ -5,11 +5,11 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7380,
-    "wikiToolFiles": 227,
+    "productionFiles": 7381,
+    "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1093,
-    "criticalSymbolsWithTestReferences": 1038,
+    "criticalSymbols": 1094,
+    "criticalSymbolsWithTestReferences": 1039,
     "criticalSymbolsWithoutTestReferences": 55,
     "debtMarkers": 12
   },
@@ -24,11 +24,11 @@
     },
     {
       "path": ".llm-wiki/wiki.ps1",
-      "nonBlankLines": 3037,
-      "decisionPoints": 416,
+      "nonBlankLines": 3050,
+      "decisionPoints": 418,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 686.74
+      "structuralRiskScore": 690
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/dietologist.service.ts",
@@ -40,11 +40,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-      "nonBlankLines": 1339,
-      "decisionPoints": 304,
+      "nonBlankLines": 1345,
+      "decisionPoints": 306,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 484.78
+      "structuralRiskScore": 487.9
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/recipes.service.ts",
@@ -95,20 +95,20 @@
       "structuralRiskScore": 281.46
     },
     {
-      "path": ".llm-wiki/tools/Invoke-LlmWikiAffectedSmoke.ps1",
-      "nonBlankLines": 515,
-      "decisionPoints": 168,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 264.3
-    },
-    {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-      "nonBlankLines": 665,
-      "decisionPoints": 163,
+      "nonBlankLines": 685,
+      "decisionPoints": 172,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 257.8
+      "structuralRiskScore": 271.7
+    },
+    {
+      "path": ".llm-wiki/tools/Invoke-LlmWikiAffectedSmoke.ps1",
+      "nonBlankLines": 519,
+      "decisionPoints": 170,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 267.38
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/auth.service.ts",
@@ -144,11 +144,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-      "nonBlankLines": 830,
-      "decisionPoints": 126,
+      "nonBlankLines": 832,
+      "decisionPoints": 127,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 207.6
+      "structuralRiskScore": 209.14
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiResearchPacket.ps1",
@@ -208,11 +208,11 @@
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiTaskWorkspace.ps1",
-      "nonBlankLines": 577,
+      "nonBlankLines": 578,
       "decisionPoints": 119,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 192.04
+      "structuralRiskScore": 192.06
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTaskHandoff.ps1",
@@ -503,6 +503,14 @@
       "structuralRiskScore": 130.2
     },
     {
+      "path": ".llm-wiki/tools/Manage-LlmWikiAcceptanceMatrix.ps1",
+      "nonBlankLines": 350,
+      "decisionPoints": 80,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 129
+    },
+    {
       "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
       "nonBlankLines": 580,
       "decisionPoints": 78,
@@ -525,14 +533,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 126.04
-    },
-    {
-      "path": ".llm-wiki/tools/Manage-LlmWikiAcceptanceMatrix.ps1",
-      "nonBlankLines": 334,
-      "decisionPoints": 78,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 125.68
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.ts",
@@ -581,6 +581,14 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 121.2
+    },
+    {
+      "path": "FoodDiary.Development.Mcp/Wiki/DevelopmentContextEvaluationRunner.cs",
+      "nonBlankLines": 284,
+      "decisionPoints": 77,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 121.18
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealRepository.cs",
@@ -805,14 +813,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 109.4
-    },
-    {
-      "path": ".llm-wiki/tools/LlmWikiProcess.ps1",
-      "nonBlankLines": 233,
-      "decisionPoints": 68,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 108.66
     }
   ],
   "files": [
@@ -834,11 +834,11 @@
     },
     {
       "path": ".llm-wiki/tools/Build-LlmWikiBackendContractIndex.ps1",
-      "nonBlankLines": 165,
-      "decisionPoints": 22,
+      "nonBlankLines": 270,
+      "decisionPoints": 53,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 38.3
+      "structuralRiskScore": 86.9
     },
     {
       "path": ".llm-wiki/tools/Build-LlmWikiCatalog.ps1",
@@ -914,11 +914,11 @@
     },
     {
       "path": ".llm-wiki/tools/Build-LlmWikiSensitiveDataIndex.ps1",
-      "nonBlankLines": 166,
-      "decisionPoints": 21,
+      "nonBlankLines": 176,
+      "decisionPoints": 24,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 36.82
+      "structuralRiskScore": 41.52
     },
     {
       "path": ".llm-wiki/tools/Build-LlmWikiSymbolIndex.ps1",
@@ -1042,11 +1042,11 @@
     },
     {
       "path": ".llm-wiki/tools/Find-LlmWikiProductJourney.ps1",
-      "nonBlankLines": 119,
-      "decisionPoints": 18,
+      "nonBlankLines": 121,
+      "decisionPoints": 19,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 31.38
+      "structuralRiskScore": 32.92
     },
     {
       "path": ".llm-wiki/tools/Find-LlmWikiQualityRisk.ps1",
@@ -1330,11 +1330,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiReleaseReadiness.ps1",
-      "nonBlankLines": 291,
-      "decisionPoints": 46,
+      "nonBlankLines": 296,
+      "decisionPoints": 47,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 76.82
+      "structuralRiskScore": 78.42
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiResearchPacket.ps1",
@@ -1386,11 +1386,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-      "nonBlankLines": 830,
-      "decisionPoints": 126,
+      "nonBlankLines": 832,
+      "decisionPoints": 127,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 207.6
+      "structuralRiskScore": 209.14
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTaskGraph.ps1",
@@ -1426,11 +1426,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-      "nonBlankLines": 1339,
-      "decisionPoints": 304,
+      "nonBlankLines": 1345,
+      "decisionPoints": 306,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 484.78
+      "structuralRiskScore": 487.9
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiToolingContext.ps1",
@@ -1506,11 +1506,11 @@
     },
     {
       "path": ".llm-wiki/tools/Invoke-LlmWikiAffectedSmoke.ps1",
-      "nonBlankLines": 515,
-      "decisionPoints": 168,
+      "nonBlankLines": 519,
+      "decisionPoints": 170,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 264.3
+      "structuralRiskScore": 267.38
     },
     {
       "path": ".llm-wiki/tools/Invoke-LlmWikiBehavioralEvaluation.ps1",
@@ -1522,11 +1522,11 @@
     },
     {
       "path": ".llm-wiki/tools/Invoke-LlmWikiContractReferenceExtractor.ps1",
-      "nonBlankLines": 146,
+      "nonBlankLines": 149,
       "decisionPoints": 27,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 45.42
+      "structuralRiskScore": 45.48
     },
     {
       "path": ".llm-wiki/tools/Invoke-LlmWikiDeliveryFinalization.ps1",
@@ -1538,11 +1538,11 @@
     },
     {
       "path": ".llm-wiki/tools/Invoke-LlmWikiDeliveryWorkflow.ps1",
-      "nonBlankLines": 282,
-      "decisionPoints": 55,
+      "nonBlankLines": 248,
+      "decisionPoints": 52,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 90.14
+      "structuralRiskScore": 84.96
     },
     {
       "path": ".llm-wiki/tools/Invoke-LlmWikiEvals.ps1",
@@ -1818,11 +1818,11 @@
     },
     {
       "path": ".llm-wiki/tools/LlmWikiNativeCompilation.ps1",
-      "nonBlankLines": 70,
-      "decisionPoints": 9,
+      "nonBlankLines": 81,
+      "decisionPoints": 10,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.9
+      "structuralRiskScore": 18.62
     },
     {
       "path": ".llm-wiki/tools/LlmWikiNativeTestDiscovery.ps1",
@@ -1986,11 +1986,11 @@
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiAcceptanceMatrix.ps1",
-      "nonBlankLines": 334,
-      "decisionPoints": 78,
+      "nonBlankLines": 350,
+      "decisionPoints": 80,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 125.68
+      "structuralRiskScore": 129
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiAdaptiveSession.ps1",
@@ -2010,11 +2010,11 @@
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiChangeCritique.ps1",
-      "nonBlankLines": 296,
+      "nonBlankLines": 298,
       "decisionPoints": 55,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 90.42
+      "structuralRiskScore": 90.46
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiChangeManifest.ps1",
@@ -2162,11 +2162,11 @@
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiImpactSimulation.ps1",
-      "nonBlankLines": 384,
-      "decisionPoints": 54,
+      "nonBlankLines": 402,
+      "decisionPoints": 55,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 90.68
+      "structuralRiskScore": 92.54
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiInstructionExperiment.ps1",
@@ -2370,11 +2370,11 @@
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiTaskWorkspace.ps1",
-      "nonBlankLines": 577,
+      "nonBlankLines": 578,
       "decisionPoints": 119,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 192.04
+      "structuralRiskScore": 192.06
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiVerificationCache.ps1",
@@ -2530,19 +2530,19 @@
     },
     {
       "path": ".llm-wiki/tools/Show-LlmWikiCommandHelp.ps1",
-      "nonBlankLines": 38,
-      "decisionPoints": 10,
+      "nonBlankLines": 200,
+      "decisionPoints": 55,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 1,
-      "structuralRiskScore": 22.76
+      "structuralRiskScore": 93.5
     },
     {
       "path": ".llm-wiki/tools/Show-LlmWikiHelp.ps1",
-      "nonBlankLines": 50,
-      "decisionPoints": 10,
+      "nonBlankLines": 77,
+      "decisionPoints": 22,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 18
+      "structuralRiskScore": 36.54
     },
     {
       "path": ".llm-wiki/tools/Start-LlmWikiDevelopment.ps1",
@@ -2583,6 +2583,14 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 92.1
+    },
+    {
+      "path": ".llm-wiki/tools/Write-LlmWikiCommandUsage.ps1",
+      "nonBlankLines": 36,
+      "decisionPoints": 5,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 10.22
     },
     {
       "path": ".llm-wiki/tools/Write-LlmWikiContextEvaluationSnapshot.ps1",
@@ -2626,11 +2634,11 @@
     },
     {
       "path": ".llm-wiki/wiki.ps1",
-      "nonBlankLines": 3037,
-      "decisionPoints": 416,
+      "nonBlankLines": 3050,
+      "decisionPoints": 418,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 686.74
+      "structuralRiskScore": 690
     },
     {
       "path": "FoodDiary.Analyzers/DictionaryCollectionExpressionCompatibilityAnalyzer.cs",
@@ -2794,11 +2802,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Diagnostics/ServerStatus.cs",
-      "nonBlankLines": 32,
-      "decisionPoints": 0,
+      "nonBlankLines": 42,
+      "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.64
+      "structuralRiskScore": 3.84
     },
     {
       "path": "FoodDiary.Development.Mcp/Diagnostics/ServerStatusService.cs",
@@ -2890,11 +2898,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/DevelopmentContext.cs",
-      "nonBlankLines": 75,
-      "decisionPoints": 6,
+      "nonBlankLines": 79,
+      "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.5
+      "structuralRiskScore": 12.08
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/DevelopmentContextComponentError.cs",
@@ -2946,19 +2954,19 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractLink.cs",
-      "nonBlankLines": 7,
+      "nonBlankLines": 13,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.14
+      "structuralRiskScore": 0.26
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractScope.cs",
-      "nonBlankLines": 9,
-      "decisionPoints": 1,
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.68
+      "structuralRiskScore": 0.2
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/WikiContextSearchCandidate.cs",
@@ -3074,11 +3082,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/DevelopmentContextEvaluationRunner.cs",
-      "nonBlankLines": 272,
-      "decisionPoints": 68,
+      "nonBlankLines": 284,
+      "decisionPoints": 77,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 107.44
+      "structuralRiskScore": 121.18
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/IWikiCommandExecutor.cs",
@@ -3106,11 +3114,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/PowerShellWikiCommandExecutor.cs",
-      "nonBlankLines": 267,
-      "decisionPoints": 22,
+      "nonBlankLines": 272,
+      "decisionPoints": 23,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 38.34
+      "structuralRiskScore": 39.94
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
@@ -3130,19 +3138,19 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
-      "nonBlankLines": 135,
-      "decisionPoints": 33,
+      "nonBlankLines": 231,
+      "decisionPoints": 65,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 52.2
+      "structuralRiskScore": 102.12
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs",
-      "nonBlankLines": 178,
-      "decisionPoints": 26,
+      "nonBlankLines": 186,
+      "decisionPoints": 29,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 42.56
+      "structuralRiskScore": 47.22
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteWriteGuaranteeReader.cs",
@@ -3218,11 +3226,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-      "nonBlankLines": 665,
-      "decisionPoints": 163,
+      "nonBlankLines": 685,
+      "decisionPoints": 172,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 257.8
+      "structuralRiskScore": 271.7
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiRuntimeMetrics.cs",
@@ -63743,13 +63751,14 @@
       "role": "Controller",
       "path": "FoodDiary.Presentation.Api/Controllers/BaseApiController.cs",
       "line": 14,
-      "testReferenceCount": 5,
+      "testReferenceCount": 6,
       "testReferences": [
         "Platform/tests/FoodDiary.Presentation.Api.Tests/BaseApiControllerFeaturesRootNamespaceTests.cs",
         "Platform/tests/FoodDiary.Presentation.Api.Tests/BaseApiControllerNoNamespaceTests.cs",
         "Platform/tests/FoodDiary.Presentation.Api.Tests/BaseApiControllerTests.cs",
         "Platform/tests/FoodDiary.Presentation.Api.Tests/PresentationTestDiscovery.cs",
-        "Tooling/tests/FoodDiary.ArchitectureTests/LayeringTests.cs"
+        "Tooling/tests/FoodDiary.ArchitectureTests/LayeringTests.cs",
+        "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -71478,10 +71487,12 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/Find-LlmWikiProductJourney.ps1",
       "line": 1,
-      "testReferenceCount": 4,
+      "testReferenceCount": 6,
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiAdaptiveWorkflow.ps1",
+        ".llm-wiki/tools/Test-LlmWikiAuditRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiGovernedExtraction.ps1",
+        ".llm-wiki/tools/Test-LlmWikiProductJourney.ps1",
         ".llm-wiki/tools/Test-LlmWikiTaskEvidenceMappingRetention.ps1",
         ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1"
       ],
@@ -71868,8 +71879,9 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/Get-LlmWikiImpact.ps1",
       "line": 1,
-      "testReferenceCount": 3,
+      "testReferenceCount": 4,
       "testReferences": [
+        ".llm-wiki/tools/Test-LlmWikiCriticalToolContracts.ps1",
         ".llm-wiki/tools/Test-LlmWikiFacadeCommandCatalog.ps1",
         ".llm-wiki/tools/Test-LlmWikiFeedbackReliability.ps1",
         ".llm-wiki/tools/Test-LlmWikiTools.ps1"
@@ -72322,9 +72334,10 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/Invoke-LlmWikiDeliveryWorkflow.ps1",
       "line": 1,
-      "testReferenceCount": 2,
+      "testReferenceCount": 3,
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiAdaptiveWorkflow.ps1",
+        ".llm-wiki/tools/Test-LlmWikiAuditRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiFacadeTaskScope.ps1"
       ],
       "coverageKind": "direct-symbol-reference",
@@ -72705,7 +72718,7 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/LlmWikiGitPaths.ps1",
       "line": 1,
-      "testReferenceCount": 30,
+      "testReferenceCount": 32,
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiAffectedSmokePlanning.ps1",
         ".llm-wiki/tools/Test-LlmWikiApiCompatibility.ps1",
@@ -72717,6 +72730,8 @@
         ".llm-wiki/tools/Test-LlmWikiCatalogControllers.ps1",
         ".llm-wiki/tools/Test-LlmWikiChangePolicy.ps1",
         ".llm-wiki/tools/Test-LlmWikiContractConsumers.ps1",
+        ".llm-wiki/tools/Test-LlmWikiContractReferenceExtractor.ps1",
+        ".llm-wiki/tools/Test-LlmWikiCriticalToolContracts.ps1",
         ".llm-wiki/tools/Test-LlmWikiDependencyManifest.ps1",
         ".llm-wiki/tools/Test-LlmWikiDispatchMetricsReuse.ps1",
         ".llm-wiki/tools/Test-LlmWikiExtractionReadiness.ps1",
@@ -72746,8 +72761,9 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/LlmWikiGitRenames.ps1",
       "line": 1,
-      "testReferenceCount": 1,
+      "testReferenceCount": 2,
       "testReferences": [
+        ".llm-wiki/tools/Test-LlmWikiAuditRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiCriticalToolContracts.ps1"
       ],
       "coverageKind": "direct-symbol-reference",
@@ -72758,8 +72774,9 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/LlmWikiImplementationBrief.ps1",
       "line": 1,
-      "testReferenceCount": 1,
+      "testReferenceCount": 2,
       "testReferences": [
+        ".llm-wiki/tools/Test-LlmWikiAuditRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiCriticalToolContracts.ps1"
       ],
       "coverageKind": "direct-symbol-reference",
@@ -72782,10 +72799,11 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/LlmWikiIndexCache.ps1",
       "line": 1,
-      "testReferenceCount": 9,
+      "testReferenceCount": 10,
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiArchitectureHealthToolExclusion.ps1",
         ".llm-wiki/tools/Test-LlmWikiCatalogControllers.ps1",
+        ".llm-wiki/tools/Test-LlmWikiContractReferenceExtractor.ps1",
         ".llm-wiki/tools/Test-LlmWikiFrontendSourceInventory.ps1",
         ".llm-wiki/tools/Test-LlmWikiIndexFingerprint.ps1",
         ".llm-wiki/tools/Test-LlmWikiIndexPipelineCache.ps1",
@@ -72816,7 +72834,7 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/LlmWikiJson.ps1",
       "line": 1,
-      "testReferenceCount": 24,
+      "testReferenceCount": 25,
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiArchitectureHealthToolExclusion.ps1",
         ".llm-wiki/tools/Test-LlmWikiAuditContinuity.ps1",
@@ -72824,6 +72842,7 @@
         ".llm-wiki/tools/Test-LlmWikiAuditSystem.ps1",
         ".llm-wiki/tools/Test-LlmWikiBackendModuleModel.ps1",
         ".llm-wiki/tools/Test-LlmWikiCatalogControllers.ps1",
+        ".llm-wiki/tools/Test-LlmWikiContractReferenceExtractor.ps1",
         ".llm-wiki/tools/Test-LlmWikiFrontendSourceInventory.ps1",
         ".llm-wiki/tools/Test-LlmWikiGeneratedArtifacts.ps1",
         ".llm-wiki/tools/Test-LlmWikiIndexCheckpoint.ps1",
@@ -73012,8 +73031,9 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/LlmWikiRequirementCriteria.ps1",
       "line": 1,
-      "testReferenceCount": 2,
+      "testReferenceCount": 3,
       "testReferences": [
+        ".llm-wiki/tools/Test-LlmWikiAuditRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiBehaviorWorkflow.ps1",
         ".llm-wiki/tools/Test-LlmWikiGovernedExtraction.ps1"
       ],
@@ -73062,7 +73082,7 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/LlmWikiSmokeSandbox.ps1",
       "line": 1,
-      "testReferenceCount": 66,
+      "testReferenceCount": 67,
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiAcceptancePacketReuse.ps1",
         ".llm-wiki/tools/Test-LlmWikiAdaptiveWorkflow.ps1",
@@ -73083,6 +73103,7 @@
         ".llm-wiki/tools/Test-LlmWikiEvidenceExecution.ps1",
         ".llm-wiki/tools/Test-LlmWikiExtractionProjectReferences.ps1",
         ".llm-wiki/tools/Test-LlmWikiExtractionReadiness.ps1",
+        ".llm-wiki/tools/Test-LlmWikiFacadeCommandCatalog.ps1",
         ".llm-wiki/tools/Test-LlmWikiFacadeTaskScope.ps1",
         ".llm-wiki/tools/Test-LlmWikiFeedbackReliability.ps1",
         ".llm-wiki/tools/Test-LlmWikiGitPaths.ps1",
@@ -73226,9 +73247,10 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/Manage-LlmWikiAcceptanceMatrix.ps1",
       "line": 1,
-      "testReferenceCount": 6,
+      "testReferenceCount": 7,
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiAcceptancePacketReuse.ps1",
+        ".llm-wiki/tools/Test-LlmWikiAuditRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiBehaviorWorkflow.ps1",
         ".llm-wiki/tools/Test-LlmWikiGovernedExtraction.ps1",
         ".llm-wiki/tools/Test-LlmWikiTaskScope.ps1",
@@ -73544,8 +73566,9 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/Manage-LlmWikiImpactSimulation.ps1",
       "line": 1,
-      "testReferenceCount": 4,
+      "testReferenceCount": 5,
       "testReferences": [
+        ".llm-wiki/tools/Test-LlmWikiAuditRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiGovernedDeliveryRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiImpactSimulationQueries.ps1",
         ".llm-wiki/tools/Test-LlmWikiTaskHandoff.ps1",
@@ -73684,8 +73707,9 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/Manage-LlmWikiPlanConformance.ps1",
       "line": 1,
-      "testReferenceCount": 2,
+      "testReferenceCount": 3,
       "testReferences": [
+        ".llm-wiki/tools/Test-LlmWikiAuditRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiGovernedDeliveryRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiTools.ps1"
       ],
@@ -73697,8 +73721,9 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/Manage-LlmWikiProofOfChange.ps1",
       "line": 1,
-      "testReferenceCount": 3,
+      "testReferenceCount": 4,
       "testReferences": [
+        ".llm-wiki/tools/Test-LlmWikiAuditRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiGovernedDeliveryRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiGovernedExtraction.ps1",
         ".llm-wiki/tools/Test-LlmWikiTools.ps1"
@@ -73747,8 +73772,9 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/Manage-LlmWikiRequirementModel.ps1",
       "line": 1,
-      "testReferenceCount": 4,
+      "testReferenceCount": 5,
       "testReferences": [
+        ".llm-wiki/tools/Test-LlmWikiAuditRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiFeedbackReliability.ps1",
         ".llm-wiki/tools/Test-LlmWikiGovernedDeliveryRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiGovernedExtraction.ps1",
@@ -74235,6 +74261,18 @@
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiInstructionExperimentStrictMode.ps1",
         ".llm-wiki/tools/Test-LlmWikiTools.ps1"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "Write-LlmWikiCommandUsage",
+      "role": "WikiTool",
+      "path": ".llm-wiki/tools/Write-LlmWikiCommandUsage.ps1",
+      "line": 1,
+      "testReferenceCount": 1,
+      "testReferences": [
+        ".llm-wiki/tools/Test-LlmWikiFacadeCommandCatalog.ps1"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
