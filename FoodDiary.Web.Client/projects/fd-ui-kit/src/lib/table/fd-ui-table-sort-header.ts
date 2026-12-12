@@ -8,11 +8,11 @@ export type FdUiTableSortDirection = 'ascending' | 'descending';
     selector: 'th[fdUiTableSort]',
     imports: [FdUiButtonComponent],
     templateUrl: './fd-ui-table-sort-header.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         scope: 'col',
         '[attr.aria-sort]': 'direction()',
     },
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiTableSortHeaderComponent {
     public readonly direction = input.required<FdUiTableSortDirection | null | undefined>({ alias: 'fdUiTableSort' });

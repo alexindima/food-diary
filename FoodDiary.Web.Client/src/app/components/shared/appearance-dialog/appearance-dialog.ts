@@ -9,11 +9,11 @@ export type { AppearanceDialogData } from './appearance.facade';
 
 @Component({
     selector: 'fd-appearance-dialog',
+    imports: [TranslatePipe, FdUiDialogComponent, FdUiSegmentedToggleComponent],
     templateUrl: './appearance-dialog.html',
     styleUrl: './appearance-dialog.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TranslatePipe, FdUiDialogComponent, FdUiSegmentedToggleComponent],
     providers: [AppearanceFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppearanceDialogComponent {
     protected readonly appearance = inject(AppearanceFacade);

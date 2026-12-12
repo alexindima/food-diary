@@ -252,8 +252,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "07f7366f62087fcece736d5bb428785c9d7c362acaf06bee367261684e619ea9",
-          "reviewReason": "Reviewed the generated admin SDK and both prompt DTOs. Revision is mandatory on responses and nullable on create requests. The index retains its existing request and adapter tracing semantics."
+          "sha256": "73c0a9a30072da3cdf95c464957979ba9396cd41b0028d3bb382ebaa70efe3d3",
+          "reviewReason": "The row template now belongs to a distinct AdminDataTableRowComponent file with its own spec, and the recipe creation selector uses the fd prefix. The generated index retains its selector, input, translation, consumer and spec fields and its existing generation commands."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -261,10 +261,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Reviewed the generated admin SDK and both prompt DTOs. Revision is mandatory on responses and nullable on create requests. The index retains its existing request and adapter tracing semantics.",
-      "baseRef": "bc9c32b8cd53e141095f973971cec5e875609fa5",
-      "gitHead": "bc9c32b8cd53e141095f973971cec5e875609fa5",
-      "reviewedAtUtc": "2026-12-12T12:35:28.4696417Z"
+      "reason": "The row template now belongs to a distinct AdminDataTableRowComponent file with its own spec, and the recipe creation selector uses the fd prefix. The generated index retains its selector, input, translation, consumer and spec fields and its existing generation commands.",
+      "baseRef": "HEAD",
+      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
+      "reviewedAtUtc": "2026-12-12T16:21:37.3912263Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -288,8 +288,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "380c0a12a7f55327d89f9dcef5077ad6d762380fab33e7b08a6ead67ff240268",
-          "reviewReason": "The three new library builder targets retain their project identities and TypeScript entry points. The inventory walks project source files by Git path, so the new library sourceRoot and the standalone import guidance preserve the discovery contract."
+          "sha256": "f210434e867a015496503b44ceb8d99283f1e5302878e49515e05092061722f4",
+          "reviewReason": "The frontend guide now matches facade and service filenames to class names and keeps one component beside its template. The discovery inputs, class categories, commands and JSON format described here remain accurate."
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
@@ -297,10 +297,10 @@
           "reviewReason": "Reviewed the production client build budget. The workspace still uses the same frontend projects and entry points. Production now rejects raw initial bundles above 1 MB, which does not alter the index project and routing facts."
         }
       ],
-      "reason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs.",
+      "reason": "The frontend guide now matches facade and service filenames to class names and keeps one component beside its template. The discovery inputs, class categories, commands and JSON format described here remain accurate.",
       "baseRef": "HEAD",
-      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
-      "reviewedAtUtc": "2026-12-12T11:46:24.0674918Z"
+      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
+      "reviewedAtUtc": "2026-12-12T16:21:38.1768454Z"
     },
     {
       "pageId": "system.knowledge-model",
@@ -340,14 +340,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "9d4beb974d4c3c5d802ee2e713540b85f848ce1a72f18731a4f558bdaa95feb2",
-          "reviewReason": "The generated metrics include the private snapshot guard and its nested repository regression. The definition of critical symbol coverage remains unchanged."
+          "sha256": "f000fb32aeeedd6d5b88279b0e7668fc288c5e4d5b7e3f65af356681f2b1d1d5",
+          "reviewReason": "Reviewed the separate admin row component, the recipe report service rename, and the updated frontend metrics after replacing the overload suppressions. The definitions of structural risk and test references on this page still match the generator."
         }
       ],
-      "reason": "The generated metrics include the private snapshot guard and its nested repository regression. The definition of critical symbol coverage remains unchanged.",
+      "reason": "Reviewed the separate admin row component, the recipe report service rename, and the updated frontend metrics after replacing the overload suppressions. The definitions of structural risk and test references on this page still match the generator.",
       "baseRef": "HEAD",
-      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
-      "reviewedAtUtc": "2026-12-12T16:20:13.2854334Z"
+      "gitHead": "7bf3face0f4803ddbcd084b363e634db7aeddb11",
+      "reviewedAtUtc": "2026-12-12T17:24:20.0417286Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -1110,28 +1110,23 @@
     {
       "pageId": "workflow-frontend-visual-evidence",
       "pagePath": ".llm-wiki/workflows/frontend-visual-evidence.md",
-      "pageSha256": "9b95c7c4d66fa577cf2524f59e5b95847547e4c215550a4e711c5696f38938b1",
+      "pageSha256": "25b7940b80e58552f87cc95cdfe14e76fd13f503930b2c5d3a01ba637536c643",
       "sources": [
         {
-          "path": ".agents/skills/fooddiary-browser-qa/SKILL.md",
-          "sha256": "996430a5a3014b6b4fc7f84a143fa839e8a5510c2993fc08c6e2b45f0726903a",
-          "reviewReason": "Reviewed the frontend visual evidence workflow against the updated QA skill. Chrome through Playwright remains the default. New owned Chrome sessions use the checked-in native WebMCP launch profile. Explicit browser choices, task ownership, visible-window requirements and built-in fallback still follow the skill."
-        },
-        {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "380c0a12a7f55327d89f9dcef5077ad6d762380fab33e7b08a6ead67ff240268",
-          "reviewReason": "Reviewed the test script inventory and current UI guidance. Chrome Storybook verifies Select keyboard choice, typeahead and focus return at 1440 and 390 pixels using the existing component evidence workflow."
+          "sha256": "f210434e867a015496503b44ceb8d99283f1e5302878e49515e05092061722f4",
+          "reviewReason": "The lint command adds architecture and test-suite fixtures. The frontend guide describes file naming and reactive dependencies. Browser entry points, viewport checks and the visual evidence workflow stay unchanged."
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "f95c8cb3cee78d2c2c040c10cfc96c9af302ef5023719f2fecbb33a444fb7c6e",
-          "reviewReason": "The package script adds a regression for the pinned SDK generator download to test:sdk. Frontend build, serving, browser testing, screenshots and other visual evidence commands remain accurate."
+          "sha256": "84e458e8230d32e96f6d3e15266ec94dd05b62d32608f39c93ca0c95f1907dba",
+          "reviewReason": "The lint command adds architecture and test-suite fixtures. The frontend guide describes file naming and reactive dependencies. Browser entry points, viewport checks and the visual evidence workflow stay unchanged."
         }
       ],
-      "reason": "The package script adds a regression for the pinned SDK generator download to test:sdk. Frontend build, serving, browser testing, screenshots and other visual evidence commands remain accurate.",
+      "reason": "The lint command adds architecture and test-suite fixtures. The frontend guide describes file naming and reactive dependencies. Browser entry points, viewport checks and the visual evidence workflow stay unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "c3e92d1265200741aae4ff02c0704312991e039a",
-      "reviewedAtUtc": "2026-12-06T22:50:17.3187607Z"
+      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
+      "reviewedAtUtc": "2026-12-12T16:21:41.0205660Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -2068,28 +2063,18 @@
     {
       "pageId": "workflow.frontend-contract-review",
       "pagePath": ".llm-wiki/workflows/frontend-contract-review.md",
-      "pageSha256": "0e317e5d7ae2e7106c1aa8c60c3abfdb1cad60dc76a57303bfe7fc1c7e9f26d7",
+      "pageSha256": "e3ee3a28b72daac7a5dac76af538df2408496f7471e0007c13e45e6722fef9b7",
       "sources": [
         {
-          "path": ".llm-wiki/tools/Build-LlmWikiFrontendContractIndex.ps1",
-          "sha256": "cd9bdff847415e963da0b3ed321a4331604e321d99781118a937bfd532a6f1b0",
-          "reviewReason": "Checked the declaration and client method fixes against the frontend index. The selector and consumer queries, trace commands and runtime validation steps remain applicable."
-        },
-        {
-          "path": "docs/frontend/API_SDK.md",
-          "sha256": "9a51a1e1d0921aef780eaa31fc05bcb4c32e10dae0798e39a988585f627c0156",
-          "reviewReason": "The frontend SDK guard records functional forwarding exceptions and continues to reject feature-level HTTP entry points. The component contract index is rebuilt for the retired classic form error input, and the Select keeps its inputs, outputs and rendered accessibility contract."
-        },
-        {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "380c0a12a7f55327d89f9dcef5077ad6d762380fab33e7b08a6ead67ff240268",
-          "reviewReason": "The frontend SDK guard records functional forwarding exceptions and continues to reject feature-level HTTP entry points. The component contract index is rebuilt for the retired classic form error input, and the Select keeps its inputs, outputs and rendered accessibility contract."
+          "sha256": "f210434e867a015496503b44ceb8d99283f1e5302878e49515e05092061722f4",
+          "reviewReason": "The guide now prefers styleUrl for a single stylesheet. The review workflow already checks both styleUrl and styleUrls and uses the actual resource paths. The selector and template checks require no API migration."
         }
       ],
-      "reason": "Checked the declaration and client method fixes against the frontend index. The selector and consumer queries, trace commands and runtime validation steps remain applicable.",
+      "reason": "The guide now prefers styleUrl for a single stylesheet. The review workflow already checks both styleUrl and styleUrls and uses the actual resource paths. The selector and template checks require no API migration.",
       "baseRef": "HEAD",
-      "gitHead": "81dc3b2304e329c7a8c941a80d90b3cc2fecc1d7",
-      "reviewedAtUtc": "2026-12-12T00:12:27.0390912Z"
+      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
+      "reviewedAtUtc": "2026-12-12T16:21:39.4312817Z"
     },
     {
       "pageId": "workflow.query-context",

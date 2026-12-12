@@ -6,10 +6,10 @@ import { ProductManageFormComponent } from '../../../components/manage/product-m
 
 @Component({
     selector: 'fd-product-edit',
+    imports: [ProductManageFormComponent],
     templateUrl: './product-edit.html',
     styleUrls: ['./product-edit.scss', '../../../components/manage/product-manage-form/product-manage-form.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ProductManageFormComponent],
 })
 export class ProductEditComponent implements UnsavedEditor {
     private readonly editor = viewChild(ProductManageFormComponent);

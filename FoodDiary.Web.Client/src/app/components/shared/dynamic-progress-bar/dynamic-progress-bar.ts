@@ -12,7 +12,7 @@ import {
 @Component({
     selector: 'fd-dynamic-progress-bar',
     templateUrl: './dynamic-progress-bar.html',
-    styleUrls: ['./dynamic-progress-bar.scss'],
+    styleUrl: './dynamic-progress-bar.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DynamicProgressBarComponent {

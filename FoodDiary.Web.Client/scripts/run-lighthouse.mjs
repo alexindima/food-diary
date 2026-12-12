@@ -6,7 +6,7 @@ import { launch } from 'chrome-launcher';
 import lighthouse from 'lighthouse';
 import desktopConfig from 'lighthouse/core/config/desktop-config.js';
 
-import { createAuditProfile, removeAuditProfile } from './lighthouse-public-chrome.mjs';
+import { createAuditProfile, withAuditResources } from './lighthouse-public-chrome.mjs';
 import {
     aggregate,
     assertLocalHttp2,
@@ -121,9 +121,6 @@ See ../docs/frontend/PUBLIC_LIGHTHOUSE.md. Check/baseline modes do not launch Ch
         },
         profiles: {},
     };
-    let server;
-    let chrome;
-    let chromeProfile;
     const persist = () => {
         const summary = aggregate(plan, samples, context);
         const result = checkSummary(summary, config);
@@ -134,12 +131,13 @@ See ../docs/frontend/PUBLIC_LIGHTHOUSE.md. Check/baseline modes do not launch Ch
         return summary;
     };
     persist();
-    try {
-        server = remoteOrigin ? undefined : await startStaticServer(staticRoot, apiOrigin, { transport });
-        chromeProfile = createAuditProfile();
+    await withAuditResources(async resources => {
+        resources.server = remoteOrigin ? undefined : await startStaticServer(staticRoot, apiOrigin, { transport });
+        resources.chromeProfile = createAuditProfile();
+        const { server, chromeProfile } = resources;
         // An explicit task-owned profile prevents chrome-launcher's asynchronous
         // Windows temp-removal callback from throwing outside the cleanup handler.
-        chrome = await launch({
+        resources.chrome = await launch({
             userDataDir: chromeProfile,
             chromeFlags: [
                 '--headless',
@@ -148,6 +146,7 @@ See ../docs/frontend/PUBLIC_LIGHTHOUSE.md. Check/baseline modes do not launch Ch
             ],
             logLevel: 'error',
         });
+        const { chrome } = resources;
         const version = await (await fetch(`http://127.0.0.1:${chrome.port}/json/version`)).json();
         context.chromeMajor = /\/(\d+)/.exec(version.Browser)?.[1] ?? 'unknown';
         const origin = remoteOrigin ?? server.origin;
@@ -209,22 +208,7 @@ See ../docs/frontend/PUBLIC_LIGHTHOUSE.md. Check/baseline modes do not launch Ch
             `Reports: ${path.join(reportsRoot, 'summary.html')}\nSaved summary: ${summaryFile}\nBudget violations: ${summary.budgetCheck.failures.length}. Run audit:lighthouse:check to enforce budgets and regressions.`,
         );
         if (!summary.complete) process.exitCode = 1;
-    } finally {
-        try {
-            if (chrome) {
-                try {
-                    await chrome.kill();
-                } catch (error) {
-                    if (error.code !== 'EPERM') throw error;
-                    console.warn('Chrome exited; Windows retained its temporary profile directory.');
-                }
-            }
-        } finally {
-            if (server) await server.close();
-            if (chromeProfile && !removeAuditProfile(chromeProfile))
-                console.warn('Windows retained a locked file in the task-owned temporary Chrome profile.');
-        }
-    }
+    });
 }
 
 try {

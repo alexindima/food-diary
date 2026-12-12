@@ -37,7 +37,7 @@ export type FdUiSelectOption<T = unknown> = {
     selector: 'fd-ui-select',
     imports: [FdUiIconComponent, CdkOverlayOrigin, CdkConnectedOverlay, Listbox, Option],
     templateUrl: './fd-ui-select.html',
-    styleUrls: ['./fd-ui-select.scss'],
+    styleUrl: './fd-ui-select.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiSelectComponent<T = unknown> implements FormValueControl<T | null> {

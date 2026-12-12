@@ -91,9 +91,9 @@ import { RECIPE_MANAGE_TOUR } from './recipe-manage-tour';
         RecipeRecognitionComponent,
     ],
     templateUrl: './recipe-manage.html',
-    styleUrls: ['./recipe-manage.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './recipe-manage.scss',
     providers: [RecipeManageFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeManageComponent implements UnsavedEditor {
     private confirmedNavigation = false;

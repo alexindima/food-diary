@@ -45,9 +45,6 @@ type FieldErrors = Record<ErrorField, string | null>;
 
 @Component({
     selector: 'fd-product-basic-info',
-    templateUrl: './product-basic-info.html',
-    styleUrls: ['./product-basic-info.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FormField,
         TranslatePipe,
@@ -59,6 +56,9 @@ type FieldErrors = Record<ErrorField, string | null>;
         FdUiCardComponent,
         ProductRecognitionPhotosComponent,
     ],
+    templateUrl: './product-basic-info.html',
+    styleUrl: './product-basic-info.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductBasicInfoComponent {
     private readonly translateService = inject(TranslateService);

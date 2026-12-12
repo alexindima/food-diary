@@ -40,10 +40,6 @@ import { PREMIUM_ACCESS_TOUR } from './premium-access-tour';
 
 @Component({
     selector: 'fd-premium-access-page',
-    templateUrl: './premium-access-page.html',
-    styleUrls: ['./premium-access-page.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [PremiumPlanPricingFacade],
     imports: [
         FdPageContainerDirective,
         PageBodyComponent,
@@ -57,6 +53,10 @@ import { PREMIUM_ACCESS_TOUR } from './premium-access-tour';
         PremiumBenefitsCardComponent,
         PremiumSupportCardComponent,
     ],
+    templateUrl: './premium-access-page.html',
+    styleUrl: './premium-access-page.scss',
+    providers: [PremiumPlanPricingFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PremiumAccessPageComponent {
     private static readonly CheckoutActivationPollAttempts = 6;

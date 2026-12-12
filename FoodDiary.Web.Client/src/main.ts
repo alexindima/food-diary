@@ -7,7 +7,7 @@ import { AppComponent } from './app/shell/app';
 
 registerLocaleData(localeRu);
 
-bootstrapApplication(AppComponent, appConfig).catch(error => {
+bootstrapApplication(AppComponent, appConfig).catch((error: unknown) => {
     // eslint-disable-next-line no-console -- Bootstrap failures happen before app logging is available.
     console.error(error);
 });

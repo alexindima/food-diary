@@ -44,7 +44,6 @@ const MILLISECONDS_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR * SECONDS_PER_MINU
 
 @Component({
     selector: 'fd-dietologist-clients-page',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FormField,
         FdUiFormDirective,
@@ -56,7 +55,8 @@ const MILLISECONDS_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR * SECONDS_PER_MINU
         DietologistClientsListComponent,
     ],
     templateUrl: './dietologist-clients-page.html',
-    styleUrls: ['./dietologist-clients-page.scss'],
+    styleUrl: './dietologist-clients-page.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DietologistClientsPageComponent {
     private readonly dietologistFacade = inject(DietologistFacade);

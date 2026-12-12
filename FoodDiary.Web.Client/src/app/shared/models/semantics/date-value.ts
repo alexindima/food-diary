@@ -1,4 +1,3 @@
-/* eslint-disable no-redeclare -- optional factory overloads preserve the caller's null versus undefined contract */
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion -- these constructors attach a phantom meaning without changing scalar wire values */
 import type { SemanticString, UnbrandedString } from './string-meaning';
 

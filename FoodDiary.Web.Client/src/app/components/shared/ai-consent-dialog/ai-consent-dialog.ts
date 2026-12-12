@@ -7,10 +7,10 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 
 @Component({
     selector: 'fd-ai-consent-dialog',
-    templateUrl: './ai-consent-dialog.html',
-    styleUrls: ['./ai-consent-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FdUiDialogComponent, FdUiDialogFooterDirective, FdUiButtonComponent, TranslatePipe],
+    templateUrl: './ai-consent-dialog.html',
+    styleUrl: './ai-consent-dialog.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AiConsentDialogComponent {
     private readonly dialogRef = inject(FdUiDialogRef<AiConsentDialogComponent, boolean>);

@@ -6,11 +6,11 @@ import { FdUiButtonComponent, FdUiDialogService } from 'fd-ui-kit';
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import {
     AdminDataTableComponent,
-    AdminDataTableRowComponent,
     adminTableInstant,
     type AdminTableValue,
     createAdminLocalTable,
 } from '../../../shared/table/admin-data-table';
+import { AdminDataTableRowComponent } from '../../../shared/table/admin-data-table-row';
 import { AdminMailMessageDialogComponent } from '../dialogs/admin-mail-message-dialog';
 import type { AdminDmarcView } from '../lib/admin-dmarc-loader';
 import { DMARC_MAILBOX } from '../lib/admin-mail-inbox-preferences';

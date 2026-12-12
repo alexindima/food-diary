@@ -8,9 +8,9 @@ import { FoodRecognitionHistoryComponent } from './food-recognition-history';
 
 @Component({
     selector: 'fd-food-recognition-history-dialog',
+    imports: [TranslatePipe, FdUiDialogComponent, FoodRecognitionHistoryComponent],
     templateUrl: './food-recognition-history-dialog.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TranslatePipe, FdUiDialogComponent, FoodRecognitionHistoryComponent],
 })
 export class FoodRecognitionHistoryDialogComponent {
     protected readonly dialogRef = inject(FdUiDialogRef<FoodRecognitionHistoryDialogComponent, FoodRecognitionJob>);

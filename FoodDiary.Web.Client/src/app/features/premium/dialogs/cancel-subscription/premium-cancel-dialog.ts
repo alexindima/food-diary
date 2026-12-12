@@ -15,7 +15,6 @@ export type PremiumCancelDialogData = { periodEnd: string | null; immediate: boo
 
 @Component({
     selector: 'fd-premium-cancel-dialog',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FormField,
         TranslatePipe,
@@ -26,6 +25,7 @@ export type PremiumCancelDialogData = { periodEnd: string | null; immediate: boo
         FdUiTextareaComponent,
     ],
     templateUrl: './premium-cancel-dialog.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PremiumCancelDialogComponent {
     protected readonly data = inject<PremiumCancelDialogData>(FD_UI_DIALOG_DATA);

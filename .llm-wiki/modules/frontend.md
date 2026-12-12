@@ -58,6 +58,12 @@ New application code uses strict TypeScript, signals, `OnPush`, native template
 control flow, lazy feature routes, and SSR-safe browser access. New UI copy must
 be updated in both English and Russian locale files.
 
+For a component, look for one class and its adjacent template with the same
+basename. For a service or facade, derive the filename from the class name,
+for example `meal-list.facade.ts` for `MealListFacade`. Check the explicit
+provider of a stateful feature facade when editing its lifecycle. Run
+`npm run lint` and `npm run check:state-ownership` from the client workspace.
+
 Before editing, read the root frontend guide and the nearest applicable scoped
 guide. UI kit, admin, tour, WebMCP, application root, and feature folders have
 additional local rules.

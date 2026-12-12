@@ -33,9 +33,6 @@ export type MealListFiltersDialogResult = {
 
 @Component({
     selector: 'fd-meal-list-filters-dialog',
-    templateUrl: './meal-list-filters-dialog.html',
-    styleUrls: ['./meal-list-filters-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FormField,
         FdUiFormDirective,
@@ -48,6 +45,9 @@ export type MealListFiltersDialogResult = {
         FdUiInputComponent,
         FdUiSegmentedToggleComponent,
     ],
+    templateUrl: './meal-list-filters-dialog.html',
+    styleUrl: './meal-list-filters-dialog.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealListFiltersDialogComponent {
     private readonly dialogRef = inject(FdUiDialogRef<MealListFiltersDialogComponent, MealListFiltersDialogResult | null>);

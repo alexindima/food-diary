@@ -8,7 +8,7 @@ let nextId = 0;
 @Component({
     selector: 'fd-ui-checkbox',
     templateUrl: './fd-ui-checkbox.html',
-    styleUrls: ['./fd-ui-checkbox.scss'],
+    styleUrl: './fd-ui-checkbox.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiCheckboxComponent implements FormCheckboxControl {

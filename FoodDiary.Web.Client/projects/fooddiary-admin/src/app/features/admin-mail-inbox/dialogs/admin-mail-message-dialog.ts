@@ -11,12 +11,8 @@ import { take } from 'rxjs';
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { type AdminId, type AdminUtcInstant, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
-import {
-    AdminDataTableComponent,
-    AdminDataTableRowComponent,
-    type AdminTableValue,
-    createAdminLocalTable,
-} from '../../../shared/table/admin-data-table';
+import { AdminDataTableComponent, type AdminTableValue, createAdminLocalTable } from '../../../shared/table/admin-data-table';
+import { AdminDataTableRowComponent } from '../../../shared/table/admin-data-table-row';
 import { AdminMailReplyComponent } from '../components/admin-mail-reply';
 import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';
 import type { AdminMailInboxDmarcRecord, AdminMailInboxMessageDetails } from '../models/admin-mail-inbox.data';

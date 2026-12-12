@@ -1,5 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, InjectionToken, input, type TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, InjectionToken, input } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiTableSortHeaderComponent } from 'fd-ui-kit';
@@ -169,15 +168,4 @@ export function adminTableInstant(value: string | null | undefined): number | nu
 })
 export class AdminDataTableComponent {
     public readonly table = input.required<AdminDataTable>({ alias: 'fdAdminDataTable' });
-}
-
-@Component({
-    selector: 'tr[fdAdminTableRow]',
-    imports: [NgTemplateOutlet],
-    templateUrl: './admin-data-table-row.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class AdminDataTableRowComponent {
-    public readonly columns = input.required<readonly ColumnView[]>({ alias: 'fdAdminTableRow' });
-    public readonly cells = input.required<Readonly<Record<string, TemplateRef<unknown>>>>();
 }

@@ -8,7 +8,7 @@ import { HeaderActionsOverflowComponent } from '../header-actions-overflow/heade
     selector: 'fd-page-header',
     imports: [FdUiHintDirective, FdUiButtonComponent, HeaderActionsOverflowComponent],
     templateUrl: './page-header.html',
-    styleUrls: ['./page-header.scss'],
+    styleUrl: './page-header.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '[class.fd-page-header--compact-actions]': 'compactActions()',

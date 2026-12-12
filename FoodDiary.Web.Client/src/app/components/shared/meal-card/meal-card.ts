@@ -45,7 +45,7 @@ const COLLAGE_IMAGE_LIMIT = 4;
     selector: 'fd-meal-card',
     imports: [TranslatePipe, EntityCardComponent],
     templateUrl: './meal-card.html',
-    styleUrls: ['./meal-card.scss'],
+    styleUrl: './meal-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealCardComponent {

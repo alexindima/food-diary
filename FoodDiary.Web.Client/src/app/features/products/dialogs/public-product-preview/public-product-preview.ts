@@ -18,9 +18,6 @@ const MAX_PRODUCT_PHOTOS = 5;
 
 @Component({
     selector: 'fd-public-product-preview',
-    templateUrl: './public-product-preview.html',
-    styleUrl: './public-product-preview.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         TranslatePipe,
         LocalizedNumberPipe,
@@ -29,6 +26,9 @@ const MAX_PRODUCT_PHOTOS = 5;
         PublicProductGalleryComponent,
         ErrorStateComponent,
     ],
+    templateUrl: './public-product-preview.html',
+    styleUrl: './public-product-preview.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicProductPreviewComponent {
     private readonly id = inject<ProductId>(FD_UI_DIALOG_DATA);

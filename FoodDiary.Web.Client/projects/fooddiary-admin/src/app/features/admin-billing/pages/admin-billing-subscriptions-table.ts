@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { type AdminDataTable, AdminDataTableComponent, AdminDataTableRowComponent } from '../../../shared/table/admin-data-table';
+import { type AdminDataTable, AdminDataTableComponent } from '../../../shared/table/admin-data-table';
+import { AdminDataTableRowComponent } from '../../../shared/table/admin-data-table-row';
 import type { AdminBillingSubscriptionViewModel } from '../models/admin-billing-view.models';
 
 @Component({

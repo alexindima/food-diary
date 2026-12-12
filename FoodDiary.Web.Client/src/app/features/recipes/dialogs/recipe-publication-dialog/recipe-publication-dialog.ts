@@ -7,9 +7,9 @@ export type RecipePublicationDialogData = { names: readonly string[]; canPublish
 
 @Component({
     selector: 'fd-recipe-publication-dialog',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, FdUiDialogComponent, FdUiDialogFooterDirective, FdUiButtonComponent],
     templateUrl: './recipe-publication-dialog.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipePublicationDialogComponent {
     protected readonly data = inject<RecipePublicationDialogData>(FD_UI_DIALOG_DATA);

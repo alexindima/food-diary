@@ -15,7 +15,6 @@ const HISTORY_POLL_MS = 5000;
 
 @Component({
     selector: 'fd-food-recognition-history',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FdUiEmptyStateComponent,
         TranslatePipe,
@@ -26,6 +25,7 @@ const HISTORY_POLL_MS = 5000;
     ],
     templateUrl: './food-recognition-history.html',
     styleUrl: './food-recognition-history.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FoodRecognitionHistoryComponent {
     private readonly facade = inject(AiFoodFacade);

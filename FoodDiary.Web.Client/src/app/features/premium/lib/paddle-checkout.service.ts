@@ -205,7 +205,7 @@ export class PaddleCheckoutService {
             this.renderer.appendChild(this.document.head, script);
         });
 
-        await withPaddleTimeoutAsync(this.scriptLoadPromise).catch(error => {
+        await withPaddleTimeoutAsync(this.scriptLoadPromise).catch((error: unknown) => {
             this.resetScriptLoad();
             throw error;
         });

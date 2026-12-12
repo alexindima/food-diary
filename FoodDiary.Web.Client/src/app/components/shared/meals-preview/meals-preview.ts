@@ -11,7 +11,7 @@ import type { MealPreviewEntry } from './meals-preview-lib/meals-preview.types';
     selector: 'fd-meals-preview',
     imports: [TranslatePipe, FdUiButtonComponent, FdUiIconComponent, MealsPreviewEntryComponent],
     templateUrl: './meals-preview.html',
-    styleUrls: ['./meals-preview.scss'],
+    styleUrl: './meals-preview.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealsPreviewComponent {

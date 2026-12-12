@@ -30,22 +30,22 @@ function semanticPorts({
     const episodeId = entityId<'menstrual-episode'>('local-episode');
     const foodId = usdaFoodId(FOOD_KEY);
     const days = fastingCycleDays(2);
-    usda.linkProduct(productId, foodId);
-    link.linkProduct(productId, foodId);
-    external.linkUsdaProduct(productId, foodId);
-    usda.getFoodDetail(foodId);
+    void usda.linkProduct(productId, foodId);
+    void link.linkProduct(productId, foodId);
+    void external.linkUsdaProduct(productId, foodId);
+    void usda.getFoodDetail(foodId);
     episode.editMenstrualEpisode(episodeId);
     void episode.deleteMenstrualEpisodeAsync(episodeId);
     void cycle.toggleMenstrualEpisodePredictionAsync(episodeId);
     state.editingEpisodeId.set(episodeId);
     // @ts-expect-error A recipe cannot identify a product link.
-    usda.linkProduct(recipeId, foodId);
+    void usda.linkProduct(recipeId, foodId);
     // @ts-expect-error The published link capability preserves owning product identity.
-    link.unlinkProduct(recipeId);
+    void link.unlinkProduct(recipeId);
     // @ts-expect-error The cross-feature facade preserves owning product identity.
-    external.linkUsdaProduct(recipeId, foodId);
+    void external.linkUsdaProduct(recipeId, foodId);
     // @ts-expect-error A cycle-day count is not a USDA food key.
-    usda.getFoodDetail(days);
+    void usda.getFoodDetail(days);
     // @ts-expect-error Numeric meaning constructors cannot silently retag a quantity as an external key.
     usdaFoodId(days);
     // @ts-expect-error External keys cannot silently become quantities.

@@ -7,7 +7,7 @@ type BadgeVariant = 'primary' | 'success' | 'warning' | 'danger' | 'neutral';
     selector: 'fd-badge',
     imports: [FdUiIconComponent],
     templateUrl: './badge.html',
-    styleUrls: ['./badge.scss'],
+    styleUrl: './badge.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BadgeComponent {

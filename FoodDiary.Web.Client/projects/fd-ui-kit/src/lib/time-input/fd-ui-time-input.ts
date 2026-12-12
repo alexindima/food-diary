@@ -34,7 +34,7 @@ let uniqueId = 0;
     selector: 'fd-ui-time-input',
     imports: [CdkOverlayOrigin, CdkConnectedOverlay, CdkTrapFocus, FdUiIconComponent],
     templateUrl: './fd-ui-time-input.html',
-    styleUrls: ['./fd-ui-time-input.scss'],
+    styleUrl: './fd-ui-time-input.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiTimeInputComponent implements FormValueControl<string | null> {

@@ -41,7 +41,7 @@ export function fdUiCoerceInputNumberValue(value: FdUiInputValue): string | numb
     selector: 'fd-ui-input',
     imports: [FdUiIconComponent],
     templateUrl: './fd-ui-input.html',
-    styleUrls: ['./fd-ui-input.scss'],
+    styleUrl: './fd-ui-input.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { '[attr.id]': 'null' },
 })

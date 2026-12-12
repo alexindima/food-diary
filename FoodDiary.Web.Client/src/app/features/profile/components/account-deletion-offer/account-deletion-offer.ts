@@ -8,9 +8,9 @@ import { AccountDeletionFacade } from '../../lib/account-deletion.facade';
 @Component({
     selector: 'fd-account-deletion-offer',
     imports: [TranslatePipe, FdUiButtonComponent, FdUiCardComponent, FdUiInlineAlertComponent],
-    providers: [AccountDeletionFacade],
     templateUrl: './account-deletion-offer.html',
     styleUrl: './account-deletion-offer.scss',
+    providers: [AccountDeletionFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountDeletionOfferComponent {

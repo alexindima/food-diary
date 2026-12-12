@@ -14,8 +14,8 @@ import { DAILY_ADVICE_IMPORT_EXAMPLE } from '../lib/daily-advice-import';
 @Component({
     selector: 'fd-admin-daily-advices',
     imports: [TranslatePipe, FdUiButtonComponent, FdUiPaginationComponent, AdminLoadErrorComponent, DailyAdviceGroupCardComponent],
-    providers: [AdminDailyAdvicesFacade],
     templateUrl: './admin-daily-advices.html',
+    providers: [AdminDailyAdvicesFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminDailyAdvicesComponent {

@@ -14,7 +14,7 @@ const EXTRA_DENSE_VALUE_LENGTH = 8;
     selector: 'fd-ui-nutrient-input',
     imports: [FdUiIconComponent],
     templateUrl: './fd-ui-nutrient-input.html',
-    styleUrls: ['./fd-ui-nutrient-input.scss'],
+    styleUrl: './fd-ui-nutrient-input.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiNutrientInputComponent implements FormValueControl<string | number | null> {

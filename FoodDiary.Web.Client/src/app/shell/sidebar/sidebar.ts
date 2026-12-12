@@ -38,7 +38,7 @@ const MOBILE_USER_TRIGGER = 'fd-sidebar-mobile nav button[data-mobile-sheet="use
     selector: 'fd-sidebar',
     imports: [SidebarDesktopComponent, SidebarMobileComponent],
     templateUrl: './sidebar.html',
-    styleUrls: ['./sidebar.scss'],
+    styleUrl: './sidebar.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarComponent {

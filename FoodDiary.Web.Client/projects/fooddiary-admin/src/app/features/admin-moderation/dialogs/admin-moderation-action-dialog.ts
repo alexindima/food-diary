@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
@@ -31,7 +31,7 @@ type AdminModerationActionDialogViewState = {
     selector: 'fd-admin-moderation-action-dialog',
     imports: [FdUiButtonComponent, FdUiTextareaComponent, FdUiDialogComponent, FdUiFormErrorComponent, TranslatePipe],
     templateUrl: './admin-moderation-action-dialog.html',
-    styleUrls: ['./admin-moderation-action-dialog.scss'],
+    styleUrl: './admin-moderation-action-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminModerationActionDialogComponent {
@@ -45,7 +45,7 @@ export class AdminModerationActionDialogComponent {
     protected readonly isSubmitting = signal(false);
     protected readonly actionError = signal(false);
 
-    protected readonly viewState = computed((): AdminModerationActionDialogViewState =>
+    protected readonly viewState: AdminModerationActionDialogViewState =
         this.data.action === 'review'
             ? {
                   title: 'ADMIN_MODERATION.DIALOG.REVIEW',
@@ -56,8 +56,7 @@ export class AdminModerationActionDialogComponent {
                   title: 'ADMIN_MODERATION.DIALOG.DISMISS',
                   confirmVariant: 'secondary',
                   confirmLabel: 'ADMIN_MODERATION.DISMISS',
-              },
-    );
+              };
 
     protected onConfirm(): void {
         if (this.isSubmitting()) {

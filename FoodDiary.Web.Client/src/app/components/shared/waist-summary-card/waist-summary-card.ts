@@ -13,7 +13,7 @@ const TREND_DISPLAY_FRACTION_DIGITS = 1;
     selector: 'fd-waist-summary-card',
     imports: [FdUiActivateDirective, FdUiCardComponent, TranslatePipe, DecimalPipe],
     templateUrl: './waist-summary-card.html',
-    styleUrls: ['./waist-summary-card.scss'],
+    styleUrl: './waist-summary-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WaistSummaryCardComponent {

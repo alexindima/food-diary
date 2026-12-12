@@ -62,9 +62,9 @@ const ADMIN_TOOL_LINKS = [
 @Component({
     selector: 'app-root',
     imports: [FdUiSelectComponent, RouterOutlet, FdUiSidebarComponent, FdUiTabsComponent, TranslatePipe],
-    providers: [AdminMailInboxPreferences, AdminMailUnreadSummary],
     templateUrl: './app.html',
     styleUrl: './app.scss',
+    providers: [AdminMailInboxPreferences, AdminMailUnreadSummary],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent {

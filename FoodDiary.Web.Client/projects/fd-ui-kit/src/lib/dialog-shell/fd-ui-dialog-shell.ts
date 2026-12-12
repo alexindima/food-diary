@@ -6,7 +6,7 @@ import { type FdUiDialogBodyScrollInset, FdUiDialogComponent, type FdUiDialogSiz
     selector: 'fd-ui-dialog-shell',
     imports: [FdUiDialogComponent],
     templateUrl: './fd-ui-dialog-shell.html',
-    styleUrls: ['./fd-ui-dialog-shell.scss'],
+    styleUrl: './fd-ui-dialog-shell.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiDialogShellComponent {

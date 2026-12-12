@@ -29,9 +29,9 @@
         </div>
     </header>
 
-    <div class="product-detail" [class.product-detail--with-photo]="images().length > 0">
-        @if (images().length > 0) {
-            <fd-public-product-gallery [images]="images()" [name]="product.name" />
+    <div class="product-detail" [class.product-detail--with-photo]="images.length > 0">
+        @if (images.length > 0) {
+            <fd-public-product-gallery [images]="images" [name]="product.name" />
         }
         <fd-product-detail-summary
             [product]="product"
@@ -45,8 +45,8 @@
     </div>
 
     <fd-product-detail-actions
-        [canModify]="canModify()"
-        [warningMessage]="warningMessage()"
+        [canModify]="canModify"
+        [warningMessage]="warningMessage"
         [isDuplicateInProgress]="isDuplicateInProgress()"
         (addToMeal)="addToMeal()"
         (edit)="onEdit()"

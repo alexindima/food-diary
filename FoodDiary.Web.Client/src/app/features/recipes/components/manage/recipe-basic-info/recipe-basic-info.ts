@@ -31,7 +31,7 @@ type FieldErrors = Record<ErrorField, string | null>;
         ImageGalleryEditorComponent,
     ],
     templateUrl: './recipe-basic-info.html',
-    styleUrls: ['./recipe-basic-info.scss'],
+    styleUrl: './recipe-basic-info.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeBasicInfoComponent {

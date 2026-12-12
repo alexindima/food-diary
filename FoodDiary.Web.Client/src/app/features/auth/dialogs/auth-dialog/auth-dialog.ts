@@ -9,10 +9,10 @@ import { AuthComponent } from '../../components/auth/auth';
 
 @Component({
     selector: 'fd-auth-dialog',
-    templateUrl: './auth-dialog.html',
-    styleUrls: ['./auth-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, FdUiDialogShellComponent, FdUiIconComponent, AuthComponent],
+    templateUrl: './auth-dialog.html',
+    styleUrl: './auth-dialog.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthDialogComponent {
     private readonly dialogRef = inject(FdUiDialogRef<AuthDialogComponent>, { optional: true });

@@ -17,7 +17,8 @@ export class MarketingConsentService {
     private readonly storage = inject(BrowserStorageService);
     private readonly decision = signal<ConsentDecision | null>(this.readDecision());
     private deniedInThisSession = false;
-    public readonly changed = new Subject<boolean>();
+    private readonly changes = new Subject<boolean>();
+    public readonly changed = this.changes.asObservable();
     public readonly currentDecision = this.decision.asReadonly();
     public readonly accountSyncFailed = signal(false);
 
@@ -36,7 +37,7 @@ export class MarketingConsentService {
         const decision = { version: MARKETING_NOTICE_VERSION, allowed, decidedAt: new Date().toISOString() };
         this.storage.setJson('local', STORAGE_KEY, decision);
         this.decision.set(decision);
-        this.changed.next(allowed);
+        this.changes.next(allowed);
     }
 
     public grantedAt(): string | null {

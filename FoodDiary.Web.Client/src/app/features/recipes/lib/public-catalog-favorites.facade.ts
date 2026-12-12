@@ -13,7 +13,7 @@ import type { PublicRecipe } from '../models/public-recipe.data';
 type FavoriteLookup = { session: number; finished: Subject<void>; ready: Promise<void> };
 
 @Injectable()
-export class PublicCatalogFavorites {
+export class PublicCatalogFavoritesFacade {
     private readonly api = inject(FavoriteRecipeService);
     private readonly auth = inject(AuthService);
     private readonly dialog = inject(PublicAuthDialogService);

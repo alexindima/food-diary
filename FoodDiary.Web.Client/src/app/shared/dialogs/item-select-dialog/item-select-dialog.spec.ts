@@ -126,7 +126,7 @@ describe('ItemSelectDialogComponent', () => {
         const component = configureComponent({ dialogData: { initialTab: 'Recipe', lockInitialTab: true } }).componentInstance;
 
         expect(component['activeTab']()).toBe('Recipe');
-        expect(component['isInitialTabLocked']()).toBe(true);
+        expect(component['isInitialTabLocked']).toBe(true);
     });
 
     it('closes dialog with selected product in dialog mode', () => {

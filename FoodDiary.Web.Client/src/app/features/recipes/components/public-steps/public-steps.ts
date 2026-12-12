@@ -8,10 +8,10 @@ import { PublicRecipeGalleryComponent } from '../public-gallery/public-gallery';
 
 @Component({
     selector: 'fd-public-steps',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [TranslatePipe, FdUiButtonComponent, PublicRecipeGalleryComponent],
     templateUrl: './public-steps.html',
     styleUrl: './public-steps.scss',
-    imports: [TranslatePipe, FdUiButtonComponent, PublicRecipeGalleryComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicStepsComponent {
     public readonly recipe = input.required<PublicRecipe>();

@@ -35,8 +35,8 @@ import { UserManageTelegramConnectionComponent } from './user-manage-telegram-co
     ],
     templateUrl: './user-manage-security-card.html',
     styleUrl: '../../user-manage/user-manage.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [ActiveSessionsFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserManageSecurityCardComponent {
     private readonly googleIdentityService = inject(GoogleIdentityService);

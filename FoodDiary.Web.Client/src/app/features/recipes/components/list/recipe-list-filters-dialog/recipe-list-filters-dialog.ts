@@ -16,9 +16,6 @@ import type { RecipeListFiltersDialogData, RecipeListFiltersDialogResult } from 
 
 @Component({
     selector: 'fd-recipe-list-filters-dialog',
-    templateUrl: './recipe-list-filters-dialog.html',
-    styleUrls: ['./recipe-list-filters-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         TranslatePipe,
         FdUiSelectComponent,
@@ -29,6 +26,9 @@ import type { RecipeListFiltersDialogData, RecipeListFiltersDialogResult } from 
         FdUiInputComponent,
         FdUiSegmentedToggleComponent,
     ],
+    templateUrl: './recipe-list-filters-dialog.html',
+    styleUrl: './recipe-list-filters-dialog.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeListFiltersDialogComponent {
     private readonly dialogRef = inject(FdUiDialogRef<RecipeListFiltersDialogComponent, RecipeListFiltersDialogResult | null>);

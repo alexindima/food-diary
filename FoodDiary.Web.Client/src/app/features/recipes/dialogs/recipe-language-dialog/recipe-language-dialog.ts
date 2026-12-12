@@ -7,9 +7,9 @@ export type RecipeLanguageDialogData = { detected: string; selected: string };
 
 @Component({
     selector: 'fd-recipe-language-dialog',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, FdUiDialogComponent, FdUiDialogFooterDirective, FdUiButtonComponent],
     templateUrl: './recipe-language-dialog.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeLanguageDialogComponent {
     protected readonly data = inject<RecipeLanguageDialogData>(FD_UI_DIALOG_DATA);

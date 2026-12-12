@@ -36,9 +36,6 @@ import { SHOPPING_LIST_TOUR } from './shopping-list-tour';
 
 @Component({
     selector: 'fd-shopping-list-page',
-    templateUrl: './shopping-list-page.html',
-    styleUrls: ['./shopping-list-page.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FdUiPreventUnloadDirective,
         TranslatePipe,
@@ -53,7 +50,10 @@ import { SHOPPING_LIST_TOUR } from './shopping-list-tour';
         ShoppingListItemsPanelComponent,
         ShoppingListManageControlsComponent,
     ],
+    templateUrl: './shopping-list-page.html',
+    styleUrl: './shopping-list-page.scss',
     providers: [ShoppingListFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShoppingListPageComponent {
     private readonly translateService = inject(TranslateService);

@@ -22,10 +22,10 @@ export type PremiumRequiredDialogData = {
 
 @Component({
     selector: 'fd-premium-required-dialog',
-    templateUrl: './premium-required-dialog.html',
-    styleUrls: ['./premium-required-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FdUiDialogComponent, FdUiDialogFooterDirective, FdUiButtonComponent, TranslatePipe],
+    templateUrl: './premium-required-dialog.html',
+    styleUrl: './premium-required-dialog.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PremiumRequiredDialogComponent {
     private readonly dialogRef = inject(FdUiDialogRef<PremiumRequiredDialogComponent, boolean>);

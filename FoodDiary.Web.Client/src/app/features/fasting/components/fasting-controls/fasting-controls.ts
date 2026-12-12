@@ -149,7 +149,7 @@ export class FastingControlsComponent {
     protected readonly skipCycleActionLabelKey = computed(() =>
         this.getCurrentCyclicOccurrenceKind() === 'EatDay' ? 'FASTING.START_FAST_NOW' : 'FASTING.SKIP_FASTING_PERIOD',
     );
-    protected readonly postponeCycleActionLabelKey = computed(() => 'FASTING.SKIP_DAY');
+    protected readonly postponeCycleActionLabelKey = 'FASTING.SKIP_DAY';
     protected readonly isCustomCyclicPresetSelected = computed(() => this.cyclicUsesCustomPreset());
     protected readonly modeOptions = computed(() =>
         this.buildSegmentedToggleOptions<FastingMode>([
@@ -370,7 +370,7 @@ export class FastingControlsComponent {
             {
                 titleKey: this.getPostponeCycleConfirmTitleKey(),
                 messageKey: this.getPostponeCycleConfirmMessageKey(),
-                actionKey: this.postponeCycleActionLabelKey(),
+                actionKey: this.postponeCycleActionLabelKey,
             },
             () => {
                 this.facade.postponeCyclicDay();
@@ -447,7 +447,7 @@ export class FastingControlsComponent {
         const targetDuration = currentDuration + normalizedHours;
 
         if (targetDuration > FASTING_HARD_STOP_THRESHOLD_HOURS) {
-            this.openSafetyDialog({
+            void this.openSafetyDialog({
                 title: this.translateService.instant('FASTING.LIFE_RISK_TITLE'),
                 message: this.translateService.instant('FASTING.LIFE_RISK_MESSAGE'),
                 cancelLabel: this.translateService.instant('FASTING.CLOSE_ACTION'),

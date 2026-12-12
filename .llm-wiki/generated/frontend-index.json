@@ -8,19 +8,19 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3025,
+    "typescriptFiles": 3027,
     "symbols": 905,
     "routes": 117,
     "features": 46,
-    "specs": 994,
+    "specs": 995,
     "localeFiles": 5,
     "roles": {
       "Component": 522,
       "Directive": 22,
-      "Facade": 92,
+      "Facade": 93,
       "Other": 42,
       "Pipe": 8,
-      "Service": 219
+      "Service": 218
     }
   },
   "features": [
@@ -776,7 +776,7 @@
         "FoodDiary.Web.Client/src/app/features/explore/api/explore.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/api/like.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/api/report.service.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/explore/contracts/recipe-report.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/explore/contracts/recipe-report-dialog.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/dialogs/report-dialog/report-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/dialogs/report-dialog/report-dialog.tokens.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/explore.routes.spec.ts",
@@ -1361,7 +1361,7 @@
       "symbols": [
         "FavoriteRecipeRowComponent",
         "FavoriteRecipeService",
-        "PublicCatalogFavorites",
+        "PublicCatalogFavoritesFacade",
         "PublicCategoryFilterComponent",
         "PublicIngredientsComponent",
         "PublicNutritionComponent",
@@ -1816,7 +1816,7 @@
       "role": "Component",
       "selector": "fd-ui-bar-chart",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart.ts",
-      "line": 95
+      "line": 99
     },
     {
       "name": "FdUiButtonComponent",
@@ -2495,7 +2495,7 @@
       "role": "Component",
       "selector": "fd-admin-ai-usage",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-ai-usage/pages/admin-ai-usage.ts",
-      "line": 32
+      "line": 33
     },
     {
       "name": "AdminAuditService",
@@ -2558,7 +2558,7 @@
       "role": "Component",
       "selector": "fd-admin-billing-cancellations-table",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-cancellations-table.ts",
-      "line": 16
+      "line": 17
     },
     {
       "name": "AdminBillingFiltersComponent",
@@ -2579,7 +2579,7 @@
       "role": "Component",
       "selector": "fd-admin-billing-payments-table",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-payments-table.ts",
-      "line": 16
+      "line": 17
     },
     {
       "name": "AdminBillingRecordsComponent",
@@ -2593,14 +2593,14 @@
       "role": "Component",
       "selector": "fd-admin-billing-subscriptions-table",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-subscriptions-table.ts",
-      "line": 15
+      "line": 16
     },
     {
       "name": "AdminBillingWebhooksTableComponent",
       "role": "Component",
       "selector": "fd-admin-billing-webhooks-table",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing-webhooks-table.ts",
-      "line": 17
+      "line": 18
     },
     {
       "name": "AdminBillingComponent",
@@ -2831,7 +2831,7 @@
       "role": "Component",
       "selector": "fd-admin-mail-message-dialog",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/dialogs/admin-mail-message-dialog.ts",
-      "line": 51
+      "line": 47
     },
     {
       "name": "AdminMailInboxPreferences",
@@ -2866,7 +2866,7 @@
       "role": "Component",
       "selector": "fd-admin-mail-inbox",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/pages/admin-mail-inbox.ts",
-      "line": 67
+      "line": 68
     },
     {
       "name": "AdminMealPlansService",
@@ -2985,14 +2985,14 @@
       "role": "Component",
       "selector": "fd-admin-moderation",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/pages/admin-moderation.ts",
-      "line": 66
+      "line": 62
     },
     {
       "name": "AdminRecipeModerationComponent",
       "role": "Component",
       "selector": "fd-admin-recipe-moderation",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/pages/admin-recipe-moderation.ts",
-      "line": 59
+      "line": 60
     },
     {
       "name": "AdminOutgoingEmailsService",
@@ -3027,7 +3027,7 @@
       "role": "Component",
       "selector": "fd-admin-outgoing-emails",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-outgoing-emails/pages/admin-outgoing-emails.ts",
-      "line": 58
+      "line": 54
     },
     {
       "name": "UnauthorizedComponent",
@@ -3055,7 +3055,7 @@
       "role": "Component",
       "selector": "fd-admin-retention",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-retention/pages/admin-retention.ts",
-      "line": 41
+      "line": 37
     },
     {
       "name": "AdminTemplateHistoryService",
@@ -3188,7 +3188,7 @@
       "role": "Component",
       "selector": "fd-admin-sessions-section",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-sessions-section.ts",
-      "line": 24
+      "line": 25
     },
     {
       "name": "AdminUserPageComponent",
@@ -3485,18 +3485,18 @@
       "line": 18
     },
     {
+      "name": "AdminDataTableRowComponent",
+      "role": "Component",
+      "selector": "tr[fdAdminTableRow]",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table-row.ts",
+      "line": 12
+    },
+    {
       "name": "AdminDataTableComponent",
       "role": "Component",
       "selector": "table[fdAdminDataTable]",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.ts",
-      "line": 170
-    },
-    {
-      "name": "AdminDataTableRowComponent",
-      "role": "Component",
-      "selector": "table[fdAdminDataTable]",
-      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.ts",
-      "line": 180
+      "line": 169
     },
     {
       "name": "ActiveFiltersComponent",
@@ -4790,7 +4790,7 @@
       "name": "RecipeReportDialogService",
       "role": "Service",
       "selector": null,
-      "path": "FoodDiary.Web.Client/src/app/features/explore/contracts/recipe-report.ts",
+      "path": "FoodDiary.Web.Client/src/app/features/explore/contracts/recipe-report-dialog.service.ts",
       "line": 8
     },
     {
@@ -6516,8 +6516,8 @@
       "line": 11
     },
     {
-      "name": "PublicCatalogFavorites",
-      "role": "Service",
+      "name": "PublicCatalogFavoritesFacade",
+      "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/public-catalog-favorites.facade.ts",
       "line": 16
@@ -6588,7 +6588,7 @@
     {
       "name": "RecipeAddComponent",
       "role": "Component",
-      "selector": "app-recipe-add",
+      "selector": "fd-recipe-add",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/manage/recipe-add/recipe-add.ts",
       "line": 13
     },

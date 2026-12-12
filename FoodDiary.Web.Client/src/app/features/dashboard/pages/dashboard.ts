@@ -78,9 +78,6 @@ import { DashboardTrendBlockComponent } from './dashboard-sections/dashboard-tre
 
 @Component({
     selector: 'fd-dashboard',
-    host: {
-        class: 'dashboard-host',
-    },
     imports: [
         FdUiPreventUnloadDirective,
         NgTemplateOutlet,
@@ -105,6 +102,8 @@ import { DashboardTrendBlockComponent } from './dashboard-sections/dashboard-tre
         DashboardTdeeBlockComponent,
         DashboardAdviceBlockComponent,
     ],
+    templateUrl: './dashboard.html',
+    styleUrl: './dashboard.scss',
     providers: [
         AiMealCreateFacade,
         DashboardLayoutService,
@@ -113,9 +112,10 @@ import { DashboardTrendBlockComponent } from './dashboard-sections/dashboard-tre
         DashboardNutritionDialogFacade,
         DashboardSetupFacade,
     ],
-    templateUrl: './dashboard.html',
-    styleUrl: './dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: {
+        class: 'dashboard-host',
+    },
 })
 export class DashboardComponent {
     public readonly date = input<string | null, string | string[] | undefined>(null, {

@@ -15,15 +15,15 @@ import { FD_UI_MENU, FD_UI_MENU_ITEM } from './fd-ui-menu.tokens';
 @Component({
     selector: 'fd-ui-menu',
     templateUrl: './fd-ui-menu.html',
-    styleUrls: ['./fd-ui-menu.scss'],
-    exportAs: 'fdUiMenu',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './fd-ui-menu.scss',
     providers: [
         {
             provide: FD_UI_MENU,
             useExisting: FdUiMenuComponent,
         },
     ],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    exportAs: 'fdUiMenu',
 })
 export class FdUiMenuComponent {
     private readonly injector = inject(Injector);

@@ -73,9 +73,9 @@ import { WEIGHT_HISTORY_TOUR } from './weight-history-tour';
         WeightHistoryGoalCardComponent,
     ],
     templateUrl: './weight-history-page.html',
-    styleUrls: ['./weight-history-page.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './weight-history-page.scss',
     providers: [WeightHistoryFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeightHistoryPageComponent {
     public readonly addEntry = input(false, { transform: booleanAttribute });

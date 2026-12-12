@@ -9,8 +9,8 @@ import { formatShoppingListItemMeta } from '../../lib/shopping-list-item.mapper'
 
 @Component({
     selector: 'fd-shopping-merge-preview',
-    templateUrl: './shopping-merge-preview.html',
     imports: [TranslatePipe, FdUiButtonComponent, FdUiDialogComponent],
+    templateUrl: './shopping-merge-preview.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShoppingMergePreviewComponent {

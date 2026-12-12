@@ -10,11 +10,11 @@ import { DashboardNotificationSettingsFacade } from './dashboard-notification-se
 
 @Component({
     selector: 'fd-dashboard-notification-settings-dialog',
+    imports: [TranslatePipe, FdUiDialogComponent, FdUiSwitchComponent, FdUiButtonComponent, FdUiDialogFooterDirective, FdUiHintDirective],
     templateUrl: './dashboard-notification-settings-dialog.html',
     styleUrl: './dashboard-notification-settings-dialog.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TranslatePipe, FdUiDialogComponent, FdUiSwitchComponent, FdUiButtonComponent, FdUiDialogFooterDirective, FdUiHintDirective],
     providers: [DashboardNotificationSettingsFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardNotificationSettingsDialogComponent {
     private readonly settings = inject(DashboardNotificationSettingsFacade);

@@ -22,10 +22,10 @@ type CookModeIngredientView = {
 
 @Component({
     selector: 'fd-recipe-cook-mode',
-    templateUrl: './recipe-cook-mode.html',
-    styleUrls: ['./recipe-cook-mode.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, FdUiButtonComponent, LocalizedNumberPipe],
+    templateUrl: './recipe-cook-mode.html',
+    styleUrl: './recipe-cook-mode.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeCookModeComponent {
     private readonly dialogService = inject(FdUiDialogService);

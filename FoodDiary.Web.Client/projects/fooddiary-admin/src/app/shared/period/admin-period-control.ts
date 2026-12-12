@@ -9,11 +9,11 @@ import { ADMIN_DATE_TEXT_LENGTH } from './admin-query';
 
 @Component({
     selector: 'fd-admin-period',
-    host: { '[class.admin-period-inline]': 'inline()', '[class.admin-period-auto-apply]': 'autoApply()' },
     imports: [TranslatePipe, FdUiButtonComponent, FdUiDateInputComponent, FdUiSelectComponent],
-    styleUrl: './admin-period-control.scss',
     templateUrl: './admin-period-control.html',
+    styleUrl: './admin-period-control.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { '[class.admin-period-inline]': 'inline()', '[class.admin-period-auto-apply]': 'autoApply()' },
 })
 export class AdminPeriodControlComponent {
     private readonly route = inject(ActivatedRoute);

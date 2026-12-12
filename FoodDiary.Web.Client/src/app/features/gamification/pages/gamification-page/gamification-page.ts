@@ -25,8 +25,8 @@ import { GAMIFICATION_TOUR } from './gamification-tour';
     ],
     templateUrl: './gamification-page.html',
     styleUrl: './gamification-page.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [GamificationFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GamificationPageComponent {
     private readonly facade = inject(GamificationFacade);

@@ -8,10 +8,10 @@ import { ShoppingListBrowserFacade } from '../../lib/shopping-list-browser.facad
 
 @Component({
     selector: 'fd-shopping-list-browser',
-    providers: [ShoppingListBrowserFacade],
+    imports: [FdUiFocusWhenDirective, TranslatePipe, FdUiButtonComponent, FdUiIconComponent, FdUiInputComponent],
     templateUrl: './shopping-list-browser.html',
     styleUrl: './shopping-list-browser.scss',
-    imports: [FdUiFocusWhenDirective, TranslatePipe, FdUiButtonComponent, FdUiIconComponent, FdUiInputComponent],
+    providers: [ShoppingListBrowserFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShoppingListBrowserComponent {

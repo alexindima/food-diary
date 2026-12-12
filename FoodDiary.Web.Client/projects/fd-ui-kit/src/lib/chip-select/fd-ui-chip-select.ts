@@ -16,7 +16,7 @@ export type FdUiChipSelectSize = 'sm' | 'md';
     selector: 'fd-ui-chip-select',
     imports: [FdUiHintDirective],
     templateUrl: './fd-ui-chip-select.html',
-    styleUrls: ['./fd-ui-chip-select.scss'],
+    styleUrl: './fd-ui-chip-select.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiChipSelectComponent {

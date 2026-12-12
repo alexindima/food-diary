@@ -12,7 +12,7 @@ const DEFAULT_COMMENT_ROWS = 3;
     selector: 'fd-meal-details-fields',
     imports: [TranslatePipe, FormField, FdUiDateInputComponent, FdUiTimeInputComponent, MealSatietyFieldsComponent],
     templateUrl: './meal-details-fields.html',
-    styleUrls: ['./meal-details-fields.scss'],
+    styleUrl: './meal-details-fields.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealDetailsFieldsComponent {

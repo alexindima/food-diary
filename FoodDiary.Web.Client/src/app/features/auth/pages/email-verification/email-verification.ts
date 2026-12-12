@@ -22,7 +22,7 @@ type VerificationState =
     selector: 'fd-email-verification',
     imports: [TranslatePipe, FdUiCardComponent, FdUiButtonComponent, TelegramDiaryTransferComponent],
     templateUrl: './email-verification.html',
-    styleUrls: ['./email-verification.scss'],
+    styleUrl: './email-verification.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmailVerificationComponent {

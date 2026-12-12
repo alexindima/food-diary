@@ -19,7 +19,6 @@ import { GOALS_TOUR } from './goals-page-lib/goals-tour';
 
 @Component({
     selector: 'fd-goals-page',
-    providers: [GoalsFacade],
     imports: [
         TranslatePipe,
         FdUiHintDirective,
@@ -32,7 +31,8 @@ import { GOALS_TOUR } from './goals-page-lib/goals-tour';
         GoalsEditorComponent,
     ],
     templateUrl: './goals-page.html',
-    styleUrls: ['./goals-page.scss'],
+    styleUrl: './goals-page.scss',
+    providers: [GoalsFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GoalsPageComponent {

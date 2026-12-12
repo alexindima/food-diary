@@ -7,9 +7,9 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 
 @Component({
     selector: 'fd-user-manage-success-dialog',
+    imports: [TranslatePipe, FdUiDialogComponent, FdUiDialogFooterDirective, FdUiButtonComponent],
     templateUrl: './update-success-dialog.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TranslatePipe, FdUiDialogComponent, FdUiDialogFooterDirective, FdUiButtonComponent],
 })
 export class UpdateSuccessDialogComponent {
     private readonly dialogRef = inject(FdUiDialogRef<UpdateSuccessDialogComponent, boolean>);

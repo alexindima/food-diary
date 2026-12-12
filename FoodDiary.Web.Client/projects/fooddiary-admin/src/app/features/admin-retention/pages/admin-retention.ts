@@ -10,12 +10,8 @@ import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.p
 import { adminPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { firstAdminQueryValue } from '../../../shared/period/admin-query';
-import {
-    AdminDataTableComponent,
-    AdminDataTableRowComponent,
-    type AdminTableValue,
-    createAdminLocalTable,
-} from '../../../shared/table/admin-data-table';
+import { AdminDataTableComponent, type AdminTableValue, createAdminLocalTable } from '../../../shared/table/admin-data-table';
+import { AdminDataTableRowComponent } from '../../../shared/table/admin-data-table-row';
 import { AdminRetentionFacade } from '../lib/admin-retention.facade';
 import type { AdminRetentionReport } from '../models/admin-retention';
 

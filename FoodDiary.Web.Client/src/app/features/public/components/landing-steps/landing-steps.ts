@@ -10,7 +10,7 @@ import { LANDING_STEPS } from './landing-steps.config';
     selector: 'fd-landing-steps',
     imports: [TranslatePipe, FdUiButtonComponent],
     templateUrl: './landing-steps.html',
-    styleUrls: ['./landing-steps.scss'],
+    styleUrl: './landing-steps.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LandingStepsComponent {

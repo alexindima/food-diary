@@ -61,7 +61,7 @@ export type RecipeStepIngredientState = {
         CdkDragHandle,
     ],
     templateUrl: './recipe-step-card.html',
-    styleUrls: ['./recipe-step-card.scss'],
+    styleUrl: './recipe-step-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeStepCardComponent {

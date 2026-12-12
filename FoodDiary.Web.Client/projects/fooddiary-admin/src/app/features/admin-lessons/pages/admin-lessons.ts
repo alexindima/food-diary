@@ -19,11 +19,11 @@ import { restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
 import {
     AdminDataTableComponent,
-    AdminDataTableRowComponent,
     adminTableInstant,
     type AdminTableValue,
     createAdminLocalTable,
 } from '../../../shared/table/admin-data-table';
+import { AdminDataTableRowComponent } from '../../../shared/table/admin-data-table-row';
 import { AdminLessonEditDialogComponent } from '../dialogs/admin-lesson-edit-dialog';
 import { AdminLessonsFacade } from '../lib/admin-lessons.facade';
 import type { AdminLesson, AdminLessonCreateRequest, AdminLessonsImportRequest } from '../models/admin-lesson.data';

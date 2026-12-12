@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiChipSelectComponent, type FdUiChipSelectOption, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
@@ -18,9 +18,6 @@ import type {
 
 @Component({
     selector: 'fd-product-list-filters-dialog',
-    templateUrl: './product-list-filters-dialog.html',
-    styleUrls: ['./product-list-filters-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         TranslatePipe,
         FdUiHintDirective,
@@ -31,6 +28,9 @@ import type {
         FdUiInputComponent,
         FdUiSegmentedToggleComponent,
     ],
+    templateUrl: './product-list-filters-dialog.html',
+    styleUrl: './product-list-filters-dialog.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductListFiltersDialogComponent {
     private readonly dialogRef = inject(FdUiDialogRef<ProductListFiltersDialogComponent, ProductListFiltersDialogResult | null>);
@@ -48,7 +48,7 @@ export class ProductListFiltersDialogComponent {
     ];
 
     protected visibilityValue: ProductListVisibilityFilter = this.data.onlyMine ? 'mine' : 'all';
-    protected readonly selectedTypeValues = linkedSignal(() => [...this.data.productTypes]);
+    protected readonly selectedTypeValues = signal([...this.data.productTypes]);
     protected readonly caloriesError = signal('');
     protected caloriesFromValue: number | string | null = this.data.caloriesFrom;
     protected caloriesToValue: number | string | null = this.data.caloriesTo;

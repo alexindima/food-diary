@@ -16,12 +16,12 @@ import { AdminPeriodControlComponent } from '../../../shared/period/admin-period
 import { ADMIN_DATE_TEXT_LENGTH, adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
 import {
     AdminDataTableComponent,
-    AdminDataTableRowComponent,
     adminTableQuery,
     type AdminTableValue,
     createAdminLocalTable,
     createAdminRoutedTable,
 } from '../../../shared/table/admin-data-table';
+import { AdminDataTableRowComponent } from '../../../shared/table/admin-data-table-row';
 import { AdminAcquisitionComparisonComponent } from '../components/admin-acquisition-comparison';
 import { AdminAcquisitionLinkPreviewComponent } from '../components/admin-acquisition-link-preview';
 import { AdminAcquisitionFacade } from '../lib/admin-acquisition.facade';

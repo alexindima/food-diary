@@ -27,9 +27,9 @@ import { LESSON_DETAIL_TOUR } from './lesson-detail-tour';
         FdPageContainerDirective,
         LessonDetailContentComponent,
     ],
-    providers: [LessonFacade],
     templateUrl: './lesson-detail-page.html',
     styleUrl: './lesson-detail-page.scss',
+    providers: [LessonFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LessonDetailPageComponent {

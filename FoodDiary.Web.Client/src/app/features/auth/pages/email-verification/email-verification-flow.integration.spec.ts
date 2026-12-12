@@ -376,6 +376,10 @@ describe('Telegram diary transfer authorization errors', () => {
         harness.detectChanges();
         submitInlineLogin(harness);
         await expectVerificationTextAsync(harness, 'AUTH.TELEGRAM_DIARY.RESTRICTED_ACCOUNT');
+        const alerts = verificationPage(harness).querySelectorAll('fd-telegram-diary-transfer [role="alert"]:not([hidden])');
+        expect(alerts).toHaveLength(1);
+        expect(alerts[0].textContent).toContain('AUTH.TELEGRAM_DIARY.RESTRICTED_ACCOUNT');
+        expect(verificationPage(harness).querySelectorAll('fd-telegram-diary-transfer fd-ui-button:not([hidden])')).toHaveLength(1);
         expect(verificationPage(harness).querySelector('fd-auth')).toBeNull();
         expect(verificationPage(harness).textContent).not.toContain('AUTH.TELEGRAM_DIARY.MERGE');
 

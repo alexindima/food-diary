@@ -4,10 +4,10 @@ import { FdUiDialogService, FdUiImagePreviewDialogComponent } from 'fd-ui-kit';
 
 @Component({
     selector: 'fd-public-product-gallery',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe],
     templateUrl: './public-product-gallery.html',
     styleUrl: './public-product-gallery.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicProductGalleryComponent {
     private readonly dialogs = inject(FdUiDialogService);

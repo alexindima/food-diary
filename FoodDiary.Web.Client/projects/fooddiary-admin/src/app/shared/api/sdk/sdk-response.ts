@@ -52,7 +52,6 @@ function normalizeSdkFields<T extends object, K extends keyof T, Absent extends 
     keys: readonly K[],
     absent: Absent,
 ): NormalizedSdkFields<T, K, Absent>;
-// eslint-disable-next-line no-redeclare -- Every selected key is written as a concrete property with the requested fallback.
 function normalizeSdkFields<T extends object, K extends keyof T>(value: T, keys: readonly K[], absent: null | undefined): object {
     const result = { ...value };
     for (const key of keys) {

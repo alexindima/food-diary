@@ -42,8 +42,8 @@ import { WEEKLY_CHECK_IN_TOUR } from './weekly-check-in-tour';
     ],
     templateUrl: './weekly-check-in-page.html',
     styleUrl: './weekly-check-in-page.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [WeeklyCheckInFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeeklyCheckInPageComponent {
     private static readonly SUMMARY_INSIGHT_LIMIT = 3;

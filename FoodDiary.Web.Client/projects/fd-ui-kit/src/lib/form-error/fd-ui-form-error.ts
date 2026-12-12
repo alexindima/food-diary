@@ -134,7 +134,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 @Component({
     selector: 'fd-ui-form-error',
     templateUrl: './fd-ui-form-error.html',
-    styleUrls: ['./fd-ui-form-error.scss'],
+    styleUrl: './fd-ui-form-error.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiFormErrorComponent {

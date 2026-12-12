@@ -70,9 +70,9 @@ import { WAIST_HISTORY_TOUR } from './waist-history-tour';
         WaistHistoryGoalCardComponent,
     ],
     templateUrl: './waist-history-page.html',
-    styleUrls: ['./waist-history-page.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './waist-history-page.scss',
     providers: [WaistHistoryFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WaistHistoryPageComponent {
     public readonly addEntry = input(false, { transform: booleanAttribute });

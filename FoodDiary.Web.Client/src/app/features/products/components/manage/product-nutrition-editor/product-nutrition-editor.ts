@@ -27,9 +27,6 @@ import type { NutritionMode, ProductFormValues } from '../product-manage-lib/pro
 
 @Component({
     selector: 'fd-product-nutrition-editor',
-    templateUrl: './product-nutrition-editor.html',
-    styleUrls: ['./product-nutrition-editor.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         TranslatePipe,
         FdUiHintDirective,
@@ -38,6 +35,9 @@ import type { NutritionMode, ProductFormValues } from '../product-manage-lib/pro
         FdUiSegmentedToggleComponent,
         NutritionEditorComponent,
     ],
+    templateUrl: './product-nutrition-editor.html',
+    styleUrl: './product-nutrition-editor.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductNutritionEditorComponent {
     private readonly translateService = inject(TranslateService);

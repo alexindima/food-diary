@@ -10,10 +10,10 @@ import type { MealItemFormValues } from '../meal-manage-lib/meal-manage.types';
 
 @Component({
     selector: 'fd-meal-items-section',
-    templateUrl: './meal-items-section.html',
-    styleUrls: ['../meal-manage-form.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, AiInputActionBarComponent, MealItemsListComponent, MealAiSessionsComponent],
+    templateUrl: './meal-items-section.html',
+    styleUrl: '../meal-manage-form.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealItemsSectionComponent {
     public readonly items = input.required<readonly MealItemsListItemState[]>();

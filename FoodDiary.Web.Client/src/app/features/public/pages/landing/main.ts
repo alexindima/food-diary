@@ -35,7 +35,7 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
         LandingFaqComponent,
     ],
     templateUrl: './main.html',
-    styleUrls: ['./main.scss'],
+    styleUrl: './main.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MainComponent {

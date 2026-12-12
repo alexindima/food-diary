@@ -3,7 +3,8 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
-import { type AdminDataTable, AdminDataTableComponent, AdminDataTableRowComponent } from '../../../shared/table/admin-data-table';
+import { type AdminDataTable, AdminDataTableComponent } from '../../../shared/table/admin-data-table';
+import { AdminDataTableRowComponent } from '../../../shared/table/admin-data-table-row';
 import type { AdminBillingPaymentViewModel } from '../models/admin-billing-view.models';
 
 @Component({

@@ -28,7 +28,7 @@ function resolveInitialIndex(index: number, imageCount: number): number {
     selector: 'fd-ui-image-preview-dialog',
     imports: [FdUiDialogComponent, FdUiButtonComponent, TranslatePipe],
     templateUrl: './fd-ui-image-preview-dialog.html',
-    styleUrls: ['./fd-ui-image-preview-dialog.scss'],
+    styleUrl: './fd-ui-image-preview-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { '(keydown.arrowLeft)': 'navigate(-1, $event)', '(keydown.arrowRight)': 'navigate(1, $event)' },
 })

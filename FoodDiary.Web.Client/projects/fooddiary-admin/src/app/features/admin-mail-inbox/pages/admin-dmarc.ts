@@ -10,11 +10,11 @@ import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.p
 import { firstAdminQueryValue } from '../../../shared/period/admin-query';
 import {
     AdminDataTableComponent,
-    AdminDataTableRowComponent,
     adminTableInstant,
     type AdminTableValue,
     createAdminLocalTable,
 } from '../../../shared/table/admin-data-table';
+import { AdminDataTableRowComponent } from '../../../shared/table/admin-data-table-row';
 import { AdminDmarcReportsComponent } from '../components/admin-dmarc-reports';
 import { type AdminDmarcPeriod, type AdminDmarcView, loadAdminDmarcView, retryAdminDmarcAttachments } from '../lib/admin-dmarc-loader';
 import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';

@@ -16,10 +16,10 @@ const DEFAULT_MAX_SERVINGS = 50;
 
 @Component({
     selector: 'fd-public-ingredients',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [DecimalPipe, RouterLink, TranslatePipe, CapitalizeFirstLetterPipe, FdUiButtonComponent, FdUiHintDirective],
     templateUrl: './public-ingredients.html',
     styleUrl: './public-ingredients.scss',
-    imports: [DecimalPipe, RouterLink, TranslatePipe, CapitalizeFirstLetterPipe, FdUiButtonComponent, FdUiHintDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicIngredientsComponent {
     protected readonly productPreview = inject(PublicProductPreviewService);

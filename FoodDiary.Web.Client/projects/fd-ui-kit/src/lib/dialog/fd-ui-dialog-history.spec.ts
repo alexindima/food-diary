@@ -6,10 +6,11 @@ import { FdUiDialogHistory } from './fd-ui-dialog-history';
 
 class TestDialog {
     public disableClose: boolean | undefined = false;
-    public readonly closed = new Subject<unknown>();
+    private readonly closedSubject = new Subject<unknown>();
+    public readonly closed = this.closedSubject.asObservable();
     public readonly close = vi.fn(() => {
-        this.closed.next(undefined);
-        this.closed.complete();
+        this.closedSubject.next(undefined);
+        this.closedSubject.complete();
     });
 }
 

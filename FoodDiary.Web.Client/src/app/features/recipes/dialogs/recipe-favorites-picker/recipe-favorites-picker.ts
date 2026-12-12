@@ -32,8 +32,8 @@ export type RecipeFavoritesPickerData = {
     ],
     templateUrl: './recipe-favorites-picker.html',
     styleUrl: './recipe-favorites-picker.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [RecipeFavoritesPickerFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeFavoritesPickerComponent {
     protected readonly facade = inject(RecipeFavoritesPickerFacade);

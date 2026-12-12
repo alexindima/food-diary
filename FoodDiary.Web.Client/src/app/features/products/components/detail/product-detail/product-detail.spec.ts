@@ -181,9 +181,7 @@ describe('ProductDetailComponent actions', () => {
     });
 
     it('should detect if user can modify (owned, no usage)', () => {
-        expect(component['canModify']()).toBe(true);
-        expect(component['isEditDisabled']()).toBe(false);
-        expect(component['isDeleteDisabled']()).toBe(false);
+        expect(component['canModify']).toBe(true);
     });
 });
 
@@ -193,9 +191,11 @@ describe('ProductDetailComponent disabled states', () => {
 
         const notOwnedComponent = await createComponentAsync(notOwnedProduct);
 
-        expect(notOwnedComponent['canModify']()).toBe(false);
-        expect(notOwnedComponent['isEditDisabled']()).toBe(true);
-        expect(notOwnedComponent['isDeleteDisabled']()).toBe(true);
+        expect(notOwnedComponent['canModify']).toBe(false);
+        notOwnedComponent['onEdit']();
+        notOwnedComponent['onDelete']();
+        expect(mockDialogRef.close).not.toHaveBeenCalled();
+        expect(mockFdDialogService.open).not.toHaveBeenCalled();
     });
 
     it('should disable edit and delete when product has usage', async () => {
@@ -203,7 +203,8 @@ describe('ProductDetailComponent disabled states', () => {
 
         const usedComponent = await createComponentAsync(usedProduct);
 
-        expect(usedComponent['canModify']()).toBe(false);
+        expect(usedComponent['canModify']).toBe(false);
+        expect(usedComponent['warningMessage']).toBe('PRODUCT_DETAIL.WARNING_MESSAGE');
     });
 
     it('should not emit edit when edit is disabled', async () => {
@@ -308,10 +309,10 @@ describe('ProductDetailComponent metadata', () => {
 
         const notOwnedComponent = await createComponentAsync(notOwnedProduct);
 
-        expect(notOwnedComponent['warningMessage']()).toBe('PRODUCT_DETAIL.WARNING_NOT_OWNER');
+        expect(notOwnedComponent['warningMessage']).toBe('PRODUCT_DETAIL.WARNING_NOT_OWNER');
     });
 
     it('should have no warning message when product can be modified', () => {
-        expect(component['warningMessage']()).toBeNull();
+        expect(component['warningMessage']).toBeNull();
     });
 });

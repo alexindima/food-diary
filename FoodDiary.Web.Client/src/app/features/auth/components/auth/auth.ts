@@ -45,10 +45,6 @@ import { AuthRegisterFormComponent } from './auth-register-form/auth-register-fo
 
 @Component({
     selector: 'fd-auth',
-    templateUrl: './auth.html',
-    styleUrls: ['./auth.scss'],
-    providers: [AuthGoogleManager],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         TranslatePipe,
         FdUiTabsComponent,
@@ -57,6 +53,10 @@ import { AuthRegisterFormComponent } from './auth-register-form/auth-register-fo
         AuthRegisterFormComponent,
         TelegramEntryButtonComponent,
     ],
+    templateUrl: './auth.html',
+    styleUrl: './auth.scss',
+    providers: [AuthGoogleManager],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthComponent {
     public readonly inlineSignIn = input(false);

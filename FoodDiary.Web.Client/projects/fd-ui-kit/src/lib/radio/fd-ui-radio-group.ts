@@ -14,7 +14,7 @@ let nextId = 0;
     selector: 'fd-ui-radio-group',
     imports: [FdUiRadioOptionsComponent],
     templateUrl: './fd-ui-radio-group.html',
-    styleUrls: ['./fd-ui-radio-group.scss'],
+    styleUrl: './fd-ui-radio-group.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiRadioGroupComponent<T = unknown> implements FormValueControl<T | null> {
@@ -56,7 +56,7 @@ export class FdUiRadioGroupComponent<T = unknown> implements FormValueControl<T 
             return;
         }
 
-        let nextIndex: number | null = null;
+        let nextIndex: number;
 
         switch (event.key) {
             case 'ArrowRight':

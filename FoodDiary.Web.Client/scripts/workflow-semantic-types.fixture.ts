@@ -27,33 +27,33 @@ function semanticContracts(
     const code = telegramOAuthCode('synthetic-code');
     const state = telegramOAuthState('synthetic-state');
     const ticket = telegramLoginTicket('synthetic-ticket');
-    telegram.exchange(code, state);
+    void telegram.exchange(code, state);
     void facade.exchangeAsync(code, state);
     void backup.handleCallbackAsync(code, state, false);
-    telegram.complete(ticket, 'login');
+    void telegram.complete(ticket, 'login');
     // @ts-expect-error Authorization code and state have distinct roles.
-    telegram.exchange(state, code);
+    void telegram.exchange(state, code);
     // @ts-expect-error A login ticket is not an authorization code.
     void facade.exchangeAsync(ticket, state);
     // @ts-expect-error Entity IDs cannot be restamped as OAuth state.
     telegramOAuthState(entityId<'recipe'>('synthetic-recipe'));
     // @ts-expect-error A callback state cannot complete a login intent.
-    telegram.complete(state, 'login');
+    void telegram.complete(state, 'login');
     // @ts-expect-error Backup-email callbacks retain the same OAuth roles.
     void backup.handleCallbackAsync(state, code, false);
 
     const window = fastingDailyWindow(DAILY_FAST_HOURS);
     const days = fastingCycleDays(2);
     const hours = extendedFastingHours(EXTENDED_FAST_HOURS);
-    fasting.start(intermittentFastingStart('Fast16Eat8', window));
-    fasting.start(extendedFastingStart('Fast36', hours));
-    fasting.start(cyclicFastingStart(days, fastingCycleDays(1), window));
+    void fasting.start(intermittentFastingStart('Fast16Eat8', window));
+    void fasting.start(extendedFastingStart('Fast36', hours));
+    void fasting.start(cyclicFastingStart(days, fastingCycleDays(1), window));
     // @ts-expect-error Extended protocols cannot describe an intermittent plan.
     intermittentFastingStart('Fast36', window);
     // @ts-expect-error Intermittent protocols cannot describe an extended plan.
     extendedFastingStart('Fast16Eat8', hours);
     // @ts-expect-error Cyclic start requires its days and eating-day window.
-    fasting.start({ planType: 'Cyclic' });
+    void fasting.start({ planType: 'Cyclic' });
     // @ts-expect-error Extended duration cannot be used as a cycle-day count.
     cyclicFastingStart(hours, days, window);
     // @ts-expect-error Cycle-day counts cannot be used as fasting hours.
@@ -72,6 +72,6 @@ function semanticContracts(
     const intent: FastingStartIntent = mixed;
     void intent;
     // @ts-expect-error Raw wire bodies are not semantic start intents.
-    fasting.start({ planType: 'Intermittent', protocol: 'Fast16Eat8', plannedDurationHours: 16 });
+    void fasting.start({ planType: 'Intermittent', protocol: 'Fast16Eat8', plannedDurationHours: 16 });
 }
 void semanticContracts;

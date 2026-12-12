@@ -10,7 +10,7 @@ import { normalizeSatietyLevel } from '../../../shared/lib/satiety-level.utils';
     selector: 'fd-meal-satiety-fields',
     imports: [TranslatePipe, FdUiEmojiPickerComponent, FdUiButtonComponent],
     templateUrl: './meal-satiety-fields.html',
-    styleUrls: ['./meal-satiety-fields.scss'],
+    styleUrl: './meal-satiety-fields.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealSatietyFieldsComponent {

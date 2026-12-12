@@ -8,7 +8,7 @@ import { buildHealthAreaDisplays } from '../../lib/usda-health-score.mapper';
     selector: 'fd-health-area-scores',
     imports: [TranslatePipe],
     templateUrl: './health-area-scores.html',
-    styleUrls: ['./health-area-scores.scss'],
+    styleUrl: './health-area-scores.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HealthAreaScoresComponent {

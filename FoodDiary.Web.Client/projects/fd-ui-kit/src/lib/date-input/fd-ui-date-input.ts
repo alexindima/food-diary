@@ -37,7 +37,7 @@ let uniqueId = 0;
     selector: 'fd-ui-date-input',
     imports: [CdkOverlayOrigin, CdkConnectedOverlay, CdkTrapFocus, FdUiCalendarComponent, FdUiIconComponent, DatePipe],
     templateUrl: './fd-ui-date-input.html',
-    styleUrls: ['./fd-ui-date-input.scss'],
+    styleUrl: './fd-ui-date-input.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { '(keydown)': 'onOverlayKeydown($event)' },
 })

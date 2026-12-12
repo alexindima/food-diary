@@ -59,9 +59,6 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
 
 @Component({
     selector: 'fd-recipe-list',
-    templateUrl: './recipe-list.html',
-    styleUrls: ['./recipe-list.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FormField,
         FdUiFormDirective,
@@ -78,11 +75,14 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
         ActiveFiltersComponent,
         RecipeListResultsComponent,
     ],
+    templateUrl: './recipe-list.html',
+    styleUrl: './recipe-list.scss',
     providers: [
         RecipeListFacade,
         RecipeListRouteStateFacade,
         { provide: RECIPE_LIST_QUERY_STATE, useExisting: RecipeListRouteStateFacade },
     ],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeListComponent {
     public readonly page = input(undefined, { transform: firstQueryValue });

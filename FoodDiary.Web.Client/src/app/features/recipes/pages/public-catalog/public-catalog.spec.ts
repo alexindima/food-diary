@@ -9,7 +9,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import type { PageOf } from '../../../../shared/models/page-of.data';
-import { PublicCatalogFavorites } from '../../lib/public-catalog-favorites.facade';
+import { PublicCatalogFavoritesFacade } from '../../lib/public-catalog-favorites.facade';
 import { publicRecipeFixture } from '../../lib/public-recipe.test-helper';
 import { PublicRecipesFacade } from '../../lib/public-recipes.facade';
 import type { PublicRecipe } from '../../models/public-recipe.data';
@@ -35,7 +35,7 @@ beforeEach(() => {
             providers: [
                 { provide: PublicRecipesFacade, useValue: facade },
                 {
-                    provide: PublicCatalogFavorites,
+                    provide: PublicCatalogFavoritesFacade,
                     useValue: { savedIds: signal(new Set()), busyIds: signal(new Set()), message: signal(null), toggleAsync: vi.fn() },
                 },
             ],

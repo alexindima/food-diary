@@ -6,7 +6,7 @@ export type FdUiAccentSide = 'top' | 'right' | 'bottom' | 'left';
     selector: 'fd-ui-accent-surface, [fdUiAccentSurface]',
     imports: [],
     templateUrl: './fd-ui-accent-surface.html',
-    styleUrls: ['./fd-ui-accent-surface.scss'],
+    styleUrl: './fd-ui-accent-surface.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'fd-ui-accent-surface',

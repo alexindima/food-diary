@@ -6,10 +6,10 @@ import { MealManageFormComponent } from '../../../components/manage/meal-manage-
 
 @Component({
     selector: 'fd-meal-edit',
-    templateUrl: './meal-edit.html',
-    styleUrls: ['./meal-edit.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MealManageFormComponent],
+    templateUrl: './meal-edit.html',
+    styleUrl: './meal-edit.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealEditComponent implements UnsavedEditor {
     private readonly editor = viewChild(MealManageFormComponent);

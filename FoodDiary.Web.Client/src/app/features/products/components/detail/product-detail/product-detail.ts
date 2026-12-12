@@ -21,10 +21,6 @@ import { ProductDetailSummaryComponent } from '../product-detail-summary/product
 
 @Component({
     selector: 'fd-product-detail',
-    templateUrl: './product-detail.html',
-    styleUrls: ['./product-detail.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [ProductDetailFacade],
     imports: [
         TranslatePipe,
         FdUiHintDirective,
@@ -36,27 +32,27 @@ import { ProductDetailSummaryComponent } from '../product-detail-summary/product
         ProductDetailActionsComponent,
         PublicProductGalleryComponent,
     ],
+    templateUrl: './product-detail.html',
+    styleUrl: './product-detail.scss',
+    providers: [ProductDetailFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductDetailComponent {
     private readonly productDetailFacade = inject(ProductDetailFacade);
     private readonly quickMeal = inject(QuickMealService);
-    protected addToMeal(): void {
-        this.quickMeal.addProduct(this.product);
-        this.close();
-    }
+    protected readonly product = inject<Product>(FD_UI_DIALOG_DATA);
 
     protected readonly isFavorite = this.productDetailFacade.isFavorite;
     protected readonly isFavoriteLoading = this.productDetailFacade.isFavoriteLoading;
     protected readonly isDuplicateInProgress = this.productDetailFacade.isDuplicateInProgress;
 
-    protected product: Product;
-    protected readonly images = computed(() => [
+    protected readonly images = [
         ...new Set(
             [this.product.imageUrl, ...(this.product.images ?? []).map(image => image.imageUrl)].filter(
                 (url): url is string => typeof url === 'string' && url.trim().length > 0,
             ),
         ),
-    ]);
+    ];
     protected readonly productTypeKey: string;
     protected readonly baseUnitKey: string;
 
@@ -67,22 +63,17 @@ export class ProductDetailComponent {
     protected readonly favoriteAriaLabelKey = computed(() =>
         this.isFavorite() ? 'PRODUCT_DETAIL.REMOVE_FAVORITE' : 'PRODUCT_DETAIL.ADD_FAVORITE',
     );
-    protected readonly isDeleteDisabled = computed(() => !this.product.isOwnedByCurrentUser || this.product.usageCount > 0);
-    protected readonly isEditDisabled = computed(() => !this.product.isOwnedByCurrentUser || this.product.usageCount > 0);
-    protected readonly canModify = computed(() => !this.isEditDisabled());
-    protected readonly warningMessage = computed(() => {
-        if (!this.isDeleteDisabled() && !this.isEditDisabled()) {
-            return null;
-        }
-
-        return this.product.isOwnedByCurrentUser ? 'PRODUCT_DETAIL.WARNING_MESSAGE' : 'PRODUCT_DETAIL.WARNING_NOT_OWNER';
-    });
+    protected readonly canModify = this.product.isOwnedByCurrentUser && this.product.usageCount <= 0;
+    protected readonly warningMessage = this.canModify
+        ? null
+        : this.product.isOwnedByCurrentUser
+          ? 'PRODUCT_DETAIL.WARNING_MESSAGE'
+          : 'PRODUCT_DETAIL.WARNING_NOT_OWNER';
     protected readonly macroBlocks: ProductDetailMacroBlock[];
     protected readonly macroSummaryBlocks: ProductDetailMacroBlock[];
     protected readonly nutritionForm: FieldTree<NutritionFormModel>;
     protected readonly macroBarState: NutritionMacroState;
     public constructor() {
-        this.product = inject<Product>(FD_UI_DIALOG_DATA);
         this.productDetailFacade.initialize(this.product);
         this.productTypeKey = buildProductTypeTranslationKey(this.product.productType ?? this.product.category ?? null);
         this.baseUnitKey = `GENERAL.UNITS.${this.product.baseUnit}`;
@@ -97,19 +88,24 @@ export class ProductDetailComponent {
         this.macroSummaryBlocks = nutritionViewModel.macroSummaryBlocks;
     }
 
+    protected addToMeal(): void {
+        this.quickMeal.addProduct(this.product);
+        this.close();
+    }
+
     protected close(): void {
         this.productDetailFacade.close(this.product);
     }
 
     protected onEdit(): void {
-        if (this.isEditDisabled()) {
+        if (!this.canModify) {
             return;
         }
         this.productDetailFacade.edit(this.product);
     }
 
     protected onDelete(): void {
-        if (this.isDeleteDisabled()) {
+        if (!this.canModify) {
             return;
         }
         this.productDetailFacade.delete(this.product);

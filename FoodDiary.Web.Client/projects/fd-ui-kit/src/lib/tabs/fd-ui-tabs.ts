@@ -19,7 +19,7 @@ export type FdUiTabsAppearance = 'default' | 'wrap-compact';
     selector: 'fd-ui-tabs',
     imports: [RouterLink, FdUiStatusBadgeComponent],
     templateUrl: './fd-ui-tabs.html',
-    styleUrls: ['./fd-ui-tabs.scss'],
+    styleUrl: './fd-ui-tabs.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiTabsComponent {
@@ -78,7 +78,7 @@ export class FdUiTabsComponent {
             return;
         }
 
-        let nextIndex: number | null = null;
+        let nextIndex: number;
 
         switch (event.key) {
             case 'ArrowRight': {

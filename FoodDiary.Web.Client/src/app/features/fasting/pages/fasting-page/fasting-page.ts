@@ -83,8 +83,8 @@ import { FASTING_TOUR } from '../fasting-page-lib/fasting-tour';
     ],
     templateUrl: './fasting-page.html',
     styleUrl: './fasting-page.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [FastingFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FastingPageComponent {
     private readonly facade = inject(FastingFacade);

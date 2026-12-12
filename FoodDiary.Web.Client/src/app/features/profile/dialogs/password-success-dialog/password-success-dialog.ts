@@ -7,9 +7,9 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 
 @Component({
     selector: 'fd-user-manage-password-success-dialog',
+    imports: [TranslatePipe, FdUiDialogComponent, FdUiDialogFooterDirective, FdUiButtonComponent],
     templateUrl: './password-success-dialog.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TranslatePipe, FdUiDialogComponent, FdUiDialogFooterDirective, FdUiButtonComponent],
 })
 export class PasswordSuccessDialogComponent {
     private readonly dialogRef = inject(FdUiDialogRef<PasswordSuccessDialogComponent>);

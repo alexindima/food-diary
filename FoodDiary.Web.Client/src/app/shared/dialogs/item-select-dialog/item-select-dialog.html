@@ -1,7 +1,7 @@
 @if (!embedded()) {
     <fd-ui-dialog size="lg" [title]="titleKey | translate" [closeAriaLabel]="'COMMON.CLOSE' | translate">
         <div class="meal-item-select fd-stack fd-gap-md">
-            @if (!isInitialTabLocked()) {
+            @if (!isInitialTabLocked) {
                 <fd-ui-tabs
                     mode="selection"
                     class="meal-item-select__tabs"
@@ -44,7 +44,7 @@
     </fd-ui-dialog>
 } @else {
     <div class="meal-item-select fd-stack fd-gap-md">
-        @if (!isInitialTabLocked()) {
+        @if (!isInitialTabLocked) {
             <fd-ui-tabs
                 mode="selection"
                 class="meal-item-select__tabs"

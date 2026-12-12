@@ -11,8 +11,8 @@ export function focusFirstInvalidField<T>(field: FieldTree<T>): void {
 /** Keeps native submit semantics and adds visible validation plus a keyboard destination. */
 @Directive({
     selector: 'form[formRoot]',
-    hostDirectives: [{ directive: FormRoot, inputs: ['formRoot'] }],
     host: { '(submit)': 'onSubmit()' },
+    hostDirectives: [{ directive: FormRoot, inputs: ['formRoot'] }],
 })
 export class FdUiFormDirective {
     private readonly root = inject(FormRoot);

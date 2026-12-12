@@ -6,7 +6,7 @@ import type { FastingCheckInViewModel } from '../../lib/fasting-page.types';
     selector: 'fd-fasting-history-check-in-entry',
     imports: [],
     templateUrl: './fasting-history-check-in-entry.html',
-    styleUrls: ['./fasting-history-check-in-entry.scss'],
+    styleUrl: './fasting-history-check-in-entry.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FastingHistoryCheckInEntryComponent {

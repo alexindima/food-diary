@@ -14,7 +14,7 @@ import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-cont
 import { PublicRecipeCardComponent } from '../../components/public-card/public-card';
 import { PublicCategoryFilterComponent } from '../../components/public-category-filter/public-category-filter';
 import { PublicRecipeNavigationComponent } from '../../components/public-navigation/public-navigation';
-import { PublicCatalogFavorites } from '../../lib/public-catalog-favorites.facade';
+import { PublicCatalogFavoritesFacade } from '../../lib/public-catalog-favorites.facade';
 import { PublicRecipesFacade } from '../../lib/public-recipes.facade';
 import { normalizeRecipeLanguage } from '../../lib/recipe-language.utils';
 import type { PublicRecipe, PublicRecipeFilters } from '../../models/public-recipe.data';
@@ -40,10 +40,6 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
 
 @Component({
     selector: 'fd-public-recipe-catalog',
-    templateUrl: './public-catalog.html',
-    styleUrl: './public-catalog.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [PublicRecipesFacade, PublicCatalogFavorites],
     imports: [
         PageBodyComponent,
         PublicRecipeCardComponent,
@@ -59,6 +55,10 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
         FdPageContainerDirective,
         PublicRecipeNavigationComponent,
     ],
+    templateUrl: './public-catalog.html',
+    styleUrl: './public-catalog.scss',
+    providers: [PublicRecipesFacade, PublicCatalogFavoritesFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicRecipeCatalogComponent {
     public readonly search = input(undefined, { transform: firstQueryValue });
@@ -68,7 +68,7 @@ export class PublicRecipeCatalogComponent {
     public readonly language = input(undefined, { transform: firstQueryValue });
     public readonly page = input(undefined, { transform: firstQueryValue });
 
-    protected readonly favorites = inject(PublicCatalogFavorites);
+    protected readonly favorites = inject(PublicCatalogFavoritesFacade);
     protected readonly timePresets = ['15', '30', '60'];
     protected readonly customTime = computed(() => {
         const value = this.positiveNumber(this.filters().maxTotalTime);

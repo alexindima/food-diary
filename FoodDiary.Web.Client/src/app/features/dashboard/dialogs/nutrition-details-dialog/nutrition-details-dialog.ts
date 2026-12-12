@@ -36,9 +36,9 @@ const PERCENT = 100;
         FdUiSectionStateComponent,
         NutritionDetailsSourcesComponent,
     ],
-    providers: [NutritionDetailsFacade],
     templateUrl: './nutrition-details-dialog.html',
     styleUrl: './nutrition-details-dialog.scss',
+    providers: [NutritionDetailsFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NutritionDetailsDialogComponent {

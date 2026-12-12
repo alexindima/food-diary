@@ -38,9 +38,6 @@ import { MEAL_LIST_TOUR } from './meal-list-tour';
 
 @Component({
     selector: 'fd-meal-list',
-    templateUrl: './meal-list.html',
-    styleUrls: ['./meal-list.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         TranslatePipe,
         FdUiHintDirective,
@@ -52,7 +49,10 @@ import { MEAL_LIST_TOUR } from './meal-list-tour';
         ActiveFiltersComponent,
         MealListContentComponent,
     ],
+    templateUrl: './meal-list.html',
+    styleUrl: './meal-list.scss',
     providers: [AiMealCreateFacade, MealListFacade, MealListRouteStateFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealListComponent {
     public readonly page = input<string | string[]>();

@@ -1,1 +1,1 @@
-export * from '../../../shared/auth/google-auth.data';
+export type * from '../../../shared/auth/google-auth.data';

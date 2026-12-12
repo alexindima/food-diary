@@ -19,7 +19,7 @@ import { EmailVerificationRealtimeService } from '../../lib/email-verification-r
     selector: 'fd-email-verification-pending',
     imports: [TranslatePipe, FdUiCardComponent, FdUiButtonComponent],
     templateUrl: './email-verification-pending.html',
-    styleUrls: ['./email-verification-pending.scss'],
+    styleUrl: './email-verification-pending.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmailVerificationPendingComponent {

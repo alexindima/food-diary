@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 @Component({
     selector: 'fd-ui-switch',
     templateUrl: './fd-ui-switch.html',
-    styleUrls: ['./fd-ui-switch.scss'],
+    styleUrl: './fd-ui-switch.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiSwitchComponent {

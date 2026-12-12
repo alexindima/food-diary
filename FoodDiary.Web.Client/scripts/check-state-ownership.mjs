@@ -4,9 +4,9 @@ import { pathToFileURL } from 'node:url';
 
 import ts from 'typescript';
 
+import { angularDecorator, hasProvidedInFallback, isStatefulFeatureFacade } from '../eslint-rules/angular-source.js';
+
 const SOURCE_ROOTS = ['src/app', 'projects/fooddiary-admin/src/app'];
-const FEATURE_FACADE_PATH =
-    /(?:^|\/)(?:src\/app\/(?:components\/shared|features)|projects\/fooddiary-admin\/src\/app\/features)\/.+\.facade\.ts$/u;
 
 export function findStateOwnershipViolations(files) {
     const sources = files.map(file => ({
@@ -18,21 +18,17 @@ export function findStateOwnershipViolations(files) {
 
     for (const { path, source } of sources) {
         const normalizedPath = path.replaceAll('\\', '/');
-        if (!FEATURE_FACADE_PATH.test(normalizedPath)) {
-            continue;
-        }
-
         for (const declaration of source.statements.filter(ts.isClassDeclaration)) {
             const className = declaration.name?.text;
-            if (className === undefined || !className.endsWith('Facade') || !classUsesWritableSignal(declaration)) {
+            if (className === undefined || !isStatefulFeatureFacade(normalizedPath, declaration)) {
                 continue;
             }
 
-            const decorators = getDecoratorNames(declaration);
-            if (!decorators.has('Injectable')) {
+            const injectable = angularDecorator(declaration, 'Injectable');
+            if (!injectable || angularDecorator(declaration, 'Service')) {
                 violations.push(`${normalizedPath}: stateful feature facade ${className} must use @Injectable(), not a root @Service().`);
             }
-            if (hasProvidedInFallback(declaration)) {
+            if (injectable && hasProvidedInFallback(injectable)) {
                 violations.push(
                     `${normalizedPath}: stateful feature facade ${className} must not declare a providedIn fallback; use its explicit owner provider.`,
                 );
@@ -51,7 +47,7 @@ export function findStateOwnershipViolations(files) {
 function collectExplicitProviderNames(sources) {
     const names = new Set();
     for (const { path, source } of sources) {
-        if (path.endsWith('.spec.ts')) {
+        if (/\.(?:spec|stories)\.ts$/u.test(path)) {
             continue;
         }
         visit(source, node => {
@@ -81,56 +77,6 @@ function collectExplicitProviderNames(sources) {
         });
     }
     return names;
-}
-
-function classUsesWritableSignal(declaration) {
-    let found = false;
-    visit(declaration, node => {
-        if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'signal') {
-            found = true;
-        }
-    });
-    return found;
-}
-
-function getDecoratorNames(declaration) {
-    const names = new Set();
-    for (const modifier of declaration.modifiers ?? []) {
-        if (!ts.isDecorator(modifier)) {
-            continue;
-        }
-        const expression = ts.isCallExpression(modifier.expression) ? modifier.expression.expression : modifier.expression;
-        if (ts.isIdentifier(expression)) {
-            names.add(expression.text);
-        }
-    }
-    return names;
-}
-
-function hasProvidedInFallback(declaration) {
-    return (declaration.modifiers ?? []).some(modifier => {
-        if (!ts.isDecorator(modifier) || !ts.isCallExpression(modifier.expression)) {
-            return false;
-        }
-        const call = modifier.expression;
-        if (!ts.isIdentifier(call.expression) || call.expression.text !== 'Injectable') {
-            return false;
-        }
-        return call.arguments.some(
-            argument =>
-                !ts.isObjectLiteralExpression(argument) ||
-                argument.properties.some(property => {
-                    if (ts.isSpreadAssignment(property)) {
-                        return true;
-                    }
-                    return (
-                        ts.isPropertyAssignment(property) &&
-                        property.name.getText().replaceAll(/['"]/gu, '') === 'providedIn' &&
-                        property.initializer.kind !== ts.SyntaxKind.NullKeyword
-                    );
-                }),
-        );
-    });
 }
 
 function visit(root, callback) {

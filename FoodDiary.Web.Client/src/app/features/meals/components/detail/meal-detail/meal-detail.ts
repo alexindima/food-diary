@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
@@ -18,10 +18,6 @@ import { MealDetailSummaryComponent } from '../meal-detail-summary/meal-detail-s
 
 @Component({
     selector: 'fd-meal-detail',
-    templateUrl: './meal-detail.html',
-    styleUrls: ['./meal-detail.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [MealDetailFacade],
     imports: [
         TranslatePipe,
         UserDateTimePipe,
@@ -32,6 +28,10 @@ import { MealDetailSummaryComponent } from '../meal-detail-summary/meal-detail-s
         FdUiButtonComponent,
         MealDetailSummaryComponent,
     ],
+    templateUrl: './meal-detail.html',
+    styleUrl: './meal-detail.scss',
+    providers: [MealDetailFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealDetailComponent {
     private readonly translate = inject(TranslateService);
@@ -54,9 +54,7 @@ export class MealDetailComponent {
     protected readonly postMealSatietyMeta: MealSatietyMeta;
     protected readonly isItemPreviewExpanded = signal(false);
     protected readonly macroBlocks: MealMacroBlock[];
-    protected readonly macroSummaryBlocks = computed(() =>
-        this.macroBlocks.filter(macro => macro.labelKey !== 'GENERAL.NUTRIENTS.ALCOHOL' || macro.value !== 0),
-    );
+    protected readonly macroSummaryBlocks: MealMacroBlock[];
     protected readonly itemPreview: MealDetailItemPreview[];
 
     public constructor() {
@@ -86,6 +84,7 @@ export class MealDetailComponent {
         this.postMealSatietyMeta = viewModel.postMealSatietyMeta;
         this.itemPreview = viewModel.itemPreview;
         this.macroBlocks = viewModel.macroBlocks;
+        this.macroSummaryBlocks = this.macroBlocks.filter(macro => macro.labelKey !== 'GENERAL.NUTRIENTS.ALCOHOL' || macro.value !== 0);
 
         this.mealDetailFacade.initialize(meal);
     }

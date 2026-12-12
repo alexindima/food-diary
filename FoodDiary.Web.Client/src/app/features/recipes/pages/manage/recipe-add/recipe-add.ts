@@ -4,11 +4,11 @@ import { canLeaveEditor, type UnsavedEditor } from '../../../../../shared/forms/
 import { RecipeManageComponent } from '../../../components/manage/recipe-manage/recipe-manage';
 
 @Component({
-    selector: 'app-recipe-add',
-    templateUrl: './recipe-add.html',
-    styleUrls: ['./recipe-add.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'fd-recipe-add',
     imports: [RecipeManageComponent],
+    templateUrl: './recipe-add.html',
+    styleUrl: './recipe-add.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeAddComponent implements UnsavedEditor {
     private readonly editor = viewChild(RecipeManageComponent);

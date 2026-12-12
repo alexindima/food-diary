@@ -15,7 +15,7 @@ export type FdUiDateRangeValue = {
     selector: 'fd-ui-date-range-input',
     imports: [FdUiDateInputComponent],
     templateUrl: './fd-ui-date-range-input.html',
-    styleUrls: ['./fd-ui-date-range-input.scss'],
+    styleUrl: './fd-ui-date-range-input.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiDateRangeInputComponent implements FormValueControl<FdUiDateRangeValue | null> {

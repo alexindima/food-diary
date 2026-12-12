@@ -18,7 +18,8 @@ import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
 import { adminVisibleRefresh } from '../../../shared/platform/admin-visible-refresh';
-import { AdminDataTableComponent, AdminDataTableRowComponent, createAdminRoutedTable } from '../../../shared/table/admin-data-table';
+import { AdminDataTableComponent, createAdminRoutedTable } from '../../../shared/table/admin-data-table';
+import { AdminDataTableRowComponent } from '../../../shared/table/admin-data-table-row';
 import { AdminMailboxViewsComponent } from '../components/admin-mailbox-views';
 import { AdminMailMessageDialogComponent } from '../dialogs/admin-mail-message-dialog';
 import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';

@@ -7,10 +7,10 @@ import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
     imports: [FdUiStopActivationDirective, FdUiIconComponent],
     templateUrl: './entity-card-actions.html',
     styleUrl: '../entity-card.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'entity-card-actions-host',
     },
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EntityCardActionsComponent {
     public readonly actionIcon = input.required<string>();

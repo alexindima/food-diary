@@ -1369,7 +1369,7 @@ describe('CycleTrackingFacade factors', () => {
     });
 });
 
-describe('CycleTrackingFacade factor drafts', () => {
+describe('CycleTrackingFacade factor draft note validation', () => {
     it('rejects an oversized edited note without losing the draft or sending a request', async () => {
         initializeFacade();
         facade.editFactor(entityId<'cycle-factor'>('factor-1'));

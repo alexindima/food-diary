@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 532,
+    "components": 533,
     "componentsWithoutDirectSpecs": 132,
     "inputs": 1934,
     "outputs": 581,
     "apiCalls": 339,
     "templatesWithTranslations": 396,
-    "translationKeys": 2542,
+    "translationKeys": 2543,
     "consumerEdges": 1404,
     "consumedComponents": 335,
-    "unconsumedComponents": 196
+    "unconsumedComponents": 197
   },
   "components": [
     {
@@ -9598,10 +9598,22 @@
           "name": "table",
           "type": "AdminDataTable",
           "required": true
-        },
+        }
+      ],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.spec.ts"
+    },
+    {
+      "class": "AdminDataTableRowComponent",
+      "selector": "tr[fdAdminTableRow]",
+      "feature": "fooddiary-admin",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table-row.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table-row.html",
+      "stylePaths": [],
+      "inputs": [
         {
           "name": "columns",
-          "type": "readonly ColumnView[]",
+          "type": "ReturnType<AdminDataTable['columns']>",
           "required": true
         },
         {
@@ -9611,7 +9623,7 @@
         }
       ],
       "outputs": [],
-      "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.spec.ts"
+      "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table-row.spec.ts"
     },
     {
       "class": "AdminLoadErrorComponent",
@@ -14031,7 +14043,7 @@
     },
     {
       "class": "RecipeAddComponent",
-      "selector": "app-recipe-add",
+      "selector": "fd-recipe-add",
       "feature": "recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/manage/recipe-add/recipe-add.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/pages/manage/recipe-add/recipe-add.html",
@@ -24798,6 +24810,7 @@
         "AUTH.TELEGRAM_DIARY.CONFLICT",
         "AUTH.TELEGRAM_DIARY.DONE",
         "AUTH.TELEGRAM_DIARY.EMPTY",
+        "AUTH.TELEGRAM_DIARY.ERROR",
         "AUTH.TELEGRAM_DIARY.KEEP_EMAIL_GOALS",
         "AUTH.TELEGRAM_DIARY.KEEP_SEPARATE",
         "AUTH.TELEGRAM_DIARY.REVIEW",

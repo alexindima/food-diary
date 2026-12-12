@@ -47,13 +47,13 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
         FdUiLevelIndicatorComponent,
         FdUiPaginationComponent,
     ],
+    templateUrl: './lessons-list-page.html',
+    styleUrl: './lessons-list-page.scss',
     providers: [
         LessonListFacade,
         LessonListRouteStateFacade,
         { provide: LESSON_LIST_QUERY_STATE, useExisting: LessonListRouteStateFacade },
     ],
-    templateUrl: './lessons-list-page.html',
-    styleUrl: './lessons-list-page.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LessonsListPageComponent {

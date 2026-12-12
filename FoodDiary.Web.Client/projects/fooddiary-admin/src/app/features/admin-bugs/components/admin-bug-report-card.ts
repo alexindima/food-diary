@@ -15,8 +15,8 @@ import { AdminBugReportDetailsComponent } from './admin-bug-report-details';
 @Component({
     selector: 'fd-admin-bug-report-card',
     imports: [AdminUtcDateTimePipe, RouterLink, TranslatePipe, FdUiCardComponent, FdUiStatusBadgeComponent, AdminBugReportDetailsComponent],
-    styleUrl: './admin-bug-report-card.scss',
     templateUrl: './admin-bug-report-card.html',
+    styleUrl: './admin-bug-report-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminBugReportCardComponent {

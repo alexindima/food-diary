@@ -10,7 +10,7 @@ import { isSidebarRouterLinkActivation } from '../sidebar-lib/sidebar-view.utils
     selector: 'fd-sidebar-route-links',
     imports: [RouterModule, TranslatePipe, FdUiIconComponent],
     templateUrl: './sidebar-route-links.html',
-    styleUrls: ['./sidebar-route-links.scss'],
+    styleUrl: './sidebar-route-links.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarRouteLinksComponent {

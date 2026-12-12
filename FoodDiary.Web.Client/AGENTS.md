@@ -52,10 +52,15 @@ For UI kit specific work, also apply: `projects/fd-ui-kit/AGENTS.md`.
 
 - Strict typing, avoid `any` (use `unknown` when needed).
 - Do not cast to `any`.
+- Use `export type` for type-only re-exports and type Promise rejection parameters as `unknown`.
 - Use standalone components defaults (do not set `standalone: true` manually).
+- Keep one component per TypeScript file with an adjacent template of the same basename. For example, `meal-detail.ts` uses `./meal-detail.html`. Use `styleUrl` for a single stylesheet and `styleUrls` for multiple stylesheets.
+- Use the `fd` prefix for component selectors, with kebab-case elements and camelCase attributes. Preserve the admin bootstrap selector in its index page.
+- Match service and facade filenames to their classes. For example, `MealListFacade` belongs in `meal-list.facade.ts`, and a `*.facade.ts` file must declare its matching facade.
 - Import the standalone pipes and directives each template uses. ESLint blocks `CommonModule` and the legacy `@angular/platform-browser-dynamic` platform in runtime code.
 - Set `changeDetection: ChangeDetectionStrategy.OnPush` on components.
 - Prefer signals and `computed()`, use `set`/`update`, avoid `mutate`.
+- Use `computed()` for values derived from signals. Use a readonly field for a fixed value or a dialog's immutable input snapshot.
 - Use native Angular signals for state; do not add NgRx Store/SignalStore or another state framework without an ADR.
 - Keep root signal state limited to genuinely cross-feature app state with an explicit session/reset policy.
 - Stateful feature facades must use `@Injectable()` and an explicit route/page/dialog/component provider; do not give them a root fallback.
@@ -68,12 +73,14 @@ For UI kit specific work, also apply: `projects/fd-ui-kit/AGENTS.md`.
 - Prefer `constructor`, `effect()`, `computed()`, `takeUntilDestroyed()`, signal `viewChild()/contentChild()`, and `afterNextRender()` for initialization and post-render work.
 - Do not introduce `OnInit`, `OnChanges`, `OnDestroy`, `AfterViewInit`, `AfterViewChecked`, `AfterContentInit`, `AfterContentChecked`, or `DoCheck` in new code.
 - Use native template control flow: `@if`, `@for`, `@switch`.
+- Give each `@switch` an explicit fallback. Prefer `@default never;` for exhaustive closed unions.
 - Prefer class/style bindings over `ngClass`/`ngStyle`.
 - Use lazy loading for feature routes.
 - Use `NgOptimizedImage` for static images where applicable.
 - Use Angular Signal Forms for form state and validation. Bind fields with `FormField` and use the existing `FormRoot`/`fd-ui-form` submission patterns.
 - Do not import from Angular internals (`@angular/*/src`) or RxJS internals.
 - Import RxJS operators from `rxjs`, not `rxjs/operators`.
+- Keep writable subjects private and expose their observable views. Consume or return observables, and use `void` only when intentionally ignoring a result from an operation that already started.
 
 ## Frontend Boundaries
 

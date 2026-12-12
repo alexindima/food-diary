@@ -17,9 +17,9 @@ import type { CancellationFeedback, CancellationId } from '../../models/cancella
 
 @Component({
     selector: 'fd-premium-cancellation-actions',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, FdUiButtonComponent],
     templateUrl: './premium-cancellation-actions.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PremiumCancellationActionsComponent {
     public readonly overview = input.required<BillingOverview | null>();

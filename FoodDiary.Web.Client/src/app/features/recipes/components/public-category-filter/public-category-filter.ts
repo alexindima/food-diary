@@ -6,9 +6,9 @@ import { injectRecipeCategoryOptions } from '../../lib/recipe-category-options';
 
 @Component({
     selector: 'fd-public-category-filter',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, FdUiSelectComponent],
     templateUrl: './public-category-filter.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicCategoryFilterComponent {
     public readonly category = model('');

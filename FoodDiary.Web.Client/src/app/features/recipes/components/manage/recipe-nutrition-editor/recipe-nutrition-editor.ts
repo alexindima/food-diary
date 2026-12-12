@@ -29,10 +29,10 @@ import type { NutritionMode, NutritionScaleMode, RecipeFormValues } from '../rec
 
 @Component({
     selector: 'fd-recipe-nutrition-editor',
-    templateUrl: './recipe-nutrition-editor.html',
-    styleUrls: ['./recipe-nutrition-editor.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, FdUiHintDirective, FdUiCardComponent, FdUiSegmentedToggleComponent, NutritionEditorComponent],
+    templateUrl: './recipe-nutrition-editor.html',
+    styleUrl: './recipe-nutrition-editor.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeNutritionEditorComponent {
     private readonly translateService = inject(TranslateService);

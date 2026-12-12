@@ -81,9 +81,6 @@ const CARD_ROW_GAP_PERCENT = 30;
 
 @Component({
     selector: 'fd-meal-photo-recognition-dialog',
-    templateUrl: './meal-photo-recognition-dialog.html',
-    styleUrls: ['./meal-photo-recognition-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FoodRecognitionHistoryComponent,
         TranslatePipe,
@@ -96,6 +93,9 @@ const CARD_ROW_GAP_PERCENT = 30;
         MealPhotoResultTableComponent,
         MealPhotoNutritionSummaryComponent,
     ],
+    templateUrl: './meal-photo-recognition-dialog.html',
+    styleUrl: './meal-photo-recognition-dialog.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealPhotoRecognitionDialogComponent {
     private readonly dialogData = inject<PhotoAiDialogData>(FD_UI_DIALOG_DATA, { optional: true }) ?? {};

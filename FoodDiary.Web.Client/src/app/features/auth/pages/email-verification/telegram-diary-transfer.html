@@ -65,12 +65,18 @@
                 {{ view.confirmLabel | translate }}
             </fd-ui-button>
         }
-        @case ('done') {
-            <p role="status" class="fd-ui-body-sm">{{ 'AUTH.TELEGRAM_DIARY.DONE' | translate }}</p>
-            <fd-ui-button [fullWidth]="true" (click)="continueToSignIn()">{{ 'AUTH.VERIFY.BACK_TO_LOGIN' | translate }}</fd-ui-button>
+        @default {
+            @let done = view.kind === 'done';
+            <p class="fd-ui-body-sm" [attr.role]="done ? 'status' : 'alert'">
+                {{ done ? ('AUTH.TELEGRAM_DIARY.DONE' | translate) : (error() ?? 'AUTH.TELEGRAM_DIARY.ERROR' | translate) }}
+            </p>
+            <fd-ui-button [fullWidth]="true" [hidden]="!done" (click)="continueToSignIn()">
+                {{ 'AUTH.VERIFY.BACK_TO_LOGIN' | translate }}
+            </fd-ui-button>
         }
     }
-    <p role="alert" class="fd-ui-body-sm" [hidden]="error() === null || needsConfirmation()">{{ error() ?? '' | translate }}</p>
+    @let formError = view.kind === 'blocked' || needsConfirmation() ? null : error();
+    <p role="alert" class="fd-ui-body-sm" [hidden]="formError === null">{{ formError ?? '' | translate }}</p>
     <fd-ui-button variant="secondary" [fullWidth]="true" [loading]="busy()" [hidden]="step() === 'done'" (click)="onKeepSeparate()">
         {{ 'AUTH.TELEGRAM_DIARY.KEEP_SEPARATE' | translate }}
     </fd-ui-button>

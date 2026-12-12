@@ -38,13 +38,13 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
         MealPlanListFiltersComponent,
         MealPlanListContentComponent,
     ],
+    templateUrl: './meal-plans-list-page.html',
+    styleUrl: './meal-plans-list-page.scss',
     providers: [
         MealPlanListFacade,
         MealPlanListRouteStateFacade,
         { provide: MEAL_PLAN_LIST_QUERY_STATE, useExisting: MealPlanListRouteStateFacade },
     ],
-    templateUrl: './meal-plans-list-page.html',
-    styleUrl: './meal-plans-list-page.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealPlansListPageComponent {

@@ -3,7 +3,7 @@
  */
 
 export * from './lib/fd-tour.service';
-export * from './lib/fd-tour.types';
+export type * from './lib/fd-tour.types';
 export * from './lib/fd-tour-host';
 export * from './lib/fd-tour-storage';
 export * from './lib/fd-tour-target.directive';

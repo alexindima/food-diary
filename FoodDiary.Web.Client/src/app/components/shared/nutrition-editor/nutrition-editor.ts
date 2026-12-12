@@ -50,7 +50,7 @@ export type NutritionEditorFieldErrors = Partial<Record<keyof NutritionFormModel
     selector: 'fd-nutrition-editor',
     imports: [FormField, TranslatePipe, FdUiInputComponent, FdUiNutrientInputComponent, NutritionEditorMessagesComponent],
     templateUrl: './nutrition-editor.html',
-    styleUrls: ['./nutrition-editor.scss'],
+    styleUrl: './nutrition-editor.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NutritionEditorComponent {

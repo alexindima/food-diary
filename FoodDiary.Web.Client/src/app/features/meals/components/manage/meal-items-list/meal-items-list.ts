@@ -19,10 +19,10 @@ import {
 
 @Component({
     selector: 'fd-meal-items-list',
-    templateUrl: './meal-items-list.html',
-    styleUrls: ['../meal-manage-form.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, FdUiHintDirective, FdUiCardComponent, FdUiButtonComponent, FdUiFormErrorComponent, FdUiIconComponent],
+    templateUrl: './meal-items-list.html',
+    styleUrl: '../meal-manage-form.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealItemsListComponent {
     private readonly translateService = inject(TranslateService);

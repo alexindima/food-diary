@@ -4,7 +4,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
 
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
-import { type AdminDataTable, AdminDataTableComponent, AdminDataTableRowComponent } from '../../../shared/table/admin-data-table';
+import { type AdminDataTable, AdminDataTableComponent } from '../../../shared/table/admin-data-table';
+import { AdminDataTableRowComponent } from '../../../shared/table/admin-data-table-row';
 import type { AdminImpersonationSession } from '../models/admin-user.models';
 
 @Component({

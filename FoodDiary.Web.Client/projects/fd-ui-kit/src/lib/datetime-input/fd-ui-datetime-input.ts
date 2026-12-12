@@ -28,7 +28,7 @@ let uniqueId = 0;
     selector: 'fd-ui-datetime-input',
     imports: [FdUiDateInputComponent, FdUiIconComponent],
     templateUrl: './fd-ui-datetime-input.html',
-    styleUrls: ['./fd-ui-datetime-input.scss'],
+    styleUrl: './fd-ui-datetime-input.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiDatetimeInputComponent implements FormValueControl<string | Date | null> {

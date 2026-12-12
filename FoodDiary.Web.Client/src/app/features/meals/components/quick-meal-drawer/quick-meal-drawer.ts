@@ -66,7 +66,7 @@ type QuickMealEditOperation = {
     selector: 'fd-quick-meal-drawer',
     imports: [LocalizedNumberPipe, TranslatePipe, FdUiHintDirective, FdUiButtonComponent, FdUiSelectComponent, MealDetailsFieldsComponent],
     templateUrl: './quick-meal-drawer.html',
-    styleUrls: ['./quick-meal-drawer.scss'],
+    styleUrl: './quick-meal-drawer.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuickMealDrawerComponent {

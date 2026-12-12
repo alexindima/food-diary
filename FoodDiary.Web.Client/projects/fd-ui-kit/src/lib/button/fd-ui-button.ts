@@ -6,7 +6,7 @@ import { FdUiIconComponent } from '../icon/fd-ui-icon';
     selector: 'fd-ui-button',
     imports: [FdUiIconComponent],
     templateUrl: './fd-ui-button.html',
-    styleUrls: ['./fd-ui-button.scss'],
+    styleUrl: './fd-ui-button.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '[attr.title]': 'effectiveDisabledReason()',

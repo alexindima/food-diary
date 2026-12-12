@@ -6,10 +6,10 @@ import { MealSatietyFieldsComponent } from '../../../../../components/shared/mea
 
 @Component({
     selector: 'fd-meal-satiety-card',
-    templateUrl: './meal-satiety-card.html',
-    styleUrls: ['../meal-manage-form.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, FdUiCardComponent, MealSatietyFieldsComponent],
+    templateUrl: './meal-satiety-card.html',
+    styleUrl: '../meal-manage-form.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealSatietyCardComponent {
     public readonly preMealSatietyLevel = model.required<number | null>();

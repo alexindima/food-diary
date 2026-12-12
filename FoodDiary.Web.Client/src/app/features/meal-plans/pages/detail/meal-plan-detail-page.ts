@@ -39,9 +39,9 @@ import { MEAL_PLAN_DETAIL_TOUR } from './meal-plan-detail-tour';
         MealPlanDetailHeaderComponent,
         MealPlanDetailDaysComponent,
     ],
-    providers: [MealPlanFacade],
     templateUrl: './meal-plan-detail-page.html',
     styleUrl: './meal-plan-detail-page.scss',
+    providers: [MealPlanFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealPlanDetailPageComponent {

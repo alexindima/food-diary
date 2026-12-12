@@ -36,8 +36,8 @@ type BugReportRequest = Record<string, string | number> & { page: number; id?: s
         AdminPeriodControlComponent,
         FdUiTabsComponent,
     ],
-    styleUrls: ['../../../shared/admin-records.scss', './admin-bugs.scss'],
     templateUrl: './admin-bugs.html',
+    styleUrls: ['../../../shared/admin-records.scss', './admin-bugs.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminBugsPageComponent {

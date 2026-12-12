@@ -31,10 +31,6 @@ import { ProductListDialogContentComponent } from './product-list-dialog-content
 
 @Component({
     selector: 'fd-product-list-dialog',
-    templateUrl: './product-list-dialog.html',
-    styleUrls: ['./product-list-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [ProductListFacade],
     imports: [
         FormField,
         FdUiFormDirective,
@@ -45,6 +41,10 @@ import { ProductListDialogContentComponent } from './product-list-dialog-content
         ErrorStateComponent,
         ProductListDialogContentComponent,
     ],
+    templateUrl: './product-list-dialog.html',
+    styleUrl: './product-list-dialog.scss',
+    providers: [ProductListFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductListDialogComponent extends ProductListBaseComponent {
     private readonly translateService = inject(TranslateService);

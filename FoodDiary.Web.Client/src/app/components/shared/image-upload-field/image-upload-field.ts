@@ -70,14 +70,14 @@ type CropPreparation = {
 
 @Component({
     selector: 'fd-image-upload-field',
+    imports: [FdUiButtonComponent, TranslatePipe, FdUiHintDirective],
+    templateUrl: './image-upload-field.html',
+    styleUrl: './image-upload-field.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '(dragover)': 'onDragOver($event)',
         '(dragleave)': 'onDragLeave($event)',
     },
-    imports: [FdUiButtonComponent, TranslatePipe, FdUiHintDirective],
-    templateUrl: './image-upload-field.html',
-    styleUrls: ['./image-upload-field.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ImageUploadFieldComponent implements FormValueControl<ImageSelection | null> {
     private readonly injector = inject(Injector);

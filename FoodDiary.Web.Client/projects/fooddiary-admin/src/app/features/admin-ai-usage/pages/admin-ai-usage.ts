@@ -8,7 +8,8 @@ import { FdUiButtonComponent, FdUiCardComponent, FdUiLineChartComponent } from '
 import { adminExclusiveDatePeriod, adminPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { firstAdminQueryValue } from '../../../shared/period/admin-query';
-import { AdminDataTableComponent, AdminDataTableRowComponent, createAdminLocalTable } from '../../../shared/table/admin-data-table';
+import { AdminDataTableComponent, createAdminLocalTable } from '../../../shared/table/admin-data-table';
+import { AdminDataTableRowComponent } from '../../../shared/table/admin-data-table-row';
 import { AdminAiUsageFacade } from '../lib/admin-ai-usage.facade';
 import type { AdminAiUsageBreakdown, AdminAiUsageUser } from '../models/admin-ai-usage.data';
 

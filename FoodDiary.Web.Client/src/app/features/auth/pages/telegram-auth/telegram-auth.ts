@@ -41,9 +41,9 @@ import { telegramTimeZoneOptions } from '../../lib/telegram-time-zone-options';
         FdUiSelectComponent,
         AuthComponent,
     ],
-    providers: [TelegramAuthFacade],
     templateUrl: './telegram-auth.html',
     styleUrl: './telegram-auth.scss',
+    providers: [TelegramAuthFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TelegramAuthComponent {

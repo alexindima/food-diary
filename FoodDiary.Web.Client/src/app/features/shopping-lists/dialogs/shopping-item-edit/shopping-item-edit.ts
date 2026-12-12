@@ -19,7 +19,6 @@ export type ShoppingItemEditData = {
 
 @Component({
     selector: 'fd-shopping-item-edit',
-    templateUrl: './shopping-item-edit.html',
     imports: [
         TranslatePipe,
         FormField,
@@ -29,6 +28,7 @@ export type ShoppingItemEditData = {
         FdUiSelectComponent,
         FdUiButtonComponent,
     ],
+    templateUrl: './shopping-item-edit.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShoppingItemEditComponent {

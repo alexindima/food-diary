@@ -75,6 +75,10 @@ const BAR_CHART_PADDING_BOTTOM = 8;
 const REFERENCE_LABEL_TOP_THRESHOLD_PERCENT = 8;
 const BAR_CHART_GAP = 4;
 const BAR_CHART_GRID_LINE_COUNT = 5;
+const BAR_CHART_GRID_STEP = (BAR_CHART_VIEWBOX_HEIGHT - BAR_CHART_PADDING_TOP - BAR_CHART_PADDING_BOTTOM) / (BAR_CHART_GRID_LINE_COUNT - 1);
+const BAR_CHART_GRID_LINES: readonly FdUiBarChartGridLine[] = Array.from({ length: BAR_CHART_GRID_LINE_COUNT }, (_, index) => ({
+    y: BAR_CHART_PADDING_TOP + BAR_CHART_GRID_STEP * index,
+}));
 const PERCENTAGE_SCALE = 100;
 const DEFAULT_BAR_COLOR = 'var(--fd-color-primary-500)';
 const DEFAULT_REFERENCE_LINE_COLOR = 'var(--fd-color-text-subtle)';
@@ -114,14 +118,7 @@ export class FdUiBarChartComponent {
 
     protected readonly viewBox = `0 0 ${BAR_CHART_VIEWBOX_WIDTH} ${BAR_CHART_VIEWBOX_HEIGHT}`;
     protected readonly chartBottom = BAR_CHART_VIEWBOX_HEIGHT - BAR_CHART_PADDING_BOTTOM;
-    protected readonly gridLines = computed<readonly FdUiBarChartGridLine[]>(() => {
-        const availableHeight = BAR_CHART_VIEWBOX_HEIGHT - BAR_CHART_PADDING_TOP - BAR_CHART_PADDING_BOTTOM;
-        const step = availableHeight / (BAR_CHART_GRID_LINE_COUNT - 1);
-
-        return Array.from({ length: BAR_CHART_GRID_LINE_COUNT }, (_, index) => ({
-            y: BAR_CHART_PADDING_TOP + step * index,
-        }));
-    });
+    protected readonly gridLines = BAR_CHART_GRID_LINES;
 
     protected readonly maxValue = computed(() => Math.max(0, ...this.normalizedItems().map(item => item.value)));
     protected readonly itemViews = computed<readonly FdUiBarChartItemViewModel[]>(() => {

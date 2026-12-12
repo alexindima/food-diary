@@ -24,10 +24,6 @@ import { RecipePublicationNoticeComponent } from '../recipe-publication-notice/r
 
 @Component({
     selector: 'fd-recipe-detail',
-    templateUrl: './recipe-detail.html',
-    styleUrls: ['./recipe-detail.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [RecipeDetailFacade, ShoppingListAddFacade],
     imports: [
         TranslatePipe,
         FdUiHintDirective,
@@ -41,6 +37,10 @@ import { RecipePublicationNoticeComponent } from '../recipe-publication-notice/r
         RecipeCookModeComponent,
         PublicRecipeGalleryComponent,
     ],
+    templateUrl: './recipe-detail.html',
+    styleUrl: './recipe-detail.scss',
+    providers: [RecipeDetailFacade, ShoppingListAddFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeDetailComponent {
     private readonly recipeDetailFacade = inject(RecipeDetailFacade);

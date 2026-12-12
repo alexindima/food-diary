@@ -24,8 +24,6 @@ const LIST_NAME_MAX_LENGTH = 128;
 
 @Component({
     selector: 'fd-shopping-list-picker',
-    templateUrl: './shopping-list-picker.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FdUiFocusWhenDirective,
         LocalizedNumberPipe,
@@ -37,6 +35,8 @@ const LIST_NAME_MAX_LENGTH = 128;
         FdUiSelectComponent,
         FdUiButtonComponent,
     ],
+    templateUrl: './shopping-list-picker.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShoppingListPickerComponent {
     private readonly data = inject<ShoppingListPickerData>(FD_UI_DIALOG_DATA);

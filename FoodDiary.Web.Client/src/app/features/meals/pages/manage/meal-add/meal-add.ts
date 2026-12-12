@@ -12,10 +12,10 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
 
 @Component({
     selector: 'fd-meal-add',
-    templateUrl: './meal-add.html',
-    styleUrls: ['./meal-add.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MealManageFormComponent],
+    templateUrl: './meal-add.html',
+    styleUrl: './meal-add.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealAddComponent implements UnsavedEditor {
     private readonly editor = viewChild(MealManageFormComponent);

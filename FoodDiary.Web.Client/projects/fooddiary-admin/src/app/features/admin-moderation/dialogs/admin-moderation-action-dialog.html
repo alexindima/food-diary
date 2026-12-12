@@ -1,6 +1,4 @@
-@let dialog = viewState();
-
-<fd-ui-dialog size="sm" [title]="dialog.title | translate" [disableClose]="isSubmitting()">
+<fd-ui-dialog size="sm" [title]="viewState.title | translate" [disableClose]="isSubmitting()">
     <p>
         <strong>{{ 'ADMIN_MODERATION.DIALOG.TARGET' | translate }}</strong> {{ data.report.targetType }} ({{ data.report.targetId }})
     </p>
@@ -37,11 +35,11 @@
             type="button"
             size="sm"
             [disabledReason]="'ADMIN_MODERATION.DIALOG.IN_PROGRESS' | translate"
-            [variant]="dialog.confirmVariant"
+            [variant]="viewState.confirmVariant"
             [disabled]="isSubmitting()"
             (click)="onConfirm()"
         >
-            {{ dialog.confirmLabel | translate }}
+            {{ viewState.confirmLabel | translate }}
         </fd-ui-button>
     </div>
 </fd-ui-dialog>

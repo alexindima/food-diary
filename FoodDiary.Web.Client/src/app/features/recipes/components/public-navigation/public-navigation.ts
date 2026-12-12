@@ -21,8 +21,6 @@ import { PublicAuthDialogService } from '../../../public/contracts/auth-dialog';
 
 @Component({
     selector: 'fd-public-recipe-navigation',
-    host: { '[style.display]': "auth.isAuthenticated() ? 'none' : 'block'" },
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         RouterLink,
         RouterLinkActive,
@@ -36,6 +34,8 @@ import { PublicAuthDialogService } from '../../../public/contracts/auth-dialog';
     ],
     templateUrl: './public-navigation.html',
     styleUrl: './public-navigation.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { '[style.display]': "auth.isAuthenticated() ? 'none' : 'block'" },
 })
 export class PublicRecipeNavigationComponent {
     protected readonly theme = inject(ThemeService);

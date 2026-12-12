@@ -9,7 +9,7 @@ import { buildDailyMicronutrientViews } from '../../lib/usda-micronutrient.mappe
     selector: 'fd-daily-micronutrient-card',
     imports: [DecimalPipe, TranslatePipe],
     templateUrl: './daily-micronutrient-card.html',
-    styleUrls: ['./daily-micronutrient-card.scss'],
+    styleUrl: './daily-micronutrient-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DailyMicronutrientCardComponent {

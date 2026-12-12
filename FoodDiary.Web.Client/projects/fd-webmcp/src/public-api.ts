@@ -1,4 +1,4 @@
-export * from './lib/webmcp.types';
+export type * from './lib/webmcp.types';
 export * from './lib/webmcp-browser';
 export * from './lib/webmcp-error';
 export * from './lib/webmcp-executor';

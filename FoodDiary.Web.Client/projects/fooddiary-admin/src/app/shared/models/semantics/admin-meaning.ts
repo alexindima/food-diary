@@ -1,4 +1,3 @@
-/* eslint-disable no-redeclare -- overloads retain null and undefined boundary contracts */
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion -- phantom meanings retain scalar SDK and fixture values */
 declare const adminMeaning: unique symbol;
 type Meaning<Name extends string> = string & { readonly [adminMeaning]: Name };

@@ -11,10 +11,10 @@ import { AdminMealPlanEditorComponent } from './admin-meal-plan-editor';
 
 @Component({
     selector: 'fd-admin-meal-plans',
-    providers: [AdminMealPlansFacade],
     imports: [UpperCasePipe, TranslatePipe, AdminLoadErrorComponent, FdUiButtonComponent, AdminMealPlanEditorComponent],
     templateUrl: './admin-meal-plans.html',
     styleUrl: './admin-meal-plans.scss',
+    providers: [AdminMealPlansFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminMealPlansComponent {

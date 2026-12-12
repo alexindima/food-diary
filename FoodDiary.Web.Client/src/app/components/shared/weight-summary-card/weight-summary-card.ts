@@ -13,7 +13,7 @@ const TREND_DISPLAY_FRACTION_DIGITS = 1;
     selector: 'fd-weight-summary-card',
     imports: [FdUiActivateDirective, FdUiCardComponent, TranslatePipe, DecimalPipe],
     templateUrl: './weight-summary-card.html',
-    styleUrls: ['./weight-summary-card.scss'],
+    styleUrl: './weight-summary-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeightSummaryCardComponent {

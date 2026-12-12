@@ -18,10 +18,10 @@ export type ConfirmDeleteDialogData = {
 
 @Component({
     selector: 'fd-confirm-delete-dialog',
-    templateUrl: './confirm-delete-dialog.html',
-    styleUrls: ['./confirm-delete-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FdUiDialogComponent, FdUiDialogFooterDirective, FdUiButtonComponent, TranslatePipe],
+    templateUrl: './confirm-delete-dialog.html',
+    styleUrl: './confirm-delete-dialog.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConfirmDeleteDialogComponent {
     private readonly dialogRef = inject(FdUiDialogRef<ConfirmDeleteDialogComponent, boolean>);

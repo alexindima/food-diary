@@ -27,9 +27,9 @@ import { AdminBillingRecordsComponent } from './admin-billing-records';
         AdminBillingMetadataPanelComponent,
         AdminLoadErrorComponent,
     ],
-    providers: [AdminBillingFacade],
     templateUrl: './admin-billing.html',
     styleUrl: './admin-billing.scss',
+    providers: [AdminBillingFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminBillingComponent {

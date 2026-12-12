@@ -140,7 +140,6 @@ type TaskFormModel = {
 
 @Component({
     selector: 'fd-client-dashboard',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         UpperCasePipe,
         UserDateTimePipe,
@@ -163,7 +162,8 @@ type TaskFormModel = {
         RecommendationThreadComponent,
     ],
     templateUrl: './client-dashboard.html',
-    styleUrls: ['./client-dashboard.scss'],
+    styleUrl: './client-dashboard.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientDashboardComponent {
     public readonly recommendationId = input<string | null, string | string[] | undefined>(null, {

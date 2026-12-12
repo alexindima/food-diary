@@ -34,8 +34,8 @@ type AuditPageQuery = Record<string, string | number> & { page: number };
         AdminLoadErrorComponent,
         AdminPeriodControlComponent,
     ],
-    styleUrl: '../../../shared/admin-records.scss',
     templateUrl: './admin-audit.html',
+    styleUrl: '../../../shared/admin-records.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminAuditPageComponent {

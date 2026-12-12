@@ -8,17 +8,17 @@ import { FD_UI_MENU, FD_UI_MENU_ITEM } from './fd-ui-menu.tokens';
     selector: 'fd-ui-menu-item',
     imports: [RouterModule],
     templateUrl: './fd-ui-menu-item.html',
-    styleUrls: ['./fd-ui-menu.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    host: {
-        '[attr.title]': 'effectiveDisabledReason()',
-    },
+    styleUrl: './fd-ui-menu.scss',
     providers: [
         {
             provide: FD_UI_MENU_ITEM,
             useExisting: FdUiMenuItemComponent,
         },
     ],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    host: {
+        '[attr.title]': 'effectiveDisabledReason()',
+    },
 })
 export class FdUiMenuItemComponent {
     private readonly controlRef = viewChild.required<ElementRef<HTMLButtonElement>>('control');

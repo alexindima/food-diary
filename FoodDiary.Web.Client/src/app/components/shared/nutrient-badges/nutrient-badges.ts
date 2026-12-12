@@ -17,7 +17,7 @@ export type NutrientBadgesQuality = {
     selector: 'fd-nutrient-badges',
     imports: [FdUiStopActivationDirective, TranslatePipe, FdUiHintDirective, FdUiIconComponent, FdUiButtonComponent, DecimalPipe],
     templateUrl: './nutrient-badges.html',
-    styleUrls: ['./nutrient-badges.scss'],
+    styleUrl: './nutrient-badges.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NutrientBadgesComponent {

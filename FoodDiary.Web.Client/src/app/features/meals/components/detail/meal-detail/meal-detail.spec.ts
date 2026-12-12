@@ -124,14 +124,14 @@ describe('MealDetailComponent summary state', () => {
     });
 
     it('should show all core nutrients and omit zero alcohol', () => {
-        expect(component['macroSummaryBlocks']()).toHaveLength(EXPECTED_SUMMARY_COUNT);
-        expect(component['macroSummaryBlocks']().map(macro => macro.value)).toEqual([TOTAL_PROTEINS, TOTAL_FATS, TOTAL_CARBS, TOTAL_FIBER]);
+        expect(component['macroSummaryBlocks']).toHaveLength(EXPECTED_SUMMARY_COUNT);
+        expect(component['macroSummaryBlocks'].map(macro => macro.value)).toEqual([TOTAL_PROTEINS, TOTAL_FATS, TOTAL_CARBS, TOTAL_FIBER]);
     });
 
     it('should retain nonzero alcohol in the single summary', async () => {
         await createComponentAsync({ ...mockMeal, totalAlcohol: TOTAL_ALCOHOL });
-        expect(component['macroSummaryBlocks']()).toHaveLength(EXPECTED_MACRO_BLOCK_COUNT);
-        expect(component['macroSummaryBlocks']().at(-1)).toMatchObject({
+        expect(component['macroSummaryBlocks']).toHaveLength(EXPECTED_MACRO_BLOCK_COUNT);
+        expect(component['macroSummaryBlocks'].at(-1)).toMatchObject({
             labelKey: 'GENERAL.NUTRIENTS.ALCOHOL',
             value: TOTAL_ALCOHOL,
         });

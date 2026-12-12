@@ -92,10 +92,6 @@ import { ProductNutritionEditorComponent } from '../product-nutrition-editor/pro
 
 @Component({
     selector: 'fd-product-manage-form',
-    templateUrl: './product-manage-form.html',
-    styleUrls: ['./product-manage-form.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [ProductNameSearchFacade, ProductManageFacade],
     imports: [
         TranslatePipe,
         FdUiHintDirective,
@@ -110,6 +106,10 @@ import { ProductNutritionEditorComponent } from '../product-nutrition-editor/pro
         ProductNutritionEditorComponent,
         ErrorStateComponent,
     ],
+    templateUrl: './product-manage-form.html',
+    styleUrl: './product-manage-form.scss',
+    providers: [ProductNameSearchFacade, ProductManageFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductManageFormComponent implements UnsavedEditor {
     protected readonly translateService = inject(TranslateService);

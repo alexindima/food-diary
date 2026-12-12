@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, Component, input, type TemplateRef } from '@an
     selector: 'fd-ui-hint-overlay',
     imports: [NgTemplateOutlet],
     templateUrl: './fd-ui-hint-overlay.html',
-    styleUrls: ['./fd-ui-hint-overlay.scss'],
+    styleUrl: './fd-ui-hint-overlay.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiHintOverlayComponent {

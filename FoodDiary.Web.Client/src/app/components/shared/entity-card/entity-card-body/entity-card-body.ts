@@ -11,10 +11,10 @@ import type { EntityCardNormalizedQuality, EntityCardNutrition } from '../entity
     imports: [FdUiStopActivationDirective, NutrientBadgesComponent, DecimalPipe, TranslatePipe, FdUiHintDirective, FdUiIconComponent],
     templateUrl: './entity-card-body.html',
     styleUrl: '../entity-card.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'entity-card-body-host',
     },
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EntityCardBodyComponent {
     public readonly title = input.required<string>();

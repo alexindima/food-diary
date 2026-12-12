@@ -10,7 +10,7 @@ import { AuthService } from '../../../../services/auth.service';
 import { recipeCategoryKey } from '../../../../shared/models/recipe-category';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
-import { RecipeReportDialogService } from '../../../explore/contracts/recipe-report';
+import { RecipeReportDialogService } from '../../../explore/contracts/recipe-report-dialog.service';
 import { PublicAuthDialogService } from '../../../public/contracts/auth-dialog';
 import { ShoppingListAddFacade } from '../../../shopping-lists/contracts/shopping-list-add';
 import { PublicRecipeGalleryComponent } from '../../components/public-gallery/public-gallery';
@@ -27,10 +27,6 @@ type RecipeAction = { recipe: PublicRecipe; kind: 'save' | 'diary' | 'report' };
 
 @Component({
     selector: 'fd-public-recipe-detail',
-    templateUrl: './public-detail.html',
-    styleUrl: './public-detail.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [PublicRecipesFacade, ShoppingListAddFacade],
     imports: [
         PageBodyComponent,
         PublicNutritionComponent,
@@ -42,6 +38,10 @@ type RecipeAction = { recipe: PublicRecipe; kind: 'save' | 'diary' | 'report' };
         PublicRecipeGalleryComponent,
         PublicRecipeNavigationComponent,
     ],
+    templateUrl: './public-detail.html',
+    styleUrl: './public-detail.scss',
+    providers: [PublicRecipesFacade, ShoppingListAddFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicRecipeDetailComponent {
     protected readonly shopping = inject(ShoppingListAddFacade);

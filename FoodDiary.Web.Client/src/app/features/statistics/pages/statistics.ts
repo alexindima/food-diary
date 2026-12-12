@@ -36,7 +36,6 @@ import { STATISTICS_TOUR } from './statistics-tour';
 
 @Component({
     selector: 'fd-statistics',
-    providers: [StatisticsFacade],
     imports: [
         TranslatePipe,
         FdUiHintDirective,
@@ -61,7 +60,8 @@ import { STATISTICS_TOUR } from './statistics-tour';
         NgTemplateOutlet,
     ],
     templateUrl: './statistics.html',
-    styleUrls: ['./statistics.scss'],
+    styleUrl: './statistics.scss',
+    providers: [StatisticsFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatisticsComponent {

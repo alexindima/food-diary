@@ -98,7 +98,7 @@ export const DEFAULT_SATIETY_LEVELS: FdUiSatietyScaleLevel[] = [
     selector: 'fd-ui-satiety-scale',
     imports: [TranslatePipe, FdUiAccentSurfaceComponent],
     templateUrl: './fd-ui-satiety-scale.html',
-    styleUrls: ['./fd-ui-satiety-scale.scss'],
+    styleUrl: './fd-ui-satiety-scale.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiSatietyScaleComponent implements FormValueControl<number | null> {

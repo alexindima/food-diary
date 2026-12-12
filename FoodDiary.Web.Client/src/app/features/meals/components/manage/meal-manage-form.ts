@@ -95,9 +95,6 @@ import { PrivacyConsentFacade } from '../../../../shared/privacy/privacy-consent
 
 @Component({
     selector: 'fd-meal-manage-form',
-    templateUrl: './meal-manage-form.html',
-    styleUrls: ['./meal-manage-form.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         TranslatePipe,
         FdUiHintDirective,
@@ -113,6 +110,9 @@ import { PrivacyConsentFacade } from '../../../../shared/privacy/privacy-consent
         MealItemsSectionComponent,
         MealNutritionSidebarComponent,
     ],
+    templateUrl: './meal-manage-form.html',
+    styleUrl: './meal-manage-form.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealManageFormComponent implements UnsavedEditor {
     private confirmedNavigation = false;

@@ -15,10 +15,10 @@ export type MealAiSessionRemoval = {
 
 @Component({
     selector: 'fd-meal-ai-sessions',
-    templateUrl: './meal-ai-sessions.html',
-    styleUrls: ['../meal-manage-form.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, FdUiHintDirective, FdUiButtonComponent, FdUiIconComponent],
+    templateUrl: './meal-ai-sessions.html',
+    styleUrl: '../meal-manage-form.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealAiSessionsComponent {
     private readonly translateService = inject(TranslateService);

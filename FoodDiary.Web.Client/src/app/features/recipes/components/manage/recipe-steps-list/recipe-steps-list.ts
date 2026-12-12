@@ -35,7 +35,7 @@ export type RecipeStepListItem = {
     selector: 'fd-recipe-steps-list',
     imports: [TranslatePipe, DragDropModule, FdUiButtonComponent, RecipeStepCardComponent],
     templateUrl: './recipe-steps-list.html',
-    styleUrls: ['./recipe-steps-list.scss'],
+    styleUrl: './recipe-steps-list.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeStepsListComponent {

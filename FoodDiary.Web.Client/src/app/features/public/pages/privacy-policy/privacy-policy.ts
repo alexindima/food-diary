@@ -5,10 +5,10 @@ import { environment } from '../../../../../environments/environment';
 
 @Component({
     selector: 'fd-privacy-policy',
-    templateUrl: './privacy-policy.html',
-    styleUrls: ['./privacy-policy.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe],
+    templateUrl: './privacy-policy.html',
+    styleUrl: './privacy-policy.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrivacyPolicyComponent {
     protected readonly supportEmail = environment.supportEmail;

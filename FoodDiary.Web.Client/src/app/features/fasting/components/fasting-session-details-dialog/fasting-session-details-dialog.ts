@@ -46,9 +46,8 @@ export class FastingSessionDetailsDialogComponent {
     private readonly dialogRef = inject<FdUiDialogRef<FastingSessionDetailsDialogComponent, void>>(FdUiDialogRef);
 
     protected readonly durationDisplay = computed(() => getFastingDurationDisplay(this.data.session));
-    protected readonly periodLabel = computed(() =>
-        this.data.endedAtLabel === null ? this.data.startedAtLabel : `${this.data.startedAtLabel} → ${this.data.endedAtLabel}`,
-    );
+    protected readonly periodLabel =
+        this.data.endedAtLabel === null ? this.data.startedAtLabel : `${this.data.startedAtLabel} → ${this.data.endedAtLabel}`;
 
     protected close(): void {
         this.dialogRef.close();

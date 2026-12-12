@@ -8,11 +8,11 @@ import { ProductManageFormComponent } from '../../components/manage/product-mana
 
 @Component({
     selector: 'fd-product-add-dialog',
-    templateUrl: './product-add-dialog.html',
-    styleUrls: ['./product-add-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ProductManageFormComponent, FdTourHostComponent],
+    templateUrl: './product-add-dialog.html',
+    styleUrl: './product-add-dialog.scss',
     providers: [FdTourService],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductAddDialogComponent {
     private readonly dialogRef = inject(FdUiDialogRef<ProductAddDialogComponent, Product | null>);

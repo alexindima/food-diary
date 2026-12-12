@@ -10,7 +10,7 @@ export type FdUiInlineAlertAppearance = 'alert' | 'notice';
     selector: 'fd-ui-inline-alert',
     imports: [FdUiIconComponent, FdUiInlineAlertActionsComponent],
     templateUrl: './fd-ui-inline-alert.html',
-    styleUrls: ['./fd-ui-inline-alert.scss'],
+    styleUrl: './fd-ui-inline-alert.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'fd-ui-inline-alert',

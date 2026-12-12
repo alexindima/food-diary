@@ -44,7 +44,7 @@ type AutocompleteDraft<T> = { selection: T | null; text: string };
     selector: 'fd-ui-autocomplete',
     imports: [CdkOverlayOrigin, CdkConnectedOverlay, FdUiIconComponent, FdUiAutocompleteMenuComponent],
     templateUrl: './fd-ui-autocomplete.html',
-    styleUrls: ['./fd-ui-autocomplete.scss'],
+    styleUrl: './fd-ui-autocomplete.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiAutocompleteComponent<T = unknown> implements FormValueControl<T | string | null> {

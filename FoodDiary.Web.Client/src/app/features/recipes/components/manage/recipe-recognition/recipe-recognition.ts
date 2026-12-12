@@ -23,8 +23,8 @@ import { RecipeVideoInputComponent } from '../recipe-video-input/recipe-video-in
     selector: 'fd-recipe-recognition',
     imports: [TranslatePipe, FdUiButtonComponent, FdUiCheckboxComponent, FdUiInlineAlertComponent, RecipeVideoInputComponent],
     templateUrl: './recipe-recognition.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [RecipeImportFacade, RecipeClipboardSuggestion],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeRecognitionComponent {
     protected readonly facade = inject(RecipeImportFacade);

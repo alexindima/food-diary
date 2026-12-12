@@ -9,7 +9,7 @@ import { MicronutrientSectionComponent } from './micronutrient-section/micronutr
     selector: 'fd-micronutrient-panel',
     imports: [TranslatePipe, MicronutrientSectionComponent],
     templateUrl: './micronutrient-panel.html',
-    styleUrls: ['./micronutrient-panel.scss'],
+    styleUrl: './micronutrient-panel.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MicronutrientPanelComponent {

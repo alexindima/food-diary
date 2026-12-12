@@ -31,9 +31,6 @@ type ExploreQuery = { pageIndex: number; search: string; sortBy: ExploreSort };
 
 @Component({
     selector: 'fd-explore-page',
-    templateUrl: './explore-page.html',
-    styleUrls: ['./explore-page.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FormField,
         TranslatePipe,
@@ -49,6 +46,9 @@ type ExploreQuery = { pageIndex: number; search: string; sortBy: ExploreSort };
         RecipeCardComponent,
         FdPageContainerDirective,
     ],
+    templateUrl: './explore-page.html',
+    styleUrl: './explore-page.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExplorePageComponent {
     private readonly exploreInteractionsFacade = inject(ExploreInteractionsFacade);

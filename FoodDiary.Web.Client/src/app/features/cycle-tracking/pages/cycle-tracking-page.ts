@@ -122,7 +122,6 @@ const RECENT_DAY_LIMIT = 5;
     ],
     templateUrl: './cycle-tracking-page.html',
     styleUrl: './cycle-tracking-page.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         CycleTrackingFacade,
         CycleTrackingStateFacade,
@@ -132,6 +131,7 @@ const RECENT_DAY_LIMIT = 5;
         CycleEpisodeFacade,
         CycleExportFacade,
     ],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CycleTrackingPageComponent {
     private readonly facade = inject(CycleTrackingFacade);

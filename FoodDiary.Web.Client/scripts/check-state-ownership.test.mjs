@@ -46,10 +46,65 @@ test('rejects a stateful feature facade without an explicit owner provider', () 
     assert.match(violations[0], /needs an explicit/u);
 });
 
+for (const [file, className] of [
+    ['public-catalog-favorites.facade.ts', 'PublicCatalogFavorites'],
+    ['public-catalog-favorites.ts', 'PublicCatalogFavoritesFacade'],
+    ['public-catalog-favorites.facade.ts', 'PublicCatalogFavoritesFacade'],
+]) {
+    test(`checks provider ownership for ${className} in ${file} independently of naming`, () => {
+        const declaration = {
+            path: `src/app/features/recipes/lib/${file}`,
+            content: `@Injectable() export class ${className} { readonly items = signal([]); }`,
+        };
+        const owner = {
+            path: 'src/app/features/recipes/pages/public-catalog/public-catalog.ts',
+            content: `@Component({ providers: [${className}] }) export class PublicRecipeCatalogComponent {}`,
+        };
+        const violations = findStateOwnershipViolations([declaration, { ...owner, path: owner.path.replace('.ts', '.spec.ts') }]);
+        assert.equal(violations.length, 1);
+        assert.match(violations[0], /needs an explicit/u);
+        assert.deepEqual(findStateOwnershipViolations([declaration, owner]), []);
+    });
+}
+
+for (const content of [
+    "import { Service, linkedSignal } from '@angular/core'; @Service() class MealListFacade { items = linkedSignal(() => []); }",
+    "import { Service as Root, signal as state } from '@angular/core'; @Root() class MealListFacade { items = state([]); }",
+    "import * as ng from '@angular/core'; @ng.Service() class MealListFacade { items = ng.linkedSignal(() => []); }",
+]) {
+    test(`recognizes writable Angular state in ${content}`, () => {
+        const violations = findStateOwnershipViolations([{ path: 'src/app/features/meals/lib/meal-list.facade.ts', content }]);
+        assert.equal(violations.length, 2);
+        assert.match(violations[0], /must use @Injectable/u);
+        assert.match(violations[1], /needs an explicit/u);
+    });
+}
+
+test('accepts aliased non-root Angular decorators and ignores non-Angular signal imports', () => {
+    const violations = findStateOwnershipViolations([
+        {
+            path: 'src/app/features/meals/lib/meal-list.facade.ts',
+            content: `import { Injectable as Local, linkedSignal as state } from '@angular/core';
+                @Local({ providedIn: null }) class MealListFacade { readonly items = state(() => []); }`,
+        },
+        {
+            path: 'src/app/features/meals/pages/meal-list.ts',
+            content: '@Component({ providers: [MealListFacade] }) class MealListComponent {}',
+        },
+        {
+            path: 'src/app/features/meals/lib/meal-api.facade.ts',
+            content: "import { signal } from './request'; @Service() class MealApiFacade { request = signal(); }",
+        },
+    ]);
+    assert.deepEqual(violations, []);
+});
+
 for (const metadata of [
     "{ providedIn: 'root' }",
     "{ providedIn: 'platform' }",
     '{ providedIn: environmentScope }',
+    '{ providedIn }',
+    "{ ['providedIn']: 'root' }",
     '{ ...defaults }',
     'defaults',
 ]) {

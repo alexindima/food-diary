@@ -9,7 +9,7 @@ import type { WearableDailySummary } from '../../models/wearable.data';
     selector: 'fd-wearable-daily-card',
     imports: [DecimalPipe, TranslatePipe],
     templateUrl: './wearable-daily-card.html',
-    styleUrls: ['./wearable-daily-card.scss'],
+    styleUrl: './wearable-daily-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WearableDailyCardComponent {

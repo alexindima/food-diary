@@ -32,8 +32,8 @@ export type ProductFavoritesPickerData = {
     ],
     templateUrl: './product-favorites-picker.html',
     styleUrl: './product-favorites-picker.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [ProductFavoritesPickerFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductFavoritesPickerComponent {
     protected readonly facade = inject(ProductFavoritesPickerFacade);

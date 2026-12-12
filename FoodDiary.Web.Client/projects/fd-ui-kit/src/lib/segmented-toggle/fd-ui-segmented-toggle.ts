@@ -15,7 +15,7 @@ export type FdUiSegmentedToggleSize = 'compact' | 'sm' | 'md';
     selector: 'fd-ui-segmented-toggle',
     imports: [],
     templateUrl: './fd-ui-segmented-toggle.html',
-    styleUrls: ['./fd-ui-segmented-toggle.scss'],
+    styleUrl: './fd-ui-segmented-toggle.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '[class.fd-ui-segmented-toggle-host--full-width]': 'fullWidth()',

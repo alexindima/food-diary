@@ -19,10 +19,10 @@ export type ReportDialogData = {
 
 @Component({
     selector: 'fd-report-dialog',
-    templateUrl: './report-dialog.html',
-    styleUrls: ['./report-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormField, TranslatePipe, FdUiButtonComponent, FdUiTextareaComponent, FdUiDialogComponent],
+    templateUrl: './report-dialog.html',
+    styleUrl: './report-dialog.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReportDialogComponent {
     private readonly dialogRef = inject<FdUiDialogRef<ReportDialogComponent, boolean>>(FdUiDialogRef);

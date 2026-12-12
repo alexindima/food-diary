@@ -4045,7 +4045,7 @@ test.describe('product creation behavior', () => {
     });
 });
 
-test.describe('product creation behavior', () => {
+test.describe('product creation behavior on validation and server errors', () => {
     test('blocks invalid values, saves zero nutrition and retries after a server error', async ({ page }) => {
         await authenticateUserAsync(page);
         await mockAuthenticatedClientApiAsync(page);

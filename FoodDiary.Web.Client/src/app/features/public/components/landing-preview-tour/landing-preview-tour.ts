@@ -30,7 +30,7 @@ import { buildLandingPreviewContent, type LandingPreviewContent } from './landin
         QuickMealDrawerComponent,
     ],
     templateUrl: './landing-preview-tour.html',
-    styleUrls: ['./landing-preview-tour.scss'],
+    styleUrl: './landing-preview-tour.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LandingPreviewTourComponent {

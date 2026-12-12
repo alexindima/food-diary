@@ -27,8 +27,6 @@ export type TelegramDisconnectDialogData = {
 
 @Component({
     selector: 'fd-telegram-disconnect-dialog',
-    templateUrl: './telegram-disconnect-dialog.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FdUiDialogComponent,
         FdUiDialogFooterDirective,
@@ -38,6 +36,8 @@ export type TelegramDisconnectDialogData = {
         FormField,
         TranslatePipe,
     ],
+    templateUrl: './telegram-disconnect-dialog.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TelegramDisconnectDialogComponent {
     private readonly auth = inject(AuthService);

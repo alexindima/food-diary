@@ -81,11 +81,11 @@ export function verifyMeaning(actions: MealActions): void {
     const absentDay: null = optionalCalendarDate(null);
     void absentId;
     void absentDay;
-    actions.repeat(meal, instant, 'Lunch');
+    void actions.repeat(meal, instant, 'Lunch');
     // @ts-expect-error A product identity must not reach a meal mutation.
-    actions.deleteById(product);
+    void actions.deleteById(product);
     // @ts-expect-error Calendar days must not be passed as meal timestamps.
-    actions.repeat(meal, day, 'Lunch');
+    void actions.repeat(meal, day, 'Lunch');
     // @ts-expect-error Rebranding an already-typed foreign ID is forbidden.
     entityId<'meal'>(product);
     // @ts-expect-error Rebranding an instant as a day is forbidden.
@@ -178,9 +178,9 @@ function cycleMutationMeanings(): void {
 void cycleMutationMeanings;
 
 function notificationMeanings(service: NotificationService, notification: NotificationItem): void {
-    service.markAsRead(notification.id);
+    void service.markAsRead(notification.id);
     // @ts-expect-error A user cannot address notification mutation.
-    service.markAsRead(entityId<'user'>('user'));
+    void service.markAsRead(entityId<'user'>('user'));
     // @ts-expect-error Notification creation is an instant, not a calendar date.
     notification.createdAtUtc = calendarDate('2026-04-12');
     // @ts-expect-error Raw strings must be decoded before notification classification.
@@ -204,29 +204,29 @@ function remainingFeatureMeanings(
     const lesson = entityId<'lesson'>('lesson');
     const task = entityId<'food-recognition'>('task');
     const image = entityId<'image-asset'>('image');
-    plans.getById(plan);
-    plans.adopt(plan);
-    plans.deletePlan(plan);
-    plans.generateShoppingList(plan);
-    lessons.getById(lesson);
-    lessons.markRead(lesson);
-    recognition.resume(task);
-    recognition.deleteRecognition(task);
+    void plans.getById(plan);
+    void plans.adopt(plan);
+    void plans.deletePlan(plan);
+    void plans.generateShoppingList(plan);
+    void lessons.getById(lesson);
+    void lessons.markRead(lesson);
+    void recognition.resume(task);
+    void recognition.deleteRecognition(task);
     const request: FoodVisionRequest = { imageAssetId: image, additionalImageAssetIds: [image] };
     // @ts-expect-error A lesson cannot address a plan.
-    plans.getById(lesson);
+    void plans.getById(lesson);
     // @ts-expect-error A day cannot be adopted as a plan.
-    plans.adopt(day);
+    void plans.adopt(day);
     // @ts-expect-error A planned meal cannot address deletion of its plan.
-    plans.deletePlan(plannedMeal);
+    void plans.deletePlan(plannedMeal);
     // @ts-expect-error A recipe cannot address generation for a plan.
-    plans.generateShoppingList(entityId<'recipe'>('recipe'));
+    void plans.generateShoppingList(entityId<'recipe'>('recipe'));
     // @ts-expect-error A plan cannot be marked as a read lesson.
-    lessons.markRead(plan);
+    void lessons.markRead(plan);
     // @ts-expect-error A lesson cannot address a recognition task.
-    recognition.resume(lesson);
+    void recognition.resume(lesson);
     // @ts-expect-error An image cannot address deletion of recognition work.
-    recognition.deleteRecognition(image);
+    void recognition.deleteRecognition(image);
     // @ts-expect-error A task is not the input image asset.
     request.imageAssetId = task;
     // @ts-expect-error Every additional image needs the asset role.
@@ -291,37 +291,37 @@ function communityAndWeeklyMeanings(
     const commentId = entityId<'recipe-comment'>('comment');
     const day = calendarDate('2026-10-05');
     const instant = utcInstant('2026-10-05T00:00:00Z');
-    comments.updateComment(recipe, commentId, { text: 'Updated' });
-    interactions.deleteComment(recipe, commentId);
-    reports.create({ target: { kind: 'recipe', recipeId: recipe }, reason: 'Spam' });
-    reports.create({ target: { kind: 'comment', commentId }, reason: 'Spam' });
-    goals.getGoal(day);
-    weeks.getData(day);
+    void comments.updateComment(recipe, commentId, { text: 'Updated' });
+    void interactions.deleteComment(recipe, commentId);
+    void reports.create({ target: { kind: 'recipe', recipeId: recipe }, reason: 'Spam' });
+    void reports.create({ target: { kind: 'comment', commentId }, reason: 'Spam' });
+    void goals.getGoal(day);
+    void weeks.getData(day);
     // @ts-expect-error A comment cannot address its parent recipe.
-    comments.getComments(commentId, 1, COMMUNITY_PAGE_SIZE);
+    void comments.getComments(commentId, 1, COMMUNITY_PAGE_SIZE);
     // @ts-expect-error A recipe cannot address a comment mutation.
-    comments.updateComment(recipe, recipe, { text: 'Updated' });
+    void comments.updateComment(recipe, recipe, { text: 'Updated' });
     // @ts-expect-error A facade cannot swap recipe and comment roles.
-    interactions.deleteComment(commentId, recipe);
+    void interactions.deleteComment(commentId, recipe);
     // @ts-expect-error Raw IDs must be decoded before invoking a comment mutation.
-    comments.deleteComment('recipe', 'comment');
+    void comments.deleteComment('recipe', 'comment');
     // @ts-expect-error Recipe targets cannot contain comment IDs.
     const wrongRecipe: ReportTarget = { kind: 'recipe', recipeId: commentId };
     // @ts-expect-error Comment targets cannot contain recipe IDs.
     const wrongComment: ReportTarget = { kind: 'comment', commentId: recipe };
     const observed: ObservedReportTarget = { kind: 'unknown', targetType: 'FutureTarget', targetId: 'opaque' };
     // @ts-expect-error Unknown response observations cannot become supported mutation targets.
-    reports.create({ target: observed, reason: 'Spam' });
+    void reports.create({ target: observed, reason: 'Spam' });
     // @ts-expect-error A comment author needs an account identity.
     comment.authorId = recipe;
     // @ts-expect-error Comment timestamps are instants, not calendar days.
     comment.createdAtUtc = day;
     // @ts-expect-error Weekly goal lookup requires a calendar date, not an instant.
-    goals.getGoal(instant);
+    void goals.getGoal(instant);
     // @ts-expect-error Weekly check-in shares the calendar date contract.
-    weeks.getData(instant);
+    void weeks.getData(instant);
     // @ts-expect-error Raw strings must be decoded before a weekly goal lookup.
-    goals.getGoal('2026-10-05');
+    void goals.getGoal('2026-10-05');
     // @ts-expect-error Weekly goal read models retain a calendar date.
     goal.weekStart = instant;
     // @ts-expect-error Weekly goal mutation payloads retain a calendar date.
@@ -353,12 +353,12 @@ function actionAndLookupMeanings(ports: {
     const instant = utcInstant('2026-10-09T12:00:00Z');
     ports.shopping.removePurchased(list, [item]);
     ports.panel.itemCheckedChange.emit({ itemId: item, checked: true });
-    ports.sessions.revoke(session);
+    void ports.sessions.revoke(session);
     ports.sessionState.revoke(session);
-    ports.recipes.getById(recipe);
-    ports.products.getById(product);
-    ports.publicRecipes.getById(recipe);
-    ports.weights.getHistoryPage(day);
+    void ports.recipes.getById(recipe);
+    void ports.products.getById(product);
+    void ports.publicRecipes.getById(recipe);
+    void ports.weights.getHistoryPage(day);
     // @ts-expect-error A shopping item cannot address its list or use a list ID as an item.
     ports.shopping.removePurchased(item, [list]);
     // @ts-expect-error A recipe cannot address removal of a shopping item.
@@ -366,7 +366,7 @@ function actionAndLookupMeanings(ports: {
     // @ts-expect-error UI events preserve the shopping item role.
     ports.panel.itemCheckedChange.emit({ itemId: list, checked: true });
     // @ts-expect-error A product cannot address a refresh session.
-    ports.sessions.revoke(product);
+    void ports.sessions.revoke(product);
     // @ts-expect-error The session facade requires the same session owner meaning.
     ports.sessionState.revoke(recipe);
     // @ts-expect-error Revoke-others does not carry a single-session identity.
@@ -382,13 +382,13 @@ function actionAndLookupMeanings(ports: {
     // @ts-expect-error Diary meal IDs cannot address meal favorite state.
     ports.mealFavorites.markRemoved(entityId<'meal'>('meal'));
     // @ts-expect-error The recipe lookup does not accept product IDs.
-    ports.recipes.getById(product);
+    void ports.recipes.getById(product);
     // @ts-expect-error Public product reads do not accept recipe IDs.
-    ports.products.getById(recipe);
+    void ports.products.getById(recipe);
     // @ts-expect-error Public recipe reads do not accept product IDs.
-    ports.publicRecipes.getById(product);
+    void ports.publicRecipes.getById(product);
     // @ts-expect-error A history cursor is a calendar day, not an instant.
-    ports.weights.getHistoryPage(instant);
+    void ports.weights.getHistoryPage(instant);
     // @ts-expect-error Instant-based rows cannot become measurement calendar rows.
     const invalidRows = new MeasurementHistoryPager(() => of([{ id: 'meal', date: instant }]));
     void invalidOthers;

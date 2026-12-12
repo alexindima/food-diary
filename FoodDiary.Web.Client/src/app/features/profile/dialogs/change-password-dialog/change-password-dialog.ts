@@ -27,9 +27,6 @@ type FieldErrors = Record<ErrorField, string | null>;
 
 @Component({
     selector: 'fd-change-password-dialog',
-    templateUrl: './change-password-dialog.html',
-    styleUrls: ['./change-password-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FormField,
         FdUiFormDirective,
@@ -39,6 +36,9 @@ type FieldErrors = Record<ErrorField, string | null>;
         FdUiInputComponent,
         FdUiButtonComponent,
     ],
+    templateUrl: './change-password-dialog.html',
+    styleUrl: './change-password-dialog.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChangePasswordDialogComponent {
     private readonly dialogRef = inject(FdUiDialogRef<ChangePasswordDialogComponent, boolean>);
@@ -101,10 +101,10 @@ export class ChangePasswordDialogComponent {
             return errors;
         }, this.createEmptyFieldErrors());
     });
-    protected readonly dialogCopyState = computed(() => ({
+    protected readonly dialogCopyState = {
         titleKey: this.hasPassword ? 'USER_MANAGE.CHANGE_PASSWORD' : 'USER_MANAGE.SET_PASSWORD',
         submitLabelKey: this.hasPassword ? 'USER_MANAGE.CHANGE_PASSWORD_SAVE' : 'USER_MANAGE.SET_PASSWORD_SAVE',
-    }));
+    };
 
     public constructor() {
         const ownerDestroyRef = this.data.ownerDestroyRef;

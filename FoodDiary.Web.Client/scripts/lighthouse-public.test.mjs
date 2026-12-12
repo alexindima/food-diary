@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import { connect } from 'node:http2';
 import { tmpdir } from 'node:os';
@@ -26,7 +26,7 @@ import {
     validateSummary,
 } from './lighthouse-public.mjs';
 import { prerenderFile, startStaticServer } from './lighthouse-public-server.mjs';
-import { createAuditProfile, removeAuditProfile } from './lighthouse-public-chrome.mjs';
+import { createAuditProfile, removeAuditProfile, withAuditResources } from './lighthouse-public-chrome.mjs';
 
 const workspace = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const config = JSON.parse(readFileSync(path.join(workspace, 'lighthouse.public.config.json'), 'utf8'));
@@ -129,6 +129,47 @@ test('origins disallow embedded credentials and paths', () => {
         'https://site.test/#x',
     ])
         assert.throws(() => validateOrigin(value));
+});
+
+test('Lighthouse preserves collection and cleanup failures while still removing the profile', async t => {
+    const profile = createAuditProfile();
+    t.after(() => removeAuditProfile(profile));
+    const collect = new Error('Collection failed');
+    const kill = new Error('Chrome failed to stop');
+    const close = new Error('Server failed to stop');
+    await assert.rejects(
+        withAuditResources(async resources => {
+            resources.chromeProfile = profile;
+            resources.chrome = { kill: () => Promise.reject(kill) };
+            resources.server = { close: () => Promise.reject(close) };
+            throw collect;
+        }),
+        error => {
+            assert.ok(error instanceof AggregateError);
+            assert.equal(error.cause, collect);
+            assert.deepEqual(error.errors, [collect, kill, close]);
+            assert.equal(error.message, [collect.message, kill.message, close.message].join('\n'));
+            return true;
+        },
+    );
+    assert.equal(existsSync(profile), false);
+});
+
+test('a failed Chrome launch closes the static server and preserves the original error', async () => {
+    const launch = new Error('Launch failed');
+    let closed = false;
+    await assert.rejects(
+        withAuditResources(async resources => {
+            resources.server = {
+                close() {
+                    closed = true;
+                },
+            };
+            throw launch;
+        }),
+        error => error === launch,
+    );
+    assert.equal(closed, true);
 });
 
 test('Chrome cleanup only removes a dedicated temporary profile and handles Windows locks', t => {

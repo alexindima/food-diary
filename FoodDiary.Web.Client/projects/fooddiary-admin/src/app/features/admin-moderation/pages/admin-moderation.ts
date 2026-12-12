@@ -15,12 +15,8 @@ import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, adminQueryValue, firstAdminQueryValue } from '../../../shared/period/admin-query';
-import {
-    AdminDataTableComponent,
-    AdminDataTableRowComponent,
-    adminTableQuery,
-    createAdminRoutedTable,
-} from '../../../shared/table/admin-data-table';
+import { AdminDataTableComponent, adminTableQuery, createAdminRoutedTable } from '../../../shared/table/admin-data-table';
+import { AdminDataTableRowComponent } from '../../../shared/table/admin-data-table-row';
 import { AdminModerationContextComponent } from '../components/admin-moderation-context';
 import { AdminModerationNavigationComponent } from '../components/admin-moderation-navigation';
 import {

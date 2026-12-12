@@ -4,8 +4,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 @Component({
     selector: 'fd-admin-ai-prompt-variables',
     imports: [TranslatePipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './admin-ai-prompt-variables.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminAiPromptVariablesComponent {
     public readonly variables = input.required<string[]>();

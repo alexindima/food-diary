@@ -11,14 +11,14 @@ import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { PublicAuthDialogService } from '../../public/contracts/auth-dialog';
 import { FavoriteRecipeService } from '../api/favorite-recipe.service';
-import { PublicCatalogFavorites } from './public-catalog-favorites.facade';
+import { PublicCatalogFavoritesFacade } from './public-catalog-favorites.facade';
 import { publicRecipeFixture } from './public-recipe.test-helper';
 
 const authenticated = signal(false);
 const account = signal<string | null>('alice');
 const api = { getLookupPage: vi.fn(), add: vi.fn(), remove: vi.fn() };
 const dialog = { openAsync: vi.fn() };
-let favorites: PublicCatalogFavorites;
+let favorites: PublicCatalogFavoritesFacade;
 beforeEach(() => {
     authenticated.set(false);
     account.set('alice');
@@ -28,7 +28,7 @@ beforeEach(() => {
     dialog.openAsync.mockReset().mockResolvedValue(null);
     TestBed.configureTestingModule({
         providers: [
-            PublicCatalogFavorites,
+            PublicCatalogFavoritesFacade,
             {
                 provide: AuthService,
                 useValue: { isAuthenticated: authenticated, getUserId: (): string | null => (authenticated() ? account() : null) },
@@ -38,10 +38,10 @@ beforeEach(() => {
             { provide: Router, useValue: { url: '/explore?maxTotalTime=30' } },
         ],
     });
-    favorites = TestBed.inject(PublicCatalogFavorites);
+    favorites = TestBed.inject(PublicCatalogFavoritesFacade);
     TestBed.tick();
 });
-describe('PublicCatalogFavorites discovery recovery', () => {
+describe('PublicCatalogFavoritesFacade discovery recovery', () => {
     it('does not load or write favorites until the authenticated account has an owner ID', async () => {
         account.set(null);
         authenticated.set(true);
@@ -86,7 +86,7 @@ describe('PublicCatalogFavorites discovery recovery', () => {
     });
 });
 
-describe('PublicCatalogFavorites lookup ownership', () => {
+describe('PublicCatalogFavoritesFacade lookup ownership', () => {
     it('keeps a refreshed lookup after a second mutation from the old lookup fails', async () => {
         const first = new Subject<FavoriteRecipe>();
         const second = new Subject<FavoriteRecipe>();
@@ -149,7 +149,7 @@ describe('PublicCatalogFavorites lookup ownership', () => {
     });
 });
 
-describe('PublicCatalogFavorites account replacement', () => {
+describe('PublicCatalogFavoritesFacade account replacement', () => {
     it('replaces the private saved map when the authenticated account changes', async () => {
         api.getLookupPage.mockReturnValueOnce(of([{ id: 'alice-favorite', recipeId: 'recipe' }]));
         authenticated.set(true);
@@ -216,7 +216,7 @@ describe('PublicCatalogFavorites account replacement', () => {
     });
 });
 
-describe('PublicCatalogFavorites completed removal', () => {
+describe('PublicCatalogFavoritesFacade completed removal', () => {
     it('ignores a completed removal for the previous account when both accounts saved the same recipe', async () => {
         const pendingRemoval = new Subject<void>();
         api.getLookupPage
@@ -248,7 +248,7 @@ describe('PublicCatalogFavorites completed removal', () => {
     });
 });
 
-describe('PublicCatalogFavorites login ownership', () => {
+describe('PublicCatalogFavoritesFacade login ownership', () => {
     it('keeps the authenticated owner when another account replaces it before the save continuation', async () => {
         const lookup = new Subject<FavoriteRecipe[]>();
         api.getLookupPage.mockReturnValue(lookup);
@@ -302,7 +302,7 @@ describe('PublicCatalogFavorites login ownership', () => {
     });
 });
 
-describe('PublicCatalogFavorites', () => {
+describe('PublicCatalogFavoritesFacade', () => {
     it('does not request private favorites for guests and preserves the return URL on login', async () => {
         await favorites.toggleAsync(publicRecipeFixture());
         expect(api.getLookupPage).not.toHaveBeenCalled();

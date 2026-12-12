@@ -12,12 +12,8 @@ import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, adminQueryValue, firstAdminQueryValue } from '../../../shared/period/admin-query';
 import { adminVisibleRefresh } from '../../../shared/platform/admin-visible-refresh';
-import {
-    AdminDataTableComponent,
-    AdminDataTableRowComponent,
-    adminTableQuery,
-    createAdminRoutedTable,
-} from '../../../shared/table/admin-data-table';
+import { AdminDataTableComponent, adminTableQuery, createAdminRoutedTable } from '../../../shared/table/admin-data-table';
+import { AdminDataTableRowComponent } from '../../../shared/table/admin-data-table-row';
 import { OutgoingEmailDetailsComponent } from '../components/outgoing-email-details';
 import { OutgoingStatusCountsComponent } from '../components/outgoing-status-counts';
 import { AdminOutgoingEmailsFacade } from '../lib/admin-outgoing-emails.facade';

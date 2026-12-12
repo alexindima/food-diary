@@ -4,10 +4,10 @@ import { FdUiDialogService, FdUiIconComponent, FdUiImagePreviewDialogComponent }
 
 @Component({
     selector: 'fd-public-recipe-gallery',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, FdUiIconComponent],
     templateUrl: './public-gallery.html',
     styleUrl: './public-gallery.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicRecipeGalleryComponent {
     public readonly images = input.required<string[]>();

@@ -12,7 +12,7 @@ export type FdUiCardHeaderAlign = 'start' | 'center';
     selector: 'fd-ui-card',
     imports: [],
     templateUrl: './fd-ui-card.html',
-    styleUrls: ['./fd-ui-card.scss'],
+    styleUrl: './fd-ui-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiCardComponent {

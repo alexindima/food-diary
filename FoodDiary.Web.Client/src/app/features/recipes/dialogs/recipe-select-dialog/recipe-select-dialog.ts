@@ -39,9 +39,6 @@ import type { RecipeSelectItemViewModel } from './recipe-select-dialog-lib/recip
 
 @Component({
     selector: 'fd-recipe-select-dialog',
-    templateUrl: './recipe-select-dialog.html',
-    styleUrls: ['./recipe-select-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FormField,
         FdUiFormDirective,
@@ -52,6 +49,9 @@ import type { RecipeSelectItemViewModel } from './recipe-select-dialog-lib/recip
         RecipeSelectDialogContentComponent,
         ErrorStateComponent,
     ],
+    templateUrl: './recipe-select-dialog.html',
+    styleUrl: './recipe-select-dialog.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeSelectDialogComponent {
     private readonly recipeSelectFacade = inject(RecipeSelectFacade);

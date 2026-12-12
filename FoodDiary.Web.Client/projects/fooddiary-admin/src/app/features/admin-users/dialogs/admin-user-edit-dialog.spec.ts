@@ -79,6 +79,12 @@ describe('AdminUserEditDialogComponent', () => {
         });
         expect(dialogRef.close).toHaveBeenCalledWith(true);
     });
+});
+
+describe('Admin edit dialog pending saves and retries', () => {
+    beforeEach(async () => {
+        await setupDialogAsync();
+    });
 
     it('should not submit twice while save is running', () => {
         usersService.updateUser.mockReturnValueOnce(NEVER);

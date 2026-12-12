@@ -9,10 +9,10 @@ import type { PublicRecipe } from '../../models/public-recipe.data';
 
 @Component({
     selector: 'fd-public-recipe-card',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [DecimalPipe, RouterLink, TranslatePipe, FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent],
     templateUrl: './public-card.html',
     styleUrl: './public-card.scss',
-    imports: [DecimalPipe, RouterLink, TranslatePipe, FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicRecipeCardComponent {
     protected readonly recipeCategoryKey = recipeCategoryKey;

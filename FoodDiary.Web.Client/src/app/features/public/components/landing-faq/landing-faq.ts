@@ -18,7 +18,7 @@ export type LandingFaqGuide = {
     selector: 'fd-landing-faq',
     imports: [RouterLink, TranslatePipe],
     templateUrl: './landing-faq.html',
-    styleUrls: ['./landing-faq.scss'],
+    styleUrl: './landing-faq.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LandingFaqComponent {

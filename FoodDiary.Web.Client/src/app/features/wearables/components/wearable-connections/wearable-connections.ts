@@ -12,9 +12,9 @@ import { WearableConnectionsFacade } from '../../lib/wearable-connections.facade
     selector: 'fd-wearable-connections',
     imports: [TranslatePipe, FdUiButtonComponent, FdUiInlineAlertComponent, FdUiLoaderComponent],
     templateUrl: './wearable-connections.html',
-    styleUrls: ['./wearable-connections.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './wearable-connections.scss',
     providers: [WearableConnectionsFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WearableConnectionsComponent {
     private readonly facade = inject(WearableConnectionsFacade);

@@ -9,7 +9,7 @@ const MAX_VISIBLE_PAGES = 5;
     selector: 'fd-ui-pagination',
     imports: [TranslatePipe],
     templateUrl: './fd-ui-pagination.html',
-    styleUrls: ['./fd-ui-pagination.scss'],
+    styleUrl: './fd-ui-pagination.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiPaginationComponent {

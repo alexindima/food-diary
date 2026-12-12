@@ -11,10 +11,10 @@ import { focusFirstSidebarInteractiveElement, isSidebarRouterLinkActivation } fr
 @Component({
     selector: 'fd-sidebar-user-menu',
     imports: [NgOptimizedImage, RouterModule, FdUiIconComponent, SlicePipe, TranslatePipe, UpperCasePipe],
-    host: { '(focusout)': 'onFocusOut($event)' },
     templateUrl: './sidebar-user-menu.html',
     styleUrl: '../sidebar.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { '(focusout)': 'onFocusOut($event)' },
 })
 export class SidebarUserMenuComponent {
     private readonly document = inject(DOCUMENT);

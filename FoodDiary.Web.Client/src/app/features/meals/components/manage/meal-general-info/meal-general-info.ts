@@ -21,9 +21,6 @@ export type MealGeneralFieldErrors = {
 
 @Component({
     selector: 'fd-meal-general-info',
-    templateUrl: './meal-general-info.html',
-    styleUrls: ['../meal-manage-form.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FormField,
         TranslatePipe,
@@ -34,6 +31,9 @@ export type MealGeneralFieldErrors = {
         FdUiTextareaComponent,
         ImageUploadFieldComponent,
     ],
+    templateUrl: './meal-general-info.html',
+    styleUrl: '../meal-manage-form.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealGeneralInfoComponent {
     public readonly mealForm = input.required<FieldTree<MealFormValues>>();

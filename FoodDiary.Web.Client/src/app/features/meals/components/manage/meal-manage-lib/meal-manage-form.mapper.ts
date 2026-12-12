@@ -47,7 +47,6 @@ export function createMealManageFormValue(now = new Date()): CommittedMealFormVa
     };
 }
 
-/* eslint-disable no-redeclare -- TypeScript overloads preserve the distinction between committed items and editable drafts. */
 export function createMealItemValue(
     product?: MealItemFormValues['product'],
     recipe?: null,
@@ -80,7 +79,6 @@ export function createMealItemValue(
         recipeMass: UNKNOWN_SERVING_MASS,
     };
 }
-/* eslint-enable no-redeclare -- The rest of this mapper uses standard redeclaration checks. */
 
 export function buildMealDateTime(dateValue: string, timeValue: string, fallback: Date, original?: Date): Date {
     if (

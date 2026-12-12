@@ -27,7 +27,7 @@ export type FdUiEmojiPickerSize = 'sm' | 'md';
     selector: 'fd-ui-emoji-picker',
     imports: [FdUiHintDirective],
     templateUrl: './fd-ui-emoji-picker.html',
-    styleUrls: ['./fd-ui-emoji-picker.scss'],
+    styleUrl: './fd-ui-emoji-picker.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiEmojiPickerComponent<Value extends FdUiEmojiPickerValue = FdUiEmojiPickerValue> {

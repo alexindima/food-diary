@@ -53,9 +53,6 @@ const SPEECH_ERROR_KEYS: Record<SpeechRecognitionFailure, string> = {
 
 @Component({
     selector: 'fd-ai-input-bar',
-    templateUrl: './ai-input-bar.html',
-    styleUrls: ['./ai-input-bar.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         TranslatePipe,
         FdUiButtonComponent,
@@ -66,7 +63,10 @@ const SPEECH_ERROR_KEYS: Record<SpeechRecognitionFailure, string> = {
         AiPhotoResultComponent,
         ImageUploadFieldComponent,
     ],
+    templateUrl: './ai-input-bar.html',
+    styleUrl: './ai-input-bar.scss',
     providers: [AiInputBarFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AiInputBarComponent {
     private readonly recognition = inject(AiInputBarFacade);

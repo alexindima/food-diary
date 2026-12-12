@@ -5,7 +5,7 @@ import { Subject } from 'rxjs';
 import { expect, it, vi } from 'vitest';
 
 import { entityId } from '../../../shared/models/semantics/entity-id';
-import { RecipeReportDialogService } from './recipe-report';
+import { RecipeReportDialogService } from './recipe-report-dialog.service';
 
 const RECIPE = entityId<'recipe'>('published-recipe');
 

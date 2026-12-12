@@ -9,7 +9,7 @@ import { FdUiEntityCardHeaderDirective } from './fd-ui-entity-card-header.direct
     selector: 'fd-ui-entity-card',
     imports: [FdUiCardComponent, NgTemplateOutlet],
     templateUrl: './fd-ui-entity-card.html',
-    styleUrls: ['./fd-ui-entity-card.scss'],
+    styleUrl: './fd-ui-entity-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiEntityCardComponent {

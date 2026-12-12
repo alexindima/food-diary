@@ -71,7 +71,7 @@ type AiPhotoResultDialogState = {
         AiPhotoDetailsPanelComponent,
     ],
     templateUrl: './ai-photo-result.html',
-    styleUrls: ['./ai-photo-result.scss'],
+    styleUrl: './ai-photo-result.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AiPhotoResultComponent {

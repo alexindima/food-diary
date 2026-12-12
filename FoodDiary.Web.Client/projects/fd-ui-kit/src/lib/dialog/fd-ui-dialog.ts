@@ -45,7 +45,7 @@ export type FdUiDialogData = {
     selector: 'fd-ui-dialog',
     imports: [TranslatePipe, FdUiIconComponent, FdUiDialogSwipeDirective],
     templateUrl: './fd-ui-dialog.html',
-    styleUrls: ['./fd-ui-dialog.scss'],
+    styleUrl: './fd-ui-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiDialogComponent {

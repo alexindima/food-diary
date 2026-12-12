@@ -28,14 +28,6 @@ import { ProductListRouteStateFacade } from '../../lib/list/product-list-route-s
 
 @Component({
     selector: 'fd-product-list-page',
-    templateUrl: '../../components/list/product-list-base/product-list-base.html',
-    styleUrls: ['./product-list-page.scss', '../../components/list/product-list-base/product-list-base.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [
-        ProductListFacade,
-        ProductListRouteStateFacade,
-        { provide: PRODUCT_LIST_QUERY_STATE, useExisting: ProductListRouteStateFacade },
-    ],
     imports: [
         FormField,
         FdUiFormDirective,
@@ -54,6 +46,14 @@ import { ProductListRouteStateFacade } from '../../lib/list/product-list-route-s
         ProductListOffSectionComponent,
         ProductListPaginationComponent,
     ],
+    templateUrl: '../../components/list/product-list-base/product-list-base.html',
+    styleUrls: ['./product-list-page.scss', '../../components/list/product-list-base/product-list-base.scss'],
+    providers: [
+        ProductListFacade,
+        ProductListRouteStateFacade,
+        { provide: PRODUCT_LIST_QUERY_STATE, useExisting: ProductListRouteStateFacade },
+    ],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductListPageComponent extends ProductListBaseComponent {
     public readonly search = input<string | string[]>();

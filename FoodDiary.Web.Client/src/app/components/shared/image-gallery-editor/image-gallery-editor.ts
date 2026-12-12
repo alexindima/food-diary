@@ -16,8 +16,6 @@ import { ImageUploadFieldComponent } from '../image-upload-field/image-upload-fi
 const MAX_PHOTOS = 5;
 @Component({
     selector: 'fd-image-gallery-editor',
-    templateUrl: './image-gallery-editor.html',
-    styleUrl: './image-gallery-editor.scss',
     imports: [
         TranslatePipe,
         FdUiButtonComponent,
@@ -27,6 +25,8 @@ const MAX_PHOTOS = 5;
         FdUiMenuItemComponent,
         FdUiMenuTriggerDirective,
     ],
+    templateUrl: './image-gallery-editor.html',
+    styleUrl: './image-gallery-editor.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ImageGalleryEditorComponent {

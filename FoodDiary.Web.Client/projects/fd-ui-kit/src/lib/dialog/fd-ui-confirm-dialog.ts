@@ -19,7 +19,7 @@ export type FdUiConfirmDialogData = {
     selector: 'fd-ui-confirm-dialog',
     imports: [TranslatePipe, FdUiDialogComponent, FdUiDialogFooterDirective, FdUiButtonComponent],
     templateUrl: './fd-ui-confirm-dialog.html',
-    styleUrls: ['./fd-ui-confirm-dialog.scss'],
+    styleUrl: './fd-ui-confirm-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiConfirmDialogComponent {

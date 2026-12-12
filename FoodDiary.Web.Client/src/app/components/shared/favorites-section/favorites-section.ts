@@ -3,10 +3,10 @@ import { FdUiButtonComponent, FdUiIconComponent } from 'fd-ui-kit';
 
 @Component({
     selector: 'fd-favorites-section',
+    imports: [FdUiIconComponent, FdUiButtonComponent],
     templateUrl: './favorites-section.html',
     styleUrl: './favorites-section.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FdUiIconComponent, FdUiButtonComponent],
 })
 export class FavoritesSectionComponent {
     public readonly quiet = input(false);

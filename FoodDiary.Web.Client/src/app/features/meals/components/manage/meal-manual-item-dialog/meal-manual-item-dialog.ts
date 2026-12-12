@@ -37,9 +37,6 @@ export type MealManualItemDialogResult = SelectedMealSource & { amount: number; 
 
 @Component({
     selector: 'fd-meal-manual-item-dialog',
-    templateUrl: './meal-manual-item-dialog.html',
-    styleUrls: ['./meal-manual-item-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FormField,
         TranslatePipe,
@@ -50,6 +47,9 @@ export type MealManualItemDialogResult = SelectedMealSource & { amount: number; 
         FdUiInputComponent,
         ItemSelectDialogComponent,
     ],
+    templateUrl: './meal-manual-item-dialog.html',
+    styleUrl: './meal-manual-item-dialog.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealManualItemDialogComponent {
     private readonly data = inject<MealManualItemDialogData>(FD_UI_DIALOG_DATA);

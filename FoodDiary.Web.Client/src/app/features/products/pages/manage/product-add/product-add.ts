@@ -10,10 +10,10 @@ import type { OpenFoodFactsProduct } from '../../../models/open-food-facts.data'
 
 @Component({
     selector: 'fd-product-add',
+    imports: [ProductManageFormComponent],
     templateUrl: './product-add.html',
     styleUrls: ['./product-add.scss', '../../../components/manage/product-manage-form/product-manage-form.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ProductManageFormComponent],
 })
 export class ProductAddComponent implements UnsavedEditor {
     private readonly editor = viewChild(ProductManageFormComponent);

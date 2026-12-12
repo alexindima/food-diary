@@ -41,7 +41,7 @@ const nutritionEditorFieldLabelKeys: Record<NutritionEditorField, string> = {
     selector: 'fd-nutrition-editor-messages',
     imports: [TranslatePipe],
     templateUrl: './nutrition-editor-messages.html',
-    styleUrls: ['./nutrition-editor-messages.scss'],
+    styleUrl: './nutrition-editor-messages.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NutritionEditorMessagesComponent {

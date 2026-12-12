@@ -6,10 +6,10 @@ import { RecipeManageComponent } from '../../../components/manage/recipe-manage/
 
 @Component({
     selector: 'fd-recipe-edit',
-    templateUrl: './recipe-edit.html',
-    styleUrls: ['./recipe-edit.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [RecipeManageComponent],
+    templateUrl: './recipe-edit.html',
+    styleUrl: './recipe-edit.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeEditComponent implements UnsavedEditor {
     private readonly editor = viewChild(RecipeManageComponent);

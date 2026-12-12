@@ -25,9 +25,6 @@ import { buildMealNutritionModeOptions } from '../meal-manage-lib/meal-manage-op
 
 @Component({
     selector: 'fd-meal-nutrition-sidebar',
-    templateUrl: './meal-nutrition-sidebar.html',
-    styleUrls: ['../meal-manage-form.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         TranslatePipe,
         FdUiHintDirective,
@@ -37,6 +34,9 @@ import { buildMealNutritionModeOptions } from '../meal-manage-lib/meal-manage-op
         FdUiFormErrorComponent,
         NutritionEditorComponent,
     ],
+    templateUrl: './meal-nutrition-sidebar.html',
+    styleUrl: '../meal-manage-form.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealNutritionSidebarComponent {
     private readonly translateService = inject(TranslateService);

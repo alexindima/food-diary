@@ -13,7 +13,7 @@ const DEFAULT_ROWS = 4;
     selector: 'fd-ui-textarea',
     imports: [CdkTextareaAutosize],
     templateUrl: './fd-ui-textarea.html',
-    styleUrls: ['./fd-ui-textarea.scss'],
+    styleUrl: './fd-ui-textarea.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { '[class.fd-ui-textarea-stretch]': 'stretch()', '[attr.id]': 'null' },
 })

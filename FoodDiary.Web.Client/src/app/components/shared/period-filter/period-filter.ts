@@ -11,11 +11,11 @@ type DateRangeValue = { start: Date | null; end: Date | null } | null;
     selector: 'fd-period-filter',
     imports: [FdUiTabsComponent, FdUiSegmentedToggleComponent, FdUiDateRangeInputComponent, FormField, TranslatePipe],
     templateUrl: './period-filter.html',
-    styleUrls: ['./period-filter.scss'],
+    styleUrl: './period-filter.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '[class.fd-period-filter-host--hide-inactive-range]': 'hideInactiveRange()',
     },
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PeriodFilterComponent {
     public readonly tabs = input.required<FdUiTab[]>();

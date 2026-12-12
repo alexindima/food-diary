@@ -16,6 +16,13 @@ import storybook from 'eslint-plugin-storybook';
 import unicornPlugin from 'eslint-plugin-unicorn';
 
 import templateComplexityBaseline from './eslint.template-complexity-baseline.json' with { type: 'json' };
+import {
+    angularFileName,
+    componentTemplate,
+    noRootStatefulFeatureFacade,
+    oneComponentPerFile,
+} from './eslint-rules/angular-architecture.js';
+import noDuplicateSuiteTitle from './eslint-rules/no-duplicate-suite-title.js';
 import noUnconditionalSmoothScroll from './eslint-rules/no-unconditional-smooth-scroll.js';
 import requireDateDisplayPipe from './eslint-rules/require-date-display-pipe.js';
 import { restrictImports, scopedImportRestrictions } from './scripts/scoped-import-restrictions.mjs';
@@ -23,6 +30,18 @@ import { restrictImports, scopedImportRestrictions } from './scripts/scoped-impo
 const securityRecommendedRules = Object.fromEntries(
     Object.keys(securityPlugin.configs.recommended.rules).map(ruleName => [ruleName, 'error']),
 );
+
+const correctnessRules = {
+    'array-callback-return': 'error',
+    'no-async-promise-executor': 'error',
+    'no-constant-binary-expression': 'error',
+    'no-dupe-else-if': 'error',
+    'no-duplicate-case': 'error',
+    'no-self-compare': 'error',
+    'no-unsafe-finally': 'error',
+    'no-unsafe-optional-chaining': 'error',
+    'no-useless-assignment': 'error',
+};
 
 const unicornCandidateRules = {
     'unicorn/better-regex': 'error',
@@ -1322,58 +1341,9 @@ const noLegacyAngularFormsImportsRule = {
     create: createNoLegacyAngularFormsImportsRule,
 };
 
-const statefulFeatureFacadeFilePattern =
-    /(?:^|\/)(?:src\/app\/(?:components\/shared|features)|projects\/fooddiary-admin\/src\/app\/features)\/.+\.facade\.ts$/;
-
-const createNoRootStatefulFeatureFacadeRule = context => {
-    const fileName = (context.physicalFilename ?? context.filename ?? '').replaceAll('\\', '/');
-    if (!statefulFeatureFacadeFilePattern.test(fileName)) {
-        return {};
-    }
-
-    let serviceDecorator = null;
-    let usesWritableSignal = false;
-
-    return {
-        CallExpression(node) {
-            if (node.callee.type === 'Identifier' && node.callee.name === 'signal') {
-                usesWritableSignal = true;
-            }
-        },
-        Decorator(node) {
-            if (
-                node.expression.type === 'CallExpression' &&
-                node.expression.callee.type === 'Identifier' &&
-                node.expression.callee.name === 'Service'
-            ) {
-                serviceDecorator = node;
-            }
-        },
-        'Program:exit'() {
-            if (usesWritableSignal && serviceDecorator !== null) {
-                context.report({ node: serviceDecorator, messageId: 'rootStatefulFacade' });
-            }
-        },
-    };
-};
-
-const noRootStatefulFeatureFacadeRule = {
-    meta: {
-        type: 'problem',
-        docs: {
-            description: 'Require stateful feature facades to use an explicit non-root DI scope.',
-        },
-        messages: {
-            rootStatefulFacade:
-                'Stateful feature facades must use @Injectable() and an explicit route/page/dialog/component provider; do not give feature state a root fallback.',
-        },
-        schema: [],
-    },
-    create: createNoRootStatefulFeatureFacadeRule,
-};
-
 const localTsPlugin = {
     rules: {
+        'no-duplicate-suite-title': noDuplicateSuiteTitle,
         'no-unconditional-smooth-scroll': noUnconditionalSmoothScroll,
         'no-mojibake': noMojibakeRule,
         'no-component-file-suffix': noComponentFileSuffixRule,
@@ -1384,7 +1354,10 @@ const localTsPlugin = {
         'no-browser-globals': noBrowserGlobalsRule,
         'no-fd-ui-kit-self-import': noFdUiKitSelfImportRule,
         'no-legacy-angular-forms-imports': noLegacyAngularFormsImportsRule,
-        'no-root-stateful-feature-facade': noRootStatefulFeatureFacadeRule,
+        'no-root-stateful-feature-facade': noRootStatefulFeatureFacade,
+        'angular-file-name': angularFileName,
+        'component-template': componentTemplate,
+        'one-component-per-file': oneComponentPerFile,
         'prefer-protected-template-members': preferProtectedTemplateMembersRule,
         'action-oriented-host-event-handlers': actionOrientedHostEventHandlersRule,
         'async-function-suffix': {
@@ -1539,6 +1512,13 @@ export default [
         ],
     },
     {
+        files: ['scripts/**/*.mjs'],
+        rules: {
+            ...correctnessRules,
+            'no-unused-vars': ['error', { ignoreRestSiblings: true }],
+        },
+    },
+    {
         ignores: [
             '**/node_modules/**',
             '**/dist/**',
@@ -1590,7 +1570,11 @@ export default [
         rules: {
             ...eslintConfigPrettier.rules,
             ...securityRecommendedRules,
+            ...correctnessRules,
             ...unicornCandidateRules,
+            'unicorn/no-array-fill-with-reference-type': 'error',
+            'unicorn/no-multiple-promise-resolver-calls': 'error',
+            'unicorn/no-loop-iterable-mutation': 'error',
             'security/detect-object-injection': 'off',
             complexity: ['error', 10],
             'no-alert': 'error',
@@ -1605,7 +1589,6 @@ export default [
             'local/no-mojibake': 'error',
             'local/no-legacy-angular-forms-imports': 'error',
             'local/no-locally-caught-throw': 'error',
-            'local/no-root-stateful-feature-facade': 'error',
             'local/no-unconditional-smooth-scroll': 'error',
             'no-else-return': 'error',
             'no-implicit-coercion': 'error',
@@ -1915,6 +1898,12 @@ export default [
             },
         },
         rules: {
+            'no-redeclare': 'off',
+            '@typescript-eslint/no-redeclare': 'error',
+            '@typescript-eslint/consistent-type-exports': 'error',
+            '@typescript-eslint/no-unsafe-function-type': 'error',
+            '@typescript-eslint/no-unsafe-unary-minus': 'error',
+            '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error',
             '@typescript-eslint/no-floating-promises': [
                 'error',
                 {
@@ -2051,21 +2040,30 @@ export default [
                 ...noQueueMicrotaskSyntax,
                 ...noPromiseResolveSyntax,
                 ...noRedundantBooleanComparisonSyntax,
-                {
-                    selector: 'PropertyAssignment[key.name="changeDetection"][value.property.name="Eager"]',
-                    message: 'Use ChangeDetectionStrategy.OnPush instead of Eager.',
-                },
             ],
             'local/async-function-suffix': 'error',
             'local/prefer-service-decorator-for-root-singletons': 'error',
             'local/no-nested-subscribe': 'error',
             'rxjs-x/no-async-subscribe': 'error',
+            'rxjs-x/no-exposed-subjects': 'error',
+            'rxjs-x/no-ignored-replay-buffer': 'error',
+            'rxjs-x/no-unsafe-subject-next': 'error',
             'rxjs-x/no-implicit-any-catch': ['error', { allowExplicitAny: false }],
             'rxjs-x/no-nested-subscribe': 'error',
             'rxjs-x/no-subscribe-in-pipe': 'error',
             'rxjs-x/no-unsafe-switchmap': 'error',
             'sonarjs/cognitive-complexity': ['error', 15],
             'sonarjs/no-nested-functions': 'error',
+        },
+    },
+    {
+        files: ['src/**/*.spec.ts', 'projects/*/src/**/*.spec.ts', 'e2e/**/*.spec.ts'],
+        rules: {
+            'local/no-duplicate-suite-title': 'error',
+            'sonarjs/no-exclusive-tests': 'error',
+            'sonarjs/no-duplicate-test-title': 'error',
+            'sonarjs/no-empty-test-title': 'error',
+            'sonarjs/async-test-assertions': 'error',
         },
     },
     {
@@ -2144,8 +2142,25 @@ export default [
         files: ['**/*.ts'],
         ignores: ['**/*.spec.ts', '**/*.stories.ts'],
         rules: {
+            'local/angular-file-name': 'error',
+            'local/component-template': 'error',
+            'local/one-component-per-file': 'error',
+            'local/no-root-stateful-feature-facade': 'error',
             '@angular-eslint/component-class-suffix': 'error',
+            '@angular-eslint/component-selector': [
+                'error',
+                [
+                    { type: 'element', prefix: 'fd', style: 'kebab-case' },
+                    { type: 'attribute', prefix: 'fd', style: 'camelCase' },
+                ],
+            ],
             '@angular-eslint/computed-must-return': 'error',
+            '@angular-eslint/consistent-component-styles': ['error', 'string'],
+            '@angular-eslint/contextual-decorator': 'error',
+            '@angular-eslint/reactive-context-must-read-signal': 'error',
+            '@angular-eslint/sort-keys-in-type-decorator': 'error',
+            'rxjs-x/no-floating-observables': 'error',
+            'rxjs-x/no-misused-observables': 'error',
             '@angular-eslint/directive-class-suffix': 'error',
             '@angular-eslint/prefer-signals': 'error',
             '@angular-eslint/prefer-on-push-component-change-detection': 'error',
@@ -2170,7 +2185,7 @@ export default [
             '@angular-eslint/prefer-output-emitter-ref': 'error',
             '@angular-eslint/prefer-output-readonly': 'error',
             '@angular-eslint/prefer-signal-model': 'error',
-            '@angular-eslint/prefer-standalone': 'error',
+            '@angular-eslint/prefer-standalone': ['error', { allowExplicitStandalone: false }],
             '@angular-eslint/relative-url-prefix': 'error',
             '@angular-eslint/use-component-selector': 'error',
             '@angular-eslint/use-component-view-encapsulation': 'error',
@@ -2219,18 +2234,6 @@ export default [
                 {
                     selector: 'Decorator[expression.callee.name="NgModule"]',
                     message: 'Use standalone components instead of NgModules.',
-                },
-                {
-                    selector: 'PropertyAssignment[key.name="standalone"][value.value=true]',
-                    message: 'Remove standalone: true. Standalone is the Angular default.',
-                },
-                {
-                    selector: 'PropertyAssignment[key.name="standalone"][value.value=false]',
-                    message: 'Components, directives, and pipes must stay standalone. Remove standalone: false.',
-                },
-                {
-                    selector: 'PropertyAssignment[key.name="changeDetection"][value.property.name="Default"]',
-                    message: 'Use ChangeDetectionStrategy.OnPush instead of Default.',
                 },
                 {
                     selector: 'MethodDefinition[key.name="ngOnInit"]',
@@ -2302,7 +2305,7 @@ export default [
                 {
                     selector:
                         'Decorator[expression.callee.name="Component"] CallExpression[callee.name="Component"] > ObjectExpression > Property[key.name="styles"]',
-                    message: 'Use styleUrls with dedicated .scss files instead of inline component styles. Specs may keep inline styles.',
+                    message: 'Use styleUrl for one .scss file or styleUrls for several. Specs may keep inline styles.',
                 },
             ],
             ...restrictImports('angular-standalone', [
@@ -2374,6 +2377,13 @@ export default [
                     ],
                 },
             ]),
+        },
+    },
+    {
+        // This bootstrap selector is also used by the admin index.html.
+        files: ['projects/fooddiary-admin/src/app/app.ts'],
+        rules: {
+            '@angular-eslint/component-selector': ['error', { type: 'element', prefix: 'app', style: 'kebab-case' }],
         },
     },
     {
@@ -2775,10 +2785,14 @@ export default [
             '@angular-eslint/template/no-interpolation-in-attributes': 'error',
             '@angular-eslint/template/no-negated-async': 'error',
             '@angular-eslint/template/no-non-null-assertion': 'error',
+            '@angular-eslint/template/no-multi-token-class-key': 'error',
+            '@angular-eslint/template/no-outerhtml': 'error',
             '@angular-eslint/template/prefer-at-else': 'error',
             '@angular-eslint/template/prefer-at-empty': 'error',
             '@angular-eslint/template/prefer-built-in-pipes': 'error',
             '@angular-eslint/template/prefer-class-binding': 'error',
+            '@angular-eslint/template/prefer-style-binding': 'error',
+            '@angular-eslint/template/require-switch-default': 'error',
             '@angular-eslint/template/prefer-contextual-for-variables': 'error',
             '@angular-eslint/template/prefer-control-flow': 'error',
             '@angular-eslint/template/prefer-ngsrc': 'off',

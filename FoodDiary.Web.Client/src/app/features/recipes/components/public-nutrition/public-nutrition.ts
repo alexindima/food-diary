@@ -8,10 +8,10 @@ import type { PublicRecipe } from '../../models/public-recipe.data';
 
 @Component({
     selector: 'fd-public-nutrition',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [LocalizedNumberPipe, TranslatePipe, FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent],
     templateUrl: './public-nutrition.html',
     styleUrl: './public-nutrition.scss',
-    imports: [LocalizedNumberPipe, TranslatePipe, FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicNutritionComponent {
     public readonly recipe = input.required<PublicRecipe>();

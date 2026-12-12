@@ -37,8 +37,8 @@ export type MealFavoritesPickerData = {
     ],
     templateUrl: './meal-favorites-picker.html',
     styleUrl: './meal-favorites-picker.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [MealFavoritesPickerFacade],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealFavoritesPickerComponent {
     private readonly translateService = inject(TranslateService);

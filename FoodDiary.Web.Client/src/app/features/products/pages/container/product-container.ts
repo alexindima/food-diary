@@ -3,9 +3,9 @@ import { RouterOutlet } from '@angular/router';
 
 @Component({
     selector: 'fd-product-container',
-    templateUrl: './product-container.html',
-    styleUrls: ['./product-container.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [RouterOutlet],
+    templateUrl: './product-container.html',
+    styleUrl: './product-container.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductContainerComponent {}

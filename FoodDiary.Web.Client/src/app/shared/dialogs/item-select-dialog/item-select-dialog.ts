@@ -21,9 +21,6 @@ const MAX_TEXT_NAME_LENGTH = 256;
 
 @Component({
     selector: 'fd-item-select-dialog',
-    templateUrl: './item-select-dialog.html',
-    styleUrls: ['./item-select-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FdUiTabsComponent,
         TranslatePipe,
@@ -33,6 +30,9 @@ const MAX_TEXT_NAME_LENGTH = 256;
         FdUiDialogComponent,
         FdUiDialogFooterDirective,
     ],
+    templateUrl: './item-select-dialog.html',
+    styleUrl: './item-select-dialog.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ItemSelectDialogComponent {
     private readonly dialogData = inject<ItemSelectDialogData | null>(FD_UI_DIALOG_DATA, { optional: true });
@@ -70,7 +70,7 @@ export class ItemSelectDialogComponent {
         },
     ];
     protected readonly activeTab = signal<'Product' | 'Recipe'>(this.dialogData?.initialTab === 'Recipe' ? 'Recipe' : 'Product');
-    protected readonly isInitialTabLocked = computed(() => this.dialogData?.lockInitialTab === true);
+    protected readonly isInitialTabLocked = this.dialogData?.lockInitialTab === true;
     protected readonly createActionLabelKey = computed(() =>
         this.activeTab() === 'Product' ? 'PRODUCT_LIST.ADD_PRODUCT_BUTTON' : 'RECIPE_SELECT_DIALOG.ADD_RECIPE_BUTTON',
     );

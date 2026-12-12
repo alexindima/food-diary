@@ -42,9 +42,6 @@ import { ProductRecognitionPhotosComponent } from './product-recognition-photos/
 
 @Component({
     selector: 'fd-product-ai-recognition-dialog',
-    templateUrl: './product-ai-recognition-dialog.html',
-    styleUrls: ['./product-ai-recognition-dialog.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FoodRecognitionHistoryComponent,
         FormField,
@@ -58,6 +55,9 @@ import { ProductRecognitionPhotosComponent } from './product-recognition-photos/
         ProductRecognitionPhotosComponent,
         ProductAiRecognitionResultComponent,
     ],
+    templateUrl: './product-ai-recognition-dialog.html',
+    styleUrl: './product-ai-recognition-dialog.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductAiRecognitionDialogComponent {
     private readonly dialogData = inject<ProductAiDialogData>(FD_UI_DIALOG_DATA, { optional: true }) ?? {};

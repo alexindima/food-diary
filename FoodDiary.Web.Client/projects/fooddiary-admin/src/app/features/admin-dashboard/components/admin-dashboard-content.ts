@@ -17,8 +17,8 @@ const DATE_MONTH_START = 5;
     imports: [RouterLink, TranslatePipe, FdUiCardComponent, FdUiLineChartComponent, FdUiSelectComponent, AdminUtcDateTimePipe, DecimalPipe],
     templateUrl: './admin-dashboard-content.html',
     styleUrl: '../pages/admin-dashboard.scss',
-    host: { class: 'fd-grid fd-gap-md' },
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'fd-grid fd-gap-md' },
 })
 export class AdminDashboardContentComponent {
     public readonly data = input.required<AdminDashboardOverview>();

@@ -1,8 +1,20 @@
+import assert from 'node:assert/strict';
+
 import { ESLint } from 'eslint';
 
 // Separate bundled Angular compiler instances can make instanceof-based rules
 // silently ignore parser nodes. Exercise real rules before trusting a green lint.
 const eslint = new ESLint();
+const [script] = await eslint.lintText('try { work(); } finally { throw new Error(); }', { filePath: 'scripts/guardrail.mjs' });
+assert.ok(
+    script.messages.some(message => message.ruleId === 'no-unsafe-finally'),
+    'Script cleanup must preserve the original failure',
+);
+
+const [switchTemplate] = await eslint.lintText("@switch (state()) { @case ('ready') { Ready } }", {
+    filePath: 'src/app/template-lint-guardrail.html',
+});
+assert.ok(switchTemplate.messages.some(message => message.ruleId === '@angular-eslint/template/require-switch-default'));
 const fixture = '<div>{{ $any(value) }}</div>' + '@if (visible) { <span>Visible</span> }'.repeat(6);
 const results = await eslint.lintText(fixture, { filePath: 'src/app/template-lint-guardrail.html' });
 const reportedRules = new Set(results.flatMap(result => result.messages.map(message => message.ruleId)));
@@ -35,3 +47,21 @@ if (publicResetErrors.length !== 1 || publicResetErrors[0].line !== ordinaryRese
     throw new Error('Signal Forms reset hooks must remain public while ordinary component internals stay protected.');
 }
 console.log('Signal Forms reset hook lint guardrails are active.');
+
+const metadataFixture = `import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+@Component({
+    selector: 'fd-test',
+    templateUrl: './fd-ui-date-input.html',
+    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
+})
+export class TestComponent {
+    protected readonly value = computed(() => 'constant');
+}`;
+const [metadata] = await eslint.lintText(metadataFixture, { filePath: 'projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts' });
+for (const rule of ['prefer-standalone', 'prefer-on-push-component-change-detection', 'reactive-context-must-read-signal']) {
+    assert.ok(
+        metadata.messages.some(message => message.ruleId === `@angular-eslint/${rule}`),
+        `Missing Angular guardrail ${rule}`,
+    );
+}
