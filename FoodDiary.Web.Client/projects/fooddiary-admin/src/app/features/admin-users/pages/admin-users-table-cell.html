@@ -1,28 +1,64 @@
 @let value = cell();
-@if ('email' in value) {
-    @let status = (value.confirmed ? 'ADMIN_USER.CONFIRMED' : 'ADMIN_USER.UNCONFIRMED') | translate;
-    <span class="account-email">
+@if ('account' in value) {
+    @let marker = accountMarkers[value.account.status];
+    @let markerLabel = marker.label | translate;
+    @let identity =
+        value.account.email ||
+        (value.account.telegramId ? ('ADMIN_USER.TELEGRAM_ACCOUNT' | translate: { id: value.account.telegramId }) : '—');
+    <div class="account-cell">
         <fd-ui-icon
-            class="account-email__status"
+            class="account-cell__marker"
             size="sm"
-            [class.account-email__status--confirmed]="value.confirmed"
-            [name]="value.confirmed ? 'check' : 'close'"
+            [class.account-cell__marker--confirmed]="value.account.status === 'confirmed'"
+            [class.account-cell__marker--unconfirmed]="value.account.status === 'unconfirmed'"
+            [name]="marker.icon"
             [decorative]="false"
-            [ariaLabel]="status"
-            [attr.title]="status"
+            [ariaLabel]="markerLabel"
+            [attr.title]="markerLabel"
         />
-        <span>{{ value.email }}</span>
-    </span>
-} @else if ('key' in value) {
-    {{ value.key | translate: value.params }}
+        <div class="account-cell__identity">
+            @if (value.account.name; as name) {
+                <span class="account-cell__name">{{ name }}</span>
+            }
+            <span class="account-cell__contact" [class.account-cell__contact--secondary]="value.account.name !== null">{{ identity }}</span>
+        </div>
+    </div>
 } @else if ('instant' in value) {
-    {{ value.instant | adminUtcDateTime: 'medium' }}
+    <time class="timestamp" [attr.datetime]="value.instant">
+        <span>{{ value.instant | adminUtcDateTime: 'mediumDate' }}</span>
+        <span class="cell-note">{{ value.instant | adminUtcDateTime: 'HH:mm:ss' }}</span>
+    </time>
 } @else if ('premium' in value) {
-    @if (value.premium.date; as date) {
-        {{ value.premium.key | translate: { date: (date | adminUtcDateTime: 'mediumDate') } }}
+    @if (value.premium; as premium) {
+        @let badge = premiumBadges[premium.state];
+        @let formattedEnd = premium.date | adminUtcDateTime: 'mediumDate';
+        <div class="premium-cell">
+            <fd-ui-status-badge
+                class="premium-cell__badge"
+                [class.premium-cell__badge--trial]="premium.state === 'trial'"
+                [tone]="badge.tone"
+                [attr.title]="premium.key | translate: { date: formattedEnd }"
+                >{{ badge.label | translate }}</fd-ui-status-badge
+            >
+            @if (formattedEnd) {
+                <span class="cell-note">
+                    {{
+                        premium.state === 'expired' ? formattedEnd : ('ADMIN_USER.PREMIUM.BADGES.UNTIL' | translate: { date: formattedEnd })
+                    }}
+                </span>
+            }
+        </div>
     } @else {
-        {{ value.premium.key | translate }}
+        <span class="cell-note">—</span>
     }
+} @else if ('roles' in value) {
+    <div class="role-list">
+        @for (role of value.roles; track role) {
+            <fd-ui-status-badge>{{ role }}</fd-ui-status-badge>
+        } @empty {
+            <span class="cell-note">—</span>
+        }
+    </div>
 } @else {
-    {{ value.text }}
+    <span class="cell-note">{{ value.key | translate }}</span>
 }

@@ -2,63 +2,55 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, NavigationStart, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiCardComponent, FdUiDateInputComponent } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiCheckboxComponent } from 'fd-ui-kit/checkbox/fd-ui-checkbox';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { fdUiCoerceInputTextValue, FdUiInputComponent, type FdUiInputValue } from 'fd-ui-kit/input/fd-ui-input';
-import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 import { concatMap, filter, finalize, map, merge, Subject, switchMap, takeUntil, tap, timer } from 'rxjs';
 
 import { connectAdminDevelopmentScreen } from '../../../shared/development/admin-development-screen';
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/admin-pagination';
-import { adminPeriod, adminPeriodInputDate } from '../../../shared/period/admin-period';
+import { adminPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, adminQueryValue, firstAdminQueryValue } from '../../../shared/period/admin-query';
 import { applyAdminTableSortAsync, createAdminTableColumnsDialog } from '../../../shared/table/admin-table';
 import { createAdminTablePreferences } from '../../../shared/table/admin-table-preferences';
 import { AdminAuthService } from '../../admin-auth/contracts/admin-session';
 import { AdminUserCreateDialogComponent } from '../dialogs/admin-user-create-dialog';
+import { AdminUsersFiltersDialogComponent } from '../dialogs/admin-users-filters-dialog';
 import { AdminUsersFacade } from '../lib/admin-users.facade';
-import type { AdminUser, AdminUserStatusFilter, PagedResponse } from '../models/admin-user.models';
+import type { AdminUser, PagedResponse } from '../models/admin-user.models';
+import {
+    ADMIN_USERS_STATUS_LABELS,
+    type AdminUsersAdvancedFilters,
+    adminUsersAdvancedQuery,
+    adminUsersFilterChips,
+    type AdminUsersFilterKey,
+    adminUserStatus,
+    DEFAULT_ADMIN_USERS_FILTERS,
+} from '../models/admin-users-filters';
 import { ADMIN_USERS_TABLE, type AdminUsersSort, DEFAULT_ADMIN_USERS_SORT, parseAdminUsersSort } from '../models/admin-users-table.models';
 import { AdminUsersTableComponent } from './admin-users-table';
 
 const ADMIN_USERS_PAGE_SIZE = 20;
 const TEXT_FILTER_DELAY_MS = 300;
 
-type UserListFilters = {
-    page: number;
-    search: string;
-    status: AdminUserStatusFilter;
-    role: string;
-    emailConfirmed: string;
-    lastActiveFrom: string;
-    lastActiveTo: string;
-    feedbackCandidatesOnly: boolean;
-    expiredTrialWithoutSubscriptionOnly: boolean;
-};
+type UserListFilters = AdminUsersAdvancedFilters & { page: number; search: string };
 
 type UserListRequest = { page: number; search: string | null; filters: Record<string, string> };
 type FilterChange = Partial<Record<keyof Omit<UserListFilters, 'page'>, string | null>>;
-
-function adminUserStatus(value: string | null): AdminUserStatusFilter {
-    return value === 'deleted' || value === 'inactive' ? value : 'active';
-}
 
 @Component({
     selector: 'fd-admin-users',
     imports: [
         FdUiCardComponent,
-        FdUiDateInputComponent,
+        FdUiIconComponent,
         AdminLoadErrorComponent,
         AdminPeriodControlComponent,
         TranslatePipe,
         FdUiButtonComponent,
-        FdUiCheckboxComponent,
         FdUiInputComponent,
-        FdUiSelectComponent,
         AdminUsersTableComponent,
     ],
     templateUrl: './admin-users.html',
@@ -156,7 +148,10 @@ export class AdminUsersComponent {
     protected readonly totalItems = computed(() => this.retainedPage()?.totalItems ?? 0);
     protected readonly hasResults = computed(() => this.retainedPage() !== null);
     protected readonly draftSearch = linkedSignal(() => this.search() ?? '');
-    protected readonly draftRole = linkedSignal(() => this.role() ?? '');
+    protected readonly activeChips = computed(() => adminUsersFilterChips(this.filters()));
+    protected readonly statusLabel = computed(() =>
+        this.filters().status === DEFAULT_ADMIN_USERS_FILTERS.status ? ADMIN_USERS_STATUS_LABELS.active : null,
+    );
     protected readonly limit = ADMIN_USERS_PAGE_SIZE;
     private readonly filterChanges = new Subject<FilterChange>();
     private readonly textFilterChanges = new Subject<void>();
@@ -166,14 +161,12 @@ export class AdminUsersComponent {
             filter(event => event instanceof NavigationStart && event.navigationTrigger === 'popstate'),
             tap(() => {
                 this.draftSearch.set(this.filters().search);
-                this.draftRole.set(this.filters().role);
             }),
         );
         const debouncedTextChanges = this.textFilterChanges.pipe(
             switchMap(() => timer(TEXT_FILTER_DELAY_MS).pipe(takeUntil(historyNavigation))),
             map(() => ({
                 search: adminQueryValue(this.draftSearch()),
-                role: adminQueryValue(this.draftRole()),
             })),
         );
         merge(this.filterChanges, debouncedTextChanges)
@@ -213,12 +206,36 @@ export class AdminUsersComponent {
         });
     }
 
-    protected changeFilter(change: FilterChange): void {
-        this.filterChanges.next(change);
+    protected openFilters(): void {
+        const { page: _page, search: _search, ...data } = this.filters();
+        const dialogRef = this.dialogService.open<AdminUsersFiltersDialogComponent, AdminUsersAdvancedFilters, AdminUsersAdvancedFilters>(
+            AdminUsersFiltersDialogComponent,
+            { size: 'md', data },
+        );
+        const unregisterCleanup = this.destroyRef.onDestroy(() => {
+            dialogRef.close();
+        });
+        dialogRef
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef), finalize(unregisterCleanup))
+            .subscribe(filters => {
+                if (filters === undefined) {
+                    return;
+                }
+                const before = new Map(Object.entries(adminUsersAdvancedQuery(data)));
+                const changed = Object.entries(adminUsersAdvancedQuery(filters)).filter(([field, value]) => value !== before.get(field));
+                if (changed.length > 0) {
+                    this.filterChanges.next(Object.fromEntries(changed));
+                }
+            });
     }
 
-    protected changeActivityDate(field: 'lastActiveFrom' | 'lastActiveTo', value: string | Date | null): void {
-        this.changeFilter({ [field]: adminPeriodInputDate(value) });
+    protected removeFilter(field: AdminUsersFilterKey): void {
+        this.filterChanges.next({ [field]: adminUsersAdvancedQuery(DEFAULT_ADMIN_USERS_FILTERS)[field] });
+    }
+
+    protected clearAdvancedFilters(): void {
+        this.filterChanges.next(adminUsersAdvancedQuery(DEFAULT_ADMIN_USERS_FILTERS));
     }
 
     protected loadUsers(): void {
@@ -246,9 +263,8 @@ export class AdminUsersComponent {
             });
     }
 
-    protected changeTextFilter(field: 'search' | 'role', value: FdUiInputValue): void {
-        const draft = field === 'search' ? this.draftSearch : this.draftRole;
-        draft.set(fdUiCoerceInputTextValue(value));
+    protected changeTextFilter(value: FdUiInputValue): void {
+        this.draftSearch.set(fdUiCoerceInputTextValue(value));
         this.textFilterChanges.next();
     }
 

@@ -1,27 +1,63 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     min-width: 0;
     max-width: 100%;
 }
 
-.admin-users__filter-row,
-.admin-users__filter-pair {
+.admin-users__toolbar {
     display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto;
     align-items: start;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-sm);
 }
 
-.admin-users__filter-row {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+.admin-users__filters {
+    --fd-space-card-content-gap: var(--fd-space-sm);
 }
 
-.admin-users__filter-pair {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-}
-
-.admin-users__filter-options {
+.admin-users__chips {
     padding-top: var(--fd-space-sm);
     border-top: var(--fd-border-default);
+}
+
+.admin-users__chip-label,
+.admin-users__filter-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fd-space-xxs);
+}
+
+@media #{variables.$media-tablet} {
+    .admin-users__filters {
+        --fd-space-card-padding-x: var(--fd-space-sm);
+    }
+
+    .admin-users__toolbar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: var(--fd-space-xs);
+    }
+
+    .admin-users__toolbar > fd-ui-input {
+        grid-column: 1 / -1;
+    }
+}
+
+@media #{variables.$media-sm} {
+    .admin-users__filter-button fd-ui-icon {
+        display: none;
+    }
+}
+
+@media #{variables.$media-xs} {
+    .admin-users__filter-button fd-ui-icon {
+        display: inline-flex;
+    }
+
+    .admin-users__filter-button span {
+        display: none;
+    }
 }
 
 .admin-users__section {
@@ -52,7 +88,29 @@
 
 :host(fd-admin-users-table) > fd-ui-pagination:not(:empty) {
     display: block;
-    margin-block-start: var(--fd-space-md);
+    padding: var(--fd-space-md);
+}
+
+:host(fd-admin-users-table) {
+    border: var(--fd-border-default);
+    border-radius: var(--fd-radius-xl);
+    background: var(--fd-bg-surface-elevated);
+}
+
+.users-table__summary {
+    padding: var(--fd-space-md);
+    border-bottom: var(--fd-border-default);
+}
+
+:host(fd-admin-users-table) .users-table th,
+:host(fd-admin-users-table) .users-table td {
+    padding: var(--fd-space-sm);
+    vertical-align: middle;
+}
+
+:host(fd-admin-users-table) .users-table th {
+    --fd-button-white-space: nowrap;
+    background: var(--fd-bg-surface-muted);
 }
 
 .users-table-scroll:where(:focus-visible) {

@@ -10,7 +10,7 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 34,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 119,
+    "selectorUnreferencedComponents": 120,
     "routedStandaloneComponents": 76,
     "componentsWithoutDirectSpecs": 132,
     "criticalSymbolsWithoutTestReferences": 59,
@@ -995,6 +995,14 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-set-password-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-set-password-dialog.html",
       "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-set-password-dialog.spec.ts"
+    },
+    {
+      "class": "AdminUsersFiltersDialogComponent",
+      "selector": "fd-admin-users-filters-dialog",
+      "feature": "admin-users",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-users-filters-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-users-filters-dialog.html",
+      "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-users-filters-dialog.spec.ts"
     },
     {
       "class": "AdminUsersTableCellComponent",
@@ -2514,6 +2522,11 @@
           "name": "sort",
           "type": "AdminUsersSort",
           "required": true
+        },
+        {
+          "name": "statusLabel",
+          "type": "string | null",
+          "required": false
         }
       ],
       "outputs": [

@@ -249,7 +249,7 @@ test.describe('admin localization', () => {
         await page.getByRole('link', { name: 'Аккаунты', exact: true }).click();
         await expect(page.getByRole('textbox', { name: 'Поиск пользователей' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Создать пользователя' })).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Статус пользователя' })).toHaveText(/Активные/u);
+        await expect(page.getByText('Активные', { exact: true })).toBeVisible();
         await expect(page.getByRole('columnheader', { name: 'Регистрация' })).toBeVisible();
         const row = page.getByRole('row').filter({ hasText: 'admin@example.com' });
         await expect(row.getByRole('cell', { name: /^2 дек\./u })).toHaveCount(2);
@@ -552,7 +552,7 @@ test('sorts Accounts from page one and restores the table preferences for each a
     });
     const table = page.getByRole('table');
     const headers = table.getByRole('columnheader');
-    const configuredHeaders = [/Account/u, 'Roles', 'Premium access', /Last sign-in/u, /Registered/u, /Last active/u];
+    const configuredHeaders = [/Account/u, /Premium access/u, /Last sign-in/u, /Registered/u, /Last active/u];
     const openColumns = page.getByRole('button', { name: 'Configure columns' });
     const dialog = page.getByRole('dialog', { name: 'Account table columns' });
 
@@ -565,8 +565,8 @@ test('sorts Accounts from page one and restores the table preferences for each a
     await expect(table.getByRole('columnheader', { name: 'Account', exact: true })).toHaveAttribute('aria-sort', 'ascending');
 
     await openColumns.click();
-    await dialog.getByText('Username', { exact: true }).click();
-    await expect(dialog.getByRole('checkbox', { name: 'Username', exact: true })).not.toBeChecked();
+    await dialog.getByText('Roles', { exact: true }).click();
+    await expect(dialog.getByRole('checkbox', { name: 'Roles', exact: true })).not.toBeChecked();
     await dialog.getByRole('button', { name: 'Move Registered up' }).click();
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(headers).toHaveText(configuredHeaders);
@@ -577,7 +577,7 @@ test('sorts Accounts from page one and restores the table preferences for each a
 
     accountId = second;
     await page.goto('/users');
-    await expect(table.getByRole('columnheader', { name: 'Username' })).toBeVisible();
+    await expect(table.getByRole('columnheader', { name: 'Roles' })).toBeVisible();
     await expect(table.getByRole('columnheader', { name: 'Registered' })).toHaveAttribute('aria-sort', 'descending');
     await table.getByRole('button', { name: 'Last sign-in' }).click();
     await expect(table.getByRole('columnheader', { name: 'Last sign-in' })).toHaveAttribute('aria-sort', 'descending');
@@ -585,7 +585,7 @@ test('sorts Accounts from page one and restores the table preferences for each a
     accountId = first;
     await page.goto('/users');
     await expect(table.getByRole('columnheader', { name: 'Account', exact: true })).toHaveAttribute('aria-sort', 'ascending');
-    await expect(table.getByRole('columnheader', { name: 'Username' })).toHaveCount(0);
+    await expect(table.getByRole('columnheader', { name: 'Roles' })).toHaveCount(0);
 });
 
 test.describe('shared Admin reporting period', () => {
@@ -642,9 +642,9 @@ test.describe('shared Admin reporting period', () => {
     });
 });
 
-test('aligns email status icons and applies Accounts filters directly on desktop and mobile', async ({ page }) => {
+test('aligns account status markers and applies advanced filters on desktop and mobile', async ({ page }) => {
     const data = [
-        { id: 'confirmed', email: 'confirmed@example.test', isEmailConfirmed: true },
+        { id: 'confirmed', username: 'Анна', email: 'confirmed@example.test', isEmailConfirmed: true },
         { id: 'unconfirmed', email: 'pending@example.test', isEmailConfirmed: false },
         { id: 'telegram', email: null, telegramUserId: 794221, isEmailConfirmed: false },
     ].map(account => ({
@@ -670,7 +670,8 @@ test('aligns email status icons and applies Accounts filters directly on desktop
     const telegram = table.getByRole('row').filter({ hasText: 'Telegram' });
     await expect(confirmed.getByRole('img', { name: 'Email подтверждён', exact: true })).toBeVisible();
     await expect(unconfirmed.getByRole('img', { name: 'Email не подтверждён', exact: true })).toBeVisible();
-    await expect(telegram.getByRole('img')).toHaveCount(0);
+    await expect(telegram.getByRole('img', { name: 'Email не указан', exact: true })).toBeVisible();
+    await expect(confirmed.getByRole('cell', { name: /Анна.*confirmed@example.test/u })).toBeVisible();
     await expect(table.getByRole('columnheader', { name: 'Email подтверждён', exact: true })).toHaveCount(0);
     await expect(confirmed.getByRole('cell', { name: /20:05:18/u })).toBeVisible();
     await expect(confirmed.getByRole('cell', { name: /21:19:09/u })).toBeVisible();
@@ -682,37 +683,48 @@ test('aligns email status icons and applies Accounts filters directly on desktop
     );
     expect(iconSizes[0].width).toBeGreaterThan(0);
     expect(iconSizes[0]).toEqual(iconSizes[1]);
+    expect(iconSizes[0]).toEqual(iconSizes[2]);
 
-    const activeFrom = page.locator('fd-ui-date-input').filter({ has: page.locator('#admin-users-last-active-from') });
-    const activeTo = page.locator('fd-ui-date-input').filter({ has: page.locator('#admin-users-last-active-to') });
-    const fromPosition = await activeFrom.boundingBox();
-    const toPosition = await activeTo.boundingBox();
-    const registrationPosition = await page.locator('fd-admin-period').boundingBox();
+    const openFilters = page.getByRole('button', { name: 'Фильтры', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Фильтры', exact: true });
+    const confirmation = dialog.getByRole('button', { name: 'Email подтверждён', exact: true });
+    await expect(confirmation).toHaveCount(0);
+    await openFilters.click();
+    const activityDates = await dialog.locator('fd-ui-date-input').all();
+    const [fromPosition, toPosition] = await Promise.all(activityDates.map(async input => input.boundingBox()));
     expect(fromPosition?.y).toEqual(toPosition?.y);
-    expect(registrationPosition?.y).toEqual(fromPosition?.y);
     expect(fromPosition?.x).toBeLessThan(toPosition?.x ?? 0);
+    await confirmation.click();
+    await page.getByRole('option', { name: 'Нет', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Отмена', exact: true }).click();
+    await expect(page).toHaveURL(/page=2$/u);
+    await expect(confirmed).toBeVisible();
 
     await page.setViewportSize({ width: GUIDANCE_MOBILE_WIDTH, height: 850 });
-    const filters = page.locator('.admin-users__filters');
-    const fitsViewport = await filters.evaluate(panel => {
+    const toolbar = page.locator('.admin-users__filters');
+    const fitsViewport = await toolbar.evaluate(panel => {
         const bounds = panel.getBoundingClientRect();
         return bounds.x >= 0 && bounds.right <= document.documentElement.clientWidth && panel.scrollWidth <= panel.clientWidth;
     });
     expect(fitsViewport).toBe(true);
-    await expect(filters.getByRole('button', { name: 'Применить', exact: true })).toHaveCount(0);
-    await filters.getByRole('button', { name: 'Email подтверждён', exact: true }).press('Enter');
+    await openFilters.press('Enter');
+    await confirmation.click();
     await page.getByRole('option', { name: 'Нет', exact: true }).click();
-    await expect(page).toHaveURL(/page=1.*emailConfirmed=false/u);
+    await dialog.getByText('Только кандидаты на письмо', { exact: true }).click();
+    await expect(page).toHaveURL(/page=2$/u);
+    await dialog.getByRole('button', { name: 'Применить', exact: true }).click();
+    await expect(page).toHaveURL(/page=1.*emailConfirmed=false.*feedbackCandidatesOnly=true/u);
     await expect(unconfirmed).toBeVisible();
     await expect(confirmed).toHaveCount(0);
-    await filters.getByText('Только кандидаты на письмо', { exact: true }).click();
-    await expect(filters.getByRole('checkbox', { name: 'Только кандидаты на письмо' })).toBeChecked();
-    await expect(page).toHaveURL(/emailConfirmed=false.*feedbackCandidatesOnly=true/u);
+
+    await toolbar.getByRole('button', { name: /Убрать фильтр.*Email/u }).click();
+    await expect(page).toHaveURL(/page=1.*feedbackCandidatesOnly=true/u);
+    await expect(confirmed).toBeVisible();
 });
 
 for (const [timezoneId, instant, expectedActivity] of [
-    ['Asia/Tbilisi', '2026-12-02T21:19:09Z', 'Dec 2, 2026, 9:19:09 PM'],
-    ['America/Los_Angeles', '2026-12-02T02:19:09Z', 'Dec 2, 2026, 2:19:09 AM'],
+    ['Asia/Tbilisi', '2026-12-02T21:19:09Z', '21:19:09'],
+    ['America/Los_Angeles', '2026-12-02T02:19:09Z', '02:19:09'],
 ]) {
     test.describe(`Accounts in ${timezoneId}`, () => {
         test.use({ timezoneId });
@@ -724,7 +736,7 @@ for (const [timezoneId, instant, expectedActivity] of [
             await page.goto('/users');
 
             const row = page.getByRole('row').filter({ hasText: 'admin@example.com' });
-            await expect(row.getByRole('cell', { name: expectedActivity, exact: true })).toHaveCount(2);
+            await expect(row.locator(`time[datetime="${instant}"]`).filter({ hasText: expectedActivity })).toHaveCount(2);
         });
     });
 }

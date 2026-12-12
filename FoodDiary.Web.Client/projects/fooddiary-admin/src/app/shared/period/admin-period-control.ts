@@ -26,6 +26,7 @@ export class AdminPeriodControlComponent {
     public readonly queryPrefix = input('');
     public readonly inline = input(false);
     public readonly autoApply = input(false);
+    public readonly showUtcHint = input(true);
     public readonly defaultPeriod = input('all');
     public readonly label = input('ADMIN_COMMON.PERIOD');
     private readonly urlPeriod = computed(() => {

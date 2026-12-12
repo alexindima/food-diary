@@ -1452,6 +1452,13 @@
     "ADMIN_USER": {
         "PREMIUM": {
             "TITLE": "Премиум-доступ",
+            "BADGES": {
+                "PREMIUM": "Премиум",
+                "TRIAL": "Триал",
+                "EXPIRED": "Триал завершён",
+                "NONE": "Без премиума",
+                "UNTIL": "До {{date}}"
+            },
             "ACCESS": "Текущий доступ",
             "NO_ACCESS": "Нет активного доступа",
             "SUBSCRIPTION": "Подписка",
@@ -1487,7 +1494,13 @@
             "USERNAME": "Имя пользователя",
             "ROLES": "Роли",
             "EMPTY": "Пользователи не найдены.",
-            "LAST_LOGIN": "Последний вход"
+            "LAST_LOGIN": "Последний вход",
+            "NO_EMAIL": "Email не указан",
+            "TIME_ZONE": "Время в UTC"
+        },
+        "FILTERS": {
+            "TITLE": "Фильтры",
+            "RESET": "Сбросить дополнительные"
         },
         "ACCOUNT": "Аккаунт",
         "TELEGRAM_ACCOUNT": "Telegram · {{id}}",

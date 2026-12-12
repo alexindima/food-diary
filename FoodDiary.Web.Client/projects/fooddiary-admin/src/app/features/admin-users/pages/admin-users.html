@@ -1,98 +1,71 @@
-<!-- eslint-disable @angular-eslint/template/prefer-static-string-properties -- Bind control IDs to avoid duplicate host IDs and preserve label associations. -->
 <header class="admin-page-header">
     <div>
         <h1 class="fd-page-title">{{ 'ADMIN_NAV.ACCOUNTS' | translate }}</h1>
         <p class="fd-page-subtitle">{{ 'ADMIN_SUBTITLE.ACCOUNTS' | translate }}</p>
     </div>
-    <div class="fd-row fd-wrap fd-gap-sm">
+    <div class="fd-row fd-wrap fd-gap-sm fd-align-center">
         <fd-ui-button type="button" (click)="openCreate()">{{ 'ADMIN_USER.LIST.CREATE' | translate }}</fd-ui-button>
-        <fd-ui-button type="button" variant="secondary" (click)="openColumns()">{{ 'COMMON.TABLE_COLUMNS.OPEN' | translate }}</fd-ui-button>
+        <fd-ui-button
+            type="button"
+            appearance="toolbar"
+            variant="secondary"
+            icon="settings"
+            [ariaLabel]="'COMMON.TABLE_COLUMNS.OPEN' | translate"
+            [attr.title]="'COMMON.TABLE_COLUMNS.OPEN' | translate"
+            (click)="openColumns()"
+        />
     </div>
 </header>
 <div class="admin-users fd-grid fd-gap-md">
-    @let applied = filters();
     <fd-ui-card class="admin-users__filters" density="compact">
-        <div class="fd-grid fd-gap-md">
-            <div class="admin-users__filter-row">
-                <div class="admin-users__filter-pair">
-                    <fd-ui-input
-                        [label]="'ADMIN_USER.LIST.SEARCH' | translate"
-                        [placeholder]="'ADMIN_USER.LIST.SEARCH_PLACEHOLDER' | translate"
-                        [value]="draftSearch()"
-                        (valueChange)="changeTextFilter('search', $event)"
-                    />
-                    <fd-ui-select
-                        [id]="'admin-users-status'"
-                        [label]="'ADMIN_USER.LIST.STATUS' | translate"
-                        [options]="[
-                            { value: 'active', label: ('ADMIN_USER.LIST.ACTIVE' | translate) },
-                            { value: 'inactive', label: ('ADMIN_USER.LIST.INACTIVE' | translate) },
-                            { value: 'deleted', label: ('ADMIN_USER.LIST.DELETED' | translate) },
-                        ]"
-                        [value]="applied.status"
-                        (valueChange)="changeFilter({ status: $event ?? 'active' })"
-                    />
-                </div>
-                <div class="admin-users__filter-pair">
-                    <fd-ui-input
-                        [label]="'ADMIN_USER.ROLES' | translate"
-                        [value]="draftRole()"
-                        (valueChange)="changeTextFilter('role', $event)"
-                    />
-                    <fd-ui-select
-                        [id]="'admin-users-email-confirmed'"
-                        [label]="'ADMIN_USER.CONFIRMED' | translate"
-                        [value]="applied.emailConfirmed"
-                        [options]="[
-                            { value: '', label: ('ADMIN_COMMON.ALL' | translate) },
-                            { value: 'true', label: ('ADMIN_USER.YES' | translate) },
-                            { value: 'false', label: ('ADMIN_USER.NO' | translate) },
-                        ]"
-                        (valueChange)="changeFilter({ emailConfirmed: $event || null })"
-                    />
-                </div>
-            </div>
-            <div class="admin-users__filter-row">
-                <fd-admin-period
-                    label="ADMIN_USER.REGISTRATION_PERIOD"
-                    [inline]="true"
-                    [autoApply]="true"
-                    [period]="period()"
-                    [periodFrom]="from()"
-                    [periodTo]="to()"
-                />
-                <div class="admin-users__filter-pair">
-                    <fd-ui-date-input
-                        [id]="'admin-users-last-active-from'"
-                        [clearAriaLabel]="`${('COMMON.CLEAR' | translate)}: ${('ADMIN_USER.ACTIVE_FROM' | translate)}`"
-                        [label]="'ADMIN_USER.ACTIVE_FROM' | translate"
-                        [max]="applied.lastActiveTo || undefined"
-                        [value]="applied.lastActiveFrom"
-                        (valueChange)="changeActivityDate('lastActiveFrom', $event)"
-                    />
-                    <fd-ui-date-input
-                        [id]="'admin-users-last-active-to'"
-                        [clearAriaLabel]="`${('COMMON.CLEAR' | translate)}: ${('ADMIN_USER.ACTIVE_TO' | translate)}`"
-                        [label]="'ADMIN_USER.ACTIVE_TO' | translate"
-                        [min]="applied.lastActiveFrom || undefined"
-                        [value]="applied.lastActiveTo"
-                        (valueChange)="changeActivityDate('lastActiveTo', $event)"
-                    />
-                </div>
-            </div>
-            <div class="admin-users__filter-options fd-row fd-wrap fd-gap-md">
-                <fd-ui-checkbox
-                    [label]="'ADMIN_USER.FEEDBACK_CANDIDATES_ONLY' | translate"
-                    [checked]="applied.feedbackCandidatesOnly"
-                    (checkedChange)="changeFilter({ feedbackCandidatesOnly: $event ? 'true' : null })"
-                />
-                <fd-ui-checkbox
-                    [label]="'ADMIN_USER.EXPIRED_TRIAL_WITHOUT_SUBSCRIPTION_ONLY' | translate"
-                    [checked]="applied.expiredTrialWithoutSubscriptionOnly"
-                    (checkedChange)="changeFilter({ expiredTrialWithoutSubscriptionOnly: $event ? 'true' : null })"
-                />
-            </div>
+        <div class="admin-users__toolbar">
+            <fd-ui-input
+                prefixIcon="search"
+                [label]="'ADMIN_USER.LIST.SEARCH' | translate"
+                [placeholder]="'ADMIN_USER.LIST.SEARCH_PLACEHOLDER' | translate"
+                [value]="draftSearch()"
+                (valueChange)="changeTextFilter($event)"
+            />
+            <fd-admin-period
+                label="ADMIN_USER.REGISTRATION_PERIOD"
+                [inline]="true"
+                [autoApply]="true"
+                [showUtcHint]="false"
+                [period]="period()"
+                [periodFrom]="from()"
+                [periodTo]="to()"
+            />
+            <fd-ui-button type="button" variant="secondary" [ariaLabel]="'ADMIN_USER.FILTERS.TITLE' | translate" (click)="openFilters()">
+                <span class="admin-users__filter-button">
+                    <fd-ui-icon name="tune" size="sm" />
+                    <span>{{ 'ADMIN_USER.FILTERS.TITLE' | translate }}</span>
+                </span>
+            </fd-ui-button>
         </div>
+        @if (activeChips().length > 0) {
+            <div class="admin-users__chips fd-row fd-wrap fd-gap-xs fd-align-center">
+                @for (chip of activeChips(); track chip.field) {
+                    @let label = chip.label | translate;
+                    @let title = chip.value ? `${label} · ${chip.value}` : label;
+                    <fd-ui-button
+                        type="button"
+                        appearance="filter-chip"
+                        variant="secondary"
+                        fill="outline"
+                        size="xs"
+                        [ariaLabel]="'COMMON.REMOVE_FILTER' | translate: { filter: title }"
+                        (click)="removeFilter(chip.field)"
+                    >
+                        <span class="admin-users__chip-label">{{ title }} <fd-ui-icon name="close" size="sm" /></span>
+                    </fd-ui-button>
+                }
+                @if (activeChips().length > 1) {
+                    <fd-ui-button type="button" variant="secondary" fill="text" size="sm" (click)="clearAdvancedFilters()">
+                        {{ 'ADMIN_USER.FILTERS.RESET' | translate }}
+                    </fd-ui-button>
+                }
+            </div>
+        }
     </fd-ui-card>
 
     @if (loadFailed()) {
@@ -105,11 +78,12 @@
             [attr.inert]="isLoading() ? '' : null"
             [users]="users()"
             [totalItems]="totalItems()"
-            [page]="applied.page"
+            [page]="filters().page"
             [pageSize]="limit"
             [totalPages]="totalPages()"
             [columns]="tablePreferences.columns()"
             [sort]="selectedSort()"
+            [statusLabel]="statusLabel()"
             (sortSelected)="selectSortAsync($event)"
             (details)="openDetails($event)"
             (pageChange)="goToPage($event)"

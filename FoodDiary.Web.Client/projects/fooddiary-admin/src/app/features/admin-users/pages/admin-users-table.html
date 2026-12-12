@@ -1,4 +1,12 @@
-<div class="summary fd-ui-action-text">{{ 'ADMIN_USER.LIST.TOTAL' | translate: { count: totalItems() } }}</div>
+<div class="users-table__summary fd-row fd-wrap fd-gap-xs fd-align-center fd-justify-between">
+    <div class="fd-row fd-wrap fd-align-center fd-gap-sm">
+        <span class="summary fd-ui-action-text">{{ 'ADMIN_USER.LIST.TOTAL' | translate: { count: totalItems() } }}</span>
+        @if (statusLabel(); as label) {
+            <span class="fd-ui-body-xs fd-ui-text-muted">{{ label | translate }}</span>
+        }
+    </div>
+    <span class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_USER.LIST.TIME_ZONE' | translate }}</span>
+</div>
 
 <div class="users-table-scroll" role="region" tabindex="0" [attr.aria-label]="'ADMIN_USER.LIST.TABLE' | translate">
     <table class="users-table" [attr.aria-label]="'ADMIN_USER.LIST.TABLE' | translate">

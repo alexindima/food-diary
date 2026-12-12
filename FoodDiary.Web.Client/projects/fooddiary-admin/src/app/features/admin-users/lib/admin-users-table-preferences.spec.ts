@@ -44,7 +44,7 @@ it('reads the original Accounts storage key and keeps Login Activity settings se
     const saved = {
         columns: [
             { id: 'lastActive', visible: true },
-            { id: 'username', visible: false },
+            { id: 'roles', visible: false },
         ],
         sort: 'last-active-asc',
     };
@@ -65,7 +65,7 @@ describe('Admin Accounts table preferences', () => {
         const columns = [
             { id: 'registered', visible: true },
             { id: 'account', visible: true },
-            { id: 'username', visible: false },
+            { id: 'roles', visible: false },
         ] as const;
         preferences.saveColumns(columns);
         preferences.saveSort('last-active-desc');
@@ -95,6 +95,7 @@ describe('Admin Accounts table preferences', () => {
                     { id: 'roles', visible: 'false' },
                     { id: 'retired', visible: true },
                     { id: 'confirmed', visible: true },
+                    { id: 'username', visible: true },
                     { id: 'registered', visible: false },
                     { id: 'registered', visible: true },
                     { id: 'account', visible: false },

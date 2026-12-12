@@ -1452,6 +1452,13 @@
     "ADMIN_USER": {
         "PREMIUM": {
             "TITLE": "Premium access",
+            "BADGES": {
+                "PREMIUM": "Premium",
+                "TRIAL": "Trial",
+                "EXPIRED": "Trial ended",
+                "NONE": "No premium",
+                "UNTIL": "Until {{date}}"
+            },
             "ACCESS": "Current access",
             "NO_ACCESS": "No active access",
             "SUBSCRIPTION": "Subscription",
@@ -1487,7 +1494,13 @@
             "USERNAME": "Username",
             "ROLES": "Roles",
             "EMPTY": "No users found.",
-            "LAST_LOGIN": "Last sign-in"
+            "LAST_LOGIN": "Last sign-in",
+            "NO_EMAIL": "No email address",
+            "TIME_ZONE": "Times in UTC"
+        },
+        "FILTERS": {
+            "TITLE": "Filters",
+            "RESET": "Clear advanced filters"
         },
         "ACCOUNT": "Account",
         "TELEGRAM_ACCOUNT": "Telegram · {{id}}",

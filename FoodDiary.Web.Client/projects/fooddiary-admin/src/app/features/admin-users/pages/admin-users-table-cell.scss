@@ -1,15 +1,66 @@
-.account-email {
-    display: inline-flex;
-    align-items: center;
+.account-cell {
+    display: grid;
+    min-width: 15rem;
+    grid-template-columns: var(--fd-size-icon-sm) minmax(0, 1fr);
+    align-items: start;
     gap: var(--fd-space-xs);
-    white-space: nowrap;
 }
 
-.account-email__status {
-    flex: 0 0 var(--fd-size-icon-sm);
+.account-cell__marker {
+    align-self: start;
+    margin-block-start: var(--fd-space-micro);
+    color: var(--fd-color-text-muted);
+}
+
+.account-cell__marker--confirmed {
+    color: var(--fd-color-success);
+}
+
+.account-cell__marker--unconfirmed {
     color: var(--fd-color-danger);
 }
 
-.account-email__status--confirmed {
-    color: var(--fd-color-success);
+.account-cell__identity,
+.premium-cell,
+.timestamp {
+    display: grid;
+    justify-items: start;
+}
+
+.account-cell__name {
+    font-weight: var(--fd-font-weight-semibold);
+}
+
+.account-cell__contact {
+    overflow-wrap: anywhere;
+}
+
+.cell-note,
+.account-cell__contact--secondary {
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-body-xs-size);
+}
+
+.timestamp {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.premium-cell {
+    gap: var(--fd-space-xxs);
+}
+
+.premium-cell__badge {
+    color: var(--fd-color-text);
+}
+
+.premium-cell__badge--trial {
+    border-color: var(--fd-color-border-status-info);
+    background: var(--fd-bg-status-info);
+}
+
+.role-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fd-space-xxs);
 }

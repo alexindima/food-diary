@@ -15,7 +15,9 @@
         }
     }
 </div>
-<p class="admin-period-hint fd-ui-body-xs">{{ 'ADMIN_COMMON.UTC' | translate }}</p>
+@if (showUtcHint()) {
+    <p class="admin-period-hint fd-ui-body-xs">{{ 'ADMIN_COMMON.UTC' | translate }}</p>
+}
 @if (invalid()) {
     <p class="admin-period-hint" role="alert">{{ 'ADMIN_COMMON.INVALID_PERIOD' | translate }}</p>
 }

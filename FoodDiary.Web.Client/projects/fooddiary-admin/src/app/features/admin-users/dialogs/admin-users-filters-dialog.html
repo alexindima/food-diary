@@ -1,0 +1,72 @@
+<fd-ui-dialog [title]="'ADMIN_USER.FILTERS.TITLE' | translate">
+    @let values = draft();
+    <div class="fd-grid fd-gap-md">
+        <div class="filter-pair">
+            <fd-ui-select
+                [label]="'ADMIN_USER.LIST.STATUS' | translate"
+                [value]="values.status"
+                [options]="[
+                    { value: 'active', label: (statusLabels.active | translate) },
+                    { value: 'inactive', label: (statusLabels.inactive | translate) },
+                    { value: 'deleted', label: (statusLabels.deleted | translate) },
+                ]"
+                (valueChange)="setStatus($event)"
+            />
+            <fd-ui-select
+                [label]="'ADMIN_USER.CONFIRMED' | translate"
+                [value]="values.emailConfirmed"
+                [options]="[
+                    { value: '', label: ('ADMIN_COMMON.ALL' | translate) },
+                    { value: 'true', label: ('ADMIN_USER.YES' | translate) },
+                    { value: 'false', label: ('ADMIN_USER.NO' | translate) },
+                ]"
+                (valueChange)="update({ emailConfirmed: $event ?? '' })"
+            />
+        </div>
+        <fd-ui-input [label]="'ADMIN_USER.ROLES' | translate" [value]="values.role" (valueChange)="setRole($event)" />
+        <div class="filter-pair">
+            <fd-ui-date-input
+                [clearAriaLabel]="`${('COMMON.CLEAR' | translate)} ${('ADMIN_USER.ACTIVE_FROM' | translate)}`"
+                [label]="'ADMIN_USER.ACTIVE_FROM' | translate"
+                [value]="values.lastActiveFrom"
+                (valueChange)="setActivityDate('lastActiveFrom', $event)"
+            />
+            <fd-ui-date-input
+                [clearAriaLabel]="`${('COMMON.CLEAR' | translate)} ${('ADMIN_USER.ACTIVE_TO' | translate)}`"
+                [label]="'ADMIN_USER.ACTIVE_TO' | translate"
+                [value]="values.lastActiveTo"
+                (valueChange)="setActivityDate('lastActiveTo', $event)"
+            />
+        </div>
+        @if (invalidRange()) {
+            <p class="filter-error fd-ui-body-xs" role="alert">{{ 'ADMIN_COMMON.INVALID_PERIOD' | translate }}</p>
+        } @else {
+            <span class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_COMMON.UTC' | translate }}</span>
+        }
+        <fd-ui-checkbox
+            [label]="'ADMIN_USER.FEEDBACK_CANDIDATES_ONLY' | translate"
+            [checked]="values.feedbackCandidatesOnly"
+            (checkedChange)="update({ feedbackCandidatesOnly: $event })"
+        />
+        <fd-ui-checkbox
+            [label]="'ADMIN_USER.EXPIRED_TRIAL_WITHOUT_SUBSCRIPTION_ONLY' | translate"
+            [checked]="values.expiredTrialWithoutSubscriptionOnly"
+            (checkedChange)="update({ expiredTrialWithoutSubscriptionOnly: $event })"
+        />
+    </div>
+    <div fdUiDialogFooter class="fd-row fd-wrap fd-gap-sm fd-justify-between">
+        <fd-ui-button type="button" variant="secondary" fill="text" (click)="reset()">
+            {{ 'ADMIN_USER.FILTERS.RESET' | translate }}
+        </fd-ui-button>
+        <div class="fd-row fd-wrap fd-gap-sm">
+            <fd-ui-button type="button" variant="secondary" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</fd-ui-button>
+            <fd-ui-button
+                type="button"
+                [disabled]="invalidRange()"
+                [disabledReason]="invalidRange() ? ('ADMIN_COMMON.INVALID_PERIOD' | translate) : null"
+                (click)="apply()"
+                >{{ 'ADMIN_COMMON.APPLY' | translate }}</fd-ui-button
+            >
+        </div>
+    </div>
+</fd-ui-dialog>

@@ -1,33 +1,38 @@
 import type { AdminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import type { AdminUserPremiumAccess } from '../models/admin-user.models';
 
-export type AdminPremiumLabel = { key: string; date?: AdminUtcInstant };
+export type AdminPremiumState = 'premium' | 'trial' | 'expired' | 'none';
+export type AdminPremiumLabel = { state: AdminPremiumState; key: string; date?: AdminUtcInstant };
 
 export function summarizeAdminPremiumAccess(access: AdminUserPremiumAccess): AdminPremiumLabel {
     if (access.hasSubscriptionAccess) {
         return access.subscriptionPeriodEndsAtUtc === null
-            ? { key: 'ADMIN_USER.PREMIUM.SUBSCRIPTION' }
-            : { key: 'ADMIN_USER.PREMIUM.SUBSCRIPTION_UNTIL', date: access.subscriptionPeriodEndsAtUtc };
+            ? { state: 'premium', key: 'ADMIN_USER.PREMIUM.SUBSCRIPTION' }
+            : { state: 'premium', key: 'ADMIN_USER.PREMIUM.SUBSCRIPTION_UNTIL', date: access.subscriptionPeriodEndsAtUtc };
     }
     if (access.hasManualAccess && access.manualGrantEndsAtUtc !== null) {
-        return { key: 'ADMIN_USER.PREMIUM.MANUAL_UNTIL', date: access.manualGrantEndsAtUtc };
+        return { state: 'premium', key: 'ADMIN_USER.PREMIUM.MANUAL_UNTIL', date: access.manualGrantEndsAtUtc };
     }
     if (access.hasRoleAccess) {
         return access.roleEndsAtUtc === null
-            ? { key: 'ADMIN_USER.PREMIUM.ROLE_PERMANENT' }
-            : { key: 'ADMIN_USER.PREMIUM.ROLE_UNTIL', date: access.roleEndsAtUtc };
+            ? { state: 'premium', key: 'ADMIN_USER.PREMIUM.ROLE_PERMANENT' }
+            : { state: 'premium', key: 'ADMIN_USER.PREMIUM.ROLE_UNTIL', date: access.roleEndsAtUtc };
     }
     return summarizeAdminTrial(access);
 }
 
 function summarizeAdminTrial(access: AdminUserPremiumAccess): AdminPremiumLabel {
-    if (access.hasTrialAccess && access.trialEndsAtUtc !== null) {
-        return { key: 'ADMIN_USER.PREMIUM.TRIAL_UNTIL', date: access.trialEndsAtUtc };
+    if (access.hasTrialAccess) {
+        return access.trialEndsAtUtc === null
+            ? { state: 'trial', key: 'ADMIN_USER.PREMIUM.TRIAL_ACTIVE' }
+            : { state: 'trial', key: 'ADMIN_USER.PREMIUM.TRIAL_UNTIL', date: access.trialEndsAtUtc };
     }
-    if (access.hasTrialEnded && access.trialEndsAtUtc !== null) {
-        return { key: 'ADMIN_USER.PREMIUM.TRIAL_ENDED_ON', date: access.trialEndsAtUtc };
+    if (access.hasTrialEnded) {
+        return access.trialEndsAtUtc === null
+            ? { state: 'expired', key: 'ADMIN_USER.PREMIUM.TRIAL_ENDED' }
+            : { state: 'expired', key: 'ADMIN_USER.PREMIUM.TRIAL_ENDED_ON', date: access.trialEndsAtUtc };
     }
-    return { key: 'ADMIN_USER.PREMIUM.NO_ACCESS' };
+    return { state: 'none', key: 'ADMIN_USER.PREMIUM.NO_ACCESS' };
 }
 
 export function adminTrialStatus(access: AdminUserPremiumAccess): string {

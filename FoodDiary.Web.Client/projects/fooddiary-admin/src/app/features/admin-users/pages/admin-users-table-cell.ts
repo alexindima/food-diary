@@ -1,23 +1,35 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiIconComponent, FdUiStatusBadgeComponent, type FdUiStatusBadgeTone } from 'fd-ui-kit';
 
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import type { AdminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
-import { type AdminPremiumLabel, summarizeAdminPremiumAccess } from '../lib/admin-user-premium-access';
+import { type AdminPremiumLabel, type AdminPremiumState, summarizeAdminPremiumAccess } from '../lib/admin-user-premium-access';
 import type { AdminUser } from '../models/admin-user.models';
 import type { AdminUsersColumnId } from '../models/admin-users-table.models';
 
+const ACCOUNT_MARKERS = {
+    confirmed: { icon: 'check', label: 'ADMIN_USER.CONFIRMED' },
+    unconfirmed: { icon: 'close', label: 'ADMIN_USER.UNCONFIRMED' },
+    noEmail: { icon: 'remove', label: 'ADMIN_USER.LIST.NO_EMAIL' },
+};
+const PREMIUM_BADGES: Record<AdminPremiumState, { label: string; tone: FdUiStatusBadgeTone }> = {
+    premium: { label: 'ADMIN_USER.PREMIUM.BADGES.PREMIUM', tone: 'success' },
+    trial: { label: 'ADMIN_USER.PREMIUM.BADGES.TRIAL', tone: 'muted' },
+    expired: { label: 'ADMIN_USER.PREMIUM.BADGES.EXPIRED', tone: 'warning' },
+    none: { label: 'ADMIN_USER.PREMIUM.BADGES.NONE', tone: 'muted' },
+};
+
 type Cell =
-    | { text: string }
-    | { key: string; params?: { id: number } }
-    | { email: string; confirmed: boolean }
+    | { key: string }
+    | { account: { name: string | null; email: string | null; telegramId: number | null; status: keyof typeof ACCOUNT_MARKERS } }
+    | { roles: string[] }
     | { instant: AdminUtcInstant }
-    | { premium: AdminPremiumLabel };
+    | { premium: AdminPremiumLabel | null };
 
 @Component({
     selector: 'td[fdAdminUsersColumn]',
-    imports: [AdminUtcDateTimePipe, FdUiIconComponent, TranslatePipe],
+    imports: [AdminUtcDateTimePipe, FdUiIconComponent, FdUiStatusBadgeComponent, TranslatePipe],
     templateUrl: './admin-users-table-cell.html',
     styleUrl: './admin-users-table-cell.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,6 +37,8 @@ type Cell =
 export class AdminUsersTableCellComponent {
     public readonly column = input.required<AdminUsersColumnId>({ alias: 'fdAdminUsersColumn' });
     public readonly user = input.required<AdminUser>();
+    protected readonly accountMarkers = ACCOUNT_MARKERS;
+    protected readonly premiumBadges = PREMIUM_BADGES;
 
     protected readonly cell = computed((): Cell => {
         const user = this.user();
@@ -32,14 +46,12 @@ export class AdminUsersTableCellComponent {
             case 'account': {
                 return accountCell(user);
             }
-            case 'username': {
-                return textCell(user.username);
-            }
             case 'roles': {
-                return textCell(user.roles.join(', '));
+                return { roles: user.roles };
             }
             case 'premium': {
-                return premiumCell(user.premiumAccess);
+                const access = user.premiumAccess;
+                return { premium: access === null || access === undefined ? null : summarizeAdminPremiumAccess(access) };
             }
             case 'lastLogin': {
                 return utcCell(user.lastLoginAtUtc);
@@ -54,25 +66,17 @@ export class AdminUsersTableCellComponent {
     });
 }
 
-function premiumCell(access: AdminUser['premiumAccess']): Cell {
-    return access === null || access === undefined ? { text: '—' } : { premium: summarizeAdminPremiumAccess(access) };
-}
-
 function accountCell(user: AdminUser): Cell {
     const email = user.email ?? '';
-    if (email.length > 0) {
-        return { email, confirmed: user.isEmailConfirmed };
-    }
-    const telegramId = user.telegramUserId ?? 0;
-    if (telegramId !== 0) {
-        return { key: 'ADMIN_USER.TELEGRAM_ACCOUNT', params: { id: telegramId } };
-    }
-    return { text: '—' };
-}
-
-function textCell(value: string | null | undefined): Cell {
-    const text = value ?? '';
-    return { text: text.length > 0 ? text : '-' };
+    const name = user.username?.trim() ?? '';
+    return {
+        account: {
+            name: name === '' ? null : name,
+            email: email === '' ? null : email,
+            telegramId: user.telegramUserId ?? null,
+            status: email === '' ? 'noEmail' : user.isEmailConfirmed ? 'confirmed' : 'unconfirmed',
+        },
+    };
 }
 
 function utcCell(instant: AdminUtcInstant | null | undefined): Cell {
