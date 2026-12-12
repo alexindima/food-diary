@@ -68,17 +68,17 @@
                     <div class="fd-ui-time-input__column">
                         <div class="fd-ui-time-input__column-title">{{ hoursLabel() }}</div>
                         <div class="fd-ui-time-input__options" role="group" [attr.aria-label]="hoursLabel()">
-                            @for (hour of hours; track hour) {
+                            @for (hour of hours; track hour.value) {
                                 <button
                                     #hourOption
                                     type="button"
                                     class="fd-ui-time-input__option"
-                                    [class.fd-ui-time-input__option--selected]="selectedHour() === hour"
-                                    [attr.aria-pressed]="selectedHour() === hour"
-                                    [attr.cdkFocusInitial]="selectedHour() === hour ? '' : null"
-                                    (click)="selectHour(hour)"
+                                    [class.fd-ui-time-input__option--selected]="selectedHour() === hour.value"
+                                    [attr.aria-pressed]="selectedHour() === hour.value"
+                                    [attr.cdkFocusInitial]="selectedHour() === hour.value ? '' : null"
+                                    (click)="selectHour(hour.value)"
                                 >
-                                    {{ formatPart(hour) }}
+                                    {{ hour.label }}
                                 </button>
                             }
                         </div>
@@ -86,16 +86,16 @@
                     <div class="fd-ui-time-input__column">
                         <div class="fd-ui-time-input__column-title">{{ minutesLabel() }}</div>
                         <div class="fd-ui-time-input__options" role="group" [attr.aria-label]="minutesLabel()">
-                            @for (minute of minutes; track minute) {
+                            @for (minute of minutes; track minute.value) {
                                 <button
                                     #minuteOption
                                     type="button"
                                     class="fd-ui-time-input__option"
-                                    [class.fd-ui-time-input__option--selected]="selectedMinute() === minute"
-                                    [attr.aria-pressed]="selectedMinute() === minute"
-                                    (click)="selectMinute(minute)"
+                                    [class.fd-ui-time-input__option--selected]="selectedMinute() === minute.value"
+                                    [attr.aria-pressed]="selectedMinute() === minute.value"
+                                    (click)="selectMinute(minute.value)"
                                 >
-                                    {{ formatPart(minute) }}
+                                    {{ minute.label }}
                                 </button>
                             }
                         </div>

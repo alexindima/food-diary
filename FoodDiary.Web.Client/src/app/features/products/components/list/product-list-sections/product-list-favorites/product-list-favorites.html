@@ -10,10 +10,11 @@
     (loadMore)="loadMore.emit()"
 >
     <div class="product-list__favorites-grid fd-grid fd-gap-page-card">
-        @for (favorite of favorites(); track favorite.id) {
+        @for (item of cards(); track item.favorite.id) {
+            @let favorite = item.favorite;
             <div class="product-list__favorite-card fd-stack">
                 <fd-product-card
-                    [product]="toProductCardItem(favorite)"
+                    [product]="item.card"
                     [imageUrl]="favorite.imageUrl"
                     [favoriteLoading]="favoriteLoadingIds().has(favorite.productId)"
                     [showOwnership]="false"

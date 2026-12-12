@@ -169,10 +169,15 @@ export class UserManageComparisonWidgetsComponent {
         this.measurements.setSystem(value === 'imperial' ? 'imperial' : 'metric');
     }
 
-    protected hasHeightError(field: HeightField): boolean {
-        const invalidDrafts = this.invalidHeightDrafts();
-        return invalidDrafts.length > 0 ? invalidDrafts.includes(field) : this.userForm().heightCm().invalid();
-    }
+    protected readonly heightErrors = computed(() => {
+        const drafts = this.invalidHeightDrafts();
+        const invalid = drafts.length === 0 && this.userForm().heightCm().invalid();
+        return {
+            metric: invalid || drafts.includes('metric'),
+            feet: invalid || drafts.includes('feet'),
+            inches: invalid || drafts.includes('inches'),
+        };
+    });
 
     protected onHeightDraftInvalidChange(field: HeightField, invalid: boolean): void {
         this.invalidHeightDrafts.update(fields => (invalid ? [...fields, field] : fields.filter(value => value !== field)));

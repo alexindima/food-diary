@@ -96,6 +96,28 @@ describe('FastingRedesignPreviewComponent', () => {
         expect(component['recentSessions']().map(session => session.id)).toEqual(['active-session', 'completed-session']);
     });
 
+    it('updates the live history duration while keeping completed rows at their recorded duration', () => {
+        fixture.componentRef.setInput('session', createSession());
+        fixture.componentRef.setInput('history', [
+            createSession({
+                id: entityId<'fasting-session'>('completed-session'),
+                status: 'Completed',
+                startedAtUtc: utcInstant('2026-08-11T11:00:00Z'),
+                endedAtUtc: utcInstant('2026-08-11T12:00:00Z'),
+            }),
+        ]);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const durations = (): string[] =>
+            [...host.querySelectorAll('.fasting-redesign__history-duration')].map(element => element.textContent.trim());
+        expect(durations()).toEqual([`1 ${hoursLabel}`, `1 ${hoursLabel}`]);
+
+        fixture.componentRef.setInput('now', new Date('2026-08-11T17:00:00Z'));
+        fixture.detectChanges();
+
+        expect(durations()).toEqual([`2 ${hoursLabel}`, `1 ${hoursLabel}`]);
+    });
+
     it('shows no wellbeing result until the session has a check-in', () => {
         fixture.componentRef.setInput('session', createSession({ moodLevel: 5 }));
 

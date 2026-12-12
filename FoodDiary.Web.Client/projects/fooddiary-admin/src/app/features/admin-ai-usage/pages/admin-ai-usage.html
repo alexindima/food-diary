@@ -42,7 +42,7 @@
                 <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="group.title | translate">
                     <table [fdAdminDataTable]="group.table" [attr.aria-label]="group.table.title | translate">
                         <tbody>
-                            @for (row of group.table.rows(group.rows); track row.key) {
+                            @for (row of group.rows; track row.key) {
                                 <tr
                                     [fdAdminTableRow]="group.table.columns()"
                                     [cells]="{
@@ -80,7 +80,7 @@
             <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="'ADMIN_AI.USERS' | translate">
                 <table [fdAdminDataTable]="usersTable" [attr.aria-label]="usersTable.title | translate">
                     <tbody>
-                        @for (user of usersTable.rows(data.byUser); track user.id) {
+                        @for (user of data.userRows; track user.id) {
                             <tr [fdAdminTableRow]="usersTable.columns()" [cells]="{ email: emailCell, totalTokens: totalTokensCell }">
                                 <ng-template #emailCell>
                                     <td>

@@ -71,7 +71,9 @@ export class RecommendationThreadComponent {
             });
     }
 
-    protected authorName(comment: RecommendationComment): string | null {
+    protected readonly commentRows = computed(() => this.comments().map(comment => ({ ...comment, authorName: this.authorName(comment) })));
+
+    private authorName(comment: RecommendationComment): string | null {
         const name = `${comment.authorFirstName ?? ''} ${comment.authorLastName ?? ''}`.trim();
         return name.length > 0 ? name : comment.authorEmail;
     }

@@ -70,10 +70,6 @@ export class RecipeStepsListComponent {
         this.photosUploading.emit(steps.size > 0);
     }
 
-    protected isStepExpanded(index: number): boolean {
-        return this.expandedSteps().has(index);
-    }
-
     protected onToggleStepExpanded(index: number): void {
         this.stepExpandedToggle.emit(index);
     }

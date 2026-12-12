@@ -278,6 +278,7 @@ export class FastingPageComponent {
                 preset: 'detail',
                 data: {
                     historyItems: this.historyItems,
+                    now: this.now,
                     canLoadMoreHistory: this.canLoadMoreHistory,
                     isLoadingMoreHistory: this.isLoadingMoreHistory,
                     historyError: this.facade.historyError,

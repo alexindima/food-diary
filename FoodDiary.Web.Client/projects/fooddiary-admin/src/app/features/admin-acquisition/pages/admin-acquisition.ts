@@ -161,7 +161,38 @@ export class AdminAcquisitionComponent {
     });
 
     protected readonly report = computed(() => (this.reportResource.hasValue() ? this.reportResource.value() : null));
-    protected readonly summary = computed(() => this.report()?.current ?? null);
+    private readonly dateFormatter = computed(() => {
+        this.translate.currentLang();
+        return new Intl.DateTimeFormat(this.localization.getLanguage(), {
+            timeZone: 'UTC',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+        });
+    });
+    protected readonly summary = computed(() => {
+        const current = this.report()?.current;
+        if (current === undefined) {
+            return null;
+        }
+        return {
+            ...current,
+            window: this.formatWindow(current.windowHours),
+            updated: this.formatRelativeDate(current.generatedAtUtc),
+            lastEvent: this.formatRelativeDate(current.lastEventAtUtc),
+            signupRate: current.signupRatePercent.toFixed(1),
+            premiumRate: current.premiumRatePercent.toFixed(1),
+            recentEvents: current.recentEvents.map(event => ({
+                ...event,
+                dateLabel: this.formatRelativeDate(event.occurredAtUtc),
+                typeKey: this.formatEventType(event.eventType),
+                attribution: this.formatAttribution(event),
+            })),
+        };
+    });
+    protected readonly campaignRows = computed(() => this.campaignsTable.rows(this.report()?.current.topCampaigns ?? []).map(breakdownRow));
+    protected readonly channelRows = computed(() => this.channelsTable.rows(this.report()?.current.topSources ?? []).map(breakdownRow));
     // Keep the loading state while the URL switches to the corrected page.
     protected readonly isLoading = computed(
         () => this.reportResource.isLoading() || (this.reportResource.hasValue() && this.reportResource.value() === null),
@@ -181,13 +212,14 @@ export class AdminAcquisitionComponent {
         content: 'creative_a',
         term: '',
     });
+    protected readonly campaignUrl = computed(() => this.buildCampaignUrl());
     protected readonly builderValidation = computed(() => {
         const model = this.builderModel();
         const values = [model.source, model.medium, model.campaign, model.content, model.term];
         if (values.some(value => value.trim().length > this.utmMaxLength)) {
             return { key: 'ADMIN_ACQUISITION.UTM_LIMIT', max: this.utmMaxLength };
         }
-        const url = new URL(this.buildCampaignUrl());
+        const url = new URL(this.campaignUrl());
         return url.pathname.length + url.search.length > MAX_LANDING_PATH_LENGTH
             ? { key: 'ADMIN_ACQUISITION.LINK_PATH_LIMIT', max: MAX_LANDING_PATH_LENGTH }
             : null;
@@ -224,7 +256,7 @@ export class AdminAcquisitionComponent {
         });
     }
 
-    protected formatAttribution(event: MarketingAttributionRecentEvent): string {
+    private formatAttribution(event: MarketingAttributionRecentEvent): string {
         const source = event.utmSource ?? event.referrerHost ?? 'direct';
         const medium = event.utmMedium ?? (event.referrerHost === null ? 'none' : 'referral');
         const campaign = event.utmCampaign ?? 'none';
@@ -261,7 +293,7 @@ export class AdminAcquisitionComponent {
         this.eventSearch.set(value?.toString() ?? '');
     }
 
-    protected formatEventType(value: string): string {
+    private formatEventType(value: string): string {
         switch (value) {
             case 'page_landing': {
                 return 'ADMIN_ACQUISITION.EVENTS.VISIT';
@@ -278,7 +310,7 @@ export class AdminAcquisitionComponent {
         }
     }
 
-    protected formatWindow(hours: number): string {
+    private formatWindow(hours: number): string {
         if (hours <= HOURS_PER_DAY) {
             return String(this.translate.instant('ADMIN_ACQUISITION.OVERVIEW.HOURS', { count: hours }));
         }
@@ -287,34 +319,16 @@ export class AdminAcquisitionComponent {
         return String(this.translate.instant('ADMIN_ACQUISITION.OVERVIEW.DAYS', { count: days }));
     }
 
-    protected formatRate(value: number): string {
-        return value.toFixed(1);
-    }
-
-    protected campaignUrl(): string {
-        return this.buildCampaignUrl();
-    }
-
     protected updateBuilderField(field: keyof CampaignUrlBuilderModel, value: string | number | null): void {
         this.builderModel.update(model => ({ ...model, [field]: value?.toString() ?? '' }));
     }
 
-    protected formatBreakdownLabel(item: MarketingAttributionBreakdown): string {
-        return item.campaign === 'all' ? `${item.source} / ${item.medium}` : `${item.source} / ${item.medium} / ${item.campaign}`;
-    }
-
-    protected formatRelativeDate(value: string | null): string {
+    private formatRelativeDate(value: string | null): string {
         if (value === null) {
             return '-';
         }
 
-        return new Intl.DateTimeFormat(this.localization.getLanguage(), {
-            timeZone: 'UTC',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-        }).format(new Date(value));
+        return this.dateFormatter().format(new Date(value));
     }
 
     private buildCampaignUrl(): string {
@@ -353,4 +367,12 @@ export class AdminAcquisitionComponent {
     private isChannelFilter(value: string): value is AttributionChannelFilter {
         return value === 'all' || value === 'tracked' || value === 'direct';
     }
+}
+
+function breakdownRow(item: MarketingAttributionBreakdown): MarketingAttributionBreakdown & { key: string; signupRate: string } {
+    return {
+        ...item,
+        key: item.campaign === 'all' ? `${item.source} / ${item.medium}` : `${item.source} / ${item.medium} / ${item.campaign}`,
+        signupRate: item.signupRatePercent.toFixed(1),
+    };
 }

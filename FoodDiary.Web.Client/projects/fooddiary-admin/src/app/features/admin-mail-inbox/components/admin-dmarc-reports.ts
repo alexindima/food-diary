@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiDialogService } from 'fd-ui-kit';
@@ -41,6 +41,7 @@ export class AdminDmarcReportsComponent {
     public readonly data = input.required<AdminDmarcView>();
     public readonly retrying = input(false);
     public readonly retryAttachments = output();
+    protected readonly reportRows = computed(() => this.reportsTable.rows(this.data().reports));
     protected readonly reportMailbox = DMARC_MAILBOX;
     protected readonly statusLabels = {
         verified: 'ADMIN_DMARC.VERIFIED',

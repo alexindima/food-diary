@@ -33,6 +33,27 @@ export class FoodRecognitionHistoryComponent {
     protected readonly jobs = signal<FoodRecognitionJob[]>([]);
     protected readonly loaded = signal(false);
     protected readonly language = injectCurrentLanguage();
+    private readonly dateFormatter = computed(
+        () =>
+            new Intl.DateTimeFormat(this.language(), {
+                day: 'numeric',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
+            }),
+    );
+    protected readonly historyRows = computed(() =>
+        this.jobs().map(job => ({
+            job,
+            title: this.title(job),
+            fallbackTitle: this.fallbackTitle(job),
+            dateLabel: this.dateFormatter().format(new Date(job.createdOnUtc)),
+            photoCount: 1 + (job.additionalImages?.length ?? 0),
+            statusTone: this.statusTone(job),
+            completed: this.isCompleted(job),
+        })),
+    );
     protected readonly deleting = signal<string[]>([]);
     protected readonly deleteFailed = signal(false);
     protected readonly deleted = signal(false);
@@ -93,17 +114,17 @@ export class FoodRecognitionHistoryComponent {
             });
     }
 
-    protected isCompleted(job: FoodRecognitionJob): boolean {
+    private isCompleted(job: FoodRecognitionJob): boolean {
         return job.status === 'Succeeded' || job.status === 'Failed';
     }
 
-    protected title(job: FoodRecognitionJob): string | null {
+    private title(job: FoodRecognitionJob): string | null {
         const label = job.vision?.productLabel?.name;
         const items = job.vision?.items.map(item => item.nameLocal ?? item.nameEn).join(', ') ?? '';
         return label ?? (items.length > 0 ? items : null);
     }
 
-    protected fallbackTitle(job: FoodRecognitionJob): string {
+    private fallbackTitle(job: FoodRecognitionJob): string {
         if (job.status === 'Succeeded') {
             return 'AI_RECOGNITION.NAME_UNKNOWN';
         }
@@ -113,7 +134,7 @@ export class FoodRecognitionHistoryComponent {
         return 'AI_RECOGNITION.UNKNOWN_PRODUCT';
     }
 
-    protected statusTone(job: FoodRecognitionJob): FdUiStatusBadgeTone {
+    private statusTone(job: FoodRecognitionJob): FdUiStatusBadgeTone {
         if (job.status === 'Succeeded') {
             return 'success';
         }
@@ -135,20 +156,6 @@ export class FoodRecognitionHistoryComponent {
         }
         return null;
     });
-
-    protected photoCount(job: FoodRecognitionJob): number {
-        return 1 + (job.additionalImages?.length ?? 0);
-    }
-
-    protected date(value: string): string {
-        return new Intl.DateTimeFormat(this.language(), {
-            day: 'numeric',
-            month: 'short',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false,
-        }).format(new Date(value));
-    }
 
     protected remove(job: FoodRecognitionJob): void {
         if (!this.isCompleted(job) || this.loading() || this.disabled() || this.deleting().length > 0) {

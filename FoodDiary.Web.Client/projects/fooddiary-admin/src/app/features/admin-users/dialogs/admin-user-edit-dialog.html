@@ -20,7 +20,7 @@
                     <fd-ui-checkbox
                         [label]="role"
                         [id]="`admin-user-edit-role-${role}`"
-                        [checked]="hasRole(role)"
+                        [checked]="formModel().roles.includes(role)"
                         [disabled]="isSaving()"
                         (checkedChange)="toggleRole(role)"
                     />

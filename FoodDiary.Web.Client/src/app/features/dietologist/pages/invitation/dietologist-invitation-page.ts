@@ -9,7 +9,6 @@ import { catchError, filter, finalize, type Observable, of, switchMap, takeUntil
 
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
-import type { DietologistInvitationForCurrentUser } from '../../../../shared/models/dietologist.data';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { DietologistFacade } from '../../lib/dietologist.facade';
 import { formatDietologistDate } from '../../lib/dietologist-date.utils';
@@ -74,7 +73,11 @@ export class DietologistInvitationPageComponent {
         });
     }
 
-    protected describeInvitation(invitation: DietologistInvitationForCurrentUser): DietologistInvitationView {
+    protected readonly invitationDetails = computed<DietologistInvitationView | null>(() => {
+        const invitation = this.invitation();
+        if (invitation === null) {
+            return null;
+        }
         const language = this.currentLanguage();
         const displayName = [invitation.clientFirstName, invitation.clientLastName]
             .filter((value): value is string => value !== null && value.length > 0)
@@ -86,9 +89,10 @@ export class DietologistInvitationPageComponent {
                 displayName.length > 0
                     ? displayName
                     : (invitation.clientEmail ?? this.translateService.instant('ATTENTION.UNNAMED_CLIENT')),
+            email: invitation.clientEmail,
             expiresDateLabel: formatDietologistDate(invitation.expiresAtUtc, language),
         };
-    }
+    });
 
     protected accept(): void {
         const invitationId = this.invitation()?.invitationId;
@@ -190,6 +194,7 @@ export class DietologistInvitationPageComponent {
 }
 
 type DietologistInvitationView = {
+    email: string | null;
     displayName: string;
     expiresDateLabel: string;
 };

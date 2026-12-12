@@ -1,10 +1,80 @@
 import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 
 import { ESLint } from 'eslint';
 
 // Separate bundled Angular compiler instances can make instanceof-based rules
 // silently ignore parser nodes. Exercise real rules before trusting a green lint.
 const eslint = new ESLint();
+
+// Exercise the configured parser and Angular's type checker together. The same
+// spelling can refer to a method in one scope and a signal in another.
+const methodRule = 'local/no-template-method-call';
+for (const path of ['src/app/probe.html', 'projects/fd-ui-kit/src/lib/probe.html', 'projects/fooddiary-admin/src/app/probe.html']) {
+    const { rules } = await eslint.calculateConfigForFile(path);
+    assert.equal(rules[methodRule]?.[0], 2, path);
+    assert.equal(rules['@angular-eslint/template/no-call-expression']?.[0], 0, path);
+}
+
+const directory = await mkdtemp('scripts/template-method-');
+const filePath = directory + '/probe.html';
+try {
+    await writeFile(
+        directory + '/probe.ts',
+        `import { Component, computed, input, linkedSignal, model, signal, viewChild } from '@angular/core';
+import { form } from '@angular/forms/signals';
+
+class Store {
+    readonly price = signal(2);
+    calculate() { return this.price(); }
+}
+@Component({ selector: 'fd-probe', templateUrl: './probe.html' })
+export class Probe {
+    readonly store = new Store();
+    readonly count = input(1);
+    readonly quantity = model(2);
+    readonly priceSignal = computed(() => this.store.price() * this.count());
+    readonly linked = linkedSignal(() => this.count());
+    readonly nested = signal(this.linked);
+    readonly editor = viewChild('editor');
+    readonly fields = form(signal({ name: '' }));
+    readonly rows = signal([this.store]);
+    readonly callback = (value: number) => value;
+    readonly ids = new Set([1]);
+    price() { return 3; }
+    format(n: number) { return String(n); }
+    save() {}
+}`,
+    );
+    const valid = `<input #editor />
+{{ count() }} {{ quantity() }} {{ priceSignal() }} {{ store.price() }}
+{{ linked() }} {{ nested()() }} {{ editor() }} {{ fields.name().value() }}
+{{ ids.has(count()) }} {{ callback(count()) }}
+<button (click)="save(); format(price())">Save</button>
+@for (item of rows(); track item.calculate()) { {{ item.price() }} }`;
+    await writeFile(filePath, valid);
+    const methods = async html => {
+        const [result] = await eslint.lintText(html, { filePath });
+        assert.equal(result.fatalErrorCount, 0, JSON.stringify(result.messages));
+        return result.messages.filter(m => m.ruleId === methodRule).map(m => [m.line, m.column]);
+    };
+    assert.deepEqual(await methods(valid), []);
+    const edited = `{{ price() }}
+@if (store.calculate()) { {{ count() }} }
+@for (item of rows(); track item.calculate()) { {{ item.calculate() }} }
+@let label = format(price());
+<div [title]="label"></div>`;
+    assert.deepEqual(await methods(edited), [
+        [1, 4],
+        [2, 6],
+        [3, 52],
+        [4, 14],
+        [4, 21],
+    ]);
+} finally {
+    await rm(directory, { recursive: true, force: true });
+}
+
 const [script] = await eslint.lintText('try { work(); } finally { throw new Error(); }', { filePath: 'scripts/guardrail.mjs' });
 assert.ok(
     script.messages.some(message => message.ruleId === 'no-unsafe-finally'),

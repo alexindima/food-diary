@@ -231,7 +231,16 @@ export class FastingRedesignPreviewComponent {
 
     protected readonly sessionDurationView = getFastingDurationDisplay;
 
-    protected readonly historyEndedEarly = isFastingEndedEarly;
+    protected readonly recentRows = computed(() =>
+        this.recentSessions().map(session => ({
+            session,
+            duration: computed(() => this.sessionDurationView(session, session.endedAtUtc === null ? this.now() : undefined)),
+            typeLabelKey: this.historyTypeLabelKey(session),
+            protocolLabel: this.historyProtocolLabel(session),
+            statusKey: this.historyStatusKey(session),
+        })),
+    );
+    protected readonly insightRows = computed(() => this.insights().map(insight => ({ ...insight, icon: this.insightIcon(insight) })));
 
     protected historyStatusKey(session: FastingSession): string {
         return isFastingEndedEarly(session) ? 'FASTING.BADGE_ENDED_EARLY' : `FASTING.BADGE_${session.status.toUpperCase()}`;
@@ -268,7 +277,7 @@ export class FastingRedesignPreviewComponent {
         return `${session.plannedDurationHours}:${Math.max(0, HOURS_PER_DAY - session.plannedDurationHours)}`;
     }
 
-    protected insightIcon(message: FastingMessageViewModel): string {
+    private insightIcon(message: FastingMessageViewModel): string {
         switch (message.message.tone) {
             case 'positive': {
                 return 'trending_up';

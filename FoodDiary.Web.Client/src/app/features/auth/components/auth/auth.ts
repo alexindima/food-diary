@@ -125,6 +125,7 @@ export class AuthComponent {
     protected readonly loginFieldErrors = this.formManager.loginFieldErrors;
     protected readonly registerFieldErrors = this.formManager.registerFieldErrors;
     protected readonly passwordResetFieldErrors = this.formManager.passwordResetFieldErrors;
+    protected readonly isLoginSubmitDisabled = computed(() => this.isSubmitting() || this.isRestoring());
     protected readonly loginSubmitLabelKey = computed(() => (this.isSubmitting() ? 'COMMON.LOADING' : 'AUTH.LOGIN.LOGIN'));
     private stopPasswordResetCooldown: (() => void) | null = null;
     private passwordResetViewVersion = 0;
@@ -232,10 +233,6 @@ export class AuthComponent {
         } finally {
             this.isSubmitting.set(false);
         }
-    }
-
-    protected isLoginSubmitDisabled(): boolean {
-        return this.isSubmitting() || this.isRestoring();
     }
 
     protected onLoginNativeInput(): void {

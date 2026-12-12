@@ -55,6 +55,7 @@ export class FdUiWeekPickerComponent {
     protected readonly panelId = `fd-ui-week-picker-${nextId++}`;
     protected readonly displayMonth = signal<Date>(this.value());
     protected readonly currentWeek = fdUiStartOfLocalWeek(new Date());
+    protected readonly normalizedValue = computed(() => fdUiStartOfLocalWeek(this.value()));
     protected readonly rangeLabel = computed(() => this.formatRange(this.normalizedValue()));
     protected readonly isCurrentWeek = computed(() => this.isSameDay(this.normalizedValue(), this.currentWeek));
     protected readonly previousDisabled = computed(() =>
@@ -125,10 +126,6 @@ export class FdUiWeekPickerComponent {
             event.stopPropagation();
             this.close();
         }
-    }
-
-    protected normalizedValue(): Date {
-        return fdUiStartOfLocalWeek(this.value());
     }
 
     private selectWeek(date: Date): void {

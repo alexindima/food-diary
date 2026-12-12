@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { FavoritesSectionComponent } from '../../../../../../components/shared/favorites-section/favorites-section';
 import type { MealCardItem } from '../../../../../../components/shared/meal-card/meal-card';
 import { MealCardComponent } from '../../../../../../components/shared/meal-card/meal-card';
+import { injectCurrentLanguage } from '../../../../../../shared/i18n/inject-current-language';
 import type { FavoriteMeal } from '../../../../../../shared/models/meal.data';
 import type { FavoriteMealView } from '../../meal-list-lib/meal-list.types';
 
@@ -16,6 +17,7 @@ import type { FavoriteMealView } from '../../meal-list-lib/meal-list.types';
 })
 export class MealListFavoritesComponent {
     private readonly translateService = inject(TranslateService);
+    private readonly language = injectCurrentLanguage();
 
     public readonly favoriteViews = input.required<readonly FavoriteMealView[]>();
     public readonly count = input.required<number>();
@@ -29,7 +31,12 @@ export class MealListFavoritesComponent {
     public readonly favoriteRepeated = output<FavoriteMeal>();
     public readonly favoriteRemoved = output<FavoriteMeal>();
 
-    protected toMealCardItem(favoriteView: FavoriteMealView): MealCardItem {
+    protected readonly cards = computed(() => {
+        this.language();
+        return this.favoriteViews().map(view => ({ favorite: view.favorite, card: this.toMealCardItem(view) }));
+    });
+
+    private toMealCardItem(favoriteView: FavoriteMealView): MealCardItem {
         const favorite = favoriteView.favorite;
 
         return {

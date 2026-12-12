@@ -92,7 +92,7 @@
                     ><fd-ui-icon name="edit" /><span>{{ 'SHOPPING_LIST.RENAME_LIST_BUTTON' | translate }}</span></fd-ui-menu-item
                 >
                 <fd-ui-menu-item
-                    [disabled]="!canClearListCard(list)"
+                    [disabled]="list.itemsCount <= 0 || isBusy()"
                     [disabledReason]="'DISABLED_HINTS.LIST_EMPTY' | translate"
                     (itemClick)="clearListById.emit(list.id)"
                     ><fd-ui-icon name="delete_sweep" /><span>{{ 'SHOPPING_LIST.CLEAR_LIST_BUTTON' | translate }}</span></fd-ui-menu-item

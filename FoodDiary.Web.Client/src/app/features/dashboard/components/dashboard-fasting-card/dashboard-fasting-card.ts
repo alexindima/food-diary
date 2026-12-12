@@ -44,7 +44,27 @@ export class DashboardFastingCardComponent {
 
     public readonly session = input.required<FastingSession | null>();
     protected readonly timeline = computed(() => buildDashboardFastingTimeline(this.session(), this.elapsedMs()));
-    protected readonly dayTicks = computed(() => buildDashboardFastingDayTicks(this.timeline()));
+    private readonly timeFormatter = computed(
+        () => new Intl.DateTimeFormat(this.currentLanguage(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
+    );
+    private readonly dateFormatter = computed(() => new Intl.DateTimeFormat(this.currentLanguage(), { day: 'numeric', month: 'short' }));
+    protected readonly dayTicks = computed(() =>
+        buildDashboardFastingDayTicks(this.timeline()).map(tick => ({
+            position: tick.position,
+            label: this.dateFormatter().format(tick.date),
+        })),
+    );
+    protected readonly axisLabels = computed(() => {
+        const axis = this.timeline();
+        return {
+            currentTime: this.formatTime(axis.current),
+            startTime: this.formatTime(axis.start),
+            startDateLabel: this.formatDate(axis.start),
+            boundaryTime: this.formatTime(axis.boundaryDate),
+            endTime: this.formatTime(axis.end),
+            endDateLabel: this.formatDate(axis.end),
+        };
+    });
     protected readonly fastFill = computed(() =>
         this.timeline().intermittent ? Math.min(this.timeline().position, this.timeline().boundary) : this.timeline().position,
     );
@@ -87,14 +107,12 @@ export class DashboardFastingCardComponent {
         return key === 'FASTING.STAGES.STORED_ENERGY.TITLE' ? 'FASTING.REDESIGN.STORED_ENERGY_SHORT' : (key ?? 'FASTING.REDESIGN.READY');
     }
 
-    protected formatTime(date: Date | null): string {
-        return date === null
-            ? '—'
-            : new Intl.DateTimeFormat(this.currentLanguage(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date);
+    private formatTime(date: Date | null): string {
+        return date === null ? '—' : this.timeFormatter().format(date);
     }
 
-    protected formatDate(date: Date | null): string {
-        return date === null ? '' : new Intl.DateTimeFormat(this.currentLanguage(), { day: 'numeric', month: 'short' }).format(date);
+    private formatDate(date: Date | null): string {
+        return date === null ? '' : this.dateFormatter().format(date);
     }
 
     protected readonly state = computed(() =>

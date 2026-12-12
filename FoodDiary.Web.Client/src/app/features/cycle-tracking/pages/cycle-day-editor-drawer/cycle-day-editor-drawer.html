@@ -42,24 +42,24 @@
                         <div class="cycle-drawer__segments cycle-drawer__segments--three">
                             <button
                                 type="button"
-                                [class.is-active]="isBleedingSelected(null)"
-                                [attr.aria-pressed]="isBleedingSelected(null)"
+                                [class.is-active]="selectedBleeding() === null"
+                                [attr.aria-pressed]="selectedBleeding() === null"
                                 (click)="setBleeding(null)"
                             >
                                 {{ 'CYCLE_TRACKING.BLEEDING_NONE' | translate }}
                             </button>
                             <button
                                 type="button"
-                                [class.is-active]="isBleedingSelected(BLEEDING_TYPE_SPOTTING)"
-                                [attr.aria-pressed]="isBleedingSelected(BLEEDING_TYPE_SPOTTING)"
+                                [class.is-active]="selectedBleeding() === BLEEDING_TYPE_SPOTTING"
+                                [attr.aria-pressed]="selectedBleeding() === BLEEDING_TYPE_SPOTTING"
                                 (click)="setBleeding(BLEEDING_TYPE_SPOTTING)"
                             >
                                 {{ 'CYCLE_TRACKING.BLEEDING_TYPE_SPOTTING' | translate }}
                             </button>
                             <button
                                 type="button"
-                                [class.is-active]="isBleedingSelected(BLEEDING_TYPE_BLEEDING)"
-                                [attr.aria-pressed]="isBleedingSelected(BLEEDING_TYPE_BLEEDING)"
+                                [class.is-active]="selectedBleeding() === BLEEDING_TYPE_BLEEDING"
+                                [attr.aria-pressed]="selectedBleeding() === BLEEDING_TYPE_BLEEDING"
                                 (click)="setBleeding(BLEEDING_TYPE_BLEEDING)"
                             >
                                 {{ 'CYCLE_TRACKING.BLEEDING_TYPE_BLEEDING' | translate }}
@@ -123,15 +123,15 @@
                             role="group"
                             [attr.aria-label]="'CYCLE_TRACKING.SYMPTOMS_TITLE' | translate"
                         >
-                            @for (field of symptomFields; track field.key) {
+                            @for (field of symptomFields(); track field.key) {
                                 <fd-ui-button
                                     type="button"
                                     appearance="chip"
                                     size="sm"
-                                    [variant]="isSymptomSelected(field.key) ? 'primary' : 'secondary'"
-                                    [fill]="isSymptomSelected(field.key) ? 'solid' : 'outline'"
-                                    [icon]="isSymptomSelected(field.key) ? 'check' : undefined"
-                                    [ariaPressed]="isSymptomSelected(field.key)"
+                                    [variant]="field.selected ? 'primary' : 'secondary'"
+                                    [fill]="field.selected ? 'solid' : 'outline'"
+                                    [icon]="field.selected ? 'check' : undefined"
+                                    [ariaPressed]="field.selected"
                                     (click)="toggleSymptom(field.key)"
                                 >
                                     {{ field.labelKey | translate }}
@@ -143,7 +143,7 @@
                     <div class="fd-stack fd-gap-card-content">
                         @for (field of selectedSymptomFields(); track field.key) {
                             @let symptomLabel = field.labelKey | translate;
-                            @let selectedSeverity = symptomSeverity(field.key);
+                            @let selectedSeverity = field.severity;
                             <fieldset
                                 class="cycle-drawer__fieldset fd-stack fd-gap-xs"
                                 [attr.aria-label]="'CYCLE_TRACKING.SYMPTOM_INTENSITY_LABEL' | translate: { symptom: symptomLabel }"

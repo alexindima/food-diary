@@ -434,10 +434,10 @@
                                                                 'CYCLE_TRACKING.EPISODE_DATE_RANGE'
                                                                     | translate
                                                                         : {
-                                                                              start: formatEpisodeDate(episode.startDate),
-                                                                              end: episode.endDate
-                                                                                  ? formatEpisodeDate(episode.endDate)
-                                                                                  : ('CYCLE_TRACKING.EPISODE_OPEN_END' | translate),
+                                                                              start: episode.startLabel,
+                                                                              end:
+                                                                                  episode.endLabel ??
+                                                                                  ('CYCLE_TRACKING.EPISODE_OPEN_END' | translate),
                                                                           }
                                                             }}
                                                         </strong>

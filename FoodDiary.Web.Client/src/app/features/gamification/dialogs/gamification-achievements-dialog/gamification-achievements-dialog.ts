@@ -6,7 +6,7 @@ import { FdUiDialogShellComponent } from 'fd-ui-kit/dialog-shell/fd-ui-dialog-sh
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
-import { badgeIcon, badgeNameKey } from '../../lib/gamification-badge-view';
+import { buildBadgeView } from '../../lib/gamification-badge-view';
 import type { Badge } from '../../models/gamification.data';
 
 export type GamificationAchievementsDialogData = {
@@ -25,7 +25,5 @@ export class GamificationAchievementsDialogComponent {
 
     protected readonly locale = injectCurrentLanguage();
 
-    protected readonly badges = this.data.badges;
-    protected readonly badgeIcon = badgeIcon;
-    protected readonly badgeNameKey = badgeNameKey;
+    protected readonly badges = this.data.badges.map(buildBadgeView);
 }

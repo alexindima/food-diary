@@ -186,7 +186,7 @@
                         [preserveInvalidNumberDraft]="true"
                         [formField]="userForm().heightCm"
                         [label]="'USER_MANAGE.COMPARISON.HEIGHT_CM' | translate"
-                        [error]="hasHeightError('metric') ? ('USER_MANAGE.HEIGHT_INVALID' | translate) : null"
+                        [error]="heightErrors().metric ? ('USER_MANAGE.HEIGHT_INVALID' | translate) : null"
                         (nativeNumberDraftInvalidChange)="onHeightDraftInvalidChange('metric', $event)"
                         (valueChange)="onHeightChange($event)"
                     />
@@ -201,7 +201,7 @@
                             [preserveInvalidNumberDraft]="true"
                             [value]="imperialHeight().feet"
                             [label]="'USER_MANAGE.COMPARISON.HEIGHT_FT' | translate"
-                            [error]="hasHeightError('feet') ? ('USER_MANAGE.HEIGHT_INVALID' | translate) : null"
+                            [error]="heightErrors().feet ? ('USER_MANAGE.HEIGHT_INVALID' | translate) : null"
                             (nativeNumberDraftInvalidChange)="onHeightDraftInvalidChange('feet', $event)"
                             (valueChange)="onImperialHeightChange('feet', $event)"
                         />
@@ -213,7 +213,7 @@
                             [preserveInvalidNumberDraft]="true"
                             [value]="imperialHeight().inches"
                             [label]="'USER_MANAGE.COMPARISON.HEIGHT_IN' | translate"
-                            [error]="hasHeightError('inches') ? ('USER_MANAGE.HEIGHT_INVALID' | translate) : null"
+                            [error]="heightErrors().inches ? ('USER_MANAGE.HEIGHT_INVALID' | translate) : null"
                             (nativeNumberDraftInvalidChange)="onHeightDraftInvalidChange('inches', $event)"
                             (valueChange)="onImperialHeightChange('inches', $event)"
                         />

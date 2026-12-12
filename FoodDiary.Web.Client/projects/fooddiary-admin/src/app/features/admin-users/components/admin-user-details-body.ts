@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
@@ -14,7 +14,6 @@ import type { AdminUserLoginEvent, AdminUserRoleAuditEvent } from '../models/adm
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminUserDetailsBodyComponent {
-    protected readonly adminLoginLabelKey = adminLoginLabelKey;
     public readonly loginEventsLoading = input(false);
     public readonly loginEventsFailed = input(false);
     public readonly roleAuditLoading = input(false);
@@ -24,7 +23,17 @@ export class AdminUserDetailsBodyComponent {
     public readonly roleAuditEvents = input.required<AdminUserRoleAuditEvent[]>();
     public readonly loginEvents = input.required<AdminUserLoginEvent[]>();
 
-    protected describeRoleActor(event: AdminUserRoleAuditEvent): string {
+    protected readonly roleRows = computed(() => this.roleAuditEvents().map(event => ({ ...event, actor: this.describeRoleActor(event) })));
+    protected readonly loginRows = computed(() =>
+        this.loginEvents().map(event => ({
+            ...event,
+            providerKey: adminLoginLabelKey(event.authProvider, 'provider'),
+            browserKey: adminLoginLabelKey(event.browserName, 'client'),
+            operatingSystemKey: adminLoginLabelKey(event.operatingSystem, 'client'),
+            deviceKey: adminLoginLabelKey(event.deviceType, 'device'),
+        })),
+    );
+    private describeRoleActor(event: AdminUserRoleAuditEvent): string {
         if (event.actorEmail !== null && event.actorEmail !== undefined && event.actorEmail.trim().length > 0) {
             return event.actorEmail;
         }

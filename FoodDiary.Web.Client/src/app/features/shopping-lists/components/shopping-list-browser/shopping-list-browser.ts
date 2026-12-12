@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, fdUiCoerceInputTextValue, FdUiFocusWhenDirective, FdUiIconComponent, FdUiInputComponent } from 'fd-ui-kit';
 
 import type { ShoppingListId } from '../../../../shared/models/semantics/entity-id';
@@ -16,7 +16,6 @@ import { ShoppingListBrowserFacade } from '../../lib/shopping-list-browser.facad
 })
 export class ShoppingListBrowserComponent {
     protected readonly browser = inject(ShoppingListBrowserFacade);
-    private readonly translate = inject(TranslateService);
     public readonly initialPage = input<ShoppingListPage | null>(null);
     public readonly lists = input.required<readonly ShoppingListSummary[]>();
     public readonly selectedId = input<ShoppingListId | null>(null);
@@ -35,16 +34,17 @@ export class ShoppingListBrowserComponent {
         const current = new Map(this.lists().map(list => [list.id, list]));
         return this.browser.lists().map(list => {
             const latest = current.get(list.id) ?? list;
-            return { ...latest, completed: latest.itemsCount > 0 && latest.remainingCount === 0 };
+            const completed = latest.itemsCount > 0 && latest.remainingCount === 0;
+            return { ...latest, completed, statusKey: this.statusKey(completed, latest.itemsCount) };
         });
     });
     protected readonly completed = computed(() => this.matches().filter(list => list.completed));
     protected readonly visible = computed(() => this.matches().filter(list => this.query().length > 0 || !list.completed));
-    protected status(list: ShoppingListSummary): string {
-        if (list.completed === true) {
-            return this.translate.instant('SHOPPING_LIST.DONE_STATUS');
+    private statusKey(completed: boolean, itemsCount: number): string | null {
+        if (completed) {
+            return 'SHOPPING_LIST.DONE_STATUS';
         }
-        return list.itemsCount === 0 ? this.translate.instant('SHOPPING_LIST.EMPTY_LIST') : String(list.remainingCount ?? '…');
+        return itemsCount === 0 ? 'SHOPPING_LIST.EMPTY_LIST' : null;
     }
     protected onScroll(element: HTMLElement): void {
         const threshold = 80;

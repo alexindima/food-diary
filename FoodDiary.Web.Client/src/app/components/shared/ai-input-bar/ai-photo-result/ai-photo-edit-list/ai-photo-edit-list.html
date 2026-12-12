@@ -1,5 +1,5 @@
 <div class="ai-photo-result__edit-list fd-stack fd-gap-xs" cdkDropList (cdkDropListDropped)="onDrop($event)">
-    @for (item of items(); track item.id; let i = $index) {
+    @for (item of rows(); track item.id; let i = $index) {
         <div class="ai-photo-result__edit-row fd-gap-xs" cdkDrag>
             <div class="ai-photo-result__edit-handle fd-inline-center" cdkDragHandle>
                 <fd-ui-icon name="drag_indicator" />
@@ -13,7 +13,7 @@
                 type="text"
                 [id]="`${controlIdPrefix}-${item.id}-name`"
                 [value]="item.name"
-                [attr.aria-invalid]="showErrors() && itemError(item) === 'name' ? true : null"
+                [attr.aria-invalid]="item.error === 'name' ? true : null"
                 (input)="updateItem(i, 'name', nameInput.value)"
             />
             <label class="fd-visually-hidden-focusable" [for]="`${controlIdPrefix}-${item.id}-amount`">
@@ -26,7 +26,7 @@
                 step="any"
                 [id]="`${controlIdPrefix}-${item.id}-amount`"
                 [value]="item.amount"
-                [attr.aria-invalid]="showErrors() && itemError(item) === 'amount' ? true : null"
+                [attr.aria-invalid]="item.error === 'amount' ? true : null"
                 (input)="updateItem(i, 'amount', amountInput.value)"
             />
             <label class="fd-visually-hidden-focusable" [for]="`${controlIdPrefix}-${item.id}-unit`">
@@ -39,7 +39,7 @@
                 [value]="item.unit"
                 (change)="updateItem(i, 'unit', unitSelect.value)"
             >
-                @if (!hasUnitOption(item.unit)) {
+                @if (!unitValues().has(item.unit)) {
                     <option [value]="item.unit" [selected]="true">{{ item.unit }}</option>
                 }
                 @for (unit of unitOptions(); track unit.value) {
@@ -52,11 +52,11 @@
                 fill="text"
                 icon="delete"
                 [fdUiHint]="'COMMON.DELETE' | translate"
-                [ariaLabel]="removeItemAriaLabel(item)"
+                [ariaLabel]="'AI_INPUT_BAR.REMOVE_AI_ITEM' | translate: { name: item.removeName }"
                 (click)="itemRemoved.emit(i)"
             />
         </div>
-        @if (showErrors() && itemError(item) !== null) {
+        @if (item.error !== null) {
             <p role="alert" class="fd-ui-error-text fd-ui-body-sm">
                 {{ 'MEAL_MANAGE.PHOTO_AI_DIALOG.ROW_INVALID' | translate: { row: i + 1 } }}
             </p>

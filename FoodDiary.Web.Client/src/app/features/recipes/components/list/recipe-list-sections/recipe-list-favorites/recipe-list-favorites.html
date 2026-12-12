@@ -12,9 +12,10 @@
         (loadMore)="favoritesLoadMore.emit()"
     >
         <div class="recipe-list__section-grid fd-grid fd-gap-page-card fd-align-start">
-            @for (favorite of favorites(); track favorite.id) {
+            @for (item of cards(); track item.favorite.id) {
+                @let favorite = item.favorite;
                 <fd-recipe-card
-                    [recipe]="toRecipeCardItem(favorite)"
+                    [recipe]="item.card"
                     [imageUrl]="favorite.imageUrl"
                     [showOwnership]="false"
                     [favoriteLoading]="favoriteLoadingIds().has(favorite.recipeId)"

@@ -1,4 +1,4 @@
-import { inject, Service, signal } from '@angular/core';
+import { computed, inject, Service, signal } from '@angular/core';
 
 import { BrowserStorageService } from '../platform/browser-storage.service';
 
@@ -21,6 +21,8 @@ export class MeasurementSystemService {
     private readonly systemState = signal<MeasurementSystem>(this.readStoredSystem());
 
     public readonly system = this.systemState.asReadonly();
+    public readonly weightUnitKey = computed(() => (this.system() === 'imperial' ? 'GENERAL.UNITS.LB' : 'GENERAL.UNITS.KG'));
+    public readonly lengthUnitKey = computed(() => (this.system() === 'imperial' ? 'GENERAL.UNITS.IN' : 'GENERAL.UNITS.CM'));
 
     public setSystem(system: MeasurementSystem): void {
         this.systemState.set(system);
@@ -49,14 +51,6 @@ export class MeasurementSystemService {
 
     public canonicalHeight(feet: number, inches: number): number {
         return imperialHeightToCentimeters(feet, inches);
-    }
-
-    public weightUnitKey(): string {
-        return this.system() === 'imperial' ? 'GENERAL.UNITS.LB' : 'GENERAL.UNITS.KG';
-    }
-
-    public lengthUnitKey(): string {
-        return this.system() === 'imperial' ? 'GENERAL.UNITS.IN' : 'GENERAL.UNITS.CM';
     }
 
     private readStoredSystem(): MeasurementSystem {

@@ -1,5 +1,5 @@
 <div class="recent-recipes" role="list" [attr.aria-label]="'RECIPE_LIST.RECENT_RECIPES' | translate">
-    @for (item of recentRecipeItems(); track item.recipe.id) {
+    @for (item of recentCards(); track item.recipe.id) {
         <div class="recent-recipes__item" role="listitem">
             <!-- A native content button keeps the independent add action outside its click target. -->
             <button type="button" class="recent-recipes__open fd-ui-body-sm" (click)="recipeOpen.emit(item.recipe)">
@@ -12,7 +12,7 @@
                 </span>
                 <span class="recent-recipes__copy">
                     <strong [title]="item.recipe.name">{{ item.recipe.name }}</strong>
-                    @let calories = caloriesPerServing(item.recipe);
+                    @let calories = item.calories;
                     <span class="fd-ui-meta-text">{{
                         'RECIPE_LIST.RECENT_SERVING'
                             | translate: { calories: calories === null ? '—' : (calories | localizedNumber: locale() : 0 : 0) }

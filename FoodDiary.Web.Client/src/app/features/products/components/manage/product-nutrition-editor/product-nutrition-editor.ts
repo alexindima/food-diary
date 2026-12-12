@@ -87,7 +87,8 @@ export class ProductNutritionEditorComponent {
 
     public readonly openAiRecognition = output();
 
-    protected caloriesError(): string | null {
+    protected readonly caloriesError = computed(() => {
+        this.language();
         const fieldError = this.nutritionFieldErrors().calories;
         if (fieldError !== null && fieldError !== undefined) {
             return null;
@@ -97,7 +98,7 @@ export class ProductNutritionEditorComponent {
         return (control.touched || control.dirty) && control.value === null
             ? this.translateService.instant('PRODUCT_MANAGE.NUTRITION_ERRORS.CALORIES_REQUIRED')
             : null;
-    }
+    });
 
     private buildNutritionModeOptions(): Array<FdUiSegmentedToggleOption<NutritionMode>> {
         const baseUnit = this.form().baseUnit().value();

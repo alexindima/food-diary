@@ -48,18 +48,6 @@ export class FdUiToastHostComponent {
         return Array.from(grouped.values());
     });
 
-    protected trackViewport(_index: number, viewport: FdUiToastViewport): string {
-        return viewport.key;
-    }
-
-    protected trackToast(_index: number, toast: FdUiToastInstance): string {
-        return toast.id;
-    }
-
-    protected actionRole(toast: FdUiToastInstance): 'alert' | 'status' {
-        return toast.politeness === 'assertive' || toast.appearance === 'negative' ? 'alert' : 'status';
-    }
-
     protected dismiss(id: string): void {
         this.toastService.dismiss(id);
     }

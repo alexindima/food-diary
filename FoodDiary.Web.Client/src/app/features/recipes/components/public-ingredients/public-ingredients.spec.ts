@@ -38,7 +38,7 @@ describe('public ingredient quantities', () => {
         const increase = element.querySelector<HTMLButtonElement>('[aria-label="PUBLIC_RECIPES.MORE"]');
         increase?.click();
         fixture.detectChanges();
-        expect(element.textContent).toContain('150');
+        expect(element.querySelector('.ingredient-amount')?.textContent).toMatch(/150\s+PUBLIC_RECIPES\.GRAMS/);
         expect(element.textContent).toContain('Rice');
         expect(element.textContent).toContain('Соль');
         expect(element.textContent).toContain('to taste');

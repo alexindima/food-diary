@@ -84,7 +84,12 @@ export class AdminDashboardContentComponent {
     protected readonly registrationPoints = computed(() => this.points('registrations'));
     protected readonly aiPoints = computed(() => this.points('aiTokens'));
 
-    protected lastDate(exclusiveEnd: string): string {
+    protected readonly periodEnd = computed(() => this.lastDate(this.data().toUtc));
+    protected readonly previousPeriodEnd = computed(() => {
+        const previous = this.data().previous;
+        return previous === null ? null : this.lastDate(previous.toUtc);
+    });
+    private lastDate(exclusiveEnd: string): string {
         return new Date(Date.parse(exclusiveEnd) - DAY_MS).toISOString().slice(0, DATE_LENGTH);
     }
 

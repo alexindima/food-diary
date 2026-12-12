@@ -216,7 +216,29 @@ export class CycleTrackingPageComponent {
     protected readonly symptoms = this.facade.symptoms;
     protected readonly factors = this.facade.factors;
     protected readonly fertilitySignals = this.facade.fertilitySignals;
-    protected readonly menstrualEpisodes = this.facade.menstrualEpisodes;
+    protected readonly appLocale = computed(() => {
+        this.languageChange();
+        return resolveAppLocale(this.translateService.getCurrentLang());
+    });
+    private readonly episodeDateFormatter = computed(
+        () =>
+            new Intl.DateTimeFormat(this.appLocale(), {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                timeZone: 'UTC',
+            }),
+    );
+    protected readonly menstrualEpisodes = computed(() =>
+        this.facade.menstrualEpisodes().map(episode => ({
+            ...episode,
+            startLabel: this.episodeDateFormatter().format(new Date(episode.startDate)),
+            endLabel:
+                episode.endDate === null || episode.endDate === undefined || episode.endDate.length === 0
+                    ? null
+                    : this.episodeDateFormatter().format(new Date(episode.endDate)),
+        })),
+    );
     protected readonly fertilityConsentGranted = this.facade.fertilityConsentGranted;
     protected readonly overviewView = computed(() => buildCycleOverviewView(this.cycle(), this.appLocale(), this.localDay.today()));
     protected readonly predictionView = computed(() => buildCyclePredictionView(this.predictions(), this.appLocale()));
@@ -549,20 +571,6 @@ export class CycleTrackingPageComponent {
             details.open = true;
         }
         this.tourService.start(this.localizedTour.build(CYCLE_TRACKING_TOUR), { force });
-    }
-
-    protected formatEpisodeDate(value: string): string {
-        return new Intl.DateTimeFormat(this.appLocale(), {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-            timeZone: 'UTC',
-        }).format(new Date(value));
-    }
-
-    protected appLocale(): string {
-        this.languageChange();
-        return resolveAppLocale(this.translateService.getCurrentLang());
     }
 
     private option<T>(value: T, labelKey: string): FdUiSelectOption<T> {

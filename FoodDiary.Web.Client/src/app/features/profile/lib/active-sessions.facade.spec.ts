@@ -163,7 +163,7 @@ describe('ActiveSessionsFacade recovery', () => {
 
         facade.revoke(opaque.id);
 
-        expect(facade.isRevoking(opaque.id)).toBe(true);
+        expect(facade.revokingSessionId()).toBe(opaque.id);
         expect(facade.isRevokingOthers()).toBe(false);
         expect(facade.isBusy()).toBe(true);
         facade.revokeOthers();
@@ -181,7 +181,7 @@ describe('ActiveSessionsFacade recovery', () => {
         facade.revokeOthers();
 
         expect(facade.isRevokingOthers()).toBe(true);
-        expect(facade.isRevoking(otherSession.id)).toBe(false);
+        expect(facade.revokingSessionId()).toBeNull();
         facade.revoke(otherSession.id);
         expect(api.revoke).not.toHaveBeenCalled();
         pending.error(new Error('offline'));

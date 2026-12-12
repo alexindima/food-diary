@@ -61,6 +61,8 @@ For UI kit specific work, also apply: `projects/fd-ui-kit/AGENTS.md`.
 - Set `changeDetection: ChangeDetectionStrategy.OnPush` on components.
 - Prefer signals and `computed()`, use `set`/`update`, avoid `mutate`.
 - Use `computed()` for values derived from signals. Use a readonly field for a fixed value or a dialog's immutable input snapshot.
+- Keep application class methods out of template bindings. Use `computed()` for reactive view data and pure pipes for transformations with explicit arguments. Preserve every changing dependency, including language, form state and clocks. Avoid wrapping a method in an arrow function to bypass lint.
+- `local/no-template-method-call` resolves Angular declarations for adjacent templates. Signal reads (including inputs, models, queries and Signal Forms), event handlers and `@for` tracking expressions are valid. Keep the syntax-only `@angular-eslint/template/no-call-expression` off. Run `node scripts/verify-template-lint.mjs` when upgrading Angular or changing this check.
 - Use native Angular signals for state; do not add NgRx Store/SignalStore or another state framework without an ADR.
 - Keep root signal state limited to genuinely cross-feature app state with an explicit session/reset policy.
 - Stateful feature facades must use `@Injectable()` and an explicit route/page/dialog/component provider; do not give them a root fallback.

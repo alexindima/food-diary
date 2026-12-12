@@ -906,7 +906,7 @@ Do not use for long or interactive content. Prefer a popover or inline help for 
 
 #### `fd-ui-tabs`
 
-Named horizontal tabs. Set `ariaLabel` or `ariaLabelledBy`. In the default `mode="tabs"`, render a panel for each value with `role="tabpanel"`, `[id]="tabSet.panelId(value)"` and `[attr.aria-labelledby]="tabSet.tabId(value)"`; hide inactive panels. Use a template reference (`#tabSet`) to obtain those IDs. Give a panel `tabindex="0"` when its first meaningful content is not focusable. Left/Right, Home/End select and focus tabs; Up/Down retain browser scrolling.
+Named horizontal tabs. Set `ariaLabel` or `ariaLabelledBy`. In the default `mode="tabs"`, render a panel for each value with `role="tabpanel"`, `[id]="tabSet.panelIds().get(value)"` and `[attr.aria-labelledby]="tabSet.tabIds().get(value)"`; hide inactive panels. Use a template reference (`#tabSet`) to read these computed IDs. TypeScript callers can also use `tabId(value)` and `panelId(value)` for values outside the current tabs. Give a panel `tabindex="0"` when its first meaningful content is not focusable. Left/Right, Home/End select and focus tabs; Up/Down retain browser scrolling.
 
 Use `mode="selection"` for filters that update the same content: named groups of native pressed buttons, each in the tab order. Use `mode="navigation"` for route choices: values are Angular route links and the selected route receives `aria-current="page"`.
 

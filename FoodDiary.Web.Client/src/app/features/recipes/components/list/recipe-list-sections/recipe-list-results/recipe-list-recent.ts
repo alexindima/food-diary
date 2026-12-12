@@ -30,7 +30,10 @@ export class RecipeListRecentComponent {
         ),
     ).urls;
 
-    protected caloriesPerServing(recipe: Recipe): number | null {
-        return recipeNutrientPerServing(recipe.totalCalories, recipe.servings);
-    }
+    protected readonly recentCards = computed(() =>
+        this.recentRecipeItems().map(({ recipe }) => ({
+            recipe,
+            calories: recipeNutrientPerServing(recipe.totalCalories, recipe.servings),
+        })),
+    );
 }

@@ -19,8 +19,8 @@
                             variant="secondary"
                             fill="outline"
                             size="sm"
-                            [disabled]="extendActionsDisabled()"
-                            [disabledReason]="extendActionsDisabled() ? ('DISABLED_HINTS.FASTING_BUSY' | translate) : null"
+                            [disabled]="actionsDisabled()"
+                            [disabledReason]="actionsDisabled() ? ('DISABLED_HINTS.FASTING_BUSY' | translate) : null"
                             (click)="extendDay.emit()"
                         >
                             {{ 'FASTING.ADD_DAY' | translate }}
@@ -31,8 +31,8 @@
                             variant="secondary"
                             fill="outline"
                             size="sm"
-                            [disabled]="extendActionsDisabled()"
-                            [disabledReason]="extendActionsDisabled() ? ('DISABLED_HINTS.FASTING_BUSY' | translate) : null"
+                            [disabled]="actionsDisabled()"
+                            [disabledReason]="actionsDisabled() ? ('DISABLED_HINTS.FASTING_BUSY' | translate) : null"
                             (click)="extend36Hours.emit()"
                         >
                             {{ 'FASTING.ADD_36_HOURS' | translate }}
@@ -43,8 +43,8 @@
                             size="sm"
                             [variant]="customExtendActionState().variant"
                             [fill]="customExtendActionState().fill"
-                            [disabled]="extendActionsDisabled()"
-                            [disabledReason]="extendActionsDisabled() ? ('DISABLED_HINTS.FASTING_BUSY' | translate) : null"
+                            [disabled]="actionsDisabled()"
+                            [disabledReason]="actionsDisabled() ? ('DISABLED_HINTS.FASTING_BUSY' | translate) : null"
                             (click)="customExtendShow.emit()"
                         >
                             {{ 'FASTING.PROTOCOL_CUSTOM' | translate }}
@@ -68,10 +68,10 @@
                                 fill="outline"
                                 size="sm"
                                 [loading]="isExtending()"
-                                [disabled]="getExtendCustomDisabledReason() !== null"
+                                [disabled]="extendCustomDisabledReason() !== null"
                                 [disabledReason]="
-                                    !isExtending() && getExtendCustomDisabledReason() !== null
-                                        ? (getExtendCustomDisabledReason() | translate)
+                                    !isExtending() && extendCustomDisabledReason() !== null
+                                        ? (extendCustomDisabledReason() | translate)
                                         : null
                                 "
                                 (click)="extendCustom.emit()"
@@ -101,8 +101,8 @@
                             variant="danger"
                             fill="outline"
                             size="sm"
-                            [disabled]="isReduceActionDisabled(4)"
-                            [disabledReason]="getReduceDisabledReason(4) !== null ? (getReduceDisabledReason(4) | translate) : null"
+                            [disabled]="reduceShortDisabledReason() !== null"
+                            [disabledReason]="reduceShortDisabledReason() !== null ? (reduceShortDisabledReason() | translate) : null"
                             (click)="reduce4Hours.emit()"
                         >
                             {{ 'FASTING.REDUCE_4_HOURS' | translate }}
@@ -113,8 +113,8 @@
                             variant="danger"
                             fill="outline"
                             size="sm"
-                            [disabled]="isReduceActionDisabled(8)"
-                            [disabledReason]="getReduceDisabledReason(8) !== null ? (getReduceDisabledReason(8) | translate) : null"
+                            [disabled]="reduceLongDisabledReason() !== null"
+                            [disabledReason]="reduceLongDisabledReason() !== null ? (reduceLongDisabledReason() | translate) : null"
                             (click)="reduce8Hours.emit()"
                         >
                             {{ 'FASTING.REDUCE_8_HOURS' | translate }}
@@ -125,8 +125,8 @@
                             size="sm"
                             [variant]="customReduceActionState().variant"
                             [fill]="customReduceActionState().fill"
-                            [disabled]="isReduceActionDisabled(1)"
-                            [disabledReason]="getReduceDisabledReason(1) !== null ? (getReduceDisabledReason(1) | translate) : null"
+                            [disabled]="reduceMinimumDisabledReason() !== null"
+                            [disabledReason]="reduceMinimumDisabledReason() !== null ? (reduceMinimumDisabledReason() | translate) : null"
                             (click)="customReduceShow.emit()"
                         >
                             {{ 'FASTING.PROTOCOL_CUSTOM' | translate }}
@@ -150,10 +150,10 @@
                                 fill="outline"
                                 size="sm"
                                 [loading]="isReducing()"
-                                [disabled]="isReduceActionDisabled(reduceHoursDraft())"
+                                [disabled]="reduceCustomDisabledReason() !== null"
                                 [disabledReason]="
-                                    !isReducing() && getReduceDisabledReason(reduceHoursDraft()) !== null
-                                        ? (getReduceDisabledReason(reduceHoursDraft()) | translate)
+                                    !isReducing() && reduceCustomDisabledReason() !== null
+                                        ? (reduceCustomDisabledReason() | translate)
                                         : null
                                 "
                                 (click)="reduceCustom.emit()"

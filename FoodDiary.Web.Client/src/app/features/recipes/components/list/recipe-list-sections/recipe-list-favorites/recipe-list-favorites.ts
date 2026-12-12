@@ -27,7 +27,9 @@ export class RecipeListFavoritesComponent {
     public readonly favoriteAddToMeal = output<FavoriteRecipe>();
     public readonly favoriteRemove = output<FavoriteRecipe>();
 
-    protected toRecipeCardItem(favorite: FavoriteRecipe): RecipeCardItem {
+    protected readonly cards = computed(() => this.favorites().map(favorite => ({ favorite, card: this.toRecipeCardItem(favorite) })));
+
+    private toRecipeCardItem(favorite: FavoriteRecipe): RecipeCardItem {
         return {
             id: favorite.recipeId,
             name: this.resolveFavoriteName(favorite),

@@ -3,7 +3,7 @@
 } @else {
     @if (items().length > 0) {
         <div class="recipe-select__list fd-stack fd-gap-sm">
-            @for (item of items(); track item.recipe.id) {
+            @for (item of rows(); track item.recipe.id) {
                 <button
                     type="button"
                     class="recipe-select__item fd-grid fd-gap-sm fd-align-center"
@@ -20,10 +20,10 @@
                         <div class="recipe-select__name fd-ui-action-text fd-truncate">{{ item.recipe.name }}</div>
                         <div class="recipe-select__meta fd-ui-caption fd-truncate">
                             @if (item.recipe.category) {
-                                {{ recipeCategoryKey(item.recipe.category) | translate }} ·
+                                {{ item.categoryKey | translate }} ·
                             }
                             {{ item.recipe.totalCalories ?? '—' }} {{ 'SHARED.NUTRIENTS_SUMMARY.KKAL' | translate }} ·
-                            {{ item.recipe.servings }} {{ servingsUnitKey(item.recipe.servings) | translate }}
+                            {{ item.recipe.servings }} {{ item.servingsUnitKey | translate }}
                         </div>
 
                         <div class="fd-ui-caption" [hidden]="(item.recipe.missingIngredientCount ?? 0) === 0">

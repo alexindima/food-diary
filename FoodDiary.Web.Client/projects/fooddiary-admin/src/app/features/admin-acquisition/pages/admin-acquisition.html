@@ -30,9 +30,9 @@
                 'ADMIN_ACQUISITION.OVERVIEW.META'
                     | translate
                         : {
-                              window: formatWindow(data.windowHours),
-                              updated: formatRelativeDate(data.generatedAtUtc),
-                              lastEvent: formatRelativeDate(data.lastEventAtUtc),
+                              window: data.window,
+                              updated: data.updated,
+                              lastEvent: data.lastEvent,
                           }
             }}
         </div>
@@ -70,7 +70,7 @@
                     <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.signups' | translate }}</div>
                     <div class="admin-acquisition__value fd-ui-metric-md">{{ data.signups }}</div>
                     <div class="fd-ui-body-xs fd-ui-text-muted">
-                        {{ 'ADMIN_ACQUISITION.OVERVIEW.RATE_OF_VISITS' | translate: { rate: formatRate(data.signupRatePercent) } }}
+                        {{ 'ADMIN_ACQUISITION.OVERVIEW.RATE_OF_VISITS' | translate: { rate: data.signupRate } }}
                     </div>
                 </div>
             </fd-ui-card>
@@ -80,7 +80,7 @@
                     <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.premiumStarts' | translate }}</div>
                     <div class="admin-acquisition__value fd-ui-metric-md">{{ data.premiumStarts }}</div>
                     <div class="fd-ui-body-xs fd-ui-text-muted">
-                        {{ 'ADMIN_ACQUISITION.OVERVIEW.RATE_OF_SIGNUPS' | translate: { rate: formatRate(data.premiumRatePercent) } }}
+                        {{ 'ADMIN_ACQUISITION.OVERVIEW.RATE_OF_SIGNUPS' | translate: { rate: data.premiumRate } }}
                     </div>
                 </div>
             </fd-ui-card>
@@ -112,7 +112,7 @@
                         [attr.aria-label]="campaignsTable.title | translate"
                     >
                         <tbody>
-                            @for (item of campaignsTable.rows(data.topCampaigns); track formatBreakdownLabel(item)) {
+                            @for (item of campaignRows(); track item.key) {
                                 <tr
                                     [fdAdminTableRow]="campaignsTable.columns()"
                                     [cells]="{
@@ -139,7 +139,7 @@
                                         <td>{{ item.signups }}</td>
                                     </ng-template>
                                     <ng-template #signupRatePercentCell>
-                                        <td>{{ formatRate(item.signupRatePercent) }}%</td>
+                                        <td>{{ item.signupRate }}%</td>
                                     </ng-template>
                                     <ng-template #premiumStartsCell>
                                         <td>{{ item.premiumStarts }}</td>
@@ -172,7 +172,7 @@
                         [attr.aria-label]="channelsTable.title | translate"
                     >
                         <tbody>
-                            @for (item of channelsTable.rows(data.topSources); track formatBreakdownLabel(item)) {
+                            @for (item of channelRows(); track item.key) {
                                 <tr
                                     [fdAdminTableRow]="channelsTable.columns()"
                                     [cells]="{
@@ -207,7 +207,7 @@
                                         <td>{{ item.signups }}</td>
                                     </ng-template>
                                     <ng-template #signupRatePercentCell>
-                                        <td>{{ formatRate(item.signupRatePercent) }}%</td>
+                                        <td>{{ item.signupRate }}%</td>
                                     </ng-template>
                                     <ng-template #premiumStartsCell>
                                         <td>{{ item.premiumStarts }}</td>
@@ -273,18 +273,16 @@
                                     }"
                                 >
                                     <ng-template #dateCell>
-                                        <td>{{ formatRelativeDate(event.occurredAtUtc) }}</td>
+                                        <td>{{ event.dateLabel }}</td>
                                     </ng-template>
                                     <ng-template #eventCell>
                                         <td>
-                                            <span class="admin-acquisition__event-badge">{{
-                                                formatEventType(event.eventType) | translate
-                                            }}</span>
+                                            <span class="admin-acquisition__event-badge">{{ event.typeKey | translate }}</span>
                                         </td>
                                     </ng-template>
                                     <ng-template #attributionCell>
                                         <td>
-                                            <strong>{{ formatAttribution(event) }}</strong>
+                                            <strong>{{ event.attribution }}</strong>
                                         </td>
                                     </ng-template>
                                     <ng-template #landingCell>

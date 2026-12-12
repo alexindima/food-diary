@@ -25,12 +25,12 @@
                     }
                     @if (itemView.client.gender) {
                         <span class="dietologist-clients__chip fd-ui-pill fd-ui-pill--primary fd-ui-overline">
-                            {{ genderTranslationKey(itemView.client.gender) | translate }}
+                            {{ genderTranslationKey() | translate }}
                         </span>
                     }
                     @if (itemView.client.activityLevel) {
                         <span class="dietologist-clients__chip fd-ui-pill fd-ui-pill--primary fd-ui-overline">
-                            {{ activityTranslationKey(itemView.client.activityLevel) | translate }}
+                            {{ activityTranslationKey() | translate }}
                         </span>
                     }
                 </div>

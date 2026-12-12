@@ -72,7 +72,7 @@
                         ngOption
                         type="button"
                         class="fd-ui-select__menu-item"
-                        [id]="getOptionId($index)"
+                        [id]="`${id()}-option-${$index}`"
                         [label]="option.label"
                         [value]="option"
                         [class.fd-ui-select__menu-item--selected]="isEqual(option.value, internalValue())"

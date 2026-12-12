@@ -7,8 +7,8 @@
             <p class="fasting-history-dialog__empty fd-ui-body-sm">{{ 'FASTING.NO_HISTORY' | translate }}</p>
         } @else {
             <div class="fasting-history-dialog__list">
-                @for (historyItem of data.historyItems(); track historyItem.session.id) {
-                    @let duration = sessionDurationView(historyItem.session);
+                @for (historyItem of historyRows(); track historyItem.session.id) {
+                    @let duration = historyItem.duration();
                     <button
                         type="button"
                         class="fasting-history-dialog__row"

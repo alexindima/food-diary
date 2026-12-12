@@ -27,7 +27,7 @@ export const Default: Story = {
             template: `
                 <fd-ui-tabs #tabSet ariaLabel="Food details" [tabs]="tabs" [(selectedValue)]="selected" />
     @for (tab of tabs; track tab.value) {
-        <div role="tabpanel" tabindex="0" [id]="tabSet.panelId(tab.value)" [attr.aria-labelledby]="tabSet.tabId(tab.value)" [hidden]="selected() !== tab.value">
+        <div role="tabpanel" tabindex="0" [id]="tabSet.panelIds().get(tab.value)" [attr.aria-labelledby]="tabSet.tabIds().get(tab.value)" [hidden]="selected() !== tab.value">
             {{ tab.label }} content
         </div>
     }
@@ -55,7 +55,7 @@ export const ManyTabs: Story = {
             },
             template: `<fd-ui-tabs #tabSet ariaLabel="Food details" [tabs]="tabs" [(selectedValue)]="selected" />
     @for (tab of tabs; track tab.value) {
-        <div role="tabpanel" tabindex="0" [id]="tabSet.panelId(tab.value)" [attr.aria-labelledby]="tabSet.tabId(tab.value)" [hidden]="selected() !== tab.value">
+        <div role="tabpanel" tabindex="0" [id]="tabSet.panelIds().get(tab.value)" [attr.aria-labelledby]="tabSet.tabIds().get(tab.value)" [hidden]="selected() !== tab.value">
             {{ tab.label }} content
         </div>
     }`,
@@ -76,7 +76,7 @@ export const TwoTabs: Story = {
             },
             template: `<fd-ui-tabs #tabSet ariaLabel="Food details" [tabs]="tabs" [(selectedValue)]="selected" />
     @for (tab of tabs; track tab.value) {
-        <div role="tabpanel" tabindex="0" [id]="tabSet.panelId(tab.value)" [attr.aria-labelledby]="tabSet.tabId(tab.value)" [hidden]="selected() !== tab.value">
+        <div role="tabpanel" tabindex="0" [id]="tabSet.panelIds().get(tab.value)" [attr.aria-labelledby]="tabSet.tabIds().get(tab.value)" [hidden]="selected() !== tab.value">
             {{ tab.label }} content
         </div>
     }`,

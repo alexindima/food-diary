@@ -75,8 +75,24 @@ export class CycleDayEditorDrawerComponent {
         return field.touched() && field.invalid() ? 'CYCLE_TRACKING.CERVICAL_FLUID_TOO_LONG' : null;
     });
 
-    protected readonly symptomFields = CYCLE_SYMPTOM_FIELDS.filter(field => field.key !== 'pain');
-    protected readonly selectedSymptomFields = computed(() => this.symptomFields.filter(field => this.isSymptomSelected(field.key)));
+    protected readonly selectedBleeding = computed(() => {
+        const form = this.dayForm();
+        return form.isBleeding().value() ? form.bleedingType().value() : null;
+    });
+    protected readonly symptomFields = computed(() =>
+        CYCLE_SYMPTOM_FIELDS.filter(field => field.key !== 'pain').map(field => ({
+            ...field,
+            selected: this.isSymptomSelected(field.key),
+        })),
+    );
+    protected readonly selectedSymptomFields = computed(() =>
+        this.symptomFields()
+            .filter(field => field.selected)
+            .map(field => ({
+                ...field,
+                severity: this.symptomSeverity(field.key),
+            })),
+    );
     protected readonly symptomSeverityOptions = [
         { value: SYMPTOM_SEVERITY_MILD_VALUE, labelKey: 'CYCLE_TRACKING.PAIN_LEVEL_3' },
         { value: SYMPTOM_SEVERITY_MODERATE_VALUE, labelKey: 'CYCLE_TRACKING.PAIN_LEVEL_6' },
@@ -104,11 +120,6 @@ export class CycleDayEditorDrawerComponent {
         if (type !== null) {
             this.dayForm().bleedingType().value.set(type);
         }
-    }
-
-    protected isBleedingSelected(type: BleedingType | null): boolean {
-        const isBleeding = this.dayForm().isBleeding().value();
-        return type === null ? !isBleeding : isBleeding && this.dayForm().bleedingType().value() === type;
     }
 
     protected setFlow(flow: CycleFlowLevel): void {

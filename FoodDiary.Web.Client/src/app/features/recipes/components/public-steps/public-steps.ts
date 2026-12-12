@@ -20,8 +20,15 @@ export class PublicStepsComponent {
         source: () => this.recipe().id,
         computation: () => 0,
     });
+    private readonly steps = computed(() =>
+        this.recipe().steps.map(step => ({
+            ...step,
+            numberLabel: String(step.stepNumber).padStart(2, '0'),
+            ingredientNames: this.ingredientNames(step),
+        })),
+    );
     protected readonly visibleSteps = computed(() =>
-        this.cooking() ? this.recipe().steps.slice(this.stepIndex(), this.stepIndex() + 1) : this.recipe().steps,
+        this.cooking() ? this.steps().slice(this.stepIndex(), this.stepIndex() + 1) : this.steps(),
     );
     protected toggleCooking(): void {
         this.cooking.update(value => !value);
@@ -30,10 +37,7 @@ export class PublicStepsComponent {
     protected moveStep(delta: number): void {
         this.stepIndex.update(value => Math.max(0, Math.min(this.recipe().steps.length - 1, value + delta)));
     }
-    protected stepNumber(step: PublicRecipeStep): string {
-        return String(step.stepNumber).padStart(2, '0');
-    }
-    protected ingredientNames(step: PublicRecipeStep): string {
+    private ingredientNames(step: PublicRecipeStep): string {
         return [
             ...new Set(
                 step.ingredients.filter(item => item.isAvailable && item.name !== null).map(item => capitalizeFirstLetter(item.name)),

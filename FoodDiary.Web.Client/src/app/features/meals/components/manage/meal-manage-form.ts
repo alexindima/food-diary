@@ -577,7 +577,8 @@ export class MealManageFormComponent implements UnsavedEditor {
         this.updateSummary();
     }
 
-    protected caloriesError(): string | null {
+    protected readonly caloriesError = computed(() => {
+        this.languageChange();
         if (this.mealFormModel().isNutritionAutoCalculated) {
             return null;
         }
@@ -585,9 +586,10 @@ export class MealManageFormComponent implements UnsavedEditor {
         return checkCaloriesError(this.getSignalNutritionControlState('manualCalories'))
             ? this.translateService.instant('PRODUCT_MANAGE.NUTRITION_ERRORS.CALORIES_REQUIRED')
             : null;
-    }
+    });
 
-    protected macrosError(): string | null {
+    protected readonly macrosError = computed(() => {
+        this.languageChange();
         if (this.mealFormModel().isNutritionAutoCalculated) {
             return null;
         }
@@ -600,7 +602,7 @@ export class MealManageFormComponent implements UnsavedEditor {
         ])
             ? this.translateService.instant('PRODUCT_MANAGE.NUTRITION_ERRORS.MACROS_REQUIRED')
             : null;
-    }
+    });
 
     // --- Satiety ---
 

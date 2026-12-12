@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -26,7 +26,9 @@ export class LandingFaqComponent {
 
     public readonly questions = input.required<readonly LandingFaqItem[]>();
     public readonly guides = input.required<readonly LandingFaqGuide[]>();
-    protected localizedPath(path: string): string {
-        return localizedPublicPath(path, publicSiteLocale(this.router.url));
-    }
+    protected readonly localizedGuides = computed(() => {
+        this.router.lastSuccessfulNavigation();
+        const locale = publicSiteLocale(this.router.url);
+        return this.guides().map(item => ({ ...item, localizedPath: localizedPublicPath(item.path, locale) }));
+    });
 }

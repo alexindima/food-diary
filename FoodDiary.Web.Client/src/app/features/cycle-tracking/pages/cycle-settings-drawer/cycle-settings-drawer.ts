@@ -46,6 +46,10 @@ export class CycleSettingsDrawerComponent {
 
     protected readonly isBusy = computed(() => this.isSaving() || this.isDeleting());
 
+    protected readonly cycleLengthError = computed(() => this.numberError('averageCycleLength'));
+    protected readonly periodLengthError = computed(() => this.numberError('averagePeriodLength'));
+    protected readonly lutealLengthError = computed(() => this.numberError('lutealLength'));
+
     public constructor() {
         if (this.developmentScreens !== null) {
             const screens = this.developmentScreens;
@@ -72,7 +76,7 @@ export class CycleSettingsDrawerComponent {
         }
     }
 
-    protected numberError(fieldName: 'averageCycleLength' | 'averagePeriodLength' | 'lutealLength'): string | null {
+    private numberError(fieldName: 'averageCycleLength' | 'averagePeriodLength' | 'lutealLength'): string | null {
         const field = this.settingsForm()[fieldName]();
         if (!field.invalid() || (!field.touched() && !field.dirty())) {
             return null;

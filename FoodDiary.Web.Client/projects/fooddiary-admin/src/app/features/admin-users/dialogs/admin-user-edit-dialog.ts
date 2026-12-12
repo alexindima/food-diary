@@ -108,10 +108,6 @@ export class AdminUserEditDialogComponent {
         this.formModel.update(value => ({ ...value, roles: next }));
     }
 
-    protected hasRole(role: string): boolean {
-        return this.formModel().roles.includes(role);
-    }
-
     private normalizeLanguage(value: string | null | undefined): 'en' | 'ru' | null {
         if (value === null || value === undefined || value.trim().length === 0) {
             return null;

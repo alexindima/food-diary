@@ -15,6 +15,7 @@ import type { FastingHistorySessionViewModel } from '../../lib/fasting-page.type
 import { getFastingDurationDisplay } from '../../lib/fasting-session-state';
 
 export type FastingHistoryDialogData = {
+    now: Signal<Date>;
     historyItems: Signal<readonly FastingHistorySessionViewModel[]>;
     canLoadMoreHistory: Signal<boolean>;
     isLoadingMoreHistory: Signal<boolean>;
@@ -49,7 +50,14 @@ export class FastingHistoryDialogComponent {
         return this.translateService.currentLang() ?? 'en';
     });
 
-    protected readonly sessionDurationView = getFastingDurationDisplay;
+    protected readonly historyRows = computed(() =>
+        this.data.historyItems().map(item => ({
+            ...item,
+            duration: computed(() =>
+                getFastingDurationDisplay(item.session, item.session.endedAtUtc === null ? this.data.now() : undefined),
+            ),
+        })),
+    );
 
     protected openSession(session: FastingSession): void {
         this.dialogRef.close();

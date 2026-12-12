@@ -27,10 +27,6 @@ export class FdUiChipSelectComponent {
 
     protected readonly classes = computed(() => ['fd-ui-chip-select', `fd-ui-chip-select--size-${this.size()}`].join(' '));
 
-    protected isSelected(value: string): boolean {
-        return this.selectedValues().includes(value);
-    }
-
     protected toggle(value: string): void {
         const current = this.selectedValues();
         if (current.includes(value)) {

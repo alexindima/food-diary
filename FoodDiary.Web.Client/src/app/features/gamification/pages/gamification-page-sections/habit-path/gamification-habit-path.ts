@@ -12,7 +12,7 @@ import {
     GamificationAchievementsDialogComponent,
     type GamificationAchievementsDialogData,
 } from '../../../dialogs/gamification-achievements-dialog/gamification-achievements-dialog';
-import { badgeIcon, badgeNameKey } from '../../../lib/gamification-badge-view';
+import { buildBadgeView } from '../../../lib/gamification-badge-view';
 import type { Badge, WeeklyGoalProgress } from '../../../models/gamification.data';
 
 type RewardFilter = 'all' | 'habits' | 'nutrition' | 'academy';
@@ -66,18 +66,18 @@ export class GamificationHabitPathComponent {
 
     protected readonly activeFilter = signal<RewardFilter>('all');
     protected readonly filters: RewardFilter[] = ['all', 'habits', 'nutrition', 'academy'];
-    protected readonly badgeIcon = badgeIcon;
-    protected readonly badgeNameKey = badgeNameKey;
     protected readonly earnedBadges = computed(() =>
         this.badges()
             .filter(badge => badge.isEarned)
             .sort((left, right) => Date.parse(right.earnedAtUtc ?? '') - Date.parse(left.earnedAtUtc ?? '')),
     );
-    protected readonly recentBadges = computed(() => this.earnedBadges().slice(0, RECENT_ACHIEVEMENT_LIMIT));
+    protected readonly recentBadges = computed(() => this.earnedBadges().slice(0, RECENT_ACHIEVEMENT_LIMIT).map(buildBadgeView));
     protected readonly lockedBadges = computed(() => this.badges().filter(badge => !badge.isEarned));
     protected readonly filteredBadges = computed(() => {
         const activeFilter = this.activeFilter();
-        return this.badges().filter(badge => activeFilter === 'all' || this.badgeFilter(badge) === activeFilter);
+        return this.badges()
+            .filter(badge => activeFilter === 'all' || this.badgeFilter(badge) === activeFilter)
+            .map(buildBadgeView);
     });
     private readonly weeklyGoal = computed(() => {
         const progress = this.weeklyGoalProgress();

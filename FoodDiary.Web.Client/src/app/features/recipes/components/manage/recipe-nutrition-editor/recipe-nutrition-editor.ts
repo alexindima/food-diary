@@ -103,7 +103,8 @@ export class RecipeNutritionEditorComponent {
     public readonly nutritionModeChange = output<string>();
     public readonly nutritionScaleModeChange = output<string>();
 
-    protected caloriesError(): string | null {
+    protected readonly caloriesError = computed(() => {
+        this.language();
         if (this.nutritionMode() === 'auto') {
             return null;
         }
@@ -116,9 +117,10 @@ export class RecipeNutritionEditorComponent {
         return checkCaloriesError(this.getControlState('manualCalories'))
             ? this.translateService.instant('PRODUCT_MANAGE.NUTRITION_ERRORS.CALORIES_REQUIRED')
             : null;
-    }
+    });
 
-    protected macrosError(): string | null {
+    protected readonly macrosError = computed(() => {
+        this.language();
         if (this.nutritionMode() === 'auto') {
             return null;
         }
@@ -131,7 +133,7 @@ export class RecipeNutritionEditorComponent {
         ])
             ? this.translateService.instant('PRODUCT_MANAGE.NUTRITION_ERRORS.MACROS_REQUIRED')
             : null;
-    }
+    });
 
     private buildNutritionModeOptions(): FdUiSegmentedToggleOption[] {
         return [

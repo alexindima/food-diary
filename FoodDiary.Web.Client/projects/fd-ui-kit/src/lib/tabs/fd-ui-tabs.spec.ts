@@ -182,8 +182,13 @@ it('keeps stable panel associations while an option waits for its label', () => 
     fixture.detectChanges();
     const [tab] = tabs();
     expect(tab.id).toBe(component.tabId(value));
+    expect(component.tabIds().get(value)).toBe(tab.id);
+    expect(component.panelIds().get(value)).toBe(tab.getAttribute('aria-controls'));
     expect(tab.id).toContain('meals%2Fcurrent');
     expect(tab.getAttribute('aria-controls')).toBe(component.panelId(value));
+    expect(component.tabIds().has('outside')).toBe(false);
+    expect(component.panelId('outside')).toContain('-panel-outside');
+    expect(component.tabId('outside')).toContain('-tab-outside');
     expect(tab.textContent.trim()).toBe('');
 
     fixture.componentRef.setInput('tabs', [{ value, label: 'Current meals' }]);

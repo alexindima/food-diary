@@ -130,6 +130,7 @@ export class DayNutritionSummaryComponent {
 
             return {
                 ...bar,
+                icon: this.getNutrientIcon(bar.id),
                 labelText: bar.labelKey !== undefined && bar.labelKey.length > 0 ? this.translateService.instant(bar.labelKey) : bar.label,
                 unitText,
                 anchor: getDayNutrientAnchor(bar.id, bar.percent),
@@ -201,7 +202,7 @@ export class DayNutritionSummaryComponent {
         });
     }
 
-    protected getNutrientIcon(id: string): string {
+    private getNutrientIcon(id: string): string {
         return id === 'protein' ? 'fitness_center' : id === 'carbs' ? 'grass' : id === 'fats' ? 'water_drop' : 'spa';
     }
 

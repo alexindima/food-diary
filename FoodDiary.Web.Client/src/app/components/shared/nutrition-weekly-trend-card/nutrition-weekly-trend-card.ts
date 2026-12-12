@@ -123,6 +123,10 @@ export class NutritionWeeklyTrendCardComponent {
     protected readonly selectedPoint = computed(
         () => this.trendPoints().find(point => point.date === this.selectedDate()) ?? this.trendPoints().at(-1),
     );
+    protected readonly chartFormatter = computed(() => {
+        this.translationChange();
+        return new Intl.NumberFormat(resolveTranslateLanguage(this.translateService), { maximumFractionDigits: 0 });
+    });
     protected readonly selectedDay = computed(() => {
         const point = this.selectedPoint();
         if (point === undefined) {
@@ -132,11 +136,12 @@ export class NutritionWeeklyTrendCardComponent {
         const goal = this.dailyGoal();
         return {
             ...point,
-            goalPercent: goal > 0 ? (point.calories / goal) * PERCENT_SCALE : 0,
+            calorieLabel: this.chartFormatter().format(point.calories),
+            goalPercentLabel: this.chartFormatter().format(goal > 0 ? (point.calories / goal) * PERCENT_SCALE : 0),
             metrics: (['proteins', 'fats', 'carbs', 'fiber'] as const).map(key => ({
                 key,
                 label: METRIC_LABEL_KEYS[key],
-                value: point[key],
+                value: this.chartFormatter().format(point[key]),
             })),
         };
     });
@@ -268,8 +273,6 @@ export class NutritionWeeklyTrendCardComponent {
             },
         ];
     });
-    protected readonly formatChartCalories = (value: number): string =>
-        new Intl.NumberFormat(resolveTranslateLanguage(this.translateService), { maximumFractionDigits: 0 }).format(value);
     protected changeVisibleDays(value: string): void {
         this.visibleDays.set(value === String(SHORT_TREND_DAYS) ? SHORT_TREND_DAYS : DEFAULT_TREND_DAYS);
     }
@@ -293,9 +296,8 @@ export class NutritionWeeklyTrendCardComponent {
             return null;
         }
 
-        const locale = resolveTranslateLanguage(this.translateService);
-        const format = (value: number): string => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
-        const params = { current: format(insight.current), goal: format(insight.goal) };
+        const formatter = this.chartFormatter();
+        const params = { current: formatter.format(insight.current), goal: formatter.format(insight.goal) };
         if (insight.metric === 'calories') {
             return this.translateService.instant(`${keyPrefix}.CALORIE_COMPARISON`, params);
         }

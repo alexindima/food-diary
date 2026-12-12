@@ -87,7 +87,7 @@
                             [attr.aria-label]="recordsTable.title | translate"
                         >
                             <tbody>
-                                @for (record of recordsTable.rows(report.records); track `${record.sourceIp}-${$index}`) {
+                                @for (record of recordRows(); track `${record.sourceIp}-${$index}`) {
                                     <tr
                                         [fdAdminTableRow]="recordsTable.columns()"
                                         [cells]="{

@@ -1,5 +1,6 @@
 @let view = state();
 @let axis = timeline();
+@let labels = axisLabels();
 <section
     class="dashboard-fasting-card-shell"
     [class.dashboard-fasting-card-shell--eating]="axis.eating"
@@ -75,24 +76,24 @@
                 </div>
                 @for (tick of dayTicks(); track tick.position) {
                     <span class="dashboard-fasting-card__day-tick" aria-hidden="true" [style.left.%]="tick.position">
-                        {{ formatDate(tick.date) }}
+                        {{ tick.label }}
                     </span>
                 }
                 <span class="dashboard-fasting-card__marker" aria-hidden="true" [style.left.%]="axis.position"></span
                 ><span class="dashboard-fasting-card__now" [style.--position]="`${axis.position}%`"
-                    >{{ 'FASTING.REDESIGN.NOW' | translate }}<strong>{{ formatTime(axis.current) }}</strong></span
+                    >{{ 'FASTING.REDESIGN.NOW' | translate }}<strong>{{ labels.currentTime }}</strong></span
                 >
                 <div class="dashboard-fasting-card__ticks">
                     <span
-                        ><span>{{ formatTime(axis.start) }}</span>
-                        <small [hidden]="axis.intermittent">{{ formatDate(axis.start) }}</small>
+                        ><span>{{ labels.startTime }}</span>
+                        <small [hidden]="axis.intermittent">{{ labels.startDateLabel }}</small>
                     </span>
                     <span class="dashboard-fasting-card__boundary" [hidden]="!axis.intermittent" [style.left.%]="axis.boundary">{{
-                        formatTime(axis.boundaryDate)
+                        labels.boundaryTime
                     }}</span>
                     <span
-                        ><span>{{ formatTime(axis.end) }}</span>
-                        <small [hidden]="axis.intermittent">{{ formatDate(axis.end) }}</small>
+                        ><span>{{ labels.endTime }}</span>
+                        <small [hidden]="axis.intermittent">{{ labels.endDateLabel }}</small>
                     </span>
                 </div>
             </div>

@@ -22,10 +22,6 @@ export class FdUiAutocompleteMenuComponent<T = unknown> {
 
     public readonly optionSelected = output<FdUiAutocompleteOption<T>>();
 
-    protected getOptionId(index: number): string {
-        return `${this.id()}-option-${index}`;
-    }
-
     protected getOptionTrack(option: FdUiAutocompleteOption<T>, index: number): string | number {
         return option.id ?? `${String(option.badge ?? '')}:${option.label}:${index}`;
     }

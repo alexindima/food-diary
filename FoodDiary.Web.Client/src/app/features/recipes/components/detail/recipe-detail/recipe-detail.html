@@ -41,8 +41,8 @@
         <div
             role="tabpanel"
             tabindex="0"
-            [id]="detailTabs.panelId('summary')"
-            [attr.aria-labelledby]="detailTabs.tabId('summary')"
+            [id]="detailTabs.panelIds().get('summary')"
+            [attr.aria-labelledby]="detailTabs.tabIds().get('summary')"
             [hidden]="activeTab !== 'summary'"
         >
             @if (activeTab === 'summary') {
@@ -91,8 +91,8 @@
         <div
             role="tabpanel"
             tabindex="0"
-            [id]="detailTabs.panelId('cook')"
-            [attr.aria-labelledby]="detailTabs.tabId('cook')"
+            [id]="detailTabs.panelIds().get('cook')"
+            [attr.aria-labelledby]="detailTabs.tabIds().get('cook')"
             [hidden]="activeTab !== 'cook'"
         >
             @if (activeTab === 'cook') {

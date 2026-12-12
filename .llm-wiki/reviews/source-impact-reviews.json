@@ -217,8 +217,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "ce921e196f0beea2694f0fe0510d8d5ed5109bc728e0583c13e5d4d5f696b238",
-          "reviewReason": "Verified SDK call sites still use the same methods and URLs after separating client injection. The preceding test changes add two test hosts, including a recipe editor double with a shared selector. Check component paths when interpreting matches. The index schema and query commands are unchanged."
+          "sha256": "e898756858882c6e21c470d9e2f337097b265eebb257de3cfdbe5bfb75de8b97",
+          "reviewReason": "The edit-list accessibility label now uses the existing translation key through the template pipe. The selector and consumer edges and API call inventory stay unchanged."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -226,10 +226,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Verified SDK call sites still use the same methods and URLs after separating client injection. The preceding test changes add two test hosts, including a recipe editor double with a shared selector. Check component paths when interpreting matches. The index schema and query commands are unchanged.",
+      "reason": "The edit-list accessibility label now uses the existing translation key through the template pipe. The selector and consumer edges and API call inventory stay unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "81b2e83f7087fa9b914be83ee47ca2865be84192",
-      "reviewedAtUtc": "2026-12-12T20:49:48.8676678Z"
+      "gitHead": "3d9c35aa4ea57b801184e0734523984d7e4ce07e",
+      "reviewedAtUtc": "2026-12-12T22:01:35.5896124Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -253,8 +253,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "59f787c01daaf634fb7d8f0be7ac2053f515e0866437605f8dfdafbb14f4c13e",
-          "reviewReason": "The Angular guide groups injected dependencies before state. This does not change the feature discovery rules, symbol classification, selector metadata or index generation commands."
+          "sha256": "745bff6acc44b4ff6f4d02a2f2f67df7838d948096ac2dc2f57c92bac2474c9f",
+          "reviewReason": "The new ESLint rule follows the Angular template owner and resolves class methods. This leaves route, selector, locale and feature discovery unchanged."
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
@@ -262,10 +262,10 @@
           "reviewReason": "Reviewed the production client build budget. The workspace still uses the same frontend projects and entry points. Production now rejects raw initial bundles above 1 MB, which does not alter the index project and routing facts."
         }
       ],
-      "reason": "The Angular guide groups injected dependencies before state. This does not change the feature discovery rules, symbol classification, selector metadata or index generation commands.",
+      "reason": "The new ESLint rule follows the Angular template owner and resolves class methods. This leaves route, selector, locale and feature discovery unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "beaf168a735e570133d501bcd77b40ade6dcc48f",
-      "reviewedAtUtc": "2026-12-12T17:54:59.8509441Z"
+      "gitHead": "3d9c35aa4ea57b801184e0734523984d7e4ce07e",
+      "reviewedAtUtc": "2026-12-12T22:01:37.5748624Z"
     },
     {
       "pageId": "system.knowledge-model",
@@ -305,14 +305,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "703414ab20c87e9adec4bdb5af7b76b5831b5b617305ecce792a21d8abb34f5e",
-          "reviewReason": "The regenerated metrics reflect the outcome writer help and bounded changed-file hashing in the development snapshot service, without changing how critical symbols or test references are counted."
+          "sha256": "08498e12c5b6ad5aebd13fe2f9833996be5ef95203e75b085ae9c7a5ab92aef7",
+          "reviewReason": "Moving repeated template computations to derived data changes component sizes and structural scores. The ranking method and test-reference interpretation remain unchanged."
         }
       ],
-      "reason": "The regenerated metrics reflect the outcome writer help and bounded changed-file hashing in the development snapshot service, without changing how critical symbols or test references are counted.",
+      "reason": "Moving repeated template computations to derived data changes component sizes and structural scores. The ranking method and test-reference interpretation remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "e3fa47f80e23336fdaebe5d83b5182e4b82305f9",
-      "reviewedAtUtc": "2026-12-12T21:10:22.1811940Z"
+      "gitHead": "3d9c35aa4ea57b801184e0734523984d7e4ce07e",
+      "reviewedAtUtc": "2026-12-12T22:01:41.2012813Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -1074,14 +1074,14 @@
       "sources": [
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "59f787c01daaf634fb7d8f0be7ac2053f515e0866437605f8dfdafbb14f4c13e",
-          "reviewReason": "Dependency initialization order is now enforced in TypeScript. The visual verification tools, controls and evidence workflow are unchanged."
+          "sha256": "745bff6acc44b4ff6f4d02a2f2f67df7838d948096ac2dc2f57c92bac2474c9f",
+          "reviewReason": "The guide explains how to distinguish signal reads from class methods. Browser evidence requirements and visual capture tools remain unchanged."
         }
       ],
-      "reason": "Dependency initialization order is now enforced in TypeScript. The visual verification tools, controls and evidence workflow are unchanged.",
+      "reason": "The guide explains how to distinguish signal reads from class methods. Browser evidence requirements and visual capture tools remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "beaf168a735e570133d501bcd77b40ade6dcc48f",
-      "reviewedAtUtc": "2026-12-12T17:55:15.5641006Z"
+      "gitHead": "3d9c35aa4ea57b801184e0734523984d7e4ce07e",
+      "reviewedAtUtc": "2026-12-12T22:01:50.3784197Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -2027,14 +2027,14 @@
       "sources": [
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "59f787c01daaf634fb7d8f0be7ac2053f515e0866437605f8dfdafbb14f4c13e",
-          "reviewReason": "The guide now puts inject() fields first. SDK constructors still use the original base URL, and component inputs and resource paths are preserved. The contract review procedure applies unchanged."
+          "sha256": "745bff6acc44b4ff6f4d02a2f2f67df7838d948096ac2dc2f57c92bac2474c9f",
+          "reviewReason": "Verified the type-aware binding check leaves Angular component discovery, SDK usage and the contract review procedure unchanged."
         }
       ],
-      "reason": "The guide now puts inject() fields first. SDK constructors still use the original base URL, and component inputs and resource paths are preserved. The contract review procedure applies unchanged.",
+      "reason": "Verified the type-aware binding check leaves Angular component discovery, SDK usage and the contract review procedure unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "beaf168a735e570133d501bcd77b40ade6dcc48f",
-      "reviewedAtUtc": "2026-12-12T17:55:10.8082119Z"
+      "gitHead": "3d9c35aa4ea57b801184e0734523984d7e4ce07e",
+      "reviewedAtUtc": "2026-12-12T22:01:47.1346546Z"
     },
     {
       "pageId": "workflow.query-context",

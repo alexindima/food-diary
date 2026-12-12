@@ -772,9 +772,7 @@ export class RecipeManageComponent implements UnsavedEditor {
         return null;
     }
 
-    protected areStepsValid(): boolean {
-        return this.steps.length > 0 && this.steps.every(step => this.isStepValid(step));
-    }
+    protected readonly areStepsValid = computed(() => this.steps.length > 0 && this.steps.every(step => this.isStepValid(step)));
 
     private isStepValid(step: StepFormValues): boolean {
         return (

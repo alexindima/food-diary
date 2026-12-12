@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
 import { FdUiHintDirective } from '../hint/fd-ui-hint.directive';
@@ -21,11 +21,9 @@ export class FdUiSidebarItemComponent {
     public readonly routeSelected = output<FdUiSidebarRouteItem>();
     public readonly actionSelected = output<FdUiSidebarActionItem>();
 
-    protected isRouteItem(item: FdUiSidebarItem): item is FdUiSidebarRouteItem {
-        return 'route' in item;
-    }
-
-    protected itemClasses(item: FdUiSidebarItem): string {
+    protected readonly hasBadge = computed(() => (this.item().badge ?? 0) > 0);
+    protected readonly itemClasses = computed(() => {
+        const item = this.item();
         return [
             'fd-ui-sidebar__link',
             this.secondary() ? 'fd-ui-sidebar__link--secondary' : '',
@@ -34,9 +32,5 @@ export class FdUiSidebarItemComponent {
         ]
             .filter(className => className.length > 0)
             .join(' ');
-    }
-
-    protected hasBadge(item: FdUiSidebarItem): boolean {
-        return item.badge !== undefined && item.badge > 0;
-    }
+    });
 }

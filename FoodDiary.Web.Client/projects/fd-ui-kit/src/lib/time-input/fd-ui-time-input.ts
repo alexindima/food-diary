@@ -61,8 +61,11 @@ export class FdUiTimeInputComponent implements FormValueControl<string | null> {
     protected readonly internalValue = computed(() => this.value() ?? '');
     protected readonly isFocused = signal(false);
     protected readonly isOpen = signal(false);
-    protected readonly hours = Array.from({ length: MAX_HOURS_VALUE + 1 }, (_, hour) => hour);
-    protected readonly minutes = Array.from({ length: (MAX_MINUTES_VALUE + 1) / MINUTES_STEP }, (_, index) => index * MINUTES_STEP);
+    protected readonly hours = Array.from({ length: MAX_HOURS_VALUE + 1 }, (_, value) => ({ value, label: this.padNumber(value) }));
+    protected readonly minutes = Array.from({ length: (MAX_MINUTES_VALUE + 1) / MINUTES_STEP }, (_, index) => {
+        const value = index * MINUTES_STEP;
+        return { value, label: this.padNumber(value) };
+    });
     protected readonly hourOptionElements = viewChildren<ElementRef<HTMLButtonElement>>('hourOption');
     protected readonly minuteOptionElements = viewChildren<ElementRef<HTMLButtonElement>>('minuteOption');
 
@@ -136,10 +139,6 @@ export class FdUiTimeInputComponent implements FormValueControl<string | null> {
     protected selectMinute(minutes: number): void {
         this.setTime(this.selectedHour(), minutes);
         this.closeTimePicker();
-    }
-
-    protected formatPart(value: number): string {
-        return this.padNumber(value);
     }
 
     protected onInputKeydown(event: KeyboardEvent): void {

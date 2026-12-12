@@ -39,7 +39,7 @@
             <div class="dmarc-table-wrap" tabindex="0" role="region" aria-labelledby="admin-dmarc-sources">
                 <table class="dmarc-table" [fdAdminDataTable]="sourcesTable" [attr.aria-label]="sourcesTable.title | translate">
                     <tbody>
-                        @for (source of sourcesTable.rows(summary.sources); track source.sourceIp) {
+                        @for (source of sourceRows(); track source.sourceIp) {
                             <tr
                                 [fdAdminTableRow]="sourcesTable.columns()"
                                 [cells]="{

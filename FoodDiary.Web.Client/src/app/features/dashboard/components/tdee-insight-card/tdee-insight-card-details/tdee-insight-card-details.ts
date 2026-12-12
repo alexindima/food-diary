@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
@@ -19,4 +19,8 @@ export class TdeeInsightCardDetailsComponent {
     protected readonly locale = injectCurrentLanguage();
     public readonly insight = input.required<TdeeInsight>();
     public readonly weightTrendKgPerWeek = input.required<number | null>();
+    protected readonly displayTrend = computed(() => {
+        const trend = this.weightTrendKgPerWeek();
+        return trend === null ? null : this.measurements.displayWeight(trend);
+    });
 }

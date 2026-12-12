@@ -35,6 +35,15 @@ export class FdUiTabsComponent {
     public readonly ariaLabelledBy = input<string | null>(null);
     protected readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabButton');
     protected readonly tabsId = `fd-ui-tabs-${FdUiTabsComponent.nextId++}`;
+
+    // eslint-disable-next-line local/prefer-protected-template-members -- Panel templates access these stable IDs through the tab set reference.
+    public readonly tabIds = computed<ReadonlyMap<string, string>>(
+        () => new Map(this.tabs().map(tab => [tab.value, this.tabId(tab.value)])),
+    );
+    // eslint-disable-next-line local/prefer-protected-template-members -- Panel templates access these stable IDs through the tab set reference.
+    public readonly panelIds = computed<ReadonlyMap<string, string>>(
+        () => new Map(this.tabs().map(tab => [tab.value, this.panelId(tab.value)])),
+    );
     protected readonly listRole = computed(() =>
         this.mode() === 'tabs' ? 'tablist' : this.mode() === 'navigation' ? 'navigation' : 'group',
     );
@@ -56,7 +65,7 @@ export class FdUiTabsComponent {
             role: mode === 'tabs' ? 'tab' : null,
             ariaSelected: mode === 'tabs' ? index === selectedIndex : null,
             ariaPressed: mode === 'selection' ? index === selectedIndex : null,
-            controls: mode === 'tabs' ? this.panelId(tab.value) : null,
+            controls: mode === 'tabs' ? (this.panelIds().get(tab.value) ?? null) : null,
             tabIndex: mode !== 'tabs' || index === selectedIndex ? 0 : -1,
         }));
     });

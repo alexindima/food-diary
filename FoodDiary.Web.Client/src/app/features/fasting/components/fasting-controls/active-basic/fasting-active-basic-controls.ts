@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
@@ -24,5 +24,5 @@ export class FastingActiveBasicControlsComponent {
     public readonly postpone = output();
     public readonly end = output();
 
-    protected readonly cyclicActionDisabled = (): boolean => this.isUpdatingCycle() || this.isEnding();
+    protected readonly cyclicActionDisabled = computed(() => this.isUpdatingCycle() || this.isEnding());
 }

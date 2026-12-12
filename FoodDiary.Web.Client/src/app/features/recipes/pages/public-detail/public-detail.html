@@ -15,7 +15,7 @@
             <div class="recipe-intro">
                 <fd-public-recipe-gallery [images]="detail.images" [name]="item.name" />
                 <div class="recipe-summary">
-                    <p class="recipe-category">{{ recipeCategoryKey(item.category) | translate }}</p>
+                    <p class="recipe-category">{{ detail.categoryKey | translate }}</p>
                     <h1>{{ item.name }}</h1>
                     @if (item.authorName) {
                         <p class="recipe-author">{{ 'PUBLIC_RECIPES.AUTHOR' | translate: { name: item.authorName } }}</p>

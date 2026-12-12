@@ -7,7 +7,7 @@
     </div>
 
     <div class="premium-access-page__plans fd-grid fd-gap-card-content" [class.premium-access-page__plans--single]="singlePlan()">
-        @for (card of cards(); track card.plan) {
+        @for (card of pricedCards(); track card.plan) {
             <article
                 class="premium-access-page__plan fd-grid fd-gap-sm"
                 [class.premium-access-page__plan--featured]="card.isFeatured"
@@ -23,7 +23,7 @@
                     <fd-premium-plan-price
                         [plan]="card.plan"
                         [price]="prices()[card.plan] ?? null"
-                        [starsPrice]="starsPriceFor(card)"
+                        [starsPrice]="card.starsPrice"
                         [loading]="pricesLoading()"
                         [showProvider]="showProviderChoices()"
                     />

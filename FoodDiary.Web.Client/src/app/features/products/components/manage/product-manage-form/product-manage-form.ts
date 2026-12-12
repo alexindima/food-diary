@@ -721,9 +721,7 @@ export class ProductManageFormComponent implements UnsavedEditor {
         return this.leaveDecision;
     }
 
-    protected hasUnsavedChanges(): boolean {
-        return this.productForm().dirty() || this.photosUploading();
-    }
+    protected readonly hasUnsavedChanges = computed(() => this.productForm().dirty() || this.photosUploading());
 
     private async confirmDiscardChangesAsync(): Promise<boolean> {
         const data: ConfirmDeleteDialogData = {

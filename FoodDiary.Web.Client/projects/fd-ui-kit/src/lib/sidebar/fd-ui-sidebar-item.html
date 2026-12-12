@@ -1,11 +1,11 @@
 @let entry = item();
-@if (isRouteItem(entry)) {
+@if ('route' in entry) {
     <a
         routerLinkActive="is-active"
         fdUiHintPosition="right"
         [routerLink]="entry.route"
         [routerLinkActiveOptions]="entry.activeMatchOptions ?? { exact: entry.exact ?? false }"
-        [class]="itemClasses(entry)"
+        [class]="itemClasses()"
         [class.is-pending]="isPending()"
         [class.fd-ui-sidebar__link--collapsed]="collapsed()"
         [attr.aria-label]="collapsed() ? entry.label : null"
@@ -15,7 +15,7 @@
     >
         <fd-ui-icon [name]="entry.icon" />
         <span class="fd-ui-action-text" [hidden]="collapsed()">{{ entry.label }}</span>
-        @if (hasBadge(entry)) {
+        @if (hasBadge()) {
             <span class="fd-ui-sidebar__badge fd-ui-caption" [class.fd-ui-sidebar__badge--collapsed]="collapsed()">{{ entry.badge }}</span>
         }
     </a>
@@ -23,7 +23,7 @@
     <button
         type="button"
         fdUiHintPosition="right"
-        [class]="itemClasses(entry)"
+        [class]="itemClasses()"
         [class.fd-ui-sidebar__link--collapsed]="collapsed()"
         [attr.aria-label]="collapsed() ? entry.label : null"
         [fdUiHint]="entry.label"
@@ -32,7 +32,7 @@
     >
         <fd-ui-icon [name]="entry.icon" />
         <span class="fd-ui-action-text" [hidden]="collapsed()">{{ entry.label }}</span>
-        @if (hasBadge(entry)) {
+        @if (hasBadge()) {
             <span class="fd-ui-sidebar__badge fd-ui-caption" [class.fd-ui-sidebar__badge--collapsed]="collapsed()">{{ entry.badge }}</span>
         }
     </button>

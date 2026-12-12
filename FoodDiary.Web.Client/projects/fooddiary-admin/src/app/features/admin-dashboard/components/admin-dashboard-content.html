@@ -1,11 +1,11 @@
 <div class="fd-row fd-wrap fd-gap-md fd-align-end fd-justify-between">
     <div class="admin-dashboard__muted">
         {{ 'ADMIN_OVERVIEW.SELECTED' | translate }}: {{ data().fromUtc | adminUtcDateTime: 'yyyy-MM-dd' }} —
-        {{ lastDate(data().toUtc) }}
+        {{ periodEnd() }}
         @if (data().previous; as previous) {
             <div>
                 {{ 'ADMIN_OVERVIEW.COMPARISON' | translate }}: {{ previous.fromUtc | adminUtcDateTime: 'yyyy-MM-dd' }} —
-                {{ lastDate(previous.toUtc) }}
+                {{ previousPeriodEnd() }}
             </div>
         }
     </div>

@@ -102,6 +102,18 @@ export class AdminRetentionComponent {
     });
 
     protected readonly report = computed(() => (this.reportResource.hasValue() ? this.reportResource.value() : null));
+    protected readonly activityRows = computed(() => this.activityTable.rows(this.report()?.activityByDay ?? []));
+    protected readonly cohortRows = computed(() => {
+        this.translate.currentLang();
+        return this.cohortsTable.rows(this.report()?.cohorts ?? []).map(cohort => ({
+            date: cohort.date,
+            registered: cohort.registered,
+            activation: this.ratio(cohort.activatedWithinSevenDays, cohort.registered),
+            day1: this.ratio(cohort.day1, cohort.registered),
+            day7: this.ratio(cohort.day7, cohort.registered),
+            day30: this.ratio(cohort.day30, cohort.registered),
+        }));
+    });
     protected readonly loading = this.reportResource.isLoading;
     protected readonly failed = computed(() => this.reportResource.error() !== undefined);
 
@@ -109,7 +121,7 @@ export class AdminRetentionComponent {
         this.reportResource.reload();
     }
 
-    protected ratio(value: number | null, total: number): string {
+    private ratio(value: number | null, total: number): string {
         if (value === null) {
             return String(this.translate.instant('ADMIN_RETENTION.IMMATURE'));
         }

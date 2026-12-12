@@ -24,6 +24,7 @@ import {
 } from './eslint-rules/angular-architecture.js';
 import noDuplicateSuiteTitle from './eslint-rules/no-duplicate-suite-title.js';
 import noExpectInSubscribe from './eslint-rules/no-expect-in-subscribe.js';
+import noTemplateMethodCall from './eslint-rules/no-template-method-call.js';
 import noUnconditionalSmoothScroll from './eslint-rules/no-unconditional-smooth-scroll.js';
 import requireDateDisplayPipe from './eslint-rules/require-date-display-pipe.js';
 import { restrictImports, scopedImportRestrictions } from './scripts/scoped-import-restrictions.mjs';
@@ -870,6 +871,7 @@ const fdUiDisabledReasonRule = {
 
 const localTemplatePlugin = {
     rules: {
+        'no-template-method-call': noTemplateMethodCall,
         'require-date-display-pipe': requireDateDisplayPipe,
         'no-mojibake': noMojibakeRule,
         'no-component-file-suffix': noComponentFileSuffixRule,
@@ -2777,10 +2779,9 @@ export default [
             '@angular-eslint/template/cyclomatic-complexity': ['error', { maxComplexity: 5 }],
             '@angular-eslint/template/mouse-events-have-key-events': 'error',
             '@angular-eslint/template/no-any': 'error',
-            // Disabled after auditing all existing matches: Angular signal, input, model,
-            // computed, and query reads are template calls by design, so this rule cannot
-            // distinguish the preferred signal style from expensive method calls.
+            // The syntax-only rule also bans signal reads. Resolve the called declaration instead.
             '@angular-eslint/template/no-call-expression': 'off',
+            'local/no-template-method-call': 'error',
             '@angular-eslint/template/no-distracting-elements': 'error',
             '@angular-eslint/template/no-duplicate-attributes': 'error',
             '@angular-eslint/template/no-empty-control-flow': 'error',

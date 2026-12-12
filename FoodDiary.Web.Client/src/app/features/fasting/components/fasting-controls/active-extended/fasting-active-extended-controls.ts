@@ -3,6 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiInputComponent, type FdUiInputValue } from 'fd-ui-kit/input/fd-ui-input';
 
+import { MIN_FASTING_HOURS, REDUCE_LONG_HOURS, REDUCE_SHORT_HOURS } from '../../../../../shared/lib/fasting.constants';
 import { normalizeFastingHours } from '../../../lib/fasting-input-normalization';
 import type { FastingCustomActionState } from '../fasting-controls.types';
 
@@ -72,23 +73,21 @@ export class FastingActiveExtendedControlsComponent {
                   fill: 'outline',
               },
     );
-    protected readonly extendActionsDisabled = (): boolean => this.isExtending() || this.isReducing() || this.isEnding();
-    protected readonly reduceActionsDisabled = (): boolean => this.isReducing() || this.isExtending() || this.isEnding();
-    protected readonly endDisabled = (): boolean => this.isEnding() || this.isReducing() || this.isExtending() || this.isUpdatingCycle();
-
-    protected isReduceActionDisabled(hours: number | null): boolean {
-        return this.getReduceDisabledReason(hours) !== null;
-    }
-
-    protected getExtendCustomDisabledReason(): string | null {
-        if (this.extendActionsDisabled()) {
+    protected readonly actionsDisabled = computed(() => this.isExtending() || this.isReducing() || this.isEnding());
+    protected readonly endDisabled = computed(() => this.actionsDisabled() || this.isUpdatingCycle());
+    protected readonly extendCustomDisabledReason = computed(() => {
+        if (this.actionsDisabled()) {
             return 'DISABLED_HINTS.FASTING_BUSY';
         }
         return this.extendHoursDraft() === null ? 'FORM_ERRORS.REQUIRED' : null;
-    }
+    });
+    protected readonly reduceShortDisabledReason = computed(() => this.getReduceDisabledReason(REDUCE_SHORT_HOURS));
+    protected readonly reduceLongDisabledReason = computed(() => this.getReduceDisabledReason(REDUCE_LONG_HOURS));
+    protected readonly reduceMinimumDisabledReason = computed(() => this.getReduceDisabledReason(MIN_FASTING_HOURS));
+    protected readonly reduceCustomDisabledReason = computed(() => this.getReduceDisabledReason(this.reduceHoursDraft()));
 
-    protected getReduceDisabledReason(hours: number | null): string | null {
-        if (this.reduceActionsDisabled()) {
+    private getReduceDisabledReason(hours: number | null): string | null {
+        if (this.actionsDisabled()) {
             return 'DISABLED_HINTS.FASTING_BUSY';
         }
         if (hours === null) {

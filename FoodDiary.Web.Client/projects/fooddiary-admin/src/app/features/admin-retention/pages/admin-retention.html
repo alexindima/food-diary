@@ -29,7 +29,7 @@
         <div class="retention-table-wrap" tabindex="0" role="region" aria-labelledby="retention-activity-title">
             <table [fdAdminDataTable]="activityTable" [attr.aria-label]="activityTable.title | translate">
                 <tbody>
-                    @for (day of activityTable.rows(data.activityByDay); track day.date) {
+                    @for (day of activityRows(); track day.date) {
                         <tr
                             [fdAdminTableRow]="activityTable.columns()"
                             [cells]="{ date: dateCell, activeUsers: activeUsersCell, mealEntries: mealEntriesCell }"
@@ -65,11 +65,11 @@
         [periodTo]="to()"
     />
     <p>{{ 'ADMIN_RETENTION.WINDOW_NOTE' | translate }}</p>
-    @if (report(); as data) {
+    @if (report()) {
         <div class="retention-table-wrap" tabindex="0" role="region" aria-labelledby="retention-cohorts-title">
             <table [fdAdminDataTable]="cohortsTable" [attr.aria-label]="cohortsTable.title | translate">
                 <tbody>
-                    @for (cohort of cohortsTable.rows(data.cohorts); track cohort.date) {
+                    @for (cohort of cohortRows(); track cohort.date) {
                         <tr
                             [fdAdminTableRow]="cohortsTable.columns()"
                             [cells]="{
@@ -88,16 +88,16 @@
                                 <td>{{ cohort.registered }}</td>
                             </ng-template>
                             <ng-template #activationCell>
-                                <td>{{ ratio(cohort.activatedWithinSevenDays, cohort.registered) }}</td>
+                                <td>{{ cohort.activation }}</td>
                             </ng-template>
                             <ng-template #day1Cell>
-                                <td>{{ ratio(cohort.day1, cohort.registered) }}</td>
+                                <td>{{ cohort.day1 }}</td>
                             </ng-template>
                             <ng-template #day7Cell>
-                                <td>{{ ratio(cohort.day7, cohort.registered) }}</td>
+                                <td>{{ cohort.day7 }}</td>
                             </ng-template>
                             <ng-template #day30Cell>
-                                <td>{{ ratio(cohort.day30, cohort.registered) }}</td>
+                                <td>{{ cohort.day30 }}</td>
                             </ng-template>
                         </tr>
                     } @empty {

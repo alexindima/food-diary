@@ -4,8 +4,6 @@ import { FdUiHintDirective } from '../hint/fd-ui-hint.directive';
 
 export type FdUiEmojiPickerValue = string | number;
 
-const NOT_FOCUSABLE_TAB_INDEX = -1;
-const FOCUSABLE_TAB_INDEX = 0;
 const NO_ENABLED_OPTION_INDEX = -1;
 const FIRST_OPTION_INDEX = 0;
 const NEXT_OPTION_OFFSET = 1;
@@ -56,20 +54,12 @@ export class FdUiEmojiPickerComponent<Value extends FdUiEmojiPickerValue = FdUiE
         return classes.join(' ');
     });
 
-    private readonly tabStopValue = computed<Value | null>(() => {
+    protected readonly tabStopValue = computed<Value | null>(() => {
         const options = this.options();
         const selectedValue = this.selectedValue();
         const selectedOption = options.find(item => item.value === selectedValue && item.disabled !== true);
         return selectedOption?.value ?? options.find(item => item.disabled !== true)?.value ?? null;
     });
-
-    protected isSelected(value: Value): boolean {
-        return this.selectedValue() === value;
-    }
-
-    protected getTabIndex(value: Value): number {
-        return this.tabStopValue() === value ? FOCUSABLE_TAB_INDEX : NOT_FOCUSABLE_TAB_INDEX;
-    }
 
     protected select(option: FdUiEmojiPickerOption<Value>): void {
         if (option.disabled === true || option.value === this.selectedValue()) {
@@ -117,10 +107,6 @@ export class FdUiEmojiPickerComponent<Value extends FdUiEmojiPickerValue = FdUiE
                 break;
             }
         }
-    }
-
-    protected getOptionAriaLabel(option: FdUiEmojiPickerOption<Value>): string {
-        return option.ariaLabel ?? option.label ?? String(option.value);
     }
 
     private focusRelative(startIndex: number, direction: 1 | -1): void {

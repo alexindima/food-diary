@@ -15,7 +15,7 @@ import type { PublicRecipe } from '../../models/public-recipe.data';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicRecipeCardComponent {
-    protected readonly recipeCategoryKey = recipeCategoryKey;
+    protected readonly categoryKey = computed(() => recipeCategoryKey(this.recipe().category));
     public readonly recipe = input.required<PublicRecipe>();
     public readonly priority = input(false);
     public readonly saved = input(false);

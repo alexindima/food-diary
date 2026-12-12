@@ -23,7 +23,9 @@
                     ><fd-ui-icon name="check" [style.visibility]="list.id === selectedId() ? 'visible' : 'hidden'"
                 /></span>
                 <span class="list-browser__name">{{ list.name }}</span>
-                <span class="list-browser__status" [class.list-browser__status--done]="list.completed">{{ status(list) }}</span>
+                <span class="list-browser__status" [class.list-browser__status--done]="list.completed">{{
+                    list.statusKey ? (list.statusKey | translate) : (list.remainingCount ?? '…')
+                }}</span>
             </button>
         }
         @if (matches().length === 0 && !browser.loading() && !browser.failed()) {
@@ -51,7 +53,9 @@
                         ><fd-ui-icon name="check" [style.visibility]="list.id === selectedId() ? 'visible' : 'hidden'"
                     /></span>
                     <span class="list-browser__name">{{ list.name }}</span>
-                    <span class="list-browser__status" [class.list-browser__status--done]="list.completed">{{ status(list) }}</span>
+                    <span class="list-browser__status" [class.list-browser__status--done]="list.completed">{{
+                        list.statusKey ? (list.statusKey | translate) : (list.remainingCount ?? '…')
+                    }}</span>
                 </button>
             }
         }

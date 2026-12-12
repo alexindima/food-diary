@@ -5,6 +5,7 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { focusFirstInvalidField } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 
+import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { LocalizationService } from '../../../../../shared/i18n/localization.service';
 import type { DietologistRelationship } from '../../../../../shared/models/dietologist.data';
 import type { DietologistFormValues } from '../../../lib/user-manage.types';
@@ -28,6 +29,7 @@ type DietologistSummaryAction = {
 })
 export class UserManageDietologistSummaryComponent {
     private readonly localizationService = inject(LocalizationService);
+    private readonly language = injectCurrentLanguage();
 
     public readonly dietologistForm = input.required<FieldTree<DietologistFormValues>>();
     public readonly dietologistRelationship = input.required<DietologistRelationship | null>();
@@ -116,7 +118,11 @@ export class UserManageDietologistSummaryComponent {
         this.dietologistRevoke.emit();
     }
 
-    protected formatDate(value: string | null | undefined): string | null {
+    protected readonly acceptedDate = computed(() => this.formatDate(this.dietologistRelationship()?.acceptedAtUtc));
+    protected readonly expiresDate = computed(() => this.formatDate(this.dietologistRelationship()?.expiresAtUtc));
+
+    private formatDate(value: string | null | undefined): string | null {
+        this.language();
         return formatUserManageDate(value, this.localizationService.getCurrentLanguage());
     }
 }

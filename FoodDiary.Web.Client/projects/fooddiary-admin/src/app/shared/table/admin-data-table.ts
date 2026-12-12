@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, InjectionToken, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, InjectionToken, input, type Signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiTableSortHeaderComponent } from 'fd-ui-kit';
@@ -31,8 +31,8 @@ export const ADMIN_TABLE_USER = new InjectionToken<AdminTableOwner>('Admin table
 
 export type AdminDataTable = {
     title: string;
-    columns: () => readonly ColumnView[];
-    sort: () => string | undefined;
+    columns: Signal<readonly ColumnView[]>;
+    sort: Signal<string | undefined>;
     select: (sort: string) => void;
     open: () => void;
 };
@@ -117,6 +117,7 @@ export function createAdminLocalTable<Row>(
         fields.map(([key, label, value, first = 'asc']) => [key, label, value === undefined ? undefined : first]),
         sortChanged,
     );
+    const collator = computed(() => new Intl.Collator(translate.currentLang() ?? 'en', { numeric: true, sensitivity: 'base' }));
     const readers = new Map(fields.map(([key, , value]) => [key, value]));
     return {
         ...table,
@@ -126,10 +127,10 @@ export function createAdminLocalTable<Row>(
             if (value === undefined) {
                 return rows;
             }
-            const collator = new Intl.Collator(translate.getCurrentLang() ?? 'en', { numeric: true, sensitivity: 'base' });
+            const comparer = collator();
             const direction = sort?.endsWith('-asc') === true ? 1 : -1;
             const read = typeof value === 'function' ? value : (row: Row): AdminTableValue => scalarTableValue(row[value]);
-            return [...rows].sort((left, right) => compareTableValues(read(left), read(right), direction, collator));
+            return [...rows].sort((left, right) => compareTableValues(read(left), read(right), direction, comparer));
         },
     };
 }

@@ -51,8 +51,8 @@
             </div>
         } @else {
             <div class="explore-grid fd-grid fd-gap-page-card" data-tour-id="explore-recipes">
-                @for (recipe of page.data; track recipe.id) {
-                    <fd-recipe-card [recipe]="recipe" [imageUrl]="resolveImageUrl(recipe.imageUrl)" (open)="onRecipeClick(recipe)" />
+                @for (card of recipeCards(); track card.recipe.id) {
+                    <fd-recipe-card [recipe]="card.recipe" [imageUrl]="card.imageUrl" (open)="onRecipeClick(card.recipe)" />
                 }
             </div>
 

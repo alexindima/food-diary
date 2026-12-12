@@ -44,7 +44,7 @@
                         <fd-ui-checkbox
                             [label]="role"
                             [id]="`admin-user-create-role-${role}`"
-                            [checked]="hasRole(role)"
+                            [checked]="formModel().roles.includes(role)"
                             [disabled]="isSubmitting()"
                             (checkedChange)="toggleRole(role)"
                         />

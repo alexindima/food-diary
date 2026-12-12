@@ -13,6 +13,29 @@ import { scaleIngredient } from '../../lib/public-recipe.utils';
 import type { PublicRecipe, PublicRecipeIngredient } from '../../models/public-recipe.data';
 
 const DEFAULT_MAX_SERVINGS = 50;
+const SHOPPING_UNITS = new Map([
+    ['g', 'G'],
+    ['gram', 'G'],
+    ['ml', 'Ml'],
+    ['milliliter', 'Ml'],
+    ['pcs', 'Pcs'],
+    ['piece', 'Pcs'],
+]);
+const UNIT_KEYS = new Map([
+    ['g', 'PUBLIC_RECIPES.GRAMS'],
+    ['Gram', 'PUBLIC_RECIPES.GRAMS'],
+    ['G', 'PUBLIC_RECIPES.GRAMS'],
+    ['ml', 'PUBLIC_RECIPES.ML'],
+    ['Milliliter', 'PUBLIC_RECIPES.ML'],
+    ['Ml', 'PUBLIC_RECIPES.ML'],
+    ['ML', 'PUBLIC_RECIPES.ML'],
+    ['serving', 'PUBLIC_RECIPES.SERVINGS'],
+    ['Piece', 'PUBLIC_RECIPES.PIECES'],
+    ['piece', 'PUBLIC_RECIPES.PIECES'],
+    ['PCS', 'PUBLIC_RECIPES.PIECES'],
+]);
+
+type IngredientRow = PublicRecipeIngredient & { scaledAmount: number | null; unitKey: string | null };
 
 @Component({
     selector: 'fd-public-ingredients',
@@ -60,61 +83,43 @@ export class PublicIngredientsComponent {
     protected viewProduct(productId: ProductId): void {
         void this.productPreview.openAsync(productId);
     }
-    protected add(index: number, ingredient: PublicRecipeIngredient): void {
+    protected add(index: number, ingredient: IngredientRow): void {
         this.shoppingAdd.emit({ index, item: this.shoppingItem(ingredient) });
     }
-    private shoppingItem(ingredient: PublicRecipeIngredient): ShoppingListItemDto {
-        const units = new Map([
-            ['g', 'G'],
-            ['gram', 'G'],
-            ['ml', 'Ml'],
-            ['milliliter', 'Ml'],
-            ['pcs', 'Pcs'],
-            ['piece', 'Pcs'],
-        ]);
-        const unit = units.get(ingredient.unit?.toLowerCase() ?? '') ?? null;
+    private shoppingItem(ingredient: IngredientRow): ShoppingListItemDto {
+        const unit = SHOPPING_UNITS.get(ingredient.unit?.toLowerCase() ?? '') ?? null;
         return {
             name: ingredient.name,
             productId: ingredient.productId ?? null,
-            amount: ingredient.amountText !== null ? null : this.amount(ingredient),
+            amount: ingredient.amountText !== null ? null : ingredient.scaledAmount,
             unit: ingredient.amountText !== null ? null : unit,
             note: this.shoppingNote(ingredient, unit),
             isChecked: false,
         };
     }
-    private shoppingNote(ingredient: PublicRecipeIngredient, unit: string | null): string | null {
+    private shoppingNote(ingredient: IngredientRow, unit: string | null): string | null {
         if (ingredient.amountText !== null) {
             return ingredient.amountText;
         }
         if (unit !== null || ingredient.unit === null) {
             return null;
         }
-        const key = this.unitKey(ingredient.unit);
-        return this.translate.instant(key.length > 0 ? key : ingredient.unit);
+        return this.translate.instant(ingredient.unitKey ?? ingredient.unit);
     }
     protected readonly maxServings = computed(() => Math.max(DEFAULT_MAX_SERVINGS, this.recipe().servings));
     protected readonly servingsWidth = computed(() => `${String(this.maxServings()).length}ch`);
-    protected readonly ingredients = computed(() => this.recipe().steps.flatMap(step => step.ingredients));
-    protected amount(ingredient: PublicRecipeIngredient): number | null {
-        return scaleIngredient(ingredient, this.servings(), this.recipe().servings);
-    }
-    protected unitKey(unit: string | null): string {
-        const keys = new Map([
-            ['g', 'GRAMS'],
-            ['Gram', 'GRAMS'],
-            ['G', 'GRAMS'],
-            ['ml', 'ML'],
-            ['Milliliter', 'ML'],
-            ['Ml', 'ML'],
-            ['ML', 'ML'],
-            ['serving', 'SERVINGS'],
-            ['Piece', 'PIECES'],
-            ['piece', 'PIECES'],
-            ['PCS', 'PIECES'],
-        ]);
-        const key = keys.get(unit ?? '');
-        return key === undefined ? '' : `PUBLIC_RECIPES.${key}`;
-    }
+    protected readonly ingredients = computed(() => {
+        const recipe = this.recipe();
+        const servings = this.servings();
+        return recipe.steps.flatMap(step =>
+            step.ingredients.map((ingredient): IngredientRow => ({
+                ...ingredient,
+                scaledAmount: scaleIngredient(ingredient, servings, recipe.servings),
+                unitKey: UNIT_KEYS.get(ingredient.unit ?? '') ?? null,
+            })),
+        );
+    });
+
     protected changeServings(delta: number): void {
         this.servings.set(Math.min(this.maxServings(), Math.max(1, this.servings() + delta)));
     }

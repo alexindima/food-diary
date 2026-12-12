@@ -31,7 +31,7 @@
                     [categories]="barChartCategories()"
                     [axisUnit]="'GENERAL.UNITS.KCAL' | translate"
                     [axisTicks]="ticks()"
-                    [axisValueFormatter]="formatChartCalories"
+                    [axisValueFormatter]="chartFormatter().format"
                     [scaleMaximum]="maxCalories()"
                     [referenceLines]="barChartReferenceLines()"
                     (categorySelected)="selectDay($event)"
@@ -75,7 +75,7 @@
                                 <span class="nutrition-trend__day-label">{{ day.fullDateLabel }}</span>
                             </div>
                             <div class="nutrition-trend__day-calories">
-                                {{ formatChartCalories(day.calories) }}
+                                {{ day.calorieLabel }}
                                 <span class="fd-ui-caption">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
                             </div>
                         </div>
@@ -88,14 +88,14 @@
                                 [attr.aria-label]="'NUTRITION_TREND.GOAL' | translate"
                             ></progress>
                             <span class="fd-ui-body-sm fd-ui-text-muted">
-                                {{ 'NUTRITION_TREND.DAY_GOAL' | translate: { value: formatChartCalories(day.goalPercent) } }}
+                                {{ 'NUTRITION_TREND.DAY_GOAL' | translate: { value: day.goalPercentLabel } }}
                             </span>
                         </div>
                         <div class="nutrition-trend__day-metrics">
                             @for (metric of day.metrics; track metric.key) {
                                 <div [class]="`nutrition-trend__metric nutrition-trend__metric--${metric.key}`">
                                     <span class="fd-ui-caption">{{ metric.label | translate }}</span>
-                                    <strong>{{ formatChartCalories(metric.value) }} {{ 'GENERAL.UNITS.G' | translate }}</strong>
+                                    <strong>{{ metric.value }} {{ 'GENERAL.UNITS.G' | translate }}</strong>
                                 </div>
                             }
                         </div>

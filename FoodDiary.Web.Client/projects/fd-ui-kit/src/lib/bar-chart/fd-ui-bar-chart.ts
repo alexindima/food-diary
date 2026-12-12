@@ -190,6 +190,10 @@ export class FdUiBarChartComponent {
             Math.round(this.categoricalMaximum() * ((BAR_CHART_GRID_LINE_COUNT - index - 1) / (BAR_CHART_GRID_LINE_COUNT - 1))),
         );
     });
+    protected readonly tickLabels = computed(() => {
+        const format = this.axisValueFormatter();
+        return this.categoricalTicks().map(tick => format(tick));
+    });
     protected readonly categoryViews = computed<readonly FdUiBarChartCategoryView[]>(() => {
         const maximum = this.categoricalMaximum();
         return this.categories().map(category => ({
@@ -264,10 +268,6 @@ export class FdUiBarChartComponent {
                 });
             }
         });
-    }
-
-    protected categoryGridTemplate(valueCount: number): string | null {
-        return this.layout() === 'grouped' ? `repeat(${valueCount}, minmax(0, 1fr))` : null;
     }
 
     private readonly normalizedItems = computed(() =>

@@ -41,8 +41,9 @@ export class FastingCheckInDialogComponent {
     protected readonly moodLevel = this.facade.moodLevel;
     protected readonly selectedSymptoms = this.facade.selectedSymptoms;
     protected readonly notes = this.facade.checkInNotes;
-    protected readonly saveDisabled = (): boolean =>
-        this.openedSessionId === undefined || this.sessionChanged() || this.isSaving() || this.isEnding() || this.isUpdatingCycle();
+    protected readonly saveDisabled = computed(
+        () => this.openedSessionId === undefined || this.sessionChanged() || this.isSaving() || this.isEnding() || this.isUpdatingCycle(),
+    );
 
     public constructor() {
         effect(() => {

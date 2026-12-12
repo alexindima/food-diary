@@ -169,6 +169,7 @@ export class AdminOutgoingEmailsComponent {
         'dietologist_invitation',
         'template_test',
     ];
+    protected readonly purposeKeys = new Map(this.purposes.map(purpose => [purpose, `ADMIN_OUTGOING.PURPOSES.${purpose}`]));
     protected readonly statuses = ['pending', 'processing', 'retry', 'sent', 'failed', 'suppressed'];
 
     public constructor() {
@@ -201,10 +202,6 @@ export class AdminOutgoingEmailsComponent {
                 await this.router.navigate([], { relativeTo: this.route, queryParams: params });
             },
         });
-    }
-
-    protected purposeLabelKey(purpose: string): string {
-        return `ADMIN_OUTGOING.PURPOSES.${this.purposes.includes(purpose) ? purpose : 'other'}`;
     }
 
     protected retryLoad(): void {

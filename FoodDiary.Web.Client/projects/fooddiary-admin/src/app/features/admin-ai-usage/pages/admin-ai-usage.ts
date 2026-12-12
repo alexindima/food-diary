@@ -77,10 +77,11 @@ export class AdminAiUsageComponent {
         const usage = this.usageResource.value();
         return {
             ...usage,
+            userRows: this.usersTable.rows(usage.byUser),
             points: usage.byDay.map(day => ({ label: day.date, value: day.totalTokens })),
             breakdowns: [
-                { title: 'ADMIN_AI.OPERATIONS', rows: usage.byOperation, table: this.breakdownTable },
-                { title: 'ADMIN_AI.MODELS', rows: usage.byModel, table: this.modelTable },
+                { title: 'ADMIN_AI.OPERATIONS', rows: this.breakdownTable.rows(usage.byOperation), table: this.breakdownTable },
+                { title: 'ADMIN_AI.MODELS', rows: this.modelTable.rows(usage.byModel), table: this.modelTable },
             ],
         };
     });

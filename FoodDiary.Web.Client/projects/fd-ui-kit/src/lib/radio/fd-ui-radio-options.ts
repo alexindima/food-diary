@@ -24,8 +24,4 @@ export class FdUiRadioOptionsComponent<T = unknown> {
     public readonly optionSelected = output<FdUiRadioOption<T>>();
     public readonly optionBlur = output();
     public readonly optionKeydown = output<FdUiRadioOptionKeydownEvent>();
-
-    protected trackByValue(_: number, option: FdUiRadioOption<T>): unknown {
-        return option.value;
-    }
 }

@@ -94,10 +94,6 @@ export class ShoppingListFacade {
     private pendingSelection: ShoppingListId | null = null;
     private activeSave: Promise<boolean> | null = null;
 
-    public hasUnsavedChanges(): boolean {
-        return this.conflictListId() !== null || this.saveQueue.hasPending() || this.isSaving();
-    }
-
     public async saveBeforeLeaveAsync(): Promise<boolean> {
         if (this.conflictListId() !== null) {
             return false;
@@ -131,6 +127,7 @@ export class ShoppingListFacade {
     public readonly isClearing = signal(false);
     public readonly saveError = signal(false);
     public readonly conflictListId = signal<ShoppingListId | null>(null);
+    public readonly hasUnsavedChanges = computed(() => this.conflictListId() !== null || this.saveQueue.hasPending() || this.isSaving());
     public readonly initialPage = signal<ShoppingListPage | null>(null);
     private loadingListId: ShoppingListId | null = null;
     public readonly lists = signal<ShoppingListSummary[]>([]);

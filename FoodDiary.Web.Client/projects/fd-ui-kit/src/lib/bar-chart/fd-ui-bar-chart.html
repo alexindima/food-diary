@@ -11,23 +11,23 @@
                 @if (axisUnit()) {
                     <span>{{ axisUnit() }}</span>
                 }
-                @for (tick of categoricalTicks(); track $index) {
-                    <span>{{ axisValueFormatter()(tick) }}</span>
+                @for (tick of tickLabels(); track $index) {
+                    <span>{{ tick }}</span>
                 }
             </div>
             @if (axisUnit()) {
                 <span class="fd-ui-bar-chart__axis-unit">{{ axisUnit() }}</span>
             }
-            @for (tick of categoricalTicks(); track $index) {
+            @for (tick of tickLabels(); track $index) {
                 <span class="fd-ui-bar-chart__axis-label" [style.top.%]="($index / ($count - 1)) * 100">
-                    {{ axisValueFormatter()(tick) }}
+                    {{ tick }}
                 </span>
             }
         </div>
 
         <div class="fd-ui-bar-chart__categorical-surface">
             <div class="fd-ui-bar-chart__categorical-grid">
-                @for (tick of categoricalTicks(); track $index) {
+                @for (tick of tickLabels(); track $index) {
                     <span></span>
                 }
             </div>
@@ -60,7 +60,9 @@
                                 [attr.role]="selectable() ? 'button' : 'img'"
                                 [attr.aria-pressed]="selectable() ? !!category.highlighted : null"
                                 [class.fd-ui-bar-chart__categorical-bar--grouped]="layout() === 'grouped'"
-                                [style.grid-template-columns]="categoryGridTemplate(category.values.length)"
+                                [style.grid-template-columns]="
+                                    layout() === 'grouped' ? `repeat(${category.values.length}, minmax(0, 1fr))` : null
+                                "
                                 [attr.aria-label]="category.ariaLabel"
                                 (click)="selectable() && categorySelected.emit($index)"
                                 (keydown.enter)="selectable() && categorySelected.emit($index)"

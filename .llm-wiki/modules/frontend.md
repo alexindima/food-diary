@@ -66,6 +66,12 @@ after both the HTTP client and the base URL. Check the explicit provider of
 a stateful feature facade when editing its lifecycle. Run
 `npm run lint` and `npm run check:state-ownership` from the client workspace.
 
+For a template binding, follow the adjacent component's signals and computed
+values to the owning state. The local ESLint rule `no-template-method-call`
+checks Angular's resolved class methods outside events and `@for` tracking.
+Signal reads are valid calls. Use `node scripts/verify-template-lint.mjs` in
+the client workspace to check this distinction after compiler upgrades.
+
 Before editing, read the root frontend guide and the nearest applicable scoped
 guide. UI kit, admin, tour, WebMCP, application root, and feature folders have
 additional local rules.

@@ -26,7 +26,7 @@
                 type="button"
                 class="fd-ui-tabs__tab"
                 [attr.role]="tab.role"
-                [id]="tabId(tab.value)"
+                [id]="tabIds().get(tab.value)"
                 [class.fd-ui-tabs__tab--active]="tab.selected"
                 [attr.aria-selected]="tab.ariaSelected"
                 [attr.aria-pressed]="tab.ariaPressed"

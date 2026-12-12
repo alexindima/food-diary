@@ -78,9 +78,9 @@
                     ><span class="ingredient-amount">
                         @if (ingredient.amountText) {
                             {{ ingredient.amountText }}
-                        } @else if (amount(ingredient); as amountValue) {
+                        } @else if (ingredient.scaledAmount; as amountValue) {
                             {{ amountValue | number: '1.0-2' }}
-                            {{ unitKey(ingredient.unit) ? (unitKey(ingredient.unit) | translate) : ingredient.unit }}
+                            {{ ingredient.unitKey ? (ingredient.unitKey | translate) : ingredient.unit }}
                         }
                     </span>
                     <fd-ui-button

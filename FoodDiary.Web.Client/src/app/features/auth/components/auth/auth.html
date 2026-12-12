@@ -22,8 +22,8 @@
         @if (authMode() === 'login') {
             <div
                 [attr.role]="inlineSignIn() ? null : 'tabpanel'"
-                [id]="modeTabs.panelId('login')"
-                [attr.aria-labelledby]="inlineSignIn() ? null : modeTabs.tabId('login')"
+                [id]="modeTabs.panelIds().get('login')"
+                [attr.aria-labelledby]="inlineSignIn() ? null : modeTabs.tabIds().get('login')"
                 [hidden]="authMode() !== 'login'"
             >
                 @if (showPasswordReset()) {
@@ -59,13 +59,23 @@
                     </fd-auth-login-form>
                 }
             </div>
-            <div role="tabpanel" hidden [id]="modeTabs.panelId('register')" [attr.aria-labelledby]="modeTabs.tabId('register')"></div>
-        } @else {
-            <div role="tabpanel" hidden [id]="modeTabs.panelId('login')" [attr.aria-labelledby]="modeTabs.tabId('login')"></div>
             <div
                 role="tabpanel"
-                [id]="modeTabs.panelId('register')"
-                [attr.aria-labelledby]="modeTabs.tabId('register')"
+                hidden
+                [id]="modeTabs.panelIds().get('register')"
+                [attr.aria-labelledby]="modeTabs.tabIds().get('register')"
+            ></div>
+        } @else {
+            <div
+                role="tabpanel"
+                hidden
+                [id]="modeTabs.panelIds().get('login')"
+                [attr.aria-labelledby]="modeTabs.tabIds().get('login')"
+            ></div>
+            <div
+                role="tabpanel"
+                [id]="modeTabs.panelIds().get('register')"
+                [attr.aria-labelledby]="modeTabs.tabIds().get('register')"
                 [hidden]="authMode() !== 'register'"
             >
                 <fd-auth-register-form

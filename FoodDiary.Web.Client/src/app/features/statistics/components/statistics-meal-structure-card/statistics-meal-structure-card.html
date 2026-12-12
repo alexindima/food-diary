@@ -18,9 +18,9 @@
                         role="img"
                         [attr.aria-label]="'STATISTICS.DASHBOARD.MEAL_STRUCTURE.DISTRIBUTION' | translate"
                     >
-                        @for (item of data().items; track item.key) {
+                        @for (item of items(); track item.key) {
                             @if (item.percentage > 0) {
-                                <span [class]="getBarSegmentClass(item)" [style.flex-grow]="item.percentage">{{ item.percentage }}%</span>
+                                <span [class]="item.segmentClass" [style.flex-grow]="item.percentage">{{ item.percentage }}%</span>
                             }
                         }
                     </div>
@@ -37,11 +37,11 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @for (item of data().items; track item.key) {
-                            <tr [class]="getRowClass(item)">
+                        @for (item of items(); track item.key) {
+                            <tr [class]="item.rowClass">
                                 <th scope="row">
                                     <span class="statistics-meal-structure-card__label"
-                                        ><i aria-hidden="true"></i>{{ getLabelKey(item) | translate }}</span
+                                        ><i aria-hidden="true"></i>{{ item.labelKey | translate }}</span
                                     >
                                 </th>
                                 <td class="fd-data-table__number">{{ item.percentage }}%</td>

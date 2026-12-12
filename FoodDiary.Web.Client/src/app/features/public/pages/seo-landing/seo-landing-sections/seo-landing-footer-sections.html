@@ -16,8 +16,8 @@
             <p class="seo-landing__section-subtitle">{{ 'SEO_PAGE.RELATED_SUBTITLE' | translate }}</p>
         </div>
         <div class="seo-landing__related-grid">
-            @for (page of relatedPages(); track page.path) {
-                <a class="seo-landing__related-card" [routerLink]="localizedPath(page.path)">
+            @for (page of localizedRelatedPages(); track page.path) {
+                <a class="seo-landing__related-card" [routerLink]="page.localizedPath">
                     <span class="seo-landing__related-label">{{ page.labelKey | translate }}</span>
                     <span class="seo-landing__related-arrow">{{ 'SEO_PAGE.RELATED_CTA' | translate }}</span>
                 </a>

@@ -35,7 +35,9 @@
         }}</fd-ui-button>
     </div>
     <div class="history-list">
-        @for (job of jobs(); track job.id) {
+        @for (row of historyRows(); track row.job.id) {
+            @let job = row.job;
+            @let title = row.title ?? (row.fallbackTitle | translate);
             <div class="history-list__row">
                 <button
                     type="button"
@@ -45,21 +47,18 @@
                 >
                     <img alt="" class="history-list__photo" [src]="job.imageUrl" />
                     <span class="history-list__text">
-                        <strong class="history-list__title" [title]="title(job) ?? (fallbackTitle(job) | translate)">{{
-                            title(job) ?? (fallbackTitle(job) | translate)
-                        }}</strong>
+                        <strong class="history-list__title" [title]="title">{{ title }}</strong>
                         <span class="history-list__metadata">
                             <span class="fd-ui-helper-text"
-                                >{{ date(job.createdOnUtc) }} ·
-                                {{ 'AI_RECOGNITION.PHOTO_COUNT' | translate: { count: photoCount(job) } }}</span
+                                >{{ row.dateLabel }} · {{ 'AI_RECOGNITION.PHOTO_COUNT' | translate: { count: row.photoCount } }}</span
                             >
-                            <fd-ui-status-badge [tone]="statusTone(job)">{{
+                            <fd-ui-status-badge [tone]="row.statusTone">{{
                                 `AI_RECOGNITION.STATUS.${job.status}` | translate
                             }}</fd-ui-status-badge>
                         </span>
                     </span>
                 </button>
-                @if (isCompleted(job)) {
+                @if (row.completed) {
                     <fd-ui-button
                         type="button"
                         icon="delete"

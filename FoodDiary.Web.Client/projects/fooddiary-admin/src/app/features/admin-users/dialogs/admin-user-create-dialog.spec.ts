@@ -145,7 +145,7 @@ describe('AdminUserCreateDialogComponent pending creation', () => {
         component['toggleRole']('Admin');
         component['onCredentialsOptionChange']('sendCredentialsEmail', true);
         component['close']();
-        expect(component['hasRole']('Admin')).toBe(false);
+        expect(component['formModel']().roles).not.toContain('Admin');
         expect(component['formModel']().sendCredentialsEmail).toBe(false);
         expect(close).not.toHaveBeenCalled();
 

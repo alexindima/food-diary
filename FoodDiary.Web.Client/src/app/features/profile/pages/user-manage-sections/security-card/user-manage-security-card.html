@@ -115,7 +115,7 @@
                     size="sm"
                     variant="secondary"
                     fill="outline"
-                    [loading]="activeSessions.isRevoking(session.id)"
+                    [loading]="activeSessions.revokingSessionId() === session.id"
                     [disabled]="activeSessions.isBusy()"
                     [disabledReason]="sessionBusyReason()"
                     (click)="activeSessions.revoke(session.id)"

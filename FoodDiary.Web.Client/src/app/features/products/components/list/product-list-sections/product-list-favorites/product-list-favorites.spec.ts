@@ -1,9 +1,11 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../../testing/translate-testing.module';
+import { ProductCardComponent } from '../../../../../../components/shared/product-card/product-card';
 import { AuthService } from '../../../../../../services/auth.service';
 import type { FavoriteProduct } from '../../../../../../shared/models/product.data';
 import { utcInstant } from '../../../../../../shared/models/semantics/date-value';
@@ -13,11 +15,20 @@ import { ProductListFavoritesComponent } from './product-list-favorites';
 const DEFAULT_PORTION_AMOUNT = 100;
 
 describe('ProductListFavoritesComponent', () => {
-    it('preserves every photo when adapting a favorite for gallery preview', async () => {
+    it('reuses the gallery until the favorite changes', async () => {
         const favorite = { ...createFavoriteProduct(), imageUrls: ['cover.jpg', 'label.jpg'] };
-        const { component } = await setupComponentAsync({ favorites: [favorite] });
+        const { fixture } = await setupComponentAsync({ favorites: [favorite] });
+        const card = fixture.debugElement.query(By.directive(ProductCardComponent)).injector.get(ProductCardComponent);
+        const original = card.product();
+        expect(original.images).toEqual([{ imageUrl: 'cover.jpg' }, { imageUrl: 'label.jpg' }]);
 
-        expect(component['toProductCardItem'](favorite).images).toEqual([{ imageUrl: 'cover.jpg' }, { imageUrl: 'label.jpg' }]);
+        fixture.componentRef.setInput('favoriteLoadingIds', new Set([favorite.productId]));
+        fixture.detectChanges();
+        expect(card.product()).toBe(original);
+
+        fixture.componentRef.setInput('favorites', [{ ...favorite, imageUrls: ['new.jpg'] }]);
+        fixture.detectChanges();
+        expect(card.product().images).toEqual([{ imageUrl: 'new.jpg' }]);
     });
 
     it('should render favorite products', async () => {

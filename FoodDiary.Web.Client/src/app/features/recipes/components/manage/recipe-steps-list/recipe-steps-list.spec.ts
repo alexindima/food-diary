@@ -23,10 +23,14 @@ describe('RecipeStepsListComponent', () => {
     });
 
     it('checks expanded state from readonly expanded steps input', () => {
-        const { component } = setupComponent(new Set([0]));
-
-        expect(component['isStepExpanded'](0)).toBe(true);
-        expect(component['isStepExpanded'](1)).toBe(false);
+        const { fixture } = setupComponent(new Set([0]));
+        const cards = fixture.debugElement
+            .queryAll(By.directive(RecipeStepCardComponent))
+            .map(element => element.injector.get(RecipeStepCardComponent));
+        expect(cards.map(card => card.isExpanded())).toEqual([true, false]);
+        fixture.componentRef.setInput('expandedSteps', new Set([1]));
+        fixture.detectChanges();
+        expect(cards.map(card => card.isExpanded())).toEqual([false, true]);
     });
 
     it('emits step toggle instead of mutating expanded steps input', () => {

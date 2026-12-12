@@ -178,10 +178,6 @@ export class ShoppingListManageControlsComponent {
         this.renameDraft.set(list.name);
     }
 
-    protected canClearListCard(list: ShoppingListSummary): boolean {
-        return list.itemsCount > 0 && !this.isBusy();
-    }
-
     protected saveRename(listId: ShoppingListId): void {
         if (this.editingListId() !== listId) {
             return;

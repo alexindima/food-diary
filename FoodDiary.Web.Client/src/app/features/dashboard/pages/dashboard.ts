@@ -274,12 +274,17 @@ export class DashboardComponent {
             nutrientBars: ringData.nutrientBars,
         };
     });
-    protected readonly dashboardBlockStates = computed<Record<DashboardBlockId, DashboardBlockState>>(() => {
+    protected readonly dashboardBlockStates = computed<Record<DashboardBlockId, DashboardBlockState & { shouldRender: boolean }>>(() => {
         this.languageChange();
         const editing = this.layout.isEditingLayout();
 
-        const stateFor = (blockId: DashboardBlockId, options: DashboardBlockStateOptions): DashboardBlockState =>
-            this.buildDashboardBlockState(blockId, editing, options);
+        const stateFor = (
+            blockId: DashboardBlockId,
+            options: DashboardBlockStateOptions,
+        ): DashboardBlockState & { shouldRender: boolean } => ({
+            ...this.buildDashboardBlockState(blockId, editing, options),
+            shouldRender: this.layout.shouldRenderBlock(blockId),
+        });
 
         return {
             fasting: stateFor('fasting', {

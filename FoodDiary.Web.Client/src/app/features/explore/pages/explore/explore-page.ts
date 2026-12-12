@@ -81,7 +81,9 @@ export class ExplorePageComponent {
     protected readonly hasLoadError = computed(() => this.recipes.error() !== undefined);
     protected readonly recipePage = computed(() => (this.recipes.hasValue() ? this.recipes.value() : undefined));
 
-    protected readonly resolveImageUrl = resolveRecipeImageUrl;
+    protected readonly recipeCards = computed(
+        () => this.recipePage()?.data.map(recipe => ({ recipe, imageUrl: resolveRecipeImageUrl(recipe.imageUrl) })) ?? [],
+    );
 
     public constructor() {
         toObservable(this.searchValue)

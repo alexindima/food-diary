@@ -17,15 +17,14 @@ import { AdminBugReportCardComponent } from './admin-bug-report-card';
 export class AdminBugReportListComponent {
     public readonly data = input.required<AdminBugReportPage>();
     public readonly source = input.required<string>();
-    protected readonly safePullRequestUrl = safeReportPullRequestUrl;
     protected readonly groups = computed(() => {
-        const reports = this.data().items;
+        const reports = this.data().items.map(report => ({ ...report, pullRequestUrl: safeReportPullRequestUrl(report.mergeRequestUrl) }));
         if (this.source() !== 'logs') {
             return [{ id: 'email', fromUtc: null, toUtc: null, items: reports }];
         }
         const groups = new Map<
             string,
-            { id: string; fromUtc: AdminBugReport['auditFromUtc']; toUtc: AdminBugReport['auditToUtc']; items: AdminBugReport[] }
+            { id: string; fromUtc: AdminBugReport['auditFromUtc']; toUtc: AdminBugReport['auditToUtc']; items: typeof reports }
         >();
         for (const report of reports) {
             const id = report.auditRunId ?? report.id;

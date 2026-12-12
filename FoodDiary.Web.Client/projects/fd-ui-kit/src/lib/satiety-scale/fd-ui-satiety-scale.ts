@@ -133,8 +133,4 @@ export class FdUiSatietyScaleComponent implements FormValueControl<number | null
         this.touched.set(true);
         this.touch.emit();
     }
-
-    protected isSelected(level: number): boolean {
-        return this.value() === level;
-    }
 }

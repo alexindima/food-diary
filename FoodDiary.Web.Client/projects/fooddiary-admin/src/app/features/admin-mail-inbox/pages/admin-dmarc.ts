@@ -77,6 +77,8 @@ export class AdminDmarcComponent {
         this.reportResource.hasValue() ? this.reportResource.value() : (this.request().retryView ?? null),
     );
 
+    protected readonly sourceRows = computed(() => this.sourcesTable.rows(this.report()?.summary.sources ?? []));
+
     protected selectPeriod(period: AdminDmarcPeriod): void {
         void this.router.navigate([], { relativeTo: this.route, queryParams: { period } });
     }

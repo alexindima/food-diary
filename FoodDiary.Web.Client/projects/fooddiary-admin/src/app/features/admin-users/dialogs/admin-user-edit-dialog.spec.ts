@@ -67,13 +67,13 @@ describe('AdminUserEditDialogComponent', () => {
     });
 
     it('should toggle roles', () => {
-        expect(component['hasRole']('Admin')).toBe(true);
+        expect(component['formModel']().roles).toContain('Admin');
 
         component['toggleRole']('Support');
-        expect(component['hasRole']('Support')).toBe(true);
+        expect(component['formModel']().roles).toContain('Support');
 
         component['toggleRole']('Admin');
-        expect(component['hasRole']('Admin')).toBe(false);
+        expect(component['formModel']().roles).not.toContain('Admin');
     });
 
     it('should close with false on cancel', () => {
@@ -148,7 +148,7 @@ describe('Admin edit dialog pending saves and retries', () => {
         expect(element.querySelector<HTMLButtonElement>('.fd-ui-dialog__close-button')?.disabled).toBe(true);
         component['toggleRole']('Support');
         component['close']();
-        expect(component['hasRole']('Support')).toBe(false);
+        expect(component['formModel']().roles).not.toContain('Support');
         expect(dialogRef.close).not.toHaveBeenCalled();
 
         pending.error(new Error('offline'));
@@ -167,7 +167,7 @@ describe('Admin edit dialog pending saves and retries', () => {
         fixture.detectChanges();
         expect(dialogRef.close).not.toHaveBeenCalled();
         expect(component['isSaving']()).toBe(false);
-        expect(component['hasRole']('Support')).toBe(true);
+        expect(component['formModel']().roles).toContain('Support');
         expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain(
             'Could not save the account. Your edits are preserved. Try again.',
         );

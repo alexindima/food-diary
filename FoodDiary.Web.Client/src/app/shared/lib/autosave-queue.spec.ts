@@ -1,4 +1,4 @@
-import type { DestroyRef } from '@angular/core';
+import { computed, type DestroyRef } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AutosaveQueue } from './autosave-queue';
@@ -19,13 +19,17 @@ describe('AutosaveQueue', () => {
         const persist = vi.fn();
         const queue = new AutosaveQueue<string>(createDestroyRef(), DEBOUNCE_MS, () => false, persist);
 
+        const unsaved = computed(() => queue.hasPending());
+        expect(unsaved()).toBe(false);
         queue.schedule('first');
+        expect(unsaved()).toBe(true);
         queue.schedule('latest');
         vi.advanceTimersByTime(DEBOUNCE_MS);
 
         expect(persist).toHaveBeenCalledTimes(1);
         expect(persist).toHaveBeenCalledWith('latest');
         expect(queue.hasPending()).toBe(false);
+        expect(unsaved()).toBe(false);
     });
 
     it('keeps pending value while busy and flushes it when scheduled again', () => {

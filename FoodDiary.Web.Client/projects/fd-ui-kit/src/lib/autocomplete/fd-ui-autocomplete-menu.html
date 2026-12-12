@@ -9,7 +9,7 @@
             class="fd-ui-autocomplete__menu-item"
             role="option"
             tabindex="-1"
-            [id]="getOptionId($index)"
+            [id]="`${id()}-option-${$index}`"
             [class.fd-ui-autocomplete__menu-item--active]="$index === activeIndex()"
             [attr.aria-selected]="isEqual(option.value, selectedValue())"
             (click)="optionSelected.emit(option)"

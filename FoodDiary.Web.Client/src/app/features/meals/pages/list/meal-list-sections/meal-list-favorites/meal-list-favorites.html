@@ -13,12 +13,12 @@
         (loadMore)="loadMore.emit()"
     >
         <div class="meal-list__grid fd-grid fd-gap-page-card">
-            @for (favoriteView of favoriteViews(); track favoriteView.favorite.id) {
-                @let fav = favoriteView.favorite;
+            @for (item of cards(); track item.favorite.id) {
+                @let fav = item.favorite;
                 <fd-meal-card
                     class="meal-card meal-card--favorite"
                     actionIcon="replay"
-                    [meal]="toMealCardItem(favoriteView)"
+                    [meal]="item.card"
                     [showDate]="true"
                     [showAction]="true"
                     [actionAriaLabel]="'MEAL_LIST.FAVORITE_REPEAT' | translate"

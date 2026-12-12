@@ -1,13 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 import { FdUiIconComponent } from '../icon/fd-ui-icon';
-import type {
-    FdUiSidebarActionItem,
-    FdUiSidebarItem,
-    FdUiSidebarRouteItem,
-    FdUiSidebarSection,
-    FdUiSidebarSectionRequest,
-} from './fd-ui-sidebar.models';
+import type { FdUiSidebarActionItem, FdUiSidebarRouteItem, FdUiSidebarSection, FdUiSidebarSectionRequest } from './fd-ui-sidebar.models';
 import { FdUiSidebarItemComponent } from './fd-ui-sidebar-item';
 
 @Component({
@@ -25,8 +19,4 @@ export class FdUiSidebarSectionComponent {
     public readonly routeSelected = output<FdUiSidebarRouteItem>();
     public readonly actionSelected = output<FdUiSidebarActionItem>();
     public readonly sectionToggled = output<FdUiSidebarSectionRequest>();
-
-    protected isPending(item: FdUiSidebarItem): boolean {
-        return 'route' in item && this.pendingRoute() === item.route;
-    }
 }

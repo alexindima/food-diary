@@ -189,21 +189,23 @@ export class AdminMealPlanEditorComponent {
         }
         this.model.update(model => ({ ...model, days: model.days.map((day, index) => (index === dayIndex ? update(day) : day)) }));
     }
-    protected dietOptions(): Array<{ value: string; label: string }> {
+    protected readonly dietOptions = computed(() => {
+        this.translate.currentLang();
         return CATALOG_DIETS.map(value => ({
             value,
             label: String(this.translate.instant(`ADMIN_MEAL_PLANS.DIET_TYPE.${value.toUpperCase()}`)),
         }));
-    }
-    protected mealOptions(): Array<{ value: string; label: string }> {
+    });
+    protected readonly mealOptions = computed(() => {
+        this.translate.currentLang();
         return CATALOG_MEALS.map(value => ({
             value,
             label: String(this.translate.instant(`ADMIN_MEAL_PLANS.MEAL_TYPE.${value.toUpperCase()}`)),
         }));
-    }
-    protected recipeOptions(): Array<{ value: string; label: string }> {
+    });
+    protected readonly recipeOptions = computed(() => {
         return this.recipes().map(recipe => ({ value: recipe.id, label: recipe.name }));
-    }
+    });
 
     protected searchRecipes(): void {
         if (this.saving()) {

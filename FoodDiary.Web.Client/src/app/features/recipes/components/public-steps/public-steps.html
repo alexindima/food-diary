@@ -7,7 +7,7 @@
     </div>
     @for (step of visibleSteps(); track step.stepNumber) {
         <article class="recipe-step" [class.has-media]="step.images.length > 0">
-            <div class="step-number" aria-hidden="true">{{ stepNumber(step) }}</div>
+            <div class="step-number" aria-hidden="true">{{ step.numberLabel }}</div>
             <div class="step-content">
                 <h3>{{ step.title ?? ('PUBLIC_RECIPES.STEP' | translate: { number: step.stepNumber }) }}</h3>
                 @if (step.images.length > 0) {
@@ -15,7 +15,7 @@
                 }
                 <div class="step-copy">
                     <p class="step-instruction">{{ step.instruction }}</p>
-                    @if (ingredientNames(step); as names) {
+                    @if (step.ingredientNames; as names) {
                         <p class="step-ingredients">
                             <strong>{{ 'PUBLIC_RECIPES.STEP_INGREDIENTS' | translate }}</strong> {{ names }}
                         </p>

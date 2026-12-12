@@ -234,8 +234,4 @@ export class FdUiSelectComponent<T = unknown> implements FormValueControl<T | nu
     protected onMenuAttached(): void {
         afterNextRender(() => this.listbox()?.element.focus(), { injector: this.injector });
     }
-
-    protected getOptionId(index: number): string {
-        return `${this.id()}-option-${index}`;
-    }
 }

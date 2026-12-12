@@ -1,9 +1,9 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { provideAdminTranslateTesting } from '../../../testing/admin-translate-testing';
 import { ADMIN_TABLE_USER, adminTableInstant, createAdminLocalTable } from './admin-data-table';
 
 type Entry = { name: string; total?: number | null; at?: string };
@@ -42,7 +42,7 @@ describe('admin data table', () => {
         localStorage.clear();
         owner.set('first');
         TestBed.configureTestingModule({
-            providers: [provideAdminTranslateTesting(), { provide: ADMIN_TABLE_USER, useValue: owner }],
+            providers: [provideTranslateService(), { provide: ADMIN_TABLE_USER, useValue: owner }],
         });
     });
 
@@ -52,12 +52,8 @@ describe('admin data table', () => {
         expect(table.rows(ENTRIES)).toBe(ENTRIES);
 
         table.select('total-desc');
-        expect(
-            table
-                .rows(ENTRIES)
-                .slice(0, 2)
-                .map(row => row.name),
-        ).toEqual(['Model 10', 'Model 2']);
+        const firstPage = table.rows(ENTRIES).slice(0, 2);
+        expect(firstPage.map(row => row.name)).toEqual(['Model 10', 'Model 2']);
         table.select('total-asc');
         expect(table.rows(ENTRIES).map(row => row.name)).toEqual(['Model 2', 'Model 5', 'Model 10', 'Missing total', 'Unavailable']);
         expect(onSort).toHaveBeenCalledTimes(2);
@@ -66,21 +62,31 @@ describe('admin data table', () => {
 
     it('sorts names naturally and compares UTC instants across offsets', () => {
         const table = setup('dates');
-        vi.spyOn(TestBed.inject(TranslateService), 'getCurrentLang').mockReturnValue(null);
+        expect(TestBed.inject(TranslateService).currentLang()).toBeNull();
         table.select('name-asc');
-        expect(
-            table
-                .rows(ENTRIES)
-                .slice(1, END_OF_MODEL_NAMES)
-                .map(row => row.name),
-        ).toEqual(['Model 2', 'Model 5', 'Model 10']);
+        const models = table.rows(ENTRIES).slice(1, END_OF_MODEL_NAMES);
+        expect(models.map(row => row.name)).toEqual(['Model 2', 'Model 5', 'Model 10']);
         table.select('at-asc');
-        expect(
-            table
-                .rows(ENTRIES)
-                .slice(0, DATES_IN_ORDER)
-                .map(row => row.name),
-        ).toEqual(['Model 10', 'Model 2', 'Model 5']);
+        const dated = table.rows(ENTRIES).slice(0, DATES_IN_ORDER);
+        expect(dated.map(row => row.name)).toEqual(['Model 10', 'Model 2', 'Model 5']);
+    });
+
+    it('keeps a sorted result until the rows, sort or language change', async () => {
+        const table = setup('languages');
+        const translate = TestBed.inject(TranslateService);
+        await firstValueFrom(translate.use('en'));
+        const source = signal<readonly Entry[]>([{ name: 'Z' }, { name: 'А' }]);
+        const rows = computed(() => table.rows(source()));
+        table.select('name-asc');
+        const english = rows();
+        expect(english.map(row => row.name)).toEqual(['Z', 'А']);
+        expect(rows()).toBe(english);
+        await firstValueFrom(translate.use('ru'));
+        expect(rows().map(row => row.name)).toEqual(['А', 'Z']);
+        table.select('name-desc');
+        expect(rows().map(row => row.name)).toEqual(['Z', 'А']);
+        source.set([{ name: 'A' }]);
+        expect(rows()).toEqual([{ name: 'A' }]);
     });
 
     it('restores the column order and sort for each administrator and table', () => {

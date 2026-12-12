@@ -3,11 +3,11 @@
         @for (badge of badges; track badge.key) {
             <article class="achievements-dialog__item">
                 <span class="achievements-dialog__medal">
-                    <fd-ui-icon [name]="badgeIcon(badge)" />
+                    <fd-ui-icon [name]="badge.iconName" />
                     <strong>{{ badge.threshold }}</strong>
                 </span>
                 <div class="achievements-dialog__copy">
-                    <strong>{{ badge.title || (badgeNameKey(badge) | translate) }}</strong>
+                    <strong>{{ badge.title || (badge.nameKey | translate) }}</strong>
                     <small>{{ badge.description || ('GAMIFICATION.HABIT_PATH.RECEIVED_HINT' | translate) }}</small>
                 </div>
                 <div class="achievements-dialog__meta">

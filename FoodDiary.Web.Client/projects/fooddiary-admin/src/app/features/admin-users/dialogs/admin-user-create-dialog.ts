@@ -101,10 +101,6 @@ export class AdminUserCreateDialogComponent {
         }));
     }
 
-    protected hasRole(role: string): boolean {
-        return this.formModel().roles.includes(role);
-    }
-
     protected onCredentialsOptionChange(field: 'sendCredentialsEmail' | 'requirePasswordChange', checked: boolean): void {
         if (this.isSubmitting()) {
             return;

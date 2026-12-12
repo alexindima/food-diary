@@ -31,7 +31,9 @@ export class ProductListFavoritesComponent {
     public readonly addToMeal = output<FavoriteProduct>();
     public readonly favoriteRemove = output<FavoriteProduct>();
 
-    protected toProductCardItem(favorite: FavoriteProduct): ProductCardItem {
+    protected readonly cards = computed(() => this.favorites().map(favorite => ({ favorite, card: this.toProductCardItem(favorite) })));
+
+    private toProductCardItem(favorite: FavoriteProduct): ProductCardItem {
         return {
             id: favorite.productId,
             images: favorite.imageUrls?.map(imageUrl => ({ imageUrl })),

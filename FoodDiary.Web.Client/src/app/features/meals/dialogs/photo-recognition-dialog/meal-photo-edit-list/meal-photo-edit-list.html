@@ -1,5 +1,6 @@
 <div class="photo-ai-dialog__edit-list fd-stack fd-gap-xs" cdkDropList (cdkDropListDropped)="onDrop($event)">
     @for (item of items(); track item.id; let i = $index) {
+        @let error = itemErrors()[i] ?? null;
         <div class="photo-ai-dialog__edit-row fd-grid fd-gap-xs fd-align-center" cdkDrag>
             <div class="photo-ai-dialog__edit-handle fd-inline-center" cdkDragHandle>
                 <fd-ui-icon name="drag_indicator" />
@@ -14,7 +15,7 @@
                     type="text"
                     [id]="`saved-ai-${item.id}-name`"
                     [value]="item.name"
-                    [attr.aria-invalid]="showErrors() && itemError(item) === 'name' ? true : null"
+                    [attr.aria-invalid]="error === 'name' ? true : null"
                     (input)="updateItem(i, 'name', nameInput.value)"
                 />
             </div>
@@ -29,7 +30,7 @@
                     step="any"
                     [id]="`saved-ai-${item.id}-amount`"
                     [value]="item.amount"
-                    [attr.aria-invalid]="showErrors() && itemError(item) === 'amount' ? true : null"
+                    [attr.aria-invalid]="error === 'amount' ? true : null"
                     (input)="updateItem(i, 'amount', amountInput.value)"
                 />
             </div>
@@ -77,7 +78,7 @@
                 (click)="itemRemoved.emit(i)"
             />
         </div>
-        @if (showErrors() && itemError(item) !== null) {
+        @if (error !== null) {
             <p role="alert" class="fd-ui-error-text fd-ui-body-sm">
                 {{ 'MEAL_MANAGE.PHOTO_AI_DIALOG.ROW_INVALID' | translate: { row: i + 1 } }}
             </p>

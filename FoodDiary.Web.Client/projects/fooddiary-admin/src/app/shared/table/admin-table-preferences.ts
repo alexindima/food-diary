@@ -1,5 +1,5 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { computed, inject, linkedSignal, PLATFORM_ID } from '@angular/core';
+import { computed, inject, linkedSignal, PLATFORM_ID, type Signal } from '@angular/core';
 import type { FdUiTableColumnSetting } from 'fd-ui-kit';
 
 import type { AdminTableDefinition } from './admin-table';
@@ -7,8 +7,8 @@ import type { AdminTableDefinition } from './admin-table';
 type TablePreferences<Id extends string, Sort extends string> = { columns: ReadonlyArray<FdUiTableColumnSetting<Id>>; sort: Sort };
 
 export type AdminTablePreferences<Id extends string, Sort extends string> = {
-    columns: () => ReadonlyArray<FdUiTableColumnSetting<Id>>;
-    sort: () => Sort;
+    columns: Signal<ReadonlyArray<FdUiTableColumnSetting<Id>>>;
+    sort: Signal<Sort>;
     saveColumns: (columns: ReadonlyArray<FdUiTableColumnSetting<Id>>) => void;
     saveSort: (sort: Sort) => void;
 };

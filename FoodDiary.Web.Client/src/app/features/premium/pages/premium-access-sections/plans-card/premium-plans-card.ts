@@ -36,9 +36,9 @@ export class PremiumPlansCardComponent {
     public readonly retryPrices = output();
     public readonly readTerms = output();
 
-    protected starsPriceFor(card: PremiumPlanCardViewModel): number | null {
-        return this.supportsStars(card) ? this.starsPrice() : null;
-    }
+    protected readonly pricedCards = computed(() =>
+        this.cards().map(card => ({ ...card, starsPrice: this.supportsStars(card) ? this.starsPrice() : null })),
+    );
 
     private supportsStars(card: PremiumPlanCardViewModel): boolean {
         return card.providerOptions.some(option => option.provider.toLowerCase() === 'telegramstars');

@@ -32,10 +32,10 @@ export class ActiveSessionsFacade {
     public readonly isBusy = computed(() => this.isLoading() || this.revocation().kind !== 'idle');
     public readonly isRevokingOthers = computed(() => this.revocation().kind === 'others');
 
-    public isRevoking(sessionId: RefreshTokenSessionId): boolean {
+    public readonly revokingSessionId = computed(() => {
         const state = this.revocation();
-        return state.kind === 'single' && state.sessionId === sessionId;
-    }
+        return state.kind === 'single' ? state.sessionId : null;
+    });
 
     public load(): void {
         if (this.isBusy()) {

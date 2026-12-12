@@ -20,7 +20,7 @@
                         [step]="step.state"
                         [busy]="uploadingSteps().size > 0"
                         [stepIndex]="$index"
-                        [isExpanded]="isStepExpanded($index)"
+                        [isExpanded]="expandedSteps().has($index)"
                         [dragDisabled]="$count <= 1"
                         [canMoveDown]="!$last"
                         [focusActions]="focusRequest()?.index === $index && focusRequest()?.target === 'actions'"

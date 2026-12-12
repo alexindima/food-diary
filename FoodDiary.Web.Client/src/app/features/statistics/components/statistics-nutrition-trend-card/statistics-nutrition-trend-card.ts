@@ -279,21 +279,12 @@ export class StatisticsNutritionTrendCardComponent {
 
     protected readonly formatChartNumber = (value: number): string => this.chartNumberFormatter().format(value);
 
-    protected getInsightIcon(insight: StatisticsTrendInsight): string {
-        if (insight.key === 'calories') {
-            return 'local_fire_department';
-        }
-        if (insight.key === 'protein') {
-            return 'fitness_center';
-        }
-        if (insight.key === 'fat') {
-            return 'water_drop';
-        }
-        if (insight.key === 'completeness') {
-            return 'calendar_month';
-        }
-        return 'monitoring';
-    }
+    protected readonly insightIcons: ReadonlyMap<string, string> = new Map([
+        ['calories', 'local_fire_department'],
+        ['protein', 'fitness_center'],
+        ['fat', 'water_drop'],
+        ['completeness', 'calendar_month'],
+    ]);
 
     private getNutrientValues(day: StatisticsNutritionDay): Array<Omit<TrendNutrientBar, 'height'>> {
         return [

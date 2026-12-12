@@ -207,8 +207,10 @@
         <section class="fasting-redesign__panel fasting-redesign__panel--history" data-tour-id="fasting-history">
             <h2>{{ 'FASTING.REDESIGN.RECENT_TITLE' | translate }}</h2>
             <div class="fasting-redesign__history-list">
-                @for (item of recentSessions(); track item.id) {
-                    @let duration = sessionDurationView(item);
+                @for (row of recentRows(); track row.session.id) {
+                    @let item = row.session;
+                    @let duration = row.duration();
+                    @let endedEarly = row.statusKey === 'FASTING.BADGE_ENDED_EARLY';
                     <div class="fasting-redesign__history-item">
                         <button
                             type="button"
@@ -219,7 +221,7 @@
                             <span class="fasting-redesign__history-session">
                                 <strong>{{ item.startedAtUtc | userDateTime: 'd MMMM y, HH:mm' : currentLocale() }}</strong>
                                 <span aria-hidden="true">&middot;</span>
-                                <span>{{ historyTypeLabelKey(item) | translate }} &middot; {{ historyProtocolLabel(item) }}</span>
+                                <span>{{ row.typeLabelKey | translate }} &middot; {{ row.protocolLabel }}</span>
                             </span>
                             <strong class="fasting-redesign__history-duration">
                                 {{ duration.value | localizedNumber: currentLocale() : 0 : 1 }}
@@ -227,13 +229,13 @@
                             </strong>
                             <span
                                 class="fasting-redesign__status"
-                                [class.fasting-redesign__status--completed]="item.status === 'Completed' && !historyEndedEarly(item)"
+                                [class.fasting-redesign__status--completed]="item.status === 'Completed' && !endedEarly"
                                 [class.fasting-redesign__status--active]="item.status === 'Active'"
-                                [class.fasting-redesign__status--interrupted]="item.status === 'Interrupted' || historyEndedEarly(item)"
+                                [class.fasting-redesign__status--interrupted]="item.status === 'Interrupted' || endedEarly"
                                 [class.fasting-redesign__status--skipped]="item.status === 'Skipped'"
                                 [class.fasting-redesign__status--postponed]="item.status === 'Postponed'"
                             >
-                                {{ historyStatusKey(item) | translate }}
+                                {{ row.statusKey | translate }}
                             </span>
                             <fd-ui-icon name="chevron_right" />
                         </button>
@@ -282,13 +284,13 @@
             @if (insights().length > 0) {
                 <div class="fasting-redesign__observations">
                     <h3>{{ 'FASTING.REDESIGN.OBSERVATIONS_TITLE' | translate }}</h3>
-                    @for (insight of insights(); track insight.message.id) {
+                    @for (insight of insightRows(); track insight.message.id) {
                         <article
                             class="fasting-redesign__observation"
                             [class.fasting-redesign__observation--positive]="insight.message.tone === 'positive'"
                             [class.fasting-redesign__observation--warning]="insight.message.tone === 'warning'"
                         >
-                            <span class="fasting-redesign__observation-icon"><fd-ui-icon [name]="insightIcon(insight)" /></span>
+                            <span class="fasting-redesign__observation-icon"><fd-ui-icon [name]="insight.icon" /></span>
                             <div>
                                 <strong>{{ insight.title }}</strong><span>{{ insight.body }}</span>
                             </div>

@@ -1,5 +1,5 @@
 import { type CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 
@@ -24,10 +24,11 @@ import type {
 })
 export class MealPhotoEditListComponent {
     public readonly showErrors = input(false);
-    protected readonly itemError = aiEditableItemError;
     public readonly items = input.required<EditableAiItem[]>();
     public readonly unitOptions = input.required<readonly UnitOptionView[]>();
     public readonly resolutionOptions = input.required<readonly ResolutionOptionView[]>();
+
+    protected readonly itemErrors = computed(() => (this.showErrors() ? this.items().map(item => aiEditableItemError(item)) : []));
 
     public readonly itemDropped = output<PhotoAiEditItemDrop>();
     public readonly itemUpdated = output<PhotoAiEditItemUpdate>();

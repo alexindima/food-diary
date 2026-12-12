@@ -90,10 +90,10 @@
                 @for (badge of recentBadges(); track badge.key) {
                     <article class="habit-path__recent-item">
                         <span class="habit-path__medal"
-                            ><fd-ui-icon [name]="badgeIcon(badge)" /><strong>{{ badge.threshold }}</strong></span
+                            ><fd-ui-icon [name]="badge.iconName" /><strong>{{ badge.threshold }}</strong></span
                         >
                         <div class="habit-path__recent-copy">
-                            <strong>{{ badge.title || (badgeNameKey(badge) | translate) }}</strong>
+                            <strong>{{ badge.title || (badge.nameKey | translate) }}</strong>
                             <small>{{ badge.description || ('GAMIFICATION.HABIT_PATH.RECEIVED_HINT' | translate) }}</small>
                         </div>
                         <div class="habit-path__received-meta">
@@ -151,13 +151,13 @@
             @for (badge of filteredBadges(); track badge.key) {
                 <article class="habit-path__badge" [class.habit-path__badge--earned]="badge.isEarned">
                     <span class="habit-path__badge-mark">
-                        <fd-ui-icon [name]="badgeIcon(badge)" />
+                        <fd-ui-icon [name]="badge.iconName" />
                         <strong>{{ badge.threshold }}</strong>
                         @if (!badge.isEarned) {
                             <fd-ui-icon class="habit-path__lock" name="lock" />
                         }
                     </span>
-                    <span class="habit-path__badge-title fd-ui-body-sm">{{ badge.title || (badgeNameKey(badge) | translate) }}</span>
+                    <span class="habit-path__badge-title fd-ui-body-sm">{{ badge.title || (badge.nameKey | translate) }}</span>
                 </article>
             }
         </div>

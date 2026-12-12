@@ -1970,7 +1970,7 @@
       "role": "Component",
       "selector": "fd-ui-emoji-picker",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/emoji-picker/fd-ui-emoji-picker.ts",
-      "line": 33
+      "line": 31
     },
     {
       "name": "FdUiEmptyStateComponent",
@@ -2257,7 +2257,7 @@
       "role": "Component",
       "selector": "fd-ui-sidebar-section",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/sidebar/fd-ui-sidebar-section.ts",
-      "line": 20
+      "line": 14
     },
     {
       "name": "FdUiSidebarComponent",
@@ -3496,7 +3496,7 @@
       "role": "Component",
       "selector": "table[fdAdminDataTable]",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.ts",
-      "line": 169
+      "line": 170
     },
     {
       "name": "ActiveFiltersComponent",
@@ -4756,7 +4756,7 @@
       "role": "Component",
       "selector": "fd-dietologist-invitation-page",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/invitation/dietologist-invitation-page.ts",
-      "line": 26
+      "line": 25
     },
     {
       "name": "CommentService",
@@ -4854,7 +4854,7 @@
       "role": "Component",
       "selector": "fd-fasting-active-extended-controls",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/active-extended/fasting-active-extended-controls.ts",
-      "line": 19
+      "line": 20
     },
     {
       "name": "FastingCyclicSetupControlsComponent",
@@ -4910,7 +4910,7 @@
       "role": "Component",
       "selector": "fd-fasting-history-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-history-dialog/fasting-history-dialog.ts",
-      "line": 41
+      "line": 42
     },
     {
       "name": "FastingHistoryItemComponent",
@@ -5498,7 +5498,7 @@
       "role": "Component",
       "selector": "fd-meal-list-favorites",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-favorites/meal-list-favorites.ts",
-      "line": 17
+      "line": 18
     },
     {
       "name": "MealListPlannedComponent",
@@ -6044,7 +6044,7 @@
       "role": "Component",
       "selector": "fd-user-manage-dietologist-summary",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-summary/user-manage-dietologist-summary.ts",
-      "line": 29
+      "line": 30
     },
     {
       "name": "UserManageNotificationsCardComponent",
@@ -6422,7 +6422,7 @@
       "role": "Component",
       "selector": "fd-public-ingredients",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/public-ingredients/public-ingredients.ts",
-      "line": 24
+      "line": 47
     },
     {
       "name": "PublicRecipeNavigationComponent",

@@ -1,6 +1,6 @@
 import { type CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { aiEditableItemError } from '../../../../../shared/lib/ai-photo-edit.utils';
@@ -19,10 +19,7 @@ let uniqueId = 0;
     },
 })
 export class AiPhotoEditListComponent {
-    private readonly translateService = inject(TranslateService);
-
     public readonly showErrors = input(false);
-    protected readonly itemError = aiEditableItemError;
 
     protected readonly controlIdPrefix = `ai-photo-edit-${uniqueId++}`;
 
@@ -34,9 +31,17 @@ export class AiPhotoEditListComponent {
     public readonly itemRemoved = output<number>();
     public readonly itemAdded = output();
 
-    protected hasUnitOption(unit: string): boolean {
-        return this.unitOptions().some(option => option.value === unit);
-    }
+    protected readonly unitValues = computed(() => new Set(this.unitOptions().map(option => option.value)));
+    protected readonly rows = computed(() =>
+        this.items().map(item => {
+            const name = item.name.trim();
+            return {
+                ...item,
+                error: this.showErrors() ? aiEditableItemError(item) : null,
+                removeName: name.length === 0 ? '?' : name,
+            };
+        }),
+    );
 
     protected onDrop(event: CdkDragDrop<EditableAiItem[]>): void {
         this.itemDropped.emit({
@@ -47,10 +52,5 @@ export class AiPhotoEditListComponent {
 
     protected updateItem(index: number, field: AiEditItemUpdate['field'], value: string): void {
         this.itemUpdated.emit({ index, field, value });
-    }
-
-    protected removeItemAriaLabel(item: EditableAiItem): string {
-        const name = item.name.trim();
-        return this.translateService.instant('AI_INPUT_BAR.REMOVE_AI_ITEM', { name: name.length === 0 ? '?' : name });
     }
 }

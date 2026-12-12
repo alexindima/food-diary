@@ -46,7 +46,13 @@ export class MealPlanListContentComponent {
     public readonly filterReset = output();
     public readonly planOpen = output<MealPlanId>();
 
-    protected countLabelKey(type: 'DAYS' | 'RECIPES', count: number): string {
-        return `MEAL_PLANS.${type}_${new Intl.PluralRules(this.language()).select(count).toUpperCase()}`;
-    }
+    private readonly pluralRules = computed(() => new Intl.PluralRules(this.language()));
+    protected readonly planCards = computed(() => {
+        const rules = this.pluralRules();
+        return this.plans().map(plan => ({
+            ...plan,
+            daysLabelKey: `MEAL_PLANS.DAYS_${rules.select(plan.durationDays).toUpperCase()}`,
+            recipesLabelKey: `MEAL_PLANS.RECIPES_${rules.select(plan.totalRecipes).toUpperCase()}`,
+        }));
+    });
 }

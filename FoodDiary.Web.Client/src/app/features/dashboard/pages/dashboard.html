@@ -144,7 +144,7 @@
 
                     <ng-template #hydrationBlock>
                         <fd-dashboard-hydration-block
-                            [shouldRender]="layout.shouldRenderBlock('hydration')"
+                            [shouldRender]="blockStates.hydration.shouldRender"
                             [state]="blockStates.hydration"
                             [cardState]="hydrationCardState()"
                             [isLoading]="isHydrationLoading()"
@@ -158,7 +158,7 @@
                     <div class="dashboard__column fd-grid">
                         <ng-container [ngTemplateOutlet]="fastingFirst() ? fastingBlock : null" />
                         <fd-dashboard-summary-block
-                            [shouldRender]="layout.shouldRenderBlock('summary')"
+                            [shouldRender]="blockStates.summary.shouldRender"
                             [state]="blockStates.summary"
                             [isEditingLayout]="layout.isEditingLayout()"
                             [data]="dashboardSummaryData()"
@@ -168,7 +168,7 @@
 
                         <ng-container [ngTemplateOutlet]="mobileHydrationFirst() ? hydrationBlock : null" />
                         <fd-dashboard-meals-block
-                            [shouldRender]="layout.shouldRenderBlock('meals')"
+                            [shouldRender]="blockStates.meals.shouldRender"
                             [state]="blockStates.meals"
                             [entries]="mealPreviewEntries()"
                             [previewState]="mealsPreviewState()"
@@ -195,8 +195,8 @@
                         <ng-container [ngTemplateOutlet]="fastingFirst() ? null : fastingBlock" />
 
                         <fd-dashboard-nutrition-block
-                            [shouldRender]="layout.shouldRenderBlock('nutrition')"
-                            [state]="dashboardBlockStates().nutrition"
+                            [shouldRender]="blockStates.nutrition.shouldRender"
+                            [state]="blockStates.nutrition"
                             [currentDate]="selectedDate()"
                             [points]="weeklyCalories()"
                             [dailyGoal]="snapshot()?.dailyGoal ?? 0"
@@ -215,7 +215,7 @@
                         <ng-container [ngTemplateOutlet]="mobileHydrationFirst() ? null : hydrationBlock" />
 
                         <fd-dashboard-cycle-block
-                            [shouldRender]="layout.shouldRenderBlock('cycle') && !cycleHidden()"
+                            [shouldRender]="blockStates.cycle.shouldRender && !cycleHidden()"
                             [state]="blockStates.cycle"
                             [cardState]="cycleCardState()"
                             [referenceDate]="selectedDate()"
@@ -226,7 +226,7 @@
 
                         <fd-dashboard-trend-block
                             cardClass="dashboard__card dashboard__card--weight-trend"
-                            [shouldRender]="layout.shouldRenderBlock('weight')"
+                            [shouldRender]="blockStates.weight.shouldRender"
                             [state]="blockStates.weight"
                             [current]="weightTrend.weightTrendCurrent()"
                             [currentDate]="latestWeightDate()"
@@ -250,7 +250,7 @@
                             stableTrendKey="WEIGHT_TREND_CARD.STABLE_WAIST_TREND"
                             iconName="straighten"
                             accentColor="var(--fd-color-sky-500)"
-                            [shouldRender]="layout.shouldRenderBlock('waist')"
+                            [shouldRender]="blockStates.waist.shouldRender"
                             [state]="blockStates.waist"
                             [current]="waistTrend.waistTrendCurrent()"
                             [currentDate]="latestWaistDate()"
@@ -262,7 +262,7 @@
 
                         <fd-dashboard-tdee-block
                             [isHistorical]="!isTodaySelected()"
-                            [shouldRender]="layout.shouldRenderBlock('tdee')"
+                            [shouldRender]="blockStates.tdee.shouldRender"
                             [state]="blockStates.tdee"
                             [insight]="tdeeInsight()"
                             [isLoading]="isLoading()"
@@ -272,7 +272,7 @@
                         />
 
                         <fd-dashboard-advice-block
-                            [shouldRender]="layout.shouldRenderBlock('advice')"
+                            [shouldRender]="blockStates.advice.shouldRender"
                             [state]="blockStates.advice"
                             [advice]="dailyAdvice()"
                             [isLoading]="isAdviceLoading()"

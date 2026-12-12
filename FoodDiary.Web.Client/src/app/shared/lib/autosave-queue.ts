@@ -1,11 +1,12 @@
-import { DestroyRef, inject } from '@angular/core';
+import { computed, DestroyRef, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, switchMap, takeUntil, timer } from 'rxjs';
 
 export class AutosaveQueue<T> {
     private readonly queue = new Subject<void>();
     private readonly cancelPendingFlush = new Subject<void>();
-    private pending: { value: T } | null = null;
+    private readonly pending = signal<{ value: T } | null>(null);
+    public readonly hasPending = computed(() => this.pending() !== null);
 
     public constructor(
         destroyRef: DestroyRef,
@@ -24,7 +25,7 @@ export class AutosaveQueue<T> {
     }
 
     public schedule(value: T): void {
-        this.pending = { value };
+        this.pending.set({ value });
 
         if (this.isBusy()) {
             return;
@@ -39,23 +40,19 @@ export class AutosaveQueue<T> {
     }
 
     public restore(value: T): void {
-        if (this.pending !== null) {
+        if (untracked(this.hasPending)) {
             return;
         }
 
-        this.pending = { value };
+        this.pending.set({ value });
     }
 
     public scheduleIfPending(): void {
-        if (this.pending === null) {
+        if (!untracked(this.hasPending)) {
             return;
         }
 
         this.queue.next();
-    }
-
-    public hasPending(): boolean {
-        return this.pending !== null;
     }
 
     public clearPending(): void {
@@ -63,17 +60,17 @@ export class AutosaveQueue<T> {
     }
 
     private flush(): void {
-        if (this.isBusy() || this.pending === null) {
+        const pending = untracked(this.pending);
+        if (pending === null || this.isBusy()) {
             return;
         }
 
-        const { value } = this.pending;
         this.clear();
-        this.persist(value);
+        this.persist(pending.value);
     }
 
     private clear(): void {
-        this.pending = null;
+        this.pending.set(null);
         this.cancelPendingFlush.next();
     }
 }

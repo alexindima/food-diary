@@ -49,7 +49,7 @@
                                 <td>{{ mail.to.join(', ') }}</td>
                             </ng-template>
                             <ng-template #purposeCell>
-                                <td>{{ purposeLabelKey(mail.purpose) | translate }}</td>
+                                <td>{{ purposeKeys.get(mail.purpose) ?? 'ADMIN_OUTGOING.PURPOSES.other' | translate }}</td>
                             </ng-template>
                             <ng-template #statusCell>
                                 <td>{{ `ADMIN_OUTGOING.STATUSES.${mail.status}` | translate }}</td>

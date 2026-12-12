@@ -56,13 +56,11 @@ export const angularFileName = {
     },
 };
 
-function sharedProductListTemplate(path, template) {
-    // The routed page extends ProductListBaseComponent and deliberately shares its layout.
-    return (
-        path === 'src/app/features/products/pages/list/product-list-page.ts' &&
-        template === '../../components/list/product-list-base/product-list-base.html'
-    );
-}
+// The routed page extends ProductListBaseComponent and deliberately shares its layout.
+// Template lint must check this file against the page, not the adjacent abstract directive.
+export const sharedComponentTemplates = new Map([
+    ['src/app/features/products/pages/list/product-list-page.ts', '../../components/list/product-list-base/product-list-base.html'],
+]);
 
 function templateUrl(component) {
     const metadata = component.arguments[0];
@@ -92,7 +90,7 @@ export const componentTemplate = {
                     return;
                 }
                 const template = templateUrl(component);
-                if (template !== expected && !sharedProductListTemplate(path, template)) {
+                if (template !== expected && (!template || template !== sharedComponentTemplates.get(path))) {
                     context.report({ node, messageId: 'adjacentTemplate', data: { expected } });
                 }
             },

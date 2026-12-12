@@ -23,7 +23,7 @@
                 <fd-ui-sidebar-item
                     [item]="item"
                     [secondary]="section().secondary === true"
-                    [isPending]="isPending(item)"
+                    [isPending]="'route' in item && pendingRoute() === item.route"
                     [collapsed]="collapsed()"
                     (routeSelected)="routeSelected.emit($event)"
                     (actionSelected)="actionSelected.emit($event)"

@@ -66,6 +66,7 @@ export class AdminMailMessageDialogComponent {
         stream: ({ params }) => this.mailInboxFacade.getMessage(params).pipe(take(1)),
     });
     private readonly message = computed(() => (this.messageResource.hasValue() ? this.messageResource.value() : null));
+    protected readonly recordRows = computed(() => this.recordsTable.rows(this.message()?.dmarcReport?.records ?? []));
     protected readonly isDetailsLoading = this.messageResource.isLoading;
     protected readonly readFailed = signal(false);
     protected readonly markingRead = signal(false);

@@ -6,7 +6,7 @@
         <fd-admin-load-error (retry)="retryRoleAudit.emit()" />
     } @else {
         <div class="admin-user-details__audit-list">
-            @for (event of roleAuditEvents(); track event.id) {
+            @for (event of roleRows(); track event.id) {
                 <div class="admin-user-details__audit">
                     <div>
                         <strong>{{ event.roleName }}</strong>
@@ -14,7 +14,7 @@
                     </div>
                     <div>
                         <span>{{ event.occurredAtUtc | adminUtcDateTime: 'medium' }}</span>
-                        <span>{{ describeRoleActor(event) }}</span>
+                        <span>{{ event.actor }}</span>
                     </div>
                 </div>
             } @empty {
@@ -32,18 +32,15 @@
         <fd-admin-load-error (retry)="retryLoginEvents.emit()" />
     } @else {
         <div class="admin-user-details__login-list">
-            @for (event of loginEvents(); track event.id) {
+            @for (event of loginRows(); track event.id) {
                 <div class="admin-user-details__login">
                     <div>
                         <strong>{{ event.loggedInAtUtc | adminUtcDateTime: 'medium' }}</strong>
-                        <span>{{ adminLoginLabelKey(event.authProvider, 'provider') | translate }}</span>
+                        <span>{{ event.providerKey | translate }}</span>
                     </div>
                     <div>
-                        <span>{{ adminLoginLabelKey(event.browserName, 'client') | translate }} {{ event.browserVersion || '' }}</span>
-                        <span
-                            >{{ adminLoginLabelKey(event.operatingSystem, 'client') | translate }} /
-                            {{ adminLoginLabelKey(event.deviceType, 'device') | translate }}</span
-                        >
+                        <span>{{ event.browserKey | translate }} {{ event.browserVersion || '' }}</span>
+                        <span>{{ event.operatingSystemKey | translate }} / {{ event.deviceKey | translate }}</span>
                         <span>{{ event.maskedIpAddress || '-' }}</span>
                     </div>
                 </div>

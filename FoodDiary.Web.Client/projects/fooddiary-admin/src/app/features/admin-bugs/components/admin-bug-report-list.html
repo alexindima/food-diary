@@ -20,7 +20,7 @@
                     </div>
                 }
                 @for (report of group.items; track report.id) {
-                    <fd-admin-bug-report-card [report]="report" [pullRequestUrl]="safePullRequestUrl(report.mergeRequestUrl)" />
+                    <fd-admin-bug-report-card [report]="report" [pullRequestUrl]="report.pullRequestUrl" />
                 }
             </section>
         }

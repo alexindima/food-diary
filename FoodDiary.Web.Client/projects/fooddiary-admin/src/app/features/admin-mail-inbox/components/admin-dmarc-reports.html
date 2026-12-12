@@ -15,7 +15,7 @@
     <div class="dmarc-report-table" tabindex="0" role="region" aria-labelledby="admin-dmarc-reports">
         <table class="fd-data-table" [fdAdminDataTable]="reportsTable" [attr.aria-label]="reportsTable.title | translate">
             <tbody>
-                @for (item of reportsTable.rows(reportList.reports); track item.message.id) {
+                @for (item of reportRows(); track item.message.id) {
                     <tr
                         [fdAdminTableRow]="reportsTable.columns()"
                         [cells]="{

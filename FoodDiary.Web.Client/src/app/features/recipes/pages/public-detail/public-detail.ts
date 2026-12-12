@@ -65,7 +65,6 @@ export class PublicRecipeDetailComponent {
                     .filter(index => this.shopping.isAdded(index)),
             ),
     );
-    protected readonly recipeCategoryKey = recipeCategoryKey;
     private qrDialogActive = false;
     private closeQrDialog?: () => void;
     private readonly activeAction = signal<RecipeAction | null>(null);
@@ -73,7 +72,7 @@ export class PublicRecipeDetailComponent {
     protected readonly recipe = computed(() => this.seo().recipe);
     protected readonly recipeDetail = computed(() => {
         const recipe = this.recipe();
-        return recipe === null ? null : { recipe, images: recipeImages(recipe) };
+        return recipe === null ? null : { recipe, images: recipeImages(recipe), categoryKey: recipeCategoryKey(recipe.category) };
     });
     protected readonly saved = signal(false);
     protected readonly busy = computed(() => this.activeAction()?.recipe === this.recipe());

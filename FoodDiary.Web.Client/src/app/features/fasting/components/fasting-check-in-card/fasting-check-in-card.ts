@@ -32,7 +32,7 @@ export class FastingCheckInCardComponent {
     public readonly selectedSymptoms = input.required<WritableSignal<string[]>>();
     public readonly notes = input.required<WritableSignal<string>>();
 
-    protected readonly draftDisabled = (): boolean => this.isSaving() || this.isEnding() || this.isUpdatingCycle();
+    protected readonly draftDisabled = computed(() => this.isSaving() || this.isEnding() || this.isUpdatingCycle());
     protected readonly maxCheckInNotesLength = FASTING_CHECK_IN_NOTES_MAX_LENGTH;
     protected readonly hungerOptions = computed(() => this.buildEmojiPickerOptions('FASTING.CHECK_IN.HUNGER', FASTING_HUNGER_EMOJI_SCALE));
     protected readonly energyOptions = computed(() => this.buildEmojiPickerOptions('FASTING.CHECK_IN.ENERGY', FASTING_ENERGY_EMOJI_SCALE));
@@ -56,17 +56,9 @@ export class FastingCheckInCardComponent {
         this.notes().set(fdUiCoerceInputTextValue(value));
     }
 
-    protected selectedHungerLabel(): string {
-        return this.getSelectedScaleLabel('FASTING.CHECK_IN.HUNGER', this.hungerLevel()());
-    }
-
-    protected selectedEnergyLabel(): string {
-        return this.getSelectedScaleLabel('FASTING.CHECK_IN.ENERGY', this.energyLevel()());
-    }
-
-    protected selectedMoodLabel(): string {
-        return this.getSelectedScaleLabel('FASTING.CHECK_IN.MOOD', this.moodLevel()());
-    }
+    protected readonly selectedHungerLabelKey = computed(() => `FASTING.CHECK_IN.HUNGER_LEVEL_${this.hungerLevel()()}`);
+    protected readonly selectedEnergyLabelKey = computed(() => `FASTING.CHECK_IN.ENERGY_LEVEL_${this.energyLevel()()}`);
+    protected readonly selectedMoodLabelKey = computed(() => `FASTING.CHECK_IN.MOOD_LEVEL_${this.moodLevel()()}`);
 
     protected setWarningSymptoms(values: string[]): void {
         this.selectedSymptoms().set(values.filter(value => value !== 'good'));
@@ -89,9 +81,5 @@ export class FastingCheckInCardComponent {
                 hint: `${label}. ${description}`,
             };
         });
-    }
-
-    private getSelectedScaleLabel(labelKey: string, value: number): string {
-        return this.translateService.instant(`${labelKey}_LEVEL_${value}`);
     }
 }
