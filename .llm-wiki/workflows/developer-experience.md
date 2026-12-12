@@ -14,6 +14,8 @@ sources:
   - .llm-wiki/tools/LlmWikiFrontendTestRunner.ps1
   - .llm-wiki/tools/Build-LlmWikiFrontendContractIndex.ps1
   - .llm-wiki/tools/code-graph.mjs
+  - FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs
+  - FoodDiary.Development.Mcp/Wiki/WikiQueryCache.cs
   - .llm-wiki/tools/LlmWikiPlanReview.ps1
   - .llm-wiki/wiki.ps1
   - .llm-wiki/tools/Get-LlmWikiExperience.ps1
@@ -233,12 +235,13 @@ TypeScript; frontend code-graph discovery requires the locked npm dependencies.
 Direct behavior tests cover identity, selection, scope, freshness and output bounds.
 
 The Development MCP keeps an additional bounded in-memory cache for successful
-read-only Wiki results. Planned paths and trace candidates define a scoped
-snapshot fingerprint, so unrelated concurrent edits do not evict the entry or
-produce a false `snapshot_changed`. A development-context request without an
-initial planned path runs the read-only graph trace first, accepts high/medium
-candidate paths as its scope, then captures one baseline for brief and test-plan
-composition. Entries expire after two minutes; oversized results, failures, and
+read-only Wiki results. The brief and test plan share a scoped snapshot.
+Live discovery through `get_development_context` checks the complete
+worktree fingerprint for ranked SQLite candidates and optional flow expansion.
+A unique exact filename or stem can anchor the plan. Cross-module contract links
+remain separate from the planning scope. Set `navigationOnly` to skip the brief
+and test planner during live discovery. Entries expire after two minutes.
+Oversized results, failures, and
 cancellations are not retained. `get_server_status` exposes cache hit/miss counts,
 queue depth, active commands, failure categories, and bounded per-command p50/p95
 timings for operational diagnosis.

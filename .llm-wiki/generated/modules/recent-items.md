@@ -22,6 +22,14 @@ sources:
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
+## Application Contract Imports
+
+| Consumer | Contract surface | Example import |
+| --- | --- | --- |
+| Meals | `RecentItems.Contracts` | `Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs:6` |
+| Products | `RecentItems.Contracts` | `Modules/Products/Application/Services/RecentProductLoader.cs:4` |
+| Recipes | `RecentItems.Contracts` | `Modules/Recipes/Application/Services/RecentRecipeLoader.cs:2` |
+
 ## Source Areas
 
 - `Modules/RecentItems/Application`
@@ -63,14 +71,15 @@ No literal attribute-routed controller was associated with this module.
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-- [behavioral-or-text-match] `Modules/RecentItems/tests/FoodDiary.Modules.RecentItems.Domain.Tests/IdentifierCopyContractTests.cs`
-- [behavioral-or-text-match] `Modules/RecentItems/tests/FoodDiary.Modules.RecentItems.Domain.Tests/RecentItemInvariantTests.cs`
-- [behavioral-or-text-match] `Modules/RecentItems/tests/FoodDiary.Modules.RecentItems.Domain.Tests/RecentItemReferenceTests.cs`
-- [behavioral-or-text-match] `Modules/RecentItems/tests/FoodDiary.Modules.RecentItems.Domain.Tests/RecentItemsIdConversionTests.cs`
+Showing 8 of 8 matching test files across 4 layers.
+- [domain] `Modules/RecentItems/tests/FoodDiary.Modules.RecentItems.Domain.Tests/IdentifierCopyContractTests.cs`
 - [integration] `Modules/RecentItems/tests/FoodDiary.Modules.RecentItems.Infrastructure.IntegrationTests/Integration/RecentItemRepositoryIntegrationTests.cs`
-- [behavioral-or-text-match] `Modules/RecentItems/tests/FoodDiary.Modules.RecentItems.Infrastructure.Tests/Persistence/PostCommitRecentItemUsageRecorderTests.cs`
-- [behavioral-or-text-match] `Modules/RecentItems/tests/FoodDiary.Modules.RecentItems.Infrastructure.Tests/Persistence/RecentItemRepositoryTests.cs`
+- [infrastructure] `Modules/RecentItems/tests/FoodDiary.Modules.RecentItems.Infrastructure.Tests/Persistence/PostCommitRecentItemUsageRecorderTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/RecentItemsModuleExtractionTests.cs`
+- [domain] `Modules/RecentItems/tests/FoodDiary.Modules.RecentItems.Domain.Tests/RecentItemInvariantTests.cs`
+- [infrastructure] `Modules/RecentItems/tests/FoodDiary.Modules.RecentItems.Infrastructure.Tests/Persistence/RecentItemRepositoryTests.cs`
+- [domain] `Modules/RecentItems/tests/FoodDiary.Modules.RecentItems.Domain.Tests/RecentItemReferenceTests.cs`
+- [domain] `Modules/RecentItems/tests/FoodDiary.Modules.RecentItems.Domain.Tests/RecentItemsIdConversionTests.cs`
 
 ## Working Rule
 

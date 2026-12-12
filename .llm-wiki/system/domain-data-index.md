@@ -2,8 +2,9 @@
 id: system.domain-data-index
 kind: system
 status: current
-generated_by: .llm-wiki/tools/Build-LlmWikiDomainDataIndex.ps1
 sources:
+  - .llm-wiki/tools/Build-LlmWikiDomainDataIndex.ps1
+  - .llm-wiki/tools/Find-LlmWikiDomainData.ps1
   - .llm-wiki/generated/domain-data-index.json
 ---
 

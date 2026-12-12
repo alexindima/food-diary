@@ -45,6 +45,18 @@ function Get-Feature {
     return 'shell'
 }
 
+function Get-ApiCallOwner([string]$Content, [int]$Offset) {
+    # Identify the member from its opener only. Defaults such as new Date()
+    # or crypto.randomUUID() can contain any number of nested parentheses.
+    # A field initializer must not inherit the preceding method.
+    $members = [regex]::Matches($Content.Substring(0, $Offset),
+        '(?m)^[ \t]*(?:public|protected|private)\s+(?:(?:async|override|static|readonly)\s+)*(?<name>[\w$]+)\s*(?:<[^>{};]+>)?(?<method>\s*\()?')
+    if ($members.Count -eq 0) { return $null }
+    $last = $members[$members.Count - 1]
+    if ($last.Groups['method'].Success) { return $last.Groups['name'].Value }
+    return $null
+}
+
 $components = [System.Collections.Generic.List[object]]::new()
 $apiCalls = [System.Collections.Generic.List[object]]::new()
 $translationUsage = [System.Collections.Generic.List[object]]::new()
@@ -65,9 +77,6 @@ foreach ($file in $tsFiles) {
         $sdkName = $sdkMatch.Groups['operation'].Value
         if (-not $sdkOperations.ContainsKey($sdkName)) { continue }
         $sdkOperation = $sdkOperations[$sdkName]
-        $ownerMethods = [regex]::Matches($content.Substring(0, $sdkMatch.Index),
-            '(?m)^\s*(?:public|protected|private)\s+(?:async\s+)?(?<name>[A-Za-z_][A-Za-z0-9_]*)\s*\([^)]*\)\s*:\s*[^{\r\n]+\{')
-        $ownerMethod = if ($ownerMethods.Count -gt 0) { $ownerMethods[$ownerMethods.Count - 1].Groups['name'].Value } else { $null }
         $apiCalls.Add([pscustomobject]@{
             feature = $feature
             method = $sdkOperation.method
@@ -75,7 +84,7 @@ foreach ($file in $tsFiles) {
             urlExpression = $sdkOperation.url
             path = $path
             line = 1 + [regex]::Matches($content.Substring(0, $sdkMatch.Index), "`n").Count
-            publicMethod = $ownerMethod
+            publicMethod = Get-ApiCallOwner $content $sdkMatch.Index
             transport = 'GeneratedApiClient'
             baseUrlExpression = $baseUrlExpression
             resolvedUrlExpression = $sdkOperation.url
@@ -140,14 +149,6 @@ foreach ($file in $tsFiles) {
     foreach ($match in [regex]::Matches(
         $content,
         '(?m)\b(?:this\.)?(?:http|httpClient)\s*\.\s*(?<method>get|post|put|patch|delete)\s*(?:<(?<response>[^>]+)>)?\s*\(\s*(?<url>[^,\r\n\)]+)')) {
-        $methodMatches = [regex]::Matches(
-            $content.Substring(0, $match.Index),
-            '(?m)^\s*(?:public|protected|private)\s+(?:async\s+)?(?<name>[A-Za-z_][A-Za-z0-9_]*)\s*\([^)]*\)\s*:\s*[^{\r\n]+\{')
-        $publicMethod = if ($methodMatches.Count -gt 0) {
-            $methodMatches[$methodMatches.Count - 1].Groups['name'].Value
-        } else {
-            $null
-        }
         $urlExpression = $match.Groups['url'].Value.Trim()
         $apiCalls.Add([pscustomobject]@{
             feature = $feature
@@ -156,7 +157,7 @@ foreach ($file in $tsFiles) {
             urlExpression = $urlExpression
             path = $path
             line = 1 + [regex]::Matches($content.Substring(0, $match.Index), "`n").Count
-            publicMethod = $publicMethod
+            publicMethod = Get-ApiCallOwner $content $match.Index
             transport = 'HttpClient'
             baseUrlExpression = $baseUrlExpression
             resolvedUrlExpression = $urlExpression
@@ -167,14 +168,6 @@ foreach ($file in $tsFiles) {
         foreach ($match in [regex]::Matches(
             $content,
             '(?m)\bthis\.(?<method>get|post|put|patch|delete)\s*(?:<(?<response>[^>]+)>)?\s*\(\s*(?<url>[^,\r\n\)]+)')) {
-            $methodMatches = [regex]::Matches(
-                $content.Substring(0, $match.Index),
-                '(?m)^\s*(?:public|protected|private)\s+(?:async\s+)?(?<name>[A-Za-z_][A-Za-z0-9_]*)\s*\([^)]*\)\s*:\s*[^{\r\n]+\{')
-            $publicMethod = if ($methodMatches.Count -gt 0) {
-                $methodMatches[$methodMatches.Count - 1].Groups['name'].Value
-            } else {
-                $null
-            }
             $urlExpression = $match.Groups['url'].Value.Trim()
             $literalUrlMatch = [regex]::Match($urlExpression, "^['`"](?<value>[^'`"]+)['`"]$")
             $resolvedUrlExpression = if ($literalUrlMatch.Success -and -not [string]::IsNullOrWhiteSpace($baseUrlExpression)) {
@@ -189,7 +182,7 @@ foreach ($file in $tsFiles) {
                 urlExpression = $urlExpression
                 path = $path
                 line = 1 + [regex]::Matches($content.Substring(0, $match.Index), "`n").Count
-                publicMethod = $publicMethod
+                publicMethod = Get-ApiCallOwner $content $match.Index
                 transport = 'InheritedApiService'
                 baseUrlExpression = $baseUrlExpression
                 resolvedUrlExpression = $resolvedUrlExpression
@@ -316,7 +309,7 @@ $result = [ordered]@{
             }
     )
 }
-$jsonText = ($result | ConvertTo-Json -Depth 10) + [Environment]::NewLine
+$jsonText = ($result | ConvertTo-Json -Depth 10).Replace("`r`n", "`n") + "`n"
 if ($Check) {
     if (-not (Test-LlmWikiJsonEquivalent -ActualPath $outputPath -ExpectedJson $jsonText -Depth 10)) {
         Write-Host 'Frontend contract index is stale. Run ./.llm-wiki/wiki.ps1 update.'
@@ -326,7 +319,6 @@ if ($Check) {
     Write-Host "Frontend contract index is current: $($result.summary.components) components, $($result.summary.apiCalls) API calls."
     exit 0
 }
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText($outputPath, $jsonText, $utf8WithoutBom)
+Write-LlmWikiTextFileAtomically -Path $outputPath -Content $jsonText
 Write-LlmWikiIndexCache $cachePath $outputPath $inputFingerprint
 Write-Host "Generated .llm-wiki/generated/frontend-contract-index.json."

@@ -23,12 +23,12 @@ while missing the user flow around it:
 ```powershell
 ./.llm-wiki/wiki.ps1 journeys `
   -Intent "Fix the dietologist invitation email link" `
-  -PlannedPath 'FoodDiary.Application/Dietologist','FoodDiary.Web.Client/src/app/features/dietologist'
+  -PlannedPath 'Modules/Dietologist','FoodDiary.Web.Client/src/app/features/dietologist'
 ```
 
 The catalog covers authentication and account linking, dietologist collaboration,
 AI photo analysis, meal tracking, the food catalog, billing, transactional mail,
-Telegram, and weight goal/history behavior. `FD-WEIGHT` covers first goal creation,
+Telegram, cycle tracking (`FD-CYCLE`), and weight goal/history behavior. `FD-WEIGHT` covers first goal creation,
 replacement, cancellation, history, gain direction, chart-range independence,
 and today's entry label. Each journey declares stable scenario identifiers, elevated review
 areas, risk, and evidence hints.
@@ -47,7 +47,8 @@ Review the catalog when a durable top-level product flow is introduced, removed,
 or materially changes its trust boundary. Do not add every component or endpoint:
 journeys describe observable user outcomes, not repository structure.
 
-Alias matching uses token boundaries. A workflow word such as `replan` must not
-match the billing alias `plan`. For frontend work, use `ui-trace` first when the
-runtime-owning component is uncertain; journey scoring should consume confirmed
-paths instead of making an early component guess authoritative.
+Alias matching uses token boundaries, counts each repeated alias once and
+treats Russian ё and е alike. A meal plan selects `FD-MEAL`. Billing requires
+a specific match such as `paid plan`, `subscription`, `Paddle` or a billing path.
+For frontend work, use `ui-trace` first to confirm which component owns the
+behavior, then use that path for journey scoring.

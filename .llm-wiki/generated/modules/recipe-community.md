@@ -22,6 +22,16 @@ sources:
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
+## Application Contract Imports
+
+| Consumer | Contract surface | Example import |
+| --- | --- | --- |
+| RecipeCommunity | `Notifications.Contracts` | `Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs:4` |
+| RecipeCommunity | `Recipes.Contracts` | `Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs:6` |
+| RecipeCommunity | `Recipes.Domain.Contracts` | `Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs:1` |
+| RecipeCommunity | `Users.Contracts` | `Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs:8` |
+| RecipeCommunity | `Users.Domain.Contracts` | `Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs:11` |
+
 ## Source Areas
 
 - `Modules/RecipeCommunity/Application`
@@ -68,7 +78,11 @@ Source: `Modules/RecipeCommunity/Presentation/RecipeLikes/Controllers/RecipeLike
 - DTO/read-model/projection types: 1
 - Enums: 0
 - Exported repository-shaped contracts: 7
-- Contracts referencing domain entities: 0
+- Contracts referencing domain entities: 4
+- `IRecipeCommentReadRepository` references `RecipeComment` in `Modules/RecipeCommunity/Application.Abstractions/RecipeComments/Common/IRecipeCommentReadRepository.cs`
+- `IRecipeCommentWriteRepository` references `RecipeComment` in `Modules/RecipeCommunity/Application.Abstractions/RecipeComments/Common/IRecipeCommentWriteRepository.cs`
+- `IRecipeLikeReadRepository` references `RecipeLike` in `Modules/RecipeCommunity/Application.Abstractions/RecipeLikes/Common/IRecipeLikeReadRepository.cs`
+- `IRecipeLikeWriteRepository` references `RecipeLike` in `Modules/RecipeCommunity/Application.Abstractions/RecipeLikes/Common/IRecipeLikeWriteRepository.cs`
 - `class RecipeCommentErrors`
 - `interface IRecipeCommentReadModelRepository`
 - `interface IRecipeCommentReadRepository`
@@ -83,20 +97,19 @@ Source: `Modules/RecipeCommunity/Presentation/RecipeLikes/Controllers/RecipeLike
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-- [behavioral-or-text-match] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Application.Tests/FeatureErrorContractTests.cs`
-- [behavioral-or-text-match] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Application.Tests/RecipeComments/RecipeCommentsFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Application.Tests/RecipeComments/RecipeCommentsValidatorTests.cs`
-- [behavioral-or-text-match] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Application.Tests/RecipeLikes/RecipeLikesFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Application.Tests/Support/ResultAssert.cs`
-- [behavioral-or-text-match] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Application.Tests/TestRecipeOverview.cs`
-- [behavioral-or-text-match] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Domain.Tests/IdentifierCopyContractTests.cs`
-- [behavioral-or-text-match] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Domain.Tests/RecipeCommentInvariantTests.cs`
-- [behavioral-or-text-match] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Domain.Tests/RecipeCommunityIdConversionTests.cs`
-- [behavioral-or-text-match] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Domain.Tests/RecipeLikeValidationTests.cs`
+Showing 12 of 12 matching test files across 4 layers.
+- [application] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Application.Tests/FeatureErrorContractTests.cs`
+- [domain] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Domain.Tests/IdentifierCopyContractTests.cs`
 - [presentation] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Presentation.Tests/RecipeCommentHttpMappingsTests.cs`
-- [presentation] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Presentation.Tests/RecipeCommentsControllerTests.cs`
-- [presentation] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Presentation.Tests/RecipeLikeHttpMappingsTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/RecipeCommunityModuleExtractionTests.cs`
+- [application] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Application.Tests/RecipeComments/RecipeCommentsFeatureTests.cs`
+- [domain] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Domain.Tests/RecipeCommentInvariantTests.cs`
+- [presentation] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Presentation.Tests/RecipeCommentsControllerTests.cs`
+- [application] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Application.Tests/RecipeComments/RecipeCommentsValidatorTests.cs`
+- [domain] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Domain.Tests/RecipeCommunityIdConversionTests.cs`
+- [presentation] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Presentation.Tests/RecipeLikeHttpMappingsTests.cs`
+- [application] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Application.Tests/RecipeLikes/RecipeLikesFeatureTests.cs`
+- [domain] `Modules/RecipeCommunity/tests/FoodDiary.Modules.RecipeCommunity.Domain.Tests/RecipeLikeValidationTests.cs`
 
 ## Working Rule
 

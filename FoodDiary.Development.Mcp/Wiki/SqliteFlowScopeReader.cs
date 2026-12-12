@@ -13,7 +13,8 @@ internal sealed class SqliteFlowScopeReader(string repositoryRoot) {
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, TimeSpan.FromMilliseconds(100));
 
     internal static bool RequestsTests(string query) => Regex.IsMatch(query,
-        @"\b(tests?|testing|specs?)\b|тест", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
+        @"(?<![\p{L}\p{N}])(tests?|testing|specs?|тест(?:ы|а|ов|у|ам|е|ах|ом|ами|ир\p{L}*)?|тестов\p{L}+\s+(?:файл|набор|класс|проект|сценари)\p{L}*)(?![\p{L}\p{N}])",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
         TimeSpan.FromMilliseconds(100));
 
     internal static string Stage(string path) {

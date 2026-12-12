@@ -47,7 +47,11 @@ public sealed class SqliteContextSearchReader {
         TimeSpan.FromMilliseconds(100));
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly string _databasePath;
-    private readonly Lazy<RankingPolicy> _policy;
+    private readonly string _policyPath;
+    private readonly Lock _policyGate = new();
+    private string? _policyText;
+    private RankingPolicy? _policy;
+
     public SqliteContextSearchReader(string repositoryRoot) {
         ArgumentException.ThrowIfNullOrWhiteSpace(repositoryRoot);
         _databasePath = Path.Combine(
@@ -56,14 +60,11 @@ public sealed class SqliteContextSearchReader {
             "llm-wiki",
             "code-graph",
             "code-graph.sqlite");
-        string policyPath = Path.Combine(
+        _policyPath = Path.Combine(
             repositoryRoot,
             ".llm-wiki",
             "policies",
             "context-search-ranking.json");
-        _policy = new Lazy<RankingPolicy>(
-            () => LoadPolicy(policyPath),
-            LazyThreadSafetyMode.ExecutionAndPublication);
     }
 
     [ExcludeFromCodeCoverage]
@@ -74,8 +75,9 @@ public sealed class SqliteContextSearchReader {
         string? module,
         IReadOnlyList<string>? scopePaths,
         CancellationToken cancellationToken,
-        string? expectedChangeSetFingerprint = null) =>
-        SearchCoreAsync(query, limit, changeType, module, scopePaths, cancellationToken, expectedChangeSetFingerprint, batch: null);
+        string? expectedChangeSetFingerprint = null,
+        bool allowBackendOnly = false) =>
+        SearchCoreAsync(query, limit, changeType, module, scopePaths, cancellationToken, expectedChangeSetFingerprint, batch: null, allowBackendOnly);
 
     public async Task<IReadOnlyList<WikiContextSearchResult>> SearchBatchAsync(
         IReadOnlyList<(string Query, int Limit, string ChangeType)> requests,
@@ -107,9 +109,8 @@ public sealed class SqliteContextSearchReader {
                     cache.CommandText = "PRAGMA cache_size = -65536;";
                     await cache.ExecuteNonQueryAsync(cancellationToken);
                     transaction = connection.BeginTransaction(deferred: true);
-                    (string? Fingerprint, string? UpdatedAtUtc, int IndexedDocuments, string? ChangeSetFingerprint, string? GitHead, bool HasCompactFeatures) metadata =
-                        await ReadMetadataAsync(connection, cancellationToken, transaction);
-                    batch = new BatchContext(connection, transaction, metadata);
+                    ProjectionMetadata metadata = await ReadMetadataAsync(connection, cancellationToken, transaction);
+                    batch = new BatchContext(connection, transaction, metadata, new Lazy<RankingPolicy>(ReadPolicy));
                 }
             } catch (SqliteException) {
                 // Let the ordinary reader preserve its exact per-query unavailable
@@ -121,7 +122,7 @@ public sealed class SqliteContextSearchReader {
             foreach ((string query, int limit, string changeType) in requests) {
                 cancellationToken.ThrowIfCancellationRequested();
                 results.Add(await SearchCoreAsync(query, limit, changeType, module: null, scopePaths: null,
-                    cancellationToken, expectedChangeSetFingerprint, batch));
+                    cancellationToken, expectedChangeSetFingerprint, batch, allowBackendOnly: false));
             }
             return results;
         } finally {
@@ -132,21 +133,23 @@ public sealed class SqliteContextSearchReader {
     private sealed record BatchContext(
         SqliteConnection Connection,
         SqliteTransaction Transaction,
-        (string? Fingerprint, string? UpdatedAtUtc, int IndexedDocuments, string? ChangeSetFingerprint, string? GitHead, bool HasCompactFeatures) Metadata);
+        ProjectionMetadata Metadata,
+        Lazy<RankingPolicy> Policy);
 
     private async Task<WikiContextSearchResult> SearchCoreAsync(
         string query, int limit, string changeType, string? module, IReadOnlyList<string>? scopePaths,
-        CancellationToken cancellationToken, string? expectedChangeSetFingerprint, BatchContext? batch) {
+        CancellationToken cancellationToken, string? expectedChangeSetFingerprint, BatchContext? batch, bool allowBackendOnly) {
         ArgumentException.ThrowIfNullOrWhiteSpace(query);
         ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
         var stopwatch = Stopwatch.StartNew();
         SqliteConnection? ownedConnection = null;
+        SqliteTransaction? ownedTransaction = null;
         try {
             if (batch is null && !File.Exists(_databasePath)) {
                 return Unavailable("database-missing", stopwatch);
             }
 
-            RankingPolicy policy = _policy.Value;
+            RankingPolicy policy = batch?.Policy.Value ?? ReadPolicy();
             IReadOnlyList<HashSet<string>> negativeRoleGroups = GetNegatedRoleTermGroups(query, policy);
             HashSet<string> negativeRoleTerms = [with(
                 negativeRoleGroups.SelectMany(group => group),
@@ -176,10 +179,14 @@ public sealed class SqliteContextSearchReader {
             }.ToString();
             ownedConnection = batch is null ? new(connectionString) : null;
             SqliteConnection connection = batch?.Connection ?? ownedConnection!;
-            if (batch is null) { await connection.OpenAsync(cancellationToken); }
-
-            (string? fingerprint, string? updatedAtUtc, int indexedDocuments, string? changeSetFingerprint, string? gitHead, bool hasCompactFeatures) =
-                batch?.Metadata ?? await ReadMetadataAsync(connection, cancellationToken);
+            if (batch is null) {
+                await connection.OpenAsync(cancellationToken);
+                ownedTransaction = connection.BeginTransaction(deferred: true);
+            }
+            SqliteTransaction transaction = batch?.Transaction ?? ownedTransaction!;
+            (string? fingerprint, string? updatedAtUtc, int indexedDocuments, string? changeSetFingerprint,
+                string? gitHead, bool hasCompactFeatures, bool typeScriptComplete) =
+                batch?.Metadata ?? await ReadMetadataAsync(connection, cancellationToken, transaction);
             if (string.IsNullOrWhiteSpace(fingerprint) ||
                 indexedDocuments == 0 ||
                 string.IsNullOrWhiteSpace(changeSetFingerprint) ||
@@ -210,6 +217,12 @@ public sealed class SqliteContextSearchReader {
                     gitHead);
             }
 
+            if (!typeScriptComplete && (string.Equals(changeType, "Frontend", StringComparison.OrdinalIgnoreCase) ||
+                (!allowBackendOnly && string.Equals(changeType, "Any", StringComparison.OrdinalIgnoreCase)))) {
+                return Unavailable("typescript-projection-incomplete", stopwatch, queryTerms,
+                    indexedDocuments, fingerprint, updatedAtUtc, changeSetFingerprint, gitHead);
+            }
+
             int candidateLimit = policy.CandidatePoolLimit;
             List<RawCandidate> rawCandidates = await ReadCandidatesAsync(
                 connection,
@@ -219,7 +232,7 @@ public sealed class SqliteContextSearchReader {
                 rankingTerms,
                 candidateLimit,
                 policy.IdentityCandidatePoolLimit,
-                cancellationToken, hasCompactFeatures, batch?.Transaction);
+                cancellationToken, hasCompactFeatures, transaction);
             WikiContextSearchCandidate[] candidates = Rank(
                 rawCandidates,
                 query,
@@ -255,49 +268,65 @@ public sealed class SqliteContextSearchReader {
         } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or InvalidDataException) {
             return Unavailable("context-search-configuration-unavailable", stopwatch);
         } finally {
+            if (ownedTransaction is not null) { await ownedTransaction.DisposeAsync(); }
             if (ownedConnection is not null) { await ownedConnection.DisposeAsync(); }
             stopwatch.Stop();
-
         }
     }
 
-    [ExcludeFromCodeCoverage]
-    private static async Task<(
+    private sealed record ProjectionMetadata(
         string? Fingerprint,
         string? UpdatedAtUtc,
         int IndexedDocuments,
         string? ChangeSetFingerprint,
         string? GitHead,
-        bool HasCompactFeatures)> ReadMetadataAsync(
+        bool HasCompactFeatures,
+        bool TypeScriptComplete);
+
+    // FTS5 maintains one small docsize row per document, in the same transaction.
+    // COUNT(*) on the virtual table walks the full corpus, including document bodies.
+    private static async Task<string> DocumentCountSourceAsync(SqliteCommand command, CancellationToken cancellationToken) {
+        command.CommandText = """
+            SELECT EXISTS(SELECT 1 FROM pragma_table_list('context_search_docsize') WHERE type = 'shadow');
+            """;
+        return await command.ExecuteScalarAsync(cancellationToken) is 1L ? "context_search_docsize" : "context_search";
+    }
+
+    [ExcludeFromCodeCoverage]
+    private static async Task<ProjectionMetadata> ReadMetadataAsync(
         SqliteConnection connection,
         CancellationToken cancellationToken,
-        SqliteTransaction? transaction = null) {
+        SqliteTransaction transaction) {
         SqliteCommand command = connection.CreateCommand();
         command.Transaction = transaction;
         await using IAsyncDisposable commandDisposal = command;
         command.CommandTimeout = 2;
-        command.CommandText = """
+        string documentSource = await DocumentCountSourceAsync(command, cancellationToken);
+        command.CommandText = $"""
             SELECT
                 (SELECT value FROM metadata WHERE key = 'context_search_fingerprint'),
                 (SELECT value FROM metadata WHERE key = 'context_search_updated_at_utc'),
-                (SELECT COUNT(*) FROM context_search),
+                (SELECT COUNT(*) FROM {documentSource}),
                 (SELECT value FROM metadata WHERE key = 'change_set_fingerprint'),
                 (SELECT value FROM metadata WHERE key = 'change_set_git_head'),
-                EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'context_search_features');
+                EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'context_search_features'),
+                EXISTS(SELECT 1 FROM metadata WHERE key = 'typescript_projection_complete' AND value = 'true');
             """;
         SqliteDataReader reader = await command
             .ExecuteReaderAsync(cancellationToken);
         await using IAsyncDisposable readerDisposal = reader;
         if (!await reader.ReadAsync(cancellationToken)) {
-            return (null, null, 0, null, null, false);
+            return new ProjectionMetadata(Fingerprint: null, UpdatedAtUtc: null, IndexedDocuments: 0,
+                ChangeSetFingerprint: null, GitHead: null, HasCompactFeatures: false, TypeScriptComplete: false);
         }
-        return (
+        return new ProjectionMetadata(
             reader.IsDBNull(0) ? null : reader.GetString(0),
             reader.IsDBNull(1) ? null : reader.GetString(1),
             reader.GetInt32(2),
             reader.IsDBNull(3) ? null : reader.GetString(3),
             reader.IsDBNull(4) ? null : reader.GetString(4),
-            reader.GetBoolean(5));
+            reader.GetBoolean(5),
+            reader.GetBoolean(6));
     }
 
     [ExcludeFromCodeCoverage]
@@ -537,6 +566,7 @@ public sealed class SqliteContextSearchReader {
             runtimeSuffixes = [".ps1"];
         }
         if (runtimeSuffixes.Length > 0) {
+            bool useExtensions = hasCompactFeatures && await HasExtensionProjectionAsync(connection, transaction, cancellationToken);
             HashSet<string> runtimeCandidateKeys = [with(StringComparer.Ordinal)];
             List<RawCandidate> runtimeCandidatesToPrepend = [];
             foreach (string suffix in runtimeSuffixes) {
@@ -544,13 +574,20 @@ public sealed class SqliteContextSearchReader {
                 command.Transaction = transaction;
                 await using IAsyncDisposable commandDisposal = command;
                 command.CommandTimeout = 2;
-                command.CommandText = """
+                command.CommandText = useExtensions ? """
+                    SELECT s.record_type, s.record_key, s.path, s.source_path,
+                        COALESCE(s.category, ''), COALESCE(s.title, ''), 0.0 lexical_rank
+                    FROM context_search_features f CROSS JOIN context_search s ON s.rowid = f.context_rowid
+                    WHERE f.extension = $extension AND f.path GLOB $suffix
+                    ORDER BY f.path, f.context_rowid;
+                    """ : """
                     SELECT record_type, record_key, path, source_path,
                         COALESCE(category, ''), COALESCE(title, ''), 0.0 lexical_rank
                     FROM context_search
                     WHERE context_search.path GLOB $suffix
                     ORDER BY context_search.path;
                     """;
+                if (useExtensions) { command.Parameters.AddWithValue("$extension", suffix); }
                 command.Parameters.AddWithValue("$suffix", $"*{suffix}");
                 SqliteDataReader reader = await command
                     .ExecuteReaderAsync(cancellationToken);
@@ -573,6 +610,22 @@ public sealed class SqliteContextSearchReader {
             candidates.InsertRange(0, runtimeCandidatesToPrepend);
         }
         return candidates;
+    }
+
+    // Legacy projections can have paths only, or lack some of the compact rows.
+    // Only pay for this check on queries asking for an entire script runtime.
+    private static async Task<bool> HasExtensionProjectionAsync(
+        SqliteConnection connection, SqliteTransaction? transaction, CancellationToken cancellationToken) {
+        SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        await using IAsyncDisposable commandDisposal = command;
+        command.CommandTimeout = 2;
+        string documentSource = await DocumentCountSourceAsync(command, cancellationToken);
+        command.CommandText = $"""
+            SELECT EXISTS(SELECT 1 FROM pragma_table_info('context_search_features') WHERE name = 'extension')
+                AND (SELECT COUNT(*) FROM context_search_features) = (SELECT COUNT(*) FROM {documentSource});
+            """;
+        return await command.ExecuteScalarAsync(cancellationToken) is 1L;
     }
 
     private static string CandidateKey(RawCandidate candidate) =>
@@ -1466,13 +1519,20 @@ public sealed class SqliteContextSearchReader {
             : $"{value} {expanded}";
     }
 
-    private static RankingPolicy LoadPolicy(string path) {
-        if (!File.Exists(path)) {
-            throw new InvalidDataException("Context-search ranking policy is missing.");
+    private RankingPolicy ReadPolicy() {
+        // Editors and Git can replace a policy without changing its length or timestamp.
+        // Cache only successful parses and pin one version for the duration of a batch.
+        string text = File.ReadAllText(_policyPath);
+        lock (_policyGate) {
+            if (_policy is not null && string.Equals(_policyText, text, StringComparison.Ordinal)) { return _policy; }
+            _policy = LoadPolicy(text);
+            _policyText = text;
+            return _policy;
         }
-        RankingPolicy? policy = JsonSerializer.Deserialize<RankingPolicy>(
-            File.ReadAllText(path),
-            JsonOptions);
+    }
+
+    private static RankingPolicy LoadPolicy(string text) {
+        RankingPolicy? policy = JsonSerializer.Deserialize<RankingPolicy>(text, JsonOptions);
         if (policy is null ||
             policy.SchemaVersion != 1 ||
             policy.MaximumQueryTerms < 1 ||

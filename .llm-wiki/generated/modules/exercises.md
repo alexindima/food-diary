@@ -22,6 +22,15 @@ sources:
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
+## Application Contract Imports
+
+| Consumer | Contract surface | Example import |
+| --- | --- | --- |
+| Exercises | `Users.Contracts` | `Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommandHandler.cs:8` |
+| Exercises | `Users.Domain.Contracts` | `Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommandHandler.cs:11` |
+| Dashboard | `Exercises.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:2` |
+| Tdee | `Exercises.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:9` |
+
 ## Source Areas
 
 - `Modules/Exercises/Application`
@@ -60,7 +69,9 @@ Source: `Modules/Exercises/Presentation/Controllers/ExercisesController.cs`
 - DTO/read-model/projection types: 2
 - Enums: 0
 - Exported repository-shaped contracts: 4
-- Contracts referencing domain entities: 0
+- Contracts referencing domain entities: 2
+- `IExerciseEntryReadRepository` references `ExerciseEntry` in `Modules/Exercises/Application.Abstractions/Common/IExerciseEntryReadRepository.cs`
+- `IExerciseEntryWriteRepository` references `ExerciseEntry` in `Modules/Exercises/Application.Abstractions/Common/IExerciseEntryWriteRepository.cs`
 - `class ExerciseErrors`
 - `interface IExerciseEntryReadModelRepository`
 - `interface IExerciseEntryReadRepository`
@@ -75,18 +86,19 @@ Source: `Modules/Exercises/Presentation/Controllers/ExercisesController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-- [behavioral-or-text-match] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Application.Tests/ExerciseEntryInputValidationCoverageTests.cs`
-- [behavioral-or-text-match] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Application.Tests/ExerciseErrorContractTests.cs`
-- [behavioral-or-text-match] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Application.Tests/ExercisesFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Application.Tests/ExercisesValidatorTests.cs`
-- [behavioral-or-text-match] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Domain.Tests/ExerciseEntryInvariantTests.cs`
-- [behavioral-or-text-match] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Domain.Tests/ExerciseTrackingInvariantTests.cs`
-- [behavioral-or-text-match] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Domain.Tests/ExerciseValueTests.cs`
-- [behavioral-or-text-match] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Domain.Tests/ExercisesIdConversionTests.cs`
-- [behavioral-or-text-match] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Domain.Tests/IdentifierCopyContractTests.cs`
+Showing 12 of 12 matching test files across 4 layers.
+- [application] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Application.Tests/ExerciseEntryInputValidationCoverageTests.cs`
+- [domain] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Domain.Tests/ExerciseEntryInvariantTests.cs`
 - [presentation] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Presentation.Tests/ExerciseHttpMappingsTests.cs`
-- [presentation] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Presentation.Tests/ExercisesControllerTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/ExercisesModuleExtractionTests.cs`
+- [application] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Application.Tests/ExerciseErrorContractTests.cs`
+- [domain] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Domain.Tests/ExerciseTrackingInvariantTests.cs`
+- [presentation] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Presentation.Tests/ExercisesControllerTests.cs`
+- [application] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Application.Tests/ExercisesFeatureTests.cs`
+- [domain] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Domain.Tests/ExerciseValueTests.cs`
+- [application] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Application.Tests/ExercisesValidatorTests.cs`
+- [domain] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Domain.Tests/ExercisesIdConversionTests.cs`
+- [domain] `Modules/Exercises/tests/FoodDiary.Modules.Exercises.Domain.Tests/IdentifierCopyContractTests.cs`
 
 ## Working Rule
 

@@ -115,12 +115,22 @@ public sealed class WikiQueryService(
         return await ExecuteCachedAsync("test-plan", arguments, snapshot, cancellationToken);
     }
 
+    public Task<DevelopmentContext> GetDevelopmentContextAsync(
+        string intent,
+        string query,
+        string? plannedPath,
+        string? baseRevision,
+        string? headRevision,
+        CancellationToken cancellationToken) =>
+        GetDevelopmentContextAsync(intent, query, plannedPath, baseRevision, headRevision, navigationOnly: false, cancellationToken);
+
     public async Task<DevelopmentContext> GetDevelopmentContextAsync(
         string intent,
         string query,
         string? plannedPath,
         string? baseRevision,
         string? headRevision,
+        bool navigationOnly,
         CancellationToken cancellationToken) {
         ArgumentException.ThrowIfNullOrWhiteSpace(intent);
         ArgumentException.ThrowIfNullOrWhiteSpace(query);
@@ -157,7 +167,7 @@ public sealed class WikiQueryService(
                     explicitPath,
                     fullSnapshot.Fingerprint,
                     cancellationToken);
-                refreshSucceeded = true;
+                refreshSucceeded = sqlContext is { Ready: true, Fresh: true };
             } catch (DevelopmentMcpException exception) {
                 refreshFailureReason = $"graph-refresh-{exception.ErrorCode}";
             }
@@ -219,9 +229,40 @@ public sealed class WikiQueryService(
                 refreshAttempted,
                 refreshSucceeded);
         }
-        string[] planningScopePaths = explicitPath is null
-            ? expandedScopePaths
-            : GetAnchoredPlanningPaths(planningSeeds, requestsFlow ? flowScope : null);
+        string? exactSource = useSqlContext && explicitPath is null && !requestsFlow && !requestsTests
+            ? GetExactSource(query, sqlContext!.Candidates)
+            : null;
+        string[] planningScopePaths = exactSource is null ? expandedScopePaths : [exactSource];
+        if (explicitPath is not null) {
+            planningScopePaths = GetAnchoredPlanningPaths(planningSeeds, requestsFlow ? flowScope : null);
+        }
+        ModuleContractScope? moduleContracts = null;
+        if (useSqlContext && contextSearch is SqliteWikiContextSearch && repositoryRoot is not null) {
+            // Contract links are evidence for navigation. They never widen the change plan.
+            string[] seeds = [.. planningScopePaths.Take(explicitPath is null && exactSource is null && !requestsFlow ? 1 : 12)
+                .Where(path => path.StartsWith("Modules/", StringComparison.OrdinalIgnoreCase) &&
+                    path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))];
+            if (seeds.Length > 0) {
+                moduleContracts = await new SqliteModuleContractReader(repositoryRoot)
+                    .ReadAsync(seeds, fullSnapshot.Fingerprint, cancellationToken);
+                if (!moduleContracts.Ready) {
+                    errors.Add(new DevelopmentContextComponentError("module-contracts",
+                        DevelopmentMcpErrorCodes.ContextSearchUnavailable,
+                        $"Module contract links unavailable ({moduleContracts.UnavailableReason}). Check the contract index and rebuild the graph."));
+                }
+            }
+        }
+        if (navigationOnly && !hasRevisionRange) {
+            await EnsureSnapshotUnchangedAsync(fullSnapshot, relevantPaths: null, cancellationToken);
+            string[] layers = InferLayers(expandedScopePaths);
+            return new DevelopmentContext(
+                fullSnapshot.Fingerprint, fullSnapshot.GitHead, ChangeContext: null, BackendTrace: null, TestPlan: null,
+                PartialSuccess: errors.Count > 0, ComponentErrors: errors, ExpandedScopePaths: expandedScopePaths,
+                ScopeMismatch: false, EffectiveLayers: layers, CrossLayerScope: layers.Length > 1,
+                HeadRevision: fullSnapshot.GitHead, SqlContextSearch: sqlContext,
+                ContextRetrievalSource: useSqlContext ? "sqlite" : "unavailable", ContextFallbackReason: contextUnavailableReason,
+                FlowScope: flowScope, PlanningScopePaths: [], NavigationOnly: true, ModuleContracts: moduleContracts);
+        }
         ChangeSetSnapshot snapshot = await snapshots
             .GetAsync(planningScopePaths, cancellationToken);
         if (hasRevisionRange) {
@@ -300,7 +341,19 @@ public sealed class WikiQueryService(
             ContextRetrievalSource: hasRevisionRange ? "git-range" : liveRetrievalSource,
             ContextFallbackReason: contextUnavailableReason,
             FlowScope: flowScope,
-            PlanningScopePaths: planningScopePaths);
+            PlanningScopePaths: planningScopePaths,
+            ModuleContracts: moduleContracts);
+    }
+
+    private static string? GetExactSource(string query, IReadOnlyList<WikiContextSearchCandidate> candidates) {
+        WikiContextSearchCandidate first = candidates[0];
+        if (first.Ambiguous || first.SameNameCandidateCount != 1) { return null; }
+        string name = Path.GetFileName(first.Path);
+        string key = query.Trim();
+        if (!key.Equals(name, StringComparison.OrdinalIgnoreCase) &&
+            !key.Equals(Path.GetFileNameWithoutExtension(name), StringComparison.OrdinalIgnoreCase)) { return null; }
+        return candidates.Skip(1).Any(other => Path.GetFileName(other.Path).Equals(name, StringComparison.OrdinalIgnoreCase))
+            ? null : first.Path;
     }
 
     private static string[] GetRevisionPaths(WikiCommandResult? changeContext) {
@@ -342,6 +395,8 @@ public sealed class WikiQueryService(
                 "The SQLite projection is locked by its writer. Retry after the graph writer completes.",
             "snapshot-mismatch" =>
                 "The worktree changed while the projection was refreshed. Retry after the worktree stabilizes.",
+            "typescript-projection-incomplete" =>
+                "Restore the frontend TypeScript dependency and run ./.llm-wiki/wiki.ps1 graph-build before retrying.",
             "sqlite-no-candidates" =>
                 "Refine the query or provide plannedPath to continue with an explicitly bounded scope.",
             _ when unavailableReason.StartsWith("graph-refresh-", StringComparison.Ordinal) =>
@@ -376,6 +431,7 @@ public sealed class WikiQueryService(
         result is null ||
         string.Equals(result.UnavailableReason, "database-missing", StringComparison.Ordinal) ||
         string.Equals(result.UnavailableReason, "fts-projection-not-ready", StringComparison.Ordinal) ||
+        string.Equals(result.UnavailableReason, "typescript-projection-incomplete", StringComparison.Ordinal) ||
         string.Equals(result.UnavailableReason, "snapshot-mismatch", StringComparison.Ordinal) ||
         string.Equals(result.UnavailableReason, "sqlite-error-11", StringComparison.Ordinal) ||
         string.Equals(result.UnavailableReason, "sqlite-error-26", StringComparison.Ordinal);
@@ -596,17 +652,15 @@ public sealed class WikiQueryService(
         if (normalized.StartsWith("FoodDiary.Web.Client/", StringComparison.OrdinalIgnoreCase)) {
             return "Frontend";
         }
-        if (normalized.StartsWith("FoodDiary.Presentation.Api/", StringComparison.OrdinalIgnoreCase) ||
-            normalized.StartsWith("FoodDiary.Web.Api/", StringComparison.OrdinalIgnoreCase)) {
-            return "Api";
-        }
-        if (normalized.Contains("/Migrations/", StringComparison.OrdinalIgnoreCase) ||
-            normalized.Contains("/Persistence/", StringComparison.OrdinalIgnoreCase)) {
-            return "Database";
-        }
         if (normalized.StartsWith("tests/", StringComparison.OrdinalIgnoreCase) ||
             normalized.Contains("/tests/", StringComparison.OrdinalIgnoreCase)) {
             return "Tests";
+        }
+        if (InferLayer(normalized) is "Api") { return "Api"; }
+        if (normalized.Contains("/Migrations/", StringComparison.OrdinalIgnoreCase) ||
+            normalized.Contains("/PersistenceModel/", StringComparison.OrdinalIgnoreCase) ||
+            normalized.Contains("/Persistence/", StringComparison.OrdinalIgnoreCase)) {
+            return "Database";
         }
         return "Backend";
     }
@@ -633,9 +687,9 @@ public sealed class WikiQueryService(
         bool testFirst = terms.FirstOrDefault() is "test" or "tests" or "testing" or "spec" or "specs" ||
             (terms.Length > 1 && terms[0] is "find" or "show" or "найди" or "покажи" &&
                 (terms[1] is "test" or "tests" || terms[1].StartsWith("тест", StringComparison.Ordinal)));
-        bool asksForBoth = mixedImplementationIntent && terms.Any(term => term is "and" or "и");
-        return !asksHowWikiPlansTests && (!mixedImplementationIntent || (testFirst && !asksForBoth)) && terms.Any(term =>
-                term is "test" or "tests" or "testing" or "spec" or "specs" ||
-                term.StartsWith("тест", StringComparison.Ordinal));
+        bool asksForBoth = terms.Any(term => term is "and" or "и") &&
+            (mixedImplementationIntent || terms.Any(term => term is "handler" or "handlers" or "обработчик" or "обработчики"));
+        return !asksHowWikiPlansTests && !asksForBoth && (!mixedImplementationIntent || testFirst) &&
+            SqliteFlowScopeReader.RequestsTests(query);
     }
 }

@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1489,
     "ambiguousContracts": 34,
-    "consumerEdges": 12182,
+    "consumerEdges": 12185,
     "productionConsumerEdges": 6821,
-    "testConsumerEdges": 5361,
+    "testConsumerEdges": 5364,
     "consumedContracts": 1489,
     "unconsumedContracts": 0
   },
@@ -75139,6 +75139,19 @@
       "referenceCount": 1
     },
     {
+      "contract": "ICommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
       "contract": "ICommandHandler",
       "roles": [
         "CommandHandler"
@@ -101672,6 +101685,19 @@
       "referenceCount": 1
     },
     {
+      "contract": "IMealRepository",
+      "roles": [
+        "Repository"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Application.Abstractions/Common/IMealRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
       "contract": "IMealSourceSnapshotQuery",
       "roles": [
         "Query"
@@ -118588,6 +118614,19 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RetiredDomainAssemblyTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "IRecentItemUsageRecorder",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/RecentItems/Contracts/Common/IRecentItemUsageRecorder.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "IRecentItemWriteRepository",
@@ -153245,7 +153284,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/WikiQueryServiceTests.cs",
       "isTest": true,
-      "referenceCount": 26
+      "referenceCount": 28
     },
     {
       "contract": "IWikiContextSearch",

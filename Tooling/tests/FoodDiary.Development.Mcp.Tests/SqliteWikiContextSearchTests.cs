@@ -1494,6 +1494,7 @@ public sealed partial class SqliteWikiContextSearchTests : IDisposable {
             INSERT INTO metadata(key, value) VALUES
                 ('context_search_fingerprint', 'fixture-fingerprint'),
                 ('context_search_updated_at_utc', '2026-08-21T00:00:00Z'),
+                ('typescript_projection_complete', 'true'),
                 ('change_set_fingerprint', 'fixture-change-set'),
                 ('change_set_git_head', 'fixture-head');
             CREATE VIRTUAL TABLE context_search USING fts5(

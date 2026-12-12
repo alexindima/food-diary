@@ -22,6 +22,16 @@ sources:
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
+## Application Contract Imports
+
+| Consumer | Contract surface | Example import |
+| --- | --- | --- |
+| Lessons | `Gamification.Contracts` | `Modules/Lessons/Application/Commands/MarkLessonRead/MarkLessonReadCommandHandler.cs:3` |
+| Lessons | `Users.Contracts` | `Modules/Lessons/Application/Commands/MarkLessonRead/MarkLessonReadCommandHandler.cs:7` |
+| Lessons | `Users.Domain.Contracts` | `Modules/Lessons/Application/Commands/MarkLessonRead/MarkLessonReadCommandHandler.cs:9` |
+| Admin | `Lessons.Contracts` | `Modules/Admin/Application/Commands/CreateAdminLesson/CreateAdminLessonCommandHandler.cs:3` |
+| Admin | `Lessons.Domain.Contracts` | `Modules/Admin/Application/Commands/CreateAdminLesson/CreateAdminLessonCommandHandler.cs:1` |
+
 ## Source Areas
 
 - `Modules/Lessons/Application`
@@ -59,7 +69,9 @@ Source: `Modules/Lessons/Presentation/Controllers/LessonsController.cs`
 - DTO/read-model/projection types: 4
 - Enums: 1
 - Exported repository-shaped contracts: 4
-- Contracts referencing domain entities: 0
+- Contracts referencing domain entities: 2
+- `INutritionLessonReadRepository` references `NutritionLesson`, `UserLessonProgress` in `Modules/Lessons/Application.Abstractions/Common/INutritionLessonReadRepository.cs`
+- `INutritionLessonWriteRepository` references `NutritionLesson`, `UserLessonProgress` in `Modules/Lessons/Application.Abstractions/Common/INutritionLessonWriteRepository.cs`
 - `class LessonErrors`
 - `enum LessonSortOption`
 - `interface ILessonProgressTransactionRunner`
@@ -82,17 +94,17 @@ Source: `Modules/Lessons/Presentation/Controllers/LessonsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-- [behavioral-or-text-match] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/DefaultAdminLessonReadModelTests.cs`
-- [behavioral-or-text-match] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/FeatureErrorContractTests.cs`
-- [behavioral-or-text-match] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonAdministrationCompletionTests.cs`
-- [behavioral-or-text-match] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonsFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonsValidatorTests.cs`
-- [behavioral-or-text-match] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/Support/ResultAssert.cs`
-- [behavioral-or-text-match] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Domain.Tests/IdentifierCopyContractTests.cs`
-- [behavioral-or-text-match] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Domain.Tests/LessonsDomainInvariantTests.cs`
-- [behavioral-or-text-match] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Infrastructure.Tests/ModuleRegistrationTests.cs`
+Showing 10 of 10 matching test files across 5 layers.
+- [application] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/DefaultAdminLessonReadModelTests.cs`
+- [domain] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Domain.Tests/IdentifierCopyContractTests.cs`
+- [infrastructure] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Infrastructure.Tests/ModuleRegistrationTests.cs`
 - [presentation] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Presentation.Tests/LessonHttpMappingsTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/LessonsModuleExtractionTests.cs`
+- [application] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/FeatureErrorContractTests.cs`
+- [domain] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Domain.Tests/LessonsDomainInvariantTests.cs`
+- [application] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonAdministrationCompletionTests.cs`
+- [application] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonsFeatureTests.cs`
+- [application] `Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonsValidatorTests.cs`
 
 ## Working Rule
 

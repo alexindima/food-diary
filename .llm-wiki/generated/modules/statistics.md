@@ -22,6 +22,16 @@ sources:
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
+## Application Contract Imports
+
+| Consumer | Contract surface | Example import |
+| --- | --- | --- |
+| Statistics | `BodyMetrics.Contracts` | `Modules/Statistics/Application/Models/StatisticsSummaryModel.cs:1` |
+| Statistics | `Hydration.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:1` |
+| Statistics | `Meals.Contracts` | `Modules/Statistics/Application/Mappings/StatisticsMappings.cs:1` |
+| Statistics | `Users.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:6` |
+| Statistics | `Users.Domain.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:10` |
+
 ## Source Areas
 
 - `Modules/Dashboard/Application.Abstractions`
@@ -78,21 +88,21 @@ Source: `Modules/Statistics/Presentation/Controllers/StatisticsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
+Showing 14 of 14 matching test files across 4 layers.
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/StatisticsCalendarTransportIntegrationTests.cs`
-- [behavioral-or-text-match] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/DiaryStatisticsQueryTests.DatedProfile.cs`
-- [behavioral-or-text-match] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/DiaryStatisticsQueryTests.cs`
-- [behavioral-or-text-match] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/LocalStatisticsCalendarTests.cs`
-- [behavioral-or-text-match] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/Queries/GetStatisticsQueryValidatorTests.cs`
-- [behavioral-or-text-match] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/StatisticsCalendarDateTests.cs`
-- [behavioral-or-text-match] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/StatisticsCalendarZoneTests.cs`
-- [behavioral-or-text-match] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/StatisticsFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/StatisticsPeriodGuardTests.cs`
-- [behavioral-or-text-match] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/StatisticsSummaryFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/Support/ResultAssert.cs`
-- [behavioral-or-text-match] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/UtcDateNormalizerTests.cs`
+- [application] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/DiaryStatisticsQueryTests.DatedProfile.cs`
 - [presentation] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Presentation.Tests/StatisticsControllerTests.cs`
-- [presentation] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Presentation.Tests/StatisticsHttpMappingsTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/StatisticsModuleExtractionTests.cs`
+- [application] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/DiaryStatisticsQueryTests.cs`
+- [presentation] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Presentation.Tests/StatisticsHttpMappingsTests.cs`
+- [application] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/LocalStatisticsCalendarTests.cs`
+- [application] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/Queries/GetStatisticsQueryValidatorTests.cs`
+- [application] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/StatisticsCalendarDateTests.cs`
+- [application] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/StatisticsCalendarZoneTests.cs`
+- [application] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/StatisticsFeatureTests.cs`
+- [application] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/StatisticsPeriodGuardTests.cs`
+- [application] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/StatisticsSummaryFeatureTests.cs`
+- [application] `Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/UtcDateNormalizerTests.cs`
 
 ## Working Rule
 

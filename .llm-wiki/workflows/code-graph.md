@@ -669,6 +669,20 @@ attempt/success/failure counts, the current SQLite-primary streak, and the
 historical retirement threshold without expanding the stored event schema. See
 ADR 0014 for the freshness protocol and completed compatibility-trace retirement.
 
+For initial cross-module discovery, call `get_development_context` with
+`navigationOnly: true` and a symbol such as `IRecentItemUsageRecorder`.
+Inspect `moduleContracts.links` for the owner, declaration path, consumers
+and example tests. Check ambiguity and truncation before choosing a change
+scope. Navigation skips the brief and test planner unless a complete Git
+range was requested. The default plan for an exact unambiguous filename
+or stem keeps alternative search hits outside the planning scope.
+
+The graph also indexes SCSS, locale JSON and TypeScript module files.
+An incomplete TypeScript projection can make a frontend search unavailable.
+Restore the frontend dependencies and refresh the graph before relying on
+those results. The contract reader checks both the worktree fingerprint
+and the generated backend contract index hash in a single read transaction.
+
 Build or incrementally refresh the graph:
 
 ```powershell
@@ -681,9 +695,11 @@ object construction, DI, mediator, HTTP, and migration relations are extracted
 from Roslyn syntax trees in one batch. TypeScript declarations, imports,
 inheritance, Angular selectors, routes, lazy imports, constructor/inject DI,
 resources, constructions, and HTTP calls are extracted through the TypeScript
-Compiler API; regex parsing remains limited to lighter HTML and configuration
-formats. Later builds use file size and modification time before
-hashing and parsing only candidates whose metadata changed. A no-op refresh
+Compiler API. The client inventory includes `.mts` files, SCSS selectors
+and keys from split English and Russian dictionaries. Styles and locale keys
+provide search terms without adding symbol edges. Later builds use file size
+and modification time for clean files and hash dirty files even when both
+metadata fields match. A no-op refresh
 does not start Roslyn. Updates run in one SQLite
 transaction and deleted files cascade to their symbols and token edges.
 Concurrent refreshes use a PID- and token-owned directory lock. A build never

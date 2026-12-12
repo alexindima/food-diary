@@ -299,7 +299,10 @@ affinity. Unknown compound identifiers produce low-confidence candidates with
 
 MCP distinguishes how Wiki selects tests from a request to locate those tests.
 Graph-only test planning recognizes `.test.mjs` and `.test.cjs` consumers as well
-as JavaScript, TypeScript, C# and PowerShell tests. With an exact `plannedPath`,
+as JavaScript, TypeScript, C# and PowerShell tests. To explore a module first,
+set `navigationOnly` and inspect `moduleContracts.links` for consumers and tests.
+An unambiguous filename or stem can anchor a plan without an explicit path.
+For planning requests with an exact `plannedPath`,
 `get_development_context` reports its brief and test-plan inputs in
 `planningScopePaths`. A file anchors the scope, including workspace files such as
 `Dockerfile` and `.slnx`. A directory keeps only matches inside that directory

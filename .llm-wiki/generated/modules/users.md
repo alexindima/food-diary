@@ -22,6 +22,74 @@ sources:
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
+## Application Contract Imports
+
+| Consumer | Contract surface | Example import |
+| --- | --- | --- |
+| Users | `Images.Contracts` | `Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs:3` |
+| Admin | `Users.Contracts` | `Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs:12` |
+| Admin | `Users.Domain.Contracts` | `Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs:18` |
+| Ai | `Users.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:2` |
+| Ai | `Users.Domain.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:4` |
+| Billing | `Users.Contracts` | `Modules/Billing/Application/Commands/CancelSubscription/CancelSubscriptionCommandHandler.cs:10` |
+| Billing | `Users.Domain.Contracts` | `Modules/Billing/Application/Commands/CancelSubscription/CancelSubscriptionCommandHandler.cs:12` |
+| BodyMetrics | `Users.Contracts` | `Modules/BodyMetrics/Application/WaistEntries/Commands/CreateWaistEntry/CreateWaistEntryCommandHandler.cs:2` |
+| BodyMetrics | `Users.Domain.Contracts` | `Modules/BodyMetrics/Application/WaistEntries/Commands/CreateWaistEntry/CreateWaistEntryCommandHandler.cs:3` |
+| ContentReports | `Users.Contracts` | `Modules/ContentReports/Application/Commands/CreateContentReport/CreateContentReportCommandHandler.cs:6` |
+| ContentReports | `Users.Domain.Contracts` | `Modules/ContentReports/Application/Commands/CreateContentReport/CreateContentReportCommandHandler.cs:9` |
+| Cycles | `Users.Contracts` | `Modules/Cycles/Application/Commands/ClearCycleDay/ClearCycleDayCommandHandler.cs:1` |
+| Cycles | `Users.Domain.Contracts` | `Modules/Cycles/Application/Commands/ClearCycleDay/ClearCycleDayCommandHandler.cs:10` |
+| DailyAdvices | `Users.Contracts` | `Modules/DailyAdvices/Application/Queries/GetDailyAdvice/GetDailyAdviceQueryHandler.cs:7` |
+| DailyAdvices | `Users.Domain.Contracts` | `Modules/DailyAdvices/Application/Queries/GetDailyAdvice/GetDailyAdviceQueryHandler.cs:9` |
+| Dashboard | `Users.Contracts` | `Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandHandler.cs:1` |
+| Dashboard | `Users.Domain.Contracts` | `Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandHandler.cs:9` |
+| Dietologist | `Users.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:6` |
+| Dietologist | `Users.Domain.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:11` |
+| Exercises | `Users.Contracts` | `Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommandHandler.cs:8` |
+| Exercises | `Users.Domain.Contracts` | `Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommandHandler.cs:11` |
+| Export | `Users.Contracts` | `Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs:7` |
+| Export | `Users.Domain.Contracts` | `Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs:12` |
+| Fasting | `Users.Contracts` | `Modules/Fasting/Application/Commands/EndFasting/EndFastingCommandHandler.cs:7` |
+| Fasting | `Users.Domain.Contracts` | `Modules/Fasting/Application/Commands/EndFasting/EndFastingCommandHandler.cs:8` |
+| Favorites | `Users.Contracts` | `Modules/Favorites/Application/FavoriteMeals/Commands/AddFavoriteMeal/AddFavoriteMealCommandHandler.cs:1` |
+| Favorites | `Users.Domain.Contracts` | `Modules/Favorites/Application/FavoriteMeals/Commands/AddFavoriteMeal/AddFavoriteMealCommandHandler.cs:11` |
+| Gamification | `Users.Contracts` | `Modules/Gamification/Application/Queries/GetGamification/GetGamificationQueryHandler.cs:14` |
+| Gamification | `Users.Domain.Contracts` | `Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs:9` |
+| Hydration | `Users.Contracts` | `Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs:1` |
+| Hydration | `Users.Domain.Contracts` | `Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs:13` |
+| Identity | `Users.Contracts` | `Modules/Identity/Application/Authentication/Commands/AcquireTelegramOperation/AcquireTelegramOperationCommandHandler.cs:3` |
+| Identity | `Users.Domain.Contracts` | `Modules/Identity/Application/Authentication/Commands/AdminSsoExchange/AdminSsoExchangeCommandHandler.cs:12` |
+| Images | `Users.Contracts` | `Modules/Images/Application/Commands/ConfirmUpload/ConfirmImageUploadCommandHandler.cs:2` |
+| Images | `Users.Domain.Contracts` | `Modules/Images/Application/Commands/ConfirmUpload/ConfirmImageUploadCommandHandler.cs:9` |
+| Lessons | `Users.Contracts` | `Modules/Lessons/Application/Commands/MarkLessonRead/MarkLessonReadCommandHandler.cs:7` |
+| Lessons | `Users.Domain.Contracts` | `Modules/Lessons/Application/Commands/MarkLessonRead/MarkLessonReadCommandHandler.cs:9` |
+| Marketing | `Users.Contracts` | `Modules/Marketing/Application/Commands/RecordMarketingAttribution/RecordMarketingAttributionCommandHandler.cs:9` |
+| Marketing | `Users.Domain.Contracts` | `Modules/Marketing/Application/Commands/RecordMarketingAttribution/RecordMarketingAttributionCommand.cs:1` |
+| MealPlanning | `Users.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/AdoptMealPlan/AdoptMealPlanCommandHandler.cs:7` |
+| MealPlanning | `Users.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/AdoptMealPlan/AdoptMealPlanCommandHandler.cs:10` |
+| Meals | `Users.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:13` |
+| Meals | `Users.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:14` |
+| Notifications | `Users.Contracts` | `Modules/Notifications/Application/Commands/DeliverTestNotification/DeliverTestNotificationCommandHandler.cs:1` |
+| Notifications | `Users.Domain.Contracts` | `Modules/Notifications/Application/Commands/DeliverTestNotification/DeliverTestNotificationCommandHandler.cs:6` |
+| Products | `Users.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductCommandHandler.cs:11` |
+| Products | `Users.Domain.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductValuePreparer.cs:9` |
+| RecipeCommunity | `Users.Contracts` | `Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs:8` |
+| RecipeCommunity | `Users.Domain.Contracts` | `Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs:11` |
+| Recipes | `Users.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:1` |
+| Recipes | `Users.Domain.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:3` |
+| Statistics | `Users.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:6` |
+| Statistics | `Users.Domain.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:10` |
+| Tdee | `Users.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:4` |
+| Tdee | `Users.Domain.Contracts` | `Modules/Tdee/Application/Common/CalculationDesiredWeight.cs:1` |
+| Usda | `Users.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:7` |
+| Usda | `Users.Domain.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:8` |
+| Wearables | `Users.Contracts` | `Modules/Wearables/Application/Commands/ConnectWearable/ConnectWearableCommandHandler.cs:3` |
+| Wearables | `Users.Domain.Contracts` | `Modules/Wearables/Application/Commands/ConnectWearable/ConnectWearableCommandHandler.cs:9` |
+| WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:15` |
+| WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:14` |
+| WeeklyGoals | `Users.Contracts` | `Modules/WeeklyGoals/Application/Commands/UpsertWeeklyGoal/UpsertWeeklyGoalCommandHandler.cs:5` |
+| WeeklyGoals | `Users.Domain.Contracts` | `Modules/WeeklyGoals/Application/Commands/UpsertWeeklyGoal/UpsertWeeklyGoalCommandHandler.cs:11` |
+
 ## Source Areas
 
 - `Modules/Users/Application`
@@ -114,7 +182,12 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - DTO/read-model/projection types: 41
 - Enums: 3
 - Exported repository-shaped contracts: 9
-- Contracts referencing domain entities: 0
+- Contracts referencing domain entities: 5
+- `IUserAdminReadRepository` references `User` in `Modules/Users/Application.Abstractions/Common/IUserAdminReadRepository.cs`
+- `IUserGoogleIdentityRepository` references `User` in `Modules/Users/Application.Abstractions/Common/IUserGoogleIdentityRepository.cs`
+- `IUserLookupRepository` references `User` in `Modules/Users/Application.Abstractions/Common/IUserLookupRepository.cs`
+- `IUserRoleCatalogService` references `Role` in `Modules/Users/Application.Abstractions/Common/IUserRoleCatalogService.cs`
+- `IUserWriteRepository` references `User`, `UserRoleAuditEvent` in `Modules/Users/Application.Abstractions/Common/IUserWriteRepository.cs`
 - `class CurrentUserAccessResolver`
 - `class PersonalDataArchiveLimitException`
 - `class UserAuthenticationErrors`
@@ -165,36 +238,37 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-- [behavioral-or-text-match] `Hosts/tests/FoodDiary.JobManager.Tests/UserSessionCleanupJobTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/AiConsentTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/Authentication/SecretInputLimitValidatorTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/CleanupDeletedUsersCommandHandlerTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/Commands/StartUserPremiumTrial/StartUserPremiumTrialCommandHandlerTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/CurrentUserAccessPolicyTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/FeatureErrorContractTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/HistoryProfileCoverageTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/ManualPremiumGrantTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/MarketingConsentOrderingTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/MarketingOptInBoundaryTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/PrivacyConsentHandlerTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/Support/AllowImageAssetAccessService.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/Support/RecordingImageAssetAccessService.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/SystemContentOwnerAdministrationTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/TelegramIdentityRecoveryTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/TelegramTrialEligibilityTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UpdateUserCommandHandlerTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UserActivityAndRegistrationTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UserApplicationServiceDelegationTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UserBillingServiceTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UserCredentialVerificationServiceTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UserGoalProfileHistoryTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UserHistoryAndInitializationBoundaryTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UserNotificationProfileServiceTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UserRegistrationLookupCompatibilityTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UserRepositoryDefaultMethodTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UserTelegramAccountServiceTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersDependencyInjectionTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.DesiredGoalIdempotency.cs`
+Showing 30 of 117 matching test files across 6 layers.
+- [other] `Hosts/tests/FoodDiary.JobManager.Tests/UserSessionCleanupJobTests.cs`
+- [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/AiConsentTests.cs`
+- [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/ActivityLevelContractTests.cs`
+- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/DetachedPrivacyConsentPersistenceTests.cs`
+- [presentation] `Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/Development/OwnedFixtureCleanupTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/UsersAdministrationReaderOwnershipTests.cs`
+- [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/Authentication/SecretInputLimitValidatorTests.cs`
+- [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/BmrCalculationInputTests.cs`
+- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/PremiumAccessEndPersistenceTests.cs`
+- [presentation] `Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/GoalsControllerTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/UsersIdentityContractAssemblyTests.cs`
+- [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/CleanupDeletedUsersCommandHandlerTests.cs`
+- [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/CopiedUserUpdateTests.cs`
+- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/SessionPrincipalProjectionIntegrationTests.cs`
+- [presentation] `Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/GoalsHttpMappingsTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/UsersIdentityContractOwnershipTests.cs`
+- [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/Commands/StartUserPremiumTrial/StartUserPremiumTrialCommandHandlerTests.cs`
+- [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/FastingReminderSettingsTests.cs`
+- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/SystemContentOwnerRepositoryIntegrationTests.cs`
+- [presentation] `Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/UpdateUserHttpRequestJsonTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/UsersModuleExtractionTests.cs`
+- [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/CurrentUserAccessPolicyTests.cs`
+- [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/MiscDomainInvariantTests.cs`
+- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/TelegramIdentityConflictTests.cs`
+- [presentation] `Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/UserAiConsentControllerTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/UsersRepositoryOwnershipTests.cs`
+- [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/FeatureErrorContractTests.cs`
+- [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/PremiumAccessEndTests.cs`
+- [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/TelegramOidcIdentityIntegrationTests.cs`
+- [presentation] `Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/UserHttpMappingsTests.cs`
 
 ## Working Rule
 

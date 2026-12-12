@@ -93,6 +93,12 @@
         "workflow-metrics",
         "workspace-policy"
       ],
+      "crossModuleExamples": [
+        "ownership -ChangedPath Modules/RecentItems/Contracts/Common/IRecentItemUsageRecorder.cs",
+        "contract-consumers -Query IRecentItemUsageRecorder -Format Json",
+        "integration-scan -Intent 'Check usage recording after a meal change' -PlannedPath Modules/RecentItems/Contracts/Common/IRecentItemUsageRecorder.cs -Format Json",
+        "test-plan -Intent 'Check usage recording after a meal change' -PlannedPath Modules/RecentItems/Contracts/Common/IRecentItemUsageRecorder.cs"
+      ],
       "helpEntries": [
         "context -Query '<question or exact file>' -Compact -Format Json",
         "trace -Query '<handler, route, or component>'",

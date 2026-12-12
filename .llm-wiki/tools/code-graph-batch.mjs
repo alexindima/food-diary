@@ -1,3 +1,10 @@
+// Count FTS5's one-row-per-document size index instead of loading the corpus.
+// An older projection built with columnsize=0 has no such shadow table.
+export function contextDocumentCount(database) {
+  const sizes = database.prepare("SELECT 1 FROM pragma_table_list('context_search_docsize') WHERE type = 'shadow'").get();
+  return database.prepare(sizes ? 'SELECT COUNT(*) count FROM context_search_docsize' : 'SELECT COUNT(*) count FROM context_search').get().count;
+}
+
 // Metadata belongs to this read transaction, never to a process-wide cache.
 export function searchContextBatch(database, requests, search) {
   const previousCacheSize = database.prepare('PRAGMA cache_size').get().cache_size;
@@ -8,7 +15,7 @@ export function searchContextBatch(database, requests, search) {
     // This connection-local target grows on demand and lives only for the batch.
     database.exec('PRAGMA cache_size = -65536');
     const state = Object.freeze({
-      indexedDocuments: database.prepare('SELECT COUNT(*) count FROM context_search').get().count,
+      indexedDocuments: contextDocumentCount(database),
     });
     return {
       requestCount: requests.length,

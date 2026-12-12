@@ -47,6 +47,22 @@ try {
     Write-FixtureFile 'FoodDiary.Web.Client/src/app/app.routes.ts' "export const routes = [{ path: 'fixture', component: RouteComponent }];"
     Write-FixtureFile 'FoodDiary.Web.Client/src/app/deleted.ts' 'export class DeletedComponent {}'
     Write-FixtureFile 'FoodDiary.Web.Client/generated/kept.TS' 'export class TrackedGeneratedClass {}'
+    Write-FixtureFile 'FoodDiary.Web.Client/api-sdk/scopes.json' '[{"operations":{"GET /items":"getItems","POST /items":"postItem"}}]'
+    Write-FixtureFile 'FoodDiary.Web.Client/src/app/features/fixture/item.service.ts' @"
+import { Item } from './item';
+
+export class ItemService {
+    public read(): Observable<Item[]> {
+        return this.sdk.client.getItems({});
+    }
+    public create(
+        now: Date = new Date(),
+        key: string = crypto.randomUUID(),
+    ): Observable<Item> {
+        return this.sdk.client.postItem({ now, key });
+    }
+}
+"@
     & git -C $fixtureRoot init --quiet
     if ($LASTEXITCODE -ne 0) { throw 'Unable to initialize frontend inventory fixture.' }
     & git -C $fixtureRoot -c core.autocrlf=false add .
@@ -66,6 +82,13 @@ try {
     $contracts = Read-FixtureIndex 'frontend-contract'
     if ($contracts.summary.consumerEdges -ne 1 -or $contracts.consumerEdges[0].component -ne 'WidgetComponent') {
         throw 'Frontend contract inventory changed the real template consumer.'
+    }
+    $write = @($contracts.apiCalls | Where-Object method -eq 'POST')
+    if ($write.Count -ne 1 -or $write[0].publicMethod -cne 'create' -or $write[0].line -ne 11) {
+        throw 'SDK calls must use the actual method owner, including when a default value calls a function.'
+    }
+    if (@($frontend.symbols | Where-Object { $_.name -ceq 'ItemService' -and $_.line -eq 3 }).Count -ne 1) {
+        throw 'Frontend symbol points at whitespace before its declaration.'
     }
     $health = Read-FixtureIndex 'architecture-health'
     if ('RouteComponent' -in $health.selectorUnreferencedComponents.class) { throw 'Architecture health lost the routed component.' }

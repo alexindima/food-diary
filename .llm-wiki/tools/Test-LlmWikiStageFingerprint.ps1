@@ -133,6 +133,19 @@ try {
     $reviewBefore = & $tool -Stage 'source impact'
     [IO.File]::WriteAllText($reviewPath, '{"reviewed":true}')
     if ($reviewBefore -ceq (& $tool -Stage 'source impact')) { throw 'Source-impact gate ignored changed review metadata.' }
+    foreach ($case in @(
+        @{ stage = 'failure knowledge'; path = '.llm-wiki/knowledge/failures.json' }
+        @{ stage = 'source impact'; path = 'docs/README.md' }
+        @{ stage = 'source impact'; path = 'AGENTS.md' }
+        @{ stage = 'page contracts'; path = '.llm-wiki/generated/modules/meals.md' }
+    )) {
+        $inputPath = Join-Path $root $case.path
+        $null = New-Item -ItemType Directory -Path (Split-Path -Parent $inputPath) -Force
+        [IO.File]::WriteAllText($inputPath, 'first')
+        $prior = & $tool -Stage $case.stage
+        [IO.File]::WriteAllText($inputPath, 'other')
+        if ($prior -ceq (& $tool -Stage $case.stage)) { throw "$($case.stage) ignored edits to $($case.path)." }
+    }
     $stub = Join-Path $fixtureTools 'Test-LlmWikiCollections.ps1'
     [IO.File]::WriteAllText($stub, '[IO.File]::WriteAllText((Join-Path $PSScriptRoot "LlmWikiCollections.ps1"), "changed during check")')
     $runner = Join-Path $fixtureTools 'Invoke-LlmWikiAffectedSmoke.ps1'

@@ -37,24 +37,40 @@ $domainRoots = @(
 )
 $domainTypes = [System.Collections.Generic.List[object]]::new()
 $invariants = [System.Collections.Generic.List[object]]::new()
+$partialTypes = [Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)
 foreach ($root in $domainRoots) {
     $absoluteRoot = Join-Path $repositoryRoot $root
     if (-not (Test-Path -LiteralPath $absoluteRoot)) { continue }
-    foreach ($file in Get-ChildItem -LiteralPath $absoluteRoot -Recurse -File -Filter '*.cs' | Sort-Object FullName) {
+    foreach ($file in Get-LlmWikiSourceFiles -RepositoryRoot $absoluteRoot -Filter '*.cs' -ExcludedDirectory @('bin', 'obj') | Sort-Object FullName) {
         $content = [System.IO.File]::ReadAllText($file.FullName)
         $path = ConvertTo-RepositoryPath $file.FullName
-        foreach ($match in [regex]::Matches($content, '(?m)^\s*public\s+(?:(?:sealed|abstract|closed|readonly)\s+)*(?<kind>class|record(?:\s+(?:class|struct))?|struct|enum|union)\s+(?<name>[A-Za-z_][A-Za-z0-9_]*)')) {
+        foreach ($match in [regex]::Matches($content, '(?m)^\s*public\s+(?<modifiers>(?:(?:sealed|abstract|closed|readonly|static|partial)\s+)*)(?<kind>class|record(?:\s+(?:class|struct))?|struct|enum|union)\s+(?<name>[A-Za-z_][A-Za-z0-9_]*)')) {
             $kind = $match.Groups['kind'].Value
             $role = if ($path -match '/Entities/') { 'entity' } elseif ($path -match '/ValueObjects/') { 'value-object' } elseif ($kind -eq 'enum') { 'enum' } else { 'domain-type' }
-            $domainTypes.Add([pscustomobject]@{
+            $type = [pscustomobject]@{
                 area = Get-Area $path
                 name = $match.Groups['name'].Value
                 role = $role
                 path = $path
-                line = 1 + [regex]::Matches($content.Substring(0, $match.Index), "`n").Count
-            })
+                line = 1 + [regex]::Matches($content.Substring(0, $match.Groups['name'].Index), "`n").Count
+            }
+            # Anchor a partial type on its namesake file, but keep guard evidence from every part.
+            if ($match.Groups['modifiers'].Value -match '\bpartial\b') {
+                $namespace = [regex]::Match($content, '(?m)^\s*namespace\s+([\w.]+)').Groups[1].Value
+                $key = "$root|$namespace|$($type.name)"
+                if ($partialTypes.ContainsKey($key)) {
+                    if ($file.BaseName -ceq $type.name) {
+                        $partialTypes[$key].path = $path
+                        $partialTypes[$key].line = $type.line
+                        $partialTypes[$key].role = $type.role
+                    }
+                    continue
+                }
+                $partialTypes[$key] = $type
+            }
+            $domainTypes.Add($type)
         }
-        foreach ($match in [regex]::Matches($content, '(?m)(?:throw\s+new\s+(?<exception>[A-Za-z_][A-Za-z0-9_.<>]*)|(?<guard>Argument(?:Null)?Exception\.ThrowIf[A-Za-z]+)\s*\()[^;\r\n]*(?:["''](?<message>[^"'']{4,})["''])?')) {
+        foreach ($match in [regex]::Matches($content, '(?m)(?:throw\s+new\s+(?<exception>[A-Za-z_][A-Za-z0-9_.<>]*)|(?<guard>\b(?:Argument(?:Null|OutOfRange)?Exception\.ThrowIf[A-Za-z]+|(?:[A-Za-z_]\w*)?Guard\.[A-Za-z_]\w*))\s*\()[^;\r\n]*(?:["''](?<message>[^"'']{4,})["''])?')) {
             $message = $match.Groups['message'].Value
             if ([string]::IsNullOrWhiteSpace($message)) { $message = $match.Value.Trim() }
             $invariants.Add([pscustomobject]@{
@@ -72,9 +88,6 @@ $persistence = [System.Collections.Generic.List[object]]::new()
 $configurationFiles = @(
     Get-LlmWikiSourceFiles -RepositoryRoot $repositoryRoot -Filter '*Configuration.cs' `
         -ExcludedDirectory @('Migrations', 'node_modules', 'bin', 'obj', '.artifacts', 'TestResults') |
-        Where-Object {
-            $_.FullName -notmatch '[\\/](Migrations|node_modules|bin|obj|\.artifacts|TestResults)[\\/]'
-        } |
         Sort-Object FullName
 )
 foreach ($file in $configurationFiles) {
@@ -117,14 +130,14 @@ $result = [ordered]@{
         valueObjects = @($domainTypes | Where-Object role -eq 'value-object').Count
         invariants = $invariants.Count
         persistenceMappings = $persistence.Count
-        indexes = @($persistence.indexes).Count
-        relationships = @($persistence.relationships).Count
+        indexes = @($persistence | ForEach-Object { $_.indexes }).Count
+        relationships = @($persistence | ForEach-Object { $_.relationships }).Count
     }
     domainTypes = @($domainTypes | Sort-Object area, role, name, path)
     invariants = @($invariants | Sort-Object area, path, line)
     persistenceMappings = @($persistence | Sort-Object area, entity, path)
 }
-$jsonText = ($result | ConvertTo-Json -Depth 10) + [Environment]::NewLine
+$jsonText = ($result | ConvertTo-Json -Depth 10).Replace("`r`n", "`n") + "`n"
 if ($Check) {
     if (-not (Test-LlmWikiJsonEquivalent -ActualPath $outputPath -ExpectedJson $jsonText -Depth 10)) {
         Write-Host 'Domain/data index is stale. Run ./.llm-wiki/wiki.ps1 update.'
@@ -133,6 +146,5 @@ if ($Check) {
     Write-Host "Domain/data index is current: $($result.summary.domainTypes) domain types, $($result.summary.persistenceMappings) mappings."
     exit 0
 }
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText($outputPath, $jsonText, $utf8WithoutBom)
+Write-LlmWikiTextFileAtomically -Path $outputPath -Content $jsonText
 Write-Host 'Generated .llm-wiki/generated/domain-data-index.json.'

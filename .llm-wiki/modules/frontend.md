@@ -12,6 +12,9 @@ sources:
   - FoodDiary.Web.Client/projects/fd-webmcp/AGENTS.md
   - docs/frontend/FRONTEND_ARCHITECTURE.md
   - docs/frontend/API_SDK.md
+  - FoodDiary.Web.Client/api-sdk/user.openapi.json
+  - FoodDiary.Web.Client/api-sdk/admin.openapi.json
+  - FoodDiary.Telegram.Bot/Api/bot.openapi.json
   - docs/backend/BROWSER_SESSIONS.md
   - docs/adr/0058-browser-sessions-in-the-existing-api.md
   - docs/frontend/SCRIPT_CSP.md
@@ -66,9 +69,14 @@ does not certify every guide or every application screen.
 
 ## API SDK
 
+For current HTTP operations, inspect the method entries under `paths` in the
+[user](../../FoodDiary.Web.Client/api-sdk/user.openapi.json),
+[admin](../../FoodDiary.Web.Client/api-sdk/admin.openapi.json) or
+[bot](../../FoodDiary.Telegram.Bot/Api/bot.openapi.json) OpenAPI export.
+Confirm each affected client and its adapters before changing a shared route.
+
 The user API has an OpenAPI-generated Angular SDK under `src/app/shared/api/sdk/`.
-The generated contract covers 41 groups and 274 operations. Forty-six user frontend
-services use generated clients, including meals/recipes, dashboard/statistics,
+The services using these clients include meals/recipes, dashboard/statistics,
 cycles, the dietologist workspace, user profiles, notifications, auth/session,
 AI, image coordination, exports, telemetry and marketing. Feature
 adapters preserve UI models, date/quantity contracts and error behavior while
@@ -78,9 +86,8 @@ and preserve request identity across retries. Swagger retains C# nullable refere
 metadata in the isolated client schema; direct storage uploads and SignalR stay in their owning adapters.
 
 The admin app has a separate generated client under
-`projects/fooddiary-admin/src/app/shared/api/sdk/`. Its 22 groups and 81 operations
-serve 21 existing admin adapters; generator tooling and schema selection are
-shared with the user app, while application imports and session ownership stay
+`projects/fooddiary-admin/src/app/shared/api/sdk/`. Admin adapters and the user
+app share generator tooling and schema selection. Imports and session ownership stay
 separate. Admin paging, dynamic filters, SSO cookie policy and import idempotency
 remain in the existing services. List meal plans use the actual summary model;
 the editor fetches full detail separately.
@@ -108,10 +115,10 @@ main-site builds add trusted per-document script hashes and SSR responses use a
 fresh nonce. Keep their finalized PWA manifest and private SSR hash manifest in
 the same artifact; see [script CSP](../../docs/frontend/SCRIPT_CSP.md).
 
-The Telegram bot has its own generated C# client for 14 FoodDiary API operations
+The Telegram bot has its own generated C# client for FoodDiary API operations
 under `FoodDiary.Telegram.Bot/Api/Generated/`. Existing adapters retain credentials,
 bounded responses, lease/security-version checks, UTC/calendar contracts and
-decimal nutrition totals. The isolated SDK export includes the three hidden web
+decimal nutrition totals. The isolated SDK export includes hidden web
 telemetry/attribution routes while published Swagger remains unchanged.
 
 `npm run check:api-client-usage` protects both Angular apps from handwritten HTTP

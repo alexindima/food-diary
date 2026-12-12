@@ -408,6 +408,13 @@ if ($AffectedOnly) {
             Add-IndexTool 'Build-LlmWikiRuntimeTopology.ps1'
         }
 
+        if ('.llm-wiki/tools/LlmWikiSourceMatching.cs' -in $normalizedChangedPaths) {
+            Add-IndexToolWithDependents 'Build-LlmWikiQualityIndex.ps1'
+            Add-IndexTool 'Build-LlmWikiModulePages.ps1'
+        }
+        if ('FoodDiary.Web.Client/angular.json' -in $normalizedChangedPaths) {
+            Add-IndexToolWithDependents 'Build-LlmWikiCatalog.ps1'
+        }
         $frontendPaths = @($normalizedChangedPaths | Where-Object { $_ -match '^FoodDiary\.Web\.Client/' })
         if (@($normalizedChangedPaths | Where-Object { $_ -match '^docs/.+\.md$|(^|/)AGENTS\.md$' }).Count -gt 0) {
             Add-IndexToolWithDependents 'Build-LlmWikiCatalog.ps1'
@@ -448,7 +455,12 @@ if ($AffectedOnly) {
             }
         }
         if ($csharpTestPaths.Count -gt 0) {
-            Add-IndexTool 'Build-LlmWikiQualityIndex.ps1'
+            # Test consumers and their reference counts are part of the contract projection.
+            Add-IndexToolWithDependents 'Build-LlmWikiBackendContractIndex.ps1'
+            Add-IndexToolWithDependents 'Build-LlmWikiQualityIndex.ps1'
+            if (@($csharpTestPaths | Where-Object { $_ -match '(^|/)tests/' }).Count) {
+                Add-IndexTool 'Build-LlmWikiModulePages.ps1'
+            }
         }
         if ($productionCSharpPaths.Count -gt 0 -or $hasCSharpProjectChange) {
             Add-IndexToolWithDependents 'Build-LlmWikiCatalog.ps1'
@@ -470,8 +482,9 @@ if ($AffectedOnly) {
         if (@($productionChangedPaths | Where-Object {
             $_ -match 'Domain/|Persistence/|Migrations?/|DbContext|Configuration\.cs$'
         }).Count -gt 0) { Add-IndexTool 'Build-LlmWikiDomainDataIndex.ps1' }
-        if (@($productionChangedPaths | Where-Object {
-            $_ -match 'appsettings|\.env|Options\.cs$|docker-compose|\.github/workflows/'
+        # An options class can be added to or removed from a file of any name.
+        if ($productionCSharpPaths.Count -gt 0 -or @($productionChangedPaths | Where-Object {
+            $_ -match 'appsettings|\.env|docker-compose|\.github/workflows/'
         }).Count -gt 0) { Add-IndexTool 'Build-LlmWikiConfigurationIndex.ps1' }
         if (@($productionChangedPaths | Where-Object {
             $_ -match 'HostedService|Recurring|Webhook|Integrations/|JobManager/|docker-compose'

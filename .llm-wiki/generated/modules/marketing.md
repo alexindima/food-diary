@@ -22,6 +22,14 @@ sources:
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
+## Application Contract Imports
+
+| Consumer | Contract surface | Example import |
+| --- | --- | --- |
+| Marketing | `Users.Contracts` | `Modules/Marketing/Application/Commands/RecordMarketingAttribution/RecordMarketingAttributionCommandHandler.cs:9` |
+| Marketing | `Users.Domain.Contracts` | `Modules/Marketing/Application/Commands/RecordMarketingAttribution/RecordMarketingAttributionCommand.cs:1` |
+| Billing | `Marketing.Contracts` | `Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookPremiumRoleSyncer.cs:2` |
+
 ## Source Areas
 
 - `Modules/Marketing/Application`
@@ -80,25 +88,24 @@ Source: `Modules/Marketing/Presentation/Controllers/MarketingAttributionControll
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-- [behavioral-or-text-match] `Hosts/tests/FoodDiary.JobManager.Tests/MarketingAttributionCleanupJobTests.cs`
+Showing 17 of 17 matching test files across 6 layers.
+- [other] `Hosts/tests/FoodDiary.JobManager.Tests/MarketingAttributionCleanupJobTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/MarketingAttributionIntegrationTests.cs`
-- [behavioral-or-text-match] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Application.Tests/MarketingAttributionCoverageTests.cs`
-- [behavioral-or-text-match] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Application.Tests/MarketingAttributionRangeTests.cs`
-- [behavioral-or-text-match] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Application.Tests/MarketingConsentFailureTests.cs`
-- [behavioral-or-text-match] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Application.Tests/MarketingConversionRecorderTests.cs`
-- [behavioral-or-text-match] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Application.Tests/MarketingDependencyInjectionTests.cs`
-- [behavioral-or-text-match] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Application.Tests/MarketingLandingPathTests.cs`
-- [behavioral-or-text-match] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Domain.Tests/MarketingAttributionEventInvariantTests.cs`
-- [behavioral-or-text-match] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Domain.Tests/MarketingAttributionSnapshotTests.cs`
-- [behavioral-or-text-match] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Domain.Tests/MarketingConsentSnapshotTests.cs`
-- [behavioral-or-text-match] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Domain.Tests/MarketingIdConversionTests.cs`
-- [integration] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Infrastructure.IntegrationTests/Integration/MarketingAttributionEventRepositoryIntegrationTests.cs`
-- [integration] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Infrastructure.IntegrationTests/MarketingModuleRegistrationTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/MarketingConsentOrderingTests.cs`
-- [behavioral-or-text-match] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/MarketingOptInBoundaryTests.cs`
+- [application] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Application.Tests/MarketingAttributionCoverageTests.cs`
+- [domain] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Domain.Tests/MarketingAttributionEventInvariantTests.cs`
 - [presentation] `Platform/tests/FoodDiary.Presentation.Api.Tests/MarketingAttributionTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/MarketingIdentitySemanticBoundaryTests.cs`
+- [application] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Application.Tests/MarketingAttributionRangeTests.cs`
+- [domain] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Domain.Tests/MarketingAttributionSnapshotTests.cs`
+- [integration] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Infrastructure.IntegrationTests/Integration/MarketingAttributionEventRepositoryIntegrationTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/MarketingModuleExtractionTests.cs`
+- [application] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Application.Tests/MarketingConsentFailureTests.cs`
+- [domain] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Domain.Tests/MarketingConsentSnapshotTests.cs`
+- [integration] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Infrastructure.IntegrationTests/MarketingModuleRegistrationTests.cs`
+- [application] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Application.Tests/MarketingConversionRecorderTests.cs`
+- [domain] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Domain.Tests/MarketingIdConversionTests.cs`
+- [application] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Application.Tests/MarketingDependencyInjectionTests.cs`
+- [application] `Modules/Marketing/tests/FoodDiary.Modules.Marketing.Application.Tests/MarketingLandingPathTests.cs`
 
 ## Working Rule
 

@@ -72,7 +72,7 @@ public sealed class WikiTools(WikiQueryService queries, IServerStatusService sta
             cancellationToken);
 
     [McpServerTool(Name = "get_development_context", ReadOnly = true, Idempotent = true)]
-    [Description("Ranks workspace sources with SQLite and uses bounded indexed flow links for navigation. A complete revision range uses the committed Git diff and test runner metadata. Returns a change brief and test plan for the selected scope.")]
+    [Description("Ranks workspace sources and follows flow and cross-module contract links. Use navigationOnly for initial discovery. By default also returns a change brief and test plan. A complete revision range uses the committed Git diff.")]
     public Task<CallToolResult> GetDevelopmentContextAsync(
         [Description("The intended code or architecture change.")] string intent,
         [Description("The behavior, bug symptoms, symbol, or feature to find in backend, frontend, or tooling sources.")] string query,
@@ -81,11 +81,12 @@ public sealed class WikiTools(WikiQueryService queries, IServerStatusService sta
         [Description("Optional head revision. Defaults to the current worktree HEAD.")] string? headRevision = null,
         [Description("Return complete search, brief, and test-plan payloads instead of compact summaries.")] bool includeDetailedContext = false,
         [Description("Include verbose raw Wiki output for diagnostics. Defaults to false.")] bool includeRawOutput = false,
+        [Description("Return ranked sources and module links without running the brief or test planner. A complete revision range always uses full planning.")] bool navigationOnly = false,
         CancellationToken cancellationToken = default) =>
         ToolExecution.RunToolAsync(
             async () => {
                 DevelopmentContext result = await queries
-                    .GetDevelopmentContextAsync(intent, query, plannedPath, baseRevision, headRevision, cancellationToken);
+                    .GetDevelopmentContextAsync(intent, query, plannedPath, baseRevision, headRevision, navigationOnly, cancellationToken);
                 if (!includeDetailedContext) {
                     result = result.ToCompact(includeRawOutput);
                 }

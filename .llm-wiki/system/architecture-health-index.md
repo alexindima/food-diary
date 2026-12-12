@@ -2,8 +2,9 @@
 id: system.architecture-health-index
 kind: system
 status: current
-generated_by: .llm-wiki/tools/Build-LlmWikiArchitectureHealthIndex.ps1
 sources:
+  - .llm-wiki/tools/Build-LlmWikiArchitectureHealthIndex.ps1
+  - .llm-wiki/tools/Find-LlmWikiArchitectureHealth.ps1
   - .llm-wiki/generated/architecture-health-index.json
   - Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs
   - docs/architecture/module-dependencies.json

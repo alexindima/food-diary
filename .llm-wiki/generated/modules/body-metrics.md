@@ -22,6 +22,18 @@ sources:
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
+## Application Contract Imports
+
+| Consumer | Contract surface | Example import |
+| --- | --- | --- |
+| BodyMetrics | `Users.Contracts` | `Modules/BodyMetrics/Application/WaistEntries/Commands/CreateWaistEntry/CreateWaistEntryCommandHandler.cs:2` |
+| BodyMetrics | `Users.Domain.Contracts` | `Modules/BodyMetrics/Application/WaistEntries/Commands/CreateWaistEntry/CreateWaistEntryCommandHandler.cs:3` |
+| Admin | `BodyMetrics.Contracts` | `Modules/Admin/Application/Queries/GetAdminUser/GetAdminUserQueryHandler.cs:12` |
+| Dashboard | `BodyMetrics.Contracts` | `Modules/Dashboard/Application/Services/DashboardBodyMapper.cs:3` |
+| Statistics | `BodyMetrics.Contracts` | `Modules/Statistics/Application/Models/StatisticsSummaryModel.cs:1` |
+| Tdee | `BodyMetrics.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:11` |
+| WeeklyCheckIn | `BodyMetrics.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:6` |
+
 ## Source Areas
 
 - `Modules/BodyMetrics/Application`
@@ -73,7 +85,9 @@ Source: `Modules/BodyMetrics/Presentation/Features/WeightEntries/WeightEntriesCo
 - DTO/read-model/projection types: 6
 - Enums: 0
 - Exported repository-shaped contracts: 4
-- Contracts referencing domain entities: 0
+- Contracts referencing domain entities: 2
+- `IWaistEntryWriteRepository` references `WaistEntry` in `Modules/BodyMetrics/Application.Abstractions/WaistEntries/Common/IWaistEntryWriteRepository.cs`
+- `IWeightEntryWriteRepository` references `WeightEntry` in `Modules/BodyMetrics/Application.Abstractions/WeightEntries/Common/IWeightEntryWriteRepository.cs`
 - `class WaistEntryErrors`
 - `class WeightEntryErrors`
 - `interface IWaistEntryReadModelRepository`
@@ -97,27 +111,27 @@ Source: `Modules/BodyMetrics/Presentation/Features/WeightEntries/WeightEntriesCo
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/HistoryPageSummaryHandlerTests.cs`
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/MeasurementDayCommandTests.cs`
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/MeasurementErrorContractTests.cs`
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/Support/ResultAssert.cs`
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/WaistEntries/WaistEntriesFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/WaistEntries/WaistEntriesValidatorTests.cs`
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/WeightEntries/WeightEntriesFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/WeightEntries/WeightEntriesValidatorTests.cs`
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/BodyMetricsIdConversionTests.cs`
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/Domain/MeasurementDayCopyTests.cs`
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/Domain/MeasurementDayTests.cs`
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/Domain/TypedMeasuredValueTests.cs`
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/Domain/TypedMeasurementDayTests.cs`
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/Domain/WaistEntryInvariantTests.cs`
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/Domain/WeightEntryInvariantTests.cs`
-- [behavioral-or-text-match] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/IdentifierCopyContractTests.cs`
+Showing 20 of 20 matching test files across 5 layers.
+- [application] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/HistoryPageSummaryHandlerTests.cs`
+- [domain] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/BodyMetricsIdConversionTests.cs`
 - [presentation] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Presentation.Tests/WaistEntryHttpMappingsTests.cs`
-- [presentation] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Presentation.Tests/WeightEntryHttpMappingsTests.cs`
 - [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/BodyMetricsConcurrencyIntegrationTests.cs`
-- [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/BodyMetricsMeasurementDayIntegrationTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/BodyMetricsModuleExtractionTests.cs`
+- [application] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/MeasurementDayCommandTests.cs`
+- [domain] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/Domain/MeasurementDayCopyTests.cs`
+- [presentation] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Presentation.Tests/WeightEntryHttpMappingsTests.cs`
+- [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/BodyMetricsMeasurementDayIntegrationTests.cs`
+- [application] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/MeasurementErrorContractTests.cs`
+- [domain] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/Domain/MeasurementDayTests.cs`
+- [application] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/WaistEntries/WaistEntriesFeatureTests.cs`
+- [domain] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/Domain/TypedMeasuredValueTests.cs`
+- [application] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/WaistEntries/WaistEntriesValidatorTests.cs`
+- [domain] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/Domain/TypedMeasurementDayTests.cs`
+- [application] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/WeightEntries/WeightEntriesFeatureTests.cs`
+- [domain] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/Domain/WaistEntryInvariantTests.cs`
+- [application] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/WeightEntries/WeightEntriesValidatorTests.cs`
+- [domain] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/Domain/WeightEntryInvariantTests.cs`
+- [domain] `Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/IdentifierCopyContractTests.cs`
 
 ## Working Rule
 

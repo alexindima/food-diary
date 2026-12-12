@@ -22,6 +22,27 @@ sources:
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
+## Application Contract Imports
+
+| Consumer | Contract surface | Example import |
+| --- | --- | --- |
+| Products | `Favorites.Contracts` | `Modules/Products/Application/Models/ProductOverviewModel.cs:1` |
+| Products | `Images.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductValues.cs:3` |
+| Products | `Images.Service.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductCommandHandler.cs:7` |
+| Products | `OpenFoodFacts.Contracts` | `Modules/Products/Application/SearchSuggestions/OpenFoodFactsProductSearchSuggestionProvider.cs:2` |
+| Products | `RecentItems.Contracts` | `Modules/Products/Application/Services/RecentProductLoader.cs:4` |
+| Products | `Usda.Contracts` | `Modules/Products/Application/DependencyInjection.cs:1` |
+| Products | `Users.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductCommandHandler.cs:11` |
+| Products | `Users.Domain.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductValuePreparer.cs:9` |
+| Favorites | `Products.Domain.Contracts` | `Modules/Favorites/Application/FavoriteProducts/Commands/AddFavoriteProduct/AddFavoriteProductCommandHandler.cs:3` |
+| MealPlanning | `Products.Contracts` | `Modules/MealPlanning/Application/ShoppingLists/Commands/CreateShoppingList/CreateShoppingListCommandHandler.cs:6` |
+| MealPlanning | `Products.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandHandler.cs:1` |
+| Meals | `Products.Contracts` | `Modules/Meals/Application/Services/MealNutritionCalculator.cs:5` |
+| Meals | `Products.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:11` |
+| Recipes | `Products.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:8` |
+| Recipes | `Products.Domain.Contracts` | `Modules/Recipes/Application/Commands/DuplicateRecipe/DuplicateRecipeCommandHandler.cs:2` |
+| Usda | `Products.Domain.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:1` |
+
 ## Source Areas
 
 - `Modules/Products/Application`
@@ -82,7 +103,10 @@ Source: `Modules/Products/Presentation/Controllers/PublicProductsController.cs`
 - DTO/read-model/projection types: 1
 - Enums: 1
 - Exported repository-shaped contracts: 3
-- Contracts referencing domain entities: 0
+- Contracts referencing domain entities: 3
+- `IProductReadRepository` references `Product` in `Modules/Products/Application.Abstractions/Common/IProductReadRepository.cs`
+- `IProductRepository` references `Product` in `Modules/Products/Application.Abstractions/Common/IProductRepository.cs`
+- `IProductWriteRepository` references `Product` in `Modules/Products/Application.Abstractions/Common/IProductWriteRepository.cs`
 - `class ProductErrors`
 - `enum ProductCatalogLanguage`
 - `interface IProductCatalogIdReadService`
@@ -104,36 +128,37 @@ Source: `Modules/Products/Presentation/Controllers/PublicProductsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ApplicationDependencyInjectionTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/CatalogProductImportTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/CentralRelocated/ProductSearchSuggestionTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/CentralRelocated/ProductsFeatureTests.ReadQueryTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/CentralRelocated/ProductsFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ExportCatalogProductsQueryTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/FeatureErrorContractTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/Nutrition/NutritionMappingCompatibilityTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductRepositoryDefaultMethodTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductSearchSuggestionTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductUsdaLinkServiceTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.CreateCommandTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.DeleteAndDuplicateCommandTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.GalleryTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.MappingTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.MeasurementUpdateTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.ReadQueryTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.UpdateCommandTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsValidatorTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/PublicProductQueryTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/Support/AllowImageAssetAccessService.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/Support/RecordingImageAssetAccessService.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/Support/ResultAssert.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/UsdaCatalogProductImporterTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/CopiedProductUpdateTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/FoodQualityScoreBoundaryTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/IdentifierCopyContractTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/ProductExtractedInvariantTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/ProductFieldChangeTests.cs`
+Showing 30 of 44 matching test files across 5 layers.
+- [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ApplicationDependencyInjectionTests.cs`
+- [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/CopiedProductUpdateTests.cs`
+- [integration] `Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/FavoriteProductSourceReadServiceTests.cs`
+- [presentation] `Modules/Products/tests/FoodDiary.Modules.Products.Presentation.Tests/AdminCatalogProductsControllerTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/ProductsModuleExtractionTests.cs`
+- [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/CatalogProductImportTests.cs`
+- [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/FoodQualityScoreBoundaryTests.cs`
+- [integration] `Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/Integration/CatalogIdReadServiceIntegrationTests.cs`
+- [presentation] `Modules/Products/tests/FoodDiary.Modules.Products.Presentation.Tests/CatalogProductHttpMappingsTests.cs`
+- [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/CentralRelocated/ProductSearchSuggestionTests.cs`
+- [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/IdentifierCopyContractTests.cs`
+- [integration] `Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/Integration/ProductRepositoryIntegrationTests.cs`
+- [presentation] `Modules/Products/tests/FoodDiary.Modules.Products.Presentation.Tests/ProductHttpMappingsTests.cs`
+- [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/CentralRelocated/ProductsFeatureTests.ReadQueryTests.cs`
+- [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/ProductExtractedInvariantTests.cs`
+- [integration] `Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/Integration/ProductSnapshotReadServiceIntegrationTests.cs`
+- [presentation] `Modules/Products/tests/FoodDiary.Modules.Products.Presentation.Tests/ProductSuggestionsControllerTests.cs`
+- [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ExportCatalogProductsQueryTests.cs`
+- [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/ProductFieldChangeTests.cs`
+- [presentation] `Modules/Products/tests/FoodDiary.Modules.Products.Presentation.Tests/ProductUsdaReferenceResponseTests.cs`
+- [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/FeatureErrorContractTests.cs`
+- [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/ProductImageTests.cs`
+- [presentation] `Modules/Products/tests/FoodDiary.Modules.Products.Presentation.Tests/PublicProductsControllerTests.cs`
+- [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/Nutrition/NutritionMappingCompatibilityTests.cs`
+- [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/ProductInvariantTests.cs`
+- [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductRepositoryDefaultMethodTests.cs`
+- [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/ProductMeasurementValueTests.cs`
+- [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductSearchSuggestionTests.cs`
+- [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/ProductUnitQuantityTests.cs`
+- [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductUsdaLinkServiceTests.cs`
 
 ## Working Rule
 

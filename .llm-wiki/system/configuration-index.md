@@ -2,8 +2,9 @@
 id: system.configuration-index
 kind: system
 status: current
-generated_by: .llm-wiki/tools/Build-LlmWikiConfigurationIndex.ps1
 sources:
+  - .llm-wiki/tools/Build-LlmWikiConfigurationIndex.ps1
+  - .llm-wiki/tools/Read-LlmWikiCompiledIndex.ps1
   - .llm-wiki/generated/configuration-index.json
 ---
 

@@ -22,6 +22,15 @@ sources:
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Presentation.Api, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
+## Application Contract Imports
+
+| Consumer | Contract surface | Example import |
+| --- | --- | --- |
+| Export | `Cycles.Contracts` | `Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs:2` |
+| Export | `Meals.Contracts` | `Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs:2` |
+| Export | `Users.Contracts` | `Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs:7` |
+| Export | `Users.Domain.Contracts` | `Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs:12` |
+
 ## Source Areas
 
 - `Modules/Export/Application`
@@ -75,24 +84,22 @@ Source: `Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Export/Mai
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-- [behavioral-or-text-match] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/Authentication/SecretInputLimitValidatorTests.cs`
-- [behavioral-or-text-match] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CsvFieldEscaperTests.cs`
-- [behavioral-or-text-match] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportFailureTests.cs`
-- [behavioral-or-text-match] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/ExportFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/ExportPeriodBoundaryTests.cs`
-- [behavioral-or-text-match] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/ExportValidatorTests.cs`
-- [behavioral-or-text-match] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/PersonalDataExportTests.cs`
-- [behavioral-or-text-match] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/Support/ResultAssert.cs`
-- [behavioral-or-text-match] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/Time/UtcDateNormalizerTests.cs`
-- [behavioral-or-text-match] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/ModuleRegistrationTests.cs`
-- [behavioral-or-text-match] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Resources/DiaryPdfReportResourceTextProviderTests.cs`
-- [behavioral-or-text-match] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Resources/ResourceContractTests.cs`
-- [behavioral-or-text-match] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Services/DiaryPdfChartAxisTests.cs`
-- [behavioral-or-text-match] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Services/DiaryPdfGeneratorTests.cs`
+Showing 15 of 15 matching test files across 4 layers.
+- [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/Authentication/SecretInputLimitValidatorTests.cs`
+- [infrastructure] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/ModuleRegistrationTests.cs`
 - [presentation] `Modules/Export/tests/FoodDiary.Modules.Export.Presentation.Tests/ExportControllerTests.cs`
-- [behavioral-or-text-match] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ExportCatalogProductsQueryTests.cs`
-- [behavioral-or-text-match] `Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/ExportCatalogRecipesQueryTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/ExportModuleExtractionTests.cs`
+- [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CsvFieldEscaperTests.cs`
+- [infrastructure] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Resources/DiaryPdfReportResourceTextProviderTests.cs`
+- [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportFailureTests.cs`
+- [infrastructure] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Resources/ResourceContractTests.cs`
+- [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/ExportFeatureTests.cs`
+- [infrastructure] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Services/DiaryPdfChartAxisTests.cs`
+- [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/ExportPeriodBoundaryTests.cs`
+- [infrastructure] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Services/DiaryPdfGeneratorTests.cs`
+- [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/ExportValidatorTests.cs`
+- [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/PersonalDataExportTests.cs`
+- [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/Time/UtcDateNormalizerTests.cs`
 
 ## Working Rule
 

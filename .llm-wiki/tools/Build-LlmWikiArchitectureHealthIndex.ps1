@@ -221,7 +221,7 @@ $result = [ordered]@{
     criticalSymbolsWithoutTestReferences = @($quality.criticalSymbols | Where-Object testReferenceCount -eq 0)
     explicitDebtMarkers = @($quality.debtMarkers)
 }
-$jsonText = ($result | ConvertTo-Json -Depth 10) + [Environment]::NewLine
+$jsonText = ($result | ConvertTo-Json -Depth 10).Replace("`r`n", "`n") + "`n"
 if ($Check) {
     if (-not (Test-LlmWikiJsonEquivalent -ActualPath $outputPath -ExpectedJson $jsonText -Depth 10)) {
         Write-Host 'Architecture health index is stale. Run ./.llm-wiki/wiki.ps1 update.'
@@ -237,7 +237,6 @@ if ($Check) {
     Write-Host "Architecture health index is current: $productionEdgeCount production project edges, $testEdgeCount test project edges, no enforced drift."
     exit 0
 }
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText($outputPath, $jsonText, $utf8WithoutBom)
+Write-LlmWikiTextFileAtomically -Path $outputPath -Content $jsonText
 Write-LlmWikiIndexCache $cachePath $outputPath $inputFingerprint
 Write-Host 'Generated .llm-wiki/generated/architecture-health-index.json.'

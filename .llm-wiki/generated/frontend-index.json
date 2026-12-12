@@ -1933,7 +1933,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog-ref.ts",
-      "line": 12
+      "line": 13
     },
     {
       "name": "FdUiDialogSwipeDirective",
@@ -2325,7 +2325,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.service.ts",
-      "line": 54
+      "line": 55
     },
     {
       "name": "FdUiToastService",
@@ -3214,7 +3214,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api.base.service.ts",
-      "line": 14
+      "line": 15
     },
     {
       "name": "ApiModule",
@@ -3382,7 +3382,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/configuration.ts",
-      "line": 37
+      "line": 38
     },
     {
       "name": "CustomHttpParameterCodec",
@@ -3396,14 +3396,14 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/encoder.ts",
-      "line": 21
+      "line": 22
     },
     {
       "name": "OpenApiHttpParams",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/query.params.ts",
-      "line": 25
+      "line": 26
     },
     {
       "name": "AdminCatalogFilterComponent",
@@ -3466,7 +3466,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/period/admin-reporting-period.ts",
-      "line": 9
+      "line": 10
     },
     {
       "name": "AdminReportingPeriodState",
@@ -4061,7 +4061,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-form.manager.ts",
-      "line": 36
+      "line": 37
     },
     {
       "name": "AuthGoogleManager",
@@ -5265,7 +5265,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/detail/meal-detail-lib/meal-detail.types.ts",
-      "line": 2
+      "line": 3
     },
     {
       "name": "MealDetailSummaryComponent",
@@ -6266,7 +6266,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail-lib/recipe-detail.types.ts",
-      "line": 16
+      "line": 17
     },
     {
       "name": "RecipeDetailSummaryComponent",
@@ -6336,14 +6336,14 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage-lib/recipe-nutrition-form.manager.ts",
-      "line": 36
+      "line": 37
     },
     {
       "name": "RecipeStepFormManager",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage-lib/recipe-step-form.manager.ts",
-      "line": 17
+      "line": 18
     },
     {
       "name": "RecipeManageComponent",
@@ -7190,7 +7190,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api.base.service.ts",
-      "line": 14
+      "line": 15
     },
     {
       "name": "ApiModule",
@@ -7491,7 +7491,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/configuration.ts",
-      "line": 37
+      "line": 38
     },
     {
       "name": "CustomHttpParameterCodec",
@@ -7505,14 +7505,14 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/encoder.ts",
-      "line": 21
+      "line": 22
     },
     {
       "name": "OpenApiHttpParams",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/query.params.ts",
-      "line": 25
+      "line": 26
     },
     {
       "name": "UserService",
@@ -7547,35 +7547,35 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "line": 6
+      "line": 7
     },
     {
       "name": "RegisterRequest",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "line": 20
+      "line": 21
     },
     {
       "name": "RestoreAccountRequest",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "line": 34
+      "line": 35
     },
     {
       "name": "PasswordResetRequest",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "line": 44
+      "line": 45
     },
     {
       "name": "ConfirmPasswordResetRequest",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "line": 54
+      "line": 55
     },
     {
       "name": "BrowserSessionStateService",
@@ -7645,7 +7645,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/development/development-tools.ts",
-      "line": 16
+      "line": 17
     },
     {
       "name": "ItemSelectDialogComponent",
@@ -7708,7 +7708,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/lib/autosave-queue.ts",
-      "line": 4
+      "line": 5
     },
     {
       "name": "ImageUploadFacade",
@@ -7722,21 +7722,21 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/lib/paged-data.data.ts",
-      "line": 4
+      "line": 5
     },
     {
       "name": "RequestPagedData",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/lib/request-paged-data.ts",
-      "line": 5
+      "line": 6
     },
     {
       "name": "RequestStateController",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/lib/request-state.ts",
-      "line": 12
+      "line": 13
     },
     {
       "name": "UserFacade",
@@ -7764,7 +7764,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/measurements/goal-history-pager.ts",
-      "line": 7
+      "line": 8
     },
     {
       "name": "MeasurementValuePipe",
@@ -7799,21 +7799,21 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/models/product.data.ts",
-      "line": 106
+      "line": 107
     },
     {
       "name": "UpdateUserDto",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/models/user.data.ts",
-      "line": 79
+      "line": 80
     },
     {
       "name": "UpdateUserAppearanceDto",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/models/user.data.ts",
-      "line": 130
+      "line": 131
     },
     {
       "name": "BrowserNotificationCapabilityService",
@@ -8023,7 +8023,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/ui/loading/loading-visibility.ts",
-      "line": 4
+      "line": 5
     },
     {
       "name": "AppComponent",

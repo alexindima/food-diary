@@ -27,10 +27,7 @@ $boundaryFiles = [System.Collections.Generic.List[object]]::new()
 $externalTransfers = [System.Collections.Generic.List[object]]::new()
 $sourceFiles = @(
     Get-LlmWikiSourceFiles -RepositoryRoot $repositoryRoot -Filter '*.cs' -Force -ExcludedDirectory @('tests','obj','bin','.artifacts','TestResults','Migrations') |
-        Where-Object {
-            $_.FullName -notmatch '[\\/](tests|obj|bin|\.artifacts|TestResults|Migrations)[\\/]' -and
-            $_.Name -notmatch '\.(Designer|g)\.cs$'
-        } |
+        Where-Object { $_.Name -notmatch '\.(Designer|g)\.cs$' } |
         Sort-Object FullName
 )
 
@@ -165,7 +162,7 @@ $result = [ordered]@{
     potentialLogging = @($potentialLogging | Sort-Object path, line -Unique)
     externalTransfers = $uniqueExternalTransfers
 }
-$jsonText = ($result | ConvertTo-Json -Depth 10) + [Environment]::NewLine
+$jsonText = ($result | ConvertTo-Json -Depth 10).Replace("`r`n", "`n") + "`n"
 if ($Check) {
     if (-not (Test-LlmWikiJsonEquivalent -ActualPath $outputPath -ExpectedJson $jsonText -Depth 10)) {
         Write-Host 'Sensitive data index is stale. Run ./.llm-wiki/wiki.ps1 update.'
@@ -174,6 +171,5 @@ if ($Check) {
     Write-Host "Sensitive data index is current: $($result.summary.candidateFields) candidates, $($result.summary.boundaryFiles) boundary files."
     exit 0
 }
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText($outputPath, $jsonText, $utf8WithoutBom)
+Write-LlmWikiTextFileAtomically -Path $outputPath -Content $jsonText
 Write-Host "Generated .llm-wiki/generated/sensitive-data-index.json."

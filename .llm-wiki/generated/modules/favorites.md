@@ -17,10 +17,24 @@ sources:
 - Origin: extracted-project
 - Extracted project: `Modules/Favorites/Application/FoodDiary.Modules.Favorites.Application.csproj`
 - Business-module dependencies: Users
-- Abstraction-contract dependencies: Users
+- Abstraction-contract dependencies: Meals, Products, Recipes, Users
 - Business-module consumers: Meals, Products, Recipes
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
+
+## Application Contract Imports
+
+| Consumer | Contract surface | Example import |
+| --- | --- | --- |
+| Favorites | `Meals.Domain.Contracts` | `Modules/Favorites/Application/FavoriteMeals/Commands/AddFavoriteMeal/AddFavoriteMealCommandHandler.cs:2` |
+| Favorites | `Products.Domain.Contracts` | `Modules/Favorites/Application/FavoriteProducts/Commands/AddFavoriteProduct/AddFavoriteProductCommandHandler.cs:3` |
+| Favorites | `Recipes.Domain.Contracts` | `Modules/Favorites/Application/FavoriteRecipes/Commands/AddFavoriteRecipe/AddFavoriteRecipeCommandHandler.cs:2` |
+| Favorites | `Users.Contracts` | `Modules/Favorites/Application/FavoriteMeals/Commands/AddFavoriteMeal/AddFavoriteMealCommandHandler.cs:1` |
+| Favorites | `Users.Domain.Contracts` | `Modules/Favorites/Application/FavoriteMeals/Commands/AddFavoriteMeal/AddFavoriteMealCommandHandler.cs:11` |
+| Meals | `Favorites.Contracts` | `Modules/Meals/Application/Common/MealReadSupport.cs:3` |
+| Meals | `Favorites.Domain.Contracts` | `Modules/Meals/Application/Common/MealReadSupport.cs:4` |
+| Products | `Favorites.Contracts` | `Modules/Products/Application/Models/ProductOverviewModel.cs:1` |
+| Recipes | `Favorites.Contracts` | `Modules/Recipes/Application/Models/RecipeOverviewModel.cs:1` |
 
 ## Source Areas
 
@@ -70,18 +84,24 @@ Source: `Modules/Favorites/Presentation/Features/FavoriteRecipes/Controllers/Fav
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: FavoriteMeal, FavoriteProduct, FavoriteRecipe
-- Public contract files: 43
+- Public contract files: 46
 - Observed external consumer groups: 6
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 43
+- Public contract types: 46
 - Interfaces: 18
 - DTO/read-model/projection types: 12
 - Enums: 0
 - Exported repository-shaped contracts: 12
-- Contracts referencing domain entities: 0
+- Contracts referencing domain entities: 6
+- `IFavoriteMealReadRepository` references `FavoriteMeal` in `Modules/Favorites/Application.Abstractions/FavoriteMeals/Common/IFavoriteMealReadRepository.cs`
+- `IFavoriteMealWriteRepository` references `FavoriteMeal` in `Modules/Favorites/Application.Abstractions/FavoriteMeals/Common/IFavoriteMealWriteRepository.cs`
+- `IFavoriteProductReadRepository` references `FavoriteProduct` in `Modules/Favorites/Application.Abstractions/FavoriteProducts/Common/IFavoriteProductReadRepository.cs`
+- `IFavoriteProductWriteRepository` references `FavoriteProduct` in `Modules/Favorites/Application.Abstractions/FavoriteProducts/Common/IFavoriteProductWriteRepository.cs`
+- `IFavoriteRecipeReadRepository` references `FavoriteRecipe` in `Modules/Favorites/Application.Abstractions/FavoriteRecipes/Common/IFavoriteRecipeReadRepository.cs`
+- `IFavoriteRecipeWriteRepository` references `FavoriteRecipe` in `Modules/Favorites/Application.Abstractions/FavoriteRecipes/Common/IFavoriteRecipeWriteRepository.cs`
 - `class FavoriteMealErrors`
 - `class FavoriteProductErrors`
 - `class FavoriteRecipeErrors`
@@ -112,42 +132,43 @@ Source: `Modules/Favorites/Presentation/Features/FavoriteRecipes/Controllers/Fav
 - `record FavoriteProductSourceModel`
 - `record FavoriteRecipeModel`
 - `record FavoriteRecipeOverviewModel`
-- ... 13 more type(s)
+- ... 16 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteCommandValidatorTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteMeals/FavoriteMealReadServiceCoverageTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteMeals/FavoriteMealsFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteMeals/FavoriteMealsValidatorTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteMeals/GetFavoriteMealPageTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteMeals/RestoreFavoriteMealTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteProducts/FavoriteProductsAdditionalFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteProducts/GetFavoriteProductPageTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteProducts/ReadFavoriteProductOverviewTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteRecipes/FavoriteRecipesAdditionalFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteRecipes/GetFavoriteRecipePageTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteRecipes/ReadFavoriteRecipeOverviewTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteWriteContractTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FeatureErrorContractTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/Support/ResultAssert.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/TestProductOverview.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/TestRecipeOverview.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/ContentInvariantTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/FavoriteDisplayNameBoundaryTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/FavoriteIdConversionTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/FavoriteInvariantTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/FavoriteMealRestoreTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/FavoritePortionIdempotencyTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/IdentifierCopyContractTests.cs`
-- [behavioral-or-text-match] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/PreferredProductQuantityTests.cs`
+Showing 30 of 30 matching test files across 4 layers.
+- [application] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteCommandValidatorTests.cs`
+- [domain] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/ContentInvariantTests.cs`
 - [presentation] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Presentation.Tests/FavoriteMealHttpMappingsTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/FavoritesContractOwnershipTests.cs`
+- [application] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteMeals/FavoriteMealReadServiceCoverageTests.cs`
+- [domain] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/FavoriteDisplayNameBoundaryTests.cs`
 - [presentation] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Presentation.Tests/FavoriteMealsRestoreControllerTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/FavoritesModuleExtractionTests.cs`
+- [application] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteMeals/FavoriteMealsFeatureTests.cs`
+- [domain] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/FavoriteIdConversionTests.cs`
 - [presentation] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Presentation.Tests/FavoriteProductHttpMappingsTests.cs`
+- [application] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteMeals/FavoriteMealsValidatorTests.cs`
+- [domain] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/FavoriteInvariantTests.cs`
 - [presentation] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Presentation.Tests/FavoriteProductsControllerTests.cs`
+- [application] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteMeals/GetFavoriteMealPageTests.cs`
+- [domain] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/FavoriteMealRestoreTests.cs`
 - [presentation] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Presentation.Tests/FavoriteRecipeHttpMappingsTests.cs`
+- [application] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteMeals/RestoreFavoriteMealTests.cs`
+- [domain] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/FavoritePortionIdempotencyTests.cs`
+- [presentation] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Presentation.Tests/FavoriteRecipesControllerTests.cs`
+- [application] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteProducts/FavoriteProductsAdditionalFeatureTests.cs`
+- [domain] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/IdentifierCopyContractTests.cs`
+- [application] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteProducts/GetFavoriteProductPageTests.cs`
+- [domain] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Domain.Tests/PreferredProductQuantityTests.cs`
+- [application] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteProducts/ReadFavoriteProductOverviewTests.cs`
+- [application] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteRecipes/FavoriteRecipesAdditionalFeatureTests.cs`
+- [application] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteRecipes/GetFavoriteRecipePageTests.cs`
+- [application] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteRecipes/ReadFavoriteRecipeOverviewTests.cs`
+- [application] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteWriteContractTests.cs`
+- [application] `Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FeatureErrorContractTests.cs`
 
 ## Working Rule
 

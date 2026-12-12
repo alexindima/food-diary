@@ -60,7 +60,7 @@ exit 0
     # ASCII declarations and fixed newlines give independent line/DI oracles;
     # the Cyrillic path also exercises Git's native path decoding on PS5.
     $sourceRelative = 'Modules/Users/данные.cs'
-    $sourceText = "// header`npublic interface IAlphaService { }`npublic class AlphaService { }`n"
+    $sourceText = "// header`r`n`r`npublic interface IAlphaService { }`n`npublic class AlphaService { }`n"
     Write-Fixture $sourceRelative $sourceText
     Write-Fixture 'Program.cs' "// setup`nservices.AddSingleton<IAlphaService, AlphaService>();`n"
     & git -C $fixture add -- .
@@ -74,7 +74,7 @@ exit 0
     $index = Get-Content -LiteralPath $outputPath -Raw -Encoding UTF8 | ConvertFrom-Json
     if ($index.summary.sourceFiles -ne 2 -or $index.summary.symbols -ne 2 -or
         $index.summary.interfaceImplementationLinks -ne 1 -or $index.summary.dependencyInjectionRegistrations -ne 1 -or
-        $index.symbols[0].line -ne 2 -or $index.symbols[1].line -ne 3 -or
+        $index.symbols[0].line -ne 3 -or $index.symbols[1].line -ne 5 -or
         $index.symbols[1].role -ne 'Service' -or $index.dependencyInjectionRegistrations[0].line -ne 2) {
         throw 'Symbol/role/line/interface/DI extraction differs from the independently specified fixture.'
     }

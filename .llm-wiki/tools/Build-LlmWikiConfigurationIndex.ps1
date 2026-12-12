@@ -14,12 +14,12 @@ function ConvertTo-RepositoryPath {
 }
 
 function Get-RepositoryFiles {
-    param([string[]]$Pattern)
+    param([string[]]$Pattern, [string]$ExcludedPath)
 
     $paths = @(Invoke-LlmWikiGitPathList -RepositoryRoot $repositoryRoot -Arguments (@('ls-files', '--cached', '--others', '--exclude-standard', '--') + @($Pattern)) -FailureMessage "Unable to enumerate repository files for: $($Pattern -join ', ').")
     return @(
         $paths |
-            Where-Object { $_ } |
+            Where-Object { $_ -and (-not $ExcludedPath -or $_ -notmatch $ExcludedPath) } |
             Sort-Object { Get-LlmWikiOrdinalSortKey $_ } -Unique |
             Where-Object { Test-Path -LiteralPath (Join-Path $repositoryRoot $_) } |
             ForEach-Object { Get-Item -LiteralPath (Join-Path $repositoryRoot $_) -Force }
@@ -40,8 +40,7 @@ function Add-JsonKeys {
 }
 
 $optionTypes = [System.Collections.Generic.List[object]]::new()
-foreach ($file in Get-RepositoryFiles -Pattern @(':(glob)**/*.cs') |
-    Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|TestResults)[\\/]' }) {
+foreach ($file in Get-RepositoryFiles -Pattern @(':(glob)**/*.cs') -ExcludedPath '(^|/)(obj|bin|tests|\.artifacts|TestResults)/') {
     $content = [System.IO.File]::ReadAllText($file.FullName)
     foreach ($match in [regex]::Matches(
         $content,
@@ -64,8 +63,7 @@ foreach ($file in Get-RepositoryFiles -Pattern @(':(glob)**/*.cs') |
 }
 
 $configurationFiles = [System.Collections.Generic.List[object]]::new()
-foreach ($file in Get-RepositoryFiles -Pattern @(':(glob)**/appsettings*.json') |
-    Where-Object { $_.FullName -notmatch '[\\/](obj|bin|TestResults)[\\/]' }) {
+foreach ($file in Get-RepositoryFiles -Pattern @(':(glob)**/appsettings*.json') -ExcludedPath '(^|/)(obj|bin|\.artifacts|TestResults)/') {
     try {
         $json = Get-Content -LiteralPath $file.FullName -Raw | ConvertFrom-Json
         $keys = [System.Collections.Generic.List[string]]::new()
@@ -99,14 +97,14 @@ $result = [ordered]@{
     summary = [ordered]@{
         optionTypes = $optionTypes.Count
         configurationFiles = $configurationFiles.Count
-        configurationKeys = @($configurationFiles.keys | Sort-Object { Get-LlmWikiOrdinalSortKey $_ } -Unique).Count
-        environmentVariables = @($environmentFiles.variables | Sort-Object { Get-LlmWikiOrdinalSortKey $_ } -Unique).Count
+        configurationKeys = @($configurationFiles | ForEach-Object { $_.keys } | Sort-Object { Get-LlmWikiOrdinalSortKey $_ } -Unique).Count
+        environmentVariables = @($environmentFiles | ForEach-Object { $_.variables } | Sort-Object { Get-LlmWikiOrdinalSortKey $_ } -Unique).Count
     }
     optionTypes = @($optionTypes | Sort-Object { Get-LlmWikiOrdinalSortKey "$($_.type)`0$($_.path)" })
     configurationFiles = @($configurationFiles | Sort-Object { Get-LlmWikiOrdinalSortKey $_.path })
     environmentFiles = @($environmentFiles | Sort-Object { Get-LlmWikiOrdinalSortKey $_.path })
 }
-$jsonText = ($result | ConvertTo-Json -Depth 10) + [Environment]::NewLine
+$jsonText = ($result | ConvertTo-Json -Depth 10).Replace("`r`n", "`n") + "`n"
 
 if ($Check) {
     if (-not (Test-LlmWikiJsonEquivalent -ActualPath $outputPath -ExpectedJson $jsonText -Depth 10)) {
@@ -117,6 +115,5 @@ if ($Check) {
     exit 0
 }
 
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText($outputPath, $jsonText, $utf8WithoutBom)
+Write-LlmWikiTextFileAtomically -Path $outputPath -Content $jsonText
 Write-Host "Generated .llm-wiki/generated/configuration-index.json."

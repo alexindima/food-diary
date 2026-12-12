@@ -22,6 +22,15 @@ sources:
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
+## Application Contract Imports
+
+| Consumer | Contract surface | Example import |
+| --- | --- | --- |
+| ContentReports | `Users.Contracts` | `Modules/ContentReports/Application/Commands/CreateContentReport/CreateContentReportCommandHandler.cs:6` |
+| ContentReports | `Users.Domain.Contracts` | `Modules/ContentReports/Application/Commands/CreateContentReport/CreateContentReportCommandHandler.cs:9` |
+| Admin | `ContentReports.Contracts` | `Modules/Admin/Application/Commands/DismissContentReport/DismissContentReportCommandHandler.cs:3` |
+| Admin | `ContentReports.Domain.Contracts` | `Modules/Admin/Application/Commands/DismissContentReport/DismissContentReportCommandHandler.cs:1` |
+
 ## Source Areas
 
 - `Modules/ContentReports/Application`
@@ -53,7 +62,8 @@ Source: `Modules/ContentReports/Presentation/Controllers/ContentReportsControlle
 - DTO/read-model/projection types: 0
 - Enums: 0
 - Exported repository-shaped contracts: 2
-- Contracts referencing domain entities: 0
+- Contracts referencing domain entities: 1
+- `IContentReportWriteRepository` references `ContentReport` in `Modules/ContentReports/Application.Abstractions/Common/IContentReportWriteRepository.cs`
 - `interface IContentReportReadModelRepository`
 - `interface IContentReportTargetReadService`
 - `interface IContentReportWriteRepository`
@@ -62,16 +72,16 @@ Source: `Modules/ContentReports/Presentation/Controllers/ContentReportsControlle
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-- [behavioral-or-text-match] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Application.Tests/ContentReportModerationTests.cs`
-- [behavioral-or-text-match] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Application.Tests/ContentReportsFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Application.Tests/ContentReportsValidatorTests.cs`
-- [behavioral-or-text-match] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Application.Tests/Support/ResultAssert.cs`
-- [behavioral-or-text-match] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Domain.Tests/ContentReportContractTests.cs`
-- [behavioral-or-text-match] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Domain.Tests/IdentifierCopyContractTests.cs`
-- [behavioral-or-text-match] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Domain.Tests/ReportTargetTests.cs`
-- [behavioral-or-text-match] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Infrastructure.Tests/ContentReportsInfrastructureTests.cs`
+Showing 9 of 9 matching test files across 5 layers.
+- [application] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Application.Tests/ContentReportModerationTests.cs`
+- [domain] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Domain.Tests/ContentReportContractTests.cs`
+- [infrastructure] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Infrastructure.Tests/ContentReportsInfrastructureTests.cs`
 - [presentation] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Presentation.Tests/ContentReportHttpMappingsTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/ContentReportsModuleExtractionTests.cs`
+- [application] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Application.Tests/ContentReportsFeatureTests.cs`
+- [domain] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Domain.Tests/IdentifierCopyContractTests.cs`
+- [application] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Application.Tests/ContentReportsValidatorTests.cs`
+- [domain] `Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Domain.Tests/ReportTargetTests.cs`
 
 ## Working Rule
 

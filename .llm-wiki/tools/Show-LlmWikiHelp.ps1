@@ -20,6 +20,9 @@ if ($Detailed) {
     foreach ($registryTier in @($registry.tiers)) {
         Write-Host ''
         Write-Host "$($registryTier.id): $($registryTier.description)"
+        if ($registryTier.id -eq 'experimental') {
+            Write-Host '  Optional diagnostics, measurements and orchestration. Ordinary module changes use the core workflow.'
+        }
         foreach ($command in @($registryTier.commands)) {
             Write-Host "  ./.llm-wiki/wiki.ps1 $command"
         }
@@ -27,17 +30,19 @@ if ($Detailed) {
     exit 0
 }
 if ($Tier -eq 'core') {
-    Write-Host 'Daily actions:'
-    Write-Host '  Find code:          context -Query <question> -ChangeType Backend'
-    Write-Host '  Investigate:        research -Intent <change> -PlannedPath <path>'
-    Write-Host '  Choose next step:   next'
-    Write-Host '  Plan checks:        test-plan -Intent <change> -PlannedPath <path>'
-    Write-Host '  Refresh indexes:    update -AffectedOnly'
-    Write-Host '  Verify and hand off: verify; task-handoff -Compact'
-    Write-Host '  Backend bootstrap:  graph-build -BackendOnlyRefresh'
+    Write-Host 'For a local question, start with context or trace. Use <command> -Help for parameters.'
     Write-Host ''
+    Write-Host 'Cross-module example (RecentItems and Meals)'
+    Write-Host '  Find the owner, inspect callers, then check integration gaps and plan tests.'
+    foreach ($example in $selectedTier[0].crossModuleExamples) {
+        Write-Host "  ./.llm-wiki/wiki.ps1 $example"
+    }
+    Write-Host '  Confirm each dependency in source before adding a downstream module to the change.'
+    Write-Host ''
+    Write-Host 'Daily actions (update -AffectedOnly refreshes affected indexes)'
+} else {
+    Write-Host "$($selectedTier[0].id) ($($selectedTier[0].description))"
 }
-Write-Host "Core workflow ($($selectedTier[0].description))"
 foreach ($entry in @($selectedTier[0].helpEntries)) {
     Write-Host "  ./.llm-wiki/wiki.ps1 $entry"
 }

@@ -7,6 +7,49 @@ using Microsoft.Data.Sqlite;
 namespace FoodDiary.Development.Mcp.Tests;
 
 public sealed partial class SqliteWikiContextSearchTests {
+    [Fact]
+    public async Task SearchAsync_UsesActualDocumentCountWithoutFtsColumnSizes() {
+        ExecuteBatchFixtureSql("""
+            DROP TABLE context_search;
+            CREATE VIRTUAL TABLE context_search USING fts5(
+                record_type UNINDEXED, record_key UNINDEXED, path, source_path UNINDEXED,
+                category UNINDEXED, title, body, columnsize=0);
+            INSERT INTO context_search VALUES
+                ('code','one','Area/Tool.ps1','one','fixture','Tool','fixture'),
+                ('code','two','Area/Task.ps1','two','fixture','Task','fixture');
+            """);
+        WikiContextSearchResult result = await new SqliteContextSearchReader(_fixtureRoot).SearchAsync(
+            "powershell", 10, "Any", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+        Assert.True(result.Ready);
+        Assert.Equal(2, result.IndexedDocuments);
+        Assert.Equal(2, result.Candidates.Count);
+    }
+
+    [Theory]
+    [InlineData("powershell")]
+    [InlineData("javascript")]
+    public async Task CompactCandidates_PreserveRuntimeSuffixSelectionAndFallback(string query) {
+        await using SqliteConnection connection = new(new SqliteConnectionStringBuilder { DataSource = _databasePath, Pooling = false }.ToString());
+        await connection.OpenAsync();
+        ExecuteBatchFixtureSql("""
+            INSERT INTO context_search VALUES
+              ('code','upper','Area/Tool.PS1','upper','fixture','Tool','fixture'),
+              ('code','js','Area/Tool.js','js','fixture','Tool','fixture'),
+              ('code','js2','Area/Tool.js','js2','fixture','Tool','fixture'),
+              ('code','cjs','Area/Tool.cjs','cjs','fixture','Tool','fixture');
+            CREATE TABLE context_search_features(context_rowid INTEGER PRIMARY KEY, path TEXT, extension TEXT);
+            CREATE INDEX ix_context_search_features_extension ON context_search_features(extension);
+            INSERT INTO context_search_features
+              SELECT rowid,path,CASE WHEN path GLOB '*.mjs' THEN '.mjs' WHEN path GLOB '*.cjs' THEN '.cjs'
+                WHEN path GLOB '*.js' THEN '.js' WHEN lower(path) GLOB '*.ps1' THEN '.ps1' ELSE '.cs' END FROM context_search;
+            """);
+        string original = await ReadCandidatePoolAsync(connection, 10, compact: false, query);
+        string optimized = await ReadCandidatePoolAsync(connection, 10, compact: true, query);
+        Assert.Equal(original, optimized);
+        ExecuteBatchFixtureSql("DELETE FROM context_search_features WHERE extension IN ('.js','.ps1');");
+        Assert.Equal(original, await ReadCandidatePoolAsync(connection, 10, compact: true, query));
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(2)]

@@ -2,6 +2,28 @@ import { createHash } from 'node:crypto';
 import { stat, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
+export function frontendResourceKind(path) {
+  if (!path.startsWith('FoodDiary.Web.Client/')) return null;
+  if (path.endsWith('.scss')) return 'scss';
+  if (path.endsWith('.mts')) return 'typescript';
+  // en.json and ru.json duplicate the split dictionaries. Only index the editable sources.
+  if (/^FoodDiary\.Web\.Client\/assets\/i18n\/(?:en|ru)\/[^/]+\.json$/.test(path)) return 'localization';
+  return null;
+}
+
+// Keep presentation vocabulary in FTS only. Selectors and translation keys
+// must not become references to similarly named code symbols or config keys.
+export function frontendResourceTerms(kind, text) {
+  const styles = kind === 'scss';
+  const pattern = styles ? /[.&]([a-zA-Z_-][\w-]{1,95})(?![\w-])/g : /"([a-zA-Z_][\w.:-]{0,95})"\s*:/g;
+  const terms = new Set();
+  for (const match of text.matchAll(pattern)) {
+    terms.add(match[1]);
+    if (terms.size >= (styles ? 256 : 4096)) break;
+  }
+  return [...terms].join(' ');
+}
+
 // Read independently, but publish in Git inventory order: that order also
 // determines database ids and extraction batches. All state belongs to this pass.
 export async function collectGraphInputs({

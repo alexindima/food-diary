@@ -6,6 +6,34 @@ namespace FoodDiary.Development.Mcp.Tests;
 
 public sealed partial class SqliteWikiContextSearchTests {
     [Theory]
+    [InlineData("UPDATE metadata SET value='false' WHERE key='typescript_projection_complete';")]
+    [InlineData("DELETE FROM metadata WHERE key='typescript_projection_complete';")]
+    public async Task SearchAsync_RefusesIncompleteFrontendEvenOnMatchingSnapshot(string sql) {
+        ExecuteBatchFixtureSql(sql);
+        var reader = new SqliteContextSearchReader(_fixtureRoot);
+        WikiContextSearchResult single = await reader.SearchAsync("coveragebranch", 10, "Any", module: null, scopePaths: null,
+            CancellationToken.None, "fixture-change-set");
+        IReadOnlyList<WikiContextSearchResult> results = await reader.SearchBatchAsync(
+            [("coveragebranch", 10, "Frontend"), ("coveragebranch", 10, "Any"), ("USDA foods search", 10, "Backend")],
+            CancellationToken.None, "fixture-change-set");
+
+        Assert.All(new[] { single, results[0], results[1] }, result => Assert.Multiple(
+            () => Assert.Equal("typescript-projection-incomplete", result.UnavailableReason),
+            () => Assert.False(result.Ready), () => Assert.False(result.Fresh), () => Assert.Empty(result.Candidates)));
+        Assert.True(results[2].Ready);
+        Assert.True(results[2].Fresh);
+        Assert.NotEmpty(results[2].Candidates);
+
+        WikiContextSearchResult isolated = await reader.SearchAsync("USDA foods search", 10, "Any", module: null, scopePaths: null,
+            CancellationToken.None, "fixture-change-set", allowBackendOnly: true);
+        Assert.True(isolated.Ready);
+        Assert.NotEmpty(isolated.Candidates);
+        WikiContextSearchResult frontend = await reader.SearchAsync("coveragebranch", 10, "Frontend", module: null, scopePaths: null,
+            CancellationToken.None, "fixture-change-set", allowBackendOnly: true);
+        Assert.Equal("typescript-projection-incomplete", frontend.UnavailableReason);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task SearchBatchAsync_CorruptProjectionPreservesPerQueryFailuresAndReleasesTheFile(bool invalidFile) {

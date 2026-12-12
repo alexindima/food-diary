@@ -239,6 +239,14 @@ test('compound identity recall reserves distinct paths before applying the candi
   } finally { db.close(); }
 });
 
+test('batch count falls back to the virtual table when FTS5 column sizes are disabled', () => {
+  const database = new DatabaseSync(':memory:');
+  try {
+    database.exec("CREATE VIRTUAL TABLE context_search USING fts5(body, columnsize=0); INSERT INTO context_search VALUES ('first'), ('second')");
+    assert.equal(searchContextBatch(database, [{}], (db, q, l, f, state) => state.indexedDocuments).results[0], 2);
+  } finally { database.close(); }
+});
+
 test('batch metadata and rows share one snapshot; next batch sees committed changes', () => {
   const root = mkdtempSync(join(tmpdir(), 'wiki-batch-'));
   const reader = new DatabaseSync(join(root, 'graph.sqlite'));

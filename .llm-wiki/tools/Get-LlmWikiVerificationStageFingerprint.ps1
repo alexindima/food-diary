@@ -30,13 +30,14 @@ function Test-RelevantPath([string]$Path) {
     $smokeInfrastructure = '^\.llm-wiki/tools/(?:Invoke-LlmWikiAffectedSmoke|Invoke-LlmWikiParallelSmoke|Get-LlmWikiVerificationStageFingerprint|LlmWikiProcess)\.ps1$'
     switch ($Stage) {
         'workspace policy' { return $normalized -match '(^|/)AGENTS\.md$|^\.llm-wiki/(policies/(?:workspace|change-policies\.json)|tools/Get-LlmWikiWorkspacePolicy)' }
-        'page contracts' { return $normalized -match '^\.llm-wiki/(?!generated/|reviews/).+\.(md|json|ps1)$' }
+        'page contracts' { return $normalized -match '^\.llm-wiki/((?!generated/|reviews/).+\.(md|json|ps1)|generated/.+\.md)$' }
         'lint regression' { return $normalized -match '^\.llm-wiki/(?!generated/|reviews/)' }
         'indexes' { return $normalized -notmatch '^\.llm-wiki/reviews/' }
         'adaptive verification' { return $normalized -match '^\.llm-wiki/(tools|policies|workflows|evals)/' }
-        'failure knowledge' { return $normalized -match '^\.llm-wiki/(known-failures|tools/Manage-LlmWikiFailures)' }
+        'failure knowledge' { return $normalized -match '^\.llm-wiki/(knowledge/failures\.json$|tools/Manage-LlmWikiFailures)' }
         'change policy' { return $normalized -notmatch '^\.llm-wiki/reviews/source-impact-reviews\.json$' }
-        'source impact' { return $normalized -match '^\.llm-wiki/' }
+        # Declared sources can live anywhere in the repository, including root guides.
+        'source impact' { return $true }
         'affected smoke' { return $normalized -match '^\.llm-wiki/(?:tools|policies|workflows|evals)/|^\.llm-wiki/wiki\.ps1$' }
         'affected smoke:adaptive-routing' { return $normalized -match $smokeInfrastructure -or $normalized -match '^\.llm-wiki/(?:tools/(?:Get-LlmWikiAdaptiveWorkflow|Start-LlmWikiDevelopment|Get-LlmWikiSolutionComparison|Get-LlmWikiWorkflowMetrics|Write-LlmWikiWorkflowMetric|Test-LlmWikiAdaptiveWorkflow)\.ps1|policies/experience-policies\.json|workflows/developer-experience\.md)$' }
         'affected smoke:adaptive-experience' { return $normalized -match $smokeInfrastructure -or $normalized -match '^\.llm-wiki/tools/(?:Get-LlmWikiDesignCheckpoint|Test-LlmWikiAdaptiveWorkflow)\.ps1$' }

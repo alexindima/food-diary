@@ -1380,7 +1380,7 @@
       "name": "Transaction",
       "type": "SqliteTransaction",
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "line": 134
+      "line": 135
     },
     {
       "category": "financial",

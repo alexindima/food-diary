@@ -307,7 +307,8 @@ public sealed partial class WikiQueryServiceTests {
     [Theory]
     [InlineData("sqlite-error-11")]
     [InlineData("sqlite-error-26")]
-    public async Task GetDevelopmentContextAsync_RebuildsConfirmedCorruptSqlIndexBeforeUsingIt(
+    [InlineData("typescript-projection-incomplete")]
+    public async Task GetDevelopmentContextAsync_RebuildsDamagedOrIncompleteSqlIndexBeforeUsingIt(
         string unavailableReason) {
         IWikiContextSearch contextSearch = Substitute.For<IWikiContextSearch>();
         WikiContextSearchResult corrupt = CreateSqlContext(
@@ -1120,6 +1121,9 @@ public sealed partial class WikiQueryServiceTests {
     [InlineData("FoodDiary.Infrastructure/Migrations/2026_AddIndex.cs", "Database")]
     [InlineData("tests/FoodDiary.Application.Tests/SomeTest.cs", "Tests")]
     [InlineData("FoodDiary.Application.Users/Handler.cs", "Backend")]
+    [InlineData("Modules/Meals/Presentation/Controllers/MealsController.cs", "Api")]
+    [InlineData("Modules/Meals/PersistenceModel/Configurations/MealConfiguration.cs", "Database")]
+    [InlineData("Modules/Meals/tests/Presentation/MealsControllerTests.cs", "Tests")]
     public async Task GetDevelopmentContextAsync_InfersSearchChangeTypeFromPlannedPath(
         string? plannedPath,
         string expectedChangeType) {
@@ -1155,6 +1159,12 @@ public sealed partial class WikiQueryServiceTests {
 
     [Theory]
     [InlineData("тест parser значений enum", "Tests")]
+    [InlineData("валидатор тестовой отправки email template, не sender и не handler", "Any")]
+    [InlineData("как сохранить тесто для блинов", "Any")]
+    [InlineData("в каком тестовом файле проверены desktop mobile tablet", "Tests")]
+    [InlineData("тестовый набор для проверки валидации", "Tests")]
+    [InlineData("Покажи обработчик и тесты удаления записи о воде", "Any")]
+    [InlineData("Покажи тесты обработчика удаления записи о воде", "Tests")]
     [InlineData("tests for the Web Push sender", "Tests")]
     [InlineData("component specs for auth dialog", "Tests")]
     [InlineData("update user handler", "Any")]
@@ -1199,6 +1209,45 @@ public sealed partial class WikiQueryServiceTests {
                 !ReferenceEquals(paths, null) && paths.Count == 0),
             cancellationToken: Arg.Is(CancellationToken.None),
             expectedChangeSetFingerprint: Arg.Is<string?>(value => !string.IsNullOrWhiteSpace(value)));
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public async Task GetDevelopmentContextAsync_SeparatesDiscoveryFromExactPlanning(bool navigationOnly, bool ambiguous) {
+        const string handler = "Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs";
+        const string other = "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs";
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        WikiContextSearchResult ranked = CreateSqlContext(ready: true, fresh: true) with {
+            Candidates = [
+                new(1, handler, "code", "csharp", 200, -1, ["exact file identity"], Ambiguous: ambiguous),
+                new(2, other, "code", "csharp", 100, -1, ["lexical match"]),
+            ],
+        };
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>()).Returns(ranked);
+        WikiQueryService service = new(_executor, _snapshots, contextSearch: search);
+
+        DevelopmentContext result = await service.GetDevelopmentContextAsync(
+            "Understand meal creation", "CreateMealCommandHandler", plannedPath: null, baseRevision: null,
+            headRevision: null, navigationOnly, CancellationToken.None);
+
+        Assert.Equal(navigationOnly, result.NavigationOnly);
+        Assert.Contains(other, result.ExpandedScopePaths, StringComparer.Ordinal);
+        Assert.False(result.PartialSuccess);
+        if (navigationOnly) {
+            Assert.Empty(result.PlanningScopePaths!);
+            Assert.Null(result.TestPlan);
+            Assert.Null(result.ChangeContext);
+            Assert.Empty(_executor.ReceivedCalls());
+        } else {
+            Assert.Contains(handler, result.PlanningScopePaths!, StringComparer.Ordinal);
+            Assert.Equal(ambiguous, result.PlanningScopePaths!.Contains(other, StringComparer.OrdinalIgnoreCase));
+            await _executor.Received(1).ExecuteAsync("test-plan",
+                Arg.Is<IReadOnlyList<string>>(args => args.Contains(handler) && args.Contains(other) == ambiguous),
+                Arg.Any<CancellationToken>());
+        }
     }
 
     private static WikiCommandResult CreateResult(

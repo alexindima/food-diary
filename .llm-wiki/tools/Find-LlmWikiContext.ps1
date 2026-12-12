@@ -142,7 +142,7 @@ $searchLimit = [Math]::Min(100, [Math]::Max(50, $Limit * 4))
 $null = Initialize-LlmWikiInProcessSqlite
 $sqlResult = [LlmWiki.SqliteReader.ContextSearchReader]::Search(
     $repositoryRoot, $searchText, $searchLimit, $ChangeType, $Module,
-    [string[]]$scopePaths, [string]$graphStatus.currentChangeSetFingerprint
+    [string[]]$scopePaths, [string]$graphStatus.currentChangeSetFingerprint, [bool]$backendOnlyRefresh
 ) | ConvertFrom-Json
 if (-not [bool]$sqlResult.ready) {
     throw 'SQLite search index is unavailable. Run ./.llm-wiki/wiki.ps1 graph-build and retry.'

@@ -22,6 +22,25 @@ sources:
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
+## Application Contract Imports
+
+| Consumer | Contract surface | Example import |
+| --- | --- | --- |
+| Admin | `Ai.Contracts` | `Modules/Admin/Application/Commands/TestAdminAiPrompt/TestAdminAiPromptCommandHandler.cs:3` |
+| Admin | `Billing.Contracts` | `Modules/Admin/Application/Queries/GetAdminMcpAccountSupport/GetAdminMcpAccountSupportQueryHandler.cs:5` |
+| Admin | `Billing.Domain.Contracts` | `Modules/Admin/Application/Models/AdminUserPremiumAccessModel.cs:2` |
+| Admin | `BodyMetrics.Contracts` | `Modules/Admin/Application/Queries/GetAdminUser/GetAdminUserQueryHandler.cs:12` |
+| Admin | `ContentReports.Contracts` | `Modules/Admin/Application/Commands/DismissContentReport/DismissContentReportCommandHandler.cs:3` |
+| Admin | `ContentReports.Domain.Contracts` | `Modules/Admin/Application/Commands/DismissContentReport/DismissContentReportCommandHandler.cs:1` |
+| Admin | `DailyAdvices.Contracts` | `Modules/Admin/Application/Commands/DeleteAdminDailyAdviceGroup/DeleteAdminDailyAdviceGroupCommandHandler.cs:3` |
+| Admin | `Gamification.Contracts` | `Modules/Admin/Application/Commands/CreateAdminAchievementDefinition/CreateAdminAchievementDefinitionCommand.cs:2` |
+| Admin | `Gamification.Domain.Contracts` | `Modules/Admin/Application/Commands/CreateAdminAchievementDefinition/CreateAdminAchievementDefinitionCommandValidator.cs:1` |
+| Admin | `Identity.Contracts` | `Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs:11` |
+| Admin | `Lessons.Contracts` | `Modules/Admin/Application/Commands/CreateAdminLesson/CreateAdminLessonCommandHandler.cs:3` |
+| Admin | `Lessons.Domain.Contracts` | `Modules/Admin/Application/Commands/CreateAdminLesson/CreateAdminLessonCommandHandler.cs:1` |
+| Admin | `Users.Contracts` | `Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs:12` |
+| Admin | `Users.Domain.Contracts` | `Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs:18` |
+
 ## Source Areas
 
 - `Modules/Admin/Application`
@@ -240,7 +259,10 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - DTO/read-model/projection types: 28
 - Enums: 3
 - Exported repository-shaped contracts: 5
-- Contracts referencing domain entities: 0
+- Contracts referencing domain entities: 3
+- `IAdminImpersonationSessionWriteRepository` references `AdminImpersonationSession` in `Modules/Admin/Application.Abstractions/Common/IAdminImpersonationSessionWriteRepository.cs`
+- `IAdminMcpOperationRepository` references `AdminMcpOperation` in `Modules/Admin/Application.Abstractions/Common/IAdminMcpOperationRepository.cs`
+- `IAdminMcpQaAccountRepository` references `AdminMcpQaAccount` in `Modules/Admin/Application.Abstractions/Common/IAdminMcpQaAccountRepository.cs`
 - `class AdminMailInboxErrors`
 - `class AdminMcpOperationErrors`
 - `class AdminMcpQaAccountErrors`
@@ -277,36 +299,37 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-- [behavioral-or-text-match] `Hosts/tests/FoodDiary.JobManager.Tests/AdminMcpDraftCleanupJobTests.cs`
+Showing 30 of 76 matching test files across 7 layers.
+- [other] `Hosts/tests/FoodDiary.JobManager.Tests/AdminMcpDraftCleanupJobTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminAiPromptWorkbenchIntegrationTests.cs`
+- [application] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminAchievementDefinitionHandlerTests.cs`
+- [domain] `Modules/Admin/tests/FoodDiary.Modules.Admin.Domain.Tests/Domain/AdminInvariantTests.cs`
+- [infrastructure] `Modules/Admin/tests/FoodDiary.Modules.Admin.Infrastructure.Tests/AdminPersistenceRegistrationTests.cs`
+- [presentation] `Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminAchievementDefinitionsControllerTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/AdminModuleExtractionTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminDiaryFeedbackApiTests.cs`
+- [other] `Hosts/tests/FoodDiary.Web.Api.Tests/Extensions/AdminMcpOAuthRegistrationTests.cs`
+- [application] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminDashboardOverviewTests.cs`
+- [infrastructure] `Modules/Admin/tests/FoodDiary.Modules.Admin.Infrastructure.Tests/Authentication/AdminImpersonationHandoffServiceTests.cs`
+- [presentation] `Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminAiPromptTestControllerTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/AdminNamespaceTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMailTransportTests.cs`
+- [other] `Hosts/tests/FoodDiary.Web.Api.Tests/Extensions/AdminProxyOriginTests.cs`
+- [application] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminDashboardSmokeTests.cs`
+- [infrastructure] `Modules/Admin/tests/FoodDiary.Modules.Admin.Infrastructure.Tests/Integrations/AdminBugReportReaderTests.cs`
+- [presentation] `Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminBillingCancellationControllerTests.cs`
+- [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/AdminScalarBoundaryTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMcpConfirmationTransportTests.cs`
+- [other] `Hosts/tests/FoodDiary.Web.Api.Tests/Options/AdminDashboardSmokeOptionsTests.cs`
+- [application] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.DefaultMailReaderTests.cs`
+- [infrastructure] `Modules/Admin/tests/FoodDiary.Modules.Admin.Infrastructure.Tests/Integrations/AdminMailInboxRegistrationTests.cs`
+- [presentation] `Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminControllersCoverageTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMcpStandaloneOAuthTests.cs`
+- [other] `Hosts/tests/FoodDiary.Web.Api.Tests/Options/AdminMcpOptionsTests.cs`
+- [application] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.LessonCommandTests.cs`
+- [infrastructure] `Modules/Admin/tests/FoodDiary.Modules.Admin.Infrastructure.Tests/Integrations/BugAcknowledgementPagingTests.cs`
+- [presentation] `Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminDashboardOverviewTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminNotificationTransportTests.cs`
-- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminRecipeModerationTransportTests.cs`
-- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminUserPremiumGrantApiTests.cs`
-- [behavioral-or-text-match] `Hosts/tests/FoodDiary.Web.Api.Tests/Extensions/AdminMcpOAuthRegistrationTests.cs`
-- [behavioral-or-text-match] `Hosts/tests/FoodDiary.Web.Api.Tests/Extensions/AdminProxyOriginTests.cs`
-- [behavioral-or-text-match] `Hosts/tests/FoodDiary.Web.Api.Tests/Options/AdminDashboardSmokeOptionsTests.cs`
-- [behavioral-or-text-match] `Hosts/tests/FoodDiary.Web.Api.Tests/Options/AdminMcpOptionsTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminAchievementDefinitionHandlerTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminDashboardOverviewTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminDashboardSmokeTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.DefaultMailReaderTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.LessonCommandTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.MappingTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.ReadQueryTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.UserCommandTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminJournalQueryTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminJournalValidatorTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminLessonFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpDraftCleanupTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpInboxTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs`
-- [behavioral-or-text-match] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpReadTests.cs`
 
 ## Working Rule
 

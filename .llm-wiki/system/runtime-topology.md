@@ -2,8 +2,9 @@
 id: system.runtime-topology
 kind: system
 status: current
-generated_by: .llm-wiki/tools/Build-LlmWikiRuntimeTopology.ps1
 sources:
+  - .llm-wiki/tools/Build-LlmWikiRuntimeTopology.ps1
+  - .llm-wiki/tools/Find-LlmWikiRuntimeTopology.ps1
   - .llm-wiki/generated/runtime-topology.json
   - docker-compose.yml
   - Modules/Billing/Presentation/Controllers/BillingWebhookController.cs

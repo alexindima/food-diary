@@ -68,6 +68,22 @@ the checkout produces `invalid_repository_path`.
   A clean plan without `baseRevision` reports that compatibility is unavailable.
 - `get_development_context` ranks navigation candidates through the in-process
   SQLite FTS projection, then runs a compact brief and test plan concurrently.
+  Use `navigationOnly: true` for a first look. It skips both planners, checks
+  the complete worktree snapshot and returns three ranked hits in compact mode.
+  A stale graph can still trigger one refresh. A complete revision range takes
+  precedence and always returns the normal plan.
+  A unique, unambiguous filename or stem such as `CreateMealCommandHandler`
+  bounds an unscoped plan to that source. Alternative lexical matches stay
+  visible in `expandedScopePaths`. Explicit paths and flow requests retain
+  their own scope.
+  For module sources, inspect `moduleContracts.links` for declaration owners,
+  consumers from other modules and related test files. For example, follow
+  `IRecentItemUsageRecorder` from RecentItems to the CreateMeal and UpdateMeal
+  handlers in Meals. Verify each link before adding paths to a plan. The reader
+  checks the contract index hash and snapshot, reports ambiguous definitions
+  and limits results to six contracts with four consumers and two tests each.
+  Check `truncated` and use `./.llm-wiki/wiki.ps1 contract-consumers -Query IRecentItemUsageRecorder`
+  for a wider list.
   An explicit file bounds `planningScopePaths` and selects the ordinary planner
   with executable commands. Workspace files such as `Dockerfile` and `.slnx`
   use their file identity. An explicit directory bounds planning to the directory

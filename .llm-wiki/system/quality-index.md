@@ -2,8 +2,9 @@
 id: system.quality-index
 kind: system
 status: current
-generated_by: .llm-wiki/tools/Build-LlmWikiQualityIndex.ps1
 sources:
+  - .llm-wiki/tools/Build-LlmWikiQualityIndex.ps1
+  - .llm-wiki/tools/Find-LlmWikiQualityRisk.ps1
   - .llm-wiki/generated/quality-index.json
   - .llm-wiki/generated/csharp-symbol-index.json
 ---

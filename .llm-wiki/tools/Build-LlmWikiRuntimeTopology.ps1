@@ -238,7 +238,7 @@ $result = [ordered]@{
     recurringJobRegistrations = @($jobRegistrations | Sort-Object { Get-LlmWikiOrdinalSortKey "$($_.path)`0$($_.detail)" })
     networkPolicies = @($networkPolicies | Sort-Object { Get-LlmWikiOrdinalSortKey "$($_.name)`0$($_.path)" } -Unique)
 }
-$jsonText = ($result | ConvertTo-Json -Depth 10) + [Environment]::NewLine
+$jsonText = ($result | ConvertTo-Json -Depth 10).Replace("`r`n", "`n") + "`n"
 if ($Check) {
     if (-not (Test-LlmWikiJsonEquivalent -ActualPath $outputPath -ExpectedJson $jsonText -Depth 10)) {
         Write-Host 'Runtime topology is stale. Run ./.llm-wiki/wiki.ps1 update.'
@@ -247,6 +247,5 @@ if ($Check) {
     Write-Host "Runtime topology is current: $($result.summary.composeServices) services, $($result.summary.hostedServices) hosted workers, $($result.summary.httpClients) HTTP clients."
     exit 0
 }
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText($outputPath, $jsonText, $utf8WithoutBom)
+Write-LlmWikiTextFileAtomically -Path $outputPath -Content $jsonText
 Write-Host "Generated .llm-wiki/generated/runtime-topology.json."

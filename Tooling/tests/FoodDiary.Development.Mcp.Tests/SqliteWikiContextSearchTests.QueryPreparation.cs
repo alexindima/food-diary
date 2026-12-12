@@ -4,6 +4,46 @@ namespace FoodDiary.Development.Mcp.Tests;
 
 public sealed partial class SqliteWikiContextSearchTests {
     [Fact]
+    public async Task SearchAsync_ReloadsPolicyByContentAndRecoversAfterInvalidEdit() {
+        string policyPath = Path.Combine(_fixtureRoot, ".llm-wiki", "policies", "context-search-ranking.json");
+        JsonNode policy = JsonNode.Parse(await File.ReadAllTextAsync(policyPath))!;
+        var reader = new SqliteContextSearchReader(_fixtureRoot);
+        Task<WikiContextSearchResult> SearchAsync() =>
+            reader.SearchAsync("samplequery", 10, "Any", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+        policy["queryTermExpansions"]!["samplequery"] = new JsonArray("logs");
+        await File.WriteAllTextAsync(policyPath, policy.ToJsonString());
+        DateTime timestamp = File.GetLastWriteTimeUtc(policyPath);
+        Assert.Contains("logs", (await SearchAsync()).QueryTerms, StringComparer.Ordinal);
+
+        policy["queryTermExpansions"]!["samplequery"] = new JsonArray("usda");
+        await File.WriteAllTextAsync(policyPath, policy.ToJsonString());
+        File.SetLastWriteTimeUtc(policyPath, timestamp);
+        WikiContextSearchResult updated = await SearchAsync();
+        Assert.Contains("usda", updated.QueryTerms, StringComparer.Ordinal);
+        Assert.DoesNotContain("logs", updated.QueryTerms, StringComparer.Ordinal);
+
+        await File.WriteAllTextAsync(policyPath, "{");
+        Assert.Equal("context-search-configuration-unavailable", (await SearchAsync()).UnavailableReason);
+        await File.WriteAllTextAsync(policyPath, policy.ToJsonString());
+        Assert.Contains("usda", (await SearchAsync()).QueryTerms, StringComparer.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Где считается КБЖУ завтрака?", "nutrition", "meal", "calculator")]
+    [InlineData("Посмотреть калорийность ужина", "nutrition", "meal", "calories")]
+    [InlineData("Как продлить голодание?", "extend", "fasting", "продлить")]
+    [InlineData("Продление голодания", "extend", "fasting", "продление")]
+    public async Task SearchAsync_ExpandsMealAndFastingVocabulary(string query, string first, string second, string third) {
+        WikiContextSearchResult result = await new SqliteContextSearchReader(_fixtureRoot).SearchAsync(
+            query, 10, "Any", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+
+        Assert.True(result.Ready);
+        Assert.Contains(first, result.QueryTerms, StringComparer.Ordinal);
+        Assert.Contains(second, result.QueryTerms, StringComparer.Ordinal);
+        Assert.Contains(third, result.QueryTerms, StringComparer.Ordinal);
+    }
+
+    [Fact]
     public async Task SearchAsync_ShortAcronymsDoNotRecallUnrelatedWordPrefixes() {
         ExecuteBatchFixtureSql("""
             DELETE FROM context_search;

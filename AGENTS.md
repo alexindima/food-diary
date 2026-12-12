@@ -70,6 +70,10 @@ For project discovery, prefer the FoodDiary Development MCP tools when available
 `get_development_context` for bounded source context, `get_change_context` for
 change impact, `trace_backend_flow` for an exact backend flow, and `get_test_plan`
 for verification planning. Read `get_server_status` to establish runtime identity.
+For cross-module discovery, start with `get_development_context` and
+`navigationOnly: true` using a handler or contract name. Follow
+`moduleContracts.links` from the declaration to consumers and tests, check
+the reported gaps and confirm the intended path in source before planning.
 Angular CLI, GitHub and Trello MCP are separate servers. If FoodDiary tools are
 absent or startup fails, run `node scripts/ai/development-mcp-diagnostics.mjs` once
 to check project configuration, handshake, tool inventory and server status.

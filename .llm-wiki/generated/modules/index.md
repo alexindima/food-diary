@@ -30,14 +30,14 @@ are reported separately; `none observed` never means proven isolation.
 | [Exercises](exercises.md) | aggregate-owner | 1 | 1 | 2 | 3 | project-reference-matrix |
 | [Export](export.md) | read-composer | 3 | 3 | 0 | 4 | project-reference-matrix |
 | [Fasting](fasting.md) | aggregate-owner | 2 | 2 | 1 | 3 | project-reference-matrix |
-| [Favorites](favorites.md) | aggregate-owner | 1 | 1 | 3 | 3 | project-reference-matrix |
+| [Favorites](favorites.md) | aggregate-owner | 1 | 4 | 3 | 3 | project-reference-matrix |
 | [Gamification](gamification.md) | aggregate-owner | 2 | 2 | 2 | 3 | project-reference-matrix |
 | [Hydration](hydration.md) | aggregate-owner | 1 | 1 | 3 | 2 | project-reference-matrix |
 | [Identity](identity.md) | aggregate-owner | 2 | 2 | 4 | 3 | project-reference-matrix-and-module-boundary-tests |
 | [Images](images.md) | aggregate-owner | 1 | 1 | 4 | 3 | project-reference-matrix |
 | [Lessons](lessons.md) | aggregate-owner | 2 | 2 | 1 | 2 | project-reference-matrix-and-module-boundary-tests |
 | [Marketing](marketing.md) | aggregate-owner | 1 | 1 | 1 | 3 | project-reference-matrix-and-module-boundary-tests |
-| [MealPlanning](meal-planning.md) | aggregate-owner | 2 | 2 | 0 | 3 | project-reference-matrix |
+| [MealPlanning](meal-planning.md) | aggregate-owner | 2 | 4 | 0 | 3 | project-reference-matrix |
 | [Meals](meals.md) | aggregate-owner | 8 | 8 | 8 | 3 | project-reference-matrix |
 | [Notifications](notifications.md) | aggregate-owner | 1 | 1 | 5 | 3 | project-reference-matrix |
 | [OpenFoodFacts](open-food-facts.md) | aggregate-owner | 0 | 0 | 1 | 3 | project-reference-matrix |
@@ -47,7 +47,7 @@ are reported separately; `none observed` never means proven isolation.
 | [Recipes](recipes.md) | aggregate-owner | 5 | 5 | 2 | 3 | project-reference-matrix |
 | [Statistics](statistics.md) | read-composer | 4 | 4 | 0 | 3 | project-reference-matrix |
 | [Tdee](tdee.md) | read-composer | 4 | 4 | 1 | 3 | project-reference-matrix |
-| [Usda](usda.md) | reference-data-owner | 1 | 1 | 2 | 3 | project-reference-matrix-and-module-boundary-tests |
+| [Usda](usda.md) | reference-data-owner | 1 | 2 | 2 | 3 | project-reference-matrix-and-module-boundary-tests |
 | [Users](users.md) | aggregate-owner | 0 | 1 | 31 | 3 | project-reference-matrix-and-module-boundary-tests |
 | [Wearables](wearables.md) | aggregate-owner | 1 | 1 | 0 | 3 | assembly-isolated |
 | [WeeklyCheckIn](weekly-check-in.md) | read-composer | 4 | 4 | 0 | 2 | project-reference-matrix |

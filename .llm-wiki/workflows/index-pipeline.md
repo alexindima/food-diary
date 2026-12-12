@@ -736,12 +736,12 @@ only once. Scoped targets are validated before any deletion, including trailing
 separators and linked ancestors. The CI fixture regression exercises cache and
 sibling-scope preservation, descendant cleanup and rejected unsafe targets.
 
-C# test-source-only changes select the quality index without
-forcing catalog, symbol, contract, sensitive-data, module-page, or architecture
-rebuilds. Architecture health remains tied to project/catalog and public-contract
-inputs. Wiki tool and tool-test changes select quality plus downstream
-architecture health, so tooling regressions cannot bypass those compiled views;
-stylesheet-only changes select no compiled index.
+C# test changes select the backend contract and quality indexes and their
+dependent architecture health checks. Changes under a `tests/` directory also
+refresh module pages. Production C# changes can affect configuration regardless
+of the filename. Changes to `FoodDiary.Web.Client/angular.json` select the
+catalog and its dependents. Wiki tool and tool-test changes select quality and
+architecture health. Stylesheet-only changes select no compiled index.
 
 Use `wiki smoke -SmokeGroup tools -AffectedOnly` during iteration. Its dispatcher
 maps adaptive routing, solution/design planning, integration scanning,

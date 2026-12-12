@@ -21289,7 +21289,7 @@
       "urlExpression": "/api/v{version}/hydrations",
       "path": "FoodDiary.Web.Client/src/app/features/hydration/api/hydration.service.ts",
       "line": 51,
-      "publicMethod": "getEntries",
+      "publicMethod": "addEntry",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.hydration",
       "resolvedUrlExpression": "/api/v{version}/hydrations"
@@ -21505,7 +21505,7 @@
       "urlExpression": "/api/v{version}/meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
       "line": 70,
-      "publicMethod": "getById",
+      "publicMethod": "create",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
       "resolvedUrlExpression": "/api/v{version}/meals"

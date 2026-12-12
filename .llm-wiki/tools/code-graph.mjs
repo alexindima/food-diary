@@ -5,14 +5,14 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writ
 import { basename, dirname, extname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { findLexicalCandidates, findWeightedIdentityCandidates } from './code-graph-candidates.mjs';
-import { searchContextBatch } from './code-graph-batch.mjs';
+import { contextDocumentCount, searchContextBatch } from './code-graph-batch.mjs';
 import { refreshStandaloneIndexes, queryStandaloneIndex, querySecurityEvidence } from './code-graph-index-query.mjs';
 import { englishMorphologicalVariants } from './code-graph-query-terms.mjs';
 import { findIdentityCandidates } from './code-graph-identity.mjs';
 import { createContextSourceReader, replaceContextSearchRecords, repairMissingContextMirrors } from './code-graph-context-projection.mjs';
 import { runGraphProcess } from './code-graph-process.mjs';
 import { ensureDotnetToolRuntime } from './code-graph-dotnet-runtime.mjs';
-import { collectGraphInputs } from './code-graph-inputs.mjs';
+import { collectGraphInputs, frontendResourceKind, frontendResourceTerms } from './code-graph-inputs.mjs';
 import { discoverProjectOwnership, createProjectOwnershipResolver, inspectProjectionOwnership, inspectProjectionCompleteness } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
 import { createFrontendTraceSourceReader } from './code-graph-frontend-trace.mjs';
@@ -247,6 +247,7 @@ function changeSetSnapshot() {
 function gitPaths() {
   return repositoryPaths()
     .filter((path) => /\.(?:cs|csproj|props|targets|ts|js|mjs|cjs|html|ps1|conf)$/.test(path)
+      || frontendResourceKind(path)
       || /(^|\/)(?:appsettings(?:\.[^.\/]+)?|package|angular|backend-modules|module-dependencies)\.json$/.test(path)
       || /^\.llm-wiki\/policies\/[^/]+\.json$/.test(path)
       || /^\.github\/workflows\/[^/]+\.ya?ml$/.test(path)
@@ -271,6 +272,8 @@ function lineAt(text, offset) {
 }
 
 function languageOf(path) {
+  const resource = frontendResourceKind(path);
+  if (resource) return resource;
   const extension = extname(path);
   if (extension === '.cs') return 'csharp';
   if (extension === '.ps1') return 'powershell';
@@ -288,6 +291,9 @@ function extract(path, text) {
   const tokens = new Set();
   const projectReferences = [];
   const edges = [];
+  if (language === 'scss' || language === 'localization') {
+    return { language, symbols, tokens: [], projectReferences, edges };
+  }
   const addEdges = (pattern, kind, targetGroup = 'target', confidence = 'high') => {
     for (const match of text.matchAll(pattern)) {
       const target = match.groups?.[targetGroup];
@@ -555,10 +561,15 @@ function refreshQueryLayer(database) {
   let refreshed = 0;
   for (const [category, sourcePath] of sources) {
     const absolutePath = resolve(repositoryRoot, sourcePath);
-    if (!existsSync(absolutePath)) continue;
+    const metadataKey = 'query_source:' + category;
+    if (!existsSync(absolutePath)) {
+      const records = replaceCategory.run(category).changes;
+      const hashes = database.prepare('DELETE FROM metadata WHERE key = ?').run(metadataKey).changes;
+      if (records || hashes) refreshed += 1;
+      continue;
+    }
     const text = readFileSync(absolutePath, 'utf8');
     const contentHash = normalizedTextHash(text);
-    const metadataKey = `query_source:${category}`;
     if (!schemaChanged && database.prepare('SELECT value FROM metadata WHERE key = ?').get(metadataKey)?.value === contentHash) continue;
     const document = JSON.parse(text);
     const records = [];
@@ -634,7 +645,12 @@ function refreshCompiledIndexes(database) {
   const schemaChanged = database.prepare("SELECT value FROM metadata WHERE key = 'compiled_index_schema_version'").get()?.value !== compiledIndexSchemaVersion;
   for (const [indexName, sourcePath] of sources) {
     const absolutePath = resolve(repositoryRoot, sourcePath);
-    if (!existsSync(absolutePath)) continue;
+    if (!existsSync(absolutePath)) {
+      const records = deleteRecords.run(indexName).changes;
+      const indexes = database.prepare('DELETE FROM compiled_indexes WHERE index_name = ?').run(indexName).changes;
+      if (records || indexes) refreshed += 1;
+      continue;
+    }
     const text = readFileSync(absolutePath, 'utf8');
     const contentHash = sha256(text.replaceAll('\r\n', '\n'));
     const existingHash = database.prepare('SELECT content_hash contentHash FROM compiled_indexes WHERE index_name = ?').get(indexName)?.contentHash;
@@ -998,6 +1014,7 @@ function refreshContextSearch(database) {
     ownershipProjects,
     ownershipImplementation: sha256(readFileSync(resolve(import.meta.dirname, 'code-graph-maintenance.mjs'), 'utf8')),
     projectionImplementation: sha256(readFileSync(resolve(import.meta.dirname, 'code-graph-context-projection.mjs'), 'utf8')),
+    resourceImplementation: sha256(readFileSync(resolve(import.meta.dirname, 'code-graph-inputs.mjs'), 'utf8')),
   }));
   const records = [
     ...files.map(file => ({ kind: 'code', source: file,
@@ -1044,9 +1061,11 @@ function refreshContextSearch(database) {
   const replacement = replaceContextSearchRecords(database, records, { fingerprint, environmentFingerprint }, (record, rowId) => {
     if (record.kind === 'code') {
       const file = record.source;
-      const sourceBody = ['powershell', 'json', 'yaml', 'configuration'].includes(file.language)
-        ? readFileSync(resolve(repositoryRoot, file.path), 'utf8')
-        : sourceReader.tokens(file.id).join(' ');
+      const readSource = () => readFileSync(resolve(repositoryRoot, file.path), 'utf8');
+      const sourceBody = ['scss', 'localization'].includes(file.language)
+        ? frontendResourceTerms(file.language, readSource())
+        : ['powershell', 'json', 'yaml', 'configuration'].includes(file.language)
+          ? readSource() : sourceReader.tokens(file.id).join(' ');
       const synopsis = file.language === 'powershell'
         ? sourceBody.match(/\.SYNOPSIS\s*\r?\n([\s\S]*?)(?=\r?\n\s*\.[A-Z]|#>)/i)?.[1]?.trim() ?? '' : '';
       insertContextRecord(
@@ -1084,7 +1103,7 @@ function refreshContextSearch(database) {
     .run('context_search_updated_at_utc', new Date().toISOString());
   return {
     refreshed: true,
-    documents: database.prepare('SELECT COUNT(*) count FROM context_search').get().count,
+    documents: contextDocumentCount(database),
     fingerprint,
     ...replacement,
   };
@@ -2259,7 +2278,7 @@ function searchContext(database, query, limit, filters = {}, batchState) {
     (boostTerms.some((term) => ['policy', 'rule', 'rules'].includes(term)) &&
       boostTerms.some((term) => ['repository', 'project', 'module', 'convention', 'access', 'readonly'].includes(term)));
   const fingerprint = database.prepare("SELECT value FROM metadata WHERE key='context_search_fingerprint'").get()?.value ?? null;
-  const indexedDocuments = batchState?.indexedDocuments ?? database.prepare('SELECT COUNT(*) count FROM context_search').get().count;
+  const indexedDocuments = batchState?.indexedDocuments ?? contextDocumentCount(database);
   if (terms.length === 0 || !fingerprint || indexedDocuments === 0) {
     return {
       query,
@@ -2348,11 +2367,11 @@ function searchContext(database, query, limit, filters = {}, batchState) {
       SELECT context_search.record_type recordType, record_key recordKey, context_search.path, source_path sourcePath,
         category, title, features.layer, features.module, features.role, features.is_test isTest,
         features.extension, 0.0 lexicalRank
-      FROM context_search
-      JOIN context_search_features features ON features.context_rowid = context_search.rowid
-      WHERE context_search.path GLOB ?
-      ORDER BY context_search.path
-    `).all(`*${suffix}`);
+      FROM context_search_features features
+      CROSS JOIN context_search ON context_search.rowid = features.context_rowid
+      WHERE features.extension = ? AND features.path GLOB ?
+      ORDER BY features.path, features.context_rowid
+    `).all(suffix, `*${suffix}`);
     for (const runtimeCandidate of runtimeCandidates) {
       const key = `${runtimeCandidate.recordType}\0${runtimeCandidate.recordKey}\0${runtimeCandidate.path}`;
       if (runtimeCandidateKeys.has(key)) continue;
@@ -3031,7 +3050,7 @@ try {
     symbols: database.prepare('SELECT COUNT(*) count FROM symbols').get().count,
     tokens: database.prepare('SELECT COUNT(*) count FROM file_tokens').get().count,
     typedEdges: database.prepare('SELECT COUNT(*) count FROM typed_edges').get().count,
-    searchDocuments: database.prepare('SELECT COUNT(*) count FROM context_search').get().count,
+    searchDocuments: contextDocumentCount(database),
     queryCategories: database.prepare('SELECT category, COUNT(*) count FROM query_documents GROUP BY category ORDER BY category').all(),
     querySources: database.prepare("SELECT substr(key,14) category, value contentHash FROM metadata WHERE key LIKE 'query_source:%' ORDER BY key").all(),
     typescriptProjectionComplete: database.prepare("SELECT value FROM metadata WHERE key='typescript_projection_complete'").get()?.value === 'true',

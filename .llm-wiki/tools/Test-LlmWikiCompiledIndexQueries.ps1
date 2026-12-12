@@ -17,7 +17,10 @@ $cases = @(
     @{ Module = ''; Query = 'autocomplete product search component'; ScopePath = 'FoodDiary.Web.Client/src/app/features/products'; ChangeType = 'Frontend'; ExpectedPath = '^FoodDiary\.Web\.Client/src/app/features/products/' }
     @{ Module = ''; Query = 'responsive dashboard component layout'; ScopePath = 'FoodDiary.Web.Client/src/app/features/dashboard'; ChangeType = 'Frontend'; ExpectedPath = '^FoodDiary\.Web\.Client/src/app/features/dashboard/' }
     @{ Module = ''; Query = 'AI photo dashboard'; ScopePath = 'FoodDiary.Web.Client/src/app/features/dashboard;FoodDiary.Web.Client/src/app/components/shared/ai-input-bar'; ChangeType = 'Frontend'; ExpectedPaths = @('^FoodDiary\.Web\.Client/src/app/features/dashboard/', '^FoodDiary\.Web\.Client/src/app/components/shared/ai-input-bar/') }
-    @{ Module = ''; Query = 'translation locale'; ScopePath = 'FoodDiary.Web.Client/assets/i18n'; ChangeType = 'Frontend'; ExpectedPath = '^FoodDiary\.Web\.Client/(?:scripts/check-i18n\.mjs|src/app/shared/i18n/)'; ExpectAbstention = $true }
+    @{ Module = ''; Query = 'translation locale'; ScopePath = 'FoodDiary.Web.Client/assets/i18n'; ChangeType = 'Frontend'; ExpectedPath = '^FoodDiary\.Web\.Client/assets/i18n/(?:en|ru)/[^/]+\.json$' }
+    @{ Module = ''; Query = 'meal-card.scss'; ScopePath = 'FoodDiary.Web.Client/src/app/components/shared/meal-card'; ChangeType = 'Frontend'; ExpectedPath = '/meal-card/meal-card\.scss$' }
+    @{ Module = ''; Query = 'openapi-fixtures.d.mts'; ScopePath = 'FoodDiary.Web.Client/e2e/support'; ChangeType = 'Frontend'; ExpectedPath = '/e2e/support/openapi-fixtures\.d\.mts$' }
+    @{ Module = ''; Query = 'translation locale'; ScopePath = 'FoodDiary.Web.Client/assets/i18n/absent'; ChangeType = 'Frontend'; ExpectedPath = '^FoodDiary\.Web\.Client/'; ExpectAbstention = $true }
 )
 $endToEndDurations = [Collections.Generic.List[double]]::new()
 
@@ -48,7 +51,7 @@ foreach ($case in $cases) {
         throw "$($case.Query): SQLite context route did not return a candidate inside every requested scope."
     }
     if ($case.ContainsKey('ExpectAbstention') -and [bool]$case.ExpectAbstention -and -not [bool]$sqlite.abstained) {
-        throw "$($case.Query): SQLite context route claimed conclusive coverage for a scope whose locale JSON files are not directly indexed."
+        throw "$($case.Query): SQLite context route claimed conclusive coverage for an absent scope."
     }
     if ([int]$sqlite.compiledIndex.returnedRecords -ge [int]$sqlite.compiledIndex.indexedDocuments) {
         throw "$($case.Query): SQLite search did not reduce the indexed corpus to a bounded result set."

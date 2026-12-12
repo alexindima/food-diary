@@ -22,6 +22,14 @@ $nodePlans = @(
     (& $tool @toolingArguments -ChangedPath $nodeSource -Format Json | ConvertFrom-Json)
     (& $tool @toolingArguments -Format Json | ConvertFrom-Json)
 )
+$handlerPath = 'Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs'
+$handlerPlan = & $tool @toolingArguments -ChangedPath $handlerPath -Format Json | ConvertFrom-Json
+if (-not @($handlerPlan.focusedTestDetails | Where-Object { $_.path -like '*/MealsFeatureTests.CreateCommandTests.cs' })) {
+    throw 'A direct CreateMealCommandHandler test was not selected.'
+}
+if (@($handlerPlan.focusedTestDetails | Where-Object { $_.priority -eq 'required' -and $_.path -match '(barcode-scanner|image-upload-field|ai-input-bar)\.spec\.ts$' }).Count) {
+    throw 'A C# Handle method matched an unrelated TypeScript comment or local variable.'
+}
 $expectedReasons = @('changed-test', 'direct-node-test-owner', 'changed-test')
 for ($index = 0; $index -lt $nodePlans.Count; $index++) {
     $nodePlan = $nodePlans[$index]

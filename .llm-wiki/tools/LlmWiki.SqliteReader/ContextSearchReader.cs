@@ -11,10 +11,10 @@ public static class ContextSearchReader {
 
     public static string Search(
         string repositoryRoot, string query, int limit, string changeType,
-        string? module, string[] scopePaths, string expectedFingerprint) {
+        string? module, string[] scopePaths, string expectedFingerprint, bool allowBackendOnly = false) {
         var reader = new SqliteContextSearchReader(repositoryRoot);
         WikiContextSearchResult result = reader.SearchAsync(query, limit, changeType, module, scopePaths,
-            CancellationToken.None, expectedFingerprint).GetAwaiter().GetResult();
+            CancellationToken.None, expectedFingerprint, allowBackendOnly).GetAwaiter().GetResult();
         WikiContextSearchCandidate? first = result.Candidates.Count > 0 ? result.Candidates[0] : null;
         using var connection = new SqliteConnection(new SqliteConnectionStringBuilder {
             DataSource = Path.Combine(repositoryRoot, ".artifacts", "llm-wiki", "code-graph", "code-graph.sqlite"),
@@ -37,8 +37,12 @@ public static class ContextSearchReader {
                     f.layer, f.module, f.role, f.is_test, f.extension
                 FROM context_search_features f JOIN context_search s ON s.rowid = f.context_rowid
                 WHERE f.path IN ({string.Join(", ", parameters)})
+                    AND (SELECT value FROM metadata WHERE key = 'context_search_fingerprint') = $projection
+                    AND (SELECT value FROM metadata WHERE key = 'change_set_fingerprint') = $snapshot
                 ORDER BY f.context_rowid;
                 """;
+            command.Parameters.AddWithValue("$projection", result.Fingerprint!);
+            command.Parameters.AddWithValue("$snapshot", result.ChangeSetFingerprint!);
             for (int index = 0; index < paths.Length; index++) {
                 command.Parameters.AddWithValue(parameters[index], paths[index]);
             }
@@ -59,7 +63,7 @@ public static class ContextSearchReader {
                 };
             }
             if (features.Count != result.Candidates.Count) {
-                throw new InvalidDataException("Context candidate features are missing.");
+                throw new InvalidDataException("Context projection changed or candidate features are missing. Retry the search.");
             }
         }
         return JsonSerializer.Serialize(new {

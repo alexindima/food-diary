@@ -22,6 +22,13 @@ sources:
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
+## Application Contract Imports
+
+| Consumer | Contract surface | Example import |
+| --- | --- | --- |
+| Wearables | `Users.Contracts` | `Modules/Wearables/Application/Commands/ConnectWearable/ConnectWearableCommandHandler.cs:3` |
+| Wearables | `Users.Domain.Contracts` | `Modules/Wearables/Application/Commands/ConnectWearable/ConnectWearableCommandHandler.cs:9` |
+
 ## Source Areas
 
 - `Modules/Wearables/Application`
@@ -60,7 +67,11 @@ Source: `Modules/Wearables/Presentation/Controllers/WearablesController.cs`
 - DTO/read-model/projection types: 3
 - Enums: 0
 - Exported repository-shaped contracts: 7
-- Contracts referencing domain entities: 0
+- Contracts referencing domain entities: 4
+- `IWearableConnectionReadRepository` references `WearableConnection` in `Modules/Wearables/Application.Abstractions/Common/IWearableConnectionReadRepository.cs`
+- `IWearableConnectionWriteRepository` references `WearableConnection` in `Modules/Wearables/Application.Abstractions/Common/IWearableConnectionWriteRepository.cs`
+- `IWearableSyncReadRepository` references `WearableSyncEntry` in `Modules/Wearables/Application.Abstractions/Common/IWearableSyncReadRepository.cs`
+- `IWearableSyncWriteRepository` references `WearableSyncEntry` in `Modules/Wearables/Application.Abstractions/Common/IWearableSyncWriteRepository.cs`
 - `class WearableErrors`
 - `class WearableInputLimits`
 - `interface IWearableClient`
@@ -84,35 +95,30 @@ Source: `Modules/Wearables/Presentation/Controllers/WearablesController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Application.Tests/FeatureErrorContractTests.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Application.Tests/PrivacyTestReader.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Application.Tests/Support/ResultAssert.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Application.Tests/WearableDateValidatorTests.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Application.Tests/WearablesFeatureTests.ConnectionLifecycle.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Application.Tests/WearablesFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Domain.Tests/IdentifierCopyContractTests.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Domain.Tests/WearableConnectionStorageTests.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Domain.Tests/WearableIdConversionTests.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Domain.Tests/WearableInvariantTests.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Domain.Tests/WearableReadingTests.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Domain.Tests/WearableSyncEntryValidationTests.cs`
-- [integration] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.IntegrationTests/PostgresDatabaseCollection.cs`
-- [integration] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.IntegrationTests/PostgresDatabaseFixture.cs`
+Showing 23 of 23 matching test files across 6 layers.
+- [application] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Application.Tests/FeatureErrorContractTests.cs`
+- [domain] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Domain.Tests/IdentifierCopyContractTests.cs`
 - [integration] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.IntegrationTests/WearableRetryIntegrationTests.cs`
-- [integration] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.IntegrationTests/WearableTestComposition.cs`
-- [integration] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.IntegrationTests/WearableTransactionRunnerIntegrationTests.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/Authentication/WearableOAuthStateServiceTests.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/Integrations/ProviderOptionsTests.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/Integrations/ProviderRegistrationTests.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/Integrations/WearableClientTests.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/LegacyTokenUpgradeTests.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/ModuleRegistrationTests.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/PrivacyTestReader.cs`
-- [behavioral-or-text-match] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/Services/WearableTokenProtectorTests.cs`
+- [infrastructure] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/Authentication/WearableOAuthStateServiceTests.cs`
 - [presentation] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Presentation.Tests/WearableHttpMappingsTests.cs`
-- [presentation] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Presentation.Tests/WearablesControllerTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/WearablesModuleBoundaryTests.cs`
+- [application] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Application.Tests/WearableDateValidatorTests.cs`
+- [domain] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Domain.Tests/WearableConnectionStorageTests.cs`
+- [integration] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.IntegrationTests/WearableTransactionRunnerIntegrationTests.cs`
+- [infrastructure] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/Integrations/ProviderOptionsTests.cs`
+- [presentation] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Presentation.Tests/WearablesControllerTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/WearablesModuleExtractionTests.cs`
+- [application] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Application.Tests/WearablesFeatureTests.ConnectionLifecycle.cs`
+- [domain] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Domain.Tests/WearableIdConversionTests.cs`
+- [infrastructure] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/Integrations/ProviderRegistrationTests.cs`
+- [application] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Application.Tests/WearablesFeatureTests.cs`
+- [domain] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Domain.Tests/WearableInvariantTests.cs`
+- [infrastructure] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/Integrations/WearableClientTests.cs`
+- [domain] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Domain.Tests/WearableReadingTests.cs`
+- [infrastructure] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/LegacyTokenUpgradeTests.cs`
+- [domain] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Domain.Tests/WearableSyncEntryValidationTests.cs`
+- [infrastructure] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/ModuleRegistrationTests.cs`
+- [infrastructure] `Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/Services/WearableTokenProtectorTests.cs`
 
 ## Working Rule
 

@@ -128,6 +128,23 @@ Unknown registry commands: $($unknownRegistryCommands -join ', ')
 "@
 }
 
+$detailedNames = @($detailedCommandLines | ForEach-Object { $_.Trim().Split(' ')[1] })
+if (@(Compare-Object $declaredCommands $detailedNames).Count -gt 0) {
+    throw 'Detailed help must preserve every declared command exactly once.'
+}
+$dailyHelpText = $compactHelp -join "`n"
+foreach ($example in @('ownership -ChangedPath', 'contract-consumers -Query', 'integration-scan -Intent', 'test-plan -Intent')) {
+    $name = $example.Split(' ')[0]
+    $entryHelp = @(& $wikiPath $name -Help 6>&1 | ForEach-Object { [string]$_ }) -join "`n"
+    if (-not $dailyHelpText.Contains($example) -or -not $entryHelp.Contains($example) -or $entryHelp -match 'command-specific error') {
+        throw "Cross-module help must show a usable example for $example."
+    }
+}
+$experimental = @($registry.tiers | Where-Object id -eq 'experimental' | ForEach-Object commands)
+foreach ($line in $compactCommandLines) {
+    if ($line.Trim().Split(' ')[1] -in $experimental) { throw "Experimental command leaked into daily help: $line" }
+}
+
 $healthClause = $commandSwitches[0].Clauses | Where-Object { $_.Item1.Extent.Text -eq "'health'" } | Select-Object -First 1
 $fullVerificationClause = $commandSwitches[0].Clauses | Where-Object { $_.Item1.Extent.Text -eq "'verify-full'" } | Select-Object -First 1
 $fullVerificationTry = $fullVerificationClause.Item2.FindAll({

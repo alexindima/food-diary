@@ -70,7 +70,7 @@ foreach ($typescriptFile in $typescriptFiles) {
     $selectorMatch = [regex]::Match($content, 'selector\s*:\s*[''"](?<selector>[^''"]+)[''"]')
     foreach ($match in [regex]::Matches($content, $classPattern)) {
         $name = $match.Groups['name'].Value
-        $line = ($content.Substring(0, $match.Index) -split "`n").Count
+        $line = ($content.Substring(0, $match.Groups['name'].Index) -split "`n").Count
         $symbols.Add([pscustomobject][ordered]@{
             name = $name
             role = Get-FrontendRole $name $path $content
@@ -215,7 +215,7 @@ $index = [ordered]@{
 }
 
 $json = $index | ConvertTo-Json -Depth 15
-$expectedContent = $json + [Environment]::NewLine
+$expectedContent = $json.Replace("`r`n", "`n") + "`n"
 if ($Check) {
     if (-not (Test-Path -LiteralPath $outputPath)) {
         Write-Host 'Frontend index is missing. Run Build-LlmWikiFrontendIndex.ps1.'
@@ -235,7 +235,6 @@ $outputDirectory = Split-Path -Parent $outputPath
 if (-not (Test-Path -LiteralPath $outputDirectory)) {
     New-Item -ItemType Directory -Path $outputDirectory | Out-Null
 }
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText($outputPath, $expectedContent, $utf8WithoutBom)
+Write-LlmWikiTextFileAtomically -Path $outputPath -Content $expectedContent
 Write-LlmWikiIndexCache $cachePath $outputPath $inputFingerprint
 Write-Host "Generated $(ConvertTo-RepositoryPath $outputPath)."

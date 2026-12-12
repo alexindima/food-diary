@@ -65,13 +65,16 @@ Assert-Plan ($frontendLocalizationPlan -notmatch 'Build-LlmWikiFrontendContractI
 
 $csharpTestPlan = Get-IndexPlan 'Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/EmailOutboxTests.cs'
 Assert-Plan ($csharpTestPlan -match 'Build-LlmWikiQualityIndex.ps1') 'C# tests should update the quality index.'
+Assert-Plan ($csharpTestPlan -match 'Build-LlmWikiBackendContractIndex.ps1' -and $csharpTestPlan -match 'Build-LlmWikiArchitectureHealthIndex.ps1') 'Test references are inputs to contract edges and their dependents.'
+Assert-Plan ((Get-IndexPlan 'Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/CreateMealCommandValidatorTests.cs') -match 'Build-LlmWikiModulePages.ps1') 'Module pages list tests.'
+Assert-Plan ((Get-IndexPlan 'FoodDiary.Web.Client/angular.json') -match 'Build-LlmWikiCatalog.ps1') 'Angular project inventory omitted from the catalog.'
+Assert-Plan ((Get-IndexPlan 'Services/MailInbox/FoodDiary.MailInbox.WebApi/MailInboxHostConfiguration.cs') -match 'Build-LlmWikiConfigurationIndex.ps1') 'An Options type may be declared in any production source.'
+$scannerPlan = Get-IndexPlan '.llm-wiki/tools/LlmWikiSourceMatching.cs'
+Assert-Plan ($scannerPlan -match 'Build-LlmWikiModulePages.ps1' -and $scannerPlan -match 'Build-LlmWikiQualityIndex.ps1') 'A shared scanner change should refresh all consumers.'
 foreach ($unexpectedTool in @(
     'Build-LlmWikiCatalog.ps1',
     'Build-LlmWikiSymbolIndex.ps1',
-    'Build-LlmWikiBackendContractIndex.ps1',
-    'Build-LlmWikiSensitiveDataIndex.ps1',
-    'Build-LlmWikiModulePages.ps1',
-    'Build-LlmWikiArchitectureHealthIndex.ps1'
+    'Build-LlmWikiSensitiveDataIndex.ps1'
 )) {
     Assert-Plan ($csharpTestPlan -notmatch [regex]::Escape($unexpectedTool)) "C# test-only change selected unrelated index: $unexpectedTool"
 }
@@ -87,7 +90,7 @@ try {
     $stagedPlan = (& $pipelinePath -AffectedOnly -Plan -ChangedPathFile $changedPathFile) -join [Environment]::NewLine
     Assert-Plan ($stagedPlan -match 'Affected path count: 1') 'Generated/review bookkeeping widened the staged path scope.'
     Assert-Plan ($stagedPlan -match 'Build-LlmWikiQualityIndex.ps1') 'ChangedPathFile did not preserve the staged test-only delta.'
-    Assert-Plan ($stagedPlan -notmatch 'Build-LlmWikiBackendContractIndex.ps1') 'Generated/review paths widened the staged test-only index plan.'
+    Assert-Plan ($stagedPlan -match 'Build-LlmWikiBackendContractIndex.ps1' -and $stagedPlan -notmatch 'Build-LlmWikiSymbolIndex.ps1') 'Staged tests need consumer references but do not declare production symbols.'
 } finally {
     Remove-Item -LiteralPath $changedPathFile -Force -ErrorAction SilentlyContinue
 }

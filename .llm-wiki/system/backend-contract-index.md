@@ -2,8 +2,8 @@
 id: system.backend-contract-index
 kind: system
 status: current
-generated_by: .llm-wiki/tools/Build-LlmWikiBackendContractIndex.ps1
 sources:
+  - .llm-wiki/tools/Find-LlmWikiBackendContract.ps1
   - .llm-wiki/generated/backend-contract-index.json
   - .llm-wiki/generated/csharp-symbol-index.json
   - .llm-wiki/tools/Build-LlmWikiBackendContractIndex.ps1

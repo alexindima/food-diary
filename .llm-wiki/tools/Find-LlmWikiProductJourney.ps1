@@ -20,7 +20,7 @@ if ([int]$catalog.schemaVersion -ne 1) { throw 'Unsupported product journey cata
 
 $paths = @($ChangedPath | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) } | ForEach-Object { $_.Replace('\', '/') } | Sort-Object -Unique)
 $queryText = [string]$Query
-$normalizedQuery = $queryText.ToLowerInvariant()
+$normalizedQuery = $queryText.ToLowerInvariant().Replace('ё', 'е')
 $assessmentDimensionCount = @(
     [regex]::Matches($normalizedQuery, '\b(correctness|reliability|concurrency|architecture|privacy|security|ci|operations|operational|project|repository|cross-layer|system-wide)\b|корректност|над[её]жност|конкурент|архитектур|приватност|конфиденциальност|безопасност|уязвимост|операц|проект|репозитор') |
         ForEach-Object Value |
@@ -45,8 +45,8 @@ if (Test-Path -LiteralPath $moduleManifestPath -PathType Leaf) {
 }
 foreach ($journey in @($catalog.journeys)) {
     $matchedAliases = @($journey.aliases | Where-Object {
-        Test-QueryPhrase $queryText ([string]$_)
-    })
+        Test-QueryPhrase $normalizedQuery (([string]$_).ToLowerInvariant().Replace('ё', 'е'))
+    } | Sort-Object -Unique)
     $matchedPaths = @($paths | Where-Object {
         $candidate = $_
         @($journey.pathPatterns | Where-Object { $candidate -match [string]$_ }).Count -gt 0

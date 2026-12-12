@@ -5,7 +5,7 @@
     {
       "id": "FD-AUTH",
       "title": "Registration, sign-in, and external account linking",
-      "aliases": ["auth", "authentication", "login", "register", "google", "account linking", "credential", "active session", "device session", "refresh token", "revoke session", "logout", "сессия", "сессии", "сессиями", "активные сессии", "устройство", "устройства", "устройствами", "отзыв сессии", "выход"],
+      "aliases": ["auth", "authentication", "login", "register", "google", "account linking", "credential", "active session", "device session", "refresh token", "revoke session", "logout", "авторизация", "регистрация пользователя", "зарегистрировать пользователя", "регистрация аккаунта", "вход в аккаунт", "сессия", "сессии", "сессиями", "активные сессии", "устройство", "устройства", "устройствами", "отзыв сессии", "выход"],
       "pathPatterns": ["Authentication", "Authorization", "ExternalLogin", "Google", "Login", "Register", "profile"],
       "risk": "critical",
       "scenarios": ["new-user-registration", "password-sign-in", "external-login", "existing-email-account-link", "invalid-or-owned-provider-id", "refresh-token-rotation", "list-active-sessions", "revoke-other-session", "revoke-all-other-sessions", "logout-revokes-current-session", "concurrent-refresh-and-revoke", "legacy-access-token-refresh-retry"],
@@ -15,7 +15,7 @@
     {
       "id": "FD-DIET",
       "title": "Dietologist invitation and collaboration",
-      "aliases": ["dietologist", "dietitian", "nutritionist", "invitation", "invite", "collaboration"],
+      "aliases": ["dietologist", "dietitian", "nutritionist", "invitation", "invite", "collaboration", "диетолог", "диетолога", "диетологу", "диетологом", "пригласить клиента"],
       "pathPatterns": ["Dietologist", "dietologist", "Invitation", "invitation"],
       "risk": "critical",
       "scenarios": ["send-invitation", "open-email-link", "authenticated-accept", "authenticated-decline", "expired-or-invalid-invitation"],
@@ -25,7 +25,7 @@
     {
       "id": "FD-AI-PHOTO",
       "title": "Food photo upload and AI analysis",
-      "aliases": ["food photo", "image analysis", "openai", "ai photo", "recognition", "annotation"],
+      "aliases": ["food photo", "image analysis", "openai", "ai photo", "recognition", "annotation", "распознавание еды", "распознать еду", "анализ фото еды", "распознавание по фото", "распознать блюдо"],
       "pathPatterns": ["AnalyzeFoodImage", "OpenAi", "AiPhoto", "ai-photo", "FoodImage", "Images", "image-analysis"],
       "risk": "critical",
       "scenarios": ["upload-photo", "provider-analysis", "structured-result", "annotation-overlay", "provider-failure", "unsupported-image"],
@@ -35,8 +35,8 @@
     {
       "id": "FD-MEAL",
       "title": "Meal and meal tracking",
-      "aliases": ["meal", "meal", "food diary", "dashboard", "nutrition"],
-      "pathPatterns": ["Meal", "Meal", "Dashboard", "Nutrition"],
+      "aliases": ["meal", "food diary", "dashboard", "nutrition", "приём пищи", "приёма пищи", "приёмы пищи", "дневник питания", "план питания"],
+      "pathPatterns": ["Meal", "Dashboard", "Nutrition"],
       "risk": "feature",
       "scenarios": ["create-meal", "edit-meal", "delete-meal", "daily-summary", "nutrition-totals"],
       "requiredReviewAreas": ["domain-invariants", "localization", "responsive-ui"],
@@ -65,7 +65,7 @@
     {
       "id": "FD-CATALOG",
       "title": "Products, recipes, and reusable food catalog",
-      "aliases": ["product", "recipe", "catalog", "ingredient", "food"],
+      "aliases": ["product", "recipe", "catalog", "ingredient", "food", "продукт", "продукты", "каталог продуктов", "рецепт", "рецепта", "рецепты", "ингредиент"],
       "pathPatterns": ["Products", "Product", "Recipes", "Recipe", "Ingredients", "Catalog"],
       "risk": "feature",
       "scenarios": ["create-product", "edit-product", "create-recipe", "ingredient-composition", "search-and-select"],
@@ -75,8 +75,8 @@
     {
       "id": "FD-BILLING",
       "title": "Subscription, billing, and payment lifecycle",
-      "aliases": ["billing", "subscription", "payment", "stripe", "plan", "checkout", "billing webhook", "webhook idempotency", "duplicate payment", "provider replay"],
-      "pathPatterns": ["Billing", "Subscription", "Payment", "Stripe", "Checkout"],
+      "aliases": ["billing", "subscription", "payment", "stripe", "paddle", "paid plan", "pricing plan", "checkout", "billing webhook", "webhook idempotency", "duplicate payment", "provider replay", "подписка", "подписки", "подписку", "оплата подписки", "тарифный план", "повторный платёж"],
+      "pathPatterns": ["Billing", "Subscription", "Payment", "Stripe", "Paddle", "Checkout"],
       "risk": "critical",
       "scenarios": ["start-checkout", "payment-callback", "activate-subscription", "renewal", "cancellation", "failed-payment", "idempotent-webhook"],
       "requiredReviewAreas": ["security", "financial-data", "webhook", "rollout"],
@@ -85,7 +85,7 @@
     {
       "id": "FD-MAIL",
       "title": "Transactional email delivery",
-      "aliases": ["email", "mail", "outbox", "template", "notification"],
+      "aliases": ["email", "mail", "outbox", "template", "notification", "письмо", "письма", "отправка почты", "уведомление", "уведомления"],
       "pathPatterns": ["Email", "MailRelay", "MailInbox", "Outbox", "Template"],
       "risk": "critical",
       "scenarios": ["compose-template", "enqueue-message", "background-delivery", "provider-failure", "retry", "test-email"],
@@ -95,7 +95,7 @@
     {
       "id": "FD-TELEGRAM",
       "title": "Telegram account and bot interaction",
-      "aliases": ["telegram", "bot", "chat", "link telegram"],
+      "aliases": ["telegram", "bot", "chat", "link telegram", "телеграм", "телеграма", "телеграмом", "бота в телеграме"],
       "pathPatterns": ["Telegram", "FoodDiary.Telegram.Bot"],
       "risk": "critical",
       "scenarios": ["link-account", "bot-command", "authorized-action", "invalid-link", "delivery-failure"],

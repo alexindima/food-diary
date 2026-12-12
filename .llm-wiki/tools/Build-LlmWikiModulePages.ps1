@@ -189,7 +189,10 @@ $allTestFiles = @(
             "/$_/" -notmatch '/(obj|bin|\.artifacts|TestResults)/'
         } |
         Where-Object { Test-Path -LiteralPath (Join-Path $repositoryRoot $_) } |
-        ForEach-Object { $_.Replace('\', '/') }
+        Where-Object {
+            $text = if ($null -ne $allSourceText) { $allSourceText[$_] } else { [IO.File]::ReadAllText((Join-Path $repositoryRoot $_)) }
+            $text -cmatch '\[\s*(?:\w+\.)*(?:\w*Fact|\w*Theory|Test|TestCase|TestMethod)(?:Attribute)?\b'
+        }
 )
 $sourceFilesByArea = @{}
 $sourceFilePaths = [string[]]@($sourceFiles | ForEach-Object path)
@@ -302,23 +305,36 @@ function Resolve-AbstractionAreaPath {
     return $normalizedArea
 }
 
-function Get-ReferencedContractAreas {
+function Get-ContractImports {
     param([string[]]$SourceAreas, [string]$OwningModule)
 
-    $areas = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    # Keep one deterministic file/line witness per imported surface. These are
+    # source imports, separate from the declared business graph and runtime DI.
+    $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    $pattern = '(?m)^[ \t]*(?:global\s+)?using\s+(?:static\s+|\w+\s*=\s*)?(?:global::)?FoodDiary\.(?:Modules\.(?<area>\w+)\.(?<surface>Contracts|Service\.Contracts|Domain\.Contracts|Application\.Abstractions)|(?<surface>Application\.Abstractions)\.(?<area>\w+))\b'
     foreach ($sourceArea in $SourceAreas) {
         foreach ($file in @(Get-SourceFilesUnder $sourceArea)) {
-            foreach ($match in [regex]::Matches($file.content, 'FoodDiary\.Application\.Abstractions\.(?<area>[A-Za-z0-9_]+)')) {
+            foreach ($match in [regex]::Matches($file.content, $pattern)) {
                 $area = $match.Groups['area'].Value
-                if ($area -notin @('Common', $OwningModule)) { [void]$areas.Add($area) }
-            }
-            foreach ($match in [regex]::Matches($file.content, 'FoodDiary\.Modules\.(?<area>[A-Za-z0-9_]+)\.Contracts')) {
-                $area = $match.Groups['area'].Value
-                if ($area -ne $OwningModule) { [void]$areas.Add($area) }
+                $surface = $match.Groups['surface'].Value
+                if ($area -in @('Common', $OwningModule) -or -not $seen.Add("$area.$surface")) { continue }
+                [pscustomobject]@{
+                    consumer = $OwningModule
+                    owner = $area
+                    surface = "$area.$surface"
+                    path = $file.path
+                    line = 1 + [regex]::Matches($file.content.Substring(0, $match.Index), "`n").Count
+                }
             }
         }
     }
-    return @($areas | Sort-Object { Get-LlmWikiOrdinalSortKey $_ })
+}
+
+function Get-TestLayer([string]$Path) {
+    if ($Path -match 'ArchitectureTests') { return 'architecture-boundary' }
+    if ($Path -match 'IntegrationTests') { return 'integration' }
+    if ($Path -match '[./](Presentation|Domain|Infrastructure|Application)[./]') { return $Matches[1].ToLowerInvariant() }
+    return 'other'
 }
 
 function Get-HostConsumers {
@@ -344,6 +360,32 @@ function Get-HostConsumers {
         }
     }
     return @($consumers | Sort-Object { Get-LlmWikiOrdinalSortKey $_ })
+}
+
+$sourceAreasByModule = @{}
+$contractImports = @(
+    foreach ($module in $allModules) {
+        $areas = @(Get-SourceAreaPaths $module.name $module.boundary)
+        $sourceAreasByModule[$module.name] = $areas
+        $applicationAreas = @($areas | Where-Object { $_ -match '^(?:FoodDiary\.Application(?:\.|/)|Modules/[^/]+/Application(?:/|$))' })
+        Get-ContractImports $applicationAreas $module.name
+    }
+)
+
+# Resolve imported entity names from source. A using directive alone says
+# nothing about which of several public declarations actually exposes a type.
+$publicTypePattern = '\bpublic\s+(?:(?:sealed|abstract|closed|partial|readonly|static)\s+)*(?<kind>interface|record(?:\s+(?:class|struct))?|class|struct|enum|union)\s+(?<name>[A-Za-z_]\w*)'
+$entitiesByNamespace = @{}
+foreach ($file in $sourceFiles) {
+    if ($file.path -notmatch '/Domain/Entities/') { continue }
+    $namespace = [regex]::Match($file.content, '(?m)^\s*namespace\s+(FoodDiary\.Modules\.\w+\.Domain\.Entities(?:\.\w+)*)\b').Groups[1].Value
+    if (-not $namespace) { continue }
+    if (-not $entitiesByNamespace.ContainsKey($namespace)) {
+        $entitiesByNamespace[$namespace] = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    }
+    foreach ($type in [regex]::Matches($file.content, $publicTypePattern)) {
+        [void]$entitiesByNamespace[$namespace].Add($type.Groups['name'].Value)
+    }
 }
 
 $generatedFiles = [ordered]@{}
@@ -395,47 +437,65 @@ foreach ($module in @($allModules | Sort-Object { Get-LlmWikiOrdinalSortKey $_.n
             } |
             Sort-Object { Get-LlmWikiOrdinalSortKey $_.path }
     )
-    $sourceDirectories = @(Get-SourceAreaPaths $moduleName $boundary)
-    $applicationSourceAreas = @($sourceDirectories | Where-Object { $_ -match '^(?:FoodDiary\.Application(?:\.|/)|Modules/[^/]+/Application(?:/|$))' })
+    $sourceDirectories = $sourceAreasByModule[$moduleName]
+    $outgoing = @($contractImports | Where-Object consumer -eq $moduleName | Sort-Object { Get-LlmWikiOrdinalSortKey $_.surface })
+    $incoming = @($contractImports | Where-Object owner -eq $moduleName | Sort-Object { Get-LlmWikiOrdinalSortKey "$($_.consumer).$($_.surface)" })
     $contractAreas = @(Get-BoundaryMappingValues $boundary 'abstractionAreas' @($moduleName))
-    $contractProjectAreas = @(Get-BoundaryMappingValues $boundary 'contractProjects' @())
-    $contractDependencies = @(Get-ReferencedContractAreas $applicationSourceAreas $moduleName)
+    $contractProjectAreas = @(Get-BoundaryMappingValues $boundary 'contractProjects' @()) +
+        @($sourceDirectories | Where-Object { $_ -match '/Domain\.Contracts$' })
+    $contractDependencies = @($outgoing | ForEach-Object owner | Sort-Object { Get-LlmWikiOrdinalSortKey $_ } -Unique)
     $hostConsumers = @(Get-HostConsumers $moduleName $contractAreas ([string]$module.project))
     $publicContractFiles = @(@(
-        foreach ($area in $contractAreas) {
-            $contractArea = Resolve-AbstractionAreaPath ([string]$area)
-            Get-SourceFilesUnder $contractArea | Where-Object {
-                $_.content -match '\bpublic\s+(?:(?:sealed|abstract|closed|partial|readonly|static)\s+)*(?:interface|record|class|struct|enum|union)\b'
-            }
-        }
-        foreach ($contractProjectArea in $contractProjectAreas) {
-            Get-SourceFilesUnder ([string]$contractProjectArea) | Where-Object {
-                $_.content -match '\bpublic\s+(?:(?:sealed|abstract|closed|partial|readonly|static)\s+)*(?:interface|record|class|struct|enum|union)\b'
-            }
-        }
-    ) | Sort-Object { Get-LlmWikiOrdinalSortKey $_.path } -Unique)
+        foreach ($area in $contractAreas) { Get-SourceFilesUnder (Resolve-AbstractionAreaPath $area) }
+        foreach ($area in $contractProjectAreas) { Get-SourceFilesUnder $area }
+    ) | Where-Object { $_.content -cmatch $publicTypePattern } | Sort-Object { Get-LlmWikiOrdinalSortKey $_.path } -Unique)
     $publicContractTypes = @(
         foreach ($contractFile in $publicContractFiles) {
-            $content = $contractFile.content
-            foreach ($match in [regex]::Matches($content, '\bpublic\s+(?:(?:sealed|abstract|closed|partial|readonly|static)\s+)*(?<kind>interface|record(?:\s+(?:class|struct))?|class|struct|enum|union)\s+(?<name>[A-Za-z_][A-Za-z0-9_]*)')) {
+            $content = [regex]::Replace($contractFile.content, '(?s)/\*.*?\*/|//[^\r\n]*', '')
+            $entityNames = @(
+                foreach ($import in [regex]::Matches($content, '\busing\s+(?:global::)?(?<ns>FoodDiary\.Modules\.\w+\.Domain\.Entities(?:\.\w+)*)\s*;')) {
+                    $entitiesByNamespace[$import.Groups['ns'].Value]
+                }
+            )
+            $declarations = [regex]::Matches($content, $publicTypePattern)
+            for ($i = 0; $i -lt $declarations.Count; $i++) {
+                $match = $declarations[$i]
+                $end = if ($i + 1 -lt $declarations.Count) { $declarations[$i + 1].Index } else { $content.Length }
+                $scope = $content.Substring($match.Index + $match.Length, $end - $match.Index - $match.Length)
+                $references = @(
+                    foreach ($name in $entityNames) {
+                        if ($name -and $scope -cmatch "\b$name\b") { $name }
+                    }
+                    foreach ($entity in [regex]::Matches($scope, '\bFoodDiary\.(?:Modules\.\w+\.)?Domain\.Entities\.[\w.]+')) {
+                        $entity.Value
+                    }
+                )
                 [pscustomobject]@{
                     kind = $match.Groups['kind'].Value
                     name = $match.Groups['name'].Value
                     repositoryShaped = $match.Groups['name'].Value -match 'Repository|Store'
                     projectionShaped = $match.Groups['name'].Value -match '(?:Dto|Model|ReadModel|Projection|Response|Request)$'
-                    domainEntityReference = $content -match '\bFoodDiary\.Domain\.Entities\.' -or $content -match '\bResult<User>\b'
+                    domainEntityReference = $references.Count -gt 0
+                    entities = @($references | Sort-Object -Unique)
+                    path = $contractFile.path
                 }
             }
         }
     )
-    $tests = @(
-        $allTestFiles |
-            Where-Object {
-                $_ -match "/$([regex]::Escape($moduleName))(/|[^/]*Tests?\.cs$)"
-            } |
-            Sort-Object { Get-LlmWikiOrdinalSortKey $_ } |
-            Select-Object -First 30
+    # Interleave the available test layers before applying the page budget.
+    $layerCounts = @{}
+    $modulePattern = "/$([regex]::Escape($moduleName))(/|[^/]*Tests?\.cs$)"
+    $matchedTests = @(
+        foreach ($path in $allTestFiles) {
+            if ($path -match '^Modules/([^/]+)/tests/') {
+                if ($Matches[1] -ne $moduleName) { continue }
+            } elseif ($path -notmatch $modulePattern) { continue }
+            $layer = Get-TestLayer $path
+            $layerCounts[$layer]++
+            [pscustomobject]@{ path = $path; layer = $layer; rank = $layerCounts[$layer] }
+        }
     )
+    $tests = @($matchedTests | Sort-Object rank, { Get-LlmWikiOrdinalSortKey $_.path } | Select-Object -First 30)
 
     $lines = New-FrontMatter "generated.module.$slug" @(
         $generatorPath
@@ -458,6 +518,16 @@ foreach ($module in @($allModules | Sort-Object { Get-LlmWikiOrdinalSortKey $_.n
     $lines.Add("- Host/adapter consumers: $(if ($hostConsumers.Count) { $hostConsumers -join ', ' } else { 'none observed' })")
     $lines.Add('- Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.')
     $lines.Add('')
+    if ($outgoing.Count -or $incoming.Count) {
+        $lines.Add('## Application Contract Imports')
+        $lines.Add('')
+        $lines.Add('| Consumer | Contract surface | Example import |')
+        $lines.Add('| --- | --- | --- |')
+        foreach ($edge in $outgoing + $incoming) {
+            $lines.Add(('| {0} | `{1}` | `{2}:{3}` |' -f $edge.consumer, $edge.surface, $edge.path, $edge.line))
+        }
+        $lines.Add('')
+    }
     $lines.Add('## Source Areas')
     $lines.Add('')
     if ($sourceDirectories.Count -eq 0) {
@@ -502,6 +572,9 @@ foreach ($module in @($allModules | Sort-Object { Get-LlmWikiOrdinalSortKey $_.n
     $lines.Add("- Enums: $(@($publicContractTypes | Where-Object kind -eq 'enum').Count)")
     $lines.Add("- Exported repository-shaped contracts: $(@($publicContractTypes | Where-Object repositoryShaped).Count)")
     $lines.Add("- Contracts referencing domain entities: $(@($publicContractTypes | Where-Object domainEntityReference).Count)")
+    foreach ($contractType in $publicContractTypes | Where-Object domainEntityReference) {
+        $lines.Add(('- `{0}` references `{1}` in `{2}`' -f $contractType.name, ($contractType.entities -join '`, `'), $contractType.path))
+    }
     if ($publicContractTypes.Count -eq 0) {
         $lines.Add('- No public declaration was found in the mapped abstraction areas.')
     } else {
@@ -540,12 +613,12 @@ foreach ($module in @($allModules | Sort-Object { Get-LlmWikiOrdinalSortKey $_.n
     $lines.Add('')
     $lines.Add('Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.')
     $lines.Add('')
+    $lines.Add("Showing $($tests.Count) of $($matchedTests.Count) matching test files across $($layerCounts.Count) layers.")
     if ($tests.Count -eq 0) {
         $lines.Add('No test file with an exact module path/name match was found.')
     } else {
         foreach ($test in $tests) {
-            $testKind = if ($test -match 'ArchitectureTests') { 'architecture-boundary' } elseif ($test -match 'IntegrationTests') { 'integration' } elseif ($test -match 'Presentation') { 'presentation' } else { 'behavioral-or-text-match' }
-            $lines.Add(('- [{0}] `{1}`' -f $testKind, $test))
+            $lines.Add(('- [{0}] `{1}`' -f $test.layer, $test.path))
         }
     }
     $lines.Add('')
@@ -555,12 +628,12 @@ foreach ($module in @($allModules | Sort-Object { Get-LlmWikiOrdinalSortKey $_.n
     $lines.Add('verify behavior in source code, tests, and API contract snapshots before')
     $lines.Add('changing the module.')
 
-    $generatedFiles[$relativeOutputPath] = ($lines -join [Environment]::NewLine) + [Environment]::NewLine
+    $generatedFiles[$relativeOutputPath] = ($lines -join "`n") + "`n"
     $indexLines.Add("| [$moduleName]($slug.md) | $($boundary.role) | $($dependencies.Count) | $($contractDependencies.Count) | $($consumers.Count) | $($hostConsumers.Count) | $($boundary.enforcement) |")
 }
 
 $indexRelativePath = '.llm-wiki/generated/modules/index.md'
-$generatedFiles[$indexRelativePath] = ($indexLines -join [Environment]::NewLine) + [Environment]::NewLine
+$generatedFiles[$indexRelativePath] = ($indexLines -join "`n") + "`n"
 
 if ($Check) {
     $errors = [System.Collections.Generic.List[string]]::new()
@@ -604,10 +677,9 @@ if ($Check) {
 if (-not (Test-Path -LiteralPath $outputRoot)) {
     New-Item -ItemType Directory -Path $outputRoot | Out-Null
 }
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
 foreach ($entry in $generatedFiles.GetEnumerator()) {
     $absolutePath = Join-Path $repositoryRoot $entry.Key
-    [System.IO.File]::WriteAllText($absolutePath, $entry.Value, $utf8WithoutBom)
+    Write-LlmWikiTextFileAtomically -Path $absolutePath -Content $entry.Value
 }
 
 Get-ChildItem -LiteralPath $outputRoot -File -Filter '*.md' |

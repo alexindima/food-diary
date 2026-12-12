@@ -87,8 +87,8 @@ function Get-SymbolSourceFiles {
     foreach ($path in $paths) {
         $fullPath = [IO.Path]::Combine($repositoryRoot, $path)
         if (-not [IO.File]::Exists($fullPath) -or
-            $fullPath -match '[\\/](tests|node_modules|obj|bin|\.artifacts|TestResults|Migrations)[\\/]' -or
-            $fullPath -match '[\\/]\.llm-wiki[\\/]tools[\\/]') { continue }
+            $path -match '(^|/)(tests|node_modules|obj|bin|\.artifacts|TestResults|Migrations)/' -or
+            $path -match '(^|/)\.llm-wiki/tools/') { continue }
         $file = [IO.FileInfo]::new($fullPath)
         if ($file.Name -match '\.(Designer|g)\.cs$' -or $file.Name -match 'ModelSnapshot\.cs$') { continue }
         $files.Add($file)
@@ -143,7 +143,7 @@ foreach ($sourceFile in $sourceFiles) {
     foreach ($match in [regex]::Matches($content, $typePattern)) {
         $kind = $match.Groups['kind'].Value
         $name = $match.Groups['name'].Value
-        $line = ($content.Substring(0, $match.Index) -split "`n").Count
+        $line = ($content.Substring(0, $match.Groups['name'].Index) -split "`n").Count
         $symbols.Add([pscustomobject][ordered]@{
             name = $name
             kind = $kind
@@ -268,7 +268,6 @@ if (Test-LlmWikiTextEquivalent -ActualPath $outputPath -ExpectedText $expectedCo
     Write-Host 'C# symbol index unchanged; preserved byte-identical output.'
     return
 }
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText($outputPath, $expectedContent, $utf8WithoutBom)
+Write-LlmWikiTextFileAtomically -Path $outputPath -Content $expectedContent
 Write-SymbolCache $expectedContent $inputFingerprint
 Write-Host "Generated $(ConvertTo-RepositoryPath $outputPath)."

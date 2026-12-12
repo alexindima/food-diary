@@ -5,7 +5,25 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { collectGraphInputs } from './code-graph-inputs.mjs';
+import { collectGraphInputs, frontendResourceKind, frontendResourceTerms } from './code-graph-inputs.mjs';
+
+test('frontend context only includes client assets and bounds selectors and translation keys', () => {
+  const client = 'FoodDiary.Web.Client/';
+  assert.equal(frontendResourceKind(client + 'src/card.component.scss'), 'scss');
+  assert.equal(frontendResourceKind(client + 'e2e/support/openapi-fixtures.d.mts'), 'typescript');
+  for (const locale of ['en', 'ru']) {
+    assert.equal(frontendResourceKind(client + 'assets/i18n/' + locale + '/app.json'), 'localization');
+    assert.equal(frontendResourceKind(client + 'assets/i18n/' + locale + '.json'), null);
+  }
+  for (const other of ['external/app.scss', 'scripts/tools.mts', client + 'assets/i18n/other/core.json', client + 'assets/app.json']) {
+    assert.equal(frontendResourceKind(other), null);
+  }
+  assert.equal(frontendResourceTerms('scss', '.meal-card { .meal-card { color: red; } }'), 'meal-card');
+  assert.equal(frontendResourceTerms('localization', '{"MEALS":{"ADD_MEAL":"Добавить"}}'), 'MEALS ADD_MEAL');
+  const keys = Array.from({ length: 5000 }, (_, i) => 'key' + i);
+  assert.equal(frontendResourceTerms('scss', keys.map(key => '.' + key).join(' ')).split(' ').length, 256);
+  assert.equal(frontendResourceTerms('localization', JSON.stringify(Object.fromEntries(keys.map(key => [key, 1])))).split(' ').length, 4096);
+});
 
 const hash = text => createHash('sha256').update(text).digest('hex');
 const missing = () => Object.assign(new Error('missing'), { code: 'ENOENT' });

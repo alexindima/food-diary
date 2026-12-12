@@ -3,8 +3,8 @@ id: system.frontend-contract-index
 title: Frontend contract index
 kind: system
 status: current
-generated_by: .llm-wiki/tools/Build-LlmWikiFrontendContractIndex.ps1
 sources:
+  - .llm-wiki/tools/Find-LlmWikiFrontendContract.ps1
   - .llm-wiki/generated/frontend-contract-index.json
   - .llm-wiki/tools/Build-LlmWikiFrontendContractIndex.ps1
   - .llm-wiki/wiki.ps1

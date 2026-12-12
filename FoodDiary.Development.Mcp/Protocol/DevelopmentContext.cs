@@ -21,10 +21,14 @@ public sealed record DevelopmentContext(
     string ContextRetrievalSource = "sqlite",
     string? ContextFallbackReason = null,
     DevelopmentFlowScope? FlowScope = null,
-    IReadOnlyList<string>? PlanningScopePaths = null) {
+    IReadOnlyList<string>? PlanningScopePaths = null,
+    bool NavigationOnly = false,
+    ModuleContractScope? ModuleContracts = null) {
     public IReadOnlyList<string> SuggestedStartingPaths => ExpandedScopePaths.Take(3).ToArray();
     public IReadOnlyList<string> AdditionalCandidatePaths => ExpandedScopePaths.Skip(3).ToArray();
-    public string ScopeInterpretation => "Read suggested starting paths first and verify the edit scope in source. The planning scope lists the paths used by the brief and test planner. An unscoped Git range gets its paths from the committed diff.";
+    public string ScopeInterpretation => NavigationOnly
+        ? "Read suggested starting paths and follow contract links in source. Request a plan with the confirmed path."
+        : "Read suggested starting paths first and verify the edit scope in source. The planning scope lists the paths used by the brief and test planner. An unscoped Git range gets its paths from the committed diff.";
 
     public string RetrievalAssessment => ContextRetrievalSource is "git-range" ? "git-range" : SqlContextSearch switch {
         not { Ready: true, Fresh: true, Candidates.Count: > 0 } => "unavailable",
@@ -66,7 +70,9 @@ public sealed record DevelopmentContext(
         TestPlan = TestPlan?.ToCompactTestPlan(includeRawOutput: includeRawOutput),
         ExpandedScopePaths = ExpandedScopePaths.Take(20).ToArray(),
         PlanningScopePaths = PlanningScopePaths?.Take(20).ToArray(),
-        SqlContextSearch = SqlContextSearch?.ToCompact(),
+        SqlContextSearch = NavigationOnly && SqlContextSearch is { } ranked
+            ? ranked.ToCompact() with { Candidates = ranked.Candidates.Take(3).ToArray() }
+            : SqlContextSearch?.ToCompact(),
         FlowScope = FlowScope is null ? null : FlowScope with {
             Paths = FlowScope.Paths.Take(20).ToArray(),
             Links = FlowScope.Links.Take(40).ToArray(),

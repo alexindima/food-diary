@@ -2,8 +2,9 @@
 id: system.sensitive-data-index
 kind: system
 status: current
-generated_by: .llm-wiki/tools/Build-LlmWikiSensitiveDataIndex.ps1
 sources:
+  - .llm-wiki/tools/Build-LlmWikiSensitiveDataIndex.ps1
+  - .llm-wiki/tools/Find-LlmWikiSensitiveData.ps1
   - .llm-wiki/generated/sensitive-data-index.json
   - docs/backend/PERSONAL_DATA_LIFECYCLE.md
   - docs/privacy/PRIVACY_RELEASE_CHECKLIST.md

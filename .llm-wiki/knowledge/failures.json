@@ -30,26 +30,28 @@
     },
     {
       "id": "git-commit-hook-wrapper-timeout",
-      "symptom": "The git commit command wrapper times out while pre-commit validation is still running.",
-      "cause": "The repository pre-commit hook runs formatting, linters, and tests and can outlive a short command timeout; the commit may already have completed.",
-      "fix": "Inspect git status and git log -1 before retrying. If the commit did not complete, inspect the newest file under .git/hook-logs, fix the reported failure, and rerun git commit with hooks enabled.",
+      "symptom": "The git commit command wrapper times out before reporting whether the commit completed.",
+      "cause": "A wrapper timeout leaves the Git result unknown. The current pre-commit hook checks staged whitespace with git diff --cached --check. Full verification runs in CI.",
+      "fix": "Inspect git status and git log -1 first. If the commit is missing, check the original output and run git diff --cached --check. Resolve any reported issues and retry git commit with hooks enabled.",
       "pathPatterns": [
         "^\\.git/hooks/",
-        "^\\.git/hook-logs/"
+        "^FoodDiary\\.Web\\.Client/\\.husky/pre-commit$"
       ],
       "verification": [
         "git status --short",
-        "git log -1 --oneline"
+        "git log -1 --oneline",
+        "git diff --cached --check"
       ]
     },
     {
       "id": "git-push-hook-wrapper-timeout",
-      "symptom": "The git push command wrapper times out while the pre-push test suites continue running.",
-      "cause": "The repository pre-push hook runs full frontend and backend verification and may exceed a short command timeout.",
-      "fix": "Inspect the remote branch state, git status, and git log -1 before retrying. If the push failed, inspect .git/hook-logs, resolve the failing suite, and rerun git push without bypassing hooks.",
+      "symptom": "The git push command wrapper times out before reporting whether the remote ref was updated.",
+      "cause": "The pre-push hook checks outgoing whitespace and uses PowerShell 7 for applicable Wiki page-contract and source-review checks in isolated checkouts. A short timeout can expire before Git reports the final result.",
+      "fix": "Compare the remote branch SHA with git status and git log -1 before retrying. If the push failed, inspect the hook output and any reported log under .artifacts/llm-wiki/process-batches/. Resolve the failure and rerun git push with hooks enabled. Track CI separately after publication.",
       "pathPatterns": [
         "^\\.git/hooks/",
-        "^\\.git/hook-logs/"
+        "^FoodDiary\\.Web\\.Client/\\.husky/pre-push$",
+        "^scripts/ci/Invoke-WikiPrePush\\.ps1$"
       ],
       "verification": [
         "git status --short",

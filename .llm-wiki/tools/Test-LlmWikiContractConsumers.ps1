@@ -61,6 +61,8 @@ try {
     Write-ScanFixture '.gitignore' ".artifacts/`n"
     Write-ScanFixture 'Modules/Probe/Application.Abstractions/IScanProbe.cs' "public interface IScanProbe {`n string Read();`n}"
     Write-ScanFixture 'Modules/Probe/Application/Consumer.cs' "public class Consumer(IScanProbe source) {`r`n public string Execute() => source.Read();`r`n}"
+    Write-ScanFixture 'Modules/Probe/Infrastructure/ModuleRegistration.cs' 'services.AddScoped<IScanProbe, ProbeReader>();'
+    Write-ScanFixture 'Modules/Meals/Application/Consumer.cs' "public class Consumer(IScanProbe source) {`n public string Execute() => source.Read();`n}"
     Write-ScanFixture 'Shared/Папка с пробелом/Reference.cs' "// case-insensitive reference`r// iscanprobe`rpublic class Reference {}"
     Write-ScanFixture 'Modules/Probe/Application.Tests/ConsumerTests.cs' "public class ConsumerTests(IScanProbe source) {`n public string Execute() => source.Read();`n}"
     Write-ScanFixture 'Shared/WholeWord.cs' 'public class WholeWord(IScanProbeSuffix source, BeforeIScanProbe other) {}'
@@ -74,11 +76,30 @@ try {
     foreach ($includeTests in @($false, $true)) {
         $scan = & $tool -Contract IScanProbe -IncludeTests:$includeTests -Format Json | ConvertFrom-Json
         if ($scan.declarationPath -cne 'Modules/Probe/Application.Abstractions/IScanProbe.cs') { throw 'Contract declaration selection changed.' }
-        $expectedPaths = @('Modules/Probe/Application/Consumer.cs', 'Shared/Папка с пробелом/Reference.cs')
+        $expectedPaths = @('Modules/Probe/Application/Consumer.cs', 'Modules/Probe/Infrastructure/ModuleRegistration.cs', 'Modules/Meals/Application/Consumer.cs', 'Shared/Папка с пробелом/Reference.cs')
         if ($includeTests) { $expectedPaths += 'Modules/Probe/Application.Tests/ConsumerTests.cs' }
         if (@(Compare-Object @($scan.consumers.path) $expectedPaths).Count -ne 0) { throw 'Contract scan lost newline/case/word/test/deleted-file semantics.' }
         $consumer = @($scan.consumers | Where-Object path -eq 'Modules/Probe/Application/Consumer.cs')[0]
         if ($consumer.methods.Count -ne 1 -or $consumer.methods[0] -cne 'Read' -or $consumer.returnedData[0] -cne 'string') { throw 'Captured contract method/return analysis changed.' }
+        if ($scan.owningModule -cne 'Probe' -or $scan.readiness.internalOwnerConsumers -ne 1 -or
+            $scan.readiness.externalModuleConsumers -ne 1 -or $scan.readiness.compositionRegistrations -ne 1 -or
+            $scan.readiness.productionConsumers -ne 4 -or $scan.readiness.businessConsumers -ne 2) {
+            throw 'Contract impact must separate owner calls, external calls, composition, tests and references.'
+        }
+        if (($scan.readiness.externalModules -join ',') -cne 'Meals' -or
+            $consumer.replacementContract -match 'user|profile' -or $consumer.line -ne 1) {
+            throw 'Cross-module evidence must identify actual external modules and source locations without unrelated user guidance.'
+        }
+    }
+    $missing = & $tool -Contract IUnknown -Format Json | ConvertFrom-Json
+    if ($missing.status -ne 'not-found' -or $missing.owningModule -or $missing.readiness.blockers.Count -eq 0) {
+        throw 'A missing declaration must not be assigned an owner or treated as ready.'
+    }
+    Write-ScanFixture 'Modules/Other/Contracts/IScanProbe.cs' 'public interface IScanProbe { }'
+    $ambiguous = & $tool -Contract IScanProbe -Format Json | ConvertFrom-Json
+    if ($ambiguous.status -ne 'ambiguous' -or $ambiguous.owningModule -or $ambiguous.declarationPaths.Count -ne 2 -or
+        $ambiguous.readiness.externalModuleConsumers -ne 0 -or $ambiguous.readiness.extractionSafeConsumers -ne 0) {
+        throw 'Duplicate declarations must expose candidates instead of assigning consumers to an arbitrary owner.'
     }
     Write-Host 'Contract consumer mixed-newline, case, whole-word, Unicode path, tests and deleted-file regressions passed.'
 } finally {

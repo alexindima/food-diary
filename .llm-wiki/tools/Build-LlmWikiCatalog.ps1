@@ -57,12 +57,12 @@ function Join-RouteTemplate {
 }
 
 $projectFiles = @(
-    $sourceInventory | Where-Object { $_ -like '*.csproj' } |
-        ForEach-Object { [IO.FileInfo]::new((Join-Path $repositoryRoot $_)) } |
-        Where-Object {
-            $_.FullName -notmatch '[\\/](obj|bin|\.artifacts|TestResults)[\\/]' -and
-            $_.FullName -notmatch '[\\/]\.llm-wiki[\\/]tools[\\/]'
+    $sourceInventory | Where-Object {
+            $_ -like '*.csproj' -and
+            $_ -notmatch '(^|/)(obj|bin|\.artifacts|TestResults)/' -and
+            $_ -notmatch '(^|/)\.llm-wiki/tools/'
         } |
+        ForEach-Object { [IO.FileInfo]::new((Join-Path $repositoryRoot $_)) } |
         Sort-Object FullName
 )
 
@@ -219,10 +219,10 @@ foreach ($controllerFile in $controllerFiles) {
 }
 
 $agentGuides = @(
-    $sourceInventory | Where-Object { $_ -match '(^|/)AGENTS\.md$' } |
-        ForEach-Object { [IO.FileInfo]::new((Join-Path $repositoryRoot $_)) } |
-        Where-Object { $_.FullName -notmatch '[\\/](node_modules|obj|bin|\.artifacts)[\\/]' } |
-        ForEach-Object { ConvertTo-RepositoryPath $_.FullName } |
+    $sourceInventory | Where-Object {
+            $_ -match '(^|/)AGENTS\.md$' -and
+            $_ -notmatch '(^|/)(node_modules|obj|bin|\.artifacts)/'
+        } |
         Sort-Object { Get-LlmWikiOrdinalSortKey $_ }
 )
 $documentation = @(
@@ -300,7 +300,7 @@ $catalog = [ordered]@{
 }
 
 $json = $catalog | ConvertTo-Json -Depth 20
-$expectedContent = $json + [Environment]::NewLine
+$expectedContent = $json.Replace("`r`n", "`n") + "`n"
 
 if ($Check) {
     if (-not (Test-Path -LiteralPath $outputPath)) {
@@ -322,6 +322,5 @@ $outputDirectory = Split-Path -Parent $outputPath
 if (-not (Test-Path -LiteralPath $outputDirectory)) {
     New-Item -ItemType Directory -Path $outputDirectory | Out-Null
 }
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText($outputPath, $expectedContent, $utf8WithoutBom)
+Write-LlmWikiTextFileAtomically -Path $outputPath -Content $expectedContent
 Write-Host "Generated $(ConvertTo-RepositoryPath $outputPath)."

@@ -489,6 +489,29 @@ $replanJourney = & (Join-Path $PSScriptRoot 'Find-LlmWikiProductJourney.ps1') `
     -Format Json | ConvertFrom-Json
 Assert-Adaptive (@(Get-AdaptiveIds $replanJourney.journeys) -notcontains 'FD-BILLING') 'Journey matching treated replan as the billing alias plan.'
 
+$journeyExamples = [ordered]@{
+    'отменить подписку' = 'FD-BILLING'
+    'оплата Paddle' = 'FD-BILLING'
+    'регистрация пользователя' = 'FD-AUTH'
+    'распознавание еды по фото' = 'FD-AI-PHOTO'
+    'удалить приём пищи' = 'FD-MEAL'
+    'изменить ПРИЕМ ПИЩИ' = 'FD-MEAL'
+    'приглашение диетолога' = 'FD-DIET'
+    'изменить рецепт' = 'FD-CATALOG'
+    'отправить письмо' = 'FD-MAIL'
+    'привязать телеграм' = 'FD-TELEGRAM'
+    'meal plan' = 'FD-MEAL'
+    'paid plan' = 'FD-BILLING'
+}
+foreach ($example in $journeyExamples.GetEnumerator()) {
+    $selection = & (Join-Path $PSScriptRoot 'Find-LlmWikiProductJourney.ps1') -Query $example.Key -Format Json | ConvertFrom-Json
+    $ids = @(Get-AdaptiveIds $selection.journeys)
+    Assert-Adaptive ($ids.Count -eq 1 -and $ids[0] -eq $example.Value) "Unexpected product journey for '$($example.Key)': $ids."
+    if ($example.Key -eq 'meal plan' -and $ids.Count -eq 1) {
+        Assert-Adaptive ($selection.journeys[0].score -eq 20 -and $selection.journeys[0].matchedAliases.Count -eq 1) 'The meal alias received duplicate credit.'
+    }
+}
+
 $critical = & (Join-Path $PSScriptRoot 'Get-LlmWikiAdaptiveWorkflow.ps1') `
     -Objective 'Fix Google authentication token linking for an existing account.' `
     -ProposedPath 'FoodDiary.Presentation.Api/Features/Auth/AuthSessionController.cs' `

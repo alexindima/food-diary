@@ -1,9 +1,54 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
 import { resolve, sep } from 'node:path';
 import { refreshStandaloneIndexes, queryStandaloneIndex, queryStandaloneIndexSnapshot, querySecurityEvidence, readStandaloneIndexSource } from './code-graph-index-query.mjs';
+
+test('removing and restoring generated JSON invalidates all query and compiled records and fingerprints', () => {
+  const root = mkdtempSync(resolve(tmpdir(), 'wiki-removed-index-'));
+  const generated = resolve(root, '.llm-wiki/generated');
+  const database = new DatabaseSync(':memory:');
+  try {
+    // Exercise the writer without executing the CLI or touching a developer's graph.
+    const source = readFileSync(new URL('./code-graph.mjs', import.meta.url), 'utf8');
+    const writer = source.slice(source.indexOf('function refreshQueryLayer('), source.indexOf('\n}', source.indexOf('function refreshCompiledIndexes(')) + 2);
+    const hash = text => createHash('sha256').update(text).digest('hex');
+    const refresh = new Function('repositoryRoot', 'resolve', 'existsSync', 'readFileSync', 'refreshStandaloneIndexes',
+      'normalizedTextHash', 'sha256', 'queryDocumentSchemaVersion', 'compiledIndexSchemaVersion',
+      writer + '; return database => [refreshQueryLayer(database), refreshCompiledIndexes(database).refreshed];')(
+      root, resolve, existsSync, readFileSync, refreshStandaloneIndexes, hash, hash, 'test', 'test');
+    database.exec(`
+      CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+      CREATE TABLE query_documents(category,record_key,path,source_path,record_kind,source_ordinal,payload_json);
+      CREATE TABLE compiled_indexes(index_name TEXT PRIMARY KEY,source_path,content_hash,payload_json);
+      CREATE TABLE compiled_index_records(index_name,record_kind,record_key,path,source_ordinal,search_text,payload_json);
+    `);
+    mkdirSync(generated, { recursive: true });
+    const populate = () => {
+      writeFileSync(resolve(generated, 'frontend-contract-index.json'), '{"components":[{"class":"Card","path":"card.ts"}]}');
+      writeFileSync(resolve(generated, 'frontend-index.json'), '{"symbols":[{"name":"Card","path":"card.ts"}]}');
+      assert.deepEqual(refresh(database), [1, 1]);
+      assert.equal(database.prepare('SELECT COUNT(*) n FROM query_documents').get().n, 1);
+      assert.equal(database.prepare('SELECT COUNT(*) n FROM compiled_index_records').get().n, 1);
+    };
+    populate();
+    rmSync(resolve(generated, 'frontend-contract-index.json'));
+    rmSync(resolve(generated, 'frontend-index.json'));
+    assert.deepEqual(refresh(database), [1, 1]);
+    assert.deepEqual(refresh(database), [0, 0]);
+    for (const table of ['query_documents', 'compiled_indexes', 'compiled_index_records', 'standalone_indexes']) {
+      assert.equal(database.prepare(`SELECT COUNT(*) n FROM ${table}`).get().n, 0, table);
+    }
+    assert.equal(database.prepare("SELECT COUNT(*) n FROM metadata WHERE key LIKE 'query_source:%'").get().n, 0);
+    populate();
+  } finally {
+    database.close();
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 test('standalone SQLite indexes preserve counts, order, nested sections and literal Unicode queries', () => {
   const parent = resolve(import.meta.dirname, '../../.artifacts/llm-wiki/index-query-fixtures');

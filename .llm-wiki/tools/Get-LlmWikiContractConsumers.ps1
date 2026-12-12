@@ -49,8 +49,20 @@ $searchMatches = @(
     }
 )
 
-$declaration = @($searchMatches | Where-Object { $_ -match "\b(interface|class|record)\s+$escapedContract\b" } | Select-Object -First 1)
-$declarationPath = if ($declaration) { ($declaration -split ':', 3)[0].Replace('\', '/') } else { $null }
+$testPathPattern = '(^|/)tests?/|\.Tests?/'
+$referenceLines = @{}
+$declarations = [ordered]@{}
+foreach ($entry in $searchMatches) {
+    $path, $lineNumber, $sourceLine = $entry -split ':', 3
+    if (-not $referenceLines.ContainsKey($path)) { $referenceLines[$path] = [int]$lineNumber }
+    if ($path -notmatch $testPathPattern -and $sourceLine -notmatch '^\s*(?://|/\*|\*)' -and
+        $sourceLine -cmatch "\b(?:interface|class|record(?:\s+(?:class|struct))?|struct|enum)\s+$escapedContract\b") {
+        $declarations[$path] = [int]$lineNumber
+    }
+}
+$declarationPaths = @($declarations.Keys)
+$status = if ($declarationPaths.Count -eq 0) { 'not-found' } elseif ($declarationPaths.Count -gt 1) { 'ambiguous' } else { 'resolved' }
+$declarationPath = if ($status -eq 'resolved') { $declarationPaths[0] } else { $null }
 $owningAssembly = 'not-found'
 if ($declarationPath) {
     $directory = [IO.Path]::GetDirectoryName((Join-Path $repositoryRoot $declarationPath))
@@ -82,15 +94,12 @@ function Get-ModuleName([string]$Path) {
     if ($Path -match '^([^/]+)/') { return $Matches[1] }
     return 'root'
 }
-function Get-Replacement([string]$Module, [string[]]$Methods) {
-    if ('UpdateUserAsync' -in $Methods) { return "$Module-specific user mutation capability (do not expose the User aggregate)" }
-    return "$Module-specific profile/read projection containing only consumed fields"
-}
-
-$consumerPaths = @($searchMatches | ForEach-Object { ($_ -split ':', 3)[0].Replace('\', '/') } | Where-Object {
-    $_ -ne $declarationPath -and ($IncludeTests -or $_ -notmatch '(^|/)tests?/|\.Tests?/')
+$owningModule = if ($declarationPath) { Get-ModuleName $declarationPath } else { $null }
+$userContract = $owningModule -eq 'Users' -and $Contract -in @('IUserContextService', 'IUserProfileReadService')
+$consumerPaths = @($referenceLines.Keys | Where-Object {
+    $_ -notin $declarationPaths -and ($IncludeTests -or $_ -notmatch $testPathPattern)
 } | Sort-Object -Unique)
-$consumers = foreach ($path in $consumerPaths) {
+$consumers = @(foreach ($path in $consumerPaths) {
     $text = $matchingSourceText[$path]
     $variableNames = @([regex]::Matches($text, "\b$escapedContract\s+(?<name>[A-Za-z_]\w*)") | ForEach-Object { $_.Groups['name'].Value } | Sort-Object -Unique)
     $methods = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -102,44 +111,62 @@ $consumers = foreach ($path in $consumerPaths) {
     $methodList = @($methods | Sort-Object)
     $returnedData = @($methodDefinitions | Where-Object name -in $methodList | ForEach-Object returns | Sort-Object -Unique)
     $module = Get-ModuleName $path
-    $usesAggregate = $returnedData -match '(^|[<, ])User([>, ]|$)' -or $text -match '\bResult<User>\b'
-    $mutation = 'UpdateUserAsync' -in $methodList
-    $composition = $path -match 'DependencyInjection|Initializer|Program\.cs$'
+    $usesAggregate = $userContract -and @($returnedData -match '(^|[<, ])User([>, ]|$)').Count -gt 0
+    $mutation = $userContract -and 'UpdateUserAsync' -in $methodList
+    $composition = $path -match 'DependencyInjection|Initializer|(?:ModuleRegistration|Program)\.cs$'
+    $isTest = $path -match $testPathPattern
+    $replacement = if ($mutation) { "$module-specific user mutation capability (do not expose the User aggregate)" }
+        elseif ($usesAggregate) { "$module-specific profile/read projection containing only consumed fields" }
+        else { $null }
     [pscustomobject][ordered]@{
         consumer = $module
         path = $path
+        line = $referenceLines[$path]
+        isTest = $isTest
         methods = $methodList
         returnedData = $returnedData
         owningAssembly = $owningAssembly
-        access = if ($mutation) { 'mutation' } elseif ($usesAggregate) { 'aggregate-read' } else { 'narrow-read-or-access' }
-        extractionSafe = $abstractionOwned -and -not $usesAggregate -and -not $mutation
-        replacementContract = Get-Replacement $module $methodList
+        access = if ($mutation) { 'mutation' } elseif ($usesAggregate) { 'aggregate-read' } elseif ($userContract) { 'narrow-read-or-access' } else { 'unclassified' }
+        extractionSafe = $userContract -and $abstractionOwned -and -not $usesAggregate -and -not $mutation -and $methodList.Count -gt 0
+        replacementContract = $replacement
         compositionRegistration = $composition
     }
-}
+})
+$production = @($consumers | Where-Object { -not $_.isTest })
+$business = @($production | Where-Object { -not $_.compositionRegistration -and $_.methods.Count -gt 0 })
+$external = @($business | Where-Object { $owningModule -and $_.consumer -ne $owningModule -and $_.path -match '^(Modules/|FoodDiary\.Application[./])' })
 
 $result = [pscustomobject][ordered]@{
     schemaVersion = 1
     mode = $(if ($Fast) { 'sqlite-graph-prefilter' } else { 'repository-scan' })
     contract = $Contract
+    status = $status
+    owningModule = $owningModule
+    declarationPaths = $declarationPaths
     declarationPath = $declarationPath
+    declarationLine = if ($declarationPath) { $declarations[$declarationPath] } else { $null }
     owningAssembly = $owningAssembly
     methods = $methodDefinitions
     consumers = @($consumers)
     readiness = [pscustomobject][ordered]@{
-        productionConsumers = @($consumers).Count
-        businessConsumers = @($consumers | Where-Object { -not $_.compositionRegistration -and @($_.methods).Count -gt 0 }).Count
-        compositionRegistrations = @($consumers | Where-Object compositionRegistration).Count
-        internalOwnerConsumers = @($consumers | Where-Object { $_.consumer -eq 'Users' -and -not $_.compositionRegistration }).Count
-        externalModuleConsumers = @($consumers | Where-Object { $_.consumer -ne 'Users' -and -not $_.compositionRegistration -and @($_.methods).Count -gt 0 }).Count
-        emptyReferenceMatches = @($consumers | Where-Object { -not $_.compositionRegistration -and @($_.methods).Count -eq 0 }).Count
+        productionConsumers = $production.Count
+        businessConsumers = $business.Count
+        compositionRegistrations = @($production | Where-Object compositionRegistration).Count
+        internalOwnerConsumers = @($production | Where-Object { $owningModule -and $_.consumer -eq $owningModule -and -not $_.compositionRegistration }).Count
+        externalModuleConsumers = $external.Count
+        externalModules = @($external | ForEach-Object consumer | Sort-Object -Unique)
+        emptyReferenceMatches = @($production | Where-Object { -not $_.compositionRegistration -and $_.methods.Count -eq 0 }).Count
         abstractionOwned = $abstractionOwned
-        aggregateConsumers = @($consumers | Where-Object access -eq 'aggregate-read').Count
-        mutationConsumers = @($consumers | Where-Object access -eq 'mutation').Count
-        extractionSafeConsumers = @($consumers | Where-Object extractionSafe).Count
+        userAccessAnalysis = $userContract
+        aggregateConsumers = @($production | Where-Object access -eq 'aggregate-read').Count
+        mutationConsumers = @($production | Where-Object access -eq 'mutation').Count
+        extractionSafeConsumers = @($production | Where-Object extractionSafe).Count
         blockers = @(
-            if (-not $abstractionOwned) { "Contract is owned by implementation assembly $owningAssembly." }
-            if (@($consumers | Where-Object { $_.access -in @('aggregate-read', 'mutation') }).Count) { 'Consumers depend on the User aggregate or aggregate mutation.' }
+            if ($status -eq 'not-found') { 'No declaration found in the scanned sources.' }
+            elseif ($status -eq 'ambiguous') { 'Multiple declarations match. Inspect the candidate paths before attributing consumers.' }
+            elseif ($owningAssembly -eq 'not-found') { 'No owning project found for the declaration.' }
+            elseif (-not $abstractionOwned) { "Contract is owned by implementation assembly $owningAssembly." }
+            if (@($production | Where-Object { $_.access -in @('aggregate-read', 'mutation') }).Count) { 'Consumers depend on the User aggregate or aggregate mutation.' }
         )
     }
 }
@@ -147,12 +174,14 @@ $result = [pscustomobject][ordered]@{
 if ($Format -eq 'Json') { $result | ConvertTo-Json -Depth 8; exit 0 }
 Write-Host "Contract extraction readiness: $Contract"
 Write-Host "Discovery: $($result.mode)"
-Write-Host "Declaration: $declarationPath ($owningAssembly)"
+Write-Host "Declaration: $status ($owningAssembly)"
+foreach ($candidate in $declarationPaths) { Write-Host "  $candidate#L$($declarations[$candidate])" }
+if ($owningModule) { Write-Host "Owner $owningModule. External module calls found in $($result.readiness.externalModules -join ', ')." }
 Write-Host "Consumers: $($result.readiness.productionConsumers); business=$($result.readiness.businessConsumers); external=$($result.readiness.externalModuleConsumers); owner-internal=$($result.readiness.internalOwnerConsumers); composition=$($result.readiness.compositionRegistrations); empty=$($result.readiness.emptyReferenceMatches)"
-Write-Host "Extraction blockers: aggregate=$($result.readiness.aggregateConsumers); mutation=$($result.readiness.mutationConsumers); extraction-safe=$($result.readiness.extractionSafeConsumers)"
+if ($userContract) { Write-Host "Extraction blockers: aggregate=$($result.readiness.aggregateConsumers); mutation=$($result.readiness.mutationConsumers); extraction-safe=$($result.readiness.extractionSafeConsumers)" }
 foreach ($blocker in $result.readiness.blockers) { Write-Host "BLOCKER: $blocker" }
 foreach ($consumer in $result.consumers) {
     Write-Host "- $($consumer.consumer): $($consumer.methods -join ', ') -> $($consumer.returnedData -join ', ') [$($consumer.access)]"
-    Write-Host "  $($consumer.path)"
-    Write-Host "  Replace with: $($consumer.replacementContract)"
+    Write-Host "  $($consumer.path)#L$($consumer.line)"
+    if ($consumer.replacementContract) { Write-Host "  Replace with: $($consumer.replacementContract)" }
 }

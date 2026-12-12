@@ -411,6 +411,9 @@ $changedTypeNames = @($effectivePaths | Where-Object {
         for ($patternIndex = 0; $patternIndex -lt $patterns.Count; $patternIndex++) {
             $pattern = $patterns[$patternIndex]
             foreach ($match in [regex]::Matches($sourceText, $pattern)) {
+                # A mediator entrypoint shared by thousands of handlers cannot
+                # establish a consumer relationship without the declaring type.
+                if ($searchCSharpConsumers -and $patternIndex -gt 0 -and $match.Groups[1].Value -in @('Handle', 'HandleAsync')) { continue }
                 if ($match.Groups[1].Value.Length -ge 5) {
                     $name = $match.Groups[1].Value
                     if ($patternIndex -eq 0) { $null = $changedDeclaredTypeNames.Add($name) }
@@ -439,7 +442,11 @@ if ($changedTypeNames.Count -gt 0) {
     $testRoots.Add('Platform/tests')
     $testRoots.Add('Shared/tests')
     $testRoots.Add('Tooling/tests')
-    $testRoots.Add('FoodDiary.Web.Client/src')
+    # Cross-language checks come from the HTTP/consumer graph, not a textual
+    # occurrence of a C# method in an Angular spec.
+    if (@($effectivePaths | Where-Object { $_ -match '\.ts$' }).Count) {
+        $testRoots.Add('FoodDiary.Web.Client/src')
+    }
     foreach ($moduleTestRoot in $moduleTestRoots) { $testRoots.Add($moduleTestRoot) }
     if (@($effectivePaths | Where-Object { $_ -match '^Services/MailRelay/' }).Count -gt 0) { $testRoots.Add('Services/MailRelay/tests') }
     if (@($effectivePaths | Where-Object { $_ -match '^Services/MailInbox/' }).Count -gt 0) { $testRoots.Add('Services/MailInbox/tests') }

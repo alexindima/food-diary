@@ -141,8 +141,9 @@ foreach ($property in @($manifest.modules.PSObject.Properties)) {
     if ($explicitAreas.Count -eq 0) { continue }
     $contractProjectsProperty = $mapping.PSObject.Properties['contractProjects']
     $contractProjects = @(if ($null -ne $contractProjectsProperty) { $contractProjectsProperty.Value })
+    $domainContracts = @($mapping.domainProjects | Where-Object { [string]$_ -like 'Modules/*/Domain.Contracts' })
     $publicPaths = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-    foreach ($area in @($explicitAreas) + @($contractProjects)) {
+    foreach ($area in @($explicitAreas) + @($contractProjects) + $domainContracts) {
         if ([string]::IsNullOrWhiteSpace([string]$area)) { continue }
         foreach ($file in @(Get-ChildItem -LiteralPath (Join-Path $repositoryRoot $area) -Recurse -File -Filter '*.cs')) {
             if ($file.FullName -match '[\\/](?:obj|bin|\.artifacts)[\\/]') { continue }

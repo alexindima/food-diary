@@ -162,12 +162,11 @@ if ($Check) {
     Write-Host "Backend contract index is current: $contractCount contracts, $consumerEdgeCount consumer edges; scanner=$scannerMode."
     exit 0
 }
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)
 if (Test-LlmWikiTextEquivalent -ActualPath $outputPath -ExpectedText $jsonText) {
     Write-LlmWikiIndexCache $cachePath $outputPath $inputFingerprint
     Write-Host 'Backend contract index unchanged; preserved byte-identical output.'
     exit 0
 }
-[System.IO.File]::WriteAllText($outputPath, $jsonText, $utf8WithoutBom)
+Write-LlmWikiTextFileAtomically -Path $outputPath -Content $jsonText
 Write-LlmWikiIndexCache $cachePath $outputPath $inputFingerprint
 Write-Host 'Generated .llm-wiki/generated/backend-contract-index.json.'

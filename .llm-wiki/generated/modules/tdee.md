@@ -22,6 +22,17 @@ sources:
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
+## Application Contract Imports
+
+| Consumer | Contract surface | Example import |
+| --- | --- | --- |
+| Tdee | `BodyMetrics.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:11` |
+| Tdee | `Exercises.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:9` |
+| Tdee | `Meals.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:13` |
+| Tdee | `Users.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:4` |
+| Tdee | `Users.Domain.Contracts` | `Modules/Tdee/Application/Common/CalculationDesiredWeight.cs:1` |
+| Dashboard | `Tdee.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:16` |
+
 ## Source Areas
 
 - `Modules/Tdee/Application`
@@ -62,14 +73,14 @@ Source: `Modules/Tdee/Presentation/Controllers/TdeeController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-- [behavioral-or-text-match] `Modules/Tdee/tests/FoodDiary.Modules.Tdee.Application.Tests/CalculationWeightBoundaryTests.cs`
-- [behavioral-or-text-match] `Modules/Tdee/tests/FoodDiary.Modules.Tdee.Application.Tests/Support/ResultAssert.cs`
-- [behavioral-or-text-match] `Modules/Tdee/tests/FoodDiary.Modules.Tdee.Application.Tests/TdeeCalculatorTests.cs`
-- [behavioral-or-text-match] `Modules/Tdee/tests/FoodDiary.Modules.Tdee.Application.Tests/TdeeFeatureTests.cs`
-- [behavioral-or-text-match] `Modules/Tdee/tests/FoodDiary.Modules.Tdee.Application.Tests/TdeeValidatorTests.cs`
+Showing 7 of 7 matching test files across 3 layers.
+- [application] `Modules/Tdee/tests/FoodDiary.Modules.Tdee.Application.Tests/CalculationWeightBoundaryTests.cs`
 - [presentation] `Modules/Tdee/tests/FoodDiary.Modules.Tdee.Presentation.Tests/TdeeControllerTests.cs`
-- [presentation] `Modules/Tdee/tests/FoodDiary.Modules.Tdee.Presentation.Tests/TdeeHttpMappingsTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/TdeeModuleExtractionTests.cs`
+- [application] `Modules/Tdee/tests/FoodDiary.Modules.Tdee.Application.Tests/TdeeCalculatorTests.cs`
+- [presentation] `Modules/Tdee/tests/FoodDiary.Modules.Tdee.Presentation.Tests/TdeeHttpMappingsTests.cs`
+- [application] `Modules/Tdee/tests/FoodDiary.Modules.Tdee.Application.Tests/TdeeFeatureTests.cs`
+- [application] `Modules/Tdee/tests/FoodDiary.Modules.Tdee.Application.Tests/TdeeValidatorTests.cs`
 
 ## Working Rule
 
