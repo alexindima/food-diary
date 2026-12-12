@@ -287,6 +287,11 @@ public sealed class WikiQueryService(
         List<string> testArguments = needsRunnableChecks
             ? ["-Format", "Json", "-Objective", intent]
             : ["-Format", "Json", "-Fast", "-Objective", intent];
+        // The SQLite reader already checked the full worktree. We check it again after both planners finish.
+        if (!needsRunnableChecks && useSqlContext && !string.IsNullOrWhiteSpace(fullSnapshot.Fingerprint) &&
+            string.Equals(sqlContext!.ChangeSetFingerprint, fullSnapshot.Fingerprint, StringComparison.Ordinal)) {
+            testArguments.Add("-SkipRefresh");
+        }
         bool baselineAvailable = AddRevisionRange(
             testArguments,
             snapshot,

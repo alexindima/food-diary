@@ -39,7 +39,7 @@ switch ($Command) {
     }
     'test-plan' {
         if ([bool]$arguments.Fast) {
-            $fastArguments = Select-McpArguments $arguments @('ChangedPath', 'ProposedPath', 'Limit', 'Format')
+            $fastArguments = Select-McpArguments $arguments @('ChangedPath', 'ProposedPath', 'Limit', 'Format', 'SkipRefresh')
             & (Join-Path $PSScriptRoot 'Get-LlmWikiGraphTestPlan.ps1') @fastArguments
         } else {
             Rename-McpArgument $arguments 'Objective' 'Intent'

@@ -432,6 +432,31 @@ public sealed partial class WikiQueryServiceTests {
             CancellationToken.None);
     }
 
+    [Theory]
+    [InlineData("snapshot-hash", null, true)]
+    [InlineData("other-snapshot", null, false)]
+    [InlineData("snapshot-hash", "Modules/Users/Application/PrimaryHandler.cs", false)]
+    public async Task GetDevelopmentContextAsync_OnlyReusesMatchingGraphForFastPlans(
+        string fingerprint, string? plannedPath, bool shouldReuse) {
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        WikiContextSearchResult result = CreateSqlContext(ready: true, fresh: true) with {
+            ChangeSetFingerprint = fingerprint,
+        };
+        search.SearchAsync(
+            Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>()).Returns(result);
+        WikiQueryService service = new(_executor, _snapshots, contextSearch: search);
+
+        await service.GetDevelopmentContextAsync("Protect telemetry", "privacy", plannedPath, CancellationToken.None);
+
+        await _executor.Received(1).ExecuteAsync(
+            "test-plan",
+            Arg.Is<IReadOnlyList<string>>(args =>
+                args.Contains("-Fast", StringComparer.Ordinal) == (plannedPath == null) &&
+                args.Contains("-SkipRefresh", StringComparer.Ordinal) == shouldReuse),
+            CancellationToken.None);
+    }
+
     [Fact]
     public async Task GetDevelopmentContextAsync_RejectsSqlResultWhenAnyWorktreePathChanges() {
         IWikiContextSearch contextSearch = Substitute.For<IWikiContextSearch>();

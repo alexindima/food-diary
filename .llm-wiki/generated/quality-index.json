@@ -104,11 +104,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-      "nonBlankLines": 660,
-      "decisionPoints": 159,
+      "nonBlankLines": 665,
+      "decisionPoints": 163,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 251.7
+      "structuralRiskScore": 257.8
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/auth.service.ts",
@@ -2874,11 +2874,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Program.cs",
-      "nonBlankLines": 132,
+      "nonBlankLines": 133,
       "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 14.64
+      "structuralRiskScore": 14.66
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/BackendWriteGuarantees.cs",
@@ -3218,11 +3218,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-      "nonBlankLines": 660,
-      "decisionPoints": 159,
+      "nonBlankLines": 665,
+      "decisionPoints": 163,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 251.7
+      "structuralRiskScore": 257.8
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiRuntimeMetrics.cs",

@@ -154510,7 +154510,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/WikiQueryServiceTests.cs",
       "isTest": true,
-      "referenceCount": 28
+      "referenceCount": 30
     },
     {
       "contract": "IWikiContextSearch",

@@ -250,12 +250,14 @@ The MCP command bridge sends compact `brief` and `test-plan` requests directly
 to their implementation scripts while keeping the public `wiki.ps1`
 facade as the fallback for every other command. It strips facade-only arguments
 before splatting, so direct execution preserves the same contract without paying
-for repeated facade initialization. In `get_development_context`, an exact file
-or a directory request for tests uses the ordinary planner for runnable checks.
-Unscoped discovery and directory exploration use fast planning. The 12-case
-development-context gate
-caps cold p95 at 20 seconds and warm p95 at 10 seconds; it continues to require
-complete bundles, focused checks, bounded scope, and explainable SQL ranking.
+for repeated facade initialization. In `get_development_context`, an explicit file
+path or a directory request for tests uses the ordinary planner for runnable checks.
+Unscoped discovery and directory exploration use fast planning. The fast planner
+can reuse a fresh SQLite graph when its fingerprint matches the full worktree.
+The service checks that fingerprint again after both planners complete.
+The 12-case development-context gate caps cold p95 at 20 seconds and warm p95
+at 10 seconds. It requires complete bundles, focused checks, bounded scope,
+and explainable SQL ranking.
 
 Facade command routing is guarded structurally: the command-catalog regression
 parses `wiki.ps1`, requires every `ValidateSet` command to have exactly one

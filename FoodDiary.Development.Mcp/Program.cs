@@ -41,7 +41,8 @@ if (args.Length == 2 && string.Equals(
         evaluationSnapshots,
         evaluationCache,
         evaluationSearch,
-        evaluationTelemetry);
+        evaluationTelemetry,
+        RepositoryRootResolver.Resolve());
     await DevelopmentContextEvaluationRunner.RunAsync(
         evaluationQueries,
         args[1],

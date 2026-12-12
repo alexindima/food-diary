@@ -173,19 +173,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "3e4d2987b8411c03bac72f1d72b3b024688994e9bdf978e70e560d85191ec657",
-          "reviewReason": "New messaging markers, command dependencies, role grant and integration evidence change the indexed declarations and consumer locations. The consumer queries and scope rules are unchanged."
+          "sha256": "d7b60d0521bfd866fe18a2dfa12e6b6e9b1b5b7d310e5ae638b8477ad296a27c",
+          "reviewReason": "The three graph reuse cases add two references in WikiQueryServiceTests. The changed consumer is still classified as a test. The Program.cs changes move DI coordinates one line and preserve the registrations."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "e63c3215f9fb18bfc29bbc05b921a8f367e095573a0d87c6fec62847ae101526",
-          "reviewReason": "New messaging markers, command dependencies, role grant and integration evidence change the indexed declarations and consumer locations. The consumer queries and scope rules are unchanged."
+          "sha256": "cf63649527799c8fa76b2e1a561d6162e6cb9bff6d3b8cd1badd0ce4b81f2149",
+          "reviewReason": "The three graph reuse cases add two references in WikiQueryServiceTests. The changed consumer is still classified as a test. The Program.cs changes move DI coordinates one line and preserve the registrations."
         }
       ],
-      "reason": "New messaging markers, command dependencies, role grant and integration evidence change the indexed declarations and consumer locations. The consumer queries and scope rules are unchanged.",
+      "reason": "The three graph reuse cases add two references in WikiQueryServiceTests. The changed consumer is still classified as a test. The Program.cs changes move DI coordinates one line and preserve the registrations.",
       "baseRef": "HEAD",
-      "gitHead": "2bb73ca51d384744e168c47d9d26a290d515b282",
-      "reviewedAtUtc": "2026-12-12T00:41:57.6947067Z"
+      "gitHead": "87f68eb3544c2a3d7badb2a4903383ec42a3fb4f",
+      "reviewedAtUtc": "2026-12-12T01:59:28.3927865Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -277,19 +277,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "e63c3215f9fb18bfc29bbc05b921a8f367e095573a0d87c6fec62847ae101526",
-          "reviewReason": "Reviewed changed file metrics and symbol positions for the new write policies, analyzer and test coverage. Scoring rules and the quality review workflow are unchanged."
+          "sha256": "cf63649527799c8fa76b2e1a561d6162e6cb9bff6d3b8cd1badd0ce4b81f2149",
+          "reviewReason": "Verified the two production entries against the structural formula. Program has one additional line. WikiQueryService adds the fingerprint guard and remains between the same two hotspots. Coverage meanings and the ranking algorithm are unchanged."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "a39c10f93dca430b295d057997c68d9c7dbdf99204857a5333917e82e346b082",
-          "reviewReason": "Reviewed changed file metrics and symbol positions for the new write policies, analyzer and test coverage. Scoring rules and the quality review workflow are unchanged."
+          "sha256": "44bce8add3993658ee84b8a8e39e7a4117f34dd3ea6ccf6fc33f333b7e7debf4",
+          "reviewReason": "Verified the two production entries against the structural formula. Program has one additional line. WikiQueryService adds the fingerprint guard and remains between the same two hotspots. Coverage meanings and the ranking algorithm are unchanged."
         }
       ],
-      "reason": "Reviewed changed file metrics and symbol positions for the new write policies, analyzer and test coverage. Scoring rules and the quality review workflow are unchanged.",
+      "reason": "Verified the two production entries against the structural formula. Program has one additional line. WikiQueryService adds the fingerprint guard and remains between the same two hotspots. Coverage meanings and the ranking algorithm are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "2bb73ca51d384744e168c47d9d26a290d515b282",
-      "reviewedAtUtc": "2026-12-12T00:41:59.4399528Z"
+      "gitHead": "87f68eb3544c2a3d7badb2a4903383ec42a3fb4f",
+      "reviewedAtUtc": "2026-12-12T01:59:30.5647108Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -344,14 +344,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "3b492d45e82e298ea64db7db0b3f85170b6cb9e71269b8700e162d478a4d6d02",
-          "reviewReason": "Only the source count and freshness hash changed when the new contract and MCP files were included. The host, worker and client inventory is unchanged."
+          "sha256": "1c71145cc9114985248390e0db94a4cbe4dfdddee421c384d377e1c33a3b81c3",
+          "reviewReason": "Checked the normalized source fingerprint for the MCP query service and entrypoint against the 5111 inputs of this revision. The resulting inventory of services, workers and integrations is unchanged."
         }
       ],
-      "reason": "Only the source count and freshness hash changed when the new contract and MCP files were included. The host, worker and client inventory is unchanged.",
+      "reason": "Checked the normalized source fingerprint for the MCP query service and entrypoint against the 5111 inputs of this revision. The resulting inventory of services, workers and integrations is unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "2bb73ca51d384744e168c47d9d26a290d515b282",
-      "reviewedAtUtc": "2026-12-12T00:42:00.8571729Z"
+      "gitHead": "87f68eb3544c2a3d7badb2a4903383ec42a3fb4f",
+      "reviewedAtUtc": "2026-12-12T01:59:31.2137329Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -464,8 +464,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "26daefd86f7d459b9f2b9ba9b6d4a55969f257225036dfb01496a40d4e12c391",
-          "reviewReason": "Verified the updated architecture report derives from the corrected contract and test index inputs. The review still requires checking source declarations and exceptions."
+          "sha256": "dc27eb84ccb18c50d0bb597740d36a544f181745f10f4e616465ff707f83f796",
+          "reviewReason": "Checked the cumulative index change from the Admin accounts update. AdminUsersFiltersDialogComponent is opened by type in admin-users.ts even though its selector is unreferenced. The optional statusLabel input and the additional review candidate do not change dependency rules or removal criteria."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
@@ -488,10 +488,10 @@
           "reviewReason": "Reviewed the regenerated graph and exact project matrix. The MCP presentation uses owner contracts for meals, hydration and privacy. The combined OAuth, Admin MCP and diary correction integration suite passed 37 tests."
         }
       ],
-      "reason": "Verified the updated architecture report derives from the corrected contract and test index inputs. The review still requires checking source declarations and exceptions.",
+      "reason": "Checked the cumulative index change from the Admin accounts update. AdminUsersFiltersDialogComponent is opened by type in admin-users.ts even though its selector is unreferenced. The optional statusLabel input and the additional review candidate do not change dependency rules or removal criteria.",
       "baseRef": "HEAD",
-      "gitHead": "81dc3b2304e329c7a8c941a80d90b3cc2fecc1d7",
-      "reviewedAtUtc": "2026-12-12T00:14:49.8338494Z"
+      "gitHead": "87f68eb3544c2a3d7badb2a4903383ec42a3fb4f",
+      "reviewedAtUtc": "2026-12-12T02:01:28.1487070Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1598,8 +1598,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "3b492d45e82e298ea64db7db0b3f85170b6cb9e71269b8700e162d478a4d6d02",
-          "reviewReason": "Compared runtime topology after adding the transaction contracts and trace reader. Only the input fingerprint and file count changed. Hosts, scheduled jobs, integration entries and the review procedure are unchanged."
+          "sha256": "1c71145cc9114985248390e0db94a4cbe4dfdddee421c384d377e1c33a3b81c3",
+          "reviewReason": "The Development MCP now passes the repository root during evaluation and avoids a redundant refresh on an exact worktree fingerprint match. The regenerated runtime topology differs only in the source fingerprint. Its registrations, workers, clients, and operational guidance remain unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1607,10 +1607,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Compared runtime topology after adding the transaction contracts and trace reader. Only the input fingerprint and file count changed. Hosts, scheduled jobs, integration entries and the review procedure are unchanged.",
+      "reason": "The Development MCP now passes the repository root during evaluation and avoids a redundant refresh on an exact worktree fingerprint match. The regenerated runtime topology differs only in the source fingerprint. Its registrations, workers, clients, and operational guidance remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "2bb73ca51d384744e168c47d9d26a290d515b282",
-      "reviewedAtUtc": "2026-12-12T00:39:23.123973Z"
+      "gitHead": "87f68eb3544c2a3d7badb2a4903383ec42a3fb4f",
+      "reviewedAtUtc": "2026-12-12T01:59:29.5002995Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1966,23 +1966,18 @@
     {
       "pageId": "workflow.query-context",
       "pagePath": ".llm-wiki/workflows/query-context.md",
-      "pageSha256": "95757085a38760dab54b2b38515b6bcb2b49b88eb90e53892b2c122ba1389317",
+      "pageSha256": "35dd31631a056b6efe4a62f7022a3b63aaf82a80bd8d529c15b3efd89f313ad7",
       "sources": [
         {
-          "path": ".llm-wiki/evals/context-search-probe-4.json",
-          "sha256": "779871c1be6c3cc5371f3040ab9302d7316f7f4939dfe7ef5ab182ccae2eed1e",
-          "reviewReason": "The diary date-pipe owner and selected calendar suites were renamed. The retrieval fixture points to the live implementation, the frontend contract runs its new spec, and formatting follows the CI command."
-        },
-        {
-          "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "21f1223f0631d51a6c23eb951b5e540501e333f988d35dbe7cd6cdfb977ff627",
-          "reviewReason": "Regenerated project inventory for the Admin MCP mail reader and the explicit patched cryptography references. The query route, ranking behavior, and source lookup contract still match this page."
+          "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
+          "sha256": "a97fc316762e6417397bbc3d74b7a2cdb332b14d1ef24d8d66a3dbdecbf11099",
+          "reviewReason": "The fast planner reuses the projection only after a fresh SQLite result matches the full worktree fingerprint. The final change check, flow limits, ordinary file planning and unavailable cases are preserved. Cases cover matching, mismatched and explicit file requests."
         }
       ],
-      "reason": "Reviewed final catalog after moving request construction to existing AdminHttpMappings; discovery paths update only, query/context workflow still accurately describes source-owned navigation.",
-      "baseRef": "1190879dfef5461c1d605a981a410129e32629cd",
-      "gitHead": "1190879dfef5461c1d605a981a410129e32629cd",
-      "reviewedAtUtc": "2026-12-10T00:05:24.9982266Z"
+      "reason": "The fast planner reuses the projection only after a fresh SQLite result matches the full worktree fingerprint. The final change check, flow limits, ordinary file planning and unavailable cases are preserved. Cases cover matching, mismatched and explicit file requests.",
+      "baseRef": "HEAD",
+      "gitHead": "87f68eb3544c2a3d7badb2a4903383ec42a3fb4f",
+      "reviewedAtUtc": "2026-12-12T01:59:25.8526799Z"
     },
     {
       "pageId": "workflow.review-diff",
