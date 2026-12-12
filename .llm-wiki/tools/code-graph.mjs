@@ -1147,6 +1147,8 @@ async function build(database, force = false, skipTypeScript = false) {
   }
   database.exec(`PRAGMA cache_size = -${writeCacheKiB}`);
   const startingChangeSet = changeSetSnapshot();
+  // A retry after rollback must include paths added or moved since the first inventory.
+  repositoryPathsCache = undefined;
   recordGraphPhase('sourceSnapshot', started);
   let phaseStarted = performance.now();
   const storedParserVersion = database.prepare("SELECT value FROM metadata WHERE key='parser_version'").get()?.value;
@@ -2482,6 +2484,8 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const trimmedQuery = query.trim();
   const requestsDeclaredSymbolIdentity = /^[A-Za-z_$][\w$]*$/.test(trimmedQuery) && /[a-z][A-Z]/.test(trimmedQuery);
   const normalizedSymbolQuery = trimmedQuery.toLowerCase();
+  const memberLookup = /^([A-Z][a-zA-Z0-9_]+)(?:\.|\s+)([A-Z][a-zA-Z0-9_]+)(?:\(\))?$/.exec(trimmedQuery);
+  const declaringType = memberLookup && /[a-z0-9][A-Z]/.test(memberLookup[1]) ? memberLookup[1] : null;
   const genericIntentCounts = new Map();
   const countGenericIntent = intentTerms => {
     if (!genericIntentCounts.has(intentTerms)) {
@@ -2790,6 +2794,11 @@ function searchContext(database, query, limit, filters = {}, batchState) {
         String(item.title).split('\n')[0].split(/\s+/).some(symbol => symbol.toLowerCase() === normalizedSymbolQuery)) {
       score = 900_000;
       reasons.push('exact declared symbol identity');
+    }
+    if (declaringType && item.recordType === 'code' && exactFileIdentity(path, declaringType)) {
+      const declared = String(item.title).split('\n')[0].split(/\s+/).includes(memberLookup[2]);
+      score = declared ? 850_000 : 800_000;
+      reasons.push(declared ? 'file and declared member' : 'file in member lookup');
     }
     if (exactFileIdentity(path, query)) {
       score = 1_000_000;

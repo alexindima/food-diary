@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Security.Cryptography;
 using System.Text.Json;
 using FoodDiary.Development.Mcp.ChangeSets;
 using FoodDiary.Development.Mcp.Protocol;
@@ -19,6 +20,8 @@ public sealed class WikiQueryService(
     // user queries or coupling a waiter's cancellation to the running command.
     private readonly SemaphoreSlim[] _queryGates =
         [.. Enumerable.Range(0, 64).Select(_ => new SemaphoreSlim(1, 1))];
+    private readonly SemaphoreSlim _refreshGate = new(1, 1);
+    private long _refreshGeneration;
 
     public Task<WikiCommandResult> GetTestPlanAsync(
         string? intent,
@@ -146,6 +149,7 @@ public sealed class WikiQueryService(
         string? explicitPath = initialRelevantPaths.FirstOrDefault();
         bool hasRevisionRange = !string.IsNullOrWhiteSpace(baseRevision) && !string.IsNullOrWhiteSpace(headRevision);
         var routingStopwatch = Stopwatch.StartNew();
+        long generation = Interlocked.Read(ref _refreshGeneration);
         ChangeSetSnapshot fullSnapshot = await snapshots
             .GetAsync(relevantPaths: null, cancellationToken);
         WikiContextSearchResult? sqlContext = hasRevisionRange || contextSearch is null
@@ -160,23 +164,28 @@ public sealed class WikiQueryService(
         bool refreshAttempted = false;
         bool refreshSucceeded = false;
         if (!hasRevisionRange && contextSearch is not null && ShouldRefreshSqlContext(sqlContext)) {
-            refreshAttempted = true;
+            // Each waiter reads its own query against a verified snapshot. Only the
+            // writer is shared, never the response or another caller's cancellation.
+            await _refreshGate.WaitAsync(cancellationToken);
             try {
-                _ = await executor.ExecuteAsync(
-                    "graph-build",
-                    ["-Format", "Json"],
-                    cancellationToken);
-                fullSnapshot = await snapshots
-                    .RefreshAsync(relevantPaths: null, cancellationToken);
-                sqlContext = await SearchSqlContextAsync(
-                    contextSearch,
-                    query,
-                    explicitPath,
-                    fullSnapshot.Fingerprint,
-                    cancellationToken);
-                refreshSucceeded = sqlContext is { Ready: true, Fresh: true };
+                if (generation != Interlocked.Read(ref _refreshGeneration)) {
+                    fullSnapshot = await snapshots.RefreshAsync(relevantPaths: null, cancellationToken);
+                    sqlContext = await SearchSqlContextAsync(
+                        contextSearch, query, explicitPath, fullSnapshot.Fingerprint, cancellationToken);
+                }
+                if (ShouldRefreshSqlContext(sqlContext)) {
+                    refreshAttempted = true;
+                    _ = await executor.ExecuteAsync("graph-build", ["-Format", "Json"], cancellationToken);
+                    Interlocked.Increment(ref _refreshGeneration);
+                    fullSnapshot = await snapshots.RefreshAsync(relevantPaths: null, cancellationToken);
+                    sqlContext = await SearchSqlContextAsync(
+                        contextSearch, query, explicitPath, fullSnapshot.Fingerprint, cancellationToken);
+                    refreshSucceeded = sqlContext is { Ready: true, Fresh: true };
+                }
             } catch (DevelopmentMcpException exception) {
                 refreshFailureReason = $"graph-refresh-{exception.ErrorCode}";
+            } finally {
+                _refreshGate.Release();
             }
         }
         bool useSqlContext = sqlContext is { Ready: true, Fresh: true, Candidates.Count: > 0 };
@@ -509,27 +518,59 @@ public sealed class WikiQueryService(
         ChangeSetSnapshot snapshot,
         CancellationToken cancellationToken) {
         cancellationToken.ThrowIfCancellationRequested();
-        if (_queryCache.TryGet(snapshot.Fingerprint, command, arguments, out WikiCommandResult? cached)) {
+        string? fingerprint = PlannerCacheFingerprint(command, snapshot.Fingerprint);
+        if (fingerprint is null) { return await executor.ExecuteAsync(command, arguments, cancellationToken); }
+        if (_queryCache.TryGet(fingerprint, command, arguments, out WikiCommandResult? cached)) {
             return cached!;
         }
 
-        string key = WikiQueryCache.CreateKey(snapshot.Fingerprint, command, arguments);
+        string key = WikiQueryCache.CreateKey(fingerprint, command, arguments);
         int gateIndex = Convert.ToByte(key[..2], 16) % _queryGates.Length;
         SemaphoreSlim gate = _queryGates[gateIndex];
         await gate.WaitAsync(cancellationToken);
         try {
-            if (_queryCache.TryGet(snapshot.Fingerprint, command, arguments, out cached, recordMetrics: false)) {
+            fingerprint = PlannerCacheFingerprint(command, snapshot.Fingerprint);
+            if (fingerprint is not null && _queryCache.TryGet(fingerprint, command, arguments, out cached, recordMetrics: false)) {
                 return cached!;
             }
             WikiCommandResult? result = await executor.ExecuteAsync(command, arguments, cancellationToken);
-            if (result is not null) {
-                _queryCache.Set(snapshot.Fingerprint, command, arguments, result);
+            if (result is not null && fingerprint is not null && !HasSatisfiedChecks(result) &&
+                string.Equals(fingerprint, PlannerCacheFingerprint(command, snapshot.Fingerprint), StringComparison.Ordinal)) {
+                _queryCache.Set(fingerprint, command, arguments, result);
             }
             return result!;
         } finally {
             gate.Release();
         }
     }
+
+    // These inputs can change outside a scoped edit, including when a different
+    // session refreshes the graph. Do not add them to the planned change paths.
+    private string? PlannerCacheFingerprint(string command, string snapshot) {
+        if (repositoryRoot is null || command is not ("brief" or "test-plan")) { return snapshot; }
+        try {
+            string Digest(string path) {
+                string absolute = Path.Combine(repositoryRoot, path);
+                return File.Exists(absolute) ? Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(absolute))) : "-";
+            }
+            return WikiQueryCache.CreateKey(snapshot, command, [
+                Digest(".llm-wiki/policies/change-policies.json"),
+                Digest(".llm-wiki/policies/query-indexes.json"),
+                Digest(".artifacts/llm-wiki/code-graph/code-graph.fingerprint"),
+            ]);
+        } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {
+            return null;
+        }
+    }
+
+    // Only the planner can validate a receipt and its evidence log on the next call.
+    private static bool HasSatisfiedChecks(WikiCommandResult result) =>
+        result.Command is "brief" or "test-plan" &&
+        result.StructuredOutput is { ValueKind: JsonValueKind.Object } output &&
+        output.TryGetProperty(result.Command is "brief" ? "focusedChecks" : "commands", out JsonElement checks) &&
+        checks.ValueKind == JsonValueKind.Array && checks.EnumerateArray().Any(check =>
+            check.ValueKind == JsonValueKind.Object && check.TryGetProperty("status", out JsonElement status) &&
+            status.ValueKind == JsonValueKind.String && status.ValueEquals("satisfied"));
 
     private static bool AddChangeSet(
         List<string> arguments,

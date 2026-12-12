@@ -88,6 +88,42 @@ public sealed partial class SqliteWikiContextSearchTests {
         Assert.Equal("[]", absent);
     }
 
+    [Theory]
+    [InlineData(1, "first")]
+    [InlineData(2, "first,repeat,second")]
+    [InlineData(3, "first,repeat,second,third")]
+    [InlineData(4, "first,repeat,second,third,tail")]
+    public async Task IdentityPools_KeepSourceOrderAndFillMissingSlots(int limit, string expectedKeys) {
+        // Only the identity table matches. The strongest hit has no source, the next
+        // two share a path, and the final tie is in reverse source order.
+        ExecuteBatchFixtureSql("""
+            DELETE FROM context_search;
+            DELETE FROM context_search_identity;
+            INSERT INTO context_search(rowid,record_type,record_key,path,source_path,category,title,body) VALUES
+                (1,'code','first','Area/A.cs','one','code','one','fixture'),
+                (2,'code','repeat','Area/A.cs','two','code','two','fixture'),
+                (3,'code','tail','Area/Z.cs','three','code','three','fixture'),
+                (4,'code','second','Area/B.cs','four','code','four','fixture'),
+                (5,'code','third','Area/C.cs','five','code','five','fixture');
+            INSERT INTO context_search_identity(rowid,path,title) VALUES
+                (1,'alias','star orchard star orchard'),
+                (2,'alias','star orchard star orchard'),
+                (3,'alias','star orchard'),
+                (4,'alias','star orchard'),
+                (5,'alias','star orchard'),
+                (6,'alias','star orchard star orchard star orchard star orchard');
+            CREATE TABLE context_search_features(context_rowid INTEGER PRIMARY KEY, path TEXT);
+            INSERT INTO context_search_features VALUES (1,NULL),(2,'Area/Other.cs'),(3,'Area/A.cs'),(6,'Area/Ghost.cs');
+            """);
+        await using SqliteConnection connection = new(new SqliteConnectionStringBuilder { DataSource = _databasePath, Pooling = false }.ToString());
+        await connection.OpenAsync();
+        string pool = await ReadCandidatePoolAsync(connection, limit, compact: true);
+        using var document = JsonDocument.Parse(pool);
+        string[] keys = [.. document.RootElement.EnumerateArray().Select(row => row.GetProperty("RecordKey").GetString()!)];
+        Assert.Equal(expectedKeys.Split(','), keys);
+        Assert.Equal(pool, await ReadCandidatePoolAsync(connection, limit, compact: false));
+    }
+
     [Fact]
     public async Task SearchAsync_CompactProjectionMatchesMinimalProjection() {
         var reader = new SqliteContextSearchReader(_fixtureRoot);

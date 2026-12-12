@@ -57,7 +57,7 @@ if ($cacheEligible) {
     $queryCacheEntry = Get-LlmWikiQueryCacheEntry -RepositoryRoot $repositoryRoot -Namespace 'task-brief' -Arguments $cacheArguments `
         -RelevantPath @($(if (@($ProposedPath).Count -gt 0) { $ProposedPath } else { $ChangedPath })) `
         -DependencyPath @(
-            '.llm-wiki/policies/change-policy.json'
+            '.llm-wiki/policies/change-policies.json'
             '.llm-wiki/policies/query-indexes.json'
             $compiledIndexDependencies
         )
@@ -805,7 +805,10 @@ $briefOutput = if ($Compact) {
 
 if ($Format -eq 'Json') {
     $briefJson = $briefOutput | ConvertTo-Json -Depth 9
-    if ($queryCacheEntry) { Write-LlmWikiQueryCache -Entry $queryCacheEntry -Content $briefJson }
+    # A focused check may rely on a receipt whose log changes outside the scoped diff.
+    if ($queryCacheEntry -and -not @($focusedChecks | Where-Object status -eq 'satisfied').Count) {
+        Write-LlmWikiQueryCache -Entry $queryCacheEntry -Content $briefJson
+    }
     Write-TaskBriefTiming 'assemble-and-serialize'
     Write-Output $briefJson
     exit 0

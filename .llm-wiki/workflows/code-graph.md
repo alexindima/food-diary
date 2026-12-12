@@ -137,6 +137,11 @@ counts, schema versions and literal substring query semantics remain unchanged.
 
 Every incremental build hashes dirty source paths even when size and modification time match cached metadata. Unchanged clean paths retain the metadata fast path. Repeated same-size edits to an already dirty file are covered in an isolated snapshot regression. `graph-build -BackendOnlyRefresh` prepares backend navigation without TypeScript prerequisites.
 
+If the worktree changes during a build, the retry enumerates Git paths again,
+including new files, documentation and project ownership inputs. Concurrent
+discovery calls on one MCP process wait for the active refresh and check the
+result against their own snapshot before requesting another build.
+
 Input discovery and source reads use at most eight asynchronous file operations
 per build. Each path is inspected once; candidates and counters are published in
 the original Git inventory order, regardless of completion order. The graph
@@ -408,7 +413,9 @@ corpora. Its on-demand 64 MiB page-cache target avoids repeated FTS cache churn
 and is released with the connection. Candidate ranking and case order are
 unchanged. Tests cover exact individual/batch parity, stale, missing and empty
 projections, concurrent writer consistency, next-batch freshness and cancellation
-cleanup. Interactive searches keep the existing per-request path.
+cleanup. Repeated requests within the same transaction reuse successful rows
+only when the exact query, limit and change type match. Interactive searches
+open a fresh read transaction for each lookup.
 
 .NET lexical and weighted identity recall use compact paths before hydrating
 FTS documents. The original record pool and extra distinct-path pool retain

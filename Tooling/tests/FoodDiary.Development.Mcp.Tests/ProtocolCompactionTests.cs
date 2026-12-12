@@ -143,6 +143,55 @@ public sealed class ProtocolCompactionTests {
             () => Assert.Equal(context.PlanningScopePaths, withoutRaw.PlanningScopePaths));
     }
 
+    [Fact]
+    public void CompactNavigation_ExactContractRetainsAllDeclarationsInFileAndOriginalCounts() {
+        const string path = "Modules/RecentItems/Contracts/Common/IRecentItemUsageRecorder.cs";
+        ModuleContractLink declaration = new("RecentItems", "IRecentItemUsageRecorder", path,
+            ["CreateMealCommandHandler.cs", "UpdateMealCommandHandler.cs"], ["MealsFeatureTests.cs"]);
+        ModuleContractLink sibling = declaration with { Symbol = "UsageRecord" };
+        ModuleContractLink dependency = new("Users", "UserId", "Modules/Users/Domain.Contracts/UserId.cs", [path], []);
+        ModuleContractScope contracts = new(Ready: true, [declaration, dependency, sibling], Truncated: false,
+            AmbiguousContracts: 1, MatchingContracts: 3);
+        DevelopmentContext context = CreateNavigation(path, contracts);
+
+        ModuleContractScope compact = Assert.IsType<ModuleContractScope>(context.ToCompact().ModuleContracts);
+
+        Assert.Multiple(
+            () => Assert.Equal([declaration, sibling], compact.Links),
+            () => Assert.True(compact.Truncated),
+            () => Assert.Equal(3, compact.MatchingContracts),
+            () => Assert.Equal(1, compact.AmbiguousContracts),
+            () => Assert.Same(contracts, context.WithoutRawOutput().ModuleContracts),
+            () => Assert.False(contracts.Truncated),
+            () => Assert.Equal([declaration, dependency, sibling], contracts.Links));
+    }
+
+    [Fact]
+    public void CompactNavigation_PreservesHandlerDependenciesAndUnfocusedLookups() {
+        const string path = "Modules/RecentItems/Contracts/Common/IRecentItemUsageRecorder.cs";
+        const string handler = "Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs";
+        ModuleContractLink declaration = new("RecentItems", "IRecentItemUsageRecorder", path, [handler], []);
+        ModuleContractLink dependency = new("Users", "UserId", "Modules/Users/Domain.Contracts/UserId.cs", [path, handler], []);
+        ModuleContractScope contracts = new(Ready: true, [declaration, dependency], Truncated: false,
+            AmbiguousContracts: 0, MatchingContracts: 2);
+        DevelopmentContext context = CreateNavigation(path, contracts);
+
+        Assert.Multiple(
+            () => Assert.Same(contracts, CreateNavigation(handler, contracts).ToCompact().ModuleContracts),
+            () => Assert.Same(contracts, CreateNavigation(path, contracts, ambiguous: true).ToCompact().ModuleContracts),
+            () => Assert.Same(contracts, (context with { NavigationOnly = false }).ToCompact().ModuleContracts),
+            () => Assert.Same(contracts, (context with { ExactFileNameMatch = null }).ToCompact().ModuleContracts),
+            () => Assert.Same(contracts, (context with { ExpandedScopePaths = [handler, path] }).ToCompact().ModuleContracts));
+    }
+
+    private static DevelopmentContext CreateNavigation(string path, ModuleContractScope contracts, bool ambiguous = false) {
+        WikiContextSearchResult search = new("wiki", "sqlite", Ready: true, 2, "index", "now", "change", "head", Fresh: true, [],
+            [new(1, path, "code", "csharp", 100, -1, ["exact file identity"], Ambiguous: ambiguous)], 1);
+        return new DevelopmentContext("snapshot", "head", ChangeContext: null, BackendTrace: null, TestPlan: null,
+            PartialSuccess: false, [], [path], ScopeMismatch: false, [], CrossLayerScope: false,
+            SqlContextSearch: search, NavigationOnly: true, ModuleContracts: contracts, ExactFileNameMatch: true);
+    }
+
     private static WikiCommandResult CreateResult(string command, object structured) =>
         new(
             command,

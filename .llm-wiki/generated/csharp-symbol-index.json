@@ -468,7 +468,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "SqliteFlowScopeReader",
@@ -559,7 +559,7 @@
       "kind": "class",
       "role": "Service",
       "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "WikiRuntimeMetrics",

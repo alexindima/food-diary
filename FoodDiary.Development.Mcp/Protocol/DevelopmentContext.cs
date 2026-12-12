@@ -74,6 +74,7 @@ public sealed record DevelopmentContext(
         TestPlan = TestPlan?.ToCompactTestPlan(includeRawOutput: includeRawOutput),
         ExpandedScopePaths = ExpandedScopePaths.Take(20).ToArray(),
         PlanningScopePaths = PlanningScopePaths?.Take(20).ToArray(),
+        ModuleContracts = CompactContracts(),
         SqlContextSearch = NavigationOnly && SqlContextSearch is { } ranked
             ? ranked.ToCompact() with { Candidates = ranked.Candidates.Take(3).ToArray() }
             : SqlContextSearch?.ToCompact(),
@@ -83,4 +84,25 @@ public sealed record DevelopmentContext(
             Truncated = FlowScope.Truncated || FlowScope.Links.Count > 40,
         },
     };
+
+    private ModuleContractScope? CompactContracts() {
+        if (!NavigationOnly || ExactFileNameMatch is not true ||
+            ModuleContracts is not { Ready: true, Links.Count: > 1 } contracts ||
+            SqlContextSearch is not { Ready: true, Fresh: true, Candidates.Count: > 0 } ranked) {
+            return ModuleContracts;
+        }
+
+        // A planned path can anchor navigation to a different file than the first ranked hit.
+        WikiContextSearchCandidate first = ranked.Candidates[0];
+        if (first.Ambiguous || first.SameNameCandidateCount != 1 || ExpandedScopePaths.Count == 0 ||
+            !string.Equals(first.Path, ExpandedScopePaths[0], StringComparison.Ordinal)) {
+            return contracts;
+        }
+
+        ModuleContractLink[] direct = [.. contracts.Links.Where(link =>
+            string.Equals(link.DeclarationPath, first.Path, StringComparison.Ordinal))];
+        return direct.Length > 0 && direct.Length < contracts.Links.Count
+            ? contracts with { Links = direct, Truncated = true }
+            : contracts;
+    }
 }

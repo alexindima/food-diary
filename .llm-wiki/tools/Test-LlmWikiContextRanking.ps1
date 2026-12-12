@@ -41,6 +41,10 @@ if ($context.compiledIndex.source -ne 'sqlite-search' -or -not $context.compiled
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $graphStatus = & $manager status -SkipRefresh -Format Json | ConvertFrom-Json
 $normalizationCases = @(
+    @{ query = 'WikiQueryService.GetDevelopmentContextAsync'; path = 'FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs' },
+    @{ query = 'ProductOverviewReadItem CaloriesPerBase'; path = 'Modules/Products/Contracts/Models/ProductOverviewReadItem.cs' },
+    @{ query = 'Сохранение распознанного блюда в дневник после анализа фото'; path = 'Modules/Meals/Application/Commands/CreateMealFromRecognition/CreateMealFromRecognitionCommandHandler.cs' },
+    @{ query = 'Какие поля продукта доступны при подсчёте калорий в блюде, куда попадает модель из каталога?'; path = 'Modules/Meals/Application/Services/MealNutritionCalculator.cs' },
     @{ query = 'Где клиент разбирает JWT и извлекает срок истечения токена?'; path = 'FoodDiary.Web.Client/src/app/services/jwt-decoder.service.ts' },
     @{ query = 'Как клиент выполняет разбор JWT и узнаёт когда токен истекает?'; path = 'FoodDiary.Web.Client/src/app/services/jwt-decoder.service.ts' },
     @{ query = 'Где браузер перезагружается после ошибки восстановления версии приложения?'; path = 'FoodDiary.Web.Client/src/app/shared/service-worker/app-version-recovery.service.ts' },

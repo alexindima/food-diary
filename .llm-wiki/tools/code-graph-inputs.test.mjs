@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { execFileSync } from 'node:child_process';
+import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { collectGraphInputs, frontendResourceKind, frontendResourceTerms } from './code-graph-inputs.mjs';
@@ -26,6 +28,55 @@ test('a rolled-back graph build may retry once only after the snapshot stabilize
       e => e === error);
     assert.equal(calls, expected);
   }
+});
+
+test('the graph writer inventories new sources, documentation and projects again after rollback', () => {
+  const root = mkdtempSync(join(tmpdir(), 'wiki-retry-inventory-'));
+  const tools = join(root, '.llm-wiki/tools');
+  try {
+    mkdirSync(tools, { recursive: true });
+    mkdirSync(join(root, '.llm-wiki/policies'));
+    writeFileSync(join(root, '.llm-wiki/policies/context-search-ranking.json'), '{"schemaVersion":1}');
+    for (const file of readdirSync(import.meta.dirname)) {
+      if (/^(?:code-graph.*|wiki-markdown-links)\.mjs$/.test(file) && !file.endsWith('.test.mjs')) {
+        copyFileSync(join(import.meta.dirname, file), join(tools, file));
+      }
+    }
+    mkdirSync(join(root, 'Moved'));
+    mkdirSync(join(root, 'docs'));
+    writeFileSync(join(root, 'Moved/New.ps1'), 'function New-Sample {}');
+    writeFileSync(join(root, 'Moved/FoodDiary.Modules.Sample.Application.csproj'), '<Project />');
+    writeFileSync(join(root, 'docs/new.md'), '# Newly added');
+    // Make the first Git inventory obsolete before the final snapshot, deterministically.
+    // The real writer still builds the SQLite projection, rolls back and retries.
+    const script = `
+      import childProcess from 'node:child_process';
+      import { syncBuiltinESMExports } from 'node:module';
+      const paths = ['Moved/New.ps1', 'Moved/FoodDiary.Modules.Sample.Application.csproj', 'docs/new.md'];
+      let changed = false;
+      childProcess.execFileSync = (command, args) => {
+        if (command === 'git' && args.includes('rev-parse')) return 'a'.repeat(40);
+        if (command === 'git' && args.includes('status')) return changed ? paths.map(p => '?? ' + p + '\\0').join('') : '';
+        if (command === 'git' && args.includes('ls-files')) {
+          const inventory = changed ? paths.join('\\0') : '';
+          changed = true;
+          return inventory;
+        }
+        throw new Error('Unexpected fixture subprocess: ' + command);
+      };
+      syncBuiltinESMExports();
+      process.argv = [process.execPath, 'code-graph.mjs', 'build'];
+      await import('./.llm-wiki/tools/code-graph.mjs');
+    `;
+    execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: root, timeout: 15000 });
+    const db = new DatabaseSync(join(root, '.artifacts/llm-wiki/code-graph/code-graph.sqlite'), { readOnly: true });
+    try {
+      assert.deepEqual(db.prepare('SELECT path FROM files ORDER BY path').all().map(row => row.path),
+        ['Moved/FoodDiary.Modules.Sample.Application.csproj', 'Moved/New.ps1']);
+      assert.equal(db.prepare("SELECT module FROM context_search_features WHERE path='Moved/New.ps1'").get()?.module, 'Sample');
+      assert.equal(db.prepare("SELECT record_type FROM context_search WHERE path='docs/new.md'").get()?.record_type, 'documentation');
+    } finally { db.close(); }
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
 test('frontend context only includes client assets and bounds selectors and translation keys', () => {

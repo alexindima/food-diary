@@ -73,6 +73,11 @@ the checkout produces `invalid_repository_path`.
   the complete worktree snapshot and returns three ranked hits in compact mode.
   A stale graph can still trigger one refresh. A complete revision range takes
   precedence and always returns the normal plan.
+  If the type and member are known, try `WikiQueryService.GetDevelopmentContextAsync`.
+  This ranks a matching file with the declared member first. A file-only match
+  may still need source inspection for inherited members or record properties.
+  Follow up with a file path to anchor planning. Repeating a small query can
+  reuse an in-memory ranking after checking the policy and current SQLite snapshot.
   A unique, unambiguous filename or stem such as `CreateMealCommandHandler`
   bounds an unscoped plan to that source. Alternative lexical matches stay
   visible in `expandedScopePaths`. Explicit paths and flow requests retain
@@ -89,6 +94,11 @@ the checkout produces `invalid_repository_path`.
   and returns up to six of `matchingContracts`. Each link samples up to four
   consumer paths across distinct areas, twelve `consumerAreas`, two direct
   test references and two `handlerTestPaths` for consuming handlers.
+  For a unique exact contract file, compact navigation keeps the links
+  declared in that file. When it omits dependencies such as `UserId`,
+  `truncated` is true and `matchingContracts` retains the original count.
+  Pass `includeDetailedContext: true` to see the other sampled links.
+  Handler lookups still show the contracts the handler consumes.
   Compare `consumerCount`, `consumerAreaCount`, `testCount` and
   `handlerTestCount` before assuming a list is complete. These static
   references are examples. Inspect the test behavior before claiming coverage.

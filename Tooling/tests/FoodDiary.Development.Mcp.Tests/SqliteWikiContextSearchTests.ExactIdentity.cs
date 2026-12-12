@@ -3,6 +3,29 @@ using Microsoft.Data.Sqlite;
 namespace FoodDiary.Development.Mcp.Tests;
 
 public sealed partial class SqliteWikiContextSearchTests {
+    [Theory]
+    [InlineData("UsageReader.ReadAsync")]
+    [InlineData("UsageReader ReadAsync")]
+    [InlineData("UsageReader.ReadAsync()")]
+    public async Task SearchAsync_PrefersFileDeclaringTheRequestedMember(string query) {
+        ExecuteBatchFixtureSql("""
+            DELETE FROM context_search;
+            DELETE FROM context_search_identity;
+            INSERT INTO context_search VALUES
+                ('code','other','A/UsageReader.cs','other','csharp','UsageReader','ReadAsync'),
+                ('code','wanted','B/UsageReader.cs','wanted','csharp','UsageReader ReadAsync','UsageReader'),
+                ('code','test','Tests/UsageReaderTests.cs','test','csharp','ReadAsync','UsageReader');
+            INSERT INTO context_search_identity(rowid,path,title) SELECT rowid,path,title FROM context_search;
+            """);
+        var reader = new SqliteContextSearchReader(_fixtureRoot);
+        WikiContextSearchResult found = await reader.SearchAsync(query, 10, "Any", module: null, scopePaths: null,
+            CancellationToken.None, "fixture-change-set");
+        Assert.Equal("B/UsageReader.cs", found.Candidates[0].Path);
+        Assert.Contains("file and declared member", found.Candidates[0].Reasons, StringComparer.Ordinal);
+        Assert.Equal(2, found.Candidates[0].SameNameCandidateCount);
+        Assert.Contains("file in member lookup", found.Candidates[1].Reasons, StringComparer.Ordinal);
+    }
+
     [Fact]
     public async Task SearchAsync_ExactDeclaredFunctionOutranksRelatedFileNamesAsync() {
         await using SqliteConnection connection = new($"Data Source={_databasePath}");

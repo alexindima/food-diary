@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -49,6 +50,8 @@ public sealed class SqliteContextSearchReader {
     private readonly string _databasePath;
     private readonly string _policyPath;
     private readonly Lock _policyGate = new();
+    private readonly Dictionary<string, WikiContextSearchResult> _recent = [with(StringComparer.Ordinal)];
+    private ProjectionMetadata? _recentProjection;
     private string? _policyText;
     private RankingPolicy? _policy;
 
@@ -119,10 +122,23 @@ public sealed class SqliteContextSearchReader {
                 transaction = null;
                 await connection.CloseAsync();
             }
-            foreach ((string query, int limit, string changeType) in requests) {
+            // Only requests inside the same pinned read can share successful results.
+            // On fallback each search opens its own connection and checks freshness again.
+            Dictionary<(string Query, int Limit, string ChangeType), WikiContextSearchResult>? completed =
+                batch is not null && requests.Count > 1 ? [] : null;
+            foreach ((string Query, int Limit, string ChangeType) request in requests) {
                 cancellationToken.ThrowIfCancellationRequested();
-                results.Add(await SearchCoreAsync(query, limit, changeType, module: null, scopePaths: null,
-                    cancellationToken, expectedChangeSetFingerprint, batch, allowBackendOnly: false));
+                if (completed is not null && completed.TryGetValue(request, out WikiContextSearchResult? previous)) {
+                    results.Add(previous with { QueryDurationMilliseconds = 0 });
+                    continue;
+                }
+                WikiContextSearchResult result = await SearchCoreAsync(
+                    request.Query, request.Limit, request.ChangeType, module: null, scopePaths: null,
+                    cancellationToken, expectedChangeSetFingerprint, batch, allowBackendOnly: false);
+                if (completed is not null && result.Ready) {
+                    completed[request] = result;
+                }
+                results.Add(result);
             }
             return results;
         } finally {
@@ -184,9 +200,9 @@ public sealed class SqliteContextSearchReader {
                 ownedTransaction = connection.BeginTransaction(deferred: true);
             }
             SqliteTransaction transaction = batch?.Transaction ?? ownedTransaction!;
+            ProjectionMetadata projection = batch?.Metadata ?? await ReadMetadataAsync(connection, cancellationToken, transaction);
             (string? fingerprint, string? updatedAtUtc, int indexedDocuments, string? changeSetFingerprint,
-                string? gitHead, bool hasCompactFeatures, bool typeScriptComplete) =
-                batch?.Metadata ?? await ReadMetadataAsync(connection, cancellationToken, transaction);
+                string? gitHead, bool hasCompactFeatures, bool typeScriptComplete) = projection;
             if (string.IsNullOrWhiteSpace(fingerprint) ||
                 indexedDocuments == 0 ||
                 string.IsNullOrWhiteSpace(changeSetFingerprint) ||
@@ -223,6 +239,21 @@ public sealed class SqliteContextSearchReader {
                     indexedDocuments, fingerprint, updatedAtUtc, changeSetFingerprint, gitHead);
             }
 
+            // Reuse only the ranking step. The read transaction, current policy, worktree
+            // fingerprint, projection metadata and final MCP snapshot are still checked.
+            string? rankingKey = null;
+            if (batch is null && limit <= 20 && !string.IsNullOrWhiteSpace(expectedChangeSetFingerprint) &&
+                !string.IsNullOrWhiteSpace(updatedAtUtc)) {
+                string[] keyParts = [changeType, query, limit.ToString(CultureInfo.InvariantCulture), module ?? "", .. scopePaths ?? []];
+                rankingKey = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(keyParts, JsonOptions)));
+                lock (_policyGate) {
+                    if (ReferenceEquals(_policy, policy) && _recentProjection == projection &&
+                        _recent.TryGetValue(rankingKey, out WikiContextSearchResult? previous)) {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        return previous with { QueryDurationMilliseconds = ElapsedMilliseconds(stopwatch) };
+                    }
+                }
+            }
             int candidateLimit = policy.CandidatePoolLimit;
             List<RawCandidate> rawCandidates = await ReadCandidatesAsync(
                 connection,
@@ -246,7 +277,7 @@ public sealed class SqliteContextSearchReader {
                 module,
                 scopePaths,
                 policy);
-            return new WikiContextSearchResult(
+            var result = new WikiContextSearchResult(
                 Authority: "sqlite-derived",
                 Reader: "in-process-microsoft-data-sqlite",
                 Ready: true,
@@ -256,9 +287,19 @@ public sealed class SqliteContextSearchReader {
                 ChangeSetFingerprint: changeSetFingerprint,
                 GitHead: gitHead,
                 Fresh: !string.IsNullOrWhiteSpace(expectedChangeSetFingerprint),
-                QueryTerms: queryTerms,
-                Candidates: candidates,
+                QueryTerms: Array.AsReadOnly(queryTerms),
+                Candidates: Array.AsReadOnly(candidates),
                 QueryDurationMilliseconds: ElapsedMilliseconds(stopwatch));
+            if (rankingKey is not null && candidates.Length > 0) {
+                lock (_policyGate) {
+                    if (ReferenceEquals(_policy, policy)) {
+                        if (_recentProjection != projection || _recent.Count >= 32) { _recent.Clear(); }
+                        _recentProjection = projection;
+                        _recent[rankingKey] = result;
+                    }
+                }
+            }
+            return result;
         } catch (OperationCanceledException) {
             throw;
         } catch (SqliteException exception) {
@@ -455,21 +496,52 @@ public sealed class SqliteContextSearchReader {
                 }
             }
         }
+        // Score identity rows without reading full source documents. Include every tie
+        // at the cutoff so the real source path and rowid still decide the order.
+        // Orphan identities and duplicate paths can leave too few eligible results.
+        // In that case include all lower scores before choosing the final pool.
+        const string identitySql = """
+            WITH matched AS MATERIALIZED (
+                SELECT context_search_identity.rowid source_ordinal,
+                    bm25(context_search_identity, 6.0, 4.0) lexical_rank
+                FROM context_search_identity
+                WHERE context_search_identity MATCH $match
+            ), cutoff AS MATERIALIZED (
+                SELECT MAX(lexical_rank) score FROM (
+                    SELECT lexical_rank FROM matched ORDER BY lexical_rank LIMIT $window
+                )
+            ), leading AS MATERIALIZED (
+                SELECT source_ordinal, lexical_rank, search.path
+                FROM matched CROSS JOIN context_search search ON search.rowid = source_ordinal
+                WHERE lexical_rank <= (SELECT score FROM cutoff)
+            ), eligible AS (
+                SELECT * FROM leading
+                UNION ALL
+                SELECT source_ordinal, lexical_rank, search.path
+                FROM matched CROSS JOIN context_search search ON search.rowid = source_ordinal
+                WHERE lexical_rank > (SELECT score FROM cutoff)
+                    AND (SELECT COUNT(DISTINCT CASE WHEN $distinctPaths THEN path ELSE source_ordinal END) FROM leading) < $limit
+            ), representatives AS (
+                SELECT *, ROW_NUMBER() OVER (
+                    PARTITION BY CASE WHEN $distinctPaths THEN path ELSE source_ordinal END
+                    ORDER BY lexical_rank, source_ordinal
+                ) path_rank FROM eligible
+            ), recalled AS MATERIALIZED (
+                SELECT * FROM representatives WHERE path_rank = 1 ORDER BY lexical_rank, path, source_ordinal LIMIT $limit
+            )
+            SELECT search.record_type, search.record_key, search.path, search.source_path,
+                COALESCE(search.category, ''), COALESCE(search.title, ''), recalled.lexical_rank
+            FROM recalled CROSS JOIN context_search search ON search.rowid = source_ordinal
+            ORDER BY lexical_rank, recalled.path, source_ordinal;
+            """;
         {
             SqliteCommand command = connection.CreateCommand();
             command.Transaction = transaction;
             await using IAsyncDisposable commandDisposal = command;
             command.CommandTimeout = 2;
-            command.CommandText = """
-                SELECT search.record_type, search.record_key, search.path, search.source_path,
-                    COALESCE(search.category, ''), COALESCE(search.title, ''),
-                    bm25(context_search_identity, 6.0, 4.0) lexical_rank
-                FROM context_search_identity
-                JOIN context_search search ON search.rowid = context_search_identity.rowid
-                WHERE context_search_identity MATCH $match
-                ORDER BY lexical_rank, search.path, search.rowid
-                LIMIT $limit;
-                """;
+            command.CommandText = identitySql;
+            command.Parameters.AddWithValue("$window", identityCandidateLimit);
+            command.Parameters.AddWithValue("$distinctPaths", value: false);
             command.Parameters.AddWithValue("$match", identityMatch);
             command.Parameters.AddWithValue("$limit", identityCandidateLimit);
             SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
@@ -494,20 +566,10 @@ public sealed class SqliteContextSearchReader {
             command.Transaction = transaction;
             await using IAsyncDisposable commandDisposal = command;
             command.CommandTimeout = 2;
-            command.CommandText = """
-                WITH matches AS MATERIALIZED (
-                    SELECT search.rowid row_id, search.record_type, search.record_key, search.path, search.source_path,
-                        COALESCE(search.category, '') category, COALESCE(search.title, '') title,
-                        bm25(context_search_identity, 6.0, 4.0) lexical_rank
-                    FROM context_search_identity
-                    JOIN context_search search ON search.rowid = context_search_identity.rowid
-                    WHERE context_search_identity MATCH $match
-                ), representatives AS (
-                    SELECT *, row_number() OVER (PARTITION BY path ORDER BY lexical_rank, row_id) path_rank FROM matches
-                )
-                SELECT record_type, record_key, path, source_path, category, title, lexical_rank
-                FROM representatives WHERE path_rank = 1 ORDER BY lexical_rank, path, row_id LIMIT $limit;
-                """;
+            command.CommandText = identitySql;
+            // Several records can describe one file, so allow the wider lexical pool first.
+            command.Parameters.AddWithValue("$window", Math.Max(identityCandidateLimit, candidateLimit));
+            command.Parameters.AddWithValue("$distinctPaths", value: true);
             command.Parameters.AddWithValue("$match", string.Join(" OR ", compoundPairs));
             command.Parameters.AddWithValue("$limit", identityCandidateLimit);
             SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
@@ -731,6 +793,11 @@ public sealed class SqliteContextSearchReader {
             (implicitImplementationIntent || policy.DocumentationImplementationPenalty.ChangeTypes.Any(candidateChangeType =>
                 string.Equals(candidateChangeType, changeType, StringComparison.OrdinalIgnoreCase)));
         string trimmedQuery = query.Trim();
+        Match memberLookup = Regex.Match(trimmedQuery,
+            @"^(?<type>[A-Z][a-zA-Z0-9_]+)(?:\.|\s+)(?<member>[A-Z][a-zA-Z0-9_]+)(?:\(\))?$",
+            RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, TimeSpan.FromMilliseconds(100));
+        string? declaringType = memberLookup.Success && CamelBoundary.IsMatch(memberLookup.Groups["type"].Value)
+            ? memberLookup.Groups["type"].Value : null;
         bool requestsDeclaredSymbolIdentity = Regex.IsMatch(trimmedQuery, @"^[A-Za-z_$][\w$]*$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100)) &&
             Regex.IsMatch(trimmedQuery, @"[a-z][A-Z]", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
         ConversationalAffinity? conversation = policy.ConversationalAffinity;
@@ -1207,6 +1274,13 @@ public sealed class SqliteContextSearchReader {
                 score = 900_000;
                 reasons.Add("exact declared symbol identity");
             }
+            if (declaringType is not null && string.Equals(candidate.RecordType, "code", StringComparison.Ordinal) &&
+                ExactFileIdentity(candidate.Path, declaringType)) {
+                bool declared = candidate.Title.Split('\n')[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+                    .Contains(memberLookup.Groups["member"].Value, StringComparer.Ordinal);
+                score = declared ? 850_000 : 800_000;
+                reasons.Add(declared ? "file and declared member" : "file in member lookup");
+            }
             if (ExactFileIdentity(candidate.Path, query)) {
                 score = 1_000_000;
                 reasons.Add("exact file identity");
@@ -1526,6 +1600,7 @@ public sealed class SqliteContextSearchReader {
         lock (_policyGate) {
             if (_policy is not null && string.Equals(_policyText, text, StringComparison.Ordinal)) { return _policy; }
             _policy = LoadPolicy(text);
+            _recent.Clear();
             _policyText = text;
             return _policy;
         }

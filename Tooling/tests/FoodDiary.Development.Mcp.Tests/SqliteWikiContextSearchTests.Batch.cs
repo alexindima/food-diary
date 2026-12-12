@@ -5,6 +5,29 @@ using Microsoft.Data.Sqlite;
 namespace FoodDiary.Development.Mcp.Tests;
 
 public sealed partial class SqliteWikiContextSearchTests {
+    [Fact]
+    public async Task SearchAsync_ReusesOnlyRankingsForTheCurrentSnapshotPolicyAndProjection() {
+        var reader = new SqliteContextSearchReader(_fixtureRoot);
+        Task<WikiContextSearchResult> SearchAsync(string fingerprint = "fixture-change-set", int limit = 10) =>
+            reader.SearchAsync("LogsController", limit, "Any", module: null, scopePaths: null, CancellationToken.None, fingerprint);
+        WikiContextSearchResult first = await SearchAsync();
+        Assert.True(first.Fresh);
+        Assert.NotEmpty(first.Candidates);
+        Assert.Same(first.Candidates, (await SearchAsync()).Candidates);
+        Assert.NotSame(first.Candidates, (await SearchAsync(limit: 1)).Candidates);
+        Assert.Equal("snapshot-mismatch", (await SearchAsync("different")).UnavailableReason);
+        string path = Path.Combine(_fixtureRoot, ".llm-wiki", "policies", "context-search-ranking.json");
+        await File.AppendAllTextAsync(path, " ");
+        WikiContextSearchResult updated = await SearchAsync();
+        Assert.NotSame(first.Candidates, updated.Candidates);
+        ExecuteBatchFixtureSql("UPDATE metadata SET value='replacement' WHERE key='context_search_fingerprint';");
+        WikiContextSearchResult rebuilt = await SearchAsync();
+        Assert.NotSame(updated.Candidates, rebuilt.Candidates);
+        Assert.Equal("replacement", rebuilt.Fingerprint);
+        ExecuteBatchFixtureSql("DELETE FROM metadata WHERE key='typescript_projection_complete';");
+        Assert.Equal("typescript-projection-incomplete", (await SearchAsync()).UnavailableReason);
+    }
+
     [Theory]
     [InlineData("UPDATE metadata SET value='false' WHERE key='typescript_projection_complete';")]
     [InlineData("DELETE FROM metadata WHERE key='typescript_projection_complete';")]
@@ -86,6 +109,30 @@ public sealed partial class SqliteWikiContextSearchTests {
         IReadOnlyList<WikiContextSearchResult> actual = await reader.SearchBatchAsync(requests, CancellationToken.None, "fixture-change-set");
         Assert.Equal(JsonSerializer.Serialize(expected.Select(result => result with { QueryDurationMilliseconds = 0 })),
             JsonSerializer.Serialize(actual.Select(result => result with { QueryDurationMilliseconds = 0 })));
+    }
+
+    [Fact]
+    public async Task SearchBatchAsync_ReusesOnlyIdenticalSuccessfulRequestsWithinOneSnapshot() {
+        var reader = new SqliteContextSearchReader(_fixtureRoot);
+        IReadOnlyList<WikiContextSearchResult> results = await reader.SearchBatchAsync(
+            [("USDA foods search", 10, "Backend"), ("USDA foods search", 1, "Backend"),
+             ("USDA foods search", 10, "Any"), ("USDA foods search", 10, "Backend"),
+             ("!!!", 10, "Any"), ("!!!", 10, "Any")], CancellationToken.None, "fixture-change-set");
+
+        Assert.NotEmpty(results[0].Candidates);
+        Assert.Multiple(
+            () => Assert.Single(results[1].Candidates),
+            () => Assert.NotSame(results[0].Candidates, results[1].Candidates),
+            () => Assert.NotSame(results[0].Candidates, results[2].Candidates),
+            () => Assert.Same(results[0].Candidates, results[3].Candidates),
+            () => Assert.Equal(0d, results[3].QueryDurationMilliseconds),
+            () => Assert.False(results[4].Ready),
+            () => Assert.NotSame(results[4], results[5]));
+
+        ExecuteBatchFixtureSql("UPDATE metadata SET value='changed' WHERE key='change_set_fingerprint';");
+        WikiContextSearchResult changed = Assert.Single(await reader.SearchBatchAsync(
+            [("USDA foods search", 10, "Backend")], CancellationToken.None, "fixture-change-set"));
+        Assert.Equal("snapshot-mismatch", changed.UnavailableReason);
     }
 
     [Theory]

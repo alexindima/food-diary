@@ -124,6 +124,17 @@ answers intact. A generic renderer name is insufficient evidence of localized
 resource ownership, and a query naming a projection must not receive a generic
 reader-service bonus. Both search runtimes must apply the same rules.
 
+For a known class and method, query `TypeName.MethodName` or `TypeName MethodName`.
+Files named after the type rank ahead of topical matches. Check the reason
+`file and declared member` against the source. The weaker `file in member lookup`
+only identifies the file. Neither reason proves that a particular overload runs.
+
+The MCP reader keeps at most 32 recent small rankings in memory. Each lookup
+still checks the current policy, projection metadata and worktree fingerprint.
+The service reads contract links separately and verifies the final snapshot.
+The scoped planner cache includes policy and graph inputs. A response that
+reports a satisfied check goes back through the planner for receipt validation.
+
 The lexical candidate budget is filled to distinct source paths while retaining
 all rows and ordering from the original lexical window. Additional paths contribute
 their best FTS match, with source-row order breaking ties. Duplicate code, contract

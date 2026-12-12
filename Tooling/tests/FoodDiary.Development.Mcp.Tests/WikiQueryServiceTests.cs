@@ -1,3 +1,4 @@
+using System.Text.Json;
 using NSubstitute;
 
 namespace FoodDiary.Development.Mcp.Tests;
@@ -258,6 +259,38 @@ public sealed partial class WikiQueryServiceTests {
             telemetry.Capture(0).CommandStageTimings,
             item => string.Equals(item.Command, "context-routing", StringComparison.Ordinal));
         Assert.Equal("sqlite-primary", timing.Stage);
+    }
+
+    [Fact]
+    public async Task GetDevelopmentContextAsync_ConcurrentQueriesRefreshOnceAndWaitersCanCancel() {
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var build = new TaskCompletionSource<WikiCommandResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _executor.ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+            .Returns(_ => {
+                started.TrySetResult();
+                return build.Task;
+            });
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(call => build.Task.IsCompletedSuccessfully
+                ? CreateSqlContext(ready: true, fresh: true) with { QueryTerms = [call.ArgAt<string>(0)] }
+                : CreateSqlContext(ready: false, fresh: false, unavailableReason: "snapshot-mismatch"));
+        WikiQueryService service = new(_executor, _snapshots, contextSearch: search);
+        Task<DevelopmentContext> NavigateAsync(string query, CancellationToken token) =>
+            service.GetDevelopmentContextAsync("follow calls", query, plannedPath: null, baseRevision: null, headRevision: null,
+                navigationOnly: true, token);
+        Task<DevelopmentContext> first = NavigateAsync("Meal", CancellationToken.None);
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        using var cancellation = new CancellationTokenSource();
+        Task<DevelopmentContext> cancelled = NavigateAsync("Images", cancellation.Token);
+        Task<DevelopmentContext> second = NavigateAsync("Product", CancellationToken.None);
+        await cancellation.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelled);
+        build.SetResult(CreateResult("graph-build", []));
+        Assert.Equal(["Meal"], (await first).SqlContextSearch!.QueryTerms);
+        Assert.Equal(["Product"], (await second).SqlContextSearch!.QueryTerms);
+        await _executor.Received(1).ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -725,6 +758,49 @@ public sealed partial class WikiQueryServiceTests {
             Arg.Any<IReadOnlyList<string>>(),
             CancellationToken.None);
         Assert.False(result.BaselineAvailable);
+    }
+
+    [Fact]
+    public async Task GetChangeContextAsync_InvalidatesScopedCacheWhenPolicyOrGraphChanges() {
+        DirectoryInfo root = Directory.CreateTempSubdirectory();
+        try {
+            string policy = Path.Combine(root.FullName, ".llm-wiki", "policies", "change-policies.json");
+            string graph = Path.Combine(root.FullName, ".artifacts", "llm-wiki", "code-graph", "code-graph.fingerprint");
+            Directory.CreateDirectory(Path.GetDirectoryName(policy)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(graph)!);
+            await File.WriteAllTextAsync(policy, "one");
+            DateTime stamp = File.GetLastWriteTimeUtc(policy);
+            WikiQueryService service = new(_executor, _snapshots, repositoryRoot: root.FullName);
+            _executor.ExecuteAsync("brief", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+                .Returns(_ => CreateResult("brief", []));
+            Task<WikiCommandResult> BriefAsync() =>
+                service.GetChangeContextAsync("adjust totals", "Modules/Meals", compact: true, CancellationToken.None);
+            WikiCommandResult first = await BriefAsync();
+            Assert.Same(first, await BriefAsync());
+            await File.WriteAllTextAsync(policy, "two");
+            File.SetLastWriteTimeUtc(policy, stamp);
+            WikiCommandResult second = await BriefAsync();
+            Assert.NotSame(first, second);
+            await File.WriteAllTextAsync(graph, "rebuilt");
+            Assert.NotSame(second, await BriefAsync());
+        } finally {
+            root.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task GetTestPlanAsync_DoesNotReplaySatisfiedChecksWithoutTheirEvidence() {
+        WikiQueryService service = new(_executor, _snapshots);
+        WikiCommandResult satisfied = CreateResult("test-plan", []) with {
+            StructuredOutput = JsonSerializer.SerializeToElement(new { commands = new[] { new { status = "satisfied" } } }),
+        };
+        WikiCommandResult pending = CreateResult("test-plan", []);
+        _executor.ExecuteAsync("test-plan", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+            .Returns(satisfied, pending);
+        Task<WikiCommandResult> PlanAsync() =>
+            service.GetTestPlanAsync("adjust totals", ["Modules/Meals"], changedPaths: null, executedChecks: null, CancellationToken.None);
+        Assert.Same(satisfied, await PlanAsync());
+        Assert.Same(pending, await PlanAsync());
     }
 
     [Fact]
