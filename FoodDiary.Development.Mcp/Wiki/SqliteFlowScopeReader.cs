@@ -65,62 +65,66 @@ internal sealed class SqliteFlowScopeReader(string repositoryRoot) {
                     List<DevelopmentFlowLink> links = [];
                     string[] frontier = [.. seedPaths.Distinct(StringComparer.OrdinalIgnoreCase).Take(12)];
                     bool truncated = seedPaths.Count > 12;
+                    SqliteCommand command = connection.CreateCommand();
+                    await using IAsyncDisposable commandDisposal = command;
+                    command.Transaction = transaction;
+                    command.CommandTimeout = 2;
+                    // Keep the source tokens/declarations outside the target lookup. Otherwise
+                    // SQLite can scan every edge of a matching kind for each file in the walk.
+                    // Rebind one statement for the entire read transaction.
+                    command.CommandText = """
+                        WITH source AS (SELECT id FROM files WHERE path = $path),
+                        declarations AS (
+                            SELECT name FROM symbols WHERE file_id IN source
+                              AND kind IN ('class','interface','record','record struct','struct') AND length(name) >= 12
+                        ), neighbours AS (
+                            SELECT dst.path, 'type-reference' kind, s.name evidence
+                            FROM source src JOIN file_tokens t ON t.file_id = src.id
+                            JOIN symbols s ON s.name = t.token COLLATE NOCASE JOIN files dst ON dst.id = s.file_id
+                            WHERE s.kind IN ('class','interface','record','record struct','struct') AND length(s.name) >= 12
+                              AND (SELECT count(*) FROM symbols same WHERE same.name = s.name COLLATE NOCASE) <= 3
+                              AND (SELECT count(*) FROM file_tokens common WHERE common.token = s.name COLLATE NOCASE) <= 40
+                            UNION
+                            SELECT dst.path, 'type-consumer', d.name FROM declarations d
+                            JOIN file_tokens t ON t.token = d.name COLLATE NOCASE JOIN files dst ON dst.id = t.file_id
+                            WHERE (SELECT count(*) FROM file_tokens common WHERE common.token = d.name COLLATE NOCASE) <= 40
+                            UNION
+                            SELECT dst.path, 'type-implementation', e.target FROM declarations d
+                            CROSS JOIN typed_edges e ON e.target = d.name COLLATE NOCASE JOIN files dst ON dst.id = e.file_id
+                            WHERE e.kind IN ('type-inheritance','type-implementation')
+                            UNION
+                            SELECT dst.path, 'interface-implementation', e.target FROM source src
+                            JOIN file_tokens t ON t.file_id = src.id
+                            CROSS JOIN typed_edges e ON e.target = t.token COLLATE NOCASE JOIN files dst ON dst.id = e.file_id
+                            WHERE e.kind IN ('type-inheritance','type-implementation') AND length(e.target) >= 12
+                              AND EXISTS(SELECT 1 FROM symbols declaration WHERE declaration.name = e.target COLLATE NOCASE AND declaration.kind = 'interface')
+                              AND (SELECT count(*) FROM file_tokens common WHERE common.token = e.target COLLATE NOCASE) <= 40
+                            UNION
+                            SELECT dst.path, 'interface-consumer', e.target FROM source src
+                            JOIN typed_edges e ON e.file_id = src.id
+                            JOIN file_tokens t ON t.token = e.target COLLATE NOCASE JOIN files dst ON dst.id = t.file_id
+                            WHERE e.kind IN ('type-inheritance','type-implementation') AND length(e.target) >= 12
+                              AND EXISTS(SELECT 1 FROM symbols declaration WHERE declaration.name = e.target COLLATE NOCASE AND declaration.kind = 'interface')
+                              AND (SELECT count(*) FROM file_tokens common WHERE common.token = e.target COLLATE NOCASE) <= 40
+                            UNION
+                            SELECT dst.path, 'mediator-dispatch', e.target FROM source src
+                            JOIN typed_edges e ON e.file_id = src.id
+                            CROSS JOIN typed_edges other ON other.target = e.target COLLATE NOCASE
+                            JOIN files dst ON dst.id = other.file_id
+                            WHERE e.kind IN ('mediator-handler','mediator-dispatch')
+                              AND other.kind IN ('mediator-handler','mediator-dispatch') AND other.kind <> e.kind
+                        )
+                        SELECT DISTINCT path, kind, evidence FROM neighbours WHERE path <> $path
+                        ORDER BY CASE WHEN path LIKE '%Worker.cs' THEN 0 WHEN path LIKE '%Handler.cs' THEN 1
+                            WHEN path LIKE '%Service.cs' THEN 2 ELSE 3 END, path, kind, evidence LIMIT 41;
+                        """;
+                    SqliteParameter pathParameter = command.Parameters.Add("$path", SqliteType.Text);
                     for (int depth = 0; depth < 2 && frontier.Length > 0; depth++) {
                         List<string> next = [];
                         foreach (string source in frontier) {
                             cancellationToken.ThrowIfCancellationRequested();
                             if (!visited.Add(source)) { continue; }
-                            SqliteCommand command = connection.CreateCommand();
-                            await using IAsyncDisposable commandDisposal = command;
-                            command.Transaction = transaction;
-                            command.CommandTimeout = 2;
-                            command.CommandText = """
-                                WITH source AS (SELECT id FROM files WHERE path = $path),
-                                declarations AS (
-                                    SELECT name FROM symbols WHERE file_id IN source
-                                      AND kind IN ('class','interface','record','record struct','struct') AND length(name) >= 12
-                                ), neighbours AS (
-                                    SELECT dst.path, 'type-reference' kind, s.name evidence
-                                    FROM source src JOIN file_tokens t ON t.file_id = src.id
-                                    JOIN symbols s ON s.name = t.token COLLATE NOCASE JOIN files dst ON dst.id = s.file_id
-                                    WHERE s.kind IN ('class','interface','record','record struct','struct') AND length(s.name) >= 12
-                                      AND (SELECT count(*) FROM symbols same WHERE same.name = s.name COLLATE NOCASE) <= 3
-                                      AND (SELECT count(*) FROM file_tokens common WHERE common.token = s.name COLLATE NOCASE) <= 40
-                                    UNION
-                                    SELECT dst.path, 'type-consumer', d.name FROM declarations d
-                                    JOIN file_tokens t ON t.token = d.name COLLATE NOCASE JOIN files dst ON dst.id = t.file_id
-                                    WHERE (SELECT count(*) FROM file_tokens common WHERE common.token = d.name COLLATE NOCASE) <= 40
-                                    UNION
-                                    SELECT dst.path, 'type-implementation', e.target FROM declarations d
-                                    JOIN typed_edges e ON e.target = d.name COLLATE NOCASE JOIN files dst ON dst.id = e.file_id
-                                    WHERE e.kind IN ('type-inheritance','type-implementation')
-                                    UNION
-                                    SELECT dst.path, 'interface-implementation', e.target FROM source src
-                                    JOIN file_tokens t ON t.file_id = src.id
-                                    JOIN typed_edges e ON e.target = t.token COLLATE NOCASE JOIN files dst ON dst.id = e.file_id
-                                    WHERE e.kind IN ('type-inheritance','type-implementation') AND length(e.target) >= 12
-                                      AND EXISTS(SELECT 1 FROM symbols declaration WHERE declaration.name = e.target COLLATE NOCASE AND declaration.kind = 'interface')
-                                      AND (SELECT count(*) FROM file_tokens common WHERE common.token = e.target COLLATE NOCASE) <= 40
-                                    UNION
-                                    SELECT dst.path, 'interface-consumer', e.target FROM source src
-                                    JOIN typed_edges e ON e.file_id = src.id
-                                    JOIN file_tokens t ON t.token = e.target COLLATE NOCASE JOIN files dst ON dst.id = t.file_id
-                                    WHERE e.kind IN ('type-inheritance','type-implementation') AND length(e.target) >= 12
-                                      AND EXISTS(SELECT 1 FROM symbols declaration WHERE declaration.name = e.target COLLATE NOCASE AND declaration.kind = 'interface')
-                                      AND (SELECT count(*) FROM file_tokens common WHERE common.token = e.target COLLATE NOCASE) <= 40
-                                    UNION
-                                    SELECT dst.path, 'mediator-dispatch', e.target FROM source src
-                                    JOIN typed_edges e ON e.file_id = src.id
-                                    JOIN typed_edges other ON other.target = e.target COLLATE NOCASE
-                                    JOIN files dst ON dst.id = other.file_id
-                                    WHERE e.kind IN ('mediator-handler','mediator-dispatch')
-                                      AND other.kind IN ('mediator-handler','mediator-dispatch') AND other.kind <> e.kind
-                                )
-                                SELECT DISTINCT path, kind, evidence FROM neighbours WHERE path <> $path
-                                ORDER BY CASE WHEN path LIKE '%Worker.cs' THEN 0 WHEN path LIKE '%Handler.cs' THEN 1
-                                    WHEN path LIKE '%Service.cs' THEN 2 ELSE 3 END, path, kind, evidence LIMIT 41;
-                                """;
-                            command.Parameters.AddWithValue("$path", source);
+                            pathParameter.Value = source;
                             SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken: cancellationToken);
                             await using IAsyncDisposable readerDisposal = reader;
                             int count = 0;

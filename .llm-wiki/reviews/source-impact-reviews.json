@@ -154,7 +154,7 @@
       "reason": "Reviewed the two direct Dietologist test references against the host matrix. ClientTaskReminderConcurrencyTests exercises the owner request via the existing mediator. No production layer or runtime owner changed.",
       "baseRef": "HEAD",
       "gitHead": "b8d6d60024424c725d22b4ae2ba5c738793f8384",
-      "reviewedAtUtc": "2026-12-12T17:31:33.8055830Z"
+      "reviewedAtUtc": "2026-12-12T17:31:33.805583Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -196,7 +196,7 @@
       "reason": "The contract graph now includes the version-checked meal source, reminder cursor and transaction-bound reminder port. The handler resolution and caller-to-test navigation described here remain the same.",
       "baseRef": "HEAD",
       "gitHead": "b8d6d60024424c725d22b4ae2ba5c738793f8384",
-      "reviewedAtUtc": "2026-12-12T17:31:32.9649600Z"
+      "reviewedAtUtc": "2026-12-12T17:31:32.96496Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -330,14 +330,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "3d8f7146c22a7c4a656d1e4e608340ea9d7392665b55206f645abf19102161cc",
-          "reviewReason": "Checked the added direct tests for Premium periods, transfer ownership, meal versions and reminder selection. The changes alter reference counts. The index still indicates review candidates and does not attest to test execution."
+          "sha256": "655eecbc121d2c59ac33327893958e30958d0bbeb709e7008e52952cd5231292",
+          "reviewReason": "The regenerated metrics reflect the SQLite flow statement and ranking cache, without changing how critical symbols or test references are counted."
         }
       ],
-      "reason": "Checked the added direct tests for Premium periods, transfer ownership, meal versions and reminder selection. The changes alter reference counts. The index still indicates review candidates and does not attest to test execution.",
+      "reason": "The regenerated metrics reflect the SQLite flow statement and ranking cache, without changing how critical symbols or test references are counted.",
       "baseRef": "HEAD",
-      "gitHead": "b8d6d60024424c725d22b4ae2ba5c738793f8384",
-      "reviewedAtUtc": "2026-12-12T17:31:37.3083930Z"
+      "gitHead": "beaf168a735e570133d501bcd77b40ade6dcc48f",
+      "reviewedAtUtc": "2026-12-12T17:36:55.0859875Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -392,8 +392,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "2cb6915c24bb86e7f0963490fea16fe74d22f3de128164ed67c56ea76a360b82",
-          "reviewReason": "The same user payment lock protects reconciliation on restoration and on administrative changes to active account roles. I checked the subscription expiry calculation and independent role handling. The documented restoration and webhook paths, deployment units and job registration stay current."
+          "sha256": "d6fffaf079d80b762b31b6d6a74f4ebb414430fd1c24aa55e44616f0511f95cb",
+          "reviewReason": "The changed C# fingerprint is from the development MCP SQLite readers. No hosts, workers or runtime connections changed."
         },
         {
           "path": "Modules/Billing/Application/Services/BillingSubscriptionActivation.cs",
@@ -406,10 +406,10 @@
           "reviewReason": "The same user payment lock protects reconciliation on restoration and on administrative changes to active account roles. I checked the subscription expiry calculation and independent role handling. The documented restoration and webhook paths, deployment units and job registration stay current."
         }
       ],
-      "reason": "The same user payment lock protects reconciliation on restoration and on administrative changes to active account roles. I checked the subscription expiry calculation and independent role handling. The documented restoration and webhook paths, deployment units and job registration stay current.",
+      "reason": "The changed C# fingerprint is from the development MCP SQLite readers. No hosts, workers or runtime connections changed.",
       "baseRef": "HEAD",
-      "gitHead": "b8d6d60024424c725d22b4ae2ba5c738793f8384",
-      "reviewedAtUtc": "2026-12-12T17:31:42.3921751Z"
+      "gitHead": "beaf168a735e570133d501bcd77b40ade6dcc48f",
+      "reviewedAtUtc": "2026-12-12T17:36:56.792191Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -1111,7 +1111,7 @@
       "reason": "The lint command adds architecture and test-suite fixtures. The frontend guide describes file naming and reactive dependencies. Browser entry points, viewport checks and the visual evidence workflow stay unchanged.",
       "baseRef": "HEAD",
       "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
-      "reviewedAtUtc": "2026-12-12T16:21:41.0205660Z"
+      "reviewedAtUtc": "2026-12-12T16:21:41.020566Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -1696,8 +1696,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "2cb6915c24bb86e7f0963490fea16fe74d22f3de128164ed67c56ea76a360b82",
-          "reviewReason": "Checked runtime changes against the scheduled calls. Weekly reminders retain the current schedule with a keyset cursor. Client task notifications hold ordered row locks through the existing transaction. No hosted service, cadence or provider route changed."
+          "sha256": "d6fffaf079d80b762b31b6d6a74f4ebb414430fd1c24aa55e44616f0511f95cb",
+          "reviewReason": "The topology source fingerprint includes development query code. There is no change to hosted workers, production services or runtime impact selection."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1705,10 +1705,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Checked runtime changes against the scheduled calls. Weekly reminders retain the current schedule with a keyset cursor. Client task notifications hold ordered row locks through the existing transaction. No hosted service, cadence or provider route changed.",
+      "reason": "The topology source fingerprint includes development query code. There is no change to hosted workers, production services or runtime impact selection.",
       "baseRef": "HEAD",
-      "gitHead": "b8d6d60024424c725d22b4ae2ba5c738793f8384",
-      "reviewedAtUtc": "2026-12-12T17:31:43.8829638Z"
+      "gitHead": "beaf168a735e570133d501bcd77b40ade6dcc48f",
+      "reviewedAtUtc": "2026-12-12T17:36:59.3929669Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2095,12 +2095,22 @@
           "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
           "sha256": "55f142ba93b8f5a561ad089ba44e216fe7ecf66da91d9fb45ca2ee6562bf18d3",
           "reviewReason": "The updated page covers the private checkout identity check, dense search projections and Russian ownership, schedule and nutrition terms. Ranking parity still covers scoped lookup and neither compact evidence nor test discovery for matched modules changes."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
+          "sha256": "d4c2efcdee9dbfa0f13f944f74f81aafd0ab974121025a6df3f9e9c0c1bcd051",
+          "reviewReason": "Flow lookups reuse one command per read transaction and short anchor searches validate policy, projection and expected snapshot before ranking reuse. Compact search returns distinct paths from the same bounded rows, with unchanged sorting and source evidence."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs",
+          "sha256": "dac2dcc8bed16f0b08aeff759a03ad2f7e070bce26601e5d64f59aab7c0de37f",
+          "reviewReason": "Flow lookups reuse one command per read transaction and short anchor searches validate policy, projection and expected snapshot before ranking reuse. Compact search returns distinct paths from the same bounded rows, with unchanged sorting and source evidence."
         }
       ],
-      "reason": "The refreshed source catalog points to new tests and ports in existing modules. Context queries still require source confirmation for scope, callers and proof of behavior.",
+      "reason": "Flow lookups reuse one command per read transaction and short anchor searches validate policy, projection and expected snapshot before ranking reuse. Compact search returns distinct paths from the same bounded rows, with unchanged sorting and source evidence.",
       "baseRef": "HEAD",
-      "gitHead": "b8d6d60024424c725d22b4ae2ba5c738793f8384",
-      "reviewedAtUtc": "2026-12-12T17:31:34.9761028Z"
+      "gitHead": "beaf168a735e570133d501bcd77b40ade6dcc48f",
+      "reviewedAtUtc": "2026-12-12T17:36:58.1189857Z"
     },
     {
       "pageId": "workflow.review-diff",

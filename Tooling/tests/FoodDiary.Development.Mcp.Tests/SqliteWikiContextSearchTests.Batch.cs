@@ -28,6 +28,28 @@ public sealed partial class SqliteWikiContextSearchTests {
         Assert.Equal("typescript-projection-incomplete", (await SearchAsync()).UnavailableReason);
     }
 
+    [Fact]
+    public async Task SearchBatchAsync_ReusesRankingAcrossTransactionsOnlyWhilePolicyAndProjectionMatch() {
+        var reader = new SqliteContextSearchReader(_fixtureRoot);
+        async Task<WikiContextSearchResult> LookupAsync(string? fingerprint = "fixture-change-set") =>
+            Assert.Single(await reader.SearchBatchAsync([("LogsController", 6, "Any")], CancellationToken.None, fingerprint));
+
+        WikiContextSearchResult first = await LookupAsync();
+        Assert.NotEmpty(first.Candidates);
+        Assert.Same(first.Candidates, (await LookupAsync()).Candidates);
+        Assert.Equal("snapshot-mismatch", (await LookupAsync("another-worktree")).UnavailableReason);
+        Assert.False((await LookupAsync(fingerprint: null)).Fresh);
+
+        ExecuteBatchFixtureSql("UPDATE metadata SET value='2026-08-22T00:00:00Z' WHERE key='context_search_updated_at_utc';");
+        WikiContextSearchResult refreshed = await LookupAsync();
+        Assert.NotSame(first.Candidates, refreshed.Candidates);
+        Assert.Same(refreshed.Candidates, (await LookupAsync()).Candidates);
+        await File.AppendAllTextAsync(Path.Combine(_fixtureRoot, ".llm-wiki", "policies", "context-search-ranking.json"), " ");
+        Assert.NotSame(refreshed.Candidates, (await LookupAsync()).Candidates);
+        ExecuteBatchFixtureSql("DELETE FROM metadata WHERE key='typescript_projection_complete';");
+        Assert.Equal("typescript-projection-incomplete", (await LookupAsync()).UnavailableReason);
+    }
+
     [Theory]
     [InlineData("UPDATE metadata SET value='false' WHERE key='typescript_projection_complete';")]
     [InlineData("DELETE FROM metadata WHERE key='typescript_projection_complete';")]

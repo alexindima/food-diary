@@ -414,8 +414,17 @@ and is released with the connection. Candidate ranking and case order are
 unchanged. Tests cover exact individual/batch parity, stale, missing and empty
 projections, concurrent writer consistency, next-batch freshness and cancellation
 cleanup. Repeated requests within the same transaction reuse successful rows
-only when the exact query, limit and change type match. Interactive searches
-open a fresh read transaction for each lookup.
+only when the exact query, limit and change type match. Each interactive
+search or flow batch opens a new read transaction. Short searches can reuse
+one of the last 32 successful rankings after checking the current worktree,
+policy, projection metadata and TypeScript readiness. This saves repeated
+anchor searches when tracing the same flow with tests. The cache holds no
+connections or transactions.
+
+The MCP walks typed edges with one parameterized statement per transaction.
+For reverse lookups SQLite starts from the current file's declarations,
+tokens or dispatches and probes the existing edge index by kind and target.
+The traversal still limits the number of files and links and reports truncation.
 
 .NET lexical and weighted identity recall use compact paths before hydrating
 FTS documents. The original record pool and extra distinct-path pool retain

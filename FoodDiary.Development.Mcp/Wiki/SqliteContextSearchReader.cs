@@ -50,7 +50,7 @@ public sealed class SqliteContextSearchReader {
     private readonly string _databasePath;
     private readonly string _policyPath;
     private readonly Lock _policyGate = new();
-    private readonly Dictionary<string, WikiContextSearchResult> _recent = [with(StringComparer.Ordinal)];
+    private readonly OrderedDictionary<string, WikiContextSearchResult> _recent = [with(StringComparer.Ordinal)];
     private ProjectionMetadata? _recentProjection;
     private string? _policyText;
     private RankingPolicy? _policy;
@@ -122,7 +122,7 @@ public sealed class SqliteContextSearchReader {
                 transaction = null;
                 await connection.CloseAsync();
             }
-            // Only requests inside the same pinned read can share successful results.
+            // Only identical requests inside this pinned read can skip validation entirely.
             // On fallback each search opens its own connection and checks freshness again.
             Dictionary<(string Query, int Limit, string ChangeType), WikiContextSearchResult>? completed =
                 batch is not null && requests.Count > 1 ? [] : null;
@@ -242,7 +242,7 @@ public sealed class SqliteContextSearchReader {
             // Reuse only the ranking step. The read transaction, current policy, worktree
             // fingerprint, projection metadata and final MCP snapshot are still checked.
             string? rankingKey = null;
-            if (batch is null && limit <= 20 && !string.IsNullOrWhiteSpace(expectedChangeSetFingerprint) &&
+            if (limit <= 20 && !string.IsNullOrWhiteSpace(expectedChangeSetFingerprint) &&
                 !string.IsNullOrWhiteSpace(updatedAtUtc)) {
                 string[] keyParts = [changeType, query, limit.ToString(CultureInfo.InvariantCulture), module ?? "", .. scopePaths ?? []];
                 rankingKey = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(keyParts, JsonOptions)));
@@ -293,7 +293,12 @@ public sealed class SqliteContextSearchReader {
             if (rankingKey is not null && candidates.Length > 0) {
                 lock (_policyGate) {
                     if (ReferenceEquals(_policy, policy)) {
-                        if (_recentProjection != projection || _recent.Count >= 32) { _recent.Clear(); }
+                        if (_recentProjection != projection) {
+                            _recent.Clear();
+                        } else if (_recent.Count >= 32 && !_recent.ContainsKey(rankingKey)) {
+                            // Evict one old ranking without dropping the other anchors of a flow.
+                            _recent.RemoveAt(0);
+                        }
                         _recentProjection = projection;
                         _recent[rankingKey] = result;
                     }
@@ -414,13 +419,13 @@ public sealed class SqliteContextSearchReader {
                         ROW_NUMBER() OVER (PARTITION BY path ORDER BY lexical_rank, source_ordinal) path_ordinal
                     FROM lexical_matches
                 ), distinct_candidates AS (
-                    SELECT source_ordinal FROM distinct_paths WHERE path_ordinal = 1 ORDER BY lexical_rank, path LIMIT $limit
+                    SELECT path, source_ordinal, lexical_rank FROM distinct_paths
+                    WHERE path_ordinal = 1 ORDER BY lexical_rank, path LIMIT $limit
                 ), pooled_candidates AS (
                     SELECT 0 pool_ordinal, * FROM initial_candidates
                     UNION ALL
-                    SELECT 1 pool_ordinal, lexical_matches.* FROM lexical_matches
-                    JOIN distinct_candidates USING (source_ordinal)
-                    WHERE lexical_matches.path NOT IN (SELECT path FROM initial_candidates)
+                    SELECT 1 pool_ordinal, path, source_ordinal, lexical_rank FROM distinct_candidates
+                    WHERE path NOT IN (SELECT path FROM initial_candidates)
                 )
                 SELECT record_type, record_key, context_search.path, source_path,
                     COALESCE(category, ''), COALESCE(title, ''), pooled_candidates.lexical_rank

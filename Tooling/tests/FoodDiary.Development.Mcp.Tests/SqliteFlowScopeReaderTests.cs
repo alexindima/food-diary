@@ -19,6 +19,23 @@ public sealed class SqliteFlowScopeReaderTests : IDisposable {
     }
 
     [Fact]
+    public async Task ExpandAsync_RebindsEachSeedAndPreservesEdgeKindsAndEvidence() {
+        const string handler = "Modules/Inventory/Application/Commands/ReserveStock/ReserveStockCommandHandler.cs";
+        const string contract = "Modules/Inventory/Application/Services/IStockReservationService.cs";
+        const string implementation = "Modules/Inventory/Application/Services/StockReservationService.cs";
+        const string worker = "FoodDiary.JobManager/Services/StockReservationWorker.cs";
+        DevelopmentFlowScope result = await new SqliteFlowScopeReader(_root).ExpandAsync(
+            [handler, contract, worker, "Other/UnrelatedHandler.cs"], includeTests: false,
+            expectedFingerprint: "current", CancellationToken.None);
+
+        Assert.True(result.Ready, result.UnavailableReason);
+        Assert.Contains(new DevelopmentFlowLink(handler, implementation, "interface-implementation", "IStockReservationService"), result.Links);
+        Assert.Contains(new DevelopmentFlowLink(contract, implementation, "type-implementation", "IStockReservationService"), result.Links);
+        Assert.Contains(new DevelopmentFlowLink(worker, handler, "mediator-dispatch", "ReserveStockCommand"), result.Links);
+        Assert.DoesNotContain(result.Links, link => string.Equals(link.SourcePath, "Other/UnrelatedHandler.cs", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task ExpandAsync_WithMultipleHighFanOutSeeds_StopsAtTheGlobalLinkLimit() {
         await using (SqliteConnection connection = new($"Data Source={_databasePath};Pooling=False")) {
             await connection.OpenAsync();
