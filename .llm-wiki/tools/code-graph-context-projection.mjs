@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { inspectProjectionCompleteness } from './code-graph-maintenance.mjs';
 
 // Both lookups use existing file_id indexes. Read source features only when a
@@ -25,6 +26,56 @@ export function hasDenseContextProjection(database, search) {
   return features.count === search.count && features.ids === search.count && features.invalid === 0;
 }
 
+// The projection fingerprint describes the canonical input. The cache is in
+// physical row order, so validate that layout separately before reusing it.
+function layoutHash(fingerprint, environmentFingerprint, records) {
+  return createHash('sha256').update(JSON.stringify([fingerprint, environmentFingerprint, records])).digest('hex');
+}
+
+function readLayout(database, fingerprint, environmentFingerprint) {
+  if (typeof fingerprint !== 'string') return null;
+  let cache;
+  try { cache = JSON.parse(database.prepare("SELECT value FROM metadata WHERE key='context_search_record_cache'").get()?.value); }
+  catch { return null; }
+  if (cache?.schemaVersion !== 2 || cache.fingerprint !== fingerprint || cache.environmentFingerprint !== environmentFingerprint
+      || !Array.isArray(cache.records) || !cache.records.every(value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value))
+      || cache.layoutHash !== layoutHash(fingerprint, environmentFingerprint, cache.records)) return null;
+  return cache.records;
+}
+
+// Both readers break ties by path before rowid. Reserve surviving rows in the
+// new dense range, fill holes with unmatched records (including a displaced
+// tail), then assign each path's slots in canonical input order. This preserves
+// ties between code, query documents and guides sharing a path.
+function placeRecords(records, previous) {
+  const available = new Map();
+  for (let index = 0; index < Math.min(previous.length, records.length); index++) {
+    const fingerprint = previous[index];
+    if (!available.has(fingerprint)) available.set(fingerprint, []);
+    available.get(fingerprint).push(index);
+  }
+  const paths = new Map();
+  const slots = new Array(records.length);
+  const pending = [];
+  for (const record of records) {
+    const path = record.source.path || record.source.sourcePath;
+    let group = paths.get(path);
+    if (!group) {
+      group = { records: [], next: 0 };
+      paths.set(path, group);
+    }
+    group.records.push(record);
+    const index = available.get(record.fingerprint)?.pop();
+    if (index === undefined) pending.push(group);
+    else slots[index] = group;
+  }
+  let next = 0;
+  return Array.from(slots, slot => {
+    const group = slot ?? pending[next++];
+    return group.records[group.next++];
+  });
+}
+
 // Repair only missing mirrors of an unchanged, densely ordered projection.
 // The caller owns the transaction and provides the same complete feature
 // derivation as a full refresh. Any uncertain cache or structural damage falls
@@ -32,12 +83,9 @@ export function hasDenseContextProjection(database, search) {
 export function repairMissingContextMirrors(database, records, { fingerprint, environmentFingerprint }, featuresFor) {
   const metadata = database.prepare("SELECT value FROM metadata WHERE key='context_search_fingerprint'").get()?.value;
   if (metadata !== fingerprint) return null;
-  let previous;
-  try { previous = JSON.parse(database.prepare("SELECT value FROM metadata WHERE key='context_search_record_cache'").get()?.value); }
-  catch { return null; }
-  if (previous?.schemaVersion !== 1 || previous.fingerprint !== fingerprint || previous.environmentFingerprint !== environmentFingerprint
-      || !Array.isArray(previous.records) || previous.records.length !== records.length
-      || previous.records.some((value, index) => typeof value !== 'string' || !/^[a-f0-9]{64}$/.test(value) || value !== records[index].fingerprint)) return null;
+  const previous = readLayout(database, fingerprint, environmentFingerprint);
+  if (previous?.length !== records.length
+      || placeRecords(records, previous).some((record, index) => record.fingerprint !== previous[index])) return null;
   const current = database.prepare('SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM context_search').get();
   if (current.count !== records.length || current.count === 0 || current.first !== 1 || current.last !== current.count) return null;
   if (inspectProjectionCompleteness(database).some(finding => finding.kind !== 'missing-projection-features')) return null;
@@ -64,15 +112,10 @@ export function repairMissingContextMirrors(database, records, { fingerprint, en
 // projection, so a failed write cannot make a later refresh skip missing rows.
 export function replaceContextSearchRecords(database, records, { fingerprint, environmentFingerprint }, writeRecord) {
   const metadata = database.prepare("SELECT value FROM metadata WHERE key='context_search_fingerprint'").get()?.value;
-  const cached = database.prepare("SELECT value FROM metadata WHERE key='context_search_record_cache'").get()?.value;
-  let previous;
-  try { previous = cached ? JSON.parse(cached) : null; } catch { previous = null; }
+  const previous = readLayout(database, metadata, environmentFingerprint);
   const current = database.prepare('SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM context_search').get();
-  const incremental = previous?.schemaVersion === 1 && typeof metadata === 'string' && previous.fingerprint === metadata
-    && previous.environmentFingerprint === environmentFingerprint
-    && Array.isArray(previous.records) && previous.records.length === current.count
-    && previous.records.every(value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value))
-    && hasDenseContextProjection(database, current);
+  const incremental = previous?.length === current.count && hasDenseContextProjection(database, current);
+  const layout = incremental ? placeRecords(records, previous) : records;
   let writtenRecords = 0;
   let deletedRecords = 0;
   if (!incremental) {
@@ -82,8 +125,8 @@ export function replaceContextSearchRecords(database, records, { fingerprint, en
   const deleteFeatures = database.prepare('DELETE FROM context_search_features WHERE context_rowid = ?');
   const deleteIdentity = database.prepare('DELETE FROM context_search_identity WHERE rowid = ?');
   const deleteRecord = database.prepare('DELETE FROM context_search WHERE rowid = ?');
-  for (const [index, record] of records.entries()) {
-    if (incremental && previous.records[index] === record.fingerprint) continue;
+  for (const [index, record] of layout.entries()) {
+    if (incremental && previous[index] === record.fingerprint) continue;
     const rowId = index + 1;
     if (incremental && rowId <= current.count) {
       deleteFeatures.run(rowId);
@@ -91,7 +134,6 @@ export function replaceContextSearchRecords(database, records, { fingerprint, en
       deleteRecord.run(rowId);
       deletedRecords++;
     }
-    // Canonical dense ordinals preserve tie breaking when records move or vanish.
     writeRecord(record, rowId);
     writtenRecords++;
   }
@@ -101,8 +143,9 @@ export function replaceContextSearchRecords(database, records, { fingerprint, en
     database.prepare('DELETE FROM context_search WHERE rowid > ?').run(records.length);
     deletedRecords += current.count - records.length;
   }
+  const fingerprints = layout.map(record => record.fingerprint);
   database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)')
-    .run('context_search_record_cache', JSON.stringify({ schemaVersion: 1, fingerprint, environmentFingerprint,
-      records: records.map(record => record.fingerprint) }));
+    .run('context_search_record_cache', JSON.stringify({ schemaVersion: 2, fingerprint, environmentFingerprint,
+      records: fingerprints, layoutHash: layoutHash(fingerprint, environmentFingerprint, fingerprints) }));
   return { mode: incremental ? 'incremental' : 'full', writtenRecords, deletedRecords };
 }

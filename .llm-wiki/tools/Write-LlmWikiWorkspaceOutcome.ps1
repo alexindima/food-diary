@@ -1,3 +1,10 @@
+<#
+.SYNOPSIS
+Records the durable outcome of a completed governed task in the workspace registry.
+.DESCRIPTION
+Uses the completion fingerprint as the file name. Smoke workspaces return the
+payload without publishing a registry entry.
+#>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]

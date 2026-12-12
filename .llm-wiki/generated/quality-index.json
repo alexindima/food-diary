@@ -2626,11 +2626,11 @@
     },
     {
       "path": ".llm-wiki/tools/Write-LlmWikiWorkspaceOutcome.ps1",
-      "nonBlankLines": 32,
+      "nonBlankLines": 39,
       "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.14
+      "structuralRiskScore": 7.28
     },
     {
       "path": ".llm-wiki/wiki.ps1",
@@ -2778,11 +2778,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/ChangeSets/ChangeSetSnapshotService.cs",
-      "nonBlankLines": 326,
-      "decisionPoints": 52,
+      "nonBlankLines": 333,
+      "decisionPoints": 51,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 84.52
+      "structuralRiskScore": 83.16
     },
     {
       "path": "FoodDiary.Development.Mcp/ChangeSets/IChangeSetSnapshotService.cs",

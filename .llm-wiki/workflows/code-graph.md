@@ -10,6 +10,9 @@ sources:
   - .llm-wiki/tools/code-graph-path-layout.mjs
   - .llm-wiki/tools/roslyn-extractor/LlmWiki.RoslynExtractor.csproj
   - .llm-wiki/tools/typescript-extractor.mjs
+  - .llm-wiki/tools/Test-LlmWikiTypeScriptExtractor.ps1
+  - FoodDiary.Development.Mcp/ChangeSets/ChangeSetSnapshotService.cs
+  - Tooling/tests/FoodDiary.Development.Mcp.Tests/ChangeSetSnapshotServiceTests.cs
   - .llm-wiki/tools/roslyn-extractor/Program.cs
   - .llm-wiki/tools/Test-LlmWikiRoslynExtractor.ps1
   - .llm-wiki/tools/code-graph.mjs
@@ -137,6 +140,12 @@ counts, schema versions and literal substring query semantics remain unchanged.
 
 Every incremental build hashes dirty source paths even when size and modification time match cached metadata. Unchanged clean paths retain the metadata fast path. Repeated same-size edits to an already dirty file are covered in an isolated snapshot regression. `graph-build -BackendOnlyRefresh` prepares backend navigation without TypeScript prerequisites.
 
+Development MCP hashes up to four changed files concurrently for larger
+snapshots. It still reads every changed file and combines the digests in the
+same ordinal path order as the Node writer, including missing rename sources.
+The TypeScript extractor indexes computed and numeric method names by their
+bounded source spelling without evaluating the expressions.
+
 If the worktree changes during a build, the retry enumerates Git paths again,
 including new files, documentation and project ownership inputs. Concurrent
 discovery calls on one MCP process wait for the active refresh and check the
@@ -149,16 +158,27 @@ writer holds its build lock until all dispatched reads settle, including when
 an input fails. This pass-local scheduling does not weaken content freshness,
 change extraction order, or introduce a persistent source cache.
 
-Search projection refresh compares per-record source fingerprints and expands and
-writes only changed records. Canonical dense row IDs retain the same ordering and
-FTS tie breaking as a complete replacement; insertion or removal can therefore
-also rewrite records whose ordinals move. Content, identity and feature mirrors
-and their fingerprint cache commit in the graph writer's existing transaction.
+Search projection refresh reserves the dense row IDs of surviving documents.
+New documents and survivors displaced by a shorter range take free slots.
+The readers break ties by path before row ID, so the writer assigns each
+path's slots in canonical input order. Multiple documents for one path can
+still move together. Physical IDs are local to the projection. Compare
+records across builds by path, type and key.
+
+The search fingerprint covers canonical inputs. The version 2 cache stores
+fingerprints in physical order with a separate checksum for that layout.
+Content, identity, features and the cache commit in the same transaction.
 An absent, invalid or stale cache, changed parser/schema/writer/ownership implementation,
 or incomplete mirrors forces complete replacement. Existing caches upgrade on
 their first refresh. Build diagnostics report the refresh mode and written/deleted
 record counts. The regression compares full and incremental rows and FTS scores,
 including interrupted writes and retry.
+
+Russian context expansion uses the surrounding subjects for ambiguous terms.
+For example, a snapshot in a diary entry can refer to food recognition, while
+a snapshot of the index does not. The command replay terms require a command,
+a key or idempotency, and a retry or replay signal. The ranking fixture checks
+both readers on these questions and on unrelated uses of the same words.
 
 CLI context ranking and MCP use the same `SqliteContextSearchReader.cs`, linked into the existing CLI reader project. Node remains the sole writer and the comparison reader for frozen evaluation/parity. Explicit guidance intent recalls long guides by named subjects in their body through a bounded pool. A query requesting both client and server parts reports `multi-layer-request` with low confidence.
 
@@ -936,8 +956,8 @@ process startup and serialization, and record machine load caveats.
 For an incremental refresh the writer checks that both FTS tables cover the
 same dense range of unique row IDs. The feature table must contain each ID
 exactly once. The ownership scan reuses its existing join to confirm coverage
-and reports detailed gaps or duplicates on inconsistent data. Inserts retain
-the established record order, so adding a source can still shift later IDs.
+and reports detailed gaps or duplicates on inconsistent data. Adding a new
+path leaves the existing slots available to their current documents.
 Git status probes from the writer and Development MCP disable optional index
 writes to avoid contending with a developer staging files.
 

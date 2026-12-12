@@ -17,13 +17,15 @@ export const routes = [{ path: 'summary', loadComponent: () => import('./summary
 @Component({ selector: 'app-summary', templateUrl: './summary.component.html' })
 export class SummaryComponent {
   private readonly http = inject(HttpClient);
+  [Symbol.iterator]() { return [][Symbol.iterator](); }
+  42() { return 42; }
   load() { return this.http.get('/api/summary'); }
 }
 '@ | Set-Content -LiteralPath $fixturePath -Encoding UTF8
     $relativePath = $fixturePath.Substring($repositoryRoot.Length + 1).Replace('\', '/')
     $result = '{"paths":["' + $relativePath + '"]}' | node (Join-Path $PSScriptRoot 'typescript-extractor.mjs') | ConvertFrom-Json
     $symbolNames = @($result.symbols | ForEach-Object { [string]$_.name })
-    foreach ($expected in @('Summary', 'routes', 'SummaryComponent', 'load')) {
+    foreach ($expected in @('Summary', 'routes', 'SummaryComponent', 'load', '[Symbol.iterator]', '42')) {
         if ($expected -notin $symbolNames) { throw "TypeScript extractor omitted declaration '$expected'." }
     }
     $edgeKinds = @($result.edges | ForEach-Object { [string]$_.kind })

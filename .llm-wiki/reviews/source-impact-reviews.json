@@ -305,14 +305,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "18ecb700c1f90deca810d12d16aa2eb2a3a2045ab4f05c7670d4ef70be53d775",
-          "reviewReason": "Reviewed the analyzer entry, split test files and revised references in the quality and C# indexes. The symbol counts still describe textual references. Ordinary TRX, Coverlet comparisons and the four mutation targets supply separate execution evidence, as the page recommends."
+          "sha256": "703414ab20c87e9adec4bdb5af7b76b5831b5b617305ecce792a21d8abb34f5e",
+          "reviewReason": "The regenerated metrics reflect the outcome writer help and bounded changed-file hashing in the development snapshot service, without changing how critical symbols or test references are counted."
         }
       ],
-      "reason": "Reviewed the analyzer entry, split test files and revised references in the quality and C# indexes. The symbol counts still describe textual references. Ordinary TRX, Coverlet comparisons and the four mutation targets supply separate execution evidence, as the page recommends.",
+      "reason": "The regenerated metrics reflect the outcome writer help and bounded changed-file hashing in the development snapshot service, without changing how critical symbols or test references are counted.",
       "baseRef": "HEAD",
-      "gitHead": "bcef0f17b18bf27d4dea49685fa7cef70217ed68",
-      "reviewedAtUtc": "2026-12-12T20:55:31.1478121Z"
+      "gitHead": "e3fa47f80e23336fdaebe5d83b5182e4b82305f9",
+      "reviewedAtUtc": "2026-12-12T21:10:22.1811940Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -363,28 +363,18 @@
     {
       "pageId": "system.runtime-topology",
       "pagePath": ".llm-wiki/system/runtime-topology.md",
-      "pageSha256": "c12ebe73f3990ac241fd9b23ba5963ee63a5b73cc24b026390e1d876faf8c523",
+      "pageSha256": "f1dec54fbc4e7e63395900a082c020b4f80a79b28eb6bd34d5391130a4dbc184",
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "a7e30da58bd8b204174033134b4deb747b3cadd1a7f1b682b3ab15b5ba5b7d9a",
-          "reviewReason": "The runtime fingerprint and source count changed. Existing consumers process reconciliation and recognition with scoped services. No job schedule, queue registration or deployable unit changed."
-        },
-        {
-          "path": "Modules/Billing/Application/Services/BillingSubscriptionActivation.cs",
-          "sha256": "6339b0b40f2c1262c753065a33074277726defe0dc3c7b7b1d203882230b66f1",
-          "reviewReason": "The same user payment lock protects reconciliation on restoration and on administrative changes to active account roles. I checked the subscription expiry calculation and independent role handling. The documented restoration and webhook paths, deployment units and job registration stay current."
-        },
-        {
-          "path": "Modules/Users/Application/Services/UserPremiumActivationService.cs",
-          "sha256": "c2b14eb04a9d88f4e839d20f10b09d48d48f2295373afa095c9bda68e2f088a8",
-          "reviewReason": "The same user payment lock protects reconciliation on restoration and on administrative changes to active account roles. I checked the subscription expiry calculation and independent role handling. The documented restoration and webhook paths, deployment units and job registration stay current."
+          "sha256": "35961cbccf87a851947d4b586c5bf1e6a6a46e3fb4a0e19f5e2aa46c98596312",
+          "reviewReason": "The changed C# fingerprint is from the development MCP change set fingerprint service. No hosts, workers or runtime connections changed."
         }
       ],
-      "reason": "The runtime fingerprint and source count changed. Existing consumers process reconciliation and recognition with scoped services. No job schedule, queue registration or deployable unit changed.",
+      "reason": "The changed C# fingerprint is from the development MCP change set fingerprint service. No hosts, workers or runtime connections changed.",
       "baseRef": "HEAD",
-      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
-      "reviewedAtUtc": "2026-12-12T20:43:32.6157242Z"
+      "gitHead": "e3fa47f80e23336fdaebe5d83b5182e4b82305f9",
+      "reviewedAtUtc": "2026-12-12T21:00:37.1919772Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -1676,8 +1666,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "ca158c465b41b082857f98c58d3cde713fba5f82a5957d2901ff407e629b5342",
-          "reviewReason": "The runtime inventory diff changes the source fingerprint and file count by one for the added build-time TestQualityAnalyzer. Hosts, jobs, client registrations and retry or cancellation boundaries are identical. The existing runtime review checklist still applies."
+          "sha256": "35961cbccf87a851947d4b586c5bf1e6a6a46e3fb4a0e19f5e2aa46c98596312",
+          "reviewReason": "The topology source fingerprint includes development query code. There is no change to hosted workers, production services or runtime impact selection."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1685,10 +1675,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "The runtime inventory diff changes the source fingerprint and file count by one for the added build-time TestQualityAnalyzer. Hosts, jobs, client registrations and retry or cancellation boundaries are identical. The existing runtime review checklist still applies.",
+      "reason": "The topology source fingerprint includes development query code. There is no change to hosted workers, production services or runtime impact selection.",
       "baseRef": "HEAD",
-      "gitHead": "bcef0f17b18bf27d4dea49685fa7cef70217ed68",
-      "reviewedAtUtc": "2026-12-12T20:55:28.0460990Z"
+      "gitHead": "e3fa47f80e23336fdaebe5d83b5182e4b82305f9",
+      "reviewedAtUtc": "2026-12-12T21:00:38.4926218Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1697,8 +1687,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "aa0f59bd148fdd44ebeff65a2a02935d3f739e82573226fc4d5e845ebaaa73a8",
-          "reviewReason": "Russian ownership terms improve the recall of the image access checks. They have no effect on the authorization code, risk classification or security evidence."
+          "sha256": "1d7b836524eccc7f2a7a9258f5233d932b73a00c8d4977852aa2e731930bde20",
+          "reviewReason": "Query expansions can recall Russian descriptions of command retries and image recognition. The policy still selects navigation candidates only. It does not alter authorization decisions, evidence requirements or review scope."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1716,10 +1706,10 @@
           "reviewReason": "Bilingual aliases and graph-based test discovery retain the rule budget and notification selector. The retired AI repository selector has no current path or module alias. Review still distinguishes provider data from technical transactions and requires source confirmation."
         }
       ],
-      "reason": "Russian ownership terms improve the recall of the image access checks. They have no effect on the authorization code, risk classification or security evidence.",
+      "reason": "Query expansions can recall Russian descriptions of command retries and image recognition. The policy still selects navigation candidates only. It does not alter authorization decisions, evidence requirements or review scope.",
       "baseRef": "HEAD",
-      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
-      "reviewedAtUtc": "2026-12-12T15:33:26.5156656Z"
+      "gitHead": "e3fa47f80e23336fdaebe5d83b5182e4b82305f9",
+      "reviewedAtUtc": "2026-12-12T21:08:24.6728455Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -1860,18 +1850,18 @@
     {
       "pageId": "workflow-task-workspace",
       "pagePath": ".llm-wiki/workflows/task-workspace.md",
-      "pageSha256": "d2115967c012b15806a318d515aa7507ab7204b6382d103199b76b461b81a52e",
+      "pageSha256": "4a00de8c1706b3c3fa9362540802e8d01edabf6e6a3e894101e25b9175060b02",
       "sources": [
         {
-          "path": ".llm-wiki/tools/Manage-LlmWikiEvidence.ps1",
-          "sha256": "688eab971329b575644c69f8230d43d6bcd5fbe0f4b622ff6221a6e22876d1b3",
-          "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
+          "path": ".llm-wiki/tools/Write-LlmWikiWorkspaceOutcome.ps1",
+          "sha256": "c35467874dd5a3992b20608648deda82cd01ced21665c9e9aa7bf71b808c6657",
+          "reviewReason": "The script synopsis explains recording the outcome of a completed governed task for search discovery. The registry path, completion fingerprint and smoke workspace behavior are unchanged."
         }
       ],
-      "reason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint.",
+      "reason": "The script synopsis explains recording the outcome of a completed governed task for search discovery. The registry path, completion fingerprint and smoke workspace behavior are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "a3d642dc28950544b0cd350d5441574e946cede2",
-      "reviewedAtUtc": "2026-12-01T21:21:50.5149716Z"
+      "gitHead": "e3fa47f80e23336fdaebe5d83b5182e4b82305f9",
+      "reviewedAtUtc": "2026-12-12T21:08:25.4116544Z"
     },
     {
       "pageId": "workflow-test-plan",
@@ -2058,8 +2048,8 @@
         },
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "aa0f59bd148fdd44ebeff65a2a02935d3f739e82573226fc4d5e845ebaaa73a8",
-          "reviewReason": "The updated page covers the private checkout identity check, dense search projections and Russian ownership, schedule and nutrition terms. Ranking parity still covers scoped lookup and neither compact evidence nor test discovery for matched modules changes."
+          "sha256": "1d7b836524eccc7f2a7a9258f5233d932b73a00c8d4977852aa2e731930bde20",
+          "reviewReason": "Russian inflections expand food, weekly and achievement terms. Recognition, replay and dashboard statistics require surrounding terms. The normalization cases exercise Node and the SQLite reader together including non-matching contexts."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -2078,8 +2068,8 @@
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
-          "sha256": "55f142ba93b8f5a561ad089ba44e216fe7ecf66da91d9fb45ca2ee6562bf18d3",
-          "reviewReason": "The updated page covers the private checkout identity check, dense search projections and Russian ownership, schedule and nutrition terms. Ranking parity still covers scoped lookup and neither compact evidence nor test discovery for matched modules changes."
+          "sha256": "247f2ad2433e2014788c56ac3d5c407dee3c5f69bb2624a2e6272b6e6e5c5b9c",
+          "reviewReason": "Russian inflections expand food, weekly and achievement terms. Recognition, replay and dashboard statistics require surrounding terms. The normalization cases exercise Node and the SQLite reader together including non-matching contexts."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
@@ -2092,10 +2082,10 @@
           "reviewReason": "Flow lookups reuse one command per read transaction and short anchor searches validate policy, projection and expected snapshot before ranking reuse. Compact search returns distinct paths from the same bounded rows, with unchanged sorting and source evidence."
         }
       ],
-      "reason": "Flow lookups reuse one command per read transaction and short anchor searches validate policy, projection and expected snapshot before ranking reuse. Compact search returns distinct paths from the same bounded rows, with unchanged sorting and source evidence.",
+      "reason": "Russian inflections expand food, weekly and achievement terms. Recognition, replay and dashboard statistics require surrounding terms. The normalization cases exercise Node and the SQLite reader together including non-matching contexts.",
       "baseRef": "HEAD",
-      "gitHead": "beaf168a735e570133d501bcd77b40ade6dcc48f",
-      "reviewedAtUtc": "2026-12-12T17:36:58.1189857Z"
+      "gitHead": "e3fa47f80e23336fdaebe5d83b5182e4b82305f9",
+      "reviewedAtUtc": "2026-12-12T21:08:23.9535531Z"
     },
     {
       "pageId": "workflow.review-diff",

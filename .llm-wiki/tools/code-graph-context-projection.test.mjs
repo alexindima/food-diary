@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
+import { findLexicalCandidates, findWeightedIdentityCandidates } from './code-graph-candidates.mjs';
+import { findIdentityCandidates } from './code-graph-identity.mjs';
 import { inspectProjectionOwnership } from './code-graph-maintenance.mjs';
 import { createContextSourceReader, replaceContextSearchRecords, repairMissingContextMirrors } from './code-graph-context-projection.mjs';
 
@@ -44,9 +46,9 @@ const fixture = () => {
     CREATE TABLE context_search_features(context_rowid INTEGER PRIMARY KEY,record_type,path,layer,module,role,is_test,extension);`);
   return database;
 };
-const descriptor = (key, body = 'star orchard') => {
-  const value = ['code', key, 'Area/Shared.cs', 'Area/Shared.cs', 'fixture', 'звёздный orchard', body];
-  return { fingerprint: hash(value), value };
+const descriptor = (key, body = 'star orchard', path = 'Area/Shared.cs') => {
+  const value = ['code', key, path, path, 'fixture', 'звёздный orchard', body];
+  return { fingerprint: hash(value), source: { path }, value };
 };
 const refresh = (database, records, environmentFingerprint = 'environment', failAt = -1) => {
   database.exec('BEGIN IMMEDIATE');
@@ -138,6 +140,7 @@ test('mirror repair rejects changed sources, invalid receipts, orphan features/i
     db => db.prepare("DELETE FROM metadata WHERE key='context_search_record_cache'").run(),
     db => db.prepare("UPDATE metadata SET value='invalid' WHERE key='context_search_record_cache'").run(),
     db => db.prepare("UPDATE metadata SET value=json_set(value,'$.environmentFingerprint','changed') WHERE key='context_search_record_cache'").run(),
+    db => db.prepare("UPDATE metadata SET value=json_set(value,'$.records[0]',json_extract(value,'$.records[1]')) WHERE key='context_search_record_cache'").run(),
     db => db.prepare("UPDATE metadata SET value=json_set(value,'$.records[0]','invalid') WHERE key='context_search_record_cache'").run(),
     db => db.prepare('INSERT INTO context_search_features VALUES (99,?,?,?,?,?,?,?)').run('code','orphan','other','other','other',0,'.cs'),
     db => db.prepare('INSERT INTO context_search_identity(rowid,path,title) VALUES (99,?,?)').run('orphan','orphan'),
@@ -216,6 +219,72 @@ test('incremental projection matches full replacement including dense ordinals, 
   } finally { db.close(); reference.close(); }
 });
 
+// Physical ids may differ across paths. Compare the complete logical contents,
+// the order inside each path, and the readers' bounded candidate sets.
+const logicalSnapshot = db => ({
+  rows: db.prepare('SELECT * FROM context_search ORDER BY path,rowid').all(),
+  identity: db.prepare('SELECT * FROM context_search_identity ORDER BY path,rowid').all(),
+  features: db.prepare('SELECT record_type,path,layer,module,role,is_test,extension FROM context_search_features ORDER BY path,context_rowid').all(),
+  matches: db.prepare("SELECT record_key,bm25(context_search) score FROM context_search WHERE context_search MATCH 'orchard' ORDER BY score,path,rowid").all(),
+  lexical: findLexicalCandidates(db, 'orchard', 5),
+  weighted: findWeightedIdentityCandidates(db, 'orchard', 5),
+  identityMatches: findIdentityCandidates(db, 'orchard', 5),
+  distinct: findIdentityCandidates(db, 'orchard', 5, true).map(({ rowId, ...candidate }) => candidate),
+});
+
+test('insert, edit and delete retain unrelated dense slots and the full reader order across paths', () => {
+  const db = fixture();
+  const reference = fixture();
+  const file = key => descriptor(key, 'star orchard', 'Area/' + key + '.cs');
+  const shared = descriptor('companion', 'star orchard', 'Area/001.cs');
+  shared.source = { path: '', sourcePath: shared.source.path };
+  const records = Array.from({ length: 100 }, (_, i) => file(String(i).padStart(3, '0')));
+  records.push(shared);
+  const compare = () => {
+    reference.prepare("DELETE FROM metadata WHERE key='context_search_record_cache'").run();
+    refresh(reference, records);
+    assert.deepEqual(logicalSnapshot(db), logicalSnapshot(reference));
+    assert.deepEqual(inspectProjectionOwnership(db, []), inspectProjectionOwnership(reference, []));
+  };
+  try {
+    refresh(db, records);
+    records.unshift(file('000-first'));
+    assert.deepEqual(refresh(db, records), { mode: 'incremental', writtenRecords: 1, deletedRecords: 0 });
+    compare();
+    records[0] = descriptor('000-first', 'edited orchard', records[0].source.path);
+    assert.deepEqual(refresh(db, records), { mode: 'incremental', writtenRecords: 1, deletedRecords: 1 });
+    records.splice(1, 1);
+    const before = snapshot(db);
+    assert.throws(() => refresh(db, records, 'environment', 1), /interrupted projection/);
+    assert.deepEqual(snapshot(db), before);
+    assert.deepEqual(refresh(db, records), { mode: 'incremental', writtenRecords: 1, deletedRecords: 2 });
+    compare();
+    const complete = snapshot(db);
+    db.exec('DELETE FROM context_search_features WHERE context_rowid=1; DELETE FROM context_search_identity WHERE rowid=2');
+    assert.equal(repairMissingContextMirrors(db, records, repairState(records), fixtureFeatures).mode, 'mirror-repair');
+    assert.deepEqual(snapshot(db), complete);
+    records.reverse();
+    assert.equal(refresh(db, records).writtenRecords, 2);
+    compare();
+    assert.equal(refresh(db, records).writtenRecords, 0);
+  } finally { db.close(); reference.close(); }
+});
+
+test('repeated fingerprints keep all their slots during a no-op and mirror recovery', () => {
+  const db = fixture();
+  try {
+    const first = descriptor('a', 'star', 'A.cs');
+    const second = descriptor('b', 'orchard', 'B.cs');
+    const records = [first, second, second, first];
+    refresh(db, records);
+    const before = snapshot(db);
+    assert.deepEqual(refresh(db, records), { mode: 'incremental', writtenRecords: 0, deletedRecords: 0 });
+    db.exec('DELETE FROM context_search_features WHERE context_rowid = 2');
+    assert.equal(repairMissingContextMirrors(db, records, repairState(records), fixtureFeatures).mode, 'mirror-repair');
+    assert.deepEqual(snapshot(db), before);
+  } finally { db.close(); }
+});
+
 test('legacy, stale or invalid cache and incomplete projections force complete recovery', () => {
   const db = fixture();
   const reference = fixture();
@@ -226,7 +295,8 @@ test('legacy, stale or invalid cache and incomplete projections force complete r
       () => db.prepare("DELETE FROM metadata WHERE key='context_search_record_cache'").run(),
       () => db.prepare("UPDATE metadata SET value='invalid JSON' WHERE key='context_search_record_cache'").run(),
       () => db.prepare("UPDATE metadata SET value='stale' WHERE key='context_search_fingerprint'").run(),
-      () => db.prepare("UPDATE metadata SET value=json_set(value,'$.schemaVersion',2) WHERE key='context_search_record_cache'").run(),
+      () => db.prepare("UPDATE metadata SET value=json_set(value,'$.schemaVersion',1) WHERE key='context_search_record_cache'").run(),
+      () => db.prepare("UPDATE metadata SET value=json_set(value,'$.records[0]',json_extract(value,'$.records[1]')) WHERE key='context_search_record_cache'").run(),
       () => db.prepare("UPDATE metadata SET value=json_set(value,'$.records[0]','invalid') WHERE key='context_search_record_cache'").run(),
       () => db.prepare('DELETE FROM context_search_features WHERE context_rowid=2').run(),
       () => db.prepare('INSERT INTO context_search_features VALUES (99,?,?,?,?,?,?,?)').run('code','orphan','other','other','other',0,'.cs'),

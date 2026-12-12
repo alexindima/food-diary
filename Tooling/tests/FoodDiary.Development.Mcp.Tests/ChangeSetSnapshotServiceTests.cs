@@ -288,7 +288,11 @@ public sealed class ChangeSetSnapshotServiceTests {
     [InlineData("Область/файл.cs", "Другая/файл.cs")]
     [InlineData("Scoped/source.cs", "Scoped/Source.cs")]
     [InlineData("Scoped/İ.cs", "Scoped/j.cs")]
-    public async Task GetAsync_WithTrackedRename_MatchesRealNodeGraphFingerprint(string sourcePath, string destinationPath) {
+    [InlineData("Scoped/source.cs", "Unrelated/source.cs", 24)]
+    public async Task GetAsync_WithTrackedRename_MatchesRealNodeGraphFingerprint(
+        string sourcePath,
+        string destinationPath,
+        int additionalFileCount = 0) {
         string repositoryRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), $"fooddiary-snapshot-parity-{Guid.NewGuid():N}"));
         if (!string.Equals(Path.GetDirectoryName(repositoryRoot), Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar), StringComparison.Ordinal)) {
             throw new InvalidOperationException("Unsafe snapshot fixture path.");
@@ -312,13 +316,20 @@ public sealed class ChangeSetSnapshotServiceTests {
             await RunGitAsync(repositoryRoot, "add", ".");
             await RunGitAsync(repositoryRoot, "commit", "--quiet", "-m", "baseline");
             await RunGitAsync(repositoryRoot, "mv", "-f", sourcePath, destinationPath);
+            // Mixed sizes exercise concurrent reads alongside a now-missing rename source.
+            List<string> expectedPaths = [sourcePath, destinationPath];
+            for (int index = 0; index < additionalFileCount; index++) {
+                string path = FormattableString.Invariant($"extra-{index}.cs");
+                expectedPaths.Add(path);
+                await File.WriteAllTextAsync(Path.Combine(repositoryRoot, path), new string('x', index * 1024));
+            }
             // A clean file with stale stat data normally prompts Git to rewrite the index.
             File.SetLastWriteTimeUtc(Path.Combine(repositoryRoot, ".gitignore"), DateTime.UtcNow.AddHours(-1));
             string indexPath = Path.Combine(repositoryRoot, ".git", "index");
             byte[] originalIndex = await File.ReadAllBytesAsync(indexPath);
             using var service = new ChangeSetSnapshotService(TimeProvider.System, repositoryRoot);
             ChangeSetSnapshot snapshot = await service.GetAsync(CancellationToken.None);
-            Assert.Equal(new[] { sourcePath, destinationPath }.Order(StringComparer.Ordinal), snapshot.ChangedPaths, StringComparer.Ordinal);
+            Assert.Equal(expectedPaths.Order(StringComparer.Ordinal), snapshot.ChangedPaths, StringComparer.Ordinal);
             using Process process = new() {
                 StartInfo = new ProcessStartInfo {
                     FileName = "node",

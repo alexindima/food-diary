@@ -61,15 +61,16 @@ Each graph build checks ownership and transactionally repairs mismatched derived
 rows even when document-content fingerprints are unchanged. This repairs corrupt
 metadata without changing application sources. Repeating repair is idempotent.
 Missing, duplicate and orphaned feature rows are diagnosed independently of the
-ownership join. Missing metadata forces a full transactional search projection
-rebuild even when source fingerprints match. Unknown project identities remain
-explicit findings; they are never silently omitted from the project inventory.
+ownership join. Unknown project identities remain explicit findings.
 
-Ordinary content refreshes retain unchanged search records and update their
-three mirrors together. Missing identity rows or noncanonical row ID ranges
-also invalidate reuse. Invalid record-cache state and parser, schema, writer or ownership
-changes retain the full replacement path; cache publication rolls back with an
-interrupted graph transaction.
+Ordinary content refreshes reserve existing row IDs where possible and preserve
+the order within each source path. The writer commits content, identity and
+feature rows with a checksum of the physical layout. A verified unchanged
+projection can restore missing identity or feature rows from healthy content.
+Missing content, invalid ranges, orphaned rows or an invalid layout require
+complete replacement during recovery. Parser, schema, writer or ownership
+changes invalidate reuse. Interrupted writes roll back the cache and all three
+tables together.
 
 Markdown provenance checks examine `sources` and relative links in Wiki pages.
 Only exact-content renames reported by `git diff --find-renames=100% <BaseRef>`

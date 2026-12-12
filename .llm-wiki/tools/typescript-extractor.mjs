@@ -51,7 +51,12 @@ function extract(path) {
 
   function visit(node) {
     const declared = declaration(node);
-    if (declared?.[1]) symbols.push({ kind: declared[0], name: propertyName(declared[1]), line: lineOf(sourceFile, declared[1]) });
+    if (declared?.[1]) {
+      // Computed and numeric method names have no identifier. Keep their
+      // bounded source spelling without evaluating the expression.
+      const name = propertyName(declared[1]) ?? textOf(sourceFile, declared[1]);
+      symbols.push({ kind: declared[0], name, line: lineOf(sourceFile, declared[1]) });
+    }
 
     if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
       const statement = node.parent?.parent;

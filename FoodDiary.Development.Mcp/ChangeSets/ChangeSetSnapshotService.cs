@@ -11,6 +11,7 @@ namespace FoodDiary.Development.Mcp.ChangeSets;
 
 [ExcludeFromCodeCoverage]
 public sealed class ChangeSetSnapshotService : IChangeSetSnapshotService, IDisposable {
+    private const int MaxConcurrentFileReads = 4;
     private static readonly TimeSpan GitTimeout = TimeSpan.FromSeconds(15);
     private readonly string _repositoryRoot;
     private readonly TimeProvider _timeProvider;
@@ -121,20 +122,7 @@ public sealed class ChangeSetSnapshotService : IChangeSetSnapshotService, IDispo
         Append(hash, head);
         Append(hash, status);
 
-        foreach (string path in changedPaths) {
-            Append(hash, path);
-            string absolutePath = Path.Combine(
-                _repositoryRoot,
-                path.Replace('/', Path.DirectorySeparatorChar));
-            if (File.Exists(absolutePath)) {
-                FileStream stream = File.OpenRead(absolutePath);
-                await using IAsyncDisposable configuredStream = stream;
-                byte[] contentHash = await SHA256.HashDataAsync(stream, cancellationToken);
-                hash.AppendData(contentHash);
-            } else {
-                Append(hash, "<missing>");
-            }
-        }
+        await AppendChangedPathsAsync(hash, changedPaths, cancellationToken);
 
         return new ChangeSetSnapshot(
             head,
@@ -155,25 +143,47 @@ public sealed class ChangeSetSnapshotService : IChangeSetSnapshotService, IDispo
             IsPathRelevantToScope(path, relevantPaths))];
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         Append(hash, snapshot.GitHead);
-        foreach (string path in changedPaths) {
-            Append(hash, path);
-            string absolutePath = Path.Combine(
-                _repositoryRoot,
-                path.Replace('/', Path.DirectorySeparatorChar));
-            if (File.Exists(absolutePath)) {
-                FileStream stream = File.OpenRead(absolutePath);
-                await using IAsyncDisposable configuredStream = stream;
-                byte[] contentHash = await SHA256.HashDataAsync(stream, cancellationToken);
-                hash.AppendData(contentHash);
-            } else {
-                Append(hash, "<missing>");
-            }
-        }
+        await AppendChangedPathsAsync(hash, changedPaths, cancellationToken);
 
         return snapshot with {
             Fingerprint = Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant(),
             ChangedPaths = changedPaths,
         };
+    }
+
+    private async Task AppendChangedPathsAsync(
+        IncrementalHash hash,
+        string[] paths,
+        CancellationToken cancellationToken) {
+        // Hash file contents independently, then fold them in the Node writer's ordinal path order.
+        byte[][]? digests = null;
+        if (paths.Length > MaxConcurrentFileReads) {
+            digests = new byte[paths.Length][];
+            ParallelOptions options = new() {
+                CancellationToken = cancellationToken,
+                MaxDegreeOfParallelism = Math.Min(MaxConcurrentFileReads, Environment.ProcessorCount),
+            };
+            await Parallel.ForAsync(0, paths.Length, options, async (index, token) =>
+                digests[index] = await HashFileAsync(paths[index], token));
+        }
+
+        for (int index = 0; index < paths.Length; index++) {
+            cancellationToken.ThrowIfCancellationRequested();
+            Append(hash, paths[index]);
+            hash.AppendData(digests is null
+                ? await HashFileAsync(paths[index], cancellationToken)
+                : digests[index]);
+        }
+    }
+
+    private async Task<byte[]> HashFileAsync(string path, CancellationToken cancellationToken) {
+        string absolutePath = Path.Combine(_repositoryRoot, path.Replace('/', Path.DirectorySeparatorChar));
+        if (!File.Exists(absolutePath)) {
+            return "<missing>"u8.ToArray();
+        }
+        FileStream stream = File.OpenRead(absolutePath);
+        await using IAsyncDisposable configuredStream = stream;
+        return await SHA256.HashDataAsync(stream, cancellationToken);
     }
 
     [ExcludeFromCodeCoverage]
