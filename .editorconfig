@@ -540,10 +540,10 @@ dotnet_diagnostic.RCS1170.severity = none
 dotnet_diagnostic.FD0015.severity = error
 dotnet_diagnostic.FD0016.severity = error
 
-# Application operations must handle or propagate Result failures.
+# Application handlers must observe failures and use a transaction for marked operations.
 [Modules/*/Application/**/*.cs]
-
 dotnet_diagnostic.FD0019.severity = error
+dotnet_diagnostic.FD0023.severity = error
 
 # Composed SQL projections must not acquire write/tracking capabilities.
 [FoodDiary.ReadModel.Composition/**/*.cs]

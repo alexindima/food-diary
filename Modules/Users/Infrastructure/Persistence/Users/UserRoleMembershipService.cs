@@ -1,12 +1,13 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Entities;
+using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 
-internal sealed class UserRoleMembershipService(DatabaseFacade database, DbSet<User> users, DbSet<Role> roles, DbSet<UserRole> userRoles, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IUserRoleMembershipService {
+internal sealed class UserRoleMembershipService(DatabaseFacade database, DbSet<User> users, DbSet<Role> roles, DbSet<UserRole> userRoles, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IUserRoleMembershipService, IDietologistRoleGrant {
     public async Task SetPremiumAccessEndAsync(UserId userId, DateTime? endsAtUtc, CancellationToken cancellationToken = default) {
         EnsureValidInput(userId, "Premium");
         if (endsAtUtc is { Kind: not DateTimeKind.Utc }) {
@@ -30,7 +31,13 @@ internal sealed class UserRoleMembershipService(DatabaseFacade database, DbSet<U
             """, cancellationToken);
     }
 
-    public async Task EnsureRoleAsync(UserId userId, string roleName, CancellationToken cancellationToken = default) {
+    public Task GrantAsync(UserId userId, CancellationToken cancellationToken) =>
+        EnsureRoleCoreAsync(userId, RoleNames.Dietologist, requireTransaction: true, cancellationToken);
+
+    public Task EnsureRoleAsync(UserId userId, string roleName, CancellationToken cancellationToken = default) =>
+        EnsureRoleCoreAsync(userId, roleName, requireTransaction: false, cancellationToken);
+
+    private async Task EnsureRoleCoreAsync(UserId userId, string roleName, bool requireTransaction, CancellationToken cancellationToken) {
         EnsureValidInput(userId, roleName);
         if (synchronizeTransactionAsync is not null) {
             await synchronizeTransactionAsync(cancellationToken);
@@ -39,6 +46,10 @@ internal sealed class UserRoleMembershipService(DatabaseFacade database, DbSet<U
         if (!database.IsRelational()) {
             await EnsureRoleWithTrackedEntitiesAsync(userId, roleName.Trim(), cancellationToken);
             return;
+        }
+
+        if (requireTransaction && database.CurrentTransaction is null) {
+            throw new InvalidOperationException("Invitation role grants require the caller's transaction.");
         }
 
         FormattableString sql = $"""

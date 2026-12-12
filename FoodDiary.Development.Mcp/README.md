@@ -59,7 +59,8 @@ the checkout produces `invalid_repository_path`.
   in `focusedChecks` alongside test paths and planner warnings. `requiredChecks`
   contains policy-mandated checks. Compact output can limit the focused commands
   and reports that through `focusedChecksTruncated`.
-- `trace_backend_flow` wraps `wiki.ps1 trace`.
+- `trace_backend_flow` wraps `wiki.ps1 trace`. Compact and detailed responses
+  include `data.writeGuarantees` for structured backend traces.
 - `get_test_plan` wraps `wiki.ps1 test-plan`. Supply both `baseRevision` and
   `headRevision` to plan tests for a committed diff without overlaying working
   changes. Explicit `changedPaths` take precedence over automatic diff selection.
@@ -217,6 +218,34 @@ warnings, and recovery steps, preserved in compact output and the MCP text
 summary. It does not claim the feature is absent. Natural-language queries and
 explicit full traces retain their semantic source scan. Snapshot/index failures
 remain errors rather than no-match results.
+
+### Reading write guarantees
+
+Use an exact module request or its conventional handler name, for example
+`CreateMealCommand` or `CreateMealCommandHandler`. The reader checks the worktree
+fingerprint in a read-only SQLite transaction, then follows direct Roslyn
+base types for a single declaration. A handler also needs a mediator edge.
+`path` and `line` point to the request. The contract describes the mediator
+policy in `Shared/FoodDiary.Application.Runtime/Common/Behaviors/CommandTransactionBehavior.cs`
+and ADR 0052. Inspect the handler for explicit transactions and external calls.
+
+| Marker | Commit owner | Replay |
+| --- | --- | --- |
+| `ICommand<T>`, `ITransactionalCommand` | Outermost command pipeline saves pending changes | No pipeline receipt |
+| `IAtomicCommand` | Atomic executor owns the retriable handler and save | No pipeline receipt |
+| `IIdempotentAtomicCommand` | Atomic executor | Durable receipt only when `Operation` is present |
+| `IRequiresTransaction` | Caller supplies a live transaction | Caller-defined |
+| `IStagedCommand` | Caller saves staged changes | Caller-defined |
+| `IIndependentlyCommittedRequest` | Request owns explicit commits, possibly per item | Inspect request |
+| Unmarked `IRequest<T>` | Unknown | Unknown |
+
+The result includes up to eight test links. Method annotations such as
+`[WriteGuarantee("CreateMealCommand")]` produce `write-guarantee` links at the
+attribute line, including HTTP integration tests that never reference the CLR
+command directly. Lower-priority `symbol-reference` links are navigation hints.
+`testsTruncated` indicates additional matches. An empty list leaves coverage
+unknown. No tests run during tracing. Missing, stale, conflicting or ambiguous
+evidence yields an explicit `unknownReason` without guessing from the name.
 
 Development-context evaluation cases can require a maximum expected path rank,
 exclude path prefixes from the top three results, and require named selected

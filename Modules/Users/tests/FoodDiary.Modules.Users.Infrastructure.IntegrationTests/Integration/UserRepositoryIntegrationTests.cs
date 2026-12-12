@@ -120,6 +120,21 @@ public sealed class UserRepositoryIntegrationTests(PostgresDatabaseFixture datab
     }
 
     [RequiresDockerFact]
+    public async Task InvitationRoleGrant_WithoutTransaction_RefusesImmediateWrite() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create($"invitation-role-{Guid.NewGuid():N}@example.com", "hash");
+        context.Users.Add(user);
+        await context.SaveChangesAsync();
+
+        var service = new UserRoleMembershipService(context.Database, context.Users, context.Roles, context.UserRoles);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.GrantAsync(user.Id, CancellationToken.None));
+
+        Assert.False(await context.UserRoles.AnyAsync(membership => membership.UserId == user.Id));
+        Assert.Equal(user.SecurityVersion, await context.Users.Where(candidate => candidate.Id == user.Id)
+            .Select(candidate => candidate.SecurityVersion).SingleAsync());
+    }
+
+    [RequiresDockerFact]
     public async Task UserRoleMembershipService_EnsureRoleAsync_IsIdempotentForExistingUserRole() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         Role premiumRole = await context.Roles.SingleAsync(role => role.Name == RoleNames.Premium);

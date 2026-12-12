@@ -22,7 +22,7 @@ public partial class DietologistFeatureTests {
         var invitations = new InMemoryInvitationRepository();
         DietologistInvitation invitation = CreatePendingInvitation(CreateUser().Id, "diet@example.com");
         invitations.Seed(invitation);
-        IUserRoleMembershipService roles = Substitute.For<IUserRoleMembershipService>();
+        IDietologistRoleGrant roles = Substitute.For<IDietologistRoleGrant>();
 
         Result<DietologistInvitationForCurrentUserModel> read = await CreateGetInvitationForCurrentUserHandler(invitations, users).Handle(
             new GetInvitationForCurrentUserQuery(user.Id.Value, invitation.Id.Value), CancellationToken.None);
@@ -32,7 +32,9 @@ public partial class DietologistFeatureTests {
         Assert.Equal(confirmed, read.IsSuccess);
         Assert.Equal(confirmed, accept.IsSuccess);
         Assert.Equal(confirmed ? DietologistInvitationStatus.Accepted : DietologistInvitationStatus.Pending, invitation.Status);
-        if (!confirmed) {
+        if (confirmed) {
+            await roles.Received(1).GrantAsync(user.Id, CancellationToken.None);
+        } else {
             Assert.Empty(roles.ReceivedCalls());
             Result decline = await CreateDeclineCurrentUserHandler(invitations, users).Handle(
                 new DeclineInvitationForCurrentUserCommand(user.Id.Value, invitation.Id.Value), CancellationToken.None);

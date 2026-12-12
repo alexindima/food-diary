@@ -8,22 +8,22 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5101,
-    "symbols": 5082,
+    "sourceFiles": 5110,
+    "symbols": 5091,
     "interfaceImplementationLinks": 232,
     "dependencyInjectionRegistrations": 83,
     "kinds": {
-      "class": 2611,
+      "class": 2614,
       "enum": 84,
-      "interface": 452,
-      "record": 1776,
+      "interface": 456,
+      "record": 1778,
       "record class": 5,
       "record struct": 144,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 264,
+      "Command": 265,
       "CommandHandler": 258,
       "Configuration": 112,
       "Controller": 121,
@@ -35,13 +35,13 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2172,
+      "Other": 2179,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
-      "Request": 192,
+      "Request": 193,
       "Response": 293,
       "Service": 185,
       "Validator": 243,
@@ -133,6 +133,13 @@
       "role": "Other",
       "path": "FoodDiary.Analyzers/RedundantEmptyRecordParameterListAnalyzer.cs",
       "line": 10
+    },
+    {
+      "name": "RequiresTransactionAnalyzer",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Analyzers/RequiresTransactionAnalyzer.cs",
+      "line": 11
     },
     {
       "name": "TheoryDataCollectionExpressionAnalyzer",
@@ -254,6 +261,13 @@
       "line": 4
     },
     {
+      "name": "BackendWriteGuarantees",
+      "kind": "record",
+      "role": "Other",
+      "path": "FoodDiary.Development.Mcp/Protocol/BackendWriteGuarantees.cs",
+      "line": 3
+    },
+    {
       "name": "DevelopmentContext",
       "kind": "record",
       "role": "Other",
@@ -328,6 +342,13 @@
       "kind": "record",
       "role": "Other",
       "path": "FoodDiary.Development.Mcp/Protocol/WikiContextSearchResult.cs",
+      "line": 3
+    },
+    {
+      "name": "WriteTestLink",
+      "kind": "record",
+      "role": "Other",
+      "path": "FoodDiary.Development.Mcp/Protocol/WriteTestLink.cs",
       "line": 3
     },
     {
@@ -471,6 +492,13 @@
       "line": 8
     },
     {
+      "name": "SqliteWriteGuaranteeReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Development.Mcp/Wiki/SqliteWriteGuaranteeReader.cs",
+      "line": 9
+    },
+    {
       "name": "WikiCommandRequest",
       "kind": "record",
       "role": "Request",
@@ -482,7 +510,7 @@
       "kind": "record",
       "role": "Other",
       "path": "FoodDiary.Development.Mcp/Wiki/WikiCommandResult.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "WikiCommandStageTiming",
@@ -12158,7 +12186,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs",
-      "line": 19
+      "line": 18
     },
     {
       "name": "AcceptInvitationCommandValidator",
@@ -12179,7 +12207,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/AcceptInvitationForCurrentUser/AcceptInvitationForCurrentUserCommandHandler.cs",
-      "line": 18
+      "line": 17
     },
     {
       "name": "ArchiveRecommendationTemplateCommand",
@@ -13572,7 +13600,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "CreateExerciseEntryCommandHandler",
@@ -22833,7 +22861,7 @@
       "kind": "interface",
       "role": "Request",
       "path": "Modules/Meals/Contracts/Common/IMealAchievementEvaluationRequest.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "IMealDailyCalorieReadService",
@@ -29273,7 +29301,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Users/Contracts/Commands/CleanupDeletedUsers/CleanupDeletedUsersCommand.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "CreateUserByAdministratorCommand",
@@ -29294,7 +29322,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Users/Contracts/Commands/InitializePendingBodyGoals/InitializePendingBodyGoalsCommand.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "PurgeOwnedFixtureUsersCommand",
@@ -29329,7 +29357,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Users/Contracts/Commands/StartUserPremiumTrial/StartUserPremiumTrialCommand.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "UpdateUserByAdministratorCommand",
@@ -29351,6 +29379,13 @@
       "role": "Service",
       "path": "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs",
       "line": 6
+    },
+    {
+      "name": "IDietologistRoleGrant",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/IDietologistRoleGrant.cs",
+      "line": 7
     },
     {
       "name": "IPersonalDataArchiveReader",
@@ -30687,7 +30722,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserRoleMembershipService.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "UserSessionPrincipalReader",
@@ -34428,6 +34463,13 @@
       "line": 5
     },
     {
+      "name": "IIndependentlyCommittedRequest",
+      "kind": "interface",
+      "role": "Request",
+      "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IIndependentlyCommittedRequest.cs",
+      "line": 4
+    },
+    {
       "name": "IQuery",
       "kind": "interface",
       "role": "Query",
@@ -34442,6 +34484,20 @@
       "line": 5
     },
     {
+      "name": "IRequiresTransaction",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IRequiresTransaction.cs",
+      "line": 4
+    },
+    {
+      "name": "IStagedCommand",
+      "kind": "interface",
+      "role": "Command",
+      "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IStagedCommand.cs",
+      "line": 4
+    },
+    {
       "name": "ITransactionalCommand",
       "kind": "interface",
       "role": "Command",
@@ -34454,6 +34510,13 @@
       "role": "Request",
       "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs",
       "line": 3
+    },
+    {
+      "name": "RequiresTransactionAttribute",
+      "kind": "class",
+      "role": "Other",
+      "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/RequiresTransactionAttribute.cs",
+      "line": 5
     },
     {
       "name": "AtomicOperation",

@@ -29,6 +29,7 @@ sources:
   - .llm-wiki/evals/context-search-unseen-20260826.json
   - .llm-wiki/generated/repository-catalog.json
   - FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs
+  - FoodDiary.Development.Mcp/Wiki/SqliteWriteGuaranteeReader.cs
   - FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs
   - FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs
   - .llm-wiki/evals/development-context-flow-coverage.json
@@ -83,6 +84,12 @@ handler, service, and worker from the observed assessment failures, including
 English paraphrases. It measures source coverage separately from packet assembly.
 The Infrastructure context layer includes host-registered cross-module SQL
 read projections in `FoodDiary.ReadModel.Composition`.
+
+For a specific write use `trace_backend_flow`. Its `data.writeGuarantees`
+reports the declared commit owner, replay conditions and source links to tests.
+It distinguishes explicit regression links from files referencing a name.
+A stale graph, an ambiguous declaration or missing markers leave uncertainty
+explicit. Check the handler, transport and provider before assuming a retry is safe.
 
 The CLI reads candidate features in one parameterized batch from `context_search_features`, joining the FTS table by rowid. It selects the first source row for each requested path and record type, preserving the earlier feature selection and candidate order without scanning the FTS table once per candidate.
 

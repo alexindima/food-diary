@@ -29,7 +29,9 @@ public sealed class ExercisesController(ISender mediator) : AuthorizedController
     public Task<IActionResult> Create(
         [FromCurrentUser] Guid userId,
         [FromBody] CreateExerciseEntryHttpRequest request) =>
-        HandleCreated(request.ToCommand(userId), static value => value.ToHttpResponse());
+        HandleCreated(
+            request.ToCommand(userId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
+            static value => value.ToHttpResponse());
 
     [HttpPut("{id:guid}")]
     [ProducesResponseType<ExerciseEntryHttpResponse>(StatusCodes.Status200OK)]

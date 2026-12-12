@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using FoodDiary.Development.Mcp.Protocol;
 
 namespace FoodDiary.Development.Mcp.Wiki;
 
@@ -15,6 +16,8 @@ public sealed record WikiCommandResult(
     IReadOnlyList<string> Warnings,
     IReadOnlyList<string>? ScopePaths = null,
     bool ReadOnly = true) {
+    public BackendWriteGuarantees? WriteGuarantees { get; init; }
+
     public WikiCommandResult WithoutRawOutput() => this with {
         RawOutput = null,
         OutputLines = [],

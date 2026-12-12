@@ -26,3 +26,4 @@ FD0019 | Reliability | Disabled | Reject discarded FoodDiary Result values and a
 FD0020 | Style | Disabled | Require using directives or aliases instead of namespace-qualified type references
 FD0021 | Style | Disabled | Require C# 15 collection expressions for explicitly typed string sets constructed from an enumerable with an ordinal comparer
 FD0022 | Style | Disabled | Keep empty dictionary collection expressions with arguments outside conditional branches and argument lists until Rider resolves them
+FD0023 | Reliability | Disabled | Require an atomic or caller-owned transaction in handlers acquiring methods marked RequiresTransaction

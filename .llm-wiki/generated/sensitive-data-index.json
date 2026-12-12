@@ -6,11 +6,11 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1879,
+    "candidateFields": 1880,
     "credential": 194,
     "identity": 234,
     "health": 839,
-    "financial": 186,
+    "financial": 187,
     "privateContent": 426,
     "boundaryFiles": 258,
     "potentialLoggingLeads": 1,
@@ -2637,6 +2637,13 @@
     },
     {
       "category": "financial",
+      "name": "IRequiresTransaction",
+      "type": "IRequest<Result<UserBillingProfileModel>>,",
+      "path": "Modules/Users/Contracts/Commands/StartUserPremiumTrial/StartUserPremiumTrialCommand.cs",
+      "line": 13
+    },
+    {
+      "category": "financial",
       "name": "WebPushSubscriptions",
       "type": "IReadOnlyList<ProfileWebPushSubscriptionModel>",
       "path": "Modules/Users/Contracts/Models/ProfileOverviewModel.cs",
@@ -4887,14 +4894,14 @@
       "name": "ExerciseType",
       "type": "string",
       "path": "Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommand.cs",
-      "line": 10
+      "line": 11
     },
     {
       "category": "health",
       "name": "CaloriesBurned",
       "type": "double",
       "path": "Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommand.cs",
-      "line": 12
+      "line": 13
     },
     {
       "category": "health",
@@ -11089,7 +11096,7 @@
       "name": "Notes",
       "type": "string?",
       "path": "Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommand.cs",
-      "line": 14
+      "line": 15
     },
     {
       "category": "privateContent",

@@ -179,7 +179,7 @@ public partial class DietologistFeatureTests {
     private static AcceptInvitationCommandHandler CreateAcceptHandler(
         IDietologistInvitationRepository? invitationRepository = null,
         IDietologistUserContextService? userRepository = null,
-        IUserRoleMembershipService? userRoleMembershipService = null,
+        IDietologistRoleGrant? userRoleMembershipService = null,
         IPasswordHasher? passwordHasher = null,
         INotificationRepository? notificationRepository = null,
         INotificationPusher? notificationPusher = null,
@@ -201,7 +201,7 @@ public partial class DietologistFeatureTests {
     private static AcceptInvitationForCurrentUserCommandHandler CreateAcceptCurrentUserHandler(
         IDietologistInvitationRepository? invitationRepository = null,
         IDietologistUserContextService? userRepository = null,
-        IUserRoleMembershipService? userRoleMembershipService = null,
+        IDietologistRoleGrant? userRoleMembershipService = null,
         INotificationRepository? notificationRepository = null,
         INotificationPusher? notificationPusher = null,
         IWebPushNotificationSender? webPushNotificationSender = null) {
@@ -486,19 +486,13 @@ public partial class DietologistFeatureTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class RecordingUserRoleMembershipService : IUserRoleMembershipService {
+    private sealed class RecordingUserRoleMembershipService : IDietologistRoleGrant {
         public List<UserId> EnsureRoleUserIds { get; } = [];
 
-        public Task EnsureRoleAsync(UserId userId, string roleName, CancellationToken cancellationToken = default) {
-            if (string.Equals(roleName, RoleNames.Dietologist, StringComparison.Ordinal)) {
-                EnsureRoleUserIds.Add(userId);
-            }
-
+        public Task GrantAsync(UserId userId, CancellationToken cancellationToken) {
+            EnsureRoleUserIds.Add(userId);
             return Task.CompletedTask;
         }
-
-        public Task RemoveRoleAsync(UserId userId, string roleName, CancellationToken cancellationToken = default) =>
-            Task.CompletedTask;
     }
 
     [ExcludeFromCodeCoverage]

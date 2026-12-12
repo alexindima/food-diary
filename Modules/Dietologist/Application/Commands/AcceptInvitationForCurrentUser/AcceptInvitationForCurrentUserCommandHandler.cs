@@ -8,7 +8,6 @@ using FoodDiary.Modules.Dietologist.Application.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Contracts.Common;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
@@ -18,7 +17,7 @@ namespace FoodDiary.Modules.Dietologist.Application.Commands.AcceptInvitationFor
 public sealed class AcceptInvitationForCurrentUserCommandHandler(
     IDietologistInvitationWriteRepository invitationRepository,
     IDietologistUserContextService dietologistUserContextService,
-    IUserRoleMembershipService userRoleMembershipService,
+    IDietologistRoleGrant roleGrant,
     INotificationWriter notificationWriter,
     INotificationClientRefreshService notificationClientRefreshService,
     IPostCommitActionQueue postCommitActionQueue)
@@ -67,7 +66,7 @@ public sealed class AcceptInvitationForCurrentUserCommandHandler(
         invitation.Accept(dietologistUserId);
 
         if (!user.IsDietologist) {
-            await userRoleMembershipService.EnsureRoleAsync(new UserId(user.Id), RoleNames.Dietologist, cancellationToken);
+            await roleGrant.GrantAsync(dietologistUserId, cancellationToken);
         }
 
         await invitationRepository.UpdateAsync(invitation, cancellationToken);

@@ -161,6 +161,12 @@ static ExtractionResult Extract(string path, SyntaxTree tree, CSharpCompilation?
     }
     foreach (var attribute in root.DescendantNodes().OfType<AttributeSyntax>()) {
         var name = attribute.Name.ToString();
+        if (name is "WriteGuarantee" or "WriteGuaranteeAttribute" &&
+            attribute.Parent?.Parent is MethodDeclarationSyntax &&
+            attribute.ArgumentList?.Arguments.FirstOrDefault()?.Expression is LiteralExpressionSyntax request &&
+            request.IsKind(SyntaxKind.StringLiteralExpression)) {
+            AddEdge(edges, "write-guarantee", request.Token.ValueText, attribute, "high");
+        }
         if (name is "HttpGet" or "HttpPost" or "HttpPut" or "HttpPatch" or "HttpDelete" || name.EndsWith("Attribute", StringComparison.Ordinal) && name.StartsWith("Http", StringComparison.Ordinal)) {
             var value = attribute.ArgumentList?.Arguments.FirstOrDefault()?.Expression as LiteralExpressionSyntax;
             AddEdge(edges, "http-attribute", value?.Token.ValueText ?? name.Replace("Attribute", string.Empty, StringComparison.Ordinal), attribute, "high");

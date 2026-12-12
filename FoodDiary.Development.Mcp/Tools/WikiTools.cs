@@ -31,7 +31,7 @@ public sealed class WikiTools(WikiQueryService queries, IServerStatusService sta
             cancellationToken);
 
     [McpServerTool(Name = "trace_backend_flow", ReadOnly = true, Idempotent = true)]
-    [Description("Traces an existing FoodDiary backend command, query, route, or feature through source-linked wiki indexes.")]
+    [Description("Traces a FoodDiary backend flow. Exact request and handler traces include declared commit ownership, receipt replay conditions and related test sources when available.")]
     public Task<CallToolResult> TraceBackendFlowAsync(
         [Description("Command, query, route, handler, or feature to trace.")] string query,
         [Description("Return the complete trace graph instead of the compact default summary.")] bool includeDetailedContext = false,

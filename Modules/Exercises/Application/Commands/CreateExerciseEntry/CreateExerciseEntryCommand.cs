@@ -1,4 +1,5 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
 using FoodDiary.Modules.Exercises.Contracts.Models;
 
@@ -11,4 +12,6 @@ public record CreateExerciseEntryCommand(
     int DurationMinutes,
     double CaloriesBurned,
     string? Name,
-    string? Notes) : ICommand<Result<ExerciseEntryModel>>, IUserRequest;
+    string? Notes) : ICommand<Result<ExerciseEntryModel>>, IUserRequest, IIdempotentAtomicCommand {
+    public AtomicOperation? Operation { get; init; }
+}

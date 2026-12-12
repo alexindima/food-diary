@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
@@ -9,4 +10,4 @@ namespace FoodDiary.Modules.Users.Contracts.Commands.StartUserPremiumTrial;
 public sealed record StartUserPremiumTrialCommand(
     UserId UserId,
     DateTime StartedAtUtc,
-    TimeSpan Duration) : IRequest<Result<UserBillingProfileModel>>;
+    TimeSpan Duration) : IRequest<Result<UserBillingProfileModel>>, IRequiresTransaction;

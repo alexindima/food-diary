@@ -58,8 +58,10 @@ public static class UsersModuleRegistration {
             provider.GetRequiredService<UsersDbContext>().Users, CreateTransactionSynchronizer(provider)));
         services.AddScoped<IUserRoleCatalogService>(provider => new UserRoleCatalogService(
             provider.GetRequiredService<UsersDbContext>().Roles, CreateTransactionSynchronizer(provider)));
-        services.AddScoped<IUserRoleMembershipService>(provider => new UserRoleMembershipService(
+        services.AddScoped(provider => new UserRoleMembershipService(
             provider.GetRequiredService<UsersDbContext>().Database, provider.GetRequiredService<UsersDbContext>().Users, provider.GetRequiredService<UsersDbContext>().Roles, provider.GetRequiredService<UsersDbContext>().UserRoles, CreateTransactionSynchronizer(provider)));
+        services.AddScoped<IUserRoleMembershipService>(static provider => provider.GetRequiredService<UserRoleMembershipService>());
+        services.AddScoped<IDietologistRoleGrant>(static provider => provider.GetRequiredService<UserRoleMembershipService>());
         services.AddScoped<IUserCleanupService, UserCleanupService>();
         services.AddScoped<SystemContentOwnerProvisioner>();
         services.AddScoped<IUserPremiumTrialStore, UserPremiumTrialStore>();

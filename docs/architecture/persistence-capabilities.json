@@ -1434,7 +1434,7 @@
         "write:UserRole"
       ],
       "reason": "Users owns atomic role changes, a nullable paid Premium expiration, and security-version updates. Expiration SQL updates only the selected undeleted Users row; shortening access invalidates prior tokens, while extension preserves sessions. SQL remains restricted to UserRoles/Roles/Users; no commit or foreign aggregate write is introduced.",
-      "technicalSourceSha256": "03ef93dcfb058978ee0191ffa246ad69a9fa74ea899f64c5f06e91d614b1dd87"
+      "technicalSourceSha256": "f79f1d3d134a94e797f4d768a37a8a6a9bd5335a12fbcaa378e5904a84b97902"
     },
     "Modules/Wearables/Infrastructure/Persistence/EfWearableTransactionRunner.cs": {
       "module": "Wearables",
@@ -1902,7 +1902,7 @@
         "tracked:WeightGoal"
       ],
       "reason": "Owner context saves before shared and dependent contexts using the declared AccountPrincipals priority. It registers owned sets, transaction synchronizers, Telegram conflict and account lifecycle write guards, and an owner purge participant for atomic receipts. Registration performs no queries or writes.",
-      "technicalSourceSha256": "802dcf918f8828e1d5c25296b18a862d95e5fd44f559153d81ebc706897d7047"
+      "technicalSourceSha256": "42d38994e9274b8c23979a4c6cf65b79aa242e65c0e617f5b4fa98cef0fd6124"
     },
     "Modules/ContentReports/Infrastructure/Persistence/ContentReportsDbContext.cs": {
       "module": "ContentReports",

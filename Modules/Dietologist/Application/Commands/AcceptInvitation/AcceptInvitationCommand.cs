@@ -6,4 +6,4 @@ namespace FoodDiary.Modules.Dietologist.Application.Commands.AcceptInvitation;
 public record AcceptInvitationCommand(
     Guid InvitationId,
     string Token,
-    Guid? UserId) : ICommand<Result>, IUserRequest;
+    Guid? UserId) : ICommand<Result>, IAtomicCommand, IUserRequest;

@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -8,4 +9,4 @@ namespace FoodDiary.Modules.Users.Contracts.Commands.InitializePendingBodyGoals;
 public sealed record InitializePendingBodyGoalsCommand(
     UserId UserId,
     MeasuredWeightKg? Weight = null,
-    MeasuredWaistCm? Waist = null) : IRequest<bool>;
+    MeasuredWaistCm? Waist = null) : IRequest<bool>, IStagedCommand;

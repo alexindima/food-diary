@@ -72,11 +72,18 @@ public sealed class WikiQueryService(
         CancellationToken cancellationToken) {
         ArgumentException.ThrowIfNullOrWhiteSpace(query);
         ChangeSetSnapshot snapshot = await snapshots.GetAsync(cancellationToken);
-        return await ExecuteCachedAsync(
+        WikiCommandResult trace = await ExecuteCachedAsync(
             "trace",
             ["-Format", "Json", "-Fast", "-TraceView", "Backend", "-Query", query],
             snapshot,
             cancellationToken);
+        if (repositoryRoot is null || trace.StructuredOutput is not { } output) {
+            return trace;
+        }
+        return trace with {
+            WriteGuarantees = await new SqliteWriteGuaranteeReader(repositoryRoot)
+                .ReadAsync(output, snapshot.Fingerprint, cancellationToken),
+        };
     }
 
     public async Task<WikiCommandResult> GetTestPlanAsync(

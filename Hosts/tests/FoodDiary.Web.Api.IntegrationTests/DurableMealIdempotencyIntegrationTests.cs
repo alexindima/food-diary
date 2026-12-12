@@ -17,6 +17,8 @@ namespace FoodDiary.Web.Api.IntegrationTests;
 [ExcludeFromCodeCoverage]
 public sealed class DurableMealIdempotencyIntegrationTests(PostgresApiWebApplicationFactory factory) : IClassFixture<PostgresApiWebApplicationFactory> {
     [RequiresDockerTheory]
+    [WriteGuarantee("CreateMealCommand")]
+    [WriteGuarantee("RepeatMealCommand")]
     [InlineData(false)]
     [InlineData(true)]
     public async Task MissingCacheCompletion_ReplaysTheCommittedMealAndOriginalResponse(bool repeat) {
@@ -81,17 +83,5 @@ public sealed class DurableMealIdempotencyIntegrationTests(PostgresApiWebApplica
             request.Headers.Add("Idempotency-Key", key);
             return await client.SendAsync(request).ConfigureAwait(false);
         }
-    }
-
-    [ExcludeFromCodeCoverage]
-    private sealed class LosingCompletionStore : IIdempotencyStore {
-        private int _loseNext;
-        public void LoseNextCompletion() => Interlocked.Exchange(ref _loseNext, 1);
-        public Task<IdempotencyReservation> ReserveAsync(string key, string requestHash, TimeSpan responseTtl, TimeSpan processingTtl, CancellationToken cancellationToken = default) =>
-            Task.FromResult<IdempotencyReservation>(new IdempotencyReservation.Acquired(Guid.NewGuid().ToString("N")));
-        public Task<bool> RenewAsync(string key, string requestHash, string ownerToken, TimeSpan processingTtl, CancellationToken cancellationToken = default) => Task.FromResult(true);
-        public Task<bool> CompleteAsync(string key, string requestHash, string ownerToken, int statusCode, string? body, string? location, TimeSpan responseTtl, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Interlocked.Exchange(ref _loseNext, 0) == 0);
-        public Task ReleaseAsync(string key, string requestHash, string ownerToken, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 }

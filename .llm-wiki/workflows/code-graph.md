@@ -692,7 +692,10 @@ Build or incrementally refresh the graph:
 The first build scans tracked and untracked C#, TypeScript, HTML, and project
 files. C# declarations, identifier references, inheritance, method calls,
 object construction, DI, mediator, HTTP, and migration relations are extracted
-from Roslyn syntax trees in one batch. TypeScript declarations, imports,
+from Roslyn syntax trees in one batch. A literal request name in a
+`[WriteGuarantee("CommandName")]` test attribute emits a `write-guarantee`
+edge to the request. The edge points to the test declaration, with no claim
+about execution or results. TypeScript declarations, imports,
 inheritance, Angular selectors, routes, lazy imports, constructor/inject DI,
 resources, constructions, and HTTP calls are extracted through the TypeScript
 Compiler API. The client inventory includes `.mts` files, SCSS selectors

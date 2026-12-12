@@ -16,7 +16,7 @@ namespace FoodDiary.ArchitectureTests;
 [ExcludeFromCodeCoverage]
 public sealed class ConsumerTransactionBoundaryTests {
     [Fact]
-    public void EveryPublicOwnerRequest_PreservesCallerTransaction() {
+    public void OnlyReviewedPublicEntrypoints_OwnPipelineTransactions() {
         string[] projects = [.. Directory.GetDirectories(ArchitectureTestPaths.FromRoot("Modules"))
             .SelectMany(module => new[] { "Contracts", "Service.Contracts" }
                 .Select(layer => Path.Combine(module, layer)))

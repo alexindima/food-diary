@@ -167,6 +167,27 @@
       "reviewedAtUtc": "2026-12-08T15:52:07.1777065Z"
     },
     {
+      "pageId": "system.backend-contract-index",
+      "pagePath": ".llm-wiki/system/backend-contract-index.md",
+      "pageSha256": "f4cf626781ca14081f02f38da7cce0a24d4190cc778ec6e0f543f3d5610dd365",
+      "sources": [
+        {
+          "path": ".llm-wiki/generated/backend-contract-index.json",
+          "sha256": "3e4d2987b8411c03bac72f1d72b3b024688994e9bdf978e70e560d85191ec657",
+          "reviewReason": "New messaging markers, command dependencies, role grant and integration evidence change the indexed declarations and consumer locations. The consumer queries and scope rules are unchanged."
+        },
+        {
+          "path": ".llm-wiki/generated/csharp-symbol-index.json",
+          "sha256": "e63c3215f9fb18bfc29bbc05b921a8f367e095573a0d87c6fec62847ae101526",
+          "reviewReason": "New messaging markers, command dependencies, role grant and integration evidence change the indexed declarations and consumer locations. The consumer queries and scope rules are unchanged."
+        }
+      ],
+      "reason": "New messaging markers, command dependencies, role grant and integration evidence change the indexed declarations and consumer locations. The consumer queries and scope rules are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "2bb73ca51d384744e168c47d9d26a290d515b282",
+      "reviewedAtUtc": "2026-12-12T00:41:57.6947067Z"
+    },
+    {
       "pageId": "system.csharp-symbol-index",
       "pagePath": ".llm-wiki/system/csharp-symbol-index.md",
       "pageSha256": "87be04cad7f9586e1f111622b54532cf44d45511a0ad6a48abd45d075da36efa",
@@ -252,12 +273,23 @@
     {
       "pageId": "system.quality-index",
       "pagePath": ".llm-wiki/system/quality-index.md",
-      "pageSha256": "5e265616983f522515b757c57ba92a0a8a805fe3d690748587cd94acf09d24f4",
-      "sources": [],
-      "reason": "Reviewed regenerated quality projection for Wiki candidate SQL and diagnostic runner changes; structural metrics remain navigation evidence and do not replace executed assertions. Formatting-only follow-up changes logging-api.service.ts from 42 to 46 nonblank lines; behavior, decision points and critical-symbol counts are unchanged.",
+      "pageSha256": "3267886afdde55adba6dc5f88a736d87b332315e7229ce0fa40dcc8d11a8614f",
+      "sources": [
+        {
+          "path": ".llm-wiki/generated/csharp-symbol-index.json",
+          "sha256": "e63c3215f9fb18bfc29bbc05b921a8f367e095573a0d87c6fec62847ae101526",
+          "reviewReason": "Reviewed changed file metrics and symbol positions for the new write policies, analyzer and test coverage. Scoring rules and the quality review workflow are unchanged."
+        },
+        {
+          "path": ".llm-wiki/generated/quality-index.json",
+          "sha256": "a39c10f93dca430b295d057997c68d9c7dbdf99204857a5333917e82e346b082",
+          "reviewReason": "Reviewed changed file metrics and symbol positions for the new write policies, analyzer and test coverage. Scoring rules and the quality review workflow are unchanged."
+        }
+      ],
+      "reason": "Reviewed changed file metrics and symbol positions for the new write policies, analyzer and test coverage. Scoring rules and the quality review workflow are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "8a64da3402d3ae326754511dc032ced3aa079f2c",
-      "reviewedAtUtc": "2026-10-07T14:44:31.5676834Z"
+      "gitHead": "2bb73ca51d384744e168c47d9d26a290d515b282",
+      "reviewedAtUtc": "2026-12-12T00:41:59.4399528Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -308,23 +340,34 @@
     {
       "pageId": "system.runtime-topology",
       "pagePath": ".llm-wiki/system/runtime-topology.md",
-      "pageSha256": "7d1ad93c96ff8b16284cb6a79f29e033adff7c073820283fda38bd8ad8fa396b",
+      "pageSha256": "06441558b389ee0bde0d820e2807913cb726066db308c3d3966d00492d60b26d",
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "7f09b70c592fa7a64ba91c06d294a5a4a7f661daf6b302459b743d0a68c52e19",
-          "reviewReason": "Reviewed the rendered deployment composition and the regenerated runtime inventory. Both API slots now publish the same PostgreSQL application name, restoring the existing slot-equivalence check. Service, environment-key, port, dependency and network records are unchanged. The committed Compose regression test exercises the production preflight against both slots."
-        },
-        {
-          "path": "docker-compose.yml",
-          "sha256": "d379b8bcff227f0bc6a131ddc8b1d0e6e3450f2bbe8f01c2256db695f660a31f",
-          "reviewReason": "Reviewed the rendered deployment composition and the regenerated runtime inventory. Both API slots now publish the same PostgreSQL application name, restoring the existing slot-equivalence check. Service, environment-key, port, dependency and network records are unchanged. The committed Compose regression test exercises the production preflight against both slots."
+          "sha256": "3b492d45e82e298ea64db7db0b3f85170b6cb9e71269b8700e162d478a4d6d02",
+          "reviewReason": "Only the source count and freshness hash changed when the new contract and MCP files were included. The host, worker and client inventory is unchanged."
         }
       ],
-      "reason": "Reviewed the rendered deployment composition and the regenerated runtime inventory. Both API slots now publish the same PostgreSQL application name, restoring the existing slot-equivalence check. Service, environment-key, port, dependency and network records are unchanged. The committed Compose regression test exercises the production preflight against both slots.",
+      "reason": "Only the source count and freshness hash changed when the new contract and MCP files were included. The host, worker and client inventory is unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "61c0a69ef70723c8ee929177d9cd9f8f80f007f3",
-      "reviewedAtUtc": "2026-12-06T22:26:45.8871141Z"
+      "gitHead": "2bb73ca51d384744e168c47d9d26a290d515b282",
+      "reviewedAtUtc": "2026-12-12T00:42:00.8571729Z"
+    },
+    {
+      "pageId": "system.sensitive-data-index",
+      "pagePath": ".llm-wiki/system/sensitive-data-index.md",
+      "pageSha256": "91c7623821619db15a702546cba64c28240fc77c26d3e75a23b44d30f32ae090",
+      "sources": [
+        {
+          "path": ".llm-wiki/generated/sensitive-data-index.json",
+          "sha256": "2109e7ea880c3a3aca1ba616276b99b3eee96635627cad22f62f069d927a3996",
+          "reviewReason": "Exercise field line numbers moved. IRequiresTransaction is a marker that triggered a name-based financial candidate. Existing guidance to inspect candidate fields and their use still applies."
+        }
+      ],
+      "reason": "Exercise field line numbers moved. IRequiresTransaction is a marker that triggered a name-based financial candidate. Existing guidance to inspect candidate fields and their use still applies.",
+      "baseRef": "HEAD",
+      "gitHead": "2bb73ca51d384744e168c47d9d26a290d515b282",
+      "reviewedAtUtc": "2026-12-12T00:42:02.2111882Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -904,33 +947,18 @@
     {
       "pageId": "workflow-developer-experience",
       "pagePath": ".llm-wiki/workflows/developer-experience.md",
-      "pageSha256": "3a2d493952af72661559f0865b955ce17755fc798d1e7782ad80da4c2e4d1dce",
+      "pageSha256": "2e4aafe0c50872fad21c28c3d3552c8403ece89ef4a7c8e0a0c6f8cf13302428",
       "sources": [
         {
-          "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "90fc873e8fdffa06163bf06d26be7a626e7a5fa3872baa150262a25b9bcb9cf7",
-          "reviewReason": "Checked module policy coverage, bilingual retrieval, context term alternatives in both readers, and passing targeted corpus evidence."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiExperience.ps1",
-          "sha256": "8035df6afeca7dc3c573ec2c43543a5fa5471dfce4537534dca17a8fe99e3685",
-          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
-        },
-        {
-          "path": ".llm-wiki/tools/LlmWikiFrontendTestRunner.ps1",
-          "sha256": "b7ad2dd4667c573a4a3bf2b6bae44d24412ba8d5539cff516e7b294e39cae63e",
-          "reviewReason": "Scope paths now resolve inside the checkout before test planning. Routing preserves authentication checks and identifies the owning mutation runner. The frontend trace fixtures validate source-identified contracts, route declarations, and bounded API links. The test plan and evidence checks preserve selected revision paths and exact runner coverage."
-        },
-        {
-          "path": ".llm-wiki/wiki.ps1",
-          "sha256": "68b1dddaa57fc400a1eb4247f0b5a6e3dde5e5de987aca5f09f60257b185d594",
-          "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
+          "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
+          "sha256": "f14e51ea54946b2ece364cb294d4e6eb2409b5a955c248bb4c8aaf08e0202c3b",
+          "reviewReason": "Trace results now include optional write guarantees for specific backend requests. The facade, navigation-only contract lookup and verification routes described on this page are unchanged."
         }
       ],
-      "reason": "Checked module policy coverage, bilingual retrieval, context term alternatives in both readers, and passing targeted corpus evidence.",
+      "reason": "Trace results now include optional write guarantees for specific backend requests. The facade, navigation-only contract lookup and verification routes described on this page are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
-      "reviewedAtUtc": "2026-12-02T02:30:44.2125701Z"
+      "gitHead": "2bb73ca51d384744e168c47d9d26a290d515b282",
+      "reviewedAtUtc": "2026-12-12T00:42:03.7265282Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1377,8 +1405,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "5ec98176f61e677e5a42c9586ce6616b0532f1a6fea48be642639ca114bae444",
-          "reviewReason": "Missing JSON sources now invalidate projected records. Bounded SQL queries, source hashes and confirmation of the selected source paths remain necessary."
+          "sha256": "2109e7ea880c3a3aca1ba616276b99b3eee96635627cad22f62f069d927a3996",
+          "reviewReason": "Reviewed the exercise response against the existing AtomicCommandReceipts retention and user purge rules. Exercise field locations moved. IRequiresTransaction is a marker misclassified as a financial field. Privacy query and review instructions still apply."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1391,10 +1419,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "Missing JSON sources now invalidate projected records. Bounded SQL queries, source hashes and confirmation of the selected source paths remain necessary.",
+      "reason": "Reviewed the exercise response against the existing AtomicCommandReceipts retention and user purge rules. Exercise field locations moved. IRequiresTransaction is a marker misclassified as a financial field. Privacy query and review instructions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "81dc3b2304e329c7a8c941a80d90b3cc2fecc1d7",
-      "reviewedAtUtc": "2026-12-12T00:14:52.9668024Z"
+      "gitHead": "2bb73ca51d384744e168c47d9d26a290d515b282",
+      "reviewedAtUtc": "2026-12-12T00:39:16.9205633Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1570,8 +1598,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "52cf4253b0d5525ff445ed88e7cc76e17d0fb46961290142bba021fa9d5c1c60",
-          "reviewReason": "Only the topology fingerprint and source count changed with the three new MCP files. Runtime entries and the review process are unchanged."
+          "sha256": "3b492d45e82e298ea64db7db0b3f85170b6cb9e71269b8700e162d478a4d6d02",
+          "reviewReason": "Compared runtime topology after adding the transaction contracts and trace reader. Only the input fingerprint and file count changed. Hosts, scheduled jobs, integration entries and the review procedure are unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1579,10 +1607,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Only the topology fingerprint and source count changed with the three new MCP files. Runtime entries and the review process are unchanged.",
+      "reason": "Compared runtime topology after adding the transaction contracts and trace reader. Only the input fingerprint and file count changed. Hosts, scheduled jobs, integration entries and the review procedure are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "81dc3b2304e329c7a8c941a80d90b3cc2fecc1d7",
-      "reviewedAtUtc": "2026-12-12T00:29:40.0039406Z"
+      "gitHead": "2bb73ca51d384744e168c47d9d26a290d515b282",
+      "reviewedAtUtc": "2026-12-12T00:39:23.123973Z"
     },
     {
       "pageId": "workflow-security-review",
