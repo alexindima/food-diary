@@ -71,14 +71,13 @@ describe('HydrationService', () => {
 });
 
 describe('HydrationService reading and additions', () => {
-    it('should get daily hydration', () => {
-        service.getDaily(TEST_DATE).subscribe(daily => {
-            expect(daily).toEqual(MOCK_DAILY);
-        });
+    it('should get daily hydration', async () => {
+        const pending = firstValueFrom(service.getDaily(TEST_DATE));
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/daily`);
         expect(req.request.params.get('dateUtc')).toBe('2026-03-28');
         req.flush(MOCK_DAILY);
+        await expect(pending).resolves.toEqual(MOCK_DAILY);
     });
 
     it.each([
@@ -94,35 +93,33 @@ describe('HydrationService reading and additions', () => {
         expect(await daily).toStrictEqual({ ...MOCK_DAILY, goalMl: null });
     });
 
-    it('should return default daily on error', () => {
-        service.getDaily(TEST_DATE).subscribe(daily => {
-            expect(daily.totalMl).toBe(0);
-            expect(daily.goalMl).toBeNull();
-            expect(daily.dateUtc).toBe('2026-03-28');
-        });
+    it('should return default daily on error', async () => {
+        const pending = firstValueFrom(service.getDaily(TEST_DATE));
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/daily`);
         req.flush('Server error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        const daily = await pending;
+        expect(daily.totalMl).toBe(0);
+        expect(daily.goalMl).toBeNull();
+        expect(daily.dateUtc).toBe('2026-03-28');
     });
 
-    it('should get entries for date', () => {
-        service.getEntries(TEST_DATE).subscribe(entries => {
-            expect(entries).toEqual([MOCK_ENTRY]);
-        });
+    it('should get entries for date', async () => {
+        const pending = firstValueFrom(service.getEntries(TEST_DATE));
 
         const req = httpMock.expectOne(r => r.url === BASE_URL);
         expect(req.request.method).toBe('GET');
         expect(req.request.params.get('dateUtc')).toBe('2026-03-28');
         req.flush([MOCK_ENTRY]);
+        await expect(pending).resolves.toEqual([MOCK_ENTRY]);
     });
 
-    it('should return empty array on entries error', () => {
-        service.getEntries(TEST_DATE).subscribe(entries => {
-            expect(entries).toEqual([]);
-        });
+    it('should return empty array on entries error', async () => {
+        const pending = firstValueFrom(service.getEntries(TEST_DATE));
 
         const req = httpMock.expectOne(r => r.url === BASE_URL);
         req.flush('Server error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).resolves.toEqual([]);
     });
 
     it('should preserve the local calendar date instead of converting it to UTC', () => {
@@ -135,12 +132,10 @@ describe('HydrationService reading and additions', () => {
         req.flush([]);
     });
 
-    it('should add entry', () => {
+    it('should add entry', async () => {
         const timestamp = new Date('2026-03-28T14:30:00.000Z');
 
-        service.addEntry(ENTRY_AMOUNT_ML, timestamp).subscribe(entry => {
-            expect(entry).toEqual(MOCK_ENTRY);
-        });
+        const pending = firstValueFrom(service.addEntry(ENTRY_AMOUNT_ML, timestamp));
 
         const req = httpMock.expectOne(BASE_URL);
         expect(req.request.method).toBe('POST');
@@ -150,6 +145,7 @@ describe('HydrationService reading and additions', () => {
         });
         expect(req.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/u);
         req.flush(MOCK_ENTRY);
+        await expect(pending).resolves.toEqual(MOCK_ENTRY);
     });
 
     it('should rethrow add entry errors', () => {

@@ -64,12 +64,6 @@ function createDialogCustomHeaderElement(): HTMLElement {
 }
 
 describe('FdUiDialogComponent', () => {
-    it('should create with provided data', () => {
-        const { component } = createDialogComponent({ title: 'Test Dialog' });
-
-        expect(component).toBeTruthy();
-    });
-
     it('should display title', () => {
         const { fixture } = createDialogComponent({ title: 'My Title' });
         const titleEl = (fixture.nativeElement as HTMLElement).querySelector('.fd-ui-dialog__title');
@@ -95,13 +89,6 @@ describe('FdUiDialogComponent', () => {
 });
 
 describe('FdUiDialogComponent dismiss button', () => {
-    it('should show dismiss button when dismissible is true (default)', () => {
-        const { fixture } = createDialogComponent({ title: 'Title' });
-
-        const closeBtn = (fixture.nativeElement as HTMLElement).querySelector('.fd-ui-dialog__close-button');
-        expect(closeBtn).toBeTruthy();
-    });
-
     it('should hide dismiss button when dismissible is false', () => {
         const { fixture } = createDialogComponent({ title: 'Title', dismissible: false });
         const closeBtn = (fixture.nativeElement as HTMLElement).querySelector('.fd-ui-dialog__close-button');
@@ -109,20 +96,13 @@ describe('FdUiDialogComponent dismiss button', () => {
         expect(closeBtn).toBeNull();
     });
 
-    it('should translate the default dismiss button label', () => {
-        const { fixture } = createDialogComponent({ title: 'Title' });
-        const closeBtn = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.fd-ui-dialog__close-button');
-
-        expect(closeBtn?.getAttribute('aria-label')).toBe('COMMON.CLOSE');
-    });
-
-    it('should call dialogRef.close() on dismiss', () => {
+    it('closes once through the default named dismiss button', () => {
         const { dialogRefSpy, fixture } = createDialogComponent({ title: 'Title' });
         const closeBtn = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.fd-ui-dialog__close-button');
 
-        expect(closeBtn).toBeTruthy();
+        expect(closeBtn?.getAttribute('aria-label')).toBe('COMMON.CLOSE');
         closeBtn?.click();
-        expect(dialogRefSpy.close).toHaveBeenCalled();
+        expect(dialogRefSpy.close).toHaveBeenCalledOnce();
     });
 
     it('should expose a localized accessible name for the dismiss button', () => {
@@ -174,32 +154,17 @@ describe('FdUiDialogComponent pending-operation dismissal', () => {
 });
 
 describe('FdUiDialogComponent size classes', () => {
-    it('should apply size class', () => {
-        const { fixture } = createDialogComponent({ title: 'Title', size: 'lg' });
-
-        const dialogEl = (fixture.nativeElement as HTMLElement).querySelector('.fd-ui-dialog');
-        expect(dialogEl?.classList).toContain('fd-ui-dialog--size-lg');
+    it.each(['sm', 'lg', 'xl'] as const)('renders the requested %s size', size => {
+        const { fixture } = createDialogComponent({ title: 'Title', size });
+        const dialog = (fixture.nativeElement as HTMLElement).querySelector('.fd-ui-dialog');
+        expect(dialog?.classList).toContain(`fd-ui-dialog--size-${size}`);
+        expect(dialog?.classList).not.toContain('fd-ui-dialog--size-md');
     });
 
-    it('should apply default size class md when size is not provided', () => {
+    it('uses md when no size is requested', () => {
         const { fixture } = createDialogComponent({ title: 'Title' });
-        const dialogEl = (fixture.nativeElement as HTMLElement).querySelector('.fd-ui-dialog');
-
-        expect(dialogEl?.classList).toContain('fd-ui-dialog--size-md');
-    });
-
-    it('should apply sm size class', () => {
-        const { fixture } = createDialogComponent({ title: 'Title', size: 'sm' });
-        const dialogEl = (fixture.nativeElement as HTMLElement).querySelector('.fd-ui-dialog');
-
-        expect(dialogEl?.classList).toContain('fd-ui-dialog--size-sm');
-    });
-
-    it('should apply xl size class', () => {
-        const { fixture } = createDialogComponent({ title: 'Title', size: 'xl' });
-        const dialogEl = (fixture.nativeElement as HTMLElement).querySelector('.fd-ui-dialog');
-
-        expect(dialogEl?.classList).toContain('fd-ui-dialog--size-xl');
+        const dialog = (fixture.nativeElement as HTMLElement).querySelector('.fd-ui-dialog');
+        expect(dialog?.classList).toContain('fd-ui-dialog--size-md');
     });
 });
 

@@ -96,17 +96,9 @@ afterEach(() => {
     httpMock.verify();
 });
 
-describe('ProductService', () => {
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
-});
-
 describe('ProductService query', () => {
-    it('should query products with pagination params', () => {
-        service.query(1, DEFAULT_PAGE_LIMIT).subscribe(result => {
-            expect(result).toEqual(MOCK_PAGE);
-        });
+    it('should query products with pagination params', async () => {
+        const pending = firstValueFrom(service.query(1, DEFAULT_PAGE_LIMIT));
 
         const req = httpMock.expectOne(r => r.url === BASE_URL && r.method === 'GET');
         expect(req.request.params.get('page')).toBe('1');
@@ -114,6 +106,7 @@ describe('ProductService query', () => {
         expect(req.request.params.get('includePublic')).toBe('true');
         expect(req.request.headers.get('Accept-Language')).toBe('en');
         req.flush(MOCK_PAGE);
+        await expect(pending).resolves.toEqual(MOCK_PAGE);
     });
 
     it('uses the current interface language on each request', () => {
@@ -124,18 +117,18 @@ describe('ProductService query', () => {
         req.flush(MOCK_PAGE);
     });
 
-    it('should include filters in query params', () => {
+    it('should include filters in query params', async () => {
         const filters = { search: 'chicken', productTypes: [ProductType.Meat, ProductType.Dairy] };
 
-        service.query(1, FILTERED_PAGE_LIMIT, filters, false).subscribe(result => {
-            expect(result.data.length).toBe(1);
-        });
+        const pending = firstValueFrom(service.query(1, FILTERED_PAGE_LIMIT, filters, false));
 
         const req = httpMock.expectOne(r => r.url === BASE_URL && r.method === 'GET');
         expect(req.request.params.get('search')).toBe('chicken');
         expect(req.request.params.get('productTypes')).toBe('Meat,Dairy');
         expect(req.request.params.get('includePublic')).toBe('false');
         req.flush(MOCK_PAGE);
+        const result = await pending;
+        expect(result.data.length).toBe(1);
     });
 
     it('should not include empty search filter', () => {
@@ -148,30 +141,23 @@ describe('ProductService query', () => {
         req.flush(MOCK_PAGE);
     });
 
-    it('propagates query failures instead of reporting an empty catalogue', () => {
-        let received: unknown;
-        service.query(1, DEFAULT_PAGE_LIMIT).subscribe({
-            next: () => expect.fail('A failed query must not emit an empty page'),
-            error: (error: unknown) => {
-                received = error;
-            },
-        });
+    it('propagates query failures instead of reporting an empty catalogue', async () => {
+        const pending = firstValueFrom(service.query(1, DEFAULT_PAGE_LIMIT));
 
         const req = httpMock.expectOne(r => r.url === BASE_URL && r.method === 'GET');
         req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
-        expect(received).toMatchObject({ status: 500 });
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.InternalServerError });
     });
 });
 
 describe('ProductService reads', () => {
-    it('should get product by id', () => {
-        service.getById(entityId<'product'>('p1')).subscribe(result => {
-            expect(result).toEqual(MOCK_PRODUCT);
-        });
+    it('should get product by id', async () => {
+        const pending = firstValueFrom(service.getById(entityId<'product'>('p1')));
 
         const req = httpMock.expectOne(`${BASE_URL}/p1`);
         expect(req.request.method).toBe('GET');
         req.flush(MOCK_PRODUCT);
+        await expect(pending).resolves.toEqual(MOCK_PRODUCT);
     });
 
     it('preserves missing nutrition fields separately from stored zero values', async () => {
@@ -185,13 +171,12 @@ describe('ProductService reads', () => {
         expect(await result).toMatchObject({ fatsPerBase: 0, fiberPerBase: 0, unknownNutrients: ['fatsPerBase'] });
     });
 
-    it('should return null on getById failure', () => {
-        service.getById(entityId<'product'>('p1')).subscribe(result => {
-            expect(result).toBeNull();
-        });
+    it('should return null on getById failure', async () => {
+        const pending = firstValueFrom(service.getById(entityId<'product'>('p1')));
 
         const req = httpMock.expectOne(`${BASE_URL}/p1`);
         req.flush('Not Found', { status: HttpStatusCode.NotFound, statusText: 'Not Found' });
+        await expect(pending).resolves.toBeNull();
     });
 });
 
@@ -241,31 +226,29 @@ describe('ProductService stored photo metadata', () => {
 });
 
 describe('ProductService mutations', () => {
-    it('should create product', () => {
+    it('should create product', async () => {
         const createData = createProductRequest();
 
-        service.create(createData).subscribe(result => {
-            expect(result).toEqual(MOCK_PRODUCT);
-        });
+        const pending = firstValueFrom(service.create(createData));
 
         const req = httpMock.expectOne(BASE_URL);
         expect(req.request.method).toBe('POST');
         expect(req.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(req.request.body).toEqual(createData);
         req.flush(MOCK_PRODUCT);
+        await expect(pending).resolves.toEqual(MOCK_PRODUCT);
     });
 
-    it('should update product via PATCH', () => {
+    it('should update product via PATCH', async () => {
         const updateData: UpdateProductRequest = { name: 'Updated Product' };
 
-        service.update(entityId<'product'>('p1'), updateData).subscribe(result => {
-            expect(result).toEqual(MOCK_PRODUCT);
-        });
+        const pending = firstValueFrom(service.update(entityId<'product'>('p1'), updateData));
 
         const req = httpMock.expectOne(`${BASE_URL}/p1`);
         expect(req.request.method).toBe('PATCH');
         expect(req.request.body).toEqual(updateData);
         req.flush(MOCK_PRODUCT);
+        await expect(pending).resolves.toEqual(MOCK_PRODUCT);
     });
 
     it('should delete product by id', () => {
@@ -276,31 +259,29 @@ describe('ProductService mutations', () => {
         req.flush(null);
     });
 
-    it('should duplicate product', () => {
-        service.duplicate(entityId<'product'>('p1')).subscribe(result => {
-            expect(result).toEqual(MOCK_PRODUCT);
-        });
+    it('should duplicate product', async () => {
+        const pending = firstValueFrom(service.duplicate(entityId<'product'>('p1')));
 
         const req = httpMock.expectOne(`${BASE_URL}/p1/duplicate`);
         expect(req.request.method).toBe('POST');
         expect(req.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(req.request.body).toBeNull();
         req.flush(MOCK_PRODUCT);
+        await expect(pending).resolves.toEqual(MOCK_PRODUCT);
     });
 });
 
 describe('ProductService recent', () => {
-    it('should get recent products with default params', () => {
+    it('should get recent products with default params', async () => {
         const recentProducts = [MOCK_PRODUCT];
 
-        service.getRecent().subscribe(result => {
-            expect(result).toEqual(recentProducts);
-        });
+        const pending = firstValueFrom(service.getRecent());
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/recent` && r.method === 'GET');
         expect(req.request.params.get('limit')).toBe(String(DEFAULT_RECENT_LIMIT));
         expect(req.request.params.get('includePublic')).toBe('true');
         req.flush(recentProducts);
+        await expect(pending).resolves.toEqual(recentProducts);
     });
 
     it('should get recent products with custom params', () => {
@@ -312,21 +293,18 @@ describe('ProductService recent', () => {
         req.flush([]);
     });
 
-    it('should return empty array on getRecent failure', () => {
-        service.getRecent().subscribe(result => {
-            expect(result).toEqual([]);
-        });
+    it('should return empty array on getRecent failure', async () => {
+        const pending = firstValueFrom(service.getRecent());
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/recent` && r.method === 'GET');
         req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).resolves.toEqual([]);
     });
 });
 
 describe('ProductService defaults', () => {
-    it('should use injected overview and suggestions limits by default', () => {
-        service.queryOverview({ page: 1, limit: DEFAULT_PAGE_LIMIT }).subscribe(result => {
-            expect(result.recentItems).toEqual([]);
-        });
+    it('should use injected overview and suggestions limits by default', async () => {
+        const overview = firstValueFrom(service.queryOverview({ page: 1, limit: DEFAULT_PAGE_LIMIT }));
 
         const overviewReq = httpMock.expectOne(r => r.url === `${BASE_URL}/overview` && r.method === 'GET');
         expect(overviewReq.request.params.get('recentLimit')).toBe(String(DEFAULT_RECENT_LIMIT));
@@ -337,14 +315,15 @@ describe('ProductService defaults', () => {
             favoriteTotalCount: 0,
             allProducts: MOCK_PAGE,
         });
+        const result = await overview;
+        expect(result.recentItems).toEqual([]);
 
-        service.searchSuggestions('chi').subscribe(result => {
-            expect(result).toEqual([]);
-        });
+        const suggestions = firstValueFrom(service.searchSuggestions('chi'));
 
         const suggestionsReq = httpMock.expectOne(r => r.url === `${BASE_URL}/suggestions` && r.method === 'GET');
         expect(suggestionsReq.request.params.get('limit')).toBe(String(DEFAULT_SUGGESTIONS_LIMIT));
         suggestionsReq.flush([]);
+        await expect(suggestions).resolves.toEqual([]);
     });
 
     it('should allow product API limits to be overridden through DI', () => {
@@ -455,18 +434,12 @@ describe('Product mutation failures', () => {
         httpMock.expectOne(r => r.url === `${BASE_URL}/suggestions`).flush({}, { status: 503, statusText: 'Unavailable' });
         expect(received).toEqual([]);
     });
-    it('propagates overview failures instead of reporting an empty catalogue', () => {
-        let received: unknown;
-        service.queryOverview({ page: 3, limit: 7, favoriteLimit: 0 }).subscribe({
-            next: () => expect.fail('A failed overview must not emit empty sections'),
-            error: (error: unknown) => {
-                received = error;
-            },
-        });
+    it('propagates overview failures instead of reporting an empty catalogue', async () => {
+        const pending = firstValueFrom(service.queryOverview({ page: 3, limit: 7, favoriteLimit: 0 }));
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/overview`);
         expect(req.request.params.get('favoriteLimit')).toBe('0');
         req.flush({}, { status: 503, statusText: 'Unavailable' });
-        expect(received).toMatchObject({ status: 503 });
+        await expect(pending).rejects.toMatchObject({ status: 503 });
     });
 });
 

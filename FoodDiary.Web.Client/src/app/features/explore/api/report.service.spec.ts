@@ -32,7 +32,7 @@ describe('ReportService', () => {
     it.each([
         { target: { kind: 'recipe', recipeId: entityId<'recipe'>('recipe-1') }, targetType: 'Recipe', targetId: 'recipe-1' },
         { target: { kind: 'comment', commentId: entityId<'recipe-comment'>('comment-1') }, targetType: 'Comment', targetId: 'comment-1' },
-    ] as const)('creates a $targetType report using the unchanged scalar HTTP body', ({ target, targetType, targetId }) => {
+    ] as const)('creates a $targetType report using the unchanged scalar HTTP body', async ({ target, targetType, targetId }) => {
         const dto: CreateReportDto = { target, reason: 'Spam' };
         const report: ContentReportHttpResponse = {
             id: 'report-1',
@@ -46,15 +46,15 @@ describe('ReportService', () => {
             reviewedAtUtc: null,
         };
 
-        service.create(dto).subscribe(result => {
-            const { targetType: _type, targetId: _id, ...fields } = report;
-            expect(result).toEqual({ ...fields, target });
-        });
+        const pending = firstValueFrom(service.create(dto));
 
         const req = httpMock.expectOne(BASE_URL);
         expect(req.request.method).toBe('POST');
         expect(req.request.body).toEqual({ targetType, targetId, reason: 'Spam' });
         req.flush(report);
+        const result = await pending;
+        const { targetType: _type, targetId: _id, ...fields } = report;
+        expect(result).toEqual({ ...fields, target });
     });
 
     it('preserves the duplicate report conflict for the selected comment', async () => {

@@ -310,6 +310,10 @@ describe('QuickMealService idempotent retries', () => {
         service.saveDraft();
         service.updateDetails({ comment: 'changed draft' });
         service.saveDraft();
+        expect(mealService.create).toHaveBeenCalledTimes(2);
+        expect(mealService.create.mock.calls[1]?.[0]).toMatchObject({ comment: 'changed draft' });
+        expect(mealService.create.mock.calls[0]?.[1]).toMatch(/\S/);
+        expect(mealService.create.mock.calls[1]?.[1]).toMatch(/\S/);
         expect(mealService.create.mock.calls[1]?.[1]).not.toBe(mealService.create.mock.calls[0]?.[1]);
     });
 

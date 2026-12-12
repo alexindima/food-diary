@@ -135,10 +135,6 @@ describe('AdminUsersComponent', () => {
         await setupComponentAsync();
     });
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
     it('should load users on init', () => {
         expect(usersService.getUsers).toHaveBeenCalledWith(FIRST_PAGE, PAGE_SIZE, null, {
             status: 'active',

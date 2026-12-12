@@ -4,7 +4,6 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RETRY_TIMING_CONFIG } from '../config/runtime-ui.tokens';
-import { getNumberProperty } from '../shared/lib/unknown-value.utils';
 import { retryInterceptor } from './retry.interceptor';
 
 const BASE_DELAY_MS = 100;
@@ -44,53 +43,18 @@ describe('RetryInterceptor request selection', () => {
         expect(onNext).toHaveBeenCalledExactlyOnceWith({ data: 'ok' });
     });
 
-    it('should not retry on 400 errors', () => {
+    it.each([
+        { method: 'GET', status: HttpStatusCode.BadRequest, statusText: 'Bad Request' },
+        { method: 'GET', status: HttpStatusCode.NotFound, statusText: 'Not Found' },
+        { method: 'POST', status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' },
+    ])('returns $method $status to the caller without retrying', ({ method, status, statusText }) => {
         const onError = vi.fn();
-        http.get('/api/test').subscribe({
-            error: (error: unknown) => {
-                expect(getNumberProperty(error, 'status')).toBe(HttpStatusCode.BadRequest);
-                onError(error);
-            },
-        });
+        const request = method === 'POST' ? http.post('/api/test', { value: 1 }) : http.get('/api/test');
+        request.subscribe({ error: onError });
 
-        const req = httpMock.expectOne('/api/test');
-        req.flush('Bad Request', { status: HttpStatusCode.BadRequest, statusText: 'Bad Request' });
+        httpMock.expectOne({ method, url: '/api/test' }).flush(statusText, { status, statusText });
 
-        expect(onError).toHaveBeenCalledOnce();
-        vi.runAllTimers();
-        httpMock.expectNone('/api/test');
-    });
-
-    it('should not retry on 404 errors', () => {
-        const onError = vi.fn();
-        http.get('/api/test').subscribe({
-            error: (error: unknown) => {
-                expect(getNumberProperty(error, 'status')).toBe(HttpStatusCode.NotFound);
-                onError(error);
-            },
-        });
-
-        const req = httpMock.expectOne('/api/test');
-        req.flush('Not Found', { status: HttpStatusCode.NotFound, statusText: 'Not Found' });
-
-        expect(onError).toHaveBeenCalledOnce();
-        vi.runAllTimers();
-        httpMock.expectNone('/api/test');
-    });
-
-    it('should not retry POST requests', () => {
-        const onError = vi.fn();
-        http.post('/api/test', { value: 1 }).subscribe({
-            error: (error: unknown) => {
-                expect(getNumberProperty(error, 'status')).toBe(HttpStatusCode.InternalServerError);
-                onError(error);
-            },
-        });
-
-        const req = httpMock.expectOne('/api/test');
-        req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
-
-        expect(onError).toHaveBeenCalledOnce();
+        expect(onError).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ status, error: statusText }));
         vi.runAllTimers();
         httpMock.expectNone('/api/test');
     });

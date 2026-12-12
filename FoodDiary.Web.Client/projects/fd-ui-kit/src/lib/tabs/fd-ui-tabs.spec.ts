@@ -35,10 +35,6 @@ beforeEach(async () => {
     fixture.detectChanges();
 });
 
-it('should create', () => {
-    expect(component).toBeTruthy();
-});
-
 it('should render tabs', () => {
     const tabLabels = tabs();
     expect(tabLabels.length).toBe(TAB_COUNT);

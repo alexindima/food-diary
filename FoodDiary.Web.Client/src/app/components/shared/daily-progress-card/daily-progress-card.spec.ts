@@ -59,11 +59,6 @@ describe('DailyProgressCardComponent', () => {
         },
     };
 
-    it('should create', () => {
-        fixture.detectChanges();
-        expect(component).toBeTruthy();
-    });
-
     registerHasGoalTests(context);
     registerProgressPercentTests(context);
     registerRemainingTests(context);

@@ -206,10 +206,6 @@ describe('MealListComponent', () => {
         mockFavoriteMealService,
     };
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
     registerLoadingTests(context);
     registerNavigationTests(context);
     registerGroupingTests(context);

@@ -72,9 +72,7 @@ beforeEach(async () => {
             { provide: FdUiToastService, useValue: toast },
             { provide: FdUiDialogService, useValue: dialog },
         ],
-    })
-        .overrideComponent(ClientDashboardComponent, { set: { template: '' } })
-        .compileComponents();
+    }).compileComponents();
 });
 
 describe('ClientDashboardComponent reused route identity', () => {

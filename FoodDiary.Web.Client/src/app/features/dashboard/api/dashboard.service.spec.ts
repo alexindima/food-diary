@@ -59,17 +59,9 @@ afterEach(() => {
     httpMock.verify();
 });
 
-describe('DashboardService', () => {
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
-});
-
 describe('DashboardService snapshot', () => {
-    it('should get snapshot with date param', () => {
-        service.getSnapshot({ date: TEST_DATE, timeZoneOffsetMinutes: TEST_TIME_ZONE_OFFSET_MINUTES }).subscribe(result => {
-            expect(result).toEqual(MOCK_SNAPSHOT);
-        });
+    it('should get snapshot with date param', async () => {
+        const pending = firstValueFrom(service.getSnapshot({ date: TEST_DATE, timeZoneOffsetMinutes: TEST_TIME_ZONE_OFFSET_MINUTES }));
 
         const req = httpMock.expectOne(
             r =>
@@ -81,11 +73,12 @@ describe('DashboardService snapshot', () => {
         );
         expect(req.request.method).toBe('GET');
         req.flush(MOCK_SNAPSHOT);
+        await expect(pending).resolves.toEqual(MOCK_SNAPSHOT);
     });
 
-    it('should include optional params', () => {
-        service
-            .getSnapshot({
+    it('should include optional params', async () => {
+        const pending = firstValueFrom(
+            service.getSnapshot({
                 date: TEST_DATE,
                 timeZoneOffsetMinutes: TEST_TIME_ZONE_OFFSET_MINUTES,
                 timeZoneId: 'Asia/Tbilisi',
@@ -93,10 +86,8 @@ describe('DashboardService snapshot', () => {
                 pageSize: 20,
                 locale: 'en',
                 trendDays: 7,
-            })
-            .subscribe(result => {
-                expect(result).toEqual(MOCK_SNAPSHOT);
-            });
+            }),
+        );
 
         const req = httpMock.expectOne(
             r =>
@@ -111,15 +102,15 @@ describe('DashboardService snapshot', () => {
         );
         expect(req.request.method).toBe('GET');
         req.flush(MOCK_SNAPSHOT);
+        await expect(pending).resolves.toEqual(MOCK_SNAPSHOT);
     });
 
-    it('should return null on error', () => {
-        service.getSnapshot({ date: TEST_DATE, timeZoneOffsetMinutes: TEST_TIME_ZONE_OFFSET_MINUTES }).subscribe(result => {
-            expect(result).toBeNull();
-        });
+    it('should return null on error', async () => {
+        const pending = firstValueFrom(service.getSnapshot({ date: TEST_DATE, timeZoneOffsetMinutes: TEST_TIME_ZONE_OFFSET_MINUTES }));
 
         const req = httpMock.expectOne(r => r.url === BASE_URL);
         req.flush('Server error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).resolves.toBeNull();
     });
 
     it('should rethrow strict snapshot errors', () => {

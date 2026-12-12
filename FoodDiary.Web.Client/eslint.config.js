@@ -23,6 +23,7 @@ import {
     oneComponentPerFile,
 } from './eslint-rules/angular-architecture.js';
 import noDuplicateSuiteTitle from './eslint-rules/no-duplicate-suite-title.js';
+import noExpectInSubscribe from './eslint-rules/no-expect-in-subscribe.js';
 import noUnconditionalSmoothScroll from './eslint-rules/no-unconditional-smooth-scroll.js';
 import requireDateDisplayPipe from './eslint-rules/require-date-display-pipe.js';
 import { restrictImports, scopedImportRestrictions } from './scripts/scoped-import-restrictions.mjs';
@@ -1344,6 +1345,7 @@ const noLegacyAngularFormsImportsRule = {
 const localTsPlugin = {
     rules: {
         'no-duplicate-suite-title': noDuplicateSuiteTitle,
+        'no-expect-in-subscribe': noExpectInSubscribe,
         'no-unconditional-smooth-scroll': noUnconditionalSmoothScroll,
         'no-mojibake': noMojibakeRule,
         'no-component-file-suffix': noComponentFileSuffixRule,
@@ -2054,6 +2056,12 @@ export default [
             'rxjs-x/no-unsafe-switchmap': 'error',
             'sonarjs/cognitive-complexity': ['error', 15],
             'sonarjs/no-nested-functions': 'error',
+        },
+    },
+    {
+        files: ['src/**/*.spec.ts', 'projects/*/src/**/*.spec.ts'],
+        rules: {
+            'local/no-expect-in-subscribe': 'error',
         },
     },
     {

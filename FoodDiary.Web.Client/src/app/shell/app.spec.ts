@@ -70,7 +70,7 @@ class SessionPrivateEditor {
     }
 }
 
-@Component({ template: 'Late private draft', changeDetection: ChangeDetectionStrategy.OnPush })
+@Component({ selector: 'fd-session-late-private-editor', template: 'Late private draft', changeDetection: ChangeDetectionStrategy.OnPush })
 class SessionLatePrivateEditor {
     public constructor() {
         createLatePrivateEditor();
@@ -727,7 +727,7 @@ async function createSessionShellAsync(
             { provide: PwaInstallPromotionService, useValue: { setActive: setInstallPromotionActive, shouldShowBanner: signal(false) } },
         ],
     });
-    TestBed.overrideComponent(AppComponent, { set: { imports: SESSION_SHELL_IMPORTS, schemas: [NO_ERRORS_SCHEMA] } });
+    configureSessionShell();
     await TestBed.compileComponents();
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
@@ -748,6 +748,10 @@ async function createSessionShellAsync(
         endSupportSession,
         setInstallPromotionActive,
     };
+}
+
+function configureSessionShell(): void {
+    TestBed.overrideComponent(AppComponent, { set: { imports: SESSION_SHELL_IMPORTS, schemas: [NO_ERRORS_SCHEMA] } });
 }
 
 function resetSessionShellFixture(): void {
@@ -776,7 +780,7 @@ async function createComponentAsync(
 }> {
     const routerEvents = new Subject<unknown>();
     const router = { events: routerEvents, url: '/dashboard' };
-    const routeLoadingService = { beginLoad: vi.fn(), endLoad: vi.fn() };
+    const routeLoadingService = { isVisible: signal(false), beginLoad: vi.fn(), endLoad: vi.fn() };
     const localizationService = { loadTranslationsForRouteAsync: vi.fn().mockResolvedValue(void 0) };
     const seoService = { update: vi.fn() };
     const themeService = { applyThemeForRoute: vi.fn() };
@@ -803,6 +807,8 @@ async function createComponentAsync(
             { provide: LocalizationService, useValue: localizationService },
             { provide: GlobalLoadingService, useValue: { isVisible: signal(false) } },
             { provide: RouteLoadingService, useValue: routeLoadingService },
+            provideTranslateTesting(),
+            { provide: PwaInstallPromotionService, useValue: { setActive: vi.fn(), shouldShowBanner: signal(false) } },
             { provide: ThemeService, useValue: themeService },
             { provide: ViewportScroller, useValue: viewportScroller },
             { provide: BrowserWindowService, useValue: createBrowserWindowStub(options.reducedMotion ?? false) },
@@ -811,14 +817,7 @@ async function createComponentAsync(
             { provide: PushNotificationReadSyncService, useValue: {} },
         ],
     });
-    TestBed.overrideComponent(AppComponent, {
-        set: {
-            imports: [],
-            template:
-                '<div class="fd-root" [class.fd-root--public-site]="usesPublicSiteChrome()"><div #pageViewport class="fd-root__viewport"></div></div>',
-        },
-    });
-
+    configureSessionShell();
     await TestBed.compileComponents();
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();

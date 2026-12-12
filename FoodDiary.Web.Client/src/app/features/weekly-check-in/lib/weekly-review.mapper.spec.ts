@@ -15,18 +15,20 @@ describe('weekly review mapper', () => {
             focusTitleKey: 'WEEKLY_CHECK_IN.FOCUS.LOGGING_TITLE',
         });
         expect(review?.insights.map(insight => insight.key)).toEqual(['hydration', 'protein', 'logging']);
-        expect(review?.insights.slice(0, 2).map(insight => insight.key)).toEqual(['hydration', 'protein']);
-        expect(Math.max((review?.insights.length ?? 0) - 2, 0)).toBe(1);
     });
 
-    it('uses a consistency focus when the diary has enough entries', () => {
-        const review = buildWeeklyReview(createWeek({ daysLogged: 6 }), createTrends(), []);
+    it.each([
+        { daysLogged: 3, reliable: false, target: 5, focus: 'LOGGING' },
+        { daysLogged: 4, reliable: true, target: 5, focus: 'LOGGING' },
+        { daysLogged: 5, reliable: true, target: 7, focus: 'CONSISTENCY' },
+    ])('evaluates data sufficiency and focus independently at $daysLogged days', ({ daysLogged, reliable, target, focus }) => {
+        const review = buildWeeklyReview(createWeek({ daysLogged }), createTrends(), []);
 
         expect(review).toMatchObject({
-            hasEnoughData: true,
-            summaryKey: 'WEEKLY_CHECK_IN.SUMMARY.RELIABLE',
-            focusTarget: 7,
-            focusTitleKey: 'WEEKLY_CHECK_IN.FOCUS.CONSISTENCY_TITLE',
+            hasEnoughData: reliable,
+            summaryKey: reliable ? 'WEEKLY_CHECK_IN.SUMMARY.RELIABLE' : 'WEEKLY_CHECK_IN.SUMMARY.LIMITED',
+            focusTarget: target,
+            focusTitleKey: `WEEKLY_CHECK_IN.FOCUS.${focus}_TITLE`,
         });
     });
 

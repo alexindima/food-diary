@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { type FieldTree, form, min, required, validate } from '@angular/forms/signals';
+import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -27,10 +28,7 @@ let component: ProductBasicInfoComponent;
 beforeEach(() => {
     TestBed.configureTestingModule({
         imports: [ProductBasicInfoComponent],
-        providers: [provideTranslateTesting()],
-    });
-    TestBed.overrideComponent(ProductBasicInfoComponent, {
-        set: { template: '' },
+        providers: [provideRouter([]), provideTranslateTesting()],
     });
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', {
@@ -51,10 +49,11 @@ describe('ProductBasicInfoComponent additional fields', () => {
     it('starts collapsed and opens for an existing comment', () => {
         setRequiredInputs();
         fixture.detectChanges();
-        expect(component['additionalOpen']()).toBe(false);
+        const details = (fixture.nativeElement as HTMLElement).querySelector('details');
+        expect(details?.open).toBe(false);
         fixture.componentRef.setInput('expandAdditional', true);
         fixture.detectChanges();
-        expect(component['additionalOpen']()).toBe(true);
+        expect(details?.open).toBe(true);
     });
 
     it('keeps the collapsed summary in sync with visibility', () => {

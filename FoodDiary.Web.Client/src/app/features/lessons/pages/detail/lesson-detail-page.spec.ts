@@ -12,6 +12,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
+import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { LessonFacade } from '../../lib/lesson.facade';
 import type { LessonDetail } from '../../models/lesson.data';
@@ -25,10 +26,13 @@ describe('LessonDetailPageComponent', () => {
         });
         TestBed.configureTestingModule({
             imports: [LessonDetailPageComponent],
-            providers: [provideRouter([{ path: 'lessons/:id', component: LessonDetailPageComponent }], withComponentInputBinding())],
+            providers: [
+                provideTranslateTesting(),
+                provideRouter([{ path: 'lessons/:id', component: LessonDetailPageComponent }], withComponentInputBinding()),
+            ],
         });
         TestBed.overrideComponent(LessonDetailPageComponent, {
-            set: { providers: [{ provide: LessonFacade, useValue: facade }], template: '' },
+            set: { providers: [{ provide: LessonFacade, useValue: facade }] },
         });
         const harness = await RouterTestingHarness.create();
         const first = await harness.navigateByUrl('/lessons/lesson-1', LessonDetailPageComponent);
@@ -90,7 +94,7 @@ describe('LessonDetailPageComponent', () => {
     });
 });
 
-type FacadeStub = {
+type FacadeStub = Pick<LessonFacade, 'hasDetailError' | 'isLessonMissing' | 'isMarkingRead' | 'markReadFailed'> & {
     selectedLesson: ReturnType<typeof signal<LessonDetail | null>>;
     isDetailLoading: ReturnType<typeof signal<boolean>>;
     loadLesson: ReturnType<typeof vi.fn<LessonFacade['loadLesson']>>;
@@ -106,12 +110,13 @@ function createComponent(
     TestBed.configureTestingModule({
         imports: [LessonDetailPageComponent],
         providers: [
+            provideTranslateTesting(),
             { provide: Router, useValue: router },
             { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } } },
         ],
     });
     TestBed.overrideComponent(LessonDetailPageComponent, {
-        set: { providers: [{ provide: LessonFacade, useValue: facade }], template: '' },
+        set: { providers: [{ provide: LessonFacade, useValue: facade }] },
     });
     const fixture = TestBed.createComponent(LessonDetailPageComponent);
     fixture.componentRef.setInput('id', routeId ?? undefined);
@@ -132,6 +137,10 @@ function createFacadeStub(lesson: LessonDetail | null): FacadeStub {
     return {
         selectedLesson: signal(lesson),
         isDetailLoading: signal(false),
+        hasDetailError: signal(false),
+        isLessonMissing: signal(false),
+        isMarkingRead: signal(false),
+        markReadFailed: signal(false),
         loadLesson: vi.fn(),
         markRead: vi.fn(),
     };

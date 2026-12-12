@@ -84,13 +84,6 @@ function setValidPassword(component: PasswordResetComponent): void {
     component['form'].confirmPassword().value.set('newPassword123');
 }
 
-describe('PasswordResetComponent', () => {
-    it('should create', () => {
-        const { component } = createComponent();
-        expect(component).toBeTruthy();
-    });
-});
-
 describe('PasswordResetComponent form validation', () => {
     it('should initialize form with password and confirmPassword fields', () => {
         const { component } = createComponent();

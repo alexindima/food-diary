@@ -187,10 +187,6 @@ function pressArrow(button: HTMLButtonElement, key: string): void {
 }
 
 describe('FdUiSegmentedToggleComponent', () => {
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
     it('should render all options', () => {
         const buttons = radioButtons();
         expect(buttons.length).toBe(OPTION_COUNT);

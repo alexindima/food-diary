@@ -73,16 +73,15 @@ afterEach(() => {
 });
 
 describe('UsdaService foods', () => {
-    it('searches foods with default limit token', () => {
-        service.searchFoods('apple').subscribe(foods => {
-            expect(foods).toEqual([FOOD]);
-        });
+    it('searches foods with default limit token', async () => {
+        const pending = firstValueFrom(service.searchFoods('apple'));
 
         const req = httpMock.expectOne(request => request.url === `${BASE_URL}/foods`);
         expect(req.request.method).toBe('GET');
         expect(req.request.params.get('search')).toBe('apple');
         expect(req.request.params.get('limit')).toBe(String(DEFAULT_SEARCH_LIMIT));
         req.flush([FOOD]);
+        await expect(pending).resolves.toEqual([FOOD]);
     });
 
     it('searches foods with explicit limit', () => {
@@ -93,26 +92,24 @@ describe('UsdaService foods', () => {
         req.flush([]);
     });
 
-    it('returns empty foods on search error', () => {
-        service.searchFoods('apple').subscribe(foods => {
-            expect(foods).toEqual([]);
-        });
+    it('returns empty foods on search error', async () => {
+        const pending = firstValueFrom(service.searchFoods('apple'));
 
         const req = httpMock.expectOne(request => request.url === `${BASE_URL}/foods`);
         req.flush('Server error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).resolves.toEqual([]);
     });
 
-    it('gets food detail', () => {
-        service.getFoodDetail(usdaFoodId(FDC_ID)).subscribe(detail => {
-            expect(detail).toEqual(FOOD_DETAIL);
-        });
+    it('gets food detail', async () => {
+        const pending = firstValueFrom(service.getFoodDetail(usdaFoodId(FDC_ID)));
 
         const req = httpMock.expectOne(`${BASE_URL}/foods/${FDC_ID}`);
         expect(req.request.method).toBe('GET');
         req.flush(FOOD_DETAIL);
+        await expect(pending).resolves.toEqual(FOOD_DETAIL);
     });
 
-    it('maps the API nutrient amount spelling to finite food-detail values', () => {
+    it('maps the API nutrient amount spelling to finite food-detail values', async () => {
         const wireNutrients = [
             {
                 nutrientId: USDA_NUTRIENT_IDS.energy,
@@ -132,19 +129,19 @@ describe('UsdaService foods', () => {
             },
         ];
 
-        service.getFoodDetail(usdaFoodId(FDC_ID)).subscribe(detail => {
-            expect(detail).toEqual({
-                ...FOOD_DETAIL,
-                nutrients: [
-                    { ...wireNutrients[0], amountPer100G: undefined, amountPer100g: ENERGY_AMOUNT },
-                    { ...wireNutrients[1], amountPer100G: undefined, amountPer100g: PROTEIN_AMOUNT },
-                ],
-            });
-            expect(detail.nutrients.every(nutrient => Number.isFinite(nutrient.amountPer100g))).toBe(true);
-            expect(detail.nutrients.every(nutrient => !('amountPer100G' in nutrient))).toBe(true);
-        });
+        const pending = firstValueFrom(service.getFoodDetail(usdaFoodId(FDC_ID)));
 
         httpMock.expectOne(`${BASE_URL}/foods/${FDC_ID}`).flush({ ...FOOD_DETAIL, nutrients: wireNutrients });
+        const detail = await pending;
+        expect(detail).toEqual({
+            ...FOOD_DETAIL,
+            nutrients: [
+                { ...wireNutrients[0], amountPer100G: undefined, amountPer100g: ENERGY_AMOUNT },
+                { ...wireNutrients[1], amountPer100G: undefined, amountPer100g: PROTEIN_AMOUNT },
+            ],
+        });
+        expect(detail.nutrients.every(nutrient => Number.isFinite(nutrient.amountPer100g))).toBe(true);
+        expect(detail.nutrients.every(nutrient => !('amountPer100G' in nutrient))).toBe(true);
     });
 });
 
@@ -255,30 +252,28 @@ describe('USDA catalog response semantics', () => {
 });
 
 describe('UsdaService daily micronutrients', () => {
-    it('gets daily micronutrients for date', () => {
-        service.getDailyMicronutrients(SUMMARY.date).subscribe(summary => {
-            expect(summary).toEqual(SUMMARY);
-        });
+    it('gets daily micronutrients for date', async () => {
+        const pending = firstValueFrom(service.getDailyMicronutrients(SUMMARY.date));
 
         const req = httpMock.expectOne(request => request.url === `${BASE_URL}/daily-micronutrients`);
         expect(req.request.method).toBe('GET');
         expect(req.request.params.get('date')).toBe(SUMMARY.date);
         req.flush(SUMMARY);
+        await expect(pending).resolves.toEqual(SUMMARY);
     });
 
-    it('returns empty daily micronutrient summary on error', () => {
-        service.getDailyMicronutrients(SUMMARY.date).subscribe(summary => {
-            expect(summary).toEqual({
-                date: SUMMARY.date,
-                linkedProductCount: 0,
-                totalProductCount: 0,
-                nutrients: [],
-                healthScores: null,
-            });
-        });
+    it('returns empty daily micronutrient summary on error', async () => {
+        const pending = firstValueFrom(service.getDailyMicronutrients(SUMMARY.date));
 
         const req = httpMock.expectOne(request => request.url === `${BASE_URL}/daily-micronutrients`);
         req.flush('Server error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).resolves.toEqual({
+            date: SUMMARY.date,
+            linkedProductCount: 0,
+            totalProductCount: 0,
+            nutrients: [],
+            healthScores: null,
+        });
     });
 
     it('preserves total intake, a recorded zero, and the distinction between missing and known daily values', async () => {

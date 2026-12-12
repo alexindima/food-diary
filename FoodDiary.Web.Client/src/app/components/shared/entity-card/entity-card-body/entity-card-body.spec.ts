@@ -43,14 +43,6 @@ describe('EntityCardBodyComponent', () => {
         expect((fixture.nativeElement as HTMLElement).querySelector('.entity-card__nutrition-warning')).toBeNull();
     });
 
-    it('should create', async () => {
-        const fixture = await setupEntityCardBodyAsync();
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        expect(component).toBeTruthy();
-    });
-
     it('should render comment when provided', async () => {
         const fixture = await setupEntityCardBodyAsync();
         fixture.componentRef.setInput('comment', 'Useful card comment');

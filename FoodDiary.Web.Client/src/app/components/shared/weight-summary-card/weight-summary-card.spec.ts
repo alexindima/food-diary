@@ -33,11 +33,6 @@ describe('WeightSummaryCardComponent', () => {
 
 function registerBasicTests(): void {
     describe('basic rendering', () => {
-        it('should create', () => {
-            fixture.detectChanges();
-            expect(component).toBeTruthy();
-        });
-
         it('should show latest weight', () => {
             fixture.componentRef.setInput('latest', LATEST_WEIGHT);
             fixture.detectChanges();

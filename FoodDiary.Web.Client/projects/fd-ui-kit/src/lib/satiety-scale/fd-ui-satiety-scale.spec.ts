@@ -38,10 +38,6 @@ describe('FdUiSatietyScaleComponent', () => {
         fixture.detectChanges();
     });
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
     registerRenderingTests();
     registerValueAccessorTests();
     registerInteractionTests();

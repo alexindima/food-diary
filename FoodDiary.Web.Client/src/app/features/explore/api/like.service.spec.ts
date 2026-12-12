@@ -28,39 +28,36 @@ afterEach(() => {
 });
 
 describe('LikeService', () => {
-    it('gets like status', () => {
+    it('gets like status', async () => {
         const status = createStatus();
 
-        service.getStatus('recipe-1').subscribe(result => {
-            expect(result).toEqual(status);
-        });
+        const pending = firstValueFrom(service.getStatus('recipe-1'));
 
         const req = httpMock.expectOne(`${BASE_URL}/recipe-1/likes`);
         expect(req.request.method).toBe('GET');
         req.flush(status);
+        await expect(pending).resolves.toEqual(status);
     });
 
-    it('returns default status on getStatus failure', () => {
-        service.getStatus('recipe-1').subscribe(result => {
-            expect(result).toEqual({ isLiked: false, totalLikes: 0 });
-        });
+    it('returns default status on getStatus failure', async () => {
+        const pending = firstValueFrom(service.getStatus('recipe-1'));
 
         const req = httpMock.expectOne(`${BASE_URL}/recipe-1/likes`);
         req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Server Error' });
+        await expect(pending).resolves.toEqual({ isLiked: false, totalLikes: 0 });
     });
 
-    it('toggles like status', () => {
+    it('toggles like status', async () => {
         const status = createStatus({ isLiked: false });
 
-        service.toggle('recipe-1', false).subscribe(result => {
-            expect(result).toEqual(status);
-        });
+        const pending = firstValueFrom(service.toggle('recipe-1', false));
 
         const req = httpMock.expectOne(`${BASE_URL}/recipe-1/likes/toggle`);
         expect(req.request.method).toBe('POST');
         expect(req.request.body).toEqual({ isLiked: false });
         expect(req.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/u);
         req.flush(status);
+        await expect(pending).resolves.toEqual(status);
     });
 
     it('propagates a recipe that became unavailable while a like was being saved', async () => {

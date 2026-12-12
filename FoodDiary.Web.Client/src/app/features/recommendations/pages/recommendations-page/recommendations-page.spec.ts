@@ -271,7 +271,7 @@ function createComponent(options: CreateComponentOptions = {}): {
             { provide: FdTourService, useValue: tourService },
             { provide: LocalizedTourDefinitionService, useValue: localizedTour },
         ],
-    }).overrideComponent(RecommendationsPageComponent, { set: { template: '' } });
+    });
 
     const fixture = TestBed.createComponent(RecommendationsPageComponent);
     fixture.componentRef.setInput('recommendationId', options.recommendationId);

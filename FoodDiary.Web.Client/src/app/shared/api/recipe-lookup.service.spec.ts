@@ -48,11 +48,7 @@ afterEach(() => {
 });
 
 describe('RecipeLookupService', () => {
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
-
-    it('should get recipe by id', () => {
+    it('should get recipe by id', async () => {
         const recipeId = 'recipe-123';
 
         const mockResponse: RecipeLookup = {
@@ -65,18 +61,18 @@ describe('RecipeLookupService', () => {
             ],
         };
 
-        service.getById(entityId<'recipe'>(recipeId)).subscribe(response => {
-            expect(response.id).toBe(recipeId);
-            expect(response.servings).toBe(SERVINGS);
-            expect(response.steps.length).toBe(1);
-        });
+        const pending = firstValueFrom(service.getById(entityId<'recipe'>(recipeId)));
 
         const req = httpMock.expectOne(r => r.url === `${baseUrl}/${recipeId}`);
         expect(req.request.method).toBe('GET');
         req.flush(mockResponse);
+        const response = await pending;
+        expect(response.id).toBe(recipeId);
+        expect(response.servings).toBe(SERVINGS);
+        expect(response.steps.length).toBe(1);
     });
 
-    it('should include includePublic param when provided', () => {
+    it('should include includePublic param when provided', async () => {
         const recipeId = 'recipe-456';
 
         const mockResponse: RecipeLookup = {
@@ -85,14 +81,14 @@ describe('RecipeLookupService', () => {
             steps: [],
         };
 
-        service.getById(entityId<'recipe'>(recipeId), false).subscribe(response => {
-            expect(response.id).toBe(recipeId);
-        });
+        const pending = firstValueFrom(service.getById(entityId<'recipe'>(recipeId), false));
 
         const req = httpMock.expectOne(r => r.url === `${baseUrl}/${recipeId}` && r.params.get('includePublic') === 'false');
         expect(req.request.method).toBe('GET');
         expect(req.request.params.get('includePublic')).toBe('false');
         req.flush(mockResponse);
+        const response = await pending;
+        expect(response.id).toBe(recipeId);
     });
 
     it('keeps owner-only access on failure and returns a public recipe without inferring units for its nested recipe', async () => {

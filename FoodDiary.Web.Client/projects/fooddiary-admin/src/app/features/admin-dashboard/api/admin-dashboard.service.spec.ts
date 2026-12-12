@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
@@ -41,11 +42,7 @@ afterEach(() => {
 });
 
 describe('AdminDashboardService', () => {
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
-
-    it('should request dashboard summary', () => {
+    it('should request dashboard summary', async () => {
         const summary = {
             totalUsers: 10,
             activeUsers: 8,
@@ -55,13 +52,12 @@ describe('AdminDashboardService', () => {
             recentUsers: [],
         };
 
-        service.getSummary().subscribe(result => {
-            expect(result).toEqual(summary);
-        });
+        const pending = firstValueFrom(service.getSummary());
 
         const req = httpMock.expectOne(baseUrl);
         expect(req.request.method).toBe('GET');
         req.flush(summary);
+        await expect(pending).resolves.toEqual(summary);
     });
 
     it('sends inclusive dates to overview', () => {

@@ -7,15 +7,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ruCore from '../../../../../../../assets/i18n/ru/core.json';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
-import { adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
+import { emptyRange } from '../../../../testing/admin-acquisition-range';
 import { AdminAcquisitionFacade } from '../lib/admin-acquisition.facade';
-import type { MarketingAttributionSummary } from '../models/admin-acquisition.data';
-import type { MarketingAttributionRange } from '../models/admin-acquisition-range';
 import { AdminAcquisitionComponent } from './admin-acquisition';
 
 const UTM_LIMIT = 160;
 const PATH_LIMIT = 512;
-const HOUR_MS = 3_600_000;
 const UTM_FIELDS = ['source', 'medium', 'campaign', 'content', 'term'];
 
 describe('AdminAcquisition generated-link ingestion boundaries', () => {
@@ -33,14 +30,14 @@ describe('AdminAcquisition generated-link ingestion boundaries', () => {
         fixture.detectChanges();
     });
 
-    it('limits every native UTM input to160characters', () => {
+    it('limits every native UTM input to 160 characters', () => {
         for (const field of UTM_FIELDS) {
             expect(
                 (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(`input#admin-acquisition-${field}`)?.maxLength,
             ).toBe(UTM_LIMIT);
         }
     });
-    it('keeps a160character source usable without issuing report requests while editing', () => {
+    it('keeps a 160-character source usable without issuing report requests while editing', () => {
         fillBuilder(fixture, { source: 's'.repeat(UTM_LIMIT), medium: '', campaign: '', content: '', term: '' });
         expect(generatedUrl(fixture).searchParams.get('utm_source')).toHaveLength(UTM_LIMIT);
         expect(builderAlert(fixture)).toBeNull();
@@ -51,10 +48,10 @@ describe('AdminAcquisition generated-link ingestion boundaries', () => {
         expect(builderAlert(fixture)).not.toBeNull();
         expect((fixture.nativeElement as HTMLElement).querySelector('.admin-acquisition__url')).toBeNull();
     });
-    it('accepts512encoded path characters, rejects513 and recovers when shortened', () => {
+    it('accepts 512 encoded path characters, rejects 513 and recovers when shortened', () => {
         verifyPathBoundary(fixture);
     });
-    it('checks encoded Unicode path length even when every field is at most160characters', () => {
+    it('checks encoded Unicode path length even when every field is at most 160 characters', () => {
         fillBuilder(fixture, {
             source: 's'.repeat(UTM_LIMIT),
             medium: 'm'.repeat(UTM_LIMIT),
@@ -138,39 +135,4 @@ function verifyPathBoundary(fixture: ComponentFixture<AdminAcquisitionComponent>
     fillBuilder(fixture, { 'base-url': `https://fooddiary.club${prefix}${padding}` });
     expect(generatedUrl(fixture).searchParams.get('utm_source')).toBe('x');
     expect(builderAlert(fixture)).toBeNull();
-}
-
-function emptyRange(params: Record<string, string | number>): MarketingAttributionRange {
-    const fromUtc = String(params['fromUtc']);
-    const toUtc = String(params['toUtc']);
-    const hours = (Date.parse(toUtc) - Date.parse(fromUtc)) / HOUR_MS;
-    const summary: MarketingAttributionSummary = {
-        windowHours: hours,
-        generatedAtUtc: toUtc,
-        events: 0,
-        visits: 0,
-        signups: 0,
-        premiumStarts: 0,
-        anonymousVisitors: 0,
-        sessions: 0,
-        attributedEvents: 0,
-        organicEvents: 0,
-        attributedVisits: 0,
-        organicVisits: 0,
-        signupRatePercent: 0,
-        premiumRatePercent: 0,
-        lastEventAtUtc: null,
-        topCampaigns: [],
-        topSources: [],
-        recentEvents: [],
-    };
-    return {
-        fromUtc: adminUtcInstant(fromUtc),
-        toUtc,
-        previousFromUtc: adminUtcInstant(new Date(Date.parse(fromUtc) - hours * HOUR_MS).toISOString()),
-        current: summary,
-        previous: summary,
-        byDay: [],
-        eventTotal: 0,
-    };
 }

@@ -27,15 +27,14 @@ afterEach(() => {
 });
 
 describe('OpenFoodFactsService', () => {
-    it('should use injected default search limit', () => {
-        service.search('milk').subscribe(result => {
-            expect(result).toEqual([]);
-        });
+    it('should use injected default search limit', async () => {
+        const pending = firstValueFrom(service.search('milk'));
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/products` && r.method === 'GET');
         expect(req.request.params.get('search')).toBe('milk');
         expect(req.request.params.get('limit')).toBe(String(DEFAULT_SEARCH_LIMIT));
         req.flush([]);
+        await expect(pending).resolves.toEqual([]);
     });
 
     it('should allow search limit to be overridden through DI', () => {

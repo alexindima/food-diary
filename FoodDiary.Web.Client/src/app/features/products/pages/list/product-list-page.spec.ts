@@ -1,9 +1,11 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { form } from '@angular/forms/signals';
 import { provideRouter } from '@angular/router';
 import { EMPTY, type Observable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { PagedData } from '../../../../shared/lib/paged-data.data';
 import {
     type FavoriteProduct,
@@ -26,22 +28,21 @@ const QUALITY_SCORE_GREEN = 80;
 const PAGE_SIZE = 10;
 
 describe('ProductListPageComponent', () => {
-    it('delegates product detail handling to the facade', async () => {
-        const { component, facade } = setupComponent();
-
-        await handleProductClickAsync(component, createProduct());
-
-        expect(facade.handleProductDetailsAsync).toHaveBeenCalledWith(expect.objectContaining({ id: 'product-1' }));
-    });
-
-    it('scrolls to top when the facade reports a deleted product', async () => {
-        const { component, facade } = setupComponent();
-        const scrollSpy = vi.spyOn(component as unknown as { scrollToTop: () => void }, 'scrollToTop').mockImplementation(() => {});
-        facade.handleProductDetailsAsync.mockResolvedValueOnce(true);
-
-        await handleProductClickAsync(component, createProduct());
-
-        expect(scrollSpy).toHaveBeenCalled();
+    it.each([true, false])('opens the selected product and scrolls to the header only when deleted=%s', async deleted => {
+        const { fixture, facade } = setupComponent();
+        facade.handleProductDetailsAsync.mockResolvedValueOnce(deleted);
+        const host = fixture.nativeElement as HTMLElement;
+        const header = host.querySelector<HTMLElement>('fd-page-header');
+        const open = host.querySelector<HTMLButtonElement>('.recent-products__open');
+        if (header === null || open === null) {
+            throw new Error('Expected a product and its list header');
+        }
+        const scroll = vi.fn();
+        header.scrollIntoView = scroll;
+        open.click();
+        await fixture.whenStable();
+        expect(facade.handleProductDetailsAsync).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 'product-1' }));
+        expect(scroll).toHaveBeenCalledTimes(deleted ? 1 : 0);
     });
 });
 
@@ -57,12 +58,17 @@ function setupComponent(): {
 
     TestBed.configureTestingModule({
         imports: [ProductListPageComponent],
-        providers: [provideRouter([])],
+        providers: [provideRouter([]), provideTranslateTesting()],
     });
     TestBed.overrideComponent(ProductListPageComponent, {
         set: {
-            template: '',
-            providers: [ProductListRouteStateFacade, { provide: ProductListFacade, useValue: facade }],
+            providers: [
+                ProductListRouteStateFacade,
+                {
+                    provide: ProductListFacade,
+                    useFactory: (): ProductListFacadeMock => ({ ...facade, searchForm: form(facade.searchModel) }),
+                },
+            ],
         },
     });
 
@@ -91,7 +97,6 @@ function createProductListFacadeMock(): ProductListFacadeMock {
 
     return {
         searchModel,
-        searchForm: {},
         productData: new PagedData<Product>(),
         favorites: signal<FavoriteProduct[]>([]),
         favoriteTotalCount: signal(0),
@@ -100,18 +105,19 @@ function createProductListFacadeMock(): ProductListFacadeMock {
         searchValue: signal<string | null>(null),
         onlyMineFilter: signal(false),
         isMobileView: signal(false),
-        recentProductItems: signal([]),
+        recentProductItems: signal([{ product: createProduct(), imageUrl: undefined }]),
         allProductItems: signal([]),
-        hasVisibleProducts: signal(false),
+        hasVisibleProducts: signal(true),
         selectedProductTypes: signal([]),
         activeFilterCount: signal(0),
         activeFilterChips: signal([]),
         hasActiveFilters: signal(false),
-        isEmptyState: signal(true),
+        isEmptyState: signal(false),
         allProductsSectionLabelKey: signal('PRODUCT_LIST.ALL_PRODUCTS'),
         isMobileSearchVisible: signal(false),
         offProducts: signal<OpenFoodFactsProduct[]>([]),
         offLoading: signal(false),
+        offError: signal(false),
         pageSize: PAGE_SIZE,
         fdDialogService: { open: vi.fn() },
         navigationService: {
@@ -134,10 +140,6 @@ function createProductListFacadeMock(): ProductListFacadeMock {
         deleteProductAndReload: vi.fn().mockReturnValue(of(void 0)),
         handleProductDetailsAsync: vi.fn().mockResolvedValue(false),
     } as unknown as ProductListFacadeMock;
-}
-
-async function handleProductClickAsync(component: ProductListPageComponent, product: Product): Promise<void> {
-    await (component as unknown as { openProductDetailsAsync: (product: Product) => Promise<void> }).openProductDetailsAsync(product);
 }
 
 function createProduct(overrides: Partial<Product> = {}): Product {

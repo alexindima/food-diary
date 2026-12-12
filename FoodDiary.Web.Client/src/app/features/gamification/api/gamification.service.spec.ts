@@ -2,6 +2,7 @@ import { HttpErrorResponse, HttpStatusCode, provideHttpClient } from '@angular/c
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
@@ -41,10 +42,8 @@ describe('GamificationService', () => {
         httpMock.verify();
     });
 
-    it('gets gamification data', () => {
-        service.getData().subscribe(result => {
-            expect(result).toEqual(MOCK_DATA);
-        });
+    it('gets gamification data', async () => {
+        const pending = firstValueFrom(service.getData());
 
         const req = httpMock.expectOne(
             request =>
@@ -53,26 +52,18 @@ describe('GamificationService', () => {
         expect(req.request.method).toBe('GET');
         expect(req.request.headers.get('Accept-Language')).toBe('ru');
         req.flush(MOCK_DATA);
+        await expect(pending).resolves.toEqual(MOCK_DATA);
     });
 
-    it('propagates request errors instead of inventing empty achievements', () => {
-        let failed = false;
-        service.getData().subscribe({
-            next: () => expect.fail('Failed requests must not return achievement data'),
-            error: (error: unknown) => {
-                failed = true;
-                expect(error).toBeInstanceOf(HttpErrorResponse);
-                if (error instanceof HttpErrorResponse) {
-                    expect(error.status).toBe(HttpStatusCode.InternalServerError);
-                }
-            },
-        });
+    it('propagates request errors instead of inventing empty achievements', async () => {
+        const pending = firstValueFrom(service.getData());
 
         const req = httpMock.expectOne(
             request =>
                 request.url === BASE_URL && request.params.get('timeZoneId') === new Intl.DateTimeFormat().resolvedOptions().timeZone,
         );
         req.flush('Server error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
-        expect(failed).toBe(true);
+        await expect(pending).rejects.toBeInstanceOf(HttpErrorResponse);
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.InternalServerError });
     });
 });

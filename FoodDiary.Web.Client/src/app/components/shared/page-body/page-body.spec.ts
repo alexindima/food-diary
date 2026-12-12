@@ -11,16 +11,6 @@ import { PageBodyComponent } from './page-body';
 class TestHostComponent {}
 
 describe('PageBodyComponent', () => {
-    it('should create', async () => {
-        await TestBed.configureTestingModule({
-            imports: [PageBodyComponent],
-        }).compileComponents();
-
-        const fixture = TestBed.createComponent(PageBodyComponent);
-        fixture.detectChanges();
-        expect(fixture.componentInstance).toBeTruthy();
-    });
-
     it('should have fd-page-body wrapper element', async () => {
         await TestBed.configureTestingModule({
             imports: [PageBodyComponent],

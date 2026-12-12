@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
@@ -72,7 +73,7 @@ describe('AdminMailInboxService', () => {
         request.flush([]);
     });
 
-    it('should request inbound messages with limit', () => {
+    it('should request inbound messages with limit', async () => {
         const response = [
             {
                 id: 'message-1',
@@ -88,41 +89,37 @@ describe('AdminMailInboxService', () => {
             },
         ];
 
-        service.getMessages(MESSAGE_LIMIT).subscribe(result => {
-            expect(result).toEqual(response);
-        });
+        const pending = firstValueFrom(service.getMessages(MESSAGE_LIMIT));
 
         const req = httpMock.expectOne(r => r.url === baseUrl && r.params.get('limit') === String(MESSAGE_LIMIT));
         expect(req.request.method).toBe('GET');
         req.flush(response);
+        await expect(pending).resolves.toEqual(response);
     });
 
-    it('should request one inbound message by id', () => {
-        service.getMessage(adminId<'mail-inbox-message'>('message-1')).subscribe(result => {
-            expect(result.id).toBe('message-1');
-            expect(result.rawMime).toBe('raw');
-            expect(result.contentPurgedAtUtc).toBeNull();
-            expect(result.envelopeFromAddress).toBe('bounce@example.com');
-            expect(result.dmarcReport?.reportId).toBe('report-1');
-            expect(result.dmarcReport?.records[0]?.count).toBe(DMARC_MESSAGE_COUNT);
-        });
+    it('should request one inbound message by id', async () => {
+        const pending = firstValueFrom(service.getMessage(adminId<'mail-inbox-message'>('message-1')));
 
         const req = httpMock.expectOne(`${baseUrl}/message-1`);
         expect(req.request.method).toBe('GET');
         req.flush(messageDetailsResponse);
+        const result = await pending;
+        expect(result.id).toBe('message-1');
+        expect(result.rawMime).toBe('raw');
+        expect(result.contentPurgedAtUtc).toBeNull();
+        expect(result.envelopeFromAddress).toBe('bounce@example.com');
+        expect(result.dmarcReport?.reportId).toBe('report-1');
+        expect(result.dmarcReport?.records[0]?.count).toBe(DMARC_MESSAGE_COUNT);
     });
 
-    it('should mark one inbound message as read', () => {
-        let completed = false;
-        service.markMessageRead(adminId<'mail-inbox-message'>('message-1')).subscribe(() => {
-            completed = true;
-        });
+    it('marks one inbound message as read', async () => {
+        const pending = firstValueFrom(service.markMessageRead(adminId<'mail-inbox-message'>('message-1')));
 
         const req = httpMock.expectOne(`${baseUrl}/message-1/read`);
         expect(req.request.method).toBe('POST');
         expect(req.request.body).toBeNull();
         req.flush(null);
-        expect(completed).toBe(true);
+        await expect(pending).resolves.toBeNull();
     });
 });
 
@@ -142,16 +139,15 @@ describe('Admin inbox unread summary', () => {
             expected: { totalUnread: 1, commonUnread: 0, byMailbox: { 'bugs@example.test': 1 } },
         },
         { response: {}, expected: { totalUnread: 0, commonUnread: 0, byMailbox: {} } },
-    ])('loads unread counts with the selected destinations and exclusions', ({ response, expected }) => {
+    ])('loads unread counts for the selected destinations and exclusions from $response', async ({ response, expected }) => {
         const api = TestBed.inject(AdminMailInboxService);
         const httpMock = TestBed.inject(HttpTestingController);
-        api.getUnreadSummary(['bugs@example.test'], ['hidden@example.test']).subscribe(counts => {
-            expect(counts).toEqual(expected);
-        });
+        const pending = firstValueFrom(api.getUnreadSummary(['bugs@example.test'], ['hidden@example.test']));
         const request = httpMock.expectOne(req => req.url === `${baseUrl}/unread-summary`);
         expect(request.request.params.getAll('mailboxes')).toEqual(['bugs@example.test']);
         expect(request.request.params.getAll('excludeRecipients')).toEqual(['hidden@example.test']);
         request.flush(response);
+        await expect(pending).resolves.toEqual(expected);
     });
 });
 

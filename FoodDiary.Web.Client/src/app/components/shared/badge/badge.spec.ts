@@ -17,11 +17,6 @@ describe('BadgeComponent', () => {
         fixture.componentRef.setInput('label', 'Test Label');
     });
 
-    it('should create', () => {
-        fixture.detectChanges();
-        expect(component).toBeTruthy();
-    });
-
     it('should render label text', () => {
         fixture.detectChanges();
         const el = fixture.nativeElement as HTMLElement;

@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
@@ -20,7 +21,7 @@ describe('Active sessions generated transport', () => {
         http.verify();
     });
 
-    it('preserves the current-session flag and nullable device metadata', () => {
+    it('preserves the current-session flag and nullable device metadata', async () => {
         const row = {
             id: 'session',
             isCurrent: true,
@@ -31,12 +32,11 @@ describe('Active sessions generated transport', () => {
             createdAtUtc: '2026-10-06T10:00:00Z',
             lastActiveAtUtc: '2026-10-06T11:00:00Z',
         };
-        service.getAll().subscribe(value => {
-            expect(value).toEqual([row]);
-        });
+        const pending = firstValueFrom(service.getAll());
         const request = http.expectOne(`${base}?page=1&limit=100`);
         expect(request.request.withCredentials).toBe(true);
         request.flush([row]);
+        await expect(pending).resolves.toEqual([row]);
     });
 
     it('keeps separate owner-scoped revocation routes and no-content completion', () => {

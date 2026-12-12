@@ -210,12 +210,6 @@ describe('Email template revision restoration', () => {
 });
 
 describe('AdminEmailTemplateEditDialogComponent', () => {
-    it('should create', async () => {
-        const { component } = await setupEmailTemplateDialogAsync();
-
-        expect(component).toBeTruthy();
-    });
-
     it('should disable key and locale controls for existing template', async () => {
         const { component } = await setupEmailTemplateDialogAsync();
 

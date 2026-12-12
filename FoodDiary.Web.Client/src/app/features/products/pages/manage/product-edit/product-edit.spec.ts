@@ -1,8 +1,14 @@
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { EMPTY } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
+import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../../shared/models/product.data';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
+import { ProductManageFormComponent } from '../../../components/manage/product-manage-form/product-manage-form';
+import { ProductExternalFoodFacade } from '../../../lib/manage/product-external-food.facade';
+import { ProductManageFacade } from '../../../lib/product-manage.facade';
 import { ProductEditComponent } from './product-edit';
 
 const PRODUCT_CALORIES = 120;
@@ -25,29 +31,25 @@ describe('ProductEditComponent', () => {
 
     it('accepts product input for edit form wrapper', () => {
         const product = createProduct();
-        const { fixture, component } = setupComponent();
+        TestBed.configureTestingModule({
+            imports: [ProductEditComponent],
+            providers: [
+                provideRouter([]),
+                provideTranslateTesting(),
+                { provide: ProductExternalFoodFacade, useValue: {} },
+                { provide: ProductManageFacade, useValue: { committed$: EMPTY } },
+            ],
+        }).overrideComponent(ProductManageFormComponent, { remove: { providers: [ProductManageFacade] } });
+        const fixture = TestBed.createComponent(ProductEditComponent);
 
         fixture.componentRef.setInput('product', product);
         fixture.detectChanges();
 
-        expect(component['product']()).toEqual(product);
+        const host = fixture.nativeElement as HTMLElement;
+        expect(fixture.componentInstance.product()).toEqual(product);
+        expect(host.querySelector<HTMLInputElement>('fd-ui-autocomplete input')?.value).toBe(product.name);
     });
 });
-
-function setupComponent(): { fixture: ComponentFixture<ProductEditComponent>; component: ProductEditComponent } {
-    TestBed.configureTestingModule({
-        imports: [ProductEditComponent],
-    });
-    TestBed.overrideComponent(ProductEditComponent, {
-        set: { template: '' },
-    });
-
-    const fixture = TestBed.createComponent(ProductEditComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    return { fixture, component };
-}
 
 function createProduct(): Product {
     return {

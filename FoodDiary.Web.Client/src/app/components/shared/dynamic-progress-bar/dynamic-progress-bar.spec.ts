@@ -58,11 +58,6 @@ describe('DynamicProgressBarComponent', () => {
         },
     };
 
-    it('should create', () => {
-        context.setInputs(0, MAX_PERCENT);
-        expect(component).toBeTruthy();
-    });
-
     registerProgressTests(context);
     registerProgressBarWidthTests(context);
     registerBarColorTests(context);

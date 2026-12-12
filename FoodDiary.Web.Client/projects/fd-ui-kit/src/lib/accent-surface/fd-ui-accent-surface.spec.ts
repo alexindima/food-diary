@@ -17,10 +17,6 @@ describe('FdUiAccentSurfaceComponent', () => {
         fixture.detectChanges();
     });
 
-    it('should create', () => {
-        expect(fixture.componentInstance).toBeTruthy();
-    });
-
     it('should apply accent color as CSS variable', () => {
         fixture.componentRef.setInput('accentColor', '#ff0000');
         fixture.detectChanges();

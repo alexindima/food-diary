@@ -1,6 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -43,125 +42,97 @@ beforeEach(() => {
 
 describe('EmailVerificationComponent backup email', () => {
     it('requires a fresh sign-in after backup email confirmation revokes sessions', () => {
-        const component = createComponent({ userId: 'user-1', token: 'telegram-backup.ticket' });
-        expect(component['state']()).toBe('success');
-        component['onContinue']();
+        const { click, root } = createComponent({ userId: 'user-1', token: 'telegram-backup.ticket' });
+        expect(root.querySelector('[role="status"]')?.textContent).toContain('USER_MANAGE.BACKUP_EMAIL_VERIFIED');
+        click('AUTH.VERIFY.CONTINUE');
         expect(authServiceMock.onLogoutAsync).toHaveBeenCalledWith(true);
         expect(navigationServiceMock.navigateToHomeAsync).not.toHaveBeenCalled();
     });
 
     it('explains how to recover an expired or already-used backup link', () => {
         authServiceMock.verifyTelegramBackupEmail.mockReturnValue(throwError(() => new Error('expired')));
-        const component = createComponent({ userId: 'user-1', token: 'telegram-backup.ticket' });
-        expect(component['errorMessage']()).toBe('USER_MANAGE.BACKUP_EMAIL_VERIFY_ERROR');
+        const { root } = createComponent({ userId: 'user-1', token: 'telegram-backup.ticket' });
+        expect(root.querySelector('[role="status"]')?.textContent).toContain('USER_MANAGE.BACKUP_EMAIL_VERIFY_ERROR');
     });
 
     it('discards the transfer ticket when the user keeps the diaries separate', () => {
         authServiceMock.verifyTelegramBackupEmail.mockReturnValue(of('browser-bound-ticket'));
-        const component = createComponent({ userId: 'user-1', token: 'telegram-backup.ticket' });
+        const { component, click, root } = createComponent({ userId: 'user-1', token: 'telegram-backup.ticket' });
         expect(component['transferTicket']()).toBe('browser-bound-ticket');
         expect(navigateByUrl).toHaveBeenCalledWith('/verify-email', { replaceUrl: true });
-        component['onKeepDiariesSeparate']();
+        click('AUTH.TELEGRAM_DIARY.KEEP_SEPARATE');
         expect(component['transferTicket']()).toBeNull();
-        expect(component['state']()).toBe('cancelled');
+        expect(root.querySelector('fd-telegram-diary-transfer')).toBeNull();
+        expect(root.querySelector('[role="status"]')?.textContent).toContain('AUTH.TELEGRAM_DIARY.CANCELLED');
     });
 });
 
 describe('EmailVerificationComponent', () => {
     it('should verify email when token is present', () => {
-        const component = createComponent({ userId: 'user-1', token: 'token-1' });
+        const { component, root } = createComponent({ userId: 'user-1', token: 'token-1' });
 
         expect(authServiceMock.verifyEmail).toHaveBeenCalledWith('user-1', 'token-1');
-        expect(component['state']()).toBe('success');
+        expect(root.querySelector('[role="status"]')?.textContent).toContain('AUTH.VERIFY.SUCCESS');
         expect(component['isBusy']()).toBe(false);
     });
 
     it('provides a fresh-link action for an invalid token and recovers through the signed-in account', () => {
         authServiceMock.verifyEmail.mockReturnValue(throwError(() => ({ error: { error: 'Authentication.InvalidToken' } })));
-        const component = createComponent({ userId: 'user-1', token: 'expired' });
+        const { component, click, root } = createComponent({ userId: 'user-1', token: 'expired' });
         expect(component['state']()).toBe('invalid');
-        expect(component['errorMessage']()).toBe('AUTH.VERIFY.ERROR_INVALID');
-        component['onRequestNewLink']();
+        expect(root.querySelector('[role="status"]')?.textContent).toContain('AUTH.VERIFY.ERROR_INVALID');
+        click('AUTH.VERIFY.REQUEST_NEW_LINK');
         expect(navigationServiceMock.navigateToEmailVerificationPendingAsync).toHaveBeenCalledOnce();
     });
 
     it('requires sign-in when the invalid link belongs to another account', () => {
         authServiceMock.verifyEmail.mockReturnValue(throwError(() => ({ error: { error: 'Authentication.InvalidToken' } })));
-        const component = createComponent({ userId: 'another-user', token: 'expired' });
-        component['onRequestNewLink']();
+        const { click } = createComponent({ userId: 'another-user', token: 'expired' });
+        click('AUTH.VERIFY.REQUEST_NEW_LINK');
         expect(navigationServiceMock.navigateToAuthAsync).toHaveBeenCalledWith('login');
         expect(navigationServiceMock.navigateToEmailVerificationPendingAsync).not.toHaveBeenCalled();
     });
 
-    it('should set invalid error when token is missing', () => {
-        const component = createComponent({});
-
+    it('offers a new link and sign-in without retrying an incomplete link', () => {
+        const { root, click } = createComponent({});
         expect(authServiceMock.verifyEmail).not.toHaveBeenCalled();
-        expect(component['state']()).toBe('invalid');
-        expect(component['errorMessage']()).toBe('AUTH.VERIFY.ERROR_INVALID');
-    });
-
-    it('should navigate to login instead of retrying when token is missing', () => {
-        const component = createComponent({});
-
-        component['onBackToLogin']();
-
-        expect(authServiceMock.verifyEmail).not.toHaveBeenCalled();
-        expect(navigationServiceMock.navigateToAuthAsync).toHaveBeenCalledWith('login');
-    });
-
-    it('should render an h1 and a login action for an invalid link', () => {
-        TestBed.configureTestingModule({
-            imports: [EmailVerificationComponent],
-            providers: [
-                provideTranslateTesting(),
-                { provide: AuthService, useValue: authServiceMock },
-                { provide: NavigationService, useValue: navigationServiceMock },
-                {
-                    provide: ActivatedRoute,
-                    useValue: {
-                        snapshot: {
-                            queryParamMap: convertToParamMap({}),
-                        },
-                    },
-                },
-            ],
-        });
-
-        const fixture = TestBed.createComponent(EmailVerificationComponent);
-        fixture.detectChanges();
-        const root = fixture.nativeElement as HTMLElement;
-
         expect(root.querySelector('h1')?.textContent).toContain('AUTH.VERIFY.TITLE');
+        expect(root.querySelector('[role="status"]')?.textContent).toContain('AUTH.VERIFY.ERROR_INVALID');
         expect(root.querySelector('button')?.textContent).toContain('AUTH.VERIFY.REQUEST_NEW_LINK');
         expect(root.textContent).not.toContain('AUTH.VERIFY.RETRY');
+        click('AUTH.VERIFY.BACK_TO_LOGIN');
+        expect(authServiceMock.verifyEmail).not.toHaveBeenCalled();
+        expect(navigationServiceMock.navigateToAuthAsync).toHaveBeenCalledExactlyOnceWith('login');
     });
 
     it('should allow retry with the resolved token', () => {
         authServiceMock.verifyEmail.mockReturnValueOnce(throwError(() => new Error('fail'))).mockReturnValueOnce(of(true));
-        const component = createComponent({ userId: 'user-1', token: 'token-1' });
+        const { component, click, root } = createComponent({ userId: 'user-1', token: 'token-1' });
 
         expect(component['state']()).toBe('error');
 
-        component['onRetry']();
+        click('AUTH.VERIFY.RETRY');
 
-        expect(authServiceMock.verifyEmail).toHaveBeenCalledTimes(2);
-        expect(component['state']()).toBe('success');
+        expect(authServiceMock.verifyEmail.mock.calls).toEqual([
+            ['user-1', 'token-1'],
+            ['user-1', 'token-1'],
+        ]);
+        expect(root.querySelector('[role="status"]')?.textContent).toContain('AUTH.VERIFY.SUCCESS');
     });
 
     it('should navigate home on continue when authenticated', () => {
-        const component = createComponent({ userId: 'user-1', token: 'token-1' });
+        const { click } = createComponent({ userId: 'user-1', token: 'token-1' });
 
-        component['onContinue']();
+        click('AUTH.VERIFY.CONTINUE');
 
         expect(navigationServiceMock.navigateToHomeAsync).toHaveBeenCalled();
     });
 
     it('should navigate to login on continue when unauthenticated', () => {
         authServiceMock.isAuthenticated.mockReturnValue(false);
-        const component = createComponent({ userId: 'user-1', token: 'token-1' });
+        const { click } = createComponent({ userId: 'user-1', token: 'token-1' });
 
-        component['onContinue']();
+        click('AUTH.VERIFY.CONTINUE');
 
         expect(navigationServiceMock.navigateToAuthAsync).toHaveBeenCalledWith('login');
     });
@@ -229,14 +200,18 @@ function openTransferReview(canUseTelegramGoals: boolean): {
     return { root, confirm, transfer, fixture };
 }
 
-function createComponent(queryParams: Record<string, string>): EmailVerificationComponent {
+function createComponent(queryParams: Record<string, string>): {
+    root: HTMLElement;
+    component: EmailVerificationComponent;
+    click: (text: string) => void;
+} {
     TestBed.configureTestingModule({
         imports: [EmailVerificationComponent],
         providers: [
             { provide: AuthService, useValue: authServiceMock },
             { provide: NavigationService, useValue: navigationServiceMock },
             { provide: Router, useValue: { navigateByUrl } },
-            { provide: TranslateService, useValue: { instant: (key: string): string => key } },
+            provideTranslateTesting(),
             {
                 provide: ActivatedRoute,
                 useValue: {
@@ -246,11 +221,19 @@ function createComponent(queryParams: Record<string, string>): EmailVerification
                 },
             },
         ],
-    }).overrideComponent(EmailVerificationComponent, {
-        set: { template: '' },
     });
 
     const fixture = TestBed.createComponent(EmailVerificationComponent);
     fixture.detectChanges();
-    return fixture.componentInstance;
+    const root = fixture.nativeElement as HTMLElement;
+    function click(text: string): void {
+        const button = [...root.querySelectorAll('button')].find(candidate => candidate.textContent.trim() === text);
+        if (button === undefined) {
+            throw new Error(`Missing action ${text}`);
+        }
+        expect(button.disabled).toBe(false);
+        button.click();
+        fixture.detectChanges();
+    }
+    return { root, component: fixture.componentInstance, click };
 }

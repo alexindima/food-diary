@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -184,13 +184,10 @@ describe('RecipeListComponent actions', () => {
     });
 });
 
-type SetupOptions = { detailResult?: RecipeDetailActionResult; filterResult?: { onlyMine: boolean } | null; renderTemplate?: boolean };
+type SetupOptions = { detailResult?: RecipeDetailActionResult; filterResult?: { onlyMine: boolean } | null };
 
 function setupComponent(options: SetupOptions = {}): { fixture: ComponentFixture<RecipeListComponent>; component: RecipeListComponent } {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    if (options.renderTemplate !== true) {
-        TestBed.overrideTemplate(RecipeListComponent, '<div #container></div>');
-    }
     facade.openFilters.mockReturnValue(of(options.filterResult ?? null));
     dialogService.open.mockImplementation((_component: unknown, config: { data?: unknown }): { afterClosed: () => Observable<unknown> } => {
         if (config.data !== undefined && 'onlyMine' in (config.data as Record<string, unknown>)) {
@@ -269,7 +266,7 @@ function createRecipeListFacadeMock(): RecipeListFacadeMock {
         hasActiveFilters: vi.fn((onlyMine: boolean) => onlyMine),
         hasSearch: vi.fn((search: string | null) => search !== null && search.length > 0),
         isQueryActive: vi.fn().mockReturnValue(false),
-        hasVisibleRecipes: signal(true),
+        hasVisibleRecipes: computed(() => recipeData.items().length > 0),
         isDeleting: signal(false),
         isFavoritesLoadingMore: signal(false),
         loadFavorites: vi.fn().mockReturnValue(of(void 0)),
@@ -435,7 +432,6 @@ describe('RecipeListComponent search and recovery', () => {
 
 it('updates empty collection state through positive, zero and positive result totals', () => {
     const { component } = setupComponent();
-    vi.spyOn(facade, 'hasVisibleRecipes').mockImplementation(() => facade.recipeData.items().length > 0);
     expect(component['isEmptyState']()).toBe(false);
     facade.recipeData.clearData();
     expect(component['isEmptyState']()).toBe(true);
@@ -447,7 +443,6 @@ describe('RecipeListComponent presentation state', () => {
     it('distinguishes an empty collection from an empty search result', () => {
         const { component } = setupComponent();
         facade.recipeData.clearData();
-        vi.spyOn(facade, 'hasVisibleRecipes').mockReturnValue(false);
         expect(component['emptyState']()).toBe('empty');
         component['searchForm'].search().value.set('Rice');
         expect(component['emptyState']()).toBe('no-results');
@@ -530,7 +525,7 @@ describe('RecipeListComponent rendered catalogue', () => {
     it('opens the favorites picker from the count button and delegates its three operations', async () => {
         const savedCount = 3;
         facade.favoriteTotalCount.set(savedCount);
-        const { fixture } = setupComponent({ renderTemplate: true });
+        const { fixture } = setupComponent();
         const button = recipeListButton(fixture, '[data-tour-id="recipe-list-favorites"] button');
         expect(button.querySelector('.fd-ui-button__label')?.textContent.trim()).toBe(String(savedCount));
         button.click();
@@ -550,7 +545,7 @@ describe('RecipeListComponent rendered catalogue', () => {
 
     it('refreshes the clicked card before opening it and stays on the list if it is unavailable', async () => {
         facade.getRecipeDetailAsync.mockResolvedValueOnce(null);
-        const { fixture } = setupComponent({ renderTemplate: true });
+        const { fixture } = setupComponent();
         recipeListButton(fixture, 'button[aria-label="Recipe"]').click();
         await flushPromisesAsync();
 
@@ -560,7 +555,7 @@ describe('RecipeListComponent rendered catalogue', () => {
     });
 
     it('reloads the visible list when the detail dialog closes without an action', async () => {
-        const { fixture } = setupComponent({ renderTemplate: true });
+        const { fixture } = setupComponent();
         dialogService.open.mockReturnValue({ afterClosed: (): Observable<undefined> => of(undefined) });
         recipeListButton(fixture, 'button[aria-label="Recipe"]').click();
         await waitForAsync(() => facade.requestView.mock.calls.length > 1);
@@ -576,7 +571,7 @@ describe('RecipeListComponent rendered catalogue', () => {
     });
 
     it('starts the recipe tour from the help button', () => {
-        const { fixture } = setupComponent({ renderTemplate: true });
+        const { fixture } = setupComponent();
         const start = vi.spyOn(TestBed.inject(FdTourService), 'start').mockReturnValue(true);
         recipeListButton(fixture, '[data-tour-id="recipe-list-tour-help"] button').click();
 

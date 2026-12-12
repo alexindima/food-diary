@@ -1,15 +1,15 @@
-import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
-import { SKIP_GLOBAL_LOADING } from '../../../constants/global-loading-context.tokens';
+import { registerMeasurementReadTests } from '../../../../testing/measurement-entries-api.contract';
 import type { WeightHistoryPageSummaryHttpResponse } from '../../../shared/api/sdk/generated/model/weight-history-page-summary-http-response';
-import { calendarDate, optionalCalendarDate, utcInstant } from '../../../shared/models/semantics/date-value';
+import { calendarDate, utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
-import type { WeightEntry, WeightEntryFilters } from '../../../shared/models/weight-entry.data';
+import type { WeightEntry } from '../../../shared/models/weight-entry.data';
 import { WeightEntriesService } from './weight-entries.service';
 
 const BASE_URL = environment.apiUrls.weights;
@@ -37,100 +37,34 @@ afterEach(() => {
     httpMock.verify();
 });
 
-describe('WeightEntriesService list', () => {
-    it('should get entries', () => {
-        service.getEntries().subscribe(entries => {
-            expect(entries).toEqual([MOCK_ENTRY]);
-        });
-
-        const req = httpMock.expectOne(BASE_URL);
-        expect(req.request.method).toBe('GET');
-        req.flush([MOCK_ENTRY]);
-    });
-
-    it('should get entries with filters', () => {
-        const filters: WeightEntryFilters = { dateFrom: '2026-01-01', dateTo: '2026-03-01', limit: ENTRY_LIMIT, sort: 'desc' };
-
-        service.getEntries(filters).subscribe(entries => {
-            expect(entries).toEqual([MOCK_ENTRY]);
-        });
-
-        const req = httpMock.expectOne(r => r.url === BASE_URL);
-        expect(req.request.method).toBe('GET');
-        expect(req.request.params.get('dateFrom')).toBe('2026-01-01');
-        expect(req.request.params.get('dateTo')).toBe('2026-03-01');
-        expect(req.request.params.get('limit')).toBe(`${ENTRY_LIMIT}`);
-        expect(req.request.params.get('sort')).toBe('desc');
-        req.flush([MOCK_ENTRY]);
-    });
-
-    it.each([undefined, ''])('should skip empty optional filters when dateTo is "%s"', dateTo => {
-        service.getEntries({ dateFrom: '', dateTo, limit: undefined }).subscribe(entries => {
-            expect(entries).toEqual([MOCK_ENTRY]);
-        });
-
-        const req = httpMock.expectOne(r => r.url === BASE_URL);
-        expect(req.request.params.keys()).toEqual([]);
-        req.flush([MOCK_ENTRY]);
-    });
-
-    it('should return empty array on getEntries error', () => {
-        service.getEntries().subscribe(entries => {
-            expect(entries).toEqual([]);
-        });
-
-        const req = httpMock.expectOne(BASE_URL);
-        req.flush('Server error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
-    });
-});
-
-describe('WeightEntriesService latest', () => {
-    it('should get latest entry', () => {
-        service.getLatest().subscribe(entry => {
-            expect(entry).toEqual(MOCK_ENTRY);
-        });
-
-        const req = httpMock.expectOne(`${BASE_URL}/latest`);
-        expect(req.request.method).toBe('GET');
-        req.flush(MOCK_ENTRY);
-    });
-
-    it('should return null on getLatest error', () => {
-        service.getLatest().subscribe(entry => {
-            expect(entry).toBeNull();
-        });
-
-        const req = httpMock.expectOne(`${BASE_URL}/latest`);
-        req.flush('Not found', { status: 404, statusText: 'Not Found' });
-    });
+describe('WeightEntriesService reads', () => {
+    registerMeasurementReadTests(BASE_URL, MOCK_ENTRY, () => ({ service, httpMock }));
 });
 
 describe('WeightEntriesService mutations', () => {
-    it('should create entry', () => {
+    it('should create entry', async () => {
         const payload = { date: calendarDate('2026-03-28'), weightKg: 76 };
 
-        service.create(payload).subscribe(entry => {
-            expect(entry).toEqual(MOCK_ENTRY);
-        });
+        const pending = firstValueFrom(service.create(payload));
 
         const req = httpMock.expectOne(BASE_URL);
         expect(req.request.method).toBe('POST');
         expect(req.request.body).toEqual(payload);
         req.flush(MOCK_ENTRY);
+        await expect(pending).resolves.toEqual(MOCK_ENTRY);
     });
 
-    it('should update entry', () => {
+    it('should update entry', async () => {
         const payload = { date: calendarDate('2026-03-28'), weightKg: 77 };
         const updated = { ...MOCK_ENTRY, weightKg: 77 };
 
-        service.update(entityId<'weight-entry'>('w-1'), payload).subscribe(entry => {
-            expect(entry).toEqual(updated);
-        });
+        const pending = firstValueFrom(service.update(entityId<'weight-entry'>('w-1'), payload));
 
         const req = httpMock.expectOne(`${BASE_URL}/w-1`);
         expect(req.request.method).toBe('PUT');
         expect(req.request.body).toEqual(payload);
         req.flush(updated);
+        await expect(pending).resolves.toEqual(updated);
     });
 
     it('should remove entry', () => {
@@ -257,26 +191,5 @@ describe('Weight history page goal records', () => {
                 },
             ],
         });
-    });
-});
-
-describe('Measurement history page requests', () => {
-    it.each([undefined, '2026-03-01'])('requests only 21 newest rows up to %s, without global loading', dateTo => {
-        const received = vi.fn();
-        service.getHistoryPage(optionalCalendarDate(dateTo)).subscribe(received);
-        const request = httpMock.expectOne(r => r.url === BASE_URL);
-        expect(request.request.params.get('limit')).toBe('21');
-        expect(request.request.params.get('sort')).toBe('desc');
-        expect(request.request.params.get('dateTo')).toBe(dateTo ?? null);
-        expect(request.request.params.has('dateFrom')).toBe(false);
-        expect(request.request.context.get(SKIP_GLOBAL_LOADING)).toBe(true);
-        request.flush([MOCK_ENTRY]);
-        expect(received).toHaveBeenCalledWith([MOCK_ENTRY]);
-    });
-    it('propagates errors so the dialog can retry instead of showing empty history', () => {
-        const error = vi.fn();
-        service.getHistoryPage().subscribe({ error });
-        httpMock.expectOne(r => r.url === BASE_URL).flush({}, { status: 503, statusText: 'Unavailable' });
-        expect(error).toHaveBeenCalledTimes(1);
     });
 });

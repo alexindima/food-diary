@@ -45,13 +45,11 @@ afterEach(() => {
 });
 
 describe('StatisticsService', () => {
-    it('queries aggregated statistics with ISO date params', () => {
+    it('queries aggregated statistics with ISO date params', async () => {
         const dateFrom = new Date('2026-05-01T00:00:00.000Z');
         const dateTo = new Date('2026-05-07T23:59:59.999Z');
 
-        service.getAggregatedStatistics({ dateFrom, dateTo, quantizationDays: QUANTIZATION_DAYS }).subscribe(result => {
-            expect(result).toEqual(RESPONSE);
-        });
+        const pending = firstValueFrom(service.getAggregatedStatistics({ dateFrom, dateTo, quantizationDays: QUANTIZATION_DAYS }));
 
         const req = httpMock.expectOne(request => request.url === SERVICE_URL);
         expect(req.request.method).toBe('GET');
@@ -59,6 +57,7 @@ describe('StatisticsService', () => {
         expect(req.request.params.get('dateTo')).toBe(dateTo.toISOString());
         expect(req.request.params.get('quantizationDays')).toBe(String(QUANTIZATION_DAYS));
         req.flush(RESPONSE);
+        await expect(pending).resolves.toEqual(RESPONSE);
     });
 
     it('normalizes string date params to ISO strings', () => {
@@ -77,7 +76,7 @@ describe('StatisticsService', () => {
 });
 
 describe('StatisticsService summaries', () => {
-    it('queries chart buckets with local instants and exact measurements with calendar dates', () => {
+    it('queries chart buckets with local instants and exact measurements with calendar dates', async () => {
         const dateFrom = new Date('2026-05-01T00:00:00.000Z');
         const dateTo = new Date('2026-05-07T23:59:59.999Z');
         const response = { nutrition: RESPONSE, weight: [], waist: [] };
@@ -90,15 +89,8 @@ describe('StatisticsService summaries', () => {
             bodyDateTo: '2026-05-07',
             timeZoneId: 'Asia/Tbilisi',
         };
-        service.getSummary(params).subscribe(result => {
-            expect(result).toEqual(response);
-        });
-        service.getBodyMeasurements(params).subscribe(result => {
-            expect(result).toEqual({
-                weightMeasurements: { first: 80, last: 79, count: 2 },
-                waistMeasurements: { first: 90, last: 90, count: 1 },
-            });
-        });
+        const summary = firstValueFrom(service.getSummary(params));
+        const measurements = firstValueFrom(service.getBodyMeasurements(params));
 
         const req = httpMock.expectOne(request => request.url === SUMMARY_URL);
         expect(req.request.method).toBe('GET');
@@ -109,6 +101,7 @@ describe('StatisticsService summaries', () => {
         expect(req.request.params.get('bodyDateTo')).toBe('2026-05-07');
         expect(req.request.params.get('timeZoneId')).toBe('Asia/Tbilisi');
         req.flush(response);
+        await expect(summary).resolves.toEqual(response);
         const weight = httpMock.expectOne(request => request.url === environment.apiUrls.weights);
         expect(weight.request.params.get('dateFrom')).toBe('2026-05-01');
         expect(weight.request.params.get('dateTo')).toBe('2026-05-07');
@@ -119,6 +112,10 @@ describe('StatisticsService summaries', () => {
         expect(waist.request.params.get('dateFrom')).toBe('2026-05-01');
         expect(waist.request.params.get('dateTo')).toBe('2026-05-07');
         waist.flush([{ circumferenceCm: 90 }]);
+        await expect(measurements).resolves.toEqual({
+            weightMeasurements: { first: 80, last: 79, count: 2 },
+            waistMeasurements: { first: 90, last: 90, count: 1 },
+        });
     });
 
     it('keeps the summary available when an exact measurement read fails', async () => {

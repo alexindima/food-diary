@@ -46,12 +46,6 @@ function setRadioOptions(fixture: ComponentFixture<FdUiRadioGroupComponent<strin
 }
 
 describe('FdUiRadioGroupComponent', () => {
-    it('should create', async () => {
-        const { component } = await setupRadioGroupAsync();
-
-        expect(component).toBeTruthy();
-    });
-
     it('should render label', async () => {
         const { fixture, requireElement } = await setupRadioGroupAsync();
 

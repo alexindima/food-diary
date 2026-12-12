@@ -2,9 +2,9 @@ import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { type FieldTree, form, max, min, required } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
-import { Subject } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
+import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { DEFAULT_NUTRITION_BASE_AMOUNT } from '../../../../../shared/lib/nutrition.constants';
 import { MeasurementUnit } from '../../../../../shared/models/product.data';
 import {
@@ -32,33 +32,15 @@ const MAX_PORTION_NUTRIENT =
 
 let fixture: ComponentFixture<ProductNutritionEditorComponent>;
 let component: ProductNutritionEditorComponent;
-let languageChanges$: Subject<unknown>;
 
 beforeEach(() => {
-    languageChanges$ = new Subject<unknown>();
-
-    TestBed.configureTestingModule({
-        imports: [ProductNutritionEditorComponent],
-        providers: [
-            {
-                provide: TranslateService,
-                useValue: {
-                    instant: vi.fn((key: string, params?: { amount?: number; max?: number; unit?: string }) => {
-                        if (params?.max !== undefined) {
-                            return `${key}:${params.max}`;
-                        }
-
-                        return params === undefined ? key : `${key}:${params.amount}:${params.unit}`;
-                    }),
-                    onLangChange: languageChanges$.asObservable(),
-                },
-            },
-        ],
+    TestBed.configureTestingModule({ imports: [ProductNutritionEditorComponent], providers: [provideTranslateTesting()] });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+        PRODUCT_MANAGE: { NUTRITION_MODE: { BASE: 'PRODUCT_MANAGE.NUTRITION_MODE.BASE:{{amount}}:{{unit}}' } },
+        FORM_ERRORS: { INVALID_MAX_AMOUNT: 'FORM_ERRORS.INVALID_MAX_AMOUNT:{{max}}' },
     });
-    TestBed.overrideComponent(ProductNutritionEditorComponent, {
-        set: { template: '' },
-    });
-
+    translate.use('en');
     fixture = TestBed.createComponent(ProductNutritionEditorComponent);
     component = fixture.componentInstance;
 });
@@ -67,15 +49,18 @@ describe('ProductNutritionEditorComponent options', () => {
     it('refreshes translated options when the language changes', () => {
         setRequiredInputs();
         fixture.detectChanges();
-        component['nutritionModeOptions']();
-        vi.spyOn(TestBed.inject(TranslateService), 'instant').mockImplementation((key: string | string[]) => `translated:${String(key)}`);
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('ru', {
+            PRODUCT_MANAGE: { NUTRITION_MODE: { BASE: 'На {{amount}} {{unit}}', PORTION: 'На порцию' } },
+            GENERAL: { UNITS: { G: 'г' } },
+        });
+        translate.use('ru');
+        fixture.detectChanges();
 
-        languageChanges$.next({ lang: 'ru' });
-
-        expect(component['nutritionModeOptions']().map(option => option.label)).toEqual([
-            'translated:PRODUCT_MANAGE.NUTRITION_MODE.BASE',
-            'translated:PRODUCT_MANAGE.NUTRITION_MODE.PORTION',
-        ]);
+        expect(component['nutritionModeOptions']().map(option => option.label)).toEqual(['На 100 г', 'На порцию']);
+        const toggle = (fixture.nativeElement as HTMLElement).querySelector('fd-ui-segmented-toggle');
+        expect(toggle?.textContent).toContain('На 100 г');
+        expect(toggle?.textContent).toContain('На порцию');
     });
 
     it('builds base and portion mode options from current base unit', () => {

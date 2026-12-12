@@ -86,12 +86,6 @@ describe('FdUiTextareaComponent', () => {
         component.value.set(null);
         expect(component['internalValue']()).toBe('');
     });
-
-    it('should create', async () => {
-        const { component } = await setupTextareaAsync();
-
-        expect(component).toBeTruthy();
-    });
 });
 
 describe('FdUiTextareaComponent rendering', () => {
@@ -205,24 +199,20 @@ describe('FdUiTextareaComponent signal form control', () => {
         expect(component.touched()).toBe(true);
     });
 
-    it('should set disabled state', async () => {
-        const { fixture, textarea } = await setupTextareaAsync();
-        fixture.componentRef.setInput('disabled', true);
-        fixture.detectChanges();
-
-        expect(textarea().disabled).toBe(true);
-    });
-
-    it('should not process input when disabled', async () => {
+    it('keeps the existing value and ignores input events while disabled', async () => {
         const { component, fixture, textarea } = await setupTextareaAsync();
+        fixture.componentRef.setInput('value', 'original');
         fixture.componentRef.setInput('disabled', true);
         fixture.detectChanges();
+        const changed = vi.fn();
+        component.value.subscribe(changed);
+        const field = textarea();
+        expect(field.disabled).toBe(true);
+        field.value = 'blocked';
+        field.dispatchEvent(new Event('input'));
 
-        const textareaEl = textarea();
-        textareaEl.value = 'blocked';
-        textareaEl.dispatchEvent(new Event('input'));
-
-        expect(component.value()).toBeNull();
+        expect(component.value()).toBe('original');
+        expect(changed).not.toHaveBeenCalled();
     });
 });
 

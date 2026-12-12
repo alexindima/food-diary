@@ -202,12 +202,6 @@ describe('FdUiInputComponent', () => {
         expect(component.value()).toBe(NEGATIVE_FRACTIONAL_VALUE);
         expect(input().value).toBe('-1.5');
     });
-
-    it('should create', async () => {
-        const { component } = await setupInputAsync();
-
-        expect(component).toBeTruthy();
-    });
 });
 
 describe('FdUiInputComponent rendering', () => {
@@ -370,24 +364,20 @@ describe('FdUiInputComponent signal form control', () => {
         expect(component.touched()).toBe(true);
     });
 
-    it('should set disabled state from input', async () => {
-        const { fixture, input } = await setupInputAsync();
-        fixture.componentRef.setInput('disabled', true);
-        fixture.detectChanges();
-
-        expect(input().disabled).toBe(true);
-    });
-
-    it('should not process input when disabled', async () => {
+    it('keeps the existing value and ignores input events while disabled', async () => {
         const { component, fixture, input } = await setupInputAsync();
+        fixture.componentRef.setInput('value', 'original');
         fixture.componentRef.setInput('disabled', true);
         fixture.detectChanges();
+        const changed = vi.fn();
+        component.value.subscribe(changed);
+        const field = input();
+        expect(field.disabled).toBe(true);
+        field.value = 'blocked';
+        field.dispatchEvent(new Event('input'));
 
-        const inputEl = input();
-        inputEl.value = 'blocked';
-        inputEl.dispatchEvent(new Event('input'));
-
-        expect(component.value()).toBeNull();
+        expect(component.value()).toBe('original');
+        expect(changed).not.toHaveBeenCalled();
     });
 });
 
@@ -469,28 +459,15 @@ describe('FdUiInputComponent attributes', () => {
         expect(wrapper?.classList).toContain('fd-ui-input--size-lg');
     });
 
-    it('should set type attribute on input element', async () => {
+    it.each([
+        { property: 'type', value: 'password', attribute: 'type' },
+        { property: 'autocomplete', value: 'current-password', attribute: 'autocomplete' },
+        { property: 'label', value: 'Email', attribute: 'aria-label' },
+    ])('forwards $property to the native $attribute attribute', async ({ property, value, attribute }) => {
         const { fixture, input } = await setupInputAsync();
-        fixture.componentRef.setInput('type', 'password');
+        fixture.componentRef.setInput(property, value);
         fixture.detectChanges();
-
-        expect(input().getAttribute('type')).toBe('password');
-    });
-
-    it('should set autocomplete attribute on input element', async () => {
-        const { fixture, input } = await setupInputAsync();
-        fixture.componentRef.setInput('autocomplete', 'current-password');
-        fixture.detectChanges();
-
-        expect(input().getAttribute('autocomplete')).toBe('current-password');
-    });
-
-    it('should expose label text as an accessible name', async () => {
-        const { fixture, input } = await setupInputAsync();
-        fixture.componentRef.setInput('label', 'Email');
-        fixture.detectChanges();
-
-        expect(input().getAttribute('aria-label')).toBe('Email');
+        expect(input().getAttribute(attribute)).toBe(value);
     });
 
     it('should prefer explicit aria label over visible label', async () => {

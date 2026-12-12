@@ -87,12 +87,6 @@ describe('FdUiTimeInputComponent', () => {
         expect(input.getAttribute('aria-expanded')).toBe('false');
         expect(component.touched()).toBe(true);
     });
-
-    it('should create', async () => {
-        const { component } = await setupTimeInputAsync();
-
-        expect(component).toBeTruthy();
-    });
 });
 
 describe('FdUiTimeInputComponent rendering', () => {

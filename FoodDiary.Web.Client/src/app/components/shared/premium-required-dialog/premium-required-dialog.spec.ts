@@ -5,6 +5,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { findDialogAction } from '../../../../testing/dialog-actions';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { AuthService } from '../../../services/auth.service';
 import { PremiumRequiredDialogComponent, type PremiumRequiredDialogData } from './premium-required-dialog';
@@ -47,21 +48,17 @@ function createComponent(
 }
 
 describe('PremiumRequiredDialogComponent', () => {
-    it('should close with true on confirm', () => {
-        const { fixture, dialogRef } = createComponent();
-        fixture.componentInstance['onConfirm']();
-        expect(dialogRef.close).toHaveBeenCalledWith(true);
-    });
+    it.each([
+        { label: 'AI.PREMIUM_DIALOG.ACTION', confirmed: true },
+        { label: 'AI.PREMIUM_DIALOG.CANCEL', confirmed: false },
+    ])('returns $confirmed when the user clicks $label without custom data', ({ label, confirmed }) => {
+        const { fixture, dialogRef } = createComponent(null);
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.textContent).toContain('AI.PREMIUM_DIALOG.TITLE');
+        expect(host.textContent).toContain('AI.PREMIUM_DIALOG.MESSAGE');
 
-    it('should close with false on cancel', () => {
-        const { fixture, dialogRef } = createComponent();
-        fixture.componentInstance['onCancel']();
-        expect(dialogRef.close).toHaveBeenCalledWith(false);
-    });
-
-    it('should work without data', () => {
-        const { fixture } = createComponent(null);
-        expect(fixture.componentInstance['data']).toEqual({});
+        findDialogAction(host, label).click();
+        expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(confirmed);
     });
 
     it('should accept custom labels', () => {
@@ -71,8 +68,11 @@ describe('PremiumRequiredDialogComponent', () => {
             actionLabel: 'Upgrade Now',
             cancelLabel: 'Maybe Later',
         });
-        expect(fixture.componentInstance['data'].title).toBe('Upgrade Required');
-        expect(fixture.componentInstance['data'].actionLabel).toBe('Upgrade Now');
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.textContent).toContain('Upgrade Required');
+        expect(host.textContent).toContain('This feature requires premium.');
+        expect(findDialogAction(host, 'Upgrade Now').disabled).toBe(false);
+        expect(findDialogAction(host, 'Maybe Later').disabled).toBe(false);
     });
 
     it('offers Premium without the trial action when the account is ineligible', () => {
@@ -117,7 +117,7 @@ describe('Premium trial access recovery', () => {
         );
         const host = fixture.nativeElement as HTMLElement;
         expect(host.textContent).not.toContain('PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION');
-        findAction(host, 'AI.PREMIUM_DIALOG.ACTION').click();
+        findDialogAction(host, 'AI.PREMIUM_DIALOG.ACTION').click();
 
         expect(start).not.toHaveBeenCalled();
         expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(true);
@@ -130,7 +130,7 @@ describe('Premium trial access recovery', () => {
             const refresh = new Subject<boolean>();
             refreshSession.mockReturnValue(refresh);
             const host = fixture.nativeElement as HTMLElement;
-            const trialAction = findAction(host, 'PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION');
+            const trialAction = findDialogAction(host, 'PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION');
             trialAction.click();
             fixture.detectChanges();
 
@@ -155,16 +155,8 @@ describe('Premium trial access recovery', () => {
             expect(dialogRef.disableClose).toBe(false);
             expect(dialogRef.close).not.toHaveBeenCalled();
             expect(host.textContent).not.toContain('PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION');
-            findAction(host, 'AI.PREMIUM_DIALOG.CANCEL').click();
+            findDialogAction(host, 'AI.PREMIUM_DIALOG.CANCEL').click();
             expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(false);
         },
     );
 });
-
-function findAction(host: HTMLElement, label: string): HTMLButtonElement {
-    const control = Array.from(host.querySelectorAll('button')).find(button => button.textContent.trim() === label);
-    if (control === undefined) {
-        throw new Error(`Missing dialog action ${label}`);
-    }
-    return control;
-}

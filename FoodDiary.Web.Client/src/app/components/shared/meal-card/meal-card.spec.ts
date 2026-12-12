@@ -73,14 +73,6 @@ async function setupMealCardAsync(): Promise<MealCardTestContext> {
     return { component, dialogService, el, fixture, translateService };
 }
 
-describe('MealCardComponent', () => {
-    it('should create', async () => {
-        const { component, fixture } = await setupMealCardAsync();
-        fixture.detectChanges();
-        expect(component).toBeTruthy();
-    });
-});
-
 describe('MealCardComponent content', () => {
     it('should display calories', async () => {
         const { el, fixture } = await setupMealCardAsync();

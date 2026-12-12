@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
@@ -48,16 +49,15 @@ describe('RecommendationsService', () => {
         expect(send(service.createComment(id, body))).not.toBe(key);
     });
 
-    it('gets current user recommendations', () => {
+    it('gets current user recommendations', async () => {
         const recommendations = [createRecommendation()];
 
-        service.getMyRecommendations().subscribe(result => {
-            expect(result).toEqual(recommendations);
-        });
+        const pending = firstValueFrom(service.getMyRecommendations());
 
         const req = httpMock.expectOne(`${BASE_URL}?page=1&limit=100`);
         expect(req.request.method).toBe('GET');
         req.flush(recommendations);
+        await expect(pending).resolves.toEqual(recommendations);
     });
 
     it('loads later recommendation pages before publishing the full history', () => {
@@ -95,15 +95,14 @@ describe('RecommendationsService', () => {
         expect(received).toEqual([]);
     });
 
-    it('marks recommendation as read', () => {
-        service.markAsRead(entityId<'recommendation'>('recommendation-1')).subscribe(result => {
-            expect(result).toBeNull();
-        });
+    it('marks recommendation as read', async () => {
+        const pending = firstValueFrom(service.markAsRead(entityId<'recommendation'>('recommendation-1')));
 
         const req = httpMock.expectOne(`${BASE_URL}/recommendation-1/read`);
         expect(req.request.method).toBe('PUT');
         expect(req.request.body).toBeNull();
         req.flush(null);
+        await expect(pending).resolves.toBeNull();
     });
 });
 

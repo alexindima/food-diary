@@ -3,11 +3,11 @@ import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { describe, expect, it, vi } from 'vitest';
 
+import { findDialogAction } from '../../../../testing/dialog-actions';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { UnsavedChangesDialogComponent, type UnsavedChangesDialogData } from './unsaved-changes-dialog';
 
 describe('UnsavedChangesDialogComponent', () => {
-    let component: UnsavedChangesDialogComponent;
     let fixture: ComponentFixture<UnsavedChangesDialogComponent>;
     let dialogRefSpy: { close: ReturnType<typeof vi.fn> };
 
@@ -24,37 +24,21 @@ describe('UnsavedChangesDialogComponent', () => {
         });
 
         fixture = TestBed.createComponent(UnsavedChangesDialogComponent);
-        component = fixture.componentInstance;
         fixture.detectChanges();
     }
 
-    it('should create', () => {
-        createComponent();
-        expect(component).toBeTruthy();
-    });
-
-    it('should close with save', () => {
-        createComponent();
-        component['onSave']();
-        expect(dialogRefSpy.close).toHaveBeenCalledWith('save');
-    });
-
-    it('should close with discard', () => {
-        createComponent();
-        component['onDiscard']();
-        expect(dialogRefSpy.close).toHaveBeenCalledWith('discard');
-    });
-
-    it('should close with stay', () => {
-        createComponent();
-        component['onStay']();
-        expect(dialogRefSpy.close).toHaveBeenCalledWith('stay');
-    });
-
-    it('should work without data', () => {
+    it.each([
+        { label: 'UNSAVED_CHANGES.SAVE', choice: 'save' },
+        { label: 'UNSAVED_CHANGES.DISCARD', choice: 'discard' },
+        { label: 'UNSAVED_CHANGES.STAY', choice: 'stay' },
+    ])('returns $choice when the user clicks $label without custom data', ({ label, choice }) => {
         createComponent(null);
-        expect(component).toBeTruthy();
-        expect(component['data']).toBeNull();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.textContent).toContain('UNSAVED_CHANGES.TITLE');
+        expect(host.textContent).toContain('UNSAVED_CHANGES.MESSAGE');
+
+        findDialogAction(host, label).click();
+        expect(dialogRefSpy.close).toHaveBeenCalledExactlyOnceWith(choice);
     });
 
     it('should accept custom labels', () => {
@@ -65,7 +49,11 @@ describe('UnsavedChangesDialogComponent', () => {
             discardLabel: 'Discard Changes',
             stayLabel: 'Keep Editing',
         });
-        expect(component['data']?.title).toBe('Leave page?');
-        expect(component['data']?.saveLabel).toBe('Save & Leave');
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.textContent).toContain('Leave page?');
+        expect(host.textContent).toContain('You have unsaved work.');
+        for (const label of ['Save & Leave', 'Discard Changes', 'Keep Editing']) {
+            expect(findDialogAction(host, label).disabled).toBe(false);
+        }
     });
 });

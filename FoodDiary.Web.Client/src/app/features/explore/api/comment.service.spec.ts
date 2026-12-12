@@ -32,55 +32,51 @@ afterEach(() => {
 });
 
 describe('CommentService', () => {
-    it('gets paged comments', () => {
+    it('gets paged comments', async () => {
         const page = createPage();
 
-        service.getComments(entityId<'recipe'>('recipe-1'), PAGE, LIMIT).subscribe(result => {
-            expect(result).toEqual(page);
-        });
+        const pending = firstValueFrom(service.getComments(entityId<'recipe'>('recipe-1'), PAGE, LIMIT));
 
         const req = httpMock.expectOne(request => request.url === `${BASE_URL}/recipe-1/comments` && request.method === 'GET');
         expect(req.request.params.get('page')).toBe(String(PAGE));
         expect(req.request.params.get('limit')).toBe(String(LIMIT));
         req.flush(page);
+        await expect(pending).resolves.toEqual(page);
     });
 
-    it('returns empty page on comments load failure', () => {
-        service.getComments(entityId<'recipe'>('recipe-1'), PAGE, LIMIT).subscribe(result => {
-            expect(result.data).toEqual([]);
-        });
+    it('returns empty page on comments load failure', async () => {
+        const pending = firstValueFrom(service.getComments(entityId<'recipe'>('recipe-1'), PAGE, LIMIT));
 
         const req = httpMock.expectOne(`${BASE_URL}/recipe-1/comments?page=${PAGE}&limit=${LIMIT}`);
         req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Server Error' });
+        const result = await pending;
+        expect(result.data).toEqual([]);
     });
 
-    it('creates, updates, and deletes comments', () => {
+    it('creates, updates, and deletes comments', async () => {
         const comment = createComment();
 
-        service.createComment(entityId<'recipe'>('recipe-1'), { text: 'Created' }).subscribe(result => {
-            expect(result).toEqual(comment);
-        });
+        const created = firstValueFrom(service.createComment(entityId<'recipe'>('recipe-1'), { text: 'Created' }));
         const createReq = httpMock.expectOne(`${BASE_URL}/recipe-1/comments`);
         expect(createReq.request.method).toBe('POST');
         expect(createReq.request.body).toEqual({ text: 'Created' });
         createReq.flush(comment);
+        await expect(created).resolves.toEqual(comment);
 
-        service
-            .updateComment(entityId<'recipe'>('recipe-1'), entityId<'recipe-comment'>('comment-1'), { text: 'Updated' })
-            .subscribe(result => {
-                expect(result).toEqual(comment);
-            });
+        const updated = firstValueFrom(
+            service.updateComment(entityId<'recipe'>('recipe-1'), entityId<'recipe-comment'>('comment-1'), { text: 'Updated' }),
+        );
         const updateReq = httpMock.expectOne(`${BASE_URL}/recipe-1/comments/comment-1`);
         expect(updateReq.request.method).toBe('PATCH');
         expect(updateReq.request.body).toEqual({ text: 'Updated' });
         updateReq.flush(comment);
+        await expect(updated).resolves.toEqual(comment);
 
-        service.deleteComment(entityId<'recipe'>('recipe-1'), entityId<'recipe-comment'>('comment-1')).subscribe(result => {
-            expect(result).toBeNull();
-        });
+        const deleted = firstValueFrom(service.deleteComment(entityId<'recipe'>('recipe-1'), entityId<'recipe-comment'>('comment-1')));
         const deleteReq = httpMock.expectOne(`${BASE_URL}/recipe-1/comments/comment-1`);
         expect(deleteReq.request.method).toBe('DELETE');
         deleteReq.flush(null);
+        await expect(deleted).resolves.toBeNull();
     });
 });
 

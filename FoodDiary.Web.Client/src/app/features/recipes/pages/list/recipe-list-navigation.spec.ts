@@ -43,7 +43,6 @@ beforeEach(() => {
             { provide: ViewportService, useValue: { isMobile: signal(false) } },
         ],
     });
-    TestBed.overrideComponent(RecipeListComponent, { set: { template: '<div #container></div>' } });
 });
 
 it('restores the full bookmarked query and keeps its page when signal form effects settle', async () => {

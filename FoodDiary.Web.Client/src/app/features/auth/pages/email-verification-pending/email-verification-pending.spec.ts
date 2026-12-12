@@ -1,8 +1,8 @@
-import { TestBed } from '@angular/core/testing';
-import { TranslateService } from '@ngx-translate/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
 import { EmailVerificationCooldownService } from '../../../../shared/auth/email-verification-cooldown.service';
@@ -75,35 +75,45 @@ describe('EmailVerificationPendingComponent resend', () => {
 
     it('restores the registration pause and rejects clicks until the deadline', () => {
         vi.useFakeTimers();
-        const component = createComponent('true', true);
+        const { component, fixture, resend, root } = createComponent('true', true);
+        expect(resend.disabled).toBe(true);
         expect(component['resendCooldownSeconds']()).toBe(RESEND_PAUSE_SECONDS);
-        component['onResendEmail']();
+        resend.click();
         expect(authServiceMock.resendEmailVerification).not.toHaveBeenCalled();
         vi.advanceTimersByTime(RESEND_PAUSE_MILLISECONDS);
+        fixture.detectChanges();
         expect(component['resendCooldownSeconds']()).toBe(0);
-        component['onResendEmail']();
+        expect(resend.disabled).toBe(false);
+        resend.click();
+        fixture.detectChanges();
+        expect(root.querySelector('[role="status"]')?.textContent).toContain('AUTH.VERIFY_PENDING.RESENT');
         expect(authServiceMock.resendEmailVerification).toHaveBeenCalledOnce();
     });
 
     it('prevents repeated requests while sending', () => {
         const response = new Subject<void>();
         authServiceMock.resendEmailVerification.mockReturnValue(response);
-        const component = createComponent();
-        component['onResendEmail']();
-        component['onResendEmail']();
+        const { resend, fixture } = createComponent();
+        resend.click();
+        resend.click();
+        fixture.detectChanges();
+        expect(resend.disabled).toBe(true);
+        expect(resend.getAttribute('aria-busy')).toBe('true');
         expect(authServiceMock.resendEmailVerification).toHaveBeenCalledOnce();
     });
 
-    it('shows a pause for the server cooldown and preserves other validation failures as errors', () => {
+    it('shows a pause for the server cooldown', () => {
         authServiceMock.resendEmailVerification.mockReturnValue(
             throwError(() => ({
                 error: { error: 'Validation.Invalid', errors: { EmailVerification: ['Wait before requesting another email'] } },
             })),
         );
-        const component = createComponent();
-        component['onResendEmail']();
+        const { component, root, fixture, resend } = createComponent();
+        resend.click();
+        fixture.detectChanges();
         expect(component['resendCooldownSeconds']()).toBe(RESEND_PAUSE_SECONDS);
-        expect(component['statusMessage']()).toBeNull();
+        expect(resend.disabled).toBe(true);
+        expect(root.querySelector('[role="status"]')).toBeNull();
     });
 
     it('keeps a recoverable error for network and unrelated validation failures', () => {
@@ -112,10 +122,12 @@ describe('EmailVerificationPendingComponent resend', () => {
                 error: { error: 'Validation.Invalid', errors: { UserId: ['Invalid user'] } },
             })),
         );
-        const component = createComponent();
-        component['onResendEmail']();
+        const { component, root, fixture, resend } = createComponent();
+        resend.click();
+        fixture.detectChanges();
         expect(component['resendCooldownSeconds']()).toBe(0);
-        expect(component['statusMessage']()).toBe('AUTH.VERIFY_PENDING.RESEND_ERROR');
+        expect(resend.disabled).toBe(false);
+        expect(root.querySelector('[role="status"]')?.textContent).toContain('AUTH.VERIFY_PENDING.RESEND_ERROR');
     });
 });
 
@@ -124,7 +136,8 @@ describe('Email verification pause before profile load', () => {
         vi.useFakeTimers();
         const profile = new Subject<{ id: string; email: string; isEmailConfirmed: boolean }>();
         userServiceMock.getInfo.mockReturnValue(profile);
-        const component = createComponent(undefined, true);
+        const { component, resend } = createComponent(undefined, true);
+        expect(resend.disabled).toBe(true);
         expect(component['email']()).toBeNull();
         expect(component['resendCooldownSeconds']()).toBe(RESEND_PAUSE_SECONDS);
         component['onResendEmail']();
@@ -152,7 +165,15 @@ describe('EmailVerificationPendingComponent navigation', () => {
     });
 });
 
-function createComponent(autoResend?: string | string[], justRegistered = false): EmailVerificationPendingComponent {
+function createComponent(
+    autoResend?: string | string[],
+    justRegistered = false,
+): {
+    component: EmailVerificationPendingComponent;
+    fixture: ComponentFixture<EmailVerificationPendingComponent>;
+    resend: HTMLButtonElement;
+    root: HTMLElement;
+} {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
         imports: [EmailVerificationPendingComponent],
@@ -161,10 +182,9 @@ function createComponent(autoResend?: string | string[], justRegistered = false)
             { provide: AuthService, useValue: authServiceMock },
             { provide: NavigationService, useValue: navigationServiceMock },
             { provide: EmailVerificationRealtimeService, useValue: realtimeServiceMock },
-            { provide: TranslateService, useValue: { instant: (key: string): string => key } },
+            provideTranslateTesting(),
         ],
     });
-    TestBed.overrideComponent(EmailVerificationPendingComponent, { set: { template: '' } });
     if (justRegistered) {
         TestBed.inject(EmailVerificationCooldownService).markSent('user-1');
     }
@@ -173,5 +193,11 @@ function createComponent(autoResend?: string | string[], justRegistered = false)
         fixture.componentRef.setInput('autoResend', autoResend);
     }
     fixture.detectChanges();
-    return fixture.componentInstance;
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const resend = [...root.querySelectorAll('button')].find(button => button.textContent.trim() === 'AUTH.VERIFY_PENDING.RESEND');
+    if (resend === undefined) {
+        throw new Error('Expected a resend button.');
+    }
+    return { fixture, root, resend, component: fixture.componentInstance };
 }

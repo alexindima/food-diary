@@ -1,9 +1,10 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { type LangChangeEvent, TranslateService, type TranslationChangeEvent } from '@ngx-translate/core';
-import { Subject } from 'rxjs';
+import { provideRouter } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { User } from '../../../shared/models/user.data';
 import type { SidebarActionItem, SidebarRouteItem } from '../sidebar-lib/sidebar.models';
@@ -63,7 +64,10 @@ describe('SidebarDesktopComponent sections', () => {
     });
 
     it('maps route and action items into translated sidebar sections', () => {
-        const { component } = createComponent();
+        const { component, fixture } = createComponent();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('a[href="/dashboard"]')?.textContent).toContain('Dashboard');
+        expect(host.querySelector('a[href="/weight-history"]')).toBeNull();
         const harness = component as unknown as SidebarDesktopHarness;
 
         const sections = harness.sidebarSections();
@@ -74,19 +78,19 @@ describe('SidebarDesktopComponent sections', () => {
             collapsible: true,
             expanded: true,
             id: 'food',
-            title: 'translated:SIDEBAR.FOOD_TRACKING',
+            title: 'Food tracking',
         });
         expect(sections[2]).toMatchObject({
             collapsible: true,
             expanded: false,
             id: 'body',
-            title: 'translated:SIDEBAR.BODY_TRACKING',
+            title: 'Body tracking',
         });
         expect(primaryItems).toContainEqual({
             exact: true,
             icon: 'dashboard',
             id: 'dashboard',
-            label: 'translated:SIDEBAR.DASHBOARD',
+            label: 'Dashboard',
             route: '/dashboard',
         });
         expect(primaryItems).toContainEqual({
@@ -94,7 +98,7 @@ describe('SidebarDesktopComponent sections', () => {
             badge: undefined,
             icon: 'admin_panel_settings',
             id: 'admin',
-            label: 'translated:SIDEBAR.ADMIN',
+            label: 'Admin panel',
             tone: 'danger',
         });
         expect(primaryItems).toContainEqual({
@@ -102,7 +106,7 @@ describe('SidebarDesktopComponent sections', () => {
             badge: 2,
             icon: 'logout',
             id: 'logout',
-            label: 'translated:HEADER.LOGOUT',
+            label: 'Log out',
             tone: 'danger',
         });
     });
@@ -119,7 +123,7 @@ describe('SidebarDesktopComponent sections', () => {
                         exact: undefined,
                         icon: 'settings',
                         id: 'settings',
-                        label: 'translated:SIDEBAR.SETTINGS',
+                        label: 'Settings',
                         route: '/settings',
                     },
                 ],
@@ -166,12 +170,17 @@ describe('SidebarDesktopComponent events', () => {
     });
 
     it('emits matching primary actions and ignores unknown actions', () => {
-        const { component } = createComponent();
+        const { component, fixture } = createComponent();
         const harness = component as unknown as SidebarDesktopHarness;
         const primaryAction = vi.fn();
         component.primaryAction.subscribe(primaryAction);
 
-        harness.onSidebarActionSelected({ id: 'admin' });
+        const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll('button');
+        const admin = [...buttons].find(button => button.textContent.includes('Admin panel'));
+        if (admin === undefined) {
+            throw new Error('Expected the translated admin action.');
+        }
+        admin.click();
         harness.onSidebarActionSelected({ id: 'missing' });
 
         expect(primaryAction).toHaveBeenCalledOnce();
@@ -183,24 +192,22 @@ function createComponent(): {
     component: SidebarDesktopComponent;
     fixture: ComponentFixture<SidebarDesktopComponent>;
 } {
-    const onLangChange = new Subject<LangChangeEvent>();
-    const onTranslationChange = new Subject<TranslationChangeEvent>();
-    const translateService = {
-        instant: (key: string): string => `translated:${key}`,
-        onLangChange,
-        onTranslationChange,
-    } satisfies Pick<TranslateService, 'instant' | 'onLangChange' | 'onTranslationChange'>;
-
     TestBed.configureTestingModule({
         imports: [SidebarDesktopComponent],
-        providers: [{ provide: TranslateService, useValue: translateService }],
+        providers: [provideTranslateTesting(), provideRouter([])],
     });
-    TestBed.overrideComponent(SidebarDesktopComponent, {
-        set: {
-            imports: [],
-            template: '',
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+        SIDEBAR: {
+            FOOD_TRACKING: 'Food tracking',
+            BODY_TRACKING: 'Body tracking',
+            DASHBOARD: 'Dashboard',
+            ADMIN: 'Admin panel',
+            SETTINGS: 'Settings',
         },
+        HEADER: { LOGOUT: 'Log out' },
     });
+    translate.use('en').subscribe();
 
     const fixture = TestBed.createComponent(SidebarDesktopComponent);
     fixture.componentRef.setInput('brandStatusKey', 'SIDEBAR.STATUS');

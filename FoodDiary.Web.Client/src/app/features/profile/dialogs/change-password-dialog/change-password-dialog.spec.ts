@@ -44,10 +44,6 @@ beforeEach(() => {
 });
 
 describe('ChangePasswordDialogComponent validation', () => {
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
     it('should validate required fields', () => {
         const { currentPassword, newPassword, confirmPassword } = component['form'];
 

@@ -10,18 +10,13 @@ import { createMealManageFormValue } from '../meal-manage-lib/meal-manage-form.m
 import { MealNutritionSidebarComponent } from './meal-nutrition-sidebar';
 
 describe('MealNutritionSidebarComponent state', () => {
-    it('should make nutrition editor readonly in auto mode', async () => {
-        const { component } = await setupComponentAsync({ nutritionMode: 'auto' });
-
-        expect(component['isNutritionReadonly']()).toBe(true);
-        expect(component['showManualNutritionHint']()).toBe(false);
-    });
-
-    it('should show manual hint in manual mode', async () => {
-        const { component } = await setupComponentAsync({ nutritionMode: 'manual' });
-
-        expect(component['isNutritionReadonly']()).toBe(false);
-        expect(component['showManualNutritionHint']()).toBe(true);
+    it.each([
+        { nutritionMode: 'auto', readonly: true, showHint: false },
+        { nutritionMode: 'manual', readonly: false, showHint: true },
+    ] as const)('sets the editor state and hint in $nutritionMode mode', async ({ nutritionMode, readonly, showHint }) => {
+        const { component } = await setupComponentAsync({ nutritionMode });
+        expect(component['isNutritionReadonly']()).toBe(readonly);
+        expect(component['showManualNutritionHint']()).toBe(showHint);
     });
 
     it('accepts optional calories left blank or set to zero and shows out-of-range field errors', async () => {

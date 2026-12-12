@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { CustomGroupComponent } from './custom-group';
 
 describe('CustomGroupComponent', () => {
-    let component: CustomGroupComponent;
     let fixture: ComponentFixture<CustomGroupComponent>;
 
     beforeEach(async () => {
@@ -13,13 +12,7 @@ describe('CustomGroupComponent', () => {
         }).compileComponents();
 
         fixture = TestBed.createComponent(CustomGroupComponent);
-        component = fixture.componentInstance;
         fixture.componentRef.setInput('title', 'Group Title');
-    });
-
-    it('should create', () => {
-        fixture.detectChanges();
-        expect(component).toBeTruthy();
     });
 
     it('should render title', () => {

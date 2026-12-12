@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { DietologistRecommendation } from '../../../shared/models/dietologist.data';
@@ -9,23 +9,21 @@ import { RecommendationsService } from '../api/recommendations.service';
 import { RecommendationsFacade } from './recommendations.facade';
 
 describe('RecommendationsFacade', () => {
-    it('delegates recommendation loading to the service', () => {
+    it('returns the recommendations loaded from the service', async () => {
         const recommendation = createRecommendation();
         const { facade, service } = setupFacade([recommendation]);
 
-        facade.getMyRecommendations().subscribe(result => {
-            expect(result).toEqual([recommendation]);
-        });
+        await expect(firstValueFrom(facade.getMyRecommendations())).resolves.toEqual([recommendation]);
 
         expect(service.getMyRecommendations).toHaveBeenCalledTimes(1);
     });
 
-    it('delegates mark as read to the service', () => {
+    it('marks the requested recommendation as read exactly once', async () => {
         const { facade, service } = setupFacade();
 
-        facade.markAsRead(entityId<'recommendation'>('recommendation-1')).subscribe();
+        await firstValueFrom(facade.markAsRead(entityId<'recommendation'>('recommendation-1')));
 
-        expect(service.markAsRead).toHaveBeenCalledWith('recommendation-1');
+        expect(service.markAsRead).toHaveBeenCalledExactlyOnceWith('recommendation-1');
     });
 });
 

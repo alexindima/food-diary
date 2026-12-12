@@ -55,11 +55,6 @@ describe('PeriodFilterComponent', () => {
         hostFixture.detectChanges();
     });
 
-    it('should create', () => {
-        const periodFilter = hostFixture.debugElement.children[0].componentInstance as PeriodFilterComponent;
-        expect(periodFilter).toBeTruthy();
-    });
-
     it('should handle tab selection', () => {
         const periodFilter = hostFixture.debugElement.children[0].componentInstance as PeriodFilterComponent;
 

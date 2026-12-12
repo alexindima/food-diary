@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { defer, of, Subject, throwError } from 'rxjs';
+import { defer, firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NavigationService } from '../../../../services/navigation.service';
@@ -466,24 +466,20 @@ function registerListFailureTests(): void {
         facade.loadInitialOverview(emptyMealFilters()).subscribe();
         expect(facade.errorKey()).toBeNull();
     });
-    it('preserves favorite count and cards when removal fails', () => {
+    it('preserves favorite count and cards when removal fails', async () => {
         facade.favoriteTotalCount.set(1);
         const favorite = createFavorite();
         const meal = createMeal({ id: favorite.mealId, isFavorite: true, favoriteMealId: favorite.id });
         facade.mealData.setData(createPageOf([meal]));
         favoriteMealService.remove.mockReturnValue(throwError(() => new Error('offline')));
-        facade.removeFavoriteRequest(favorite).subscribe(result => {
-            expect(result).toBe(false);
-        });
+        await expect(firstValueFrom(facade.removeFavoriteRequest(favorite))).resolves.toBe(false);
         expect(facade.favoriteTotalCount()).toBe(1);
         expect(facade.mealData.items()).toEqual([meal]);
     });
-    it('does not invalidate nutrition or reload after failed deletion', () => {
+    it('does not invalidate nutrition or reload after failed deletion', async () => {
         const invalidation = vi.spyOn(TestBed.inject(NutritionDataInvalidationService), 'reportMealMutation');
         mealService.deleteById.mockReturnValue(throwError(() => new Error('offline')));
-        facade.deleteMeal(entityId<'meal'>('meal-1'), emptyMealFilters()).subscribe(result => {
-            expect(result).toBe(false);
-        });
+        await expect(firstValueFrom(facade.deleteMeal(entityId<'meal'>('meal-1'), emptyMealFilters()))).resolves.toBe(false);
         expect(invalidation).not.toHaveBeenCalled();
         expect(mealService.queryOverview).not.toHaveBeenCalled();
     });

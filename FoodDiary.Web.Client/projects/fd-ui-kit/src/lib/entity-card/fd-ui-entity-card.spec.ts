@@ -42,11 +42,6 @@ describe('FdUiEntityCardComponent', () => {
         fixture.detectChanges();
     });
 
-    it('should create', () => {
-        const entityCard = hostEl.querySelector('fd-ui-entity-card');
-        expect(entityCard).toBeTruthy();
-    });
-
     it('should display title', () => {
         const titleEl = hostEl.querySelector('.fd-ui-entity-card__title');
         expect(titleEl).toBeTruthy();

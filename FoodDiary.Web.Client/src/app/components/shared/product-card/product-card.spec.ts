@@ -142,12 +142,6 @@ describe('ProductCardComponent', () => {
         expect(el.querySelector('.entity-card__thumb[role="button"]')).toBeNull();
         expect(el.querySelector('.entity-card__placeholder-icon')).not.toBeNull();
     });
-
-    it('should create', async () => {
-        const { component, fixture } = await setupProductCardAsync();
-        fixture.detectChanges();
-        expect(component).toBeTruthy();
-    });
 });
 
 describe('ProductCardComponent content', () => {

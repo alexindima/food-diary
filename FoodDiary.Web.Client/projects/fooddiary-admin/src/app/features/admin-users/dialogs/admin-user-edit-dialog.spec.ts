@@ -66,10 +66,6 @@ describe('AdminUserEditDialogComponent', () => {
         await setupDialogAsync();
     });
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
     it('should toggle roles', () => {
         expect(component['hasRole']('Admin')).toBe(true);
 

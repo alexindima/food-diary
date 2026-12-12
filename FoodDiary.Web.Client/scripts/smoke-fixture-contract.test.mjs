@@ -1,45 +1,38 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import vm from 'node:vm';
-import ts from 'typescript';
-import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../e2e/support/openapi-fixtures.mjs';
-import { consentingPrivacyFixture, hydrationEntryFixture, userFixture } from '../src/testing/api-fixtures.ts';
 
-test('all default authenticated smoke fixtures obey their SDK response schemas', () => {
-    const source = readFileSync(new URL('../e2e/client-smoke/client-smoke.spec.ts', import.meta.url), 'utf8');
-    const parsed = ts.createSourceFile('fixtures.ts', source, ts.ScriptTarget.Latest, true);
-    const declarations = parsed.statements.filter(node => ts.isFunctionDeclaration(node) || ts.isVariableStatement(node));
-    const printer = ts.createPrinter();
-    const selected = declarations.map(node => printer.printNode(ts.EmitHint.Unspecified, node, parsed)).join('\n');
-    const javascript = ts.transpileModule(selected, {
-        compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
-    }).outputText;
-    const context = {
-        OpenApiFixtures,
-        jsonFixture,
-        fixtureUuid,
-        consentingPrivacyFixture,
-        hydrationEntryFixture,
-        userFixture,
-        Buffer,
-        URL,
-        console,
-    };
-    vm.createContext(context);
-    vm.runInContext(`${javascript}\nthis.fixtureScenarios = CLIENT_API_MOCKS;`, context);
+import { CLIENT_API_MOCKS, createClientApiResponse } from '../e2e/support/client-api-fixtures.ts';
+import { OpenApiFixtures } from '../e2e/support/openapi-fixtures.mjs';
+
+test('default authenticated smoke fixtures serve unique, contract-valid responses for each verb and path', () => {
     const contract = new OpenApiFixtures();
+    const seen = new Set();
     const failures = [];
-    for (const scenario of context.fixtureScenarios) {
-        const suffix = scenario.path;
-        assert.ok(suffix, 'Each scenario needs an explicit path for contract verification');
-        const path = `/api/v1${suffix}`;
-        const body = JSON.parse(JSON.stringify(scenario.createResponse()));
+    for (const { method = 'GET', path } of CLIENT_API_MOCKS) {
+        const url = `/api/v1${path}`;
+        const key = `${method} ${url}`;
+        assert.ok(!seen.has(key), `Duplicate smoke fixture: ${key}`);
+        seen.add(key);
         try {
-            contract.assertResponse('GET', path, body === null ? 204 : 200, body === null ? undefined : body);
+            const response = createClientApiResponse(contract, method, url);
+            const body = response.body === undefined ? undefined : JSON.parse(response.body);
+            contract.assertResponse(method, url, response.status, body);
         } catch (error) {
-            failures.push(`${path}: ${error.message}`);
+            failures.push(`${key}: ${error.message}`);
         }
     }
     assert.deepEqual(failures, []);
+});
+
+test('recommendation and lesson read receipts return no content and reject mismatched methods or IDs', () => {
+    const contract = new OpenApiFixtures();
+    const recommendation = '/api/v1/recommendations/bbc948ab-4f01-5f7b-bc57-ad66195674ef/read';
+    const lesson = '/api/v1/lessons/555f41d3-cf0b-5793-8bf0-3aba16050966/read';
+    assert.deepEqual(createClientApiResponse(contract, 'PUT', recommendation), { status: 204 });
+    assert.deepEqual(createClientApiResponse(contract, 'POST', lesson), { status: 204 });
+    assert.throws(() => createClientApiResponse(contract, 'POST', recommendation), /Undeclared client scenario/u);
+    assert.throws(
+        () => createClientApiResponse(contract, 'PUT', recommendation.replace('bbc948ab', '11111111')),
+        /Undeclared client scenario/u,
+    );
 });

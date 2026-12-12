@@ -21,14 +21,6 @@ async function setupNoticeBannerAsync(): Promise<NoticeBannerTestContext> {
     return { component, el, fixture };
 }
 
-describe('NoticeBannerComponent', () => {
-    it('should create', async () => {
-        const { component, fixture } = await setupNoticeBannerAsync();
-        fixture.detectChanges();
-        expect(component).toBeTruthy();
-    });
-});
-
 describe('NoticeBannerComponent content', () => {
     it('should display title and message', async () => {
         const { el, fixture } = await setupNoticeBannerAsync();

@@ -131,6 +131,42 @@ describe('Dashboard hydration retries', () => {
         expect(dashboardService.getSnapshotSilentlyStrict).toHaveBeenCalledTimes(loads);
         expect(facade.lastHydrationUndo()).toBeNull();
     });
+});
+
+describe('Dashboard hydration after a lost response', () => {
+    it('keeps a late unconfirmed water entry scoped to the original day', () => {
+        const { facade, dashboardService, hydrationService } = setupFacade();
+        const toast = TestBed.inject(FdUiToastService);
+        const pending = new Subject<HydrationEntry>();
+        const send = vi.fn().mockReturnValueOnce(pending).mockReturnValueOnce(of(CREATED_WATER_ENTRY));
+        hydrationService.addEntry.mockReturnValueOnce(defer(send));
+        facade.initialize();
+        TestBed.tick();
+        const originalDay = facade.selectedDate();
+        const previousDay = new Date(originalDay);
+        previousDay.setDate(previousDay.getDate() - 1);
+        facade.addHydration(HYDRATION_AMOUNT_ML);
+        expect(pending.observed).toBe(true);
+        facade.setSelectedDate(previousDay);
+        TestBed.tick();
+        expect(pending.observed).toBe(true);
+
+        pending.error(new HttpErrorResponse({ status: HttpStatusCode.GatewayTimeout }));
+        TestBed.tick();
+        expect(facade.selectedDate()).toEqual(previousDay);
+        expect(facade.isHydrationLoading()).toBe(false);
+        expect(dashboardService.getSnapshotSilentlyStrict).not.toHaveBeenCalled();
+        expect(toast.toasts().map(item => item.message)).not.toContain('HYDRATION_CARD.ADD_UNCONFIRMED');
+        expect(facade.lastHydrationUndo()).toBeNull();
+
+        facade.setSelectedDate(originalDay);
+        TestBed.tick();
+        facade.addHydration(HYDRATION_AMOUNT_ML);
+        TestBed.tick();
+        expect(send).toHaveBeenCalledTimes(2);
+        expect(hydrationService.addEntry).toHaveBeenCalledOnce();
+        expect(facade.lastHydrationUndo()).toEqual(CREATED_WATER_ENTRY);
+    });
 
     it('retries the same portion after a lost response and failed refresh until the write is confirmed', () => {
         const { facade, dashboardService, hydrationService } = setupFacade();

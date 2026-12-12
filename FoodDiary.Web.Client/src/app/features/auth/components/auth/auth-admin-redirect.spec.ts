@@ -38,7 +38,6 @@ function createComponent(adminReturnUrl: string | null = null): {
     });
     TestBed.overrideComponent(AuthComponent, {
         set: {
-            template: '',
             providers: [
                 {
                     provide: AuthGoogleManager,

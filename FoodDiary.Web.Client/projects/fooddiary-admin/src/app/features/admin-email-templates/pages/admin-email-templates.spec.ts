@@ -58,10 +58,6 @@ describe('AdminEmailTemplatesComponent', () => {
         fixture.detectChanges();
     });
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
     it('should load templates on init', () => {
         expect(templatesService.getAll).toHaveBeenCalledTimes(1);
         expect(component['templates']()).toEqual(templates);

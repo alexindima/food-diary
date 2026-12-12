@@ -20,11 +20,6 @@ describe('NutrientBadgesComponent', () => {
         component = fixture.componentInstance;
     });
 
-    it('should create', () => {
-        fixture.detectChanges();
-        expect(component).toBeTruthy();
-    });
-
     it('should render all nutrient values', () => {
         fixture.detectChanges();
         const el = fixture.nativeElement as HTMLElement;

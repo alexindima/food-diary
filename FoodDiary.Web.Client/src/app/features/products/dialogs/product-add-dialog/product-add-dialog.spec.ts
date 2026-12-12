@@ -1,10 +1,17 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
+import { EMPTY } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../shared/models/product.data';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { ProductManageFormComponent } from '../../components/manage/product-manage-form/product-manage-form';
+import { ProductExternalFoodFacade } from '../../lib/manage/product-external-food.facade';
+import { ProductManageFacade } from '../../lib/product-manage.facade';
 import { ProductAddDialogComponent } from './product-add-dialog';
 
 const PRODUCT_CALORIES = 120;
@@ -14,7 +21,7 @@ const PRODUCT_CARBS = 8;
 const QUALITY_SCORE_GREEN = 80;
 
 let fixture: ComponentFixture<ProductAddDialogComponent>;
-let component: ProductAddDialogComponent;
+let editor: ProductManageFormComponent;
 let dialogRef: { close: ReturnType<typeof vi.fn> };
 
 describe('ProductAddDialogComponent without initial product', () => {
@@ -25,13 +32,13 @@ describe('ProductAddDialogComponent without initial product', () => {
     it('closes with saved product', () => {
         const product = createProduct();
 
-        component['onSaved'](product);
+        editor.saved.emit(product);
 
         expect(dialogRef.close).toHaveBeenCalledWith(product);
     });
 
     it('closes with null when cancelled without initial product', () => {
-        component['onCancel']();
+        editor.cancelled.emit();
 
         expect(dialogRef.close).toHaveBeenCalledWith(null);
     });
@@ -43,7 +50,7 @@ describe('ProductAddDialogComponent with initial product', () => {
     });
 
     it('returns initial product when cancelled', () => {
-        component['onCancel']();
+        editor.cancelled.emit();
 
         expect(dialogRef.close).toHaveBeenCalledWith(createProduct({ id: entityId<'product'>('initial-product') }));
     });
@@ -57,17 +64,18 @@ function setupComponent(initialProduct?: Product): void {
     TestBed.configureTestingModule({
         imports: [ProductAddDialogComponent],
         providers: [
+            provideRouter([]),
+            provideTranslateTesting(),
+            { provide: ProductExternalFoodFacade, useValue: {} },
+            { provide: ProductManageFacade, useValue: { committed$: EMPTY } },
             { provide: FdUiDialogRef, useValue: dialogRef },
             { provide: FD_UI_DIALOG_DATA, useValue: initialProduct },
         ],
-    });
-    TestBed.overrideComponent(ProductAddDialogComponent, {
-        set: { template: '' },
-    });
-
+    }).overrideComponent(ProductManageFormComponent, { remove: { providers: [ProductManageFacade] } });
     fixture = TestBed.createComponent(ProductAddDialogComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
+    editor = fixture.debugElement.query(By.directive(ProductManageFormComponent)).injector.get(ProductManageFormComponent);
+    expect(editor.mode()).toBe('dialog');
 }
 
 function createProduct(overrides: Partial<Product> = {}): Product {

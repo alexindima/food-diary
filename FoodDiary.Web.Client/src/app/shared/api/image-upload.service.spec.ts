@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { environment } from '../../../environments/environment';
@@ -30,11 +31,7 @@ describe('ImageUploadService', () => {
         httpMock.verify();
     });
 
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
-
-    it('should request upload URL with file info', () => {
+    it('should request upload URL with file info', async () => {
         const file = new File(['image-data'], 'photo.jpg', { type: 'image/jpeg' });
 
         const mockResponse = {
@@ -44,10 +41,7 @@ describe('ImageUploadService', () => {
             assetId: 'asset-001',
         };
 
-        service.requestUploadUrl(file).subscribe(response => {
-            expect(response.uploadUrl).toBe('https://s3.example.com/upload?signed=abc');
-            expect(response.assetId).toBe('asset-001');
-        });
+        const pending = firstValueFrom(service.requestUploadUrl(file));
 
         const req = httpMock.expectOne(`${baseUrl}/upload-url`);
         expect(req.request.method).toBe('POST');
@@ -57,9 +51,12 @@ describe('ImageUploadService', () => {
             fileSizeBytes: file.size,
         });
         req.flush(mockResponse);
+        const response = await pending;
+        expect(response.uploadUrl).toBe('https://s3.example.com/upload?signed=abc');
+        expect(response.assetId).toBe('asset-001');
     });
 
-    it('should upload to presigned URL with correct headers', () => {
+    it('uploads the selected file to the presigned URL with its content type and no app authentication', () => {
         const file = new File(['image-data'], 'photo.png', { type: 'image/png' });
         const presignedUrl = 'https://s3.example.com/upload?signed=xyz';
 
@@ -67,32 +64,22 @@ describe('ImageUploadService', () => {
 
         const req = httpMock.expectOne(presignedUrl);
         expect(req.request.method).toBe('PUT');
+        expect(req.request.body).toBe(file);
         expect(req.request.headers.get('Content-Type')).toBe('image/png');
+        expect(req.request.context.get(SKIP_AUTH)).toBe(true);
         req.flush('', { status: 200, statusText: 'OK' });
     });
 
-    it('should confirm an uploaded asset before use', () => {
+    it('should confirm an uploaded asset before use', async () => {
         const assetId = 'asset-to-confirm';
 
-        service.confirmUpload(entityId<'image-asset'>(assetId)).subscribe(response => {
-            expect(response).toEqual({ assetId, fileUrl: 'https://cdn.example.com/photo.jpg' });
-        });
+        const pending = firstValueFrom(service.confirmUpload(entityId<'image-asset'>(assetId)));
 
         const req = httpMock.expectOne(`${baseUrl}/${assetId}/confirm`);
         expect(req.request.method).toBe('POST');
         expect(req.request.body).toBeNull();
         req.flush({ assetId, fileUrl: 'https://cdn.example.com/photo.jpg' });
-    });
-
-    it('should set SKIP_AUTH context on presigned upload', () => {
-        const file = new File(['image-data'], 'photo.png', { type: 'image/png' });
-        const presignedUrl = 'https://s3.example.com/upload?signed=xyz';
-
-        service.uploadToPresignedUrl(signedImageUploadUrl(presignedUrl), file).subscribe();
-
-        const req = httpMock.expectOne(presignedUrl);
-        expect(req.request.context.get(SKIP_AUTH)).toBe(true);
-        req.flush('', { status: 200, statusText: 'OK' });
+        await expect(pending).resolves.toEqual({ assetId, fileUrl: 'https://cdn.example.com/photo.jpg' });
     });
 
     it('should delete asset', () => {
@@ -137,15 +124,14 @@ describe('Recipe photo upload transport', () => {
         });
     });
 
-    it('retrieves authorized owner preview data through the application API', () => {
+    it('retrieves authorized owner preview data through the application API', async () => {
         const dataUrl = 'data:image/webp;base64,UklGRg==';
-        service.getOwnerPreview(entityId<'image-asset'>('photo')).subscribe(value => {
-            expect(value).toBe(dataUrl);
-        });
+        const pending = firstValueFrom(service.getOwnerPreview(entityId<'image-asset'>('photo')));
 
         const req = httpMock.expectOne(`${baseUrl}/photo/content`);
         expect(req.request.method).toBe('GET');
         expect(req.request.context.get(SKIP_AUTH)).toBe(false);
         req.flush({ dataUrl });
+        await expect(pending).resolves.toBe(dataUrl);
     });
 });

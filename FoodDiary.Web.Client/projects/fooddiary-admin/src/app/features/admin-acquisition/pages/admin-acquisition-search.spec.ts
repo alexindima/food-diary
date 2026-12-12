@@ -6,9 +6,8 @@ import { type Observable, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
-import { adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
+import { emptyRange } from '../../../../testing/admin-acquisition-range';
 import { AdminAcquisitionFacade } from '../lib/admin-acquisition.facade';
-import type { MarketingAttributionSummary } from '../models/admin-acquisition.data';
 import type { MarketingAttributionRange } from '../models/admin-acquisition-range';
 import { AdminAcquisitionComponent } from './admin-acquisition';
 
@@ -16,7 +15,6 @@ type RangeRequest = Mock<(params: Record<string, string | number>) => Observable
 const SEARCH_LIMIT = 320;
 const BAD_REQUEST = 400;
 const UNAVAILABLE = 503;
-const HOUR_MS = 3_600_000;
 
 describe('AdminAcquisition search boundaries and error recovery', () => {
     let fixture: RouterTestingHarness;
@@ -95,8 +93,11 @@ async function verifyEditableRecoveryAsync(fixture: RouterTestingHarness, getRan
     search.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
     const apply = element.querySelector<HTMLButtonElement>('.admin-filter-bar fd-ui-button button');
-    expect(apply).toBeDefined();
-    apply?.click();
+    if (apply === null) {
+        throw new Error('Expected an Apply button for the recovered search.');
+    }
+    expect(apply.disabled).toBe(false);
+    apply.click();
     await fixture.fixture.whenStable();
     fixture.detectChanges();
     expect(getRange).toHaveBeenLastCalledWith(
@@ -105,39 +106,4 @@ async function verifyEditableRecoveryAsync(fixture: RouterTestingHarness, getRan
     expect(TestBed.inject(Router).parseUrl(TestBed.inject(Router).url).queryParams['period']).toBe('7d');
     expect(element.querySelector('[role=alert]')).toBeNull();
     expect(element.querySelectorAll('input#acquisition-event-search')).toHaveLength(1);
-}
-
-function emptyRange(params: Record<string, string | number>): MarketingAttributionRange {
-    const fromUtc = String(params['fromUtc']);
-    const toUtc = String(params['toUtc']);
-    const hours = (Date.parse(toUtc) - Date.parse(fromUtc)) / HOUR_MS;
-    const summary: MarketingAttributionSummary = {
-        windowHours: hours,
-        generatedAtUtc: toUtc,
-        events: 0,
-        visits: 0,
-        signups: 0,
-        premiumStarts: 0,
-        anonymousVisitors: 0,
-        sessions: 0,
-        attributedEvents: 0,
-        organicEvents: 0,
-        attributedVisits: 0,
-        organicVisits: 0,
-        signupRatePercent: 0,
-        premiumRatePercent: 0,
-        lastEventAtUtc: null,
-        topCampaigns: [],
-        topSources: [],
-        recentEvents: [],
-    };
-    return {
-        fromUtc: adminUtcInstant(fromUtc),
-        toUtc,
-        previousFromUtc: adminUtcInstant(new Date(Date.parse(fromUtc) - hours * HOUR_MS).toISOString()),
-        current: summary,
-        previous: summary,
-        byDay: [],
-        eventTotal: 0,
-    };
 }

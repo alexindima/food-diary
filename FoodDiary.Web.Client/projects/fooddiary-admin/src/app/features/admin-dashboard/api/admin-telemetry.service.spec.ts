@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
@@ -25,11 +26,7 @@ describe('AdminTelemetryService', () => {
         httpMock.verify();
     });
 
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
-
-    it('should request fasting telemetry summary', () => {
+    it('should request fasting telemetry summary', async () => {
         const response = {
             windowHours: 24,
             generatedAtUtc: '2026-04-12T10:00:00Z',
@@ -48,13 +45,12 @@ describe('AdminTelemetryService', () => {
             topPresets: [],
         };
 
-        service.getFastingSummary().subscribe(result => {
-            expect(result).toEqual(response);
-        });
+        const pending = firstValueFrom(service.getFastingSummary());
 
         const req = httpMock.expectOne(`${baseUrl}?hours=24`);
         expect(req.request.method).toBe('GET');
         req.flush(response);
+        await expect(pending).resolves.toEqual(response);
     });
 
     it('keeps observed zero counts and represents missing reminder timing and activity as null', () => {

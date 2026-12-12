@@ -43,16 +43,15 @@ afterEach(() => {
 });
 
 describe('FavoriteProductService', () => {
-    it('requests a bounded page with normalized search and retains server totals', () => {
+    it('requests a bounded page with normalized search and retains server totals', async () => {
         const page = { data: [createFavoriteProduct()], page: 2, limit: 10, totalItems: 21, totalPages: 3 };
-        service.getPage(2, page.limit, ' yogurt ').subscribe(result => {
-            expect(result).toEqual(page);
-        });
+        const pending = firstValueFrom(service.getPage(2, page.limit, ' yogurt '));
         const req = httpMock.expectOne(request => request.url === `${BASE_URL}/page`);
         expect(req.request.params.get('page')).toBe('2');
         expect(req.request.params.get('limit')).toBe('10');
         expect(req.request.params.get('search')).toBe('yogurt');
         req.flush(page);
+        await expect(pending).resolves.toEqual(page);
     });
     it('propagates paging errors instead of showing an empty favorites list', () => {
         let failed = false;
@@ -64,16 +63,15 @@ describe('FavoriteProductService', () => {
         httpMock.expectOne(request => request.url === `${BASE_URL}/page`).flush({}, { status: 500, statusText: 'Failure' });
         expect(failed).toBe(true);
     });
-    it('should get all favorite products', () => {
+    it('should get all favorite products', async () => {
         const favorites = [createFavoriteProduct()];
 
-        service.getLookupPage().subscribe(result => {
-            expect(result).toEqual(favorites);
-        });
+        const pending = firstValueFrom(service.getLookupPage());
 
         const req = httpMock.expectOne(request => request.url === `${BASE_URL}/page` && request.params.get('limit') === '100');
         expect(req.request.method).toBe('GET');
         req.flush({ data: favorites, page: 1, limit: 100, totalPages: 1, totalItems: 1 });
+        await expect(pending).resolves.toEqual(favorites);
     });
 
     it('propagates lookup failures', () => {
@@ -87,14 +85,13 @@ describe('FavoriteProductService', () => {
         expect(error).toHaveBeenCalledWith(expect.objectContaining({ status: HttpStatusCode.InternalServerError }));
     });
 
-    it('should check favorite state', () => {
-        service.isFavorite(entityId<'product'>('product-1')).subscribe(result => {
-            expect(result).toBe(true);
-        });
+    it('should check favorite state', async () => {
+        const pending = firstValueFrom(service.isFavorite(entityId<'product'>('product-1')));
 
         const req = httpMock.expectOne(`${BASE_URL}/check/product-1`);
         expect(req.request.method).toBe('GET');
         req.flush(true);
+        await expect(pending).resolves.toBe(true);
     });
 
     it('propagates favorite check failures', () => {
@@ -110,30 +107,28 @@ describe('FavoriteProductService', () => {
 });
 
 describe('FavoriteProductService writes', () => {
-    it('should add favorite product', () => {
+    it('should add favorite product', async () => {
         const favorite = createFavoriteProduct();
 
-        service.add(entityId<'product'>('product-1'), 'Apple', CREATED_PORTION_AMOUNT).subscribe(result => {
-            expect(result).toEqual(favorite);
-        });
+        const pending = firstValueFrom(service.add(entityId<'product'>('product-1'), 'Apple', CREATED_PORTION_AMOUNT));
 
         const req = httpMock.expectOne(BASE_URL);
         expect(req.request.method).toBe('POST');
         expect(req.request.body).toEqual({ productId: 'product-1', name: 'Apple', preferredPortionAmount: CREATED_PORTION_AMOUNT });
         req.flush(favorite);
+        await expect(pending).resolves.toEqual(favorite);
     });
 
-    it('should update favorite product', () => {
+    it('should update favorite product', async () => {
         const favorite = createFavoriteProduct();
 
-        service.update(entityId<'favorite-product'>('favorite-1'), 'Apple', UPDATED_PORTION_AMOUNT).subscribe(result => {
-            expect(result).toEqual(favorite);
-        });
+        const pending = firstValueFrom(service.update(entityId<'favorite-product'>('favorite-1'), 'Apple', UPDATED_PORTION_AMOUNT));
 
         const req = httpMock.expectOne(`${BASE_URL}/favorite-1`);
         expect(req.request.method).toBe('PUT');
         expect(req.request.body).toEqual({ name: 'Apple', preferredPortionAmount: UPDATED_PORTION_AMOUNT });
         req.flush(favorite);
+        await expect(pending).resolves.toEqual(favorite);
     });
 
     it('should remove favorite product', () => {

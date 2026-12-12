@@ -1,6 +1,7 @@
 import { type HttpRequest, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
@@ -52,12 +53,12 @@ describe('WeeklyGoalService', () => {
         request.flush(null);
     });
 
-    it('retains the SDK calendar encoding in the decoded goal', () => {
+    it('retains the SDK calendar encoding in the decoded goal', async () => {
         const encodedWeek = '2026-08-17T00:00:00.0000000Z';
-        service.getGoal(calendarDate('2026-08-17')).subscribe(goal => {
-            expect(goal?.weekStart).toBe(encodedWeek);
-        });
+        const pending = firstValueFrom(service.getGoal(calendarDate('2026-08-17')));
         httpMock.expectOne(goalRequest('2026-08-17')).flush({ ...GOAL, weekStart: encodedWeek });
+        const goal = await pending;
+        expect(goal?.weekStart).toBe(encodedWeek);
     });
 
     it('preserves the distinction between an absent goal and a failed request', () => {
@@ -88,17 +89,16 @@ describe('WeeklyGoalService', () => {
         expect(result).toBeNull();
     });
 
-    it('gets a goal for the requested week', () => {
-        service.getGoal(calendarDate('2026-08-17')).subscribe(goal => {
-            expect(goal).toEqual(GOAL);
-        });
+    it('gets a goal for the requested week', async () => {
+        const pending = firstValueFrom(service.getGoal(calendarDate('2026-08-17')));
 
         const request = httpMock.expectOne(goalRequest('2026-08-17'));
         expect(request.request.method).toBe('GET');
         request.flush(GOAL);
+        await expect(pending).resolves.toEqual(GOAL);
     });
 
-    it('upserts a weekly goal', () => {
+    it('upserts a weekly goal', async () => {
         const payload: UpsertWeeklyGoalPayload = {
             weekStart: calendarDate('2026-08-17'),
             targetDays: 5,
@@ -107,13 +107,12 @@ describe('WeeklyGoalService', () => {
             timeZoneOffsetMinutes: 240,
         };
 
-        service.upsertGoal(payload).subscribe(goal => {
-            expect(goal).toEqual(GOAL);
-        });
+        const pending = firstValueFrom(service.upsertGoal(payload));
 
         const request = httpMock.expectOne(BASE_URL);
         expect(request.request.method).toBe('PUT');
         expect(request.request.body).toEqual({ ...payload, timeZoneId: new Intl.DateTimeFormat().resolvedOptions().timeZone });
         request.flush(GOAL);
+        await expect(pending).resolves.toEqual(GOAL);
     });
 });

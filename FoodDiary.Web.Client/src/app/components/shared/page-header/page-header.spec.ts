@@ -22,11 +22,6 @@ describe('PageHeaderComponent', () => {
         backSpy = vi.spyOn(component.back, 'emit');
     });
 
-    it('should create', () => {
-        fixture.detectChanges();
-        expect(component).toBeTruthy();
-    });
-
     it('should render title', () => {
         fixture.detectChanges();
         const el = fixture.nativeElement as HTMLElement;

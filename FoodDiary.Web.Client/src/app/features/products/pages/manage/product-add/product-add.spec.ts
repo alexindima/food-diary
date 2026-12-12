@@ -41,6 +41,7 @@ describe('ProductAddComponent prefill', () => {
         });
         setupComponent();
 
+        expect(editorInput(fixture.nativeElement as HTMLElement, 'fd-ui-autocomplete input').value).toBe(offProduct.name);
         expect(component['prefill']()).toEqual({
             barcode: '4600000000000',
             offProduct,
@@ -163,6 +164,7 @@ type RestoredProductEditor = {
 function renderFromHistory(
     state: Record<string, unknown>,
     lookupResult: Observable<OpenFoodFactsProduct | null> = of(null),
+    activeRouter?: typeof router,
 ): RestoredProductEditor {
     const searchByBarcode = vi.fn<ProductExternalFoodFacade['searchByBarcode']>().mockReturnValue(lookupResult);
     const submitProduct = vi.fn<ProductManageFacade['submitProductAsync']>().mockResolvedValue({ product: null, error: null });
@@ -171,6 +173,7 @@ function renderFromHistory(
         imports: [ProductAddComponent],
         providers: [
             provideRouter([]),
+            ...(activeRouter === undefined ? [] : [{ provide: Router, useValue: activeRouter }]),
             provideTranslateTesting(),
             { provide: ProductService, useValue: { searchSuggestions: vi.fn().mockReturnValue(of([])) } },
             { provide: ProductExternalFoodFacade, useValue: { searchByBarcode } },
@@ -205,17 +208,8 @@ function editorInput(host: HTMLElement, selector: string): HTMLInputElement {
 }
 
 function setupComponent(): void {
-    TestBed.configureTestingModule({
-        imports: [ProductAddComponent],
-        providers: [{ provide: Router, useValue: router }],
-    });
-    TestBed.overrideComponent(ProductAddComponent, {
-        set: { template: '' },
-    });
-
-    fixture = TestBed.createComponent(ProductAddComponent);
+    fixture = renderFromHistory({}, of(null), router).editor;
     component = fixture.componentInstance;
-    fixture.detectChanges();
 }
 
 function createOpenFoodFactsProduct(): OpenFoodFactsProduct {

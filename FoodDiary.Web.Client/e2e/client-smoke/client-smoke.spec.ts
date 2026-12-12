@@ -1,19 +1,28 @@
 const PRODUCT_NUTRIENT_FIELD_COUNT = 6;
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, type Page, type Request, type Route, test } from '@playwright/test';
+import { expect, type Locator, type Page, type Request, test } from '@playwright/test';
 
 import type { UserHttpResponse } from '../../src/app/shared/api/sdk/generated/model/user-http-response';
-import { consentingPrivacyFixture, hydrationEntryFixture, userFixture } from '../../src/testing/api-fixtures';
+import { hydrationEntryFixture } from '../../src/testing/api-fixtures';
 import { installNotificationHubAsync } from '../support/auth-flow-fixtures';
+import {
+    createBillingOverview,
+    createClientApiResponse,
+    createDashboardSnapshot,
+    createMeal,
+    createMealItem,
+    createMealsOverview,
+    createOwnedProduct,
+    createOwnedRecipe,
+    createTdeeInsight,
+    createUser,
+    createUserOverview,
+    TEST_IMAGE_URLS,
+} from '../support/client-api-fixtures';
 import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 
 const fixtureContract = new OpenApiFixtures();
 
-import type { ShoppingListOverview } from '../../src/app/shared/models/shopping-list.data';
-import type { WaistHistoryPageSummary } from '../../src/app/shared/models/waist-entry.data';
-import type { WeightHistoryPageSummary } from '../../src/app/shared/models/weight-entry.data';
-
-const SESSION_RESTORE_DELAY_MS = 750;
 const ACCESSIBILITY_TEST_TIMEOUT_MS = 120_000;
 const API_RETRY_EXHAUSTION_TIMEOUT_MS = 15_000;
 const NETWORK_AUDIT_TEST_TIMEOUT_MS = 180_000;
@@ -85,108 +94,6 @@ const NETWORK_AUDIT_ROUTES = [
     '/dietologist/clients/df5c8427-d6a2-5bf0-94cf-de5001707c03',
     '/dietologist-invitations/822dbe9e-71d7-5da5-b6f0-40ac2dc168bf',
 ] as const;
-const TEST_IMAGE_URLS = [
-    createSvgDataUrl('#f97316', '1'),
-    createSvgDataUrl('#22c55e', '2'),
-    createSvgDataUrl('#0ea5e9', '3'),
-    createSvgDataUrl('#a855f7', '4'),
-] as const;
-const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
-    { path: '/open-food-facts/products', createResponse: () => [] },
-    { path: '/weight-entries', createResponse: () => [] },
-    { path: '/weight-entries/latest', createResponse: () => null },
-    { path: '/waist-entries', createResponse: () => [] },
-    { path: '/waist-entries/latest', createResponse: () => null },
-    { path: '/products/suggestions', createResponse: () => [] },
-    { path: '/favorite-meals/check/e09f5f5f-a5d9-5af4-8045-2946ea17eb0d', createResponse: () => false },
-    { path: '/users/privacy', createResponse: consentingPrivacyFixture },
-    { path: '/users/info', createResponse: createUser },
-    { path: '/users/overview', createResponse: createUserOverview },
-    { path: '/auth/sessions', createResponse: () => [] },
-    { path: '/billing/overview', createResponse: createBillingOverview },
-    { path: '/recipes/explore', createResponse: createEmptyProductsPage },
-    { path: '/recipes/public', createResponse: createEmptyProductsPage },
-    { path: '/recipes/public/categories', createResponse: () => [] },
-    {
-        path: '/recipes/overview',
-        createResponse: () => ({ recentItems: [], allRecipes: createEmptyProductsPage(), favoriteItems: [], favoriteTotalCount: 0 }),
-    },
-    { path: '/favorite-recipes/page', createResponse: createEmptyProductsPage },
-    { path: '/meal-plans', createResponse: createEmptyProductsPage },
-    { path: '/shopping-lists/overview', createResponse: createShoppingListsOverview },
-    {
-        path: '/lessons',
-        createResponse: () => ({
-            items: [],
-            availableCategories: [],
-            page: 1,
-            pageSize: 20,
-            totalCount: 0,
-            totalPages: 0,
-            readLessonCount: 0,
-            totalLessonCount: 0,
-        }),
-    },
-    { path: '/statistics/summary', createResponse: () => ({ nutrition: [], weight: [], waist: [] }) },
-    { path: '/weight-entries/page-summary', createResponse: createWeightHistoryPageSummary },
-    { path: '/waist-entries/page-summary', createResponse: createWaistHistoryPageSummary },
-    { path: '/dashboard', createResponse: createDashboardSnapshot },
-    { path: '/meals/overview', createResponse: createMealsOverview },
-    { path: '/fasting/overview', createResponse: createFastingOverview },
-    { path: '/cycles/current', createResponse: () => null },
-    { path: '/tdee', createResponse: createTdeeInsight },
-    { path: '/usda/daily-micronutrients', createResponse: createDailyMicronutrients },
-    { path: '/notifications/unread-count', createResponse: () => ({ count: 2 }) },
-    { path: '/notifications', createResponse: () => [] },
-    {
-        path: '/goals',
-        createResponse: () => ({ dailyCalorieTarget: 1900, calorieCyclingEnabled: false }),
-    },
-    { path: '/weekly-goals', createResponse: () => null },
-    { path: '/weekly-check-in', createResponse: createEmptyWeeklyCheckIn },
-    {
-        path: '/gamification',
-        createResponse: () => ({ currentStreak: 0, longestStreak: 0, totalMealsLogged: 0, healthScore: 0, weeklyAdherence: 0, badges: [] }),
-    },
-    {
-        path: '/dietologist/invitations/822dbe9e-71d7-5da5-b6f0-40ac2dc168bf/current-user',
-        createResponse: createDietologistInvitation,
-    },
-    { path: '/client-tasks', createResponse: () => [] },
-    {
-        path: '/recommendations/bbc948ab-4f01-5f7b-bc57-ad66195674ef/comments',
-        createResponse: createEmptyProductsPage,
-    },
-    { path: '/recommendations', createResponse: createRecommendations },
-    { path: '/favorite-products/page', createResponse: createEmptyProductsPage },
-    { path: '/products/overview', createResponse: createProductsOverview },
-    { path: '/products', createResponse: createProductsPage },
-    { path: '/products/bd8133e3-7167-5e38-9214-f975aac717db', createResponse: createOwnedProduct },
-    {
-        path: '/meals/e09f5f5f-a5d9-5af4-8045-2946ea17eb0d',
-        createResponse: () => createMeal('e09f5f5f-a5d9-5af4-8045-2946ea17eb0d', '2026-04-19T18:00:00Z', []),
-    },
-    { path: '/meal-plans/6f104c24-8a57-5f35-b5d3-63d2c4dc1ba3', createResponse: createMealPlanDetail },
-    { path: '/lessons/555f41d3-cf0b-5793-8bf0-3aba16050966', createResponse: createLessonDetail },
-    { path: '/recipes/aedb763f-4093-57d4-a1d3-6e7683dfef48', createResponse: createOwnedRecipe },
-    { path: '/dietologist/clients/attention', createResponse: () => [] },
-    { path: '/dietologist/clients', createResponse: createDietologistClients },
-    { path: '/dietologist/recommendation-templates', createResponse: () => [] },
-    {
-        path: '/dietologist/clients/df5c8427-d6a2-5bf0-94cf-de5001707c03/dashboard',
-        createResponse: createDashboardSnapshot,
-    },
-    {
-        path: '/dietologist/clients/df5c8427-d6a2-5bf0-94cf-de5001707c03/goals',
-        createResponse: () => ({ id: 'df5c8427-d6a2-5bf0-94cf-de5001707c03' }),
-    },
-    {
-        path: '/dietologist/clients/df5c8427-d6a2-5bf0-94cf-de5001707c03/recommendations',
-        createResponse: () => [],
-    },
-    { path: '/dietologist/clients/df5c8427-d6a2-5bf0-94cf-de5001707c03/tasks', createResponse: () => [] },
-];
-
 test.describe('client smoke', () => {
     test('renders public landing page', async ({ page }) => {
         await page.goto('/');
@@ -260,12 +167,7 @@ test.describe('client auth smoke', () => {
 
     test('renders and updates email verification pending state on mobile', async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
-        await page.addInitScript((token: string) => {
-            window.sessionStorage.setItem('fooddiary.fixture.role', token);
-            window.sessionStorage.setItem('fooddiary.fixture.userId', '00000000-0000-4000-8000-000000000001');
-            window.sessionStorage.setItem('fooddiary.fixture.emailConfirmed', 'false');
-            window.sessionStorage.setItem('fooddiary.fixture.mustChangePassword', 'false');
-        }, fixtureRole());
+        await authenticateUserAsync(page, 'User', false);
         await page.route('**/hubs/**', async route => {
             await route.abort('failed');
         });
@@ -412,12 +314,7 @@ test.describe('authenticated client smoke', () => {
     }
 
     test('redirects authenticated user from landing to dashboard', async ({ page }) => {
-        await page.addInitScript((token: string) => {
-            window.sessionStorage.setItem('fooddiary.fixture.role', token);
-            window.sessionStorage.setItem('fooddiary.fixture.userId', '00000000-0000-4000-8000-000000000001');
-            window.sessionStorage.setItem('fooddiary.fixture.emailConfirmed', 'true');
-            window.sessionStorage.setItem('fooddiary.fixture.mustChangePassword', 'false');
-        }, fixtureRole());
+        await authenticateUserAsync(page);
 
         await mockAuthenticatedClientApiAsync(page);
 
@@ -485,7 +382,7 @@ test.describe('authenticated accessibility', () => {
                     window.sessionStorage.setItem('fooddiary.fixture.emailConfirmed', 'true');
                     window.sessionStorage.setItem('fooddiary.fixture.mustChangePassword', 'false');
                 },
-                { user: fixtureRole(), dietologist: fixtureRole('Dietologist') },
+                { user: 'User', dietologist: 'Dietologist' },
             );
             await mockAuthenticatedClientApiAsync(page);
 
@@ -842,29 +739,11 @@ function formatNetworkAuditTable(results: readonly NetworkAuditRouteResult[]): s
 
 test.describe('session routing smoke', () => {
     test('keeps the recipe catalog hidden until the authenticated shell is ready', async ({ page }) => {
-        await page.addInitScript((token: string) => {
-            window.localStorage.setItem('accountAccess', JSON.stringify(['00000000-0000-4000-8000-000000000001', 'User']));
-            window.sessionStorage.setItem('fooddiary.fixture.role', token);
-            window.sessionStorage.setItem('fooddiary.fixture.userId', '00000000-0000-4000-8000-000000000001');
-            window.sessionStorage.setItem('fooddiary.fixture.emailConfirmed', 'true');
-            window.sessionStorage.setItem('fooddiary.fixture.mustChangePassword', 'false');
-        }, fixtureRole());
-        await mockAuthenticatedClientApiAsync(page);
-        await page.route('**/api/v1/auth/session', async route => {
-            await new Promise(resolve => setTimeout(resolve, SESSION_RESTORE_DELAY_MS));
-            await route.fulfill(
-                jsonFixture(fixtureContract, 'POST', route.request().url(), {
-                    sessionId: '00000000-0000-4000-8000-000000000002',
-                    roles: ['User'],
-                    user: createUser(),
-                }),
-            );
+        await openWithPendingSessionAsync(page, '/explore', async () => {
+            await expect(page.locator('fd-root')).toBeHidden();
+            // Explicit visibility on catalog descendants must not escape the startup veil.
+            await expect(page.locator('fd-root')).toHaveCSS('opacity', '0');
         });
-        await page.goto('/explore', { waitUntil: 'domcontentloaded' });
-        await expect(page.locator('html')).toHaveClass(/fd-session-route-pending/);
-        await expect(page.locator('fd-root')).toBeHidden();
-        // Explicit visibility on catalog descendants must not escape the startup veil.
-        await expect(page.locator('fd-root')).toHaveCSS('opacity', '0');
         await expect(page.locator('fd-public-recipe-catalog')).toBeVisible();
         await expect(page.locator('fd-root')).toHaveCSS('opacity', '1');
         await expect(page.locator('html')).not.toHaveClass(/fd-session-route-pending/);
@@ -872,29 +751,9 @@ test.describe('session routing smoke', () => {
     });
 
     test('keeps prerendered landing hidden while an authenticated root route initializes', async ({ page }) => {
-        await page.addInitScript((token: string) => {
-            window.localStorage.setItem('accountAccess', JSON.stringify(['00000000-0000-4000-8000-000000000001', 'User']));
-            window.sessionStorage.setItem('fooddiary.fixture.role', token);
-            window.sessionStorage.setItem('fooddiary.fixture.userId', '00000000-0000-4000-8000-000000000001');
-            window.sessionStorage.setItem('fooddiary.fixture.emailConfirmed', 'true');
-            window.sessionStorage.setItem('fooddiary.fixture.mustChangePassword', 'false');
-        }, fixtureRole());
-        await mockAuthenticatedClientApiAsync(page);
-        await page.route('**/api/v1/auth/session', async route => {
-            await new Promise(resolve => setTimeout(resolve, SESSION_RESTORE_DELAY_MS));
-            await route.fulfill(
-                jsonFixture(fixtureContract, 'POST', route.request().url(), {
-                    sessionId: '00000000-0000-4000-8000-000000000002',
-                    roles: ['User'],
-                    user: createUser(),
-                }),
-            );
+        await openWithPendingSessionAsync(page, '/', async () => {
+            await expect(page.locator('fd-hero')).toBeHidden();
         });
-
-        await page.goto('/', { waitUntil: 'domcontentloaded' });
-
-        await expect(page.locator('html')).toHaveClass(/fd-session-route-pending/);
-        await expect(page.locator('fd-hero')).toBeHidden();
         await expect(page).toHaveURL(/\/dashboard$/);
         await expect(page.locator('html')).not.toHaveClass(/fd-session-route-pending/);
     });
@@ -987,12 +846,7 @@ test.describe('authenticated feature smoke', () => {
 
     test('renders products page for authenticated user on mobile viewport', async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
-        await page.addInitScript((token: string) => {
-            window.sessionStorage.setItem('fooddiary.fixture.role', token);
-            window.sessionStorage.setItem('fooddiary.fixture.userId', '00000000-0000-4000-8000-000000000001');
-            window.sessionStorage.setItem('fooddiary.fixture.emailConfirmed', 'true');
-            window.sessionStorage.setItem('fooddiary.fixture.mustChangePassword', 'false');
-        }, fixtureRole());
+        await authenticateUserAsync(page);
 
         await mockAuthenticatedClientApiAsync(page);
 
@@ -1007,15 +861,11 @@ test.describe('authenticated feature smoke', () => {
     });
 
     test('renders recommendations and marks selected item as read', async ({ page }) => {
-        await page.addInitScript((token: string) => {
-            window.sessionStorage.setItem('fooddiary.fixture.role', token);
-            window.sessionStorage.setItem('fooddiary.fixture.userId', '00000000-0000-4000-8000-000000000001');
-            window.sessionStorage.setItem('fooddiary.fixture.emailConfirmed', 'true');
-            window.sessionStorage.setItem('fooddiary.fixture.mustChangePassword', 'false');
-        }, fixtureRole());
+        await authenticateUserAsync(page);
 
         await mockAuthenticatedClientApiAsync(page);
 
+        const reads = observeReadRequests(page);
         await page.goto('/recommendations?recommendationId=bbc948ab-4f01-5f7b-bc57-ad66195674ef');
 
         await expect(page).toHaveURL(/\/recommendations\?recommendationId=bbc948ab-4f01-5f7b-bc57-ad66195674ef$/);
@@ -1023,16 +873,12 @@ test.describe('authenticated feature smoke', () => {
         await expect(page.getByText('Add a protein source to breakfast.')).toBeVisible();
         await expect(page.getByText('From Ada Lovelace')).toBeVisible();
         await expect(page.getByRole('button', { name: /From Ada Lovelace.*Read/s })).toBeVisible();
+        expect(reads).toEqual(['PUT /api/v1/recommendations/bbc948ab-4f01-5f7b-bc57-ad66195674ef/read']);
     });
 
     test('keeps meal collage thumbnails inside the media slot', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 900 });
-        await page.addInitScript((token: string) => {
-            window.sessionStorage.setItem('fooddiary.fixture.role', token);
-            window.sessionStorage.setItem('fooddiary.fixture.userId', '00000000-0000-4000-8000-000000000001');
-            window.sessionStorage.setItem('fooddiary.fixture.emailConfirmed', 'true');
-            window.sessionStorage.setItem('fooddiary.fixture.mustChangePassword', 'false');
-        }, fixtureRole());
+        await authenticateUserAsync(page);
 
         await mockAuthenticatedClientApiAsync(page);
 
@@ -1152,13 +998,16 @@ test.describe('deterministic authenticated feature fixtures', () => {
         await authenticateUserAsync(page);
         await mockAuthenticatedClientApiAsync(page);
 
+        const reads = observeReadRequests(page);
         await page.goto('/lessons/555f41d3-cf0b-5793-8bf0-3aba16050966');
 
         await expect(page).toHaveURL(/\/lessons\/555f41d3-cf0b-5793-8bf0-3aba16050966$/);
         await expect(page.getByRole('heading', { name: 'Build a balanced plate', level: 2 })).toBeVisible();
         await expect(page.getByText('Use vegetables, protein, and whole grains as a practical starting point.')).toBeVisible();
+        expect(reads).toEqual([]);
         await page.getByRole('button', { name: /Mark as read/ }).click();
         await expect(page.getByText(/Already read/)).toBeVisible();
+        expect(reads).toEqual(['POST /api/v1/lessons/555f41d3-cf0b-5793-8bf0-3aba16050966/read']);
     });
 
     test('hydrates the owned recipe edit form from a deterministic fixture', async ({ page }) => {
@@ -2528,13 +2377,51 @@ function readPageSpacing(element: Element): PageSpacingObservation {
     };
 }
 
-async function authenticateUserAsync(page: Page, role = 'User'): Promise<void> {
-    await page.addInitScript((token: string) => {
-        window.sessionStorage.setItem('fooddiary.fixture.role', token);
-        window.sessionStorage.setItem('fooddiary.fixture.userId', '00000000-0000-4000-8000-000000000001');
-        window.sessionStorage.setItem('fooddiary.fixture.emailConfirmed', 'true');
-        window.sessionStorage.setItem('fooddiary.fixture.mustChangePassword', 'false');
-    }, fixtureRole(role));
+async function authenticateUserAsync(page: Page, role = 'User', emailConfirmed = true): Promise<void> {
+    await page.addInitScript(
+        fixture => {
+            window.sessionStorage.setItem('fooddiary.fixture.role', fixture.role);
+            window.sessionStorage.setItem('fooddiary.fixture.userId', '00000000-0000-4000-8000-000000000001');
+            window.sessionStorage.setItem('fooddiary.fixture.emailConfirmed', String(fixture.emailConfirmed));
+            window.sessionStorage.setItem('fooddiary.fixture.mustChangePassword', 'false');
+        },
+        { role, emailConfirmed },
+    );
+}
+
+async function openWithPendingSessionAsync(page: Page, path: string, checkPending: () => Promise<void>): Promise<void> {
+    await authenticateUserAsync(page);
+    await page.addInitScript(() => {
+        window.localStorage.setItem('accountAccess', JSON.stringify(['00000000-0000-4000-8000-000000000001', 'User']));
+    });
+    await mockAuthenticatedClientApiAsync(page);
+    const session = '**/api/v1/auth/session';
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => {
+        release = resolve;
+    });
+    await page.route(session, async route => {
+        await pending;
+        await route.fallback();
+    });
+    try {
+        await Promise.all([page.waitForRequest(session), page.goto(path, { waitUntil: 'domcontentloaded' })]);
+        await expect(page.locator('html')).toHaveClass(/fd-session-route-pending/);
+        await checkPending();
+    } finally {
+        release();
+    }
+}
+
+function observeReadRequests(page: Page): string[] {
+    const requests: string[] = [];
+    page.on('request', request => {
+        const path = new URL(request.url()).pathname;
+        if (path.endsWith('/read')) {
+            requests.push(`${request.method()} ${path}`);
+        }
+    });
+    return requests;
 }
 
 async function expectCollageFitsMediaSlotAsync(collage: ReturnType<Page['locator']>): Promise<void> {
@@ -2758,7 +2645,10 @@ async function mockAuthenticatedClientApiAsync(page: Page): Promise<void> {
         await route.abort('failed');
     });
 
-    await page.route('**/api/v1/**', fulfillClientApiRouteAsync);
+    await page.route('**/api/v1/**', async route => {
+        const request = route.request();
+        await route.fulfill(createClientApiResponse(fixtureContract, request.method(), new URL(request.url()).pathname));
+    });
     await page.route('**/api/v1/auth/session', async route => {
         const fixture = await page.evaluate(() => ({
             role: sessionStorage.getItem('fooddiary.fixture.role'),
@@ -2788,540 +2678,6 @@ async function toggleDashboardSettingsAsync(page: Page): Promise<void> {
     await page.getByRole('menuitem', { name: 'Customize dashboard', exact: true }).click();
 }
 
-async function fulfillClientApiRouteAsync(route: Route): Promise<void> {
-    const { pathname } = new URL(route.request().url());
-    if (
-        route.request().method() === 'POST' &&
-        (pathname.endsWith('/marketing/attribution-events') || pathname.endsWith('/users/activity'))
-    ) {
-        fixtureContract.assertResponse('POST', pathname, HTTP_NO_CONTENT_STATUS, undefined);
-        await route.fulfill({ status: 204 });
-        return;
-    }
-    if (route.request().method() === 'PUT' && pathname.endsWith('/recommendations/bbc948ab-4f01-5f7b-bc57-ad66195674ef/read')) {
-        await route.fulfill(jsonResponse(null));
-        return;
-    }
-    if (route.request().method() === 'POST' && pathname.endsWith('/lessons/555f41d3-cf0b-5793-8bf0-3aba16050966/read')) {
-        await route.fulfill({ status: 204 });
-        return;
-    }
-
-    const method = route.request().method();
-    if (method !== 'GET') {
-        throw new Error(`Undeclared client mutation scenario: ${method} ${pathname}`);
-    }
-    const body = resolveClientApiResponse(pathname);
-    if (body === null) {
-        fixtureContract.assertResponse(method, pathname, HTTP_NO_CONTENT_STATUS, undefined);
-        await route.fulfill({ status: 204 });
-        return;
-    }
-    await route.fulfill(jsonFixture(fixtureContract, method, pathname, body));
-}
-
-function resolveClientApiResponse(pathname: string): unknown {
-    const normalizedPathname = pathname.replace(/\/$/, '');
-    const mock = CLIENT_API_MOCKS.find(item => normalizedPathname === `/api/v1${item.path}`);
-    if (mock === undefined) {
-        throw new Error(`Undeclared client scenario: GET ${normalizedPathname}`);
-    }
-    return mock.createResponse();
-}
-
-function createDashboardSnapshot(): Record<string, unknown> {
-    return {
-        date: '2026-04-19T00:00:00.000Z',
-        dateTo: '2026-04-19T00:00:00.000Z',
-        dailyGoal: 1900,
-        weeklyCalorieGoal: 13300,
-        statistics: {
-            totalCalories: 820,
-            averageProteins: 60,
-            averageFats: 28,
-            averageCarbs: 82,
-            averageFiber: 14,
-            proteinGoal: 120,
-            fatGoal: 60,
-            carbGoal: 180,
-            fiberGoal: 30,
-        },
-        weeklyCalories: [],
-        weight: {
-            latest: { date: '2026-04-18T00:00:00.000Z', weightKg: 72.4 },
-            previous: { date: '2026-04-11T00:00:00.000Z', weightKg: 72.9 },
-            desiredWeightKg: 68,
-        },
-        waist: {
-            latest: { date: '2026-04-18T00:00:00.000Z', circumferenceCm: 81 },
-            previous: { date: '2026-04-11T00:00:00.000Z', circumferenceCm: 82 },
-            desiredWaistCm: 76,
-        },
-        meals: {
-            items: [],
-            total: 0,
-        },
-        hydration: {
-            dateUtc: '2026-04-19T00:00:00.000Z',
-            goalMl: 2200,
-            totalMl: 800,
-        },
-        advice: {
-            id: '66190b71-23ca-526a-80f4-b21129c72ceb',
-            locale: 'en',
-            value: 'Good start for the day.',
-            weight: 1,
-        },
-        currentFastingSession: null,
-        weightTrend: [],
-        waistTrend: [],
-        dashboardLayout: null,
-        caloriesBurned: 250,
-    };
-}
-
-function createUser(): UserHttpResponse {
-    return userFixture({ username: 'alexi' });
-}
-
-function createUserOverview(): Record<string, unknown> {
-    return {
-        user: createUser(),
-        notificationPreferences: {
-            pushNotificationsEnabled: true,
-            fastingPushNotificationsEnabled: true,
-            socialPushNotificationsEnabled: false,
-            fastingCheckInReminderHours: 4,
-            fastingCheckInFollowUpReminderHours: 2,
-        },
-        webPushSubscriptions: [],
-        dietologistRelationship: null,
-    };
-}
-
-function createBillingOverview(): Record<string, unknown> {
-    return {
-        isPremium: false,
-        subscriptionStatus: null,
-        plan: null,
-        subscriptionProvider: null,
-        currentPeriodStartUtc: null,
-        currentPeriodEndUtc: null,
-        nextBillingAttemptUtc: null,
-        cancelAtPeriodEnd: false,
-        renewalEnabled: false,
-        manageBillingAvailable: false,
-        premiumTrialStartUtc: null,
-        premiumTrialEndUtc: null,
-        premiumTrialActive: false,
-        premiumTrialUsed: false,
-        canStartPremiumTrial: true,
-        provider: 'Paddle',
-        paddleClientToken: null,
-        availableProviders: [],
-    };
-}
-
-function createFastingOverview(): Record<string, unknown> {
-    return {
-        currentSession: null,
-        stats: {
-            totalCompleted: 0,
-            currentStreak: 0,
-            averageDurationHours: 0,
-            completionRateLast30Days: 0,
-            checkInRateLast30Days: 0,
-            lastCheckInAtUtc: null,
-            topSymptom: null,
-        },
-        insights: { alerts: [], insights: [] },
-        history: { data: [], page: 1, limit: 10, totalPages: 0, totalItems: 0 },
-    };
-}
-
-function createShoppingListsOverview(): ShoppingListOverview {
-    return { selectedList: null, lists: { items: [], hasMore: false, nextPage: null } };
-}
-
-function createWeightHistoryPageSummary(): WeightHistoryPageSummary {
-    return {
-        entries: [],
-        summary: [],
-        heightCm: 175,
-        goal: { desiredWeightKg: null, startWeightKg: null, startedAtUtc: null },
-        goalHistory: [],
-    };
-}
-
-function createWaistHistoryPageSummary(): WaistHistoryPageSummary {
-    return {
-        entries: [],
-        summary: [],
-        heightCm: 175,
-        goal: { desiredWaistCm: null, startWaistCm: null, startedAtUtc: null },
-        goalHistory: [],
-    };
-}
-
-function createTdeeInsight(): Record<string, unknown> {
-    return {
-        estimatedTdee: 2100,
-        adaptiveTdee: 2050,
-        bmr: 1500,
-        suggestedCalorieTarget: 1900,
-        currentCalorieTarget: 1900,
-        weightTrendPerWeek: -0.2,
-        confidence: 'medium',
-        dataDaysUsed: 14,
-        goalAdjustmentHint: null,
-    };
-}
-
-function createDailyMicronutrients(): Record<string, unknown> {
-    return {
-        date: '2026-04-19T00:00:00.000Z',
-        linkedProductCount: 0,
-        totalProductCount: 0,
-        nutrients: [],
-        healthScores: null,
-    };
-}
-
-function createRecommendations(): Array<Record<string, unknown>> {
-    return [
-        {
-            id: 'bbc948ab-4f01-5f7b-bc57-ad66195674ef',
-            dietologistUserId: 'f08a06d9-18ee-54ab-b5a1-a8a56a50c061',
-            dietologistFirstName: 'Ada',
-            dietologistLastName: 'Lovelace',
-            text: 'Add a protein source to breakfast.',
-            isRead: false,
-            createdAtUtc: '2026-05-01T10:00:00.000Z',
-            readAtUtc: null,
-        },
-    ];
-}
-
-function createMealsOverview(): Record<string, unknown> {
-    return {
-        allMeals: {
-            data: [
-                createMeal('e09f5f5f-a5d9-5af4-8045-2946ea17eb0d', '2026-05-07T20:40:00.000Z', [
-                    createMealItem(
-                        '59eb5058-fad0-5149-9704-7e7189d59a77',
-                        'e09f5f5f-a5d9-5af4-8045-2946ea17eb0d',
-                        'Carrots',
-                        TEST_IMAGE_URLS[0],
-                    ),
-                    createMealItem(
-                        '1f288054-1243-58a3-8f3b-6c90f747c70f',
-                        'e09f5f5f-a5d9-5af4-8045-2946ea17eb0d',
-                        'Rice',
-                        TEST_IMAGE_URLS[1],
-                    ),
-                    createMealItem(
-                        'f580a7f6-fded-542a-b332-ecf7cf4be886',
-                        'e09f5f5f-a5d9-5af4-8045-2946ea17eb0d',
-                        'Salad',
-                        TEST_IMAGE_URLS[2],
-                    ),
-                    createMealItem(
-                        '388876ba-f6d0-5116-8590-b6c091dc648d',
-                        'e09f5f5f-a5d9-5af4-8045-2946ea17eb0d',
-                        'Soup',
-                        TEST_IMAGE_URLS[3],
-                    ),
-                ]),
-                createMeal('37cb02e4-3010-59a4-a1fd-0122bf12ada9', '2026-05-07T15:38:00.000Z', [
-                    createMealItem(
-                        '8bd2d9c8-8e63-5be9-96a7-7d27fd4799e0',
-                        '37cb02e4-3010-59a4-a1fd-0122bf12ada9',
-                        'Rice',
-                        TEST_IMAGE_URLS[1],
-                    ),
-                    createMealItem(
-                        'f9547e99-ff3d-5095-a4fb-eb83131d3d25',
-                        '37cb02e4-3010-59a4-a1fd-0122bf12ada9',
-                        'Salad',
-                        TEST_IMAGE_URLS[2],
-                    ),
-                ]),
-            ],
-            page: 1,
-            limit: 20,
-            totalPages: 1,
-            totalItems: 2,
-        },
-        favoriteItems: [],
-        favoriteTotalCount: 0,
-    };
-}
-
-function createMeal(id: string, date: string, items: unknown[]): Record<string, unknown> {
-    return {
-        id,
-        date,
-        mealType: 'Dinner',
-        comment: null,
-        imageUrl: null,
-        imageAssetId: null,
-        totalCalories: 905,
-        totalProteins: 58,
-        totalFats: 45,
-        totalCarbs: 66,
-        totalFiber: 5,
-        totalAlcohol: 0,
-        isNutritionAutoCalculated: true,
-        manualCalories: null,
-        manualProteins: null,
-        manualFats: null,
-        manualCarbs: null,
-        manualFiber: null,
-        manualAlcohol: null,
-        preMealSatietyLevel: 0,
-        postMealSatietyLevel: 0,
-        qualityScore: 34,
-        qualityGrade: 'yellow',
-        isFavorite: false,
-        favoriteMealId: null,
-        items,
-        aiSessions: [],
-    };
-}
-
-function createMealItem(id: string, mealId: string, productName: string, productImageUrl: string): Record<string, unknown> {
-    return {
-        id,
-        mealId,
-        amount: 100,
-        productId: fixtureUuid(`${id}-product`),
-        productName,
-        productImageUrl,
-        productBaseUnit: 'G',
-        productBaseAmount: 100,
-        productCaloriesPerBase: 100,
-        productProteinsPerBase: 10,
-        productFatsPerBase: 5,
-        productCarbsPerBase: 15,
-        productFiberPerBase: 2,
-        productAlcoholPerBase: 0,
-    };
-}
-
-function createSvgDataUrl(color: string, label: string): string {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" fill="${color}"/><text x="80" y="94" text-anchor="middle" font-family="Arial" font-size="48" font-weight="700" fill="white">${label}</text></svg>`;
-    return `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`;
-}
-
-function createEmptyProductsPage(): Record<string, unknown> {
-    return {
-        data: [],
-        page: 1,
-        limit: 20,
-        totalPages: 0,
-        totalItems: 0,
-    };
-}
-
-function createEmptyWeeklyCheckIn(): Record<string, unknown> {
-    const week = {
-        totalCalories: 0,
-        avgDailyCalories: 0,
-        avgProteins: 0,
-        avgFats: 0,
-        avgCarbs: 0,
-        mealsLogged: 0,
-        daysLogged: 0,
-        totalHydrationMl: 0,
-        avgDailyHydrationMl: 0,
-    };
-    return {
-        thisWeek: week,
-        lastWeek: week,
-        trends: { calorieChange: 0, proteinChange: 0, fatChange: 0, carbChange: 0, hydrationChange: 0, mealsLoggedChange: 0 },
-        suggestions: [],
-    };
-}
-
-function createOwnedProduct(): Record<string, unknown> {
-    return {
-        id: 'bd8133e3-7167-5e38-9214-f975aac717db',
-        name: 'Greek yogurt',
-        brand: 'Food Diary',
-        baseUnit: 'G',
-        baseAmount: 100,
-        defaultPortionAmount: 100,
-        caloriesPerBase: 95,
-        proteinsPerBase: 10,
-        fatsPerBase: 4,
-        carbsPerBase: 5,
-        fiberPerBase: 0,
-        alcoholPerBase: 0,
-        usageCount: 0,
-        visibility: 'Private',
-        createdAt: '2026-04-19T00:00:00Z',
-        isOwnedByCurrentUser: true,
-        qualityScore: 80,
-        qualityGrade: 'green',
-    };
-}
-
-function createProductsPage(): Record<string, unknown> {
-    return {
-        data: [
-            {
-                ...createOwnedProduct(),
-                imageUrl: null,
-                imageAssetId: null,
-            },
-        ],
-        page: 1,
-        limit: 20,
-        totalPages: 1,
-        totalItems: 1,
-    };
-}
-
-function createProductsOverview(): Record<string, unknown> {
-    return {
-        allProducts: createProductsPage(),
-        recentItems: [],
-        favoriteItems: [],
-        favoriteTotalCount: 0,
-    };
-}
-
-function createMealPlanDetail(): Record<string, unknown> {
-    return {
-        id: '6f104c24-8a57-5f35-b5d3-63d2c4dc1ba3',
-        name: 'Balanced week',
-        description: 'A repeatable seven-day plan for deterministic visual checks.',
-        dietType: 'Balanced',
-        durationDays: 7,
-        targetCaloriesPerDay: 1900,
-        isCurated: true,
-        days: [
-            {
-                id: 'c3b6f102-3c01-5a43-a7f9-d098065933bb',
-                dayNumber: 1,
-                meals: [
-                    {
-                        id: '2c74670d-4422-5754-ae0e-98a9c811ac22',
-                        mealType: 'Breakfast',
-                        recipeId: 'aedb763f-4093-57d4-a1d3-6e7683dfef48',
-                        recipeName: 'Greek yogurt breakfast',
-                        servings: 1,
-                        calories: 420,
-                        proteins: 32,
-                        fats: 12,
-                        carbs: 46,
-                    },
-                ],
-            },
-        ],
-    };
-}
-
-function createLessonDetail(): Record<string, unknown> {
-    return {
-        id: '555f41d3-cf0b-5793-8bf0-3aba16050966',
-        title: 'Build a balanced plate',
-        content: 'Use vegetables, protein, and whole grains as a practical starting point.',
-        summary: 'A simple composition guide.',
-        category: 'NutritionBasics',
-        difficulty: 'Beginner',
-        estimatedReadMinutes: 4,
-        isRead: false,
-    };
-}
-
-function createOwnedRecipe(): Record<string, unknown> {
-    return {
-        id: 'aedb763f-4093-57d4-a1d3-6e7683dfef48',
-        name: 'Roasted vegetable bowl',
-        description: 'A deterministic recipe used for edit-flow checks.',
-        comment: null,
-        category: 'main_courses',
-        imageUrl: null,
-        imageAssetId: null,
-        prepTime: 15,
-        cookTime: 30,
-        servings: 2,
-        visibility: 'Private',
-        usageCount: 0,
-        createdAt: '2026-07-01T10:00:00.000Z',
-        isOwnedByCurrentUser: true,
-        qualityScore: 85,
-        qualityGrade: 'green',
-        totalCalories: 640,
-        totalProteins: 24,
-        totalFats: 18,
-        totalCarbs: 92,
-        totalFiber: 16,
-        totalAlcohol: 0,
-        isNutritionAutoCalculated: true,
-        manualCalories: null,
-        manualProteins: null,
-        manualFats: null,
-        manualCarbs: null,
-        manualFiber: null,
-        manualAlcohol: null,
-        isFavorite: false,
-        favoriteRecipeId: null,
-        steps: [
-            {
-                id: '6ba2ae62-7503-5cd0-9886-14e3f6d37f88',
-                stepNumber: 1,
-                title: 'Roast the vegetables',
-                instruction: 'Roast until tender and lightly browned.',
-                imageUrl: null,
-                imageAssetId: null,
-                ingredients: [],
-            },
-        ],
-    };
-}
-
-function createDietologistClients(): Array<Record<string, unknown>> {
-    return [
-        {
-            userId: 'df5c8427-d6a2-5bf0-94cf-de5001707c03',
-            email: 'client@example.test',
-            firstName: 'Taylor',
-            lastName: 'Example',
-            profileImage: null,
-            birthDate: '1992-04-12T00:00:00Z',
-            gender: 'Other',
-            heightCm: 172,
-            activityLevel: 'Moderate',
-            permissions: {
-                shareProfile: true,
-                shareMeals: true,
-                shareStatistics: true,
-                shareWeight: true,
-                shareWaist: true,
-                shareGoals: true,
-                shareHydration: true,
-                shareFasting: true,
-            },
-            acceptedAtUtc: '2026-07-01T10:00:00.000Z',
-        },
-    ];
-}
-
-function createDietologistInvitation(): Record<string, unknown> {
-    return {
-        invitationId: '822dbe9e-71d7-5da5-b6f0-40ac2dc168bf',
-        clientUserId: 'df5c8427-d6a2-5bf0-94cf-de5001707c03',
-        clientEmail: 'client@example.test',
-        clientFirstName: 'Taylor',
-        clientLastName: 'Example',
-        status: 'Pending',
-        createdAtUtc: '2026-07-01T10:00:00.000Z',
-        expiresAtUtc: '2026-07-08T10:00:00.000Z',
-    };
-}
-
 function jsonResponse(body: unknown): { status: number; contentType: string; body: string } {
     return {
         status: 200,
@@ -3329,15 +2685,6 @@ function jsonResponse(body: unknown): { status: number; contentType: string; bod
         body: JSON.stringify(body),
     };
 }
-
-function fixtureRole(role = 'User'): string {
-    return role;
-}
-
-type ClientApiMock = {
-    path: string;
-    createResponse: () => unknown;
-};
 
 type NetworkAuditRequest = {
     method: string;

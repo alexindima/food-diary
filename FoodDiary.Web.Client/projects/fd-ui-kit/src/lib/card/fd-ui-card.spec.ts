@@ -52,10 +52,6 @@ describe('FdUiCardComponent', () => {
         fixture.detectChanges();
     });
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
     it('should have default card class', () => {
         const cardClass = component['cardClass']();
         expect(cardClass).toContain('fd-ui-card');

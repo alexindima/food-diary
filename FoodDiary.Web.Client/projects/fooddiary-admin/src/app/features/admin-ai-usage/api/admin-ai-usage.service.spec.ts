@@ -26,11 +26,7 @@ describe('AdminAiUsageService', () => {
         httpMock.verify();
     });
 
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
-
-    it('should request AI usage summary', () => {
+    it('should request AI usage summary', async () => {
         const summary = {
             totalTokens: 1000,
             inputTokens: 600,
@@ -41,13 +37,12 @@ describe('AdminAiUsageService', () => {
             byUser: [],
         };
 
-        service.getSummary().subscribe(result => {
-            expect(result).toEqual(summary);
-        });
+        const pending = firstValueFrom(service.getSummary());
 
         const req = httpMock.expectOne(baseUrl);
         expect(req.request.method).toBe('GET');
         req.flush(summary);
+        await expect(pending).resolves.toEqual(summary);
     });
 
     it('decodes all breakdowns and preserves a user whose email is unavailable', async () => {

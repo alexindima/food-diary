@@ -43,29 +43,27 @@ afterEach(() => {
 });
 
 describe('GoalsService', () => {
-    it('should get goals', () => {
+    it('should get goals', async () => {
         const mockGoals: GoalsResponse = {
             dailyCalorieTarget: 2000,
             proteinTarget: 150,
             calorieCyclingEnabled: false,
         };
 
-        service.getGoals().subscribe(result => {
-            expect(result).toEqual(mockGoals);
-        });
+        const pending = firstValueFrom(service.getGoals());
 
         const req = httpMock.expectOne(baseUrl);
         expect(req.request.method).toBe('GET');
         req.flush(mockGoals);
+        await expect(pending).resolves.toEqual(mockGoals);
     });
 
-    it('should return null on getGoals error', () => {
-        service.getGoals().subscribe(result => {
-            expect(result).toBeNull();
-        });
+    it('should return null on getGoals error', async () => {
+        const pending = firstValueFrom(service.getGoals());
 
         const req = httpMock.expectOne(baseUrl);
         req.flush('Server error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).resolves.toBeNull();
     });
 
     it('should rethrow strict getGoals errors', () => {
@@ -94,30 +92,31 @@ describe('GoalsService', () => {
         users.getInfoSilently().subscribe();
         const userInfoUrl = `${environment.apiUrls.users}/info`;
         const preSaveProfile = httpMock.expectOne({ method: 'GET', url: userInfoUrl });
-        service.updateGoals(request).subscribe(result => {
-            expect(result).toEqual(mockResponse);
-        });
+        const saved = vi.fn();
+        service.updateGoals(request).subscribe(saved);
 
         const req = httpMock.expectOne(baseUrl);
         expect(req.request.method).toBe('PATCH');
         expect(req.request.body).toEqual(request);
         req.flush(mockResponse);
+        expect(saved).not.toHaveBeenCalled();
         const profile = httpMock.expectOne({ method: 'GET', url: userInfoUrl });
         profile.flush({ ...MOCK_USER, dailyCalorieTarget: 2500, calories: 2500 });
+        expect(saved).toHaveBeenCalledExactlyOnceWith(mockResponse);
         preSaveProfile.flush(MOCK_USER);
+        expect(saved).toHaveBeenCalledOnce();
         expect(users.user()?.dailyCalorieTarget).toBe(UPDATED_CALORIE_TARGET);
         expect(users.user()?.calories).toBe(UPDATED_CALORIE_TARGET);
     });
 
-    it('should return null on updateGoals error', () => {
+    it('should return null on updateGoals error', async () => {
         const request: UpdateGoalsRequest = { dailyCalorieTarget: 2500 };
 
-        service.updateGoals(request).subscribe(result => {
-            expect(result).toBeNull();
-        });
+        const pending = firstValueFrom(service.updateGoals(request));
 
         const req = httpMock.expectOne(baseUrl);
         req.flush('Server error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).resolves.toBeNull();
     });
 });
 

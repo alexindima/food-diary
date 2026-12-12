@@ -204,11 +204,15 @@ it('hides shopping actions when all ingredients are unavailable', () => {
     expect(element.querySelector<HTMLElement>('.shopping-toolbar')?.style.display).toBe('none');
 });
 
-it('opens the public product from an ingredient and dismisses an unavailable preview without leaving the recipe', async () => {
+function stubDesktopMedia(): void {
     vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
     onTestFinished(() => {
         vi.unstubAllGlobals();
     });
+}
+
+it('opens the public product from an ingredient and dismisses an unavailable preview without leaving the recipe', async () => {
+    stubDesktopMedia();
     TestBed.configureTestingModule({
         imports: [PublicIngredientsComponent],
         providers: [provideRouter([]), provideTranslateTesting(), provideHttpClient(), provideHttpClientTesting()],
@@ -236,6 +240,7 @@ it('opens the public product from an ingredient and dismisses an unavailable pre
     const preview = (): HTMLElement | null => document.querySelector('fd-public-product-preview');
     const openPreviewAsync = async (): Promise<TestRequest> => {
         link.click();
+        await vi.dynamicImportSettled();
         await vi.waitFor(() => {
             TestBed.tick();
             expect(preview()?.querySelector('fd-ui-loader')).toBeInstanceOf(HTMLElement);

@@ -32,6 +32,39 @@ describe('WebMCP published screen state', () => {
         screens.clear(screens.read()?.revision ?? 0);
         expect(clearDraft).toHaveBeenCalledOnce();
     });
+});
+
+describe('WebMCP screen lifecycle', () => {
+    it('requires a fresh revision after reopening a draft with identical data', () => {
+        const screens = new WebmcpScreenRegistry();
+        const oldClear = vi.fn();
+        const newClear = vi.fn();
+        const close = screens.attach({ kind: 'draft', read: () => ({ value: 1 }), clearDraft: oldClear });
+        const oldRevision = screens.read()?.revision;
+        if (oldRevision === undefined) {
+            throw new Error('Expected the initial draft.');
+        }
+        close();
+        expect(screens.read()).toBeNull();
+        screens.attach({ kind: 'draft', read: () => ({ value: 1 }), clearDraft: newClear });
+
+        expect(() => {
+            screens.clear(oldRevision);
+        }).toThrow('Draft changed');
+        expect(() => {
+            screens.requireRevision(oldRevision);
+        }).toThrow('Screen changed');
+        expect(oldClear).not.toHaveBeenCalled();
+        expect(newClear).not.toHaveBeenCalled();
+
+        const current = screens.read();
+        if (current === null) {
+            throw new Error('Expected the reopened draft.');
+        }
+        screens.clear(current.revision);
+        expect(newClear).toHaveBeenCalledOnce();
+        expect(oldClear).not.toHaveBeenCalled();
+    });
 
     it('refuses navigation when any published screen is dirty', () => {
         const screens = new WebmcpScreenRegistry();

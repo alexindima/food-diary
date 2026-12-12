@@ -124,10 +124,6 @@ beforeEach(async () => {
 });
 
 describe('ProductDetailComponent summary state', () => {
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
     it('should display product nutrition', () => {
         expect(component['calories']).toBe(PRODUCT_CALORIES);
         expect(component['nutritionForm'].proteins().value()).toBe(PRODUCT_PROTEINS);

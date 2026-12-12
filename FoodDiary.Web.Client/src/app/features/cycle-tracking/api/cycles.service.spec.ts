@@ -101,55 +101,42 @@ afterEach(() => {
 });
 
 describe('CyclesService current cycle', () => {
-    it('should get current cycle', () => {
-        service.getCurrent().subscribe(cycle => {
-            expect(cycle).toEqual(MOCK_CYCLE);
-        });
+    it('should get current cycle', async () => {
+        const pending = firstValueFrom(service.getCurrent());
 
         const req = httpMock.expectOne(`${BASE_URL}/current`);
         expect(req.request.method).toBe('GET');
         req.flush(MOCK_CYCLE);
+        await expect(pending).resolves.toEqual(MOCK_CYCLE);
     });
 
-    it('returns null only for a successful empty response', () => {
-        service.getCurrent().subscribe(cycle => {
-            expect(cycle).toBeNull();
-        });
+    it('returns null only for a successful empty response', async () => {
+        const pending = firstValueFrom(service.getCurrent());
 
         const req = httpMock.expectOne(`${BASE_URL}/current`);
         req.flush(null, { status: 204, statusText: 'No Content' });
+        await expect(pending).resolves.toBeNull();
     });
 
-    it('propagates unavailable errors rather than returning an empty profile', () => {
-        const unavailableStatus = 503;
-        let receivedStatus: number | undefined;
-        service.getCurrent().subscribe({
-            next: () => {
-                throw new Error('A failed request must not emit an empty profile');
-            },
-            error: (error: unknown) => {
-                if (error instanceof HttpErrorResponse) {
-                    receivedStatus = error.status;
-                }
-            },
-        });
+    it('propagates a service outage while reading the current cycle', async () => {
+        const pending = firstValueFrom(service.getCurrent());
         const req = httpMock.expectOne(`${BASE_URL}/current`);
-        req.flush('Unavailable', { status: unavailableStatus, statusText: 'Service Unavailable' });
-        expect(receivedStatus).toBe(unavailableStatus);
+        req.flush('Unavailable', { status: HttpStatusCode.ServiceUnavailable, statusText: 'Service Unavailable' });
+        await expect(pending).rejects.toBeInstanceOf(HttpErrorResponse);
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.ServiceUnavailable });
     });
 
-    it('should get nutrition summary', () => {
-        service
-            .getNutritionSummary(calendarDate('2026-03-01T00:00:00.000Z'), calendarDate('2026-03-31T23:59:59.999Z'))
-            .subscribe(summary => {
-                expect(summary).toEqual(MOCK_NUTRITION_SUMMARY);
-            });
+    it('should get nutrition summary', async () => {
+        const pending = firstValueFrom(
+            service.getNutritionSummary(calendarDate('2026-03-01T00:00:00.000Z'), calendarDate('2026-03-31T23:59:59.999Z')),
+        );
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/current/nutrition-summary` && r.method === 'GET');
         expect(req.request.params.get('dateFrom')).toBe('2026-03-01T00:00:00.000Z');
         expect(req.request.params.get('dateTo')).toBe('2026-03-31T23:59:59.999Z');
         expect(req.request.params.get('timeZoneId')).toBe(new Intl.DateTimeFormat().resolvedOptions().timeZone);
         req.flush(MOCK_NUTRITION_SUMMARY);
+        await expect(pending).resolves.toEqual(MOCK_NUTRITION_SUMMARY);
     });
 });
 
@@ -266,7 +253,7 @@ function richCycleResponse(): CycleHttpResponse {
 }
 
 describe('CyclesService mutations', () => {
-    it('should create cycle', () => {
+    it('should create cycle', async () => {
         const payload: CreateCyclePayload = {
             trackingStartDate: calendarDate('2026-03-01'),
             mode: CYCLE_TRACKING_MODE_PERIOD_TRACKING,
@@ -280,17 +267,16 @@ describe('CyclesService mutations', () => {
             notes: null,
         };
 
-        service.create(payload).subscribe(cycle => {
-            expect(cycle).toEqual(MOCK_CYCLE);
-        });
+        const pending = firstValueFrom(service.create(payload));
 
         const req = httpMock.expectOne(BASE_URL);
         expect(req.request.method).toBe('POST');
         expect(req.request.body).toEqual(payload);
         req.flush(MOCK_CYCLE);
+        await expect(pending).resolves.toEqual(MOCK_CYCLE);
     });
 
-    it('should update cycle settings', () => {
+    it('should update cycle settings', async () => {
         const payload: UpdateCycleSettingsPayload = {
             mode: CYCLE_TRACKING_MODE_PERIOD_TRACKING,
             averageCycleLength: 30,
@@ -301,27 +287,25 @@ describe('CyclesService mutations', () => {
             discreetNotifications: true,
         };
 
-        service.updateSettings(entityId<'cycle-profile'>('c-1'), payload).subscribe(cycle => {
-            expect(cycle).toEqual(MOCK_CYCLE);
-        });
+        const pending = firstValueFrom(service.updateSettings(entityId<'cycle-profile'>('c-1'), payload));
 
         const req = httpMock.expectOne(`${BASE_URL}/c-1/settings`);
         expect(req.request.method).toBe('PUT');
         expect(req.request.body).toEqual(payload);
         req.flush(MOCK_CYCLE);
+        await expect(pending).resolves.toEqual(MOCK_CYCLE);
     });
 
-    it('should delete the cycle profile', () => {
-        service.deleteCycle(entityId<'cycle-profile'>('c-1')).subscribe(result => {
-            expect(result).toBeNull();
-        });
+    it('should delete the cycle profile', async () => {
+        const pending = firstValueFrom(service.deleteCycle(entityId<'cycle-profile'>('c-1')));
 
         const req = httpMock.expectOne(`${BASE_URL}/c-1`);
         expect(req.request.method).toBe('DELETE');
         req.flush(null);
+        await expect(pending).resolves.toBeNull();
     });
 
-    it('should upsert cycle day', () => {
+    it('should upsert cycle day', async () => {
         const payload: UpsertCycleDayPayload = {
             date: calendarDate('2026-03-05'),
             bleeding: {
@@ -335,70 +319,69 @@ describe('CyclesService mutations', () => {
             fertilitySignal: null,
         };
 
-        service.upsertDay(entityId<'cycle-profile'>('c-1'), payload).subscribe(day => {
-            expect(day).toEqual(MOCK_DAY);
-        });
+        const pending = firstValueFrom(service.upsertDay(entityId<'cycle-profile'>('c-1'), payload));
 
         const req = httpMock.expectOne(`${BASE_URL}/c-1/days`);
         expect(req.request.method).toBe('PUT');
         expect(req.request.body).toEqual(payload);
         req.flush(MOCK_DAY);
+        await expect(pending).resolves.toEqual(MOCK_DAY);
     });
 
-    it('should clear cycle day', () => {
-        service.clearDay(entityId<'cycle-profile'>('c-1'), calendarDate('2026-03-05T00:00:00.000Z')).subscribe(result => {
-            expect(result).toBeNull();
-        });
+    it('should clear cycle day', async () => {
+        const pending = firstValueFrom(service.clearDay(entityId<'cycle-profile'>('c-1'), calendarDate('2026-03-05T00:00:00.000Z')));
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/c-1/days` && r.method === 'DELETE');
         expect(req.request.params.get('date')).toBe('2026-03-05T00:00:00.000Z');
         req.flush(null);
+        await expect(pending).resolves.toBeNull();
     });
 });
 
 describe('CyclesService menstrual episodes', () => {
-    it('should confirm a period start', () => {
-        service.confirmPeriodStart(entityId<'cycle-profile'>('c-1'), calendarDate('2026-03-05T00:00:00.000Z')).subscribe(cycle => {
-            expect(cycle).toEqual(MOCK_CYCLE);
-        });
+    it('should confirm a period start', async () => {
+        const pending = firstValueFrom(
+            service.confirmPeriodStart(entityId<'cycle-profile'>('c-1'), calendarDate('2026-03-05T00:00:00.000Z')),
+        );
 
         const req = httpMock.expectOne(`${BASE_URL}/c-1/period-start`);
         expect(req.request.method).toBe('PUT');
         expect(req.request.body).toEqual({ date: '2026-03-05T00:00:00.000Z' });
         req.flush(MOCK_CYCLE);
+        await expect(pending).resolves.toEqual(MOCK_CYCLE);
     });
 
-    it('should update menstrual episode dates', () => {
+    it('should update menstrual episode dates', async () => {
         const payload = {
             startDate: calendarDate('2026-03-04T00:00:00.000Z'),
             endDate: calendarDate('2026-03-08T23:59:59.999Z'),
         };
 
-        service
-            .updateMenstrualEpisode(entityId<'cycle-profile'>('c-1'), entityId<'menstrual-episode'>('episode-1'), payload)
-            .subscribe(cycle => {
-                expect(cycle).toEqual(MOCK_CYCLE);
-            });
+        const pending = firstValueFrom(
+            service.updateMenstrualEpisode(entityId<'cycle-profile'>('c-1'), entityId<'menstrual-episode'>('episode-1'), payload),
+        );
 
         const req = httpMock.expectOne(`${BASE_URL}/c-1/menstrual-episodes/episode-1`);
         expect(req.request.method).toBe('PUT');
         expect(req.request.body).toEqual(payload);
         req.flush(MOCK_CYCLE);
+        await expect(pending).resolves.toEqual(MOCK_CYCLE);
     });
 
-    it('should delete a confirmed menstrual episode', () => {
-        service.deleteMenstrualEpisode(entityId<'cycle-profile'>('c-1'), entityId<'menstrual-episode'>('episode-1')).subscribe(cycle => {
-            expect(cycle).toEqual(MOCK_CYCLE);
-        });
+    it('should delete a confirmed menstrual episode', async () => {
+        const pending = firstValueFrom(
+            service.deleteMenstrualEpisode(entityId<'cycle-profile'>('c-1'), entityId<'menstrual-episode'>('episode-1')),
+        );
 
         const req = httpMock.expectOne(`${BASE_URL}/c-1/menstrual-episodes/episode-1`);
         expect(req.request.method).toBe('DELETE');
         req.flush(MOCK_CYCLE);
+        await expect(pending).resolves.toEqual(MOCK_CYCLE);
     });
 });
 
 describe('CyclesService factor mutations', () => {
-    it('should upsert cycle factor', () => {
+    it('should upsert cycle factor', async () => {
         const payload: UpsertCycleFactorPayload = {
             factorId: entityId<'cycle-factor'>('factor-1'),
             type: CYCLE_FACTOR_TYPE_HORMONAL_CONTRACEPTION,
@@ -408,14 +391,13 @@ describe('CyclesService factor mutations', () => {
             clearNotes: false,
         };
 
-        service.upsertFactor(entityId<'cycle-profile'>('c-1'), payload).subscribe(cycle => {
-            expect(cycle).toEqual(MOCK_CYCLE);
-        });
+        const pending = firstValueFrom(service.upsertFactor(entityId<'cycle-profile'>('c-1'), payload));
 
         const req = httpMock.expectOne(`${BASE_URL}/c-1/factors`);
         expect(req.request.method).toBe('PUT');
         expect(req.request.body).toEqual(payload);
         req.flush(MOCK_CYCLE);
+        await expect(pending).resolves.toEqual(MOCK_CYCLE);
     });
 });
 

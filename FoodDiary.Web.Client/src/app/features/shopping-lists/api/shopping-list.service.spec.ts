@@ -1,7 +1,7 @@
 import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import type { Observable } from 'rxjs';
+import { firstValueFrom, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
@@ -47,43 +47,34 @@ afterEach(() => {
     httpMock.verify();
 });
 
-describe('ShoppingListService', () => {
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
-});
-
 describe('ShoppingListService reads', () => {
-    it('should get current shopping list', () => {
+    it('should get current shopping list', async () => {
         const currentList: ShoppingList = { ...MOCK_LIST, id: entityId<'shopping-list'>('1'), name: 'Current List' };
 
-        service.getCurrent().subscribe(result => {
-            expect(result).toEqual(currentList);
-        });
+        const pending = firstValueFrom(service.getCurrent());
 
         const req = httpMock.expectOne(`${BASE_URL}/current`);
         expect(req.request.method).toBe('GET');
         req.flush(currentList);
+        await expect(pending).resolves.toEqual(currentList);
     });
 
-    it('should get first page of shopping lists', () => {
-        service.getPage().subscribe(result => {
-            expect(result).toEqual(MOCK_SUMMARIES);
-        });
+    it('should get first page of shopping lists', async () => {
+        const pending = firstValueFrom(service.getPage());
 
         const req = httpMock.expectOne(`${BASE_URL}/page?page=1&limit=20&search=`);
         expect(req.request.method).toBe('GET');
         req.flush(MOCK_SUMMARIES);
+        await expect(pending).resolves.toEqual(MOCK_SUMMARIES);
     });
 
-    it('should get shopping list by id', () => {
-        service.getById(entityId<'shopping-list'>('abc-123')).subscribe(result => {
-            expect(result).toEqual(MOCK_LIST);
-        });
+    it('should get shopping list by id', async () => {
+        const pending = firstValueFrom(service.getById(entityId<'shopping-list'>('abc-123')));
 
         const req = httpMock.expectOne(`${BASE_URL}/abc-123`);
         expect(req.request.method).toBe('GET');
         req.flush(MOCK_LIST);
+        await expect(pending).resolves.toEqual(MOCK_LIST);
     });
 });
 
@@ -158,33 +149,31 @@ describe('ShoppingListService picker and overview contracts', () => {
 });
 
 describe('ShoppingListService mutations', () => {
-    it('should create shopping list', () => {
+    it('should create shopping list', async () => {
         const createData: ShoppingListCreateDto = { name: 'New List' };
         const response: ShoppingList = { ...MOCK_LIST, id: entityId<'shopping-list'>('new-1'), name: 'New List' };
 
-        service.create(createData).subscribe(result => {
-            expect(result).toEqual(response);
-        });
+        const pending = firstValueFrom(service.create(createData));
 
         const req = httpMock.expectOne(BASE_URL);
         expect(req.request.method).toBe('POST');
         expect(req.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(req.request.body).toEqual(createData);
         req.flush(response);
+        await expect(pending).resolves.toEqual(response);
     });
 
-    it('should update shopping list', () => {
+    it('should update shopping list', async () => {
         const updateData: ShoppingListUpdateDto = { expectedRevision: MOCK_LIST.revision, name: 'Updated List' };
         const response: ShoppingList = { ...MOCK_LIST, name: 'Updated List' };
 
-        service.update(entityId<'shopping-list'>('abc-123'), updateData).subscribe(result => {
-            expect(result).toEqual(response);
-        });
+        const pending = firstValueFrom(service.update(entityId<'shopping-list'>('abc-123'), updateData));
 
         const req = httpMock.expectOne(`${BASE_URL}/abc-123`);
         expect(req.request.method).toBe('PATCH');
         expect(req.request.body).toEqual(updateData);
         req.flush(response);
+        await expect(pending).resolves.toEqual(response);
     });
 
     it('should delete shopping list', () => {
@@ -239,13 +228,12 @@ describe('ShoppingListService failures', () => {
         expect(error).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ status: HttpStatusCode.Conflict }));
         httpMock.expectNone(`${BASE_URL}/${MOCK_LIST.id}`);
     });
-    it('should return null on getCurrent failure', () => {
-        service.getCurrent().subscribe(result => {
-            expect(result).toBeNull();
-        });
+    it('should return null on getCurrent failure', async () => {
+        const pending = firstValueFrom(service.getCurrent());
 
         const req = httpMock.expectOne(`${BASE_URL}/current`);
         req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).resolves.toBeNull();
     });
 
     it.each([HttpStatusCode.InternalServerError, HttpStatusCode.ServiceUnavailable])('should propagate page failure %s', status => {
@@ -259,12 +247,11 @@ describe('ShoppingListService failures', () => {
         expect(error).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ status }));
     });
 
-    it('should return null on getById failure', () => {
-        service.getById(entityId<'shopping-list'>('abc-123')).subscribe(result => {
-            expect(result).toBeNull();
-        });
+    it('should return null on getById failure', async () => {
+        const pending = firstValueFrom(service.getById(entityId<'shopping-list'>('abc-123')));
 
         const req = httpMock.expectOne(`${BASE_URL}/abc-123`);
         req.flush('Not Found', { status: 404, statusText: 'Not Found' });
+        await expect(pending).resolves.toBeNull();
     });
 });

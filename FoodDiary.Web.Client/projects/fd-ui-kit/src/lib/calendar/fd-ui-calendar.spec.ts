@@ -12,7 +12,6 @@ const APRIL_INDEX = 3;
 const CALENDAR_WEEKS_COUNT = 6;
 const CALENDAR_DAYS_COUNT = 42;
 const WEEK_DAYS_COUNT = 7;
-const BEFORE_MIN_DAY = 9;
 const MIN_DAY = 10;
 const TEST_DAY = 15;
 const MAX_DAY = 20;
@@ -44,10 +43,6 @@ describe('FdUiCalendarComponent', () => {
         component = fixture.componentInstance;
         component.displayMonth.set(MARCH_DATE);
         fixture.detectChanges();
-    });
-
-    it('should create', () => {
-        expect(component).toBeTruthy();
     });
 
     it('jumps to a birth year without changing the selected date until a day is chosen', () => {
@@ -333,13 +328,18 @@ function registerSelectionTests(): void {
             expect(modelChanged).toHaveBeenCalledBefore(dateSelected);
         });
 
-        it('should ignore date earlier than min', () => {
+        it('rejects a click after the minimum moves past a day but before its disabled state renders', () => {
+            const selected = vi.fn();
+            component.dateSelected.subscribe(selected);
+            const day = requireElement('[data-date="2025-03-09"]');
+            expect(day.matches(':disabled')).toBe(false);
             fixture.componentRef.setInput('min', new Date(TEST_YEAR, MARCH_INDEX, MIN_DAY));
+            day.click();
             fixture.detectChanges();
 
-            component['selectDate'](new Date(TEST_YEAR, MARCH_INDEX, BEFORE_MIN_DAY));
-
+            expect(requireElement('[data-date="2025-03-09"]').matches(':disabled')).toBe(true);
             expect(component.value()).toBeNull();
+            expect(selected).not.toHaveBeenCalled();
         });
 
         it('should disable dates outside configured range', () => {

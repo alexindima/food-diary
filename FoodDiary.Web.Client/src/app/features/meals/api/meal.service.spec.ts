@@ -5,7 +5,6 @@ import { firstValueFrom, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { MealHttpResponse } from '../../../shared/api/sdk/generated/model/meal-http-response';
-import { getNumberProperty } from '../../../shared/lib/unknown-value.utils';
 import {
     type MealFilters,
     type MealItemResponseDto,
@@ -82,20 +81,9 @@ afterEach(() => {
     httpMock.verify();
 });
 
-describe('MealService', () => {
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
-});
-
 describe('MealService query', () => {
-    it('should query meals with pagination and filters', () => {
-        service.query(DEFAULT_PAGE, DEFAULT_LIMIT, DEFAULT_FILTERS).subscribe(result => {
-            expect(result.page).toBe(DEFAULT_PAGE);
-            expect(result.limit).toBe(DEFAULT_LIMIT);
-            expect(result.data.length).toBe(1);
-            expect(result.data[0].id).toBe('m1');
-        });
+    it('should query meals with pagination and filters', async () => {
+        const pending = firstValueFrom(service.query(DEFAULT_PAGE, DEFAULT_LIMIT, DEFAULT_FILTERS));
 
         const req = httpMock.expectOne(r => r.url === BASE_URL && r.method === 'GET');
         expect(req.request.params.get('page')).toBe('1');
@@ -103,89 +91,78 @@ describe('MealService query', () => {
         expect(req.request.params.get('dateFrom')).toBe('2026-03-01');
         expect(req.request.params.get('dateTo')).toBe('2026-03-31');
         req.flush(MOCK_PAGE_DTO);
+        const result = await pending;
+        expect(result.page).toBe(DEFAULT_PAGE);
+        expect(result.limit).toBe(DEFAULT_LIMIT);
+        expect(result.data.length).toBe(1);
+        expect(result.data[0].id).toBe('m1');
     });
 
-    it('should map meal response to meal on query', () => {
-        service.query(DEFAULT_PAGE, DEFAULT_LIMIT, DEFAULT_FILTERS).subscribe(result => {
-            const meal = result.data[0];
-            expect(meal.totalCalories).toBe(TOTAL_CALORIES);
-            expect(meal.totalAlcohol).toBe(0);
-            expect(meal.isNutritionAutoCalculated).toBe(true);
-            expect(meal.preMealSatietyLevel).toBe(PRE_MEAL_SATIETY_LEVEL);
-            expect(meal.postMealSatietyLevel).toBe(POST_MEAL_SATIETY_LEVEL);
-            expect(meal.items).toEqual([]);
-            expect(meal.aiSessions).toEqual([]);
-        });
+    it('should map meal response to meal on query', async () => {
+        const pending = firstValueFrom(service.query(DEFAULT_PAGE, DEFAULT_LIMIT, DEFAULT_FILTERS));
 
         const req = httpMock.expectOne(r => r.url === BASE_URL && r.method === 'GET');
         req.flush(MOCK_PAGE_DTO);
+        const result = await pending;
+        const meal = result.data[0];
+        expect(meal.totalCalories).toBe(TOTAL_CALORIES);
+        expect(meal.totalAlcohol).toBe(0);
+        expect(meal.isNutritionAutoCalculated).toBe(true);
+        expect(meal.preMealSatietyLevel).toBe(PRE_MEAL_SATIETY_LEVEL);
+        expect(meal.postMealSatietyLevel).toBe(POST_MEAL_SATIETY_LEVEL);
+        expect(meal.items).toEqual([]);
+        expect(meal.aiSessions).toEqual([]);
     });
 
-    it('should rethrow query errors', () => {
-        service.query(DEFAULT_PAGE, DEFAULT_LIMIT, DEFAULT_FILTERS).subscribe({
-            next: () => {
-                expect.fail('Expected query to fail');
-            },
-            error: (error: unknown) => {
-                expect(getNumberProperty(error, 'status')).toBe(HttpStatusCode.InternalServerError);
-            },
-        });
+    it('should rethrow query errors', async () => {
+        const pending = firstValueFrom(service.query(DEFAULT_PAGE, DEFAULT_LIMIT, DEFAULT_FILTERS));
 
         const req = httpMock.expectOne(r => r.url === BASE_URL && r.method === 'GET');
         req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.InternalServerError });
     });
 });
 
 describe('MealService reads', () => {
-    it('should get meal by id', () => {
-        service.getById(entityId<'meal'>('m1')).subscribe(result => {
-            expect(result).not.toBeNull();
-            expect(result?.id).toBe('m1');
-            expect(result?.date).toBe('2026-03-28');
-            expect(result?.mealType).toBe('LUNCH');
-        });
+    it('should get meal by id', async () => {
+        const pending = firstValueFrom(service.getById(entityId<'meal'>('m1')));
 
         const req = httpMock.expectOne(`${BASE_URL}/m1`);
         expect(req.request.method).toBe('GET');
         req.flush(MOCK_MEAL_DTO);
+        const result = await pending;
+        expect(result).not.toBeNull();
+        expect(result?.id).toBe('m1');
+        expect(result?.date).toBe('2026-03-28');
+        expect(result?.mealType).toBe('LUNCH');
     });
 
-    it('should return null on getById error', () => {
-        service.getById(entityId<'meal'>('nonexistent')).subscribe(result => {
-            expect(result).toBeNull();
-        });
+    it('should return null on getById error', async () => {
+        const pending = firstValueFrom(service.getById(entityId<'meal'>('nonexistent')));
 
         const req = httpMock.expectOne(`${BASE_URL}/nonexistent`);
         req.flush('Not Found', { status: 404, statusText: 'Not Found' });
+        await expect(pending).resolves.toBeNull();
     });
 
-    it('should normalize API meal type casing', () => {
-        service.getById(entityId<'meal'>('m1')).subscribe(result => {
-            expect(result?.mealType).toBe('LUNCH');
-        });
+    it('should normalize API meal type casing', async () => {
+        const pending = firstValueFrom(service.getById(entityId<'meal'>('m1')));
 
         const req = httpMock.expectOne(`${BASE_URL}/m1`);
         req.flush({ ...MOCK_MEAL_DTO, mealType: 'Lunch' });
+        const result = await pending;
+        expect(result?.mealType).toBe('LUNCH');
     });
 });
 
 describe('MealService AI nutrition mapping', () => {
-    it('should treat legacy AI-only nutrition matching AI totals as automatic', () => {
-        service.getById(entityId<'meal'>('m1')).subscribe(result => {
-            expect(result?.isNutritionAutoCalculated).toBe(true);
-        });
-
-        const req = httpMock.expectOne(`${BASE_URL}/m1`);
-        req.flush(createAiOnlyMeal(AI_TOTAL_CALORIES));
-    });
-
-    it('should keep manual mode when AI meal nutrition differs from AI totals', () => {
-        service.getById(entityId<'meal'>('m1')).subscribe(result => {
-            expect(result?.isNutritionAutoCalculated).toBe(false);
-        });
-
-        const req = httpMock.expectOne(`${BASE_URL}/m1`);
-        req.flush(createAiOnlyMeal(MANUAL_TOTAL_CALORIES));
+    it.each([
+        { calories: AI_TOTAL_CALORIES, automatic: true },
+        { calories: MANUAL_TOTAL_CALORIES, automatic: false },
+    ])('restores automatic=$automatic for a legacy AI-only meal with $calories saved calories', async ({ calories, automatic }) => {
+        const pending = firstValueFrom(service.getById(entityId<'meal'>('m1')));
+        httpMock.expectOne({ method: 'GET', url: `${BASE_URL}/m1` }).flush(createAiOnlyMeal(calories));
+        await expect(pending).resolves.toMatchObject({ isNutritionAutoCalculated: automatic });
     });
 
     it('recognizes matching nutrition across multiple saved sessions even when the first session found no items', async () => {
@@ -318,13 +295,10 @@ describe('MealService legacy recognition and nutrition fields', () => {
 });
 
 describe('MealService create', () => {
-    it('should create meal', () => {
+    it('should create meal', async () => {
         const createData = createMealManageDto('2026-03-28');
 
-        service.create(createData).subscribe(result => {
-            expect(result).not.toBeNull();
-            expect(result.id).toBe('m1');
-        });
+        const pending = firstValueFrom(service.create(createData));
 
         const req = httpMock.expectOne(BASE_URL);
         expect(req.request.method).toBe('POST');
@@ -336,6 +310,9 @@ describe('MealService create', () => {
             postMealSatietyLevel: 0,
         });
         req.flush(MOCK_MEAL_DTO);
+        const result = await pending;
+        expect(result).not.toBeNull();
+        expect(result.id).toBe('m1');
     });
 
     it('preserves the action key supplied by the meal editor across subscriptions', () => {
@@ -349,20 +326,14 @@ describe('MealService create', () => {
         }
     });
 
-    it('should rethrow create errors', () => {
+    it('should rethrow create errors', async () => {
         const createData = createMealManageDto();
 
-        service.create(createData).subscribe({
-            next: () => {
-                expect.fail('Expected create to fail');
-            },
-            error: (error: unknown) => {
-                expect(getNumberProperty(error, 'status')).toBe(HttpStatusCode.InternalServerError);
-            },
-        });
+        const pending = firstValueFrom(service.create(createData));
 
         const req = httpMock.expectOne(BASE_URL);
         req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.InternalServerError });
     });
 });
 
@@ -391,7 +362,7 @@ describe('MealService saved recognition metadata', () => {
 });
 
 describe('MealService update', () => {
-    it('should update meal via PATCH', () => {
+    it('should update meal via PATCH', async () => {
         const updateData: MealManageDto = {
             date: new Date('2026-03-28'),
             comment: 'Updated',
@@ -399,10 +370,7 @@ describe('MealService update', () => {
             isNutritionAutoCalculated: true,
         };
 
-        service.update(entityId<'meal'>('m1'), updateData).subscribe(result => {
-            expect(result).not.toBeNull();
-            expect(result.id).toBe('m1');
-        });
+        const pending = firstValueFrom(service.update(entityId<'meal'>('m1'), updateData));
 
         const req = httpMock.expectOne(`${BASE_URL}/m1`);
         expect(req.request.method).toBe('PATCH');
@@ -413,9 +381,12 @@ describe('MealService update', () => {
             postMealSatietyLevel: 0,
         });
         req.flush(MOCK_MEAL_DTO);
+        const result = await pending;
+        expect(result).not.toBeNull();
+        expect(result.id).toBe('m1');
     });
 
-    it('should rethrow update errors', () => {
+    it('should rethrow update errors', async () => {
         const updateData: MealManageDto = {
             date: new Date(),
             comment: 'fail',
@@ -423,17 +394,11 @@ describe('MealService update', () => {
             isNutritionAutoCalculated: true,
         };
 
-        service.update(entityId<'meal'>('m1'), updateData).subscribe({
-            next: () => {
-                expect.fail('Expected update to fail');
-            },
-            error: (error: unknown) => {
-                expect(getNumberProperty(error, 'status')).toBe(HttpStatusCode.InternalServerError);
-            },
-        });
+        const pending = firstValueFrom(service.update(entityId<'meal'>('m1'), updateData));
 
         const req = httpMock.expectOne(`${BASE_URL}/m1`);
         req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.InternalServerError });
     });
 });
 
@@ -446,18 +411,12 @@ describe('MealService delete', () => {
         req.flush(null);
     });
 
-    it('should rethrow delete errors', () => {
-        service.deleteById(entityId<'meal'>('m1')).subscribe({
-            next: () => {
-                expect.fail('Expected delete to fail');
-            },
-            error: (error: unknown) => {
-                expect(getNumberProperty(error, 'status')).toBe(HttpStatusCode.InternalServerError);
-            },
-        });
+    it('should rethrow delete errors', async () => {
+        const pending = firstValueFrom(service.deleteById(entityId<'meal'>('m1')));
 
         const req = httpMock.expectOne(`${BASE_URL}/m1`);
         req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.InternalServerError });
     });
 });
 
@@ -513,14 +472,11 @@ function createAiOnlyMeal(totalCalories: number): MealResponseDto & Required<Pic
 }
 
 describe('MealService daily overview', () => {
-    it('sends local timezone and favorites options and preserves server day totals', () => {
+    it('sends local timezone and favorites options and preserves server day totals', async () => {
         const summaries = [{ date: '2026-03-28', totalCalories: 2500, mealCount: 8 }];
-        service
-            .queryOverview(1, DEFAULT_LIMIT, { ...DEFAULT_FILTERS, dateToExclusive: true }, { limit: 3, include: false })
-            .subscribe(result => {
-                expect(result.daySummaries).toEqual(summaries);
-                expect(result.allMeals.data[0].id).toBe('m1');
-            });
+        const pending = firstValueFrom(
+            service.queryOverview(1, DEFAULT_LIMIT, { ...DEFAULT_FILTERS, dateToExclusive: true }, { limit: 3, include: false }),
+        );
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/overview`);
         expect(req.request.params.get('timeZoneId')).toBe(new Intl.DateTimeFormat().resolvedOptions().timeZone);
         expect(req.request.params.get('timeZoneOffsetMinutes')).toBe(String(-new Date().getTimezoneOffset()));
@@ -528,36 +484,39 @@ describe('MealService daily overview', () => {
         expect(req.request.params.get('dateToExclusive')).toBe('true');
         expect(req.request.params.get('favoriteLimit')).toBe('3');
         req.flush({ allMeals: MOCK_PAGE_DTO, favoriteItems: [], favoriteTotalCount: 0, daySummaries: summaries });
+        const result = await pending;
+        expect(result.daySummaries).toEqual(summaries);
+        expect(result.allMeals.data[0].id).toBe('m1');
     });
-    it('requests favorites by default and tolerates older responses without totals', () => {
-        service.queryOverview(1, DEFAULT_LIMIT, {}).subscribe(result => {
-            expect(result.daySummaries).toEqual([]);
-        });
+    it('requests favorites by default and tolerates older responses without totals', async () => {
+        const pending = firstValueFrom(service.queryOverview(1, DEFAULT_LIMIT, {}));
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/overview`);
         expect(req.request.params.get('includeFavorites')).toBe('true');
         req.flush({ allMeals: MOCK_PAGE_DTO, favoriteItems: [], favoriteTotalCount: 0 });
+        const result = await pending;
+        expect(result.daySummaries).toEqual([]);
     });
 });
 
 describe('MealService real item snapshots', () => {
-    it.each(['g', 'G', 'ml', 'ML', 'pcs', 'PCS', '', 'unknown', null, undefined])('normalizes product unit %s', unit => {
+    it.each(['g', 'G', 'ml', 'ML', 'pcs', 'PCS', '', 'unknown', null, undefined])('normalizes product unit %s', async unit => {
         const item: MealItemResponseDto = { id: 'i', mealId: 'm1', amount: 2, productId: 'p', productBaseUnit: unit };
-        service.getById(entityId<'meal'>('m1')).subscribe(meal => {
-            expect(meal?.items[0].sourceType).toBe(MealSourceType.Product);
-            expect(meal?.items[0].product).toMatchObject({
-                id: 'p',
-                baseUnit: ['ml', 'ML'].includes(unit ?? '') ? 'ML' : ['pcs', 'PCS'].includes(unit ?? '') ? 'PCS' : 'G',
-                baseAmount: 1,
-                caloriesPerBase: 0,
-            });
-            expect(meal?.items[0].recipe).toBeNull();
-        });
+        const pending = firstValueFrom(service.getById(entityId<'meal'>('m1')));
         httpMock.expectOne(`${BASE_URL}/m1`).flush({ ...MOCK_MEAL_DTO, items: [item] });
+        const meal = await pending;
+        expect(meal?.items[0].sourceType).toBe(MealSourceType.Product);
+        expect(meal?.items[0].product).toMatchObject({
+            id: 'p',
+            baseUnit: ['ml', 'ML'].includes(unit ?? '') ? 'ML' : ['pcs', 'PCS'].includes(unit ?? '') ? 'PCS' : 'G',
+            baseAmount: 1,
+            caloriesPerBase: 0,
+        });
+        expect(meal?.items[0].recipe).toBeNull();
     });
 });
 
 describe('MealService populated snapshots', () => {
-    it('preserves product and recipe snapshot nutrition, images and AI provenance', () => {
+    it('preserves product and recipe snapshot nutrition, images and AI provenance', async () => {
         const product: MealItemResponseDto = {
             id: 'p-item',
             mealId: 'm1',
@@ -591,41 +550,41 @@ describe('MealService populated snapshots', () => {
             recipeTotalFiber: 8,
             recipeTotalAlcohol: 0,
         };
-        service.getById(entityId<'meal'>('m1')).subscribe(meal => {
-            expect(meal?.items[0]).toMatchObject({
-                amount: 2,
-                sourceAiItemId: 'ai-item',
-                origin: 'Ai',
-                product: {
-                    name: 'Milk',
-                    imageUrl: '/milk',
-                    baseAmount: 100,
-                    caloriesPerBase: 50,
-                    proteinsPerBase: 3,
-                    fatsPerBase: 2,
-                    carbsPerBase: 4,
-                    fiberPerBase: 1,
-                    alcoholPerBase: 0,
-                },
-            });
-            expect(meal?.items[1]).toMatchObject({
-                sourceType: MealSourceType.Recipe,
-                product: null,
-                recipe: {
-                    id: 'r',
-                    name: 'Soup',
-                    imageUrl: '/soup',
-                    servings: 2,
-                    totalCalories: 400,
-                    totalProteins: 20,
-                    totalFats: 10,
-                    totalCarbs: 30,
-                    totalFiber: 8,
-                    totalAlcohol: 0,
-                },
-            });
-        });
+        const pending = firstValueFrom(service.getById(entityId<'meal'>('m1')));
         httpMock.expectOne(`${BASE_URL}/m1`).flush({ ...MOCK_MEAL_DTO, items: [product, recipe] });
+        const meal = await pending;
+        expect(meal?.items[0]).toMatchObject({
+            amount: 2,
+            sourceAiItemId: 'ai-item',
+            origin: 'Ai',
+            product: {
+                name: 'Milk',
+                imageUrl: '/milk',
+                baseAmount: 100,
+                caloriesPerBase: 50,
+                proteinsPerBase: 3,
+                fatsPerBase: 2,
+                carbsPerBase: 4,
+                fiberPerBase: 1,
+                alcoholPerBase: 0,
+            },
+        });
+        expect(meal?.items[1]).toMatchObject({
+            sourceType: MealSourceType.Recipe,
+            product: null,
+            recipe: {
+                id: 'r',
+                name: 'Soup',
+                imageUrl: '/soup',
+                servings: 2,
+                totalCalories: 400,
+                totalProteins: 20,
+                totalFats: 10,
+                totalCarbs: 30,
+                totalFiber: 8,
+                totalAlcohol: 0,
+            },
+        });
     });
 });
 
@@ -667,22 +626,8 @@ it('keeps both historical item snapshots and uses product quantity when reading 
 });
 
 describe('MealService missing snapshot fields', () => {
-    it('defaults optional recipe snapshot fields and keeps absent sources null', () => {
-        service.getById(entityId<'meal'>('m1')).subscribe(meal => {
-            expect(meal?.items[0].recipe).toMatchObject({
-                id: 'r',
-                name: '',
-                imageUrl: null,
-                servings: 1,
-                totalCalories: 0,
-                totalProteins: 0,
-                totalFats: 0,
-                totalCarbs: 0,
-                totalFiber: 0,
-                totalAlcohol: 0,
-            });
-            expect(meal?.items[1]).toMatchObject({ product: null, recipe: null, sourceAiItemId: null, origin: null });
-        });
+    it('defaults optional recipe snapshot fields and keeps absent sources null', async () => {
+        const pending = firstValueFrom(service.getById(entityId<'meal'>('m1')));
         httpMock.expectOne(`${BASE_URL}/m1`).flush({
             ...MOCK_MEAL_DTO,
             items: [
@@ -690,39 +635,45 @@ describe('MealService missing snapshot fields', () => {
                 { id: 'missing', mealId: 'm1', amount: 1, productId: '', recipeId: '' },
             ],
         });
+        const meal = await pending;
+        expect(meal?.items[0].recipe).toMatchObject({
+            id: 'r',
+            name: '',
+            imageUrl: null,
+            servings: 1,
+            totalCalories: 0,
+            totalProteins: 0,
+            totalFats: 0,
+            totalCarbs: 0,
+            totalFiber: 0,
+            totalAlcohol: 0,
+        });
+        expect(meal?.items[1]).toMatchObject({ product: null, recipe: null, sourceAiItemId: null, origin: null });
     });
 });
 
 describe('MealService repeat and overview transport', () => {
-    it.each(['Dinner', undefined])('repeats at the supplied instant with type %s and maps the result', type => {
+    it.each(['Dinner', undefined])('repeats at the supplied instant with type %s and maps the result', async type => {
         const date = '2026-01-01T21:00:00.000Z';
-        service.repeat(entityId<'meal'>('original'), utcInstant(date), type).subscribe(meal => {
-            expect(meal.id).toBe('m1');
-        });
+        const pending = firstValueFrom(service.repeat(entityId<'meal'>('original'), utcInstant(date), type));
         const request = httpMock.expectOne(`${BASE_URL}/original/repeat`);
         expect(request.request.method).toBe('POST');
         expect(request.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(request.request.body).toEqual({ targetDate: date, mealType: type });
         request.flush(MOCK_MEAL_DTO);
+        const meal = await pending;
+        expect(meal.id).toBe('m1');
     });
-    it.each(['repeat', 'overview'] as const)('propagates %s failures', operation => {
+    it.each(['repeat', 'overview'] as const)('propagates %s failures', async operation => {
         const request: Observable<unknown> =
             operation === 'repeat'
                 ? service.repeat(entityId<'meal'>('m1'), utcInstant('2026-01-01T00:00:00Z'))
                 : service.queryOverview(1, DEFAULT_LIMIT, {});
-        let failed = false;
-        request.subscribe({
-            next: () => {
-                throw new Error('must not succeed');
-            },
-            error: () => {
-                failed = true;
-            },
-        });
+        const pending = firstValueFrom(request);
         httpMock
             .expectOne(req => req.url.endsWith(operation === 'repeat' ? '/m1/repeat' : '/overview'))
             .flush({}, { status: 500, statusText: 'failure' });
-        expect(failed).toBe(true);
+        await expect(pending).rejects.toMatchObject({ status: 500 });
     });
     it('sends zero and false filters without dropping them', () => {
         service

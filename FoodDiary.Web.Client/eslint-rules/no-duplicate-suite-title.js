@@ -1,13 +1,5 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type -- This JavaScript rule uses the parser's inferred AST node shapes. */
-function bindingOf(sourceCode, identifier) {
-    for (let scope = sourceCode.getScope(identifier); scope; scope = scope.upper) {
-        const variable = scope.set.get(identifier.name);
-        if (variable) {
-            return variable.defs[0];
-        }
-    }
-    return;
-}
+import { bindingOf } from './identifier-binding.js';
 
 function isVitestSuite(sourceCode, callee) {
     const binding = bindingOf(sourceCode, callee);

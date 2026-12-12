@@ -82,14 +82,10 @@ describe('AiFoodService', () => {
             nutrition: { basis: 'serving', calories: 505, proteins: 36, fats: 37, carbs: 5, fiber: 1, alcohol: null },
         });
     });
-
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
 });
 
 describe('AiFoodService analysis', () => {
-    it('should delegate photo recognition to durable jobs', () => {
+    it('should delegate photo recognition to durable jobs', async () => {
         const request: FoodVisionRequest = {
             imageAssetId: entityId<'image-asset'>('asset-123'),
             description: 'A bowl of salad',
@@ -104,55 +100,54 @@ describe('AiFoodService analysis', () => {
 
         const recognition = TestBed.inject(FoodRecognitionService);
         const recognitionStart = vi.spyOn(recognition, 'start').mockReturnValue(of(response));
-        service.analyzeFoodImage(request).subscribe(result => {
-            expect(result.items.length).toBe(VISION_ITEM_COUNT);
-            expect(result.items[0].nameEn).toBe('Lettuce');
-            expect(result.notes).toBe(`Detected ${VISION_ITEM_COUNT} items`);
-        });
+        const result = await firstValueFrom(service.analyzeFoodImage(request));
+        expect(result.items.length).toBe(VISION_ITEM_COUNT);
+        expect(result.items[0].nameEn).toBe('Lettuce');
+        expect(result.notes).toBe(`Detected ${VISION_ITEM_COUNT} items`);
 
         expect(recognitionStart).toHaveBeenCalledWith(request);
     });
 
-    it('should calculate nutrition (POST /api/v1/ai/food/nutrition)', () => {
+    it('should calculate nutrition (POST /api/v1/ai/food/nutrition)', async () => {
         const request: FoodNutritionRequest = {
             items: [{ nameEn: 'Chicken breast', amount: CHICKEN_AMOUNT_GRAMS, unit: 'g', confidence: 0.95 }],
         };
         const response = createNutritionResponse();
 
-        service.calculateNutrition(request).subscribe(result => {
-            expect(result.calories).toBe(CHICKEN_CALORIES);
-            expect(result.protein).toBe(CHICKEN_PROTEIN);
-            expect(result.items.length).toBe(1);
-        });
+        const pending = firstValueFrom(service.calculateNutrition(request));
 
         const req = httpMock.expectOne(`${BASE_URL}/food/nutrition`);
         expect(req.request.method).toBe('POST');
         expect(req.request.body).toEqual(request);
         expect(req.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/u);
         req.flush(response);
+        const result = await pending;
+        expect(result.calories).toBe(CHICKEN_CALORIES);
+        expect(result.protein).toBe(CHICKEN_PROTEIN);
+        expect(result.items.length).toBe(1);
     });
 
-    it('should parse food text with an idempotency key (POST /api/v1/ai/food/text)', () => {
+    it('should parse food text with an idempotency key (POST /api/v1/ai/food/text)', async () => {
         const request: FoodTextRequest = { text: 'apple 100g' };
         const response = {
             items: [{ nameEn: 'Apple', amount: 100, unit: 'g', confidence: 0.95 }],
             notes: null,
         };
 
-        service.parseFoodText(request).subscribe(result => {
-            expect(result.items[0].nameEn).toBe('Apple');
-        });
+        const pending = firstValueFrom(service.parseFoodText(request));
 
         const req = httpMock.expectOne(`${BASE_URL}/food/text`);
         expect(req.request.method).toBe('POST');
         expect(req.request.body).toEqual(request);
         expect(req.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/u);
         req.flush(response);
+        const result = await pending;
+        expect(result.items[0].nameEn).toBe('Apple');
     });
 });
 
 describe('AiFoodService usage', () => {
-    it('should get usage summary (GET /api/v1/ai/usage/me)', () => {
+    it('should get usage summary (GET /api/v1/ai/usage/me)', async () => {
         const response = {
             inputLimit: INPUT_LIMIT,
             outputLimit: OUTPUT_LIMIT,
@@ -161,24 +156,23 @@ describe('AiFoodService usage', () => {
             resetAtUtc: '2026-04-01T00:00:00Z',
         };
 
-        service.getUsageSummary().subscribe(result => {
-            expect(result?.inputLimit).toBe(INPUT_LIMIT);
-            expect(result?.inputUsed).toBe(INPUT_USED);
-            expect(result?.resetAtUtc).toBe('2026-04-01T00:00:00Z');
-        });
+        const pending = firstValueFrom(service.getUsageSummary());
 
         const req = httpMock.expectOne(`${BASE_URL}/usage/me`);
         expect(req.request.method).toBe('GET');
         req.flush(response);
+        const result = await pending;
+        expect(result?.inputLimit).toBe(INPUT_LIMIT);
+        expect(result?.inputUsed).toBe(INPUT_USED);
+        expect(result?.resetAtUtc).toBe('2026-04-01T00:00:00Z');
     });
 
-    it('should return null when getUsageSummary fails', () => {
-        service.getUsageSummary().subscribe(result => {
-            expect(result).toBeNull();
-        });
+    it('should return null when getUsageSummary fails', async () => {
+        const pending = firstValueFrom(service.getUsageSummary());
 
         const req = httpMock.expectOne(`${BASE_URL}/usage/me`);
         req.flush('Server error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).resolves.toBeNull();
     });
 });
 

@@ -26,11 +26,11 @@ afterEach(() => {
 });
 
 describe('LessonService', () => {
-    it('loads lessons with locale and optional category', () => {
+    it('loads lessons with locale and optional category', async () => {
         const page = createPage();
 
-        service
-            .getAll({
+        const pending = firstValueFrom(
+            service.getAll({
                 locale: 'en',
                 category: ' NutritionBasics ',
                 difficulty: 'Beginner',
@@ -38,67 +38,57 @@ describe('LessonService', () => {
                 sort: 'shortest',
                 page: 2,
                 pageSize: 20,
-            })
-            .subscribe(result => {
-                expect(result).toEqual(page);
-            });
+            }),
+        );
 
         const request = httpMock.expectOne(
             `${environment.apiUrls.lessons}?locale=en&category=nutritionbasics&difficulty=beginner&search=protein&sort=shortest&page=2&limit=20`,
         );
         expect(request.request.method).toBe('GET');
         request.flush(page);
+        await expect(pending).resolves.toEqual(page);
     });
 
-    it('propagates load failures instead of inventing an empty catalogue', () => {
-        let failed = false;
-        service.getAll({ locale: 'en', sort: 'recommended', page: 1, pageSize: 20 }).subscribe({
-            next: () => expect.fail('Failed loading must not return an empty catalogue'),
-            error: (error: unknown) => {
-                failed = true;
-                expect(error).toBeDefined();
-            },
-        });
+    it('propagates load failures instead of inventing an empty catalogue', async () => {
+        const pending = firstValueFrom(service.getAll({ locale: 'en', sort: 'recommended', page: 1, pageSize: 20 }));
 
         const request = httpMock.expectOne(`${environment.apiUrls.lessons}?locale=en&sort=recommended&page=1&limit=20`);
         request.flush('Server error', { status: 500, statusText: 'Internal Server Error' });
-        expect(failed).toBe(true);
+        await expect(pending).rejects.toMatchObject({ status: 500 });
     });
 
-    it('adapts the legacy array response during a rolling deployment', () => {
+    it('adapts the legacy array response during a rolling deployment', async () => {
         const lessons = Array.from({ length: LEGACY_LESSON_COUNT }, (_, index) => ({ ...createSummary(), id: `lesson-${index + 1}` }));
 
-        service.getAll({ locale: 'en', sort: 'recommended', page: 2, pageSize: 20 }).subscribe(result => {
-            expect(result.items.map(lesson => lesson.id)).toEqual(['lesson-21']);
-            expect(result.totalCount).toBe(LEGACY_LESSON_COUNT);
-            expect(result.totalPages).toBe(2);
-        });
+        const pending = firstValueFrom(service.getAll({ locale: 'en', sort: 'recommended', page: 2, pageSize: 20 }));
 
         const request = httpMock.expectOne(`${environment.apiUrls.lessons}?locale=en&sort=recommended&page=2&limit=20`);
         request.flush(lessons);
+        const result = await pending;
+        expect(result.items.map(lesson => lesson.id)).toEqual(['lesson-21']);
+        expect(result.totalCount).toBe(LEGACY_LESSON_COUNT);
+        expect(result.totalPages).toBe(2);
     });
 
-    it('loads lesson detail by id', () => {
+    it('loads lesson detail by id', async () => {
         const lesson = createDetail();
 
-        service.getById(entityId<'lesson'>('lesson-1')).subscribe(result => {
-            expect(result).toEqual(lesson);
-        });
+        const pending = firstValueFrom(service.getById(entityId<'lesson'>('lesson-1')));
 
         const request = httpMock.expectOne(`${environment.apiUrls.lessons}/lesson-1`);
         expect(request.request.method).toBe('GET');
         request.flush(lesson);
+        await expect(pending).resolves.toEqual(lesson);
     });
 
-    it('marks lesson as read', () => {
-        service.markRead(entityId<'lesson'>('lesson-1')).subscribe(result => {
-            expect(result).toBeNull();
-        });
+    it('marks lesson as read', async () => {
+        const pending = firstValueFrom(service.markRead(entityId<'lesson'>('lesson-1')));
 
         const request = httpMock.expectOne(`${environment.apiUrls.lessons}/lesson-1/read`);
         expect(request.request.method).toBe('POST');
         expect(request.request.body).toBeNull();
         request.flush(null);
+        await expect(pending).resolves.toBeNull();
     });
 });
 

@@ -57,11 +57,6 @@ function createComponent(data: ProductListFiltersDialogData = defaultData): Comp
 }
 
 describe('ProductListFiltersDialogComponent', () => {
-    it('should create', () => {
-        createComponent();
-        expect(component).toBeTruthy();
-    });
-
     it('should initialize with provided filter data', () => {
         createComponent({ ...defaultData, onlyMine: true, productTypes: [ProductType.Dairy] });
 

@@ -46,11 +46,8 @@ afterEach(() => {
 });
 
 describe('Premium cancellation adapter', () => {
-    it('cancels without sending any survey data in the cancellation request', () => {
-        service.cancelSubscription().subscribe(value => {
-            expect(value.cancellationId).toBe('owned-cancellation');
-            expect(value.overview.cancelAtPeriodEnd).toBe(true);
-        });
+    it('cancels without sending any survey data in the cancellation request', async () => {
+        const pending = firstValueFrom(service.cancelSubscription());
         const request = httpMock.expectOne(`${baseUrl}/cancel`);
         expect(request.request.method).toBe('POST');
         expect(request.request.body).toBeNull();
@@ -64,6 +61,9 @@ describe('Premium cancellation adapter', () => {
                 cancellationAvailable: false,
             },
         });
+        const value = await pending;
+        expect(value.cancellationId).toBe('owned-cancellation');
+        expect(value.overview.cancelAtPeriodEnd).toBe(true);
     });
 
     it('saves optional feedback through its separate endpoint', () => {

@@ -45,14 +45,13 @@ afterEach(() => {
 });
 
 describe('WearableService connections', () => {
-    it('gets connections', () => {
-        service.getConnections().subscribe(connections => {
-            expect(connections).toEqual([CONNECTION]);
-        });
+    it('gets connections', async () => {
+        const pending = firstValueFrom(service.getConnections());
 
         const req = httpMock.expectOne(`${BASE_URL}/connections`);
         expect(req.request.method).toBe('GET');
         req.flush([CONNECTION]);
+        await expect(pending).resolves.toEqual([CONNECTION]);
     });
 
     it('propagates connection load failures to the caller', async () => {
@@ -62,27 +61,25 @@ describe('WearableService connections', () => {
         await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.InternalServerError });
     });
 
-    it('gets auth url with state query param', () => {
-        service.getAuthUrl('Fitbit', 'state-1').subscribe(result => {
-            expect(result).toEqual({ authorizationUrl: 'https://example.com/oauth' });
-        });
+    it('gets auth url with state query param', async () => {
+        const pending = firstValueFrom(service.getAuthUrl('Fitbit', 'state-1'));
 
         const req = httpMock.expectOne(request => request.url === `${BASE_URL}/Fitbit/auth-url`);
         expect(req.request.method).toBe('GET');
         expect(req.request.params.get('state')).toBe('state-1');
         req.flush({ authorizationUrl: 'https://example.com/oauth' });
+        await expect(pending).resolves.toEqual({ authorizationUrl: 'https://example.com/oauth' });
     });
 
-    it('connects and disconnects provider', () => {
-        service.connect('Fitbit', 'code-1', 'state-1').subscribe(connection => {
-            expect(connection).toEqual(CONNECTION);
-        });
+    it('connects and disconnects provider', async () => {
+        const pending = firstValueFrom(service.connect('Fitbit', 'code-1', 'state-1'));
 
         const connectReq = httpMock.expectOne(`${BASE_URL}/Fitbit/connect`);
         expect(connectReq.request.method).toBe('POST');
         expect(connectReq.request.body).toEqual({ code: 'code-1', state: 'state-1' });
         expect(connectReq.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/u);
         connectReq.flush(CONNECTION);
+        await expect(pending).resolves.toEqual(CONNECTION);
 
         service.disconnect('Fitbit').subscribe();
 
@@ -93,43 +90,40 @@ describe('WearableService connections', () => {
 });
 
 describe('WearableService daily summary', () => {
-    it('syncs provider data for date', () => {
-        service.sync('Fitbit', '2026-05-15').subscribe(summary => {
-            expect(summary).toEqual(SUMMARY);
-        });
+    it('syncs provider data for date', async () => {
+        const pending = firstValueFrom(service.sync('Fitbit', '2026-05-15'));
 
         const req = httpMock.expectOne(request => request.url === `${BASE_URL}/Fitbit/sync`);
         expect(req.request.method).toBe('POST');
         expect(req.request.params.get('date')).toBe('2026-05-15');
         expect(req.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/u);
         req.flush(SUMMARY);
+        await expect(pending).resolves.toEqual(SUMMARY);
     });
 
-    it('gets daily summary with date query param', () => {
-        service.getDailySummary('2026-05-15').subscribe(summary => {
-            expect(summary).toEqual(SUMMARY);
-        });
+    it('gets daily summary with date query param', async () => {
+        const pending = firstValueFrom(service.getDailySummary('2026-05-15'));
 
         const req = httpMock.expectOne(request => request.url === `${BASE_URL}/daily-summary`);
         expect(req.request.method).toBe('GET');
         expect(req.request.params.get('date')).toBe('2026-05-15');
         req.flush(SUMMARY);
+        await expect(pending).resolves.toEqual(SUMMARY);
     });
 
-    it('returns empty daily summary on error', () => {
-        service.getDailySummary('2026-05-15').subscribe(summary => {
-            expect(summary).toEqual({
-                date: '2026-05-15',
-                steps: null,
-                heartRate: null,
-                caloriesBurned: null,
-                activeMinutes: null,
-                sleepMinutes: null,
-            });
-        });
+    it('returns empty daily summary on error', async () => {
+        const pending = firstValueFrom(service.getDailySummary('2026-05-15'));
 
         const req = httpMock.expectOne(request => request.url === `${BASE_URL}/daily-summary`);
         req.flush('Server error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).resolves.toEqual({
+            date: '2026-05-15',
+            steps: null,
+            heartRate: null,
+            caloriesBurned: null,
+            activeMinutes: null,
+            sleepMinutes: null,
+        });
     });
 });
 

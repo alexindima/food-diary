@@ -1,23 +1,11 @@
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
+import { renderChildRouteAsync } from '../../../../../testing/container-route';
 import { MealContainerComponent } from './meal-container';
 
 describe('MealContainerComponent', () => {
-    let component: MealContainerComponent;
-    let fixture: ComponentFixture<MealContainerComponent>;
-
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [MealContainerComponent],
-        }).compileComponents();
-
-        fixture = TestBed.createComponent(MealContainerComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-    });
-
-    it('should create', () => {
-        expect(component).toBeTruthy();
+    it('renders the active child page inside the meal outlet', async () => {
+        const host = await renderChildRouteAsync(MealContainerComponent, 'meals');
+        expect(host?.querySelector('h1')?.textContent).toBe('Nested page');
     });
 });

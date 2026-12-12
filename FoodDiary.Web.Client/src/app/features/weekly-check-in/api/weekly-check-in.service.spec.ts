@@ -1,6 +1,7 @@
 import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
@@ -70,10 +71,8 @@ afterEach(() => {
 });
 
 describe('WeeklyCheckInService', () => {
-    it('gets weekly check-in data', () => {
-        service.getData(calendarDate('2026-08-10')).subscribe(data => {
-            expect(data).toEqual(MOCK_DATA);
-        });
+    it('gets weekly check-in data', async () => {
+        const pending = firstValueFrom(service.getData(calendarDate('2026-08-10')));
 
         const req = httpMock.expectOne(
             request =>
@@ -83,6 +82,7 @@ describe('WeeklyCheckInService', () => {
         );
         expect(req.request.method).toBe('GET');
         req.flush(MOCK_DATA);
+        await expect(pending).resolves.toEqual(MOCK_DATA);
     });
 
     it('propagates load failure instead of inventing an empty report and supports retry', () => {

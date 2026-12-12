@@ -16,6 +16,7 @@ import { AUTH_PASSWORD_RESET_COOLDOWN_SECONDS } from '../../../../config/runtime
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { TelegramAuthFacade } from '../../lib/telegram-auth.facade';
 import { AuthComponent } from './auth';
 import {
     AuthFlowFacade,
@@ -61,7 +62,6 @@ type AuthFixtureOptions = { authenticated?: Signal<boolean>; location?: Pick<Loc
 
 function createComponent(
     mode: 'login' | 'register' = 'login',
-    renderTemplate = false,
     inputs: Record<string, unknown> = {},
     { authenticated = signal(false), location }: AuthFixtureOptions = {},
 ): AuthComponentTestContext {
@@ -109,10 +109,15 @@ function createComponent(
             { provide: AUTH_PASSWORD_RESET_COOLDOWN_SECONDS, useValue: 2 },
         ],
     });
+    TestBed.overrideProvider(TelegramAuthFacade, {
+        useValue: {
+            configuration: signal({ loginEnabled: true, registrationEnabled: true, oidcEnabled: true }),
+            loadConfigurationAsync: vi.fn().mockResolvedValue(undefined),
+        },
+    });
     const locationProviders = location === undefined ? [] : [{ provide: DOCUMENT, useValue: { location } }];
     TestBed.overrideComponent(AuthComponent, {
         set: {
-            ...(renderTemplate ? {} : { template: '' }),
             providers: [{ provide: AuthGoogleManager, useValue: googleManagerSpy }, ...locationProviders],
         },
     });
@@ -153,8 +158,12 @@ function loginInput(element: HTMLElement, type: 'email' | 'password'): HTMLInput
 
 describe('AuthComponent tabs', () => {
     it('preserves Mini App launch data when opening Telegram authentication', () => {
-        const { component, routerSpy, dialogRefSpy } = createComponent();
-        component['openTelegram']();
+        const { fixture, routerSpy, dialogRefSpy } = createComponent();
+        const telegram = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('fd-telegram-entry-button button');
+        if (telegram === null) {
+            throw new Error('Expected the Telegram sign-in button.');
+        }
+        telegram.click();
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/auth/telegram'], { preserveFragment: true });
         expect(dialogRefSpy.close).toHaveBeenCalledOnce();
     });
@@ -181,7 +190,7 @@ describe('AuthComponent rendered login', () => {
         ['rateLimited', 'FORM_ERRORS.RATE_LIMITED'],
         ['accountDeleted', 'AUTH.LOGIN.ACCOUNT_DELETED'],
     ])('keeps a fast %s response visible until credentials are edited', async (result, errorKey) => {
-        const { authFlowFacadeSpy, component, fixture } = createComponent('login', true);
+        const { authFlowFacadeSpy, component, fixture } = createComponent('login');
         const element = fixture.nativeElement as HTMLElement;
         component['loginModel'].set({ email: 'user@example.com', password: 'password123', rememberMe: false });
         fixture.detectChanges();
@@ -192,7 +201,14 @@ describe('AuthComponent rendered login', () => {
         fixture.detectChanges();
         await fixture.whenStable();
 
+        expect(authFlowFacadeSpy.login).toHaveBeenCalledExactlyOnceWith({
+            email: 'user@example.com',
+            password: 'password123',
+            rememberMe: false,
+        });
+        expect(element.querySelector('form')?.getAttribute('aria-busy')).toBe('false');
         expect(element.querySelector('[role="alert"]')?.textContent).toContain(errorKey);
+        expect(element.textContent.includes('AUTH.LOGIN.RESTORE')).toBe(result === 'accountDeleted');
         expect(component['showRestoreAction']()).toBe(result === 'accountDeleted');
 
         const emailInput = loginInput(element, 'email');
@@ -210,7 +226,7 @@ describe('AuthComponent rendered login', () => {
         ['rateLimited', 'FORM_ERRORS.RATE_LIMITED'],
         ['accountDeleted', 'AUTH.LOGIN.ACCOUNT_DELETED'],
     ])('keeps a fast %s error after native autofill without input events', async (result, errorKey) => {
-        const { authFlowFacadeSpy, fixture } = createComponent('login', true);
+        const { authFlowFacadeSpy, fixture } = createComponent('login');
         const element = fixture.nativeElement as HTMLElement;
         loginInput(element, 'email').value = 'autofilled@example.com';
         loginInput(element, 'password').value = 'autofilled-password123';
@@ -236,19 +252,8 @@ describe('AuthComponent rendered login', () => {
 });
 
 describe('AuthComponent login', () => {
-    it('should submit login through the configured signal form action', async () => {
-        const { authFlowFacadeSpy, component } = createComponent();
-        authFlowFacadeSpy.login.mockReturnValue(of('invalidCredentials'));
-        component['loginModel'].set({ email: 'user@example.com', password: 'password123', rememberMe: false });
-
-        await submit(component['loginForm']);
-
-        expect(authFlowFacadeSpy.login).toHaveBeenCalledOnce();
-        expect(component['globalError']()).toBe('FORM_ERRORS.INVALID_CREDENTIALS');
-    });
-
     it('blocks oversized native autofill values before the login API', async () => {
-        const { authFlowFacadeSpy, component, fixture } = createComponent('login', true);
+        const { authFlowFacadeSpy, component, fixture } = createComponent('login');
         const element = fixture.nativeElement as HTMLElement;
         loginInput(element, 'email').value = 'user@example.test';
         loginInput(element, 'password').value = 'p'.repeat(PASSWORD_CONTRACT_MAX_LENGTH + 1);
@@ -257,30 +262,6 @@ describe('AuthComponent login', () => {
 
         expect(component['loginForm'].password().getError('maxLength')).toBeDefined();
         expect(authFlowFacadeSpy.login).not.toHaveBeenCalled();
-    });
-
-    it('should show invalid credentials error and hide restore action', async () => {
-        const { authFlowFacadeSpy, component } = createComponent();
-        authFlowFacadeSpy.login.mockReturnValue(of('invalidCredentials'));
-        component['loginModel'].set({ email: 'user@example.com', password: 'password123', rememberMe: false });
-
-        await submit(component['loginForm']);
-
-        expect(component['globalError']()).toBe('FORM_ERRORS.INVALID_CREDENTIALS');
-        expect(component['showRestoreAction']()).toBe(false);
-        expect(component['isSubmitting']()).toBe(false);
-    });
-
-    it('should show restore action when login returns deleted account', async () => {
-        const { authFlowFacadeSpy, component } = createComponent();
-        authFlowFacadeSpy.login.mockReturnValue(of('accountDeleted'));
-        component['loginModel'].set({ email: 'deleted@example.com', password: 'password123', rememberMe: false });
-
-        await submit(component['loginForm']);
-
-        expect(component['globalError']()).toBe('AUTH.LOGIN.ACCOUNT_DELETED');
-        expect(component['showRestoreAction']()).toBe(true);
-        expect(component['isSubmitting']()).toBe(false);
     });
 
     it('explains a failed account restoration and keeps the form available for retry', async () => {
@@ -316,21 +297,6 @@ describe('AuthComponent login', () => {
         });
         expect(authFlowFacadeSpy.restoreAccount).toHaveBeenCalledOnce();
         expect(navigationServiceSpy.navigateToReturnUrlAsync).toHaveBeenCalledExactlyOnceWith(null);
-    });
-
-    it('should link the confirmed Google identity after password login and open profile', async () => {
-        const { authFlowFacadeSpy, component, navigationServiceSpy } = createComponent();
-        authFlowFacadeSpy.login.mockReturnValue(of('success'));
-        authFlowFacadeSpy.linkGoogle.mockReturnValue(of(true));
-        component['pendingGoogleLinkCredential'] = 'google-credential';
-        component['googleLinkRequired'].set(true);
-        component['loginModel'].set({ email: 'user@example.com', password: 'password123', rememberMe: false });
-
-        await submit(component['loginForm']);
-
-        expect(authFlowFacadeSpy.linkGoogle).toHaveBeenCalledWith('google-credential');
-        expect(navigationServiceSpy.navigateToProfileAsync).toHaveBeenCalledWith({ googleLink: 'success' });
-        expect(component['pendingGoogleLinkCredential']).toBeNull();
     });
 });
 
@@ -368,7 +334,7 @@ describe('AuthComponent Google login', () => {
 describe('AuthComponent rendered Google confirmation', () => {
     it.each(['accountMismatch', 'accountLinkRequired', 'error'])('retains a login form after Google returns %s', async result => {
         const account = entityId<'user'>('expected-account');
-        const { fixture, authFlowFacadeSpy, initializeGoogle, navigationServiceSpy } = createComponent('login', true, {
+        const { fixture, authFlowFacadeSpy, initializeGoogle, navigationServiceSpy } = createComponent('login', {
             confirmationUserId: account,
         });
         authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(of(result));
@@ -392,7 +358,7 @@ describe('AuthComponent rendered Google confirmation', () => {
         'completes a successful Google sign-in through the %s destination',
         async destination => {
             const inline = destination === 'inline';
-            const { fixture, authFlowFacadeSpy, authServiceSpy, initializeGoogle, navigationServiceSpy } = createComponent('login', true, {
+            const { fixture, authFlowFacadeSpy, authServiceSpy, initializeGoogle, navigationServiceSpy } = createComponent('login', {
                 initialReturnUrl: '/profile?tab=security',
                 inlineSignIn: inline,
             });
@@ -419,7 +385,7 @@ describe('AuthComponent rendered Google confirmation', () => {
 
 describe('AuthComponent Google results after switching tabs', () => {
     it.each(['unknown', 'accountMismatch'] as const)('keeps a late Google %s on the originating tab', async result => {
-        const { fixture, authFlowFacadeSpy, initializeGoogle } = createComponent('login', true);
+        const { fixture, authFlowFacadeSpy, initializeGoogle } = createComponent('login');
         const host = fixture.nativeElement as HTMLElement;
         const pending = new Subject<GoogleLoginResult>();
         authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(pending);
@@ -439,7 +405,7 @@ describe('AuthComponent Google results after switching tabs', () => {
     });
 
     it('keeps a reopened registration when the earlier Google request needs an account link', async () => {
-        const { fixture, authFlowFacadeSpy, initializeGoogle, routerSpy } = createComponent('register', true);
+        const { fixture, authFlowFacadeSpy, initializeGoogle, routerSpy } = createComponent('register');
         const host = fixture.nativeElement as HTMLElement;
         const pending = new Subject<GoogleLoginResult>();
         authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(pending);
@@ -463,7 +429,7 @@ describe('AuthComponent Google results after switching tabs', () => {
     });
 
     it('still continues a successful Google sign-in after changing tabs', async () => {
-        const { fixture, authFlowFacadeSpy, initializeGoogle, navigationServiceSpy } = createComponent('login', true, {
+        const { fixture, authFlowFacadeSpy, initializeGoogle, navigationServiceSpy } = createComponent('login', {
             initialReturnUrl: '/profile?tab=security',
         });
         const host = fixture.nativeElement as HTMLElement;
@@ -487,7 +453,6 @@ describe('Admin handoff after a rendered sign-in', () => {
         const authenticated = signal(false);
         const { fixture, authServiceSpy, authFlowFacadeSpy } = createComponent(
             'login',
-            true,
             { initialAdminReturnUrl: '/users?tab=active' },
             { authenticated },
         );
@@ -527,7 +492,6 @@ describe('Admin handoff results from a rendered sign-in', () => {
         const assign = vi.fn<Location['assign']>();
         const context = createComponent(
             'login',
-            true,
             { initialAdminReturnUrl: returnPath },
             {
                 location: { origin: 'https://diary.example.test', assign },
@@ -585,7 +549,6 @@ describe('Rendered navigation after sign-in with an unavailable admin destinatio
         const assign = vi.fn<Location['assign']>();
         const { fixture, authServiceSpy, authFlowFacadeSpy } = createComponent(
             'login',
-            true,
             { initialAdminReturnUrl: 'https://[' },
             { location: { origin: 'https://diary.example.test', assign } },
         );
@@ -609,7 +572,6 @@ describe('Rendered navigation after sign-in with an unavailable admin destinatio
         try {
             const { fixture, authServiceSpy, authFlowFacadeSpy, navigationServiceSpy } = createComponent(
                 'login',
-                true,
                 { initialReturnUrl: returnUrl, initialAdminReturnUrl: '/users' },
                 { location: { origin: 'https://diary.example.test', assign } },
             );
@@ -630,7 +592,7 @@ describe('Rendered navigation after sign-in with an unavailable admin destinatio
 
 describe('AuthComponent register', () => {
     it('submits the rendered registration form and shows an address conflict', async () => {
-        const { authFlowFacadeSpy, component, fixture } = createComponent('register', true);
+        const { authFlowFacadeSpy, component, fixture } = createComponent('register');
         authFlowFacadeSpy.register.mockReturnValue(of('emailExists'));
         component['registerModel'].set({
             email: 'taken@example.com',
@@ -647,7 +609,7 @@ describe('AuthComponent register', () => {
     });
 
     it('keeps the registration password field free of errors while typing before blur', () => {
-        const { fixture } = createComponent('register', true);
+        const { fixture } = createComponent('register');
         const host = fixture.nativeElement as HTMLElement;
         const password = updateRegistrationInput(host, 'password', 'abc');
         fixture.detectChanges();
@@ -657,7 +619,7 @@ describe('AuthComponent register', () => {
     });
 
     it('shows the registration password error after leaving the field', () => {
-        const { fixture } = createComponent('register', true);
+        const { fixture } = createComponent('register');
         const host = fixture.nativeElement as HTMLElement;
         const password = updateRegistrationInput(host, 'password', 'abc');
         password.focus();
@@ -701,7 +663,7 @@ describe('AuthComponent registration email feedback', () => {
     const conflict = 'FORM_ERRORS.USER_EXISTS';
 
     it('keeps the address conflict when only the password is edited', async () => {
-        const { authFlowFacadeSpy, fixture } = createComponent('register', true);
+        const { authFlowFacadeSpy, fixture } = createComponent('register');
         const host = fixture.nativeElement as HTMLElement;
         authFlowFacadeSpy.register.mockReturnValueOnce(of('emailExists')).mockReturnValue(of('success'));
 
@@ -728,7 +690,7 @@ describe('AuthComponent registration email feedback', () => {
     });
 
     it('applies a late conflict only to the address submitted with that request', async () => {
-        const { authFlowFacadeSpy, fixture } = createComponent('register', true);
+        const { authFlowFacadeSpy, fixture } = createComponent('register');
         const host = fixture.nativeElement as HTMLElement;
         const pending = new Subject<AuthRegisterResult>();
         authFlowFacadeSpy.register.mockReturnValueOnce(pending).mockReturnValue(of('success'));
@@ -742,10 +704,14 @@ describe('AuthComponent registration email feedback', () => {
 
         updateRegistrationInput(host, 'email', fresh);
         fixture.detectChanges();
+        expect(host.querySelector('form')?.getAttribute('aria-busy')).toBe('true');
         pending.next('emailExists');
         pending.complete();
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(host.querySelector('form')?.getAttribute('aria-busy')).toBe('false');
+        });
         await fixture.whenStable();
-        fixture.detectChanges();
         expect(host.textContent).not.toContain(conflict);
 
         submitAuthForm(host);
@@ -846,7 +812,7 @@ describe('AuthComponent password reset', () => {
     });
 
     it('submits the rendered password-reset form and announces that the email was sent', async () => {
-        const { authFlowFacadeSpy, component, fixture } = createComponent('login', true);
+        const { authFlowFacadeSpy, component, fixture } = createComponent('login');
         authFlowFacadeSpy.requestPasswordReset.mockReturnValue(of('success'));
         const host = fixture.nativeElement as HTMLElement;
         authButton(host, 'button[type="button"]', 'AUTH.LOGIN.FORGOT_PASSWORD').click();
@@ -864,16 +830,24 @@ describe('AuthComponent password reset', () => {
         expect(host.querySelector('[role="status"]')?.textContent).toContain('AUTH.RESET.SENT');
     });
 
-    it('should copy login email when opening password reset form', () => {
-        const { component } = createComponent();
-        component['loginModel'].update(value => ({ ...value, email: 'user@example.com' }));
+    it('retains the entered address when reset reopens before the login fields remount', () => {
+        const { component, fixture } = createComponent();
+        const host = fixture.nativeElement as HTMLElement;
+        enterAuthEmail(fixture, 'user@example.com');
+        authButton(host, 'button', 'AUTH.LOGIN.FORGOT_PASSWORD').click();
+        fixture.detectChanges();
+        expect(loginInput(host, 'email').value).toBe('user@example.com');
 
+        authButton(host, 'button', 'AUTH.RESET.BACK').click();
+        expect(host.querySelector('fd-auth-login-form')).toBeNull();
         component['onPasswordResetOpen']();
-
-        expect(component['showPasswordReset']()).toBe(true);
-        expect(component['passwordResetModel']().email).toBe('user@example.com');
+        fixture.detectChanges();
+        expect(host.querySelector('fd-auth-password-reset-form')).not.toBeNull();
+        expect(loginInput(host, 'email').value).toBe('user@example.com');
     });
+});
 
+describe('Password reset cooldown', () => {
     it('should mark reset as sent and start cooldown after successful request', async () => {
         const { authFlowFacadeSpy, component } = createComponent();
         authFlowFacadeSpy.requestPasswordReset.mockReturnValue(of('success'));
@@ -916,11 +890,14 @@ describe('AuthComponent password reset', () => {
 });
 
 describe('rendered auth form ownership', () => {
-    it('follows the password link flow from Google and reports a rejected link on the profile', async () => {
-        const { fixture, authFlowFacadeSpy, initializeGoogle, navigationServiceSpy, dialogRefSpy } = createComponent('register', true);
+    it.each([
+        { linked: false, result: 'failed' },
+        { linked: true, result: 'success' },
+    ])('reports $result on the profile after linking a Google identity through a password login', async ({ linked, result }) => {
+        const { fixture, authFlowFacadeSpy, initializeGoogle, navigationServiceSpy, dialogRefSpy } = createComponent('register');
         authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(of('accountLinkRequired'));
         authFlowFacadeSpy.login.mockReturnValueOnce(of('success'));
-        authFlowFacadeSpy.linkGoogle.mockReturnValueOnce(of(false));
+        authFlowFacadeSpy.linkGoogle.mockReturnValueOnce(of(linked));
 
         initializeGoogle.mock.calls[0][0]('google-fixture');
         await vi.waitFor(() => {
@@ -932,15 +909,16 @@ describe('rendered auth form ownership', () => {
         submitRenderedLogin(fixture);
 
         await vi.waitFor(() => {
-            expect(navigationServiceSpy.navigateToProfileAsync).toHaveBeenCalledExactlyOnceWith({ googleLink: 'failed' });
+            expect(navigationServiceSpy.navigateToProfileAsync).toHaveBeenCalledExactlyOnceWith({ googleLink: result });
         });
         expect(authFlowFacadeSpy.linkGoogle).toHaveBeenCalledExactlyOnceWith('google-fixture');
+        expect(fixture.componentInstance['pendingGoogleLinkCredential']).toBeNull();
         expect(navigationServiceSpy.navigateToReturnUrlAsync).not.toHaveBeenCalled();
         expect(dialogRefSpy.close).toHaveBeenCalledOnce();
     });
 
     it('leaves navigation to the current page when a password login completes after the form closes', async () => {
-        const { fixture, authFlowFacadeSpy, navigationServiceSpy, dialogRefSpy } = createComponent('login', true, {
+        const { fixture, authFlowFacadeSpy, navigationServiceSpy, dialogRefSpy } = createComponent('login', {
             initialReturnUrl: '/profile',
         });
         const login = new Subject<AuthLoginResult>();
@@ -960,7 +938,7 @@ describe('rendered auth form ownership', () => {
     });
 
     it('leaves navigation to the current page when Google sign-in completes after the form closes', async () => {
-        const { fixture, authFlowFacadeSpy, initializeGoogle, navigationServiceSpy, dialogRefSpy } = createComponent('login', true, {
+        const { fixture, authFlowFacadeSpy, initializeGoogle, navigationServiceSpy, dialogRefSpy } = createComponent('login', {
             initialReturnUrl: '/profile',
         });
         const login = new Subject<GoogleLoginResult>();
@@ -980,7 +958,7 @@ describe('rendered auth form ownership', () => {
 
 describe('AuthComponent native navigation controls', () => {
     it('returns from password reset to login with the entered address and no reset error', async () => {
-        const { fixture, authFlowFacadeSpy } = createComponent('login', true);
+        const { fixture, authFlowFacadeSpy } = createComponent('login');
         const host = fixture.nativeElement as HTMLElement;
         const email = 'return-to-sign-in@example.test';
         enterAuthEmail(fixture, email);
@@ -1002,7 +980,7 @@ describe('AuthComponent native navigation controls', () => {
     });
 
     it('switches the shipped tab to registration and surfaces a throttled native form submission', async () => {
-        const { fixture, authFlowFacadeSpy, routerSpy } = createComponent('login', true);
+        const { fixture, authFlowFacadeSpy, routerSpy } = createComponent('login');
         const host = fixture.nativeElement as HTMLElement;
         authButton(host, 'button[role="tab"]', 'AUTH.REGISTER.TITLE').click();
         fixture.detectChanges();
@@ -1102,7 +1080,7 @@ describe('Native form state while the authentication destination loads', () => {
         { mode: 'login', destination: 'navigateToReturnUrlAsync', submitLabel: 'AUTH.LOGIN.LOGIN' },
         { mode: 'register', destination: 'navigateToEmailVerificationPendingAsync', submitLabel: 'AUTH.REGISTER.REGISTER' },
     ] as const)('keeps the $mode form busy until navigation completes', async ({ mode, destination, submitLabel }) => {
-        const { fixture, authFlowFacadeSpy, navigationServiceSpy, dialogRefSpy } = createComponent(mode, true);
+        const { fixture, authFlowFacadeSpy, navigationServiceSpy, dialogRefSpy } = createComponent(mode);
         const host = fixture.nativeElement as HTMLElement;
         const pendingNavigation = new Subject<void>();
         const navigate = navigationServiceSpy[destination];
@@ -1235,7 +1213,7 @@ describe('Account restoration before the prompt redraws', () => {
 });
 
 async function createDeletedAccountPromptAsync(): Promise<AuthComponentTestContext & { host: HTMLElement }> {
-    const context = createComponent('login', true);
+    const context = createComponent('login');
     const { fixture, authFlowFacadeSpy } = context;
     const host = fixture.nativeElement as HTMLElement;
     authFlowFacadeSpy.login.mockReturnValueOnce(of('accountDeleted'));
@@ -1249,7 +1227,7 @@ async function createDeletedAccountPromptAsync(): Promise<AuthComponentTestConte
 
 describe('Authentication controls during an in-flight Google result', () => {
     it('leaves the existing Google request in control when the registration button is clicked before redraw', async () => {
-        const { fixture, authFlowFacadeSpy, initializeGoogle } = createComponent('register', true);
+        const { fixture, authFlowFacadeSpy, initializeGoogle } = createComponent('register');
         const host = fixture.nativeElement as HTMLElement;
         const pending = new Subject<GoogleLoginResult>();
         authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(pending);
@@ -1283,7 +1261,7 @@ describe('Authentication controls during an in-flight Google result', () => {
 
 describe('AuthComponent pending form results after destruction', () => {
     it('leaves navigation to the current view when registration finishes after the old form closes', async () => {
-        const { fixture, authFlowFacadeSpy, navigationServiceSpy, dialogRefSpy } = createComponent('register', true);
+        const { fixture, authFlowFacadeSpy, navigationServiceSpy, dialogRefSpy } = createComponent('register');
         const pending = new Subject<AuthRegisterResult>();
         authFlowFacadeSpy.register.mockReturnValueOnce(pending);
         fillRenderedRegistration(fixture);
@@ -1302,7 +1280,7 @@ describe('AuthComponent pending form results after destruction', () => {
     });
 
     it('does not navigate from the old account restoration prompt after it closes', async () => {
-        const { fixture, authFlowFacadeSpy, navigationServiceSpy, dialogRefSpy } = createComponent('login', true);
+        const { fixture, authFlowFacadeSpy, navigationServiceSpy, dialogRefSpy } = createComponent('login');
         const pending = new Subject<boolean>();
         authFlowFacadeSpy.login.mockReturnValueOnce(of('accountDeleted'));
         authFlowFacadeSpy.restoreAccount.mockReturnValueOnce(pending);
@@ -1322,7 +1300,7 @@ describe('AuthComponent pending form results after destruction', () => {
     });
 
     it('does not start a countdown when a password reset response arrives after the form closes', async () => {
-        const { fixture, authFlowFacadeSpy } = createComponent('login', true, { initialPasswordReset: true });
+        const { fixture, authFlowFacadeSpy } = createComponent('login', { initialPasswordReset: true });
         const pending = new Subject<AuthPasswordResetResult>();
         authFlowFacadeSpy.requestPasswordReset.mockReturnValueOnce(pending);
         enterAuthEmail(fixture, 'reset@example.test');
@@ -1347,7 +1325,7 @@ describe('AuthComponent pending form results after destruction', () => {
 
 describe('Sign-in responses after editing the submitted account', () => {
     it('keeps a revised email clear of the previous account restoration prompt', async () => {
-        const { fixture, authFlowFacadeSpy } = createComponent('login', true);
+        const { fixture, authFlowFacadeSpy } = createComponent('login');
         const host = fixture.nativeElement as HTMLElement;
         const pending = new Subject<AuthLoginResult>();
         authFlowFacadeSpy.login.mockReturnValueOnce(pending);
@@ -1376,7 +1354,7 @@ describe('Sign-in responses after editing the submitted account', () => {
     });
 
     it('offers restoration when the delayed response still matches the submitted credentials', async () => {
-        const { fixture, authFlowFacadeSpy } = createComponent('login', true);
+        const { fixture, authFlowFacadeSpy } = createComponent('login');
         const host = fixture.nativeElement as HTMLElement;
         const pending = new Subject<AuthLoginResult>();
         authFlowFacadeSpy.login.mockReturnValueOnce(pending);
@@ -1395,7 +1373,7 @@ describe('Sign-in responses after editing the submitted account', () => {
     });
 
     it('completes a successful sign-in while an email edit is still visible', async () => {
-        const { fixture, authFlowFacadeSpy, navigationServiceSpy, dialogRefSpy } = createComponent('login', true);
+        const { fixture, authFlowFacadeSpy, navigationServiceSpy, dialogRefSpy } = createComponent('login');
         const host = fixture.nativeElement as HTMLElement;
         const pending = new Subject<AuthLoginResult>();
         authFlowFacadeSpy.login.mockReturnValueOnce(pending);
@@ -1422,7 +1400,7 @@ describe('Sign-in responses after editing the submitted account', () => {
 
 describe('Authentication errors after switching tabs', () => {
     it('keeps the registration panel free of a previous sign-in error', async () => {
-        const { fixture, authFlowFacadeSpy } = createComponent('login', true);
+        const { fixture, authFlowFacadeSpy } = createComponent('login');
         const host = fixture.nativeElement as HTMLElement;
         const pending = new Subject<AuthLoginResult>();
         authFlowFacadeSpy.login.mockReturnValueOnce(pending);
@@ -1443,7 +1421,7 @@ describe('Authentication errors after switching tabs', () => {
     });
 
     it('keeps a freshly reopened registration clear of an earlier rate limit message', async () => {
-        const { fixture, authFlowFacadeSpy } = createComponent('register', true);
+        const { fixture, authFlowFacadeSpy } = createComponent('register');
         const host = fixture.nativeElement as HTMLElement;
         const pending = new Subject<AuthRegisterResult>();
         authFlowFacadeSpy.register.mockReturnValueOnce(pending);
@@ -1468,7 +1446,7 @@ describe('Authentication errors after switching tabs', () => {
     });
 
     it('keeps the registration panel clear when a previous account restoration fails', async () => {
-        const { fixture, authFlowFacadeSpy } = createComponent('login', true);
+        const { fixture, authFlowFacadeSpy } = createComponent('login');
         const host = fixture.nativeElement as HTMLElement;
         const pending = new Subject<boolean>();
         authFlowFacadeSpy.login.mockReturnValueOnce(of('accountDeleted'));
@@ -1502,7 +1480,7 @@ describe('Rendered authentication with a completed server response', () => {
         'shows $outcome when confirming a specific account without offering restoration',
         async ({ outcome, error }) => {
             const account = entityId<'user'>('expected-account');
-            const { fixture, authFlowFacadeSpy, navigationServiceSpy } = createComponent('login', true, {
+            const { fixture, authFlowFacadeSpy, navigationServiceSpy } = createComponent('login', {
                 confirmationUserId: account,
             });
             const host = fixture.nativeElement as HTMLElement;
@@ -1522,7 +1500,7 @@ describe('Rendered authentication with a completed server response', () => {
     );
 
     it('keeps registration details available to retry an unexpected failure', async () => {
-        const { fixture, authFlowFacadeSpy } = createComponent('register', true);
+        const { fixture, authFlowFacadeSpy } = createComponent('register');
         const host = fixture.nativeElement as HTMLElement;
         authFlowFacadeSpy.register.mockReturnValueOnce(of('unknown'));
         fillRenderedRegistration(fixture);
@@ -1539,7 +1517,7 @@ describe('Rendered authentication with a completed server response', () => {
 
 describe('Completed registration during a tab change', () => {
     it('continues to verification after the server creates the account', async () => {
-        const { fixture, authFlowFacadeSpy, navigationServiceSpy } = createComponent('register', true);
+        const { fixture, authFlowFacadeSpy, navigationServiceSpy } = createComponent('register');
         const host = fixture.nativeElement as HTMLElement;
         const pending = new Subject<AuthRegisterResult>();
         authFlowFacadeSpy.register.mockReturnValueOnce(pending);
@@ -1563,7 +1541,7 @@ describe('Completed registration during a tab change', () => {
 
 describe('AuthComponent additional request ownership', () => {
     it.each([true, false])('does not open the profile when account linking finishes after dismissal (success=%s)', async linked => {
-        const { fixture, authFlowFacadeSpy, initializeGoogle, navigationServiceSpy, dialogRefSpy } = createComponent('login', true);
+        const { fixture, authFlowFacadeSpy, initializeGoogle, navigationServiceSpy, dialogRefSpy } = createComponent('login');
         const pending = new Subject<boolean>();
         authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(of('accountLinkRequired'));
         authFlowFacadeSpy.login.mockReturnValueOnce(of('success'));
@@ -1586,7 +1564,7 @@ describe('AuthComponent additional request ownership', () => {
     });
 
     it('does not display a late reset error on the sign-in form after returning from password reset', async () => {
-        const { fixture, authFlowFacadeSpy } = createComponent('login', true);
+        const { fixture, authFlowFacadeSpy } = createComponent('login');
         const host = fixture.nativeElement as HTMLElement;
         const pending = new Subject<AuthPasswordResetResult>();
         authFlowFacadeSpy.requestPasswordReset.mockReturnValueOnce(pending);
@@ -1611,7 +1589,7 @@ describe('AuthComponent additional request ownership', () => {
     });
 
     it('keeps the accepted request cooldown without showing confirmation for a newly opened reset form', async () => {
-        const { fixture, authFlowFacadeSpy } = createComponent('login', true);
+        const { fixture, authFlowFacadeSpy } = createComponent('login');
         const host = fixture.nativeElement as HTMLElement;
         const pending = new Subject<AuthPasswordResetResult>();
         authFlowFacadeSpy.requestPasswordReset.mockReturnValueOnce(pending);
@@ -1641,7 +1619,7 @@ describe('AuthComponent additional request ownership', () => {
 
 describe('Google response during a submitted password form', () => {
     it.each(['login', 'register'] as const)('keeps the pending %s in control and allows Google afterward', async mode => {
-        const { fixture, authFlowFacadeSpy, initializeGoogle, navigationServiceSpy } = createComponent(mode, true);
+        const { fixture, authFlowFacadeSpy, initializeGoogle, navigationServiceSpy } = createComponent(mode);
         const host = fixture.nativeElement as HTMLElement;
         const submitted = authFlowFacadeSpy[mode];
         const pending = new Subject<'unknown'>();
@@ -1690,7 +1668,7 @@ describe('Reselecting the active authentication tab', () => {
         { mode: 'login', label: 'AUTH.LOGIN.TITLE' },
         { mode: 'register', label: 'AUTH.REGISTER.TITLE' },
     ] as const)('preserves the draft in the active $mode tab', ({ mode, label }) => {
-        const { fixture, authFlowFacadeSpy, routerSpy } = createComponent(mode, true);
+        const { fixture, authFlowFacadeSpy, routerSpy } = createComponent(mode);
         const host = fixture.nativeElement as HTMLElement;
         const tab = authButton(host, 'button[role="tab"]', label);
         enterAuthEmail(fixture, 'draft@example.test');
@@ -1708,7 +1686,7 @@ describe('Reselecting the active authentication tab', () => {
 
 describe('Password reset from an autofilled login', () => {
     it('prefills password reset once when the autofilled login control is activated twice before redraw', async () => {
-        const { fixture, authFlowFacadeSpy } = createComponent('login', true);
+        const { fixture, authFlowFacadeSpy } = createComponent('login');
         const host = fixture.nativeElement as HTMLElement;
         enterAuthEmail(fixture, 'previous-address@example.test');
 
@@ -1738,7 +1716,7 @@ describe('Password reset from an autofilled login', () => {
 
 describe('Rendered password reset validation and retry', () => {
     it('focuses an invalid address and sends only one request at a time through a failed retry', async () => {
-        const { fixture, authFlowFacadeSpy } = createComponent('login', true);
+        const { fixture, authFlowFacadeSpy } = createComponent('login');
         const host = fixture.nativeElement as HTMLElement;
         authButton(host, 'button', 'AUTH.LOGIN.FORGOT_PASSWORD').click();
         fixture.detectChanges();

@@ -66,10 +66,6 @@ describe('AppComponent', () => {
         fixture = await createShellAsync();
     });
 
-    it('should create', () => {
-        expect(fixture.componentInstance).toBeTruthy();
-    });
-
     it('renders the dashboard heading and connects its skip navigation to the main content', () => {
         fixture.detectChanges();
 

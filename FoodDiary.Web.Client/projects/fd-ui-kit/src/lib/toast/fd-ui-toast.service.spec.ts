@@ -33,10 +33,6 @@ describe('FdUiToastService creation', () => {
         vi.useRealTimers();
     });
 
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
-
     it('should create toast with message', () => {
         service.open('Hello');
 

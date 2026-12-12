@@ -92,9 +92,6 @@ async function createComponentAsync(meal: Meal = mockMeal): Promise<MealDetailCo
                 { provide: FdUiDialogService, useValue: mockFdDialogService },
             ],
         })
-        .overrideComponent(MealDetailComponent, {
-            set: { template: '' },
-        })
         .compileComponents();
 
     fixture = TestBed.createComponent(MealDetailComponent);
@@ -110,10 +107,6 @@ beforeEach(async () => {
 });
 
 describe('MealDetailComponent summary state', () => {
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
     it('should extract nutrition values from meal', () => {
         expect(component['calories']).toBe(TOTAL_CALORIES);
         expect(component['proteins']).toBe(TOTAL_PROTEINS);

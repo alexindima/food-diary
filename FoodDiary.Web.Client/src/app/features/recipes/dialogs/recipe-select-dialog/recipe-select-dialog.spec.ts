@@ -207,7 +207,7 @@ describe('RecipeSelectDialogComponent load failure and retry', () => {
     });
 
     it('shows a load failure and retries the same filtered search page before showing a successful empty result', async () => {
-        const { component, fixture, recipeService } = setupComponent([createRecipe()], undefined, true);
+        const { component, fixture, recipeService } = setupComponent([createRecipe()]);
         const element = fixture.nativeElement as HTMLElement;
         const search = 'Soup';
         const category = 'Dinner';
@@ -245,7 +245,7 @@ describe('RecipeSelectDialogComponent load failure and retry', () => {
 
 describe('RecipeSelectDialogComponent catalogue controls', () => {
     it('applies an upper calorie bound and leaves the results alone if filters are unchanged or cancelled', () => {
-        const { fixture, recipeService } = setupComponent([createRecipe()], undefined, true);
+        const { fixture, recipeService } = setupComponent([createRecipe()]);
         const filters = { onlyMine: false, category: null, maxTotalTime: null, caloriesFrom: null, caloriesTo: 250, hasImage: null };
         recipeService.openFilters.mockReturnValueOnce(of(filters)).mockReturnValueOnce(of(filters)).mockReturnValueOnce(of(undefined));
         const element = fixture.nativeElement as HTMLElement;
@@ -268,7 +268,7 @@ describe('RecipeSelectDialogComponent catalogue controls', () => {
     });
 
     it('shows the clear control only while searching and resets the results from that native control', async () => {
-        const { component, fixture, recipeService } = setupComponent([createRecipe()], undefined, true);
+        const { component, fixture, recipeService } = setupComponent([createRecipe()]);
         const clearSelector = 'button[aria-label="RECIPE_SELECT_DIALOG.SEARCH_CLEAR"]';
         const element = fixture.nativeElement as HTMLElement;
         const input = element.querySelector<HTMLInputElement>('input');
@@ -305,7 +305,6 @@ describe('RecipeSelectDialogComponent catalogue controls', () => {
 function setupComponent(
     recipes: Recipe[],
     initial?: Observable<PageOf<Recipe>>,
-    renderTemplate = false,
 ): {
     component: RecipeSelectDialogComponent;
     dialogRef: { close: ReturnType<typeof vi.fn> };
@@ -327,9 +326,6 @@ function setupComponent(
             { provide: APP_SEARCH_DEBOUNCE_MS, useValue: ZERO_DEBOUNCE_MS },
         ],
     });
-    if (!renderTemplate) {
-        TestBed.overrideTemplate(RecipeSelectDialogComponent, '<div #container></div>');
-    }
 
     const fixture = TestBed.createComponent(RecipeSelectDialogComponent);
     fixture.detectChanges();

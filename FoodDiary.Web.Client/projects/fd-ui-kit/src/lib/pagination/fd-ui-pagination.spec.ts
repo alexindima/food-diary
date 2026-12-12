@@ -29,10 +29,6 @@ describe('FdUiPaginationComponent', () => {
         fixture.detectChanges();
     });
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
     it('should render page buttons from length and pageSize', () => {
         fixture.componentRef.setInput('length', SHORT_TOTAL_ITEMS);
         fixture.componentRef.setInput('pageSize', PAGE_SIZE);

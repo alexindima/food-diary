@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { FdUiTopLoaderComponent } from './fd-ui-top-loader';
 
 describe('FdUiTopLoaderComponent', () => {
-    let component: FdUiTopLoaderComponent;
     let fixture: ComponentFixture<FdUiTopLoaderComponent>;
 
     const loader = (): HTMLElement => {
@@ -23,12 +22,7 @@ describe('FdUiTopLoaderComponent', () => {
         }).compileComponents();
 
         fixture = TestBed.createComponent(FdUiTopLoaderComponent);
-        component = fixture.componentInstance;
         fixture.detectChanges();
-    });
-
-    it('should create', () => {
-        expect(component).toBeTruthy();
     });
 
     it('should toggle visible modifier class', () => {

@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import type { ImageSelection } from '../../../../../shared/models/image-upload.data';
 import { imageSelection } from '../../../../../shared/models/image-upload.data';
 import { ProductRecognitionPhotosComponent } from './product-recognition-photos';
@@ -10,9 +12,8 @@ const photo = (index: number): ImageSelection => imageSelection(`https://example
 beforeEach(() => {
     TestBed.configureTestingModule({
         imports: [ProductRecognitionPhotosComponent],
-        providers: [{ provide: FdUiDialogService, useValue: { open: openPreview } }],
+        providers: [provideRouter([]), provideTranslateTesting(), { provide: FdUiDialogService, useValue: { open: openPreview } }],
     });
-    TestBed.overrideComponent(ProductRecognitionPhotosComponent, { set: { template: '' } });
 });
 describe('product recognition photos', () => {
     it('removes only the selected photo and preserves order', () => {
@@ -55,6 +56,9 @@ describe('product editor photo slots', () => {
             'photos',
             Array.from({ length: count }, (_, index) => photo(index)),
         );
-        expect(fixture.componentInstance['emptySlots']()).toHaveLength(empty);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelectorAll('.recognition-photos__item')).toHaveLength(count);
+        expect(host.querySelectorAll('.recognition-photos__empty button')).toHaveLength(empty);
     });
 });

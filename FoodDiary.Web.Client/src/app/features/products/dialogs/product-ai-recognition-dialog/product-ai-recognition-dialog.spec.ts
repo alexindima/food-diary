@@ -1,11 +1,14 @@
 import { HttpStatusCode } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { FrontendLoggerService } from '../../../../services/frontend-logger.service';
+import { AiFoodFacade } from '../../../../shared/lib/ai-food.facade';
 import type { FoodNutritionResponse, FoodVisionItem } from '../../../../shared/models/ai.data';
 import type { ImageSelection } from '../../../../shared/models/image-upload.data';
 import { imageSelection } from '../../../../shared/models/image-upload.data';
@@ -54,14 +57,17 @@ beforeEach(() => {
     TestBed.configureTestingModule({
         imports: [ProductAiRecognitionDialogComponent],
         providers: [
+            provideTranslateTesting(),
+            provideRouter([]),
+            {
+                provide: AiFoodFacade,
+                useValue: { listRecognitions: vi.fn().mockReturnValue(of({ data: [], totalItems: 0, totalPages: 0, page: 1, limit: 10 })) },
+            },
             { provide: ProductAiRecognitionFacade, useValue: productAiRecognitionFacade },
             { provide: FrontendLoggerService, useValue: logger },
             { provide: FdUiDialogRef, useValue: dialogRef },
             { provide: FD_UI_DIALOG_DATA, useValue: { initialDescription: ' fresh apple ' } },
         ],
-    });
-    TestBed.overrideComponent(ProductAiRecognitionDialogComponent, {
-        set: { template: '' },
     });
 
     fixture = TestBed.createComponent(ProductAiRecognitionDialogComponent);
@@ -71,7 +77,10 @@ beforeEach(() => {
 
 describe('ProductAiRecognitionDialogComponent state', () => {
     it('initializes description and disables analysis until image is selected', () => {
-        expect(component['descriptionModel']().description).toBe(' fresh apple ');
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('textarea')?.value).toBe(' fresh apple ');
+        const analyze = [...host.querySelectorAll('button')].find(button => button.textContent.includes('PRODUCT_AI_DIALOG.ANALYZE'));
+        expect(analyze?.disabled).toBe(true);
         expect(component['statusKey']()).toBeNull();
         expect(component['canApply']()).toBe(false);
         expect(component['isAnalyzeDisabled']()).toBe(true);

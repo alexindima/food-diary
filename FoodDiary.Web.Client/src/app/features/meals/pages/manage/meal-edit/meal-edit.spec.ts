@@ -1,45 +1,56 @@
+import { Component, input } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { By } from '@angular/platform-browser';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { Meal } from '../../../../../shared/models/meal.data';
 import { utcInstant } from '../../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
+import { MealManageFormComponent } from '../../../components/manage/meal-manage-form';
 import { MealEditComponent } from './meal-edit';
 
+@Component({
+    selector: 'fd-meal-manage-form',
+    template: '',
+    providers: [{ provide: MealManageFormComponent, useExisting: MealEditorStub }],
+})
+class MealEditorStub {
+    public readonly meal = input<Meal | null>(null);
+    public readonly canLeaveAsync = vi.fn().mockResolvedValue(false);
+}
+
 describe('MealEditComponent', () => {
-    it('should default meal input to null', () => {
-        const { component } = setupComponent();
+    it('passes the resolved meal to the already mounted form', () => {
+        const { fixture, editor } = setupComponent();
+        expect(editor.meal()).toBeNull();
 
-        expect(component['meal']()).toBeNull();
-    });
-
-    it('should accept meal input for edit form wrapper', () => {
         const meal = createMeal();
-        const { component, fixture } = setupComponent();
-
         fixture.componentRef.setInput('meal', meal);
         fixture.detectChanges();
 
-        expect(component['meal']()).toEqual(meal);
+        expect(editor.meal()).toBe(meal);
+    });
+
+    it('respects a blocked departure from the meal editor', async () => {
+        const { fixture, editor } = setupComponent();
+        await expect(fixture.componentInstance.canLeaveAsync()).resolves.toBe(false);
+        expect(editor.canLeaveAsync).toHaveBeenCalledOnce();
     });
 });
 
 function setupComponent(): {
-    component: MealEditComponent;
+    editor: MealEditorStub;
     fixture: ComponentFixture<MealEditComponent>;
 } {
-    TestBed.configureTestingModule({
-        imports: [MealEditComponent],
-    });
     TestBed.overrideComponent(MealEditComponent, {
-        set: { template: '' },
+        remove: { imports: [MealManageFormComponent] },
+        add: { imports: [MealEditorStub] },
     });
-
     const fixture = TestBed.createComponent(MealEditComponent);
     fixture.detectChanges();
 
     return {
-        component: fixture.componentInstance,
+        editor: fixture.debugElement.query(By.directive(MealEditorStub)).injector.get(MealEditorStub),
         fixture,
     };
 }

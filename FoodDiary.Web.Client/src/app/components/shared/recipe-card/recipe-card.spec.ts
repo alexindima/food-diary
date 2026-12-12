@@ -74,14 +74,6 @@ async function setupRecipeCardAsync(): Promise<RecipeCardTestContext> {
     return { component, el, fixture, ownerPreview };
 }
 
-describe('RecipeCardComponent', () => {
-    it('should create', async () => {
-        const { component, fixture } = await setupRecipeCardAsync();
-        fixture.detectChanges();
-        expect(component).toBeTruthy();
-    });
-});
-
 describe('RecipeCardComponent photo access', () => {
     it('keeps pending photos off the CDN and switches to it after publication', async () => {
         const { el, fixture, ownerPreview } = await setupRecipeCardAsync();

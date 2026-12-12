@@ -1,19 +1,28 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { By } from '@angular/platform-browser';
+import { describe, expect, it, vi } from 'vitest';
 
+import { RecipeEditorStubComponent } from '../../../../../../testing/recipe-manage-stub';
+import { RecipeManageComponent } from '../../../components/manage/recipe-manage/recipe-manage';
 import { RecipeAddComponent } from './recipe-add';
 
 describe('RecipeAddComponent', () => {
-    it('creates add page shell', () => {
+    it('opens an empty editor and respects a blocked departure', async () => {
         TestBed.configureTestingModule({
             imports: [RecipeAddComponent],
         });
         TestBed.overrideComponent(RecipeAddComponent, {
-            set: { template: '' },
+            remove: { imports: [RecipeManageComponent] },
+            add: { imports: [RecipeEditorStubComponent] },
         });
 
         const fixture = TestBed.createComponent(RecipeAddComponent);
 
-        expect(fixture.componentInstance).toBeTruthy();
+        fixture.detectChanges();
+        const editor = fixture.debugElement.query(By.directive(RecipeEditorStubComponent)).injector.get(RecipeManageComponent);
+        const canLeave = vi.spyOn(editor, 'canLeaveAsync');
+        expect(editor.recipe()).toBeNull();
+        await expect(fixture.componentInstance.canLeaveAsync()).resolves.toBe(false);
+        expect(canLeave).toHaveBeenCalledOnce();
     });
 });

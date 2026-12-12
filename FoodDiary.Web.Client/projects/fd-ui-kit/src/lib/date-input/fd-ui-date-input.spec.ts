@@ -4,7 +4,6 @@ import { TranslateService } from '@ngx-translate/core';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../src/testing/translate-testing.module';
-import { fdUiFormatDateInputValue } from '../date/fd-ui-date.utils';
 import { FdUiDateInputComponent } from './fd-ui-date-input';
 
 const TEST_YEAR = 2025;
@@ -104,10 +103,6 @@ describe('FdUiDateInputComponent', () => {
         fixture.detectChanges();
         expect(component.value()).toBe('1995-06-15');
         expect(component.touched()).toBe(true);
-    });
-
-    it('should create', () => {
-        expect(component).toBeTruthy();
     });
 
     it('clears an optional date once and returns focus to the field', () => {
@@ -565,23 +560,20 @@ function registerStateTests(): void {
             expect(container.classList).toContain('fd-ui-date-input--size-md');
         });
 
-        it('should set disabled state', () => {
+        it('disables and re-enables the field and picker together', () => {
             fixture.componentRef.setInput('disabled', true);
             fixture.detectChanges();
 
-            expect(component['disabled']()).toBe(true);
+            expect(requireInputElement('input').disabled).toBe(true);
 
             const suffixButton = requireButtonElement('.fd-ui-date-input__suffix');
             expect(suffixButton.disabled).toBe(true);
-        });
 
-        it('should re-enable after being disabled', () => {
-            fixture.componentRef.setInput('disabled', true);
-            fixture.detectChanges();
             fixture.componentRef.setInput('disabled', false);
             fixture.detectChanges();
 
-            expect(component['disabled']()).toBe(false);
+            expect(requireInputElement('input').disabled).toBe(false);
+            expect(requireButtonElement('.fd-ui-date-input__suffix').disabled).toBe(false);
         });
 
         it('should update value with formatted date string when date is selected', () => {
@@ -590,28 +582,28 @@ function registerStateTests(): void {
             expect(component.value()).toBe(MARCH_DATE_STRING);
         });
 
-        it('should display selected date value in the control', () => {
-            component.value.set(MARCH_DATE_STRING);
+        it.each([
+            { language: 'en', formatted: '03/15/2025' },
+            { language: 'ru', formatted: '15.03.2025' },
+        ])('displays the selected date in $language and reserves the today label for the current day', ({ language, formatted }) => {
+            vi.useFakeTimers({ toFake: ['Date'] });
+            onTestFinished(() => {
+                vi.useRealTimers();
+            });
+            vi.setSystemTime(new Date(TEST_YEAR, MARCH_INDEX, TEST_DAY + 1));
+            TestBed.inject(TranslateService).use(language).subscribe();
+            fixture.componentRef.setInput('value', MARCH_DATE_STRING);
             fixture.detectChanges();
+            const control = requireInputElement('.fd-ui-date-input__control');
+            expect(control.value).toBe(formatted);
 
-            const inputEl = requireInputElement('.fd-ui-date-input__control');
-            expect(inputEl.value).toBeTruthy();
-        });
-
-        it('should display the supplied today label for the local current date', () => {
             fixture.componentRef.setInput('todayLabel', 'Today');
-            component.value.set(fdUiFormatDateInputValue(new Date()));
             fixture.detectChanges();
+            expect(control.value).toBe(formatted);
 
-            expect(requireInputElement('.fd-ui-date-input__control').value).toBe('Today');
-        });
-
-        it('should preserve formatted dates when the selected date is not today', () => {
-            fixture.componentRef.setInput('todayLabel', 'Today');
-            component.value.set(MARCH_DATE_STRING);
+            fixture.componentRef.setInput('value', '2025-03-16');
             fixture.detectChanges();
-
-            expect(requireInputElement('.fd-ui-date-input__control').value).not.toBe('Today');
+            expect(control.value).toBe('Today');
         });
     });
 }

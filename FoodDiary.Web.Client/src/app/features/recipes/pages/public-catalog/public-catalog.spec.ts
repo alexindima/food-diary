@@ -108,12 +108,14 @@ it('recovers a stale bookmarked page without claiming a nonempty catalog is empt
     expect(TestBed.inject(Router).url).toContain('page=3');
     expect(harness.routeNativeElement?.querySelector('.catalog-state h2')).toBeNull();
 });
-it('always leaves a stale page when resetting already-default filters', async () => {
+it('returns to page one exactly once when a bookmarked page has no results', async () => {
     facade.query.mockImplementation(filters => of({ data: [], page: filters.page, limit: 20, totalPages: 0, totalItems: 0 }));
-    const harness = await openCatalogAsync('/explore?page=4');
-    harness.routeNativeElement?.querySelector<HTMLButtonElement>('.catalog-state button')?.click();
-    await harness.fixture.whenStable();
-    expect(TestBed.inject(Router).url).not.toContain('page=4');
+    const stalePage = CATALOG_PAGES + 1;
+    const harness = await openCatalogAsync(`/explore?page=${stalePage}`);
+    expect(facade.query.mock.calls.map(([filters]) => filters.page)).toEqual([stalePage, 1]);
+    const router = TestBed.inject(Router);
+    expect(router.parseUrl(router.url).queryParamMap.has('page')).toBe(false);
+    expect(harness.routeNativeElement?.querySelector('.catalog-state')).toBeInstanceOf(HTMLElement);
 });
 it('normalizes unsupported pages before the request and stops on a genuine empty result', async () => {
     facade.query.mockImplementation(filters => of({ data: [], page: filters.page, limit: 20, totalPages: 0, totalItems: 0 }));
@@ -299,7 +301,7 @@ it('shows a retryable failure rather than an empty catalog', async () => {
     facade.query.mockReturnValueOnce(throwError(() => new Error('offline')));
     const harness = await openCatalogAsync('/explore');
     expect(harness.routeNativeElement?.textContent).toContain('PUBLIC_RECIPES.ERROR');
-    harness.routeNativeElement?.querySelector<HTMLButtonElement>('[role="alert"] button')?.click();
+    catalogButton(harness, '[role="alert"] button').click();
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement?.textContent).toContain('Soup');
     expect(facade.query).toHaveBeenCalledTimes(2);

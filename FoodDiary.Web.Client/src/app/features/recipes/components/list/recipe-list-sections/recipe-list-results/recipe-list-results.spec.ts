@@ -34,16 +34,13 @@ describe('RecipeListResultsComponent', () => {
         expect(element.querySelectorAll('fd-recipe-card')).toHaveLength(1);
     });
 
-    it('renders empty state when no items and empty state is provided', () => {
-        const { fixture } = setupComponent({ recentCount: 0, allCount: 0, emptyState: 'empty' });
-
-        expect(getText(fixture)).toContain('RECIPE_LIST.EMPTY_TITLE');
-    });
-
-    it('renders no-results state when no items and no-results state is provided', () => {
-        const { fixture } = setupComponent({ recentCount: 0, allCount: 0, emptyState: 'no-results' });
-
-        expect(getText(fixture)).toContain('RECIPE_LIST.NO_RESULTS_TITLE');
+    it.each([
+        { emptyState: 'empty', visible: 'RECIPE_LIST.EMPTY_TITLE', hidden: 'RECIPE_LIST.NO_RESULTS_TITLE' },
+        { emptyState: 'no-results', visible: 'RECIPE_LIST.NO_RESULTS_TITLE', hidden: 'RECIPE_LIST.EMPTY_TITLE' },
+    ] as const)('renders only the $emptyState message when the list has no items', ({ emptyState, visible, hidden }) => {
+        const { fixture } = setupComponent({ recentCount: 0, allCount: 0, emptyState });
+        expect(getText(fixture)).toContain(visible);
+        expect(getText(fixture)).not.toContain(hidden);
     });
 });
 

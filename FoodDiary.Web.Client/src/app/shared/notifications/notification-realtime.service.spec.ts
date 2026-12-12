@@ -84,16 +84,11 @@ beforeEach(() => {
 });
 
 describe('NotificationRealtimeService connection guards', () => {
-    it('stays disconnected when user is not authenticated', () => {
-        const { service, notificationService } = setup(false, null);
-
-        expect(service.connected()).toBe(false);
-        expect(notificationService.fetchUnreadCount).not.toHaveBeenCalled();
-        expect(notificationService.ensureNotificationsLoaded).not.toHaveBeenCalled();
-    });
-
-    it('does not connect when authenticated user has no token', () => {
-        const { service, notificationService } = setup(true, null);
+    it.each([
+        { authenticated: false, reason: 'the user is signed out' },
+        { authenticated: true, reason: 'the authenticated user has no token' },
+    ])('stays disconnected when $reason', ({ authenticated }) => {
+        const { service, notificationService } = setup(authenticated, null);
 
         expect(service.connected()).toBe(false);
         expect(notificationService.fetchUnreadCount).not.toHaveBeenCalled();

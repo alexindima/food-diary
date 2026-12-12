@@ -1,6 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
-import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -28,35 +27,20 @@ const EXPECTED_TUESDAY_PROGRESS = TEST_PROGRESS_PERCENT;
 describe('FastingRedesignPreviewComponent', () => {
     let fixture: ComponentFixture<FastingRedesignPreviewComponent>;
     let component: FastingRedesignPreviewComponent;
-    let languageChanges: Subject<unknown>;
+    let translate: TranslateService;
     let hoursLabel: string;
 
     beforeEach(async () => {
-        languageChanges = new Subject<unknown>();
         hoursLabel = 'ч';
-
         await TestBed.configureTestingModule({
             imports: [FastingRedesignPreviewComponent],
-            providers: [
-                TUESDAY_LOCAL_DAY,
-                {
-                    provide: TranslateService,
-                    useValue: {
-                        instant: (key: string, params?: Record<string, number>): string => {
-                            if (key === 'FASTING.HOURS') {
-                                return hoursLabel;
-                            }
+            providers: [TUESDAY_LOCAL_DAY, provideTranslateTesting()],
+        }).compileComponents();
 
-                            return key === 'FASTING.REDESIGN.SESSIONS_COUNT' ? `Сессий: ${params?.['count'] ?? 0}` : key;
-                        },
-                        onLangChange: languageChanges,
-                    },
-                },
-            ],
-        })
-            .overrideComponent(FastingRedesignPreviewComponent, { set: { template: '' } })
-            .compileComponents();
-
+        translate = TestBed.inject(TranslateService);
+        translate.setTranslation('ru', { FASTING: { HOURS: hoursLabel, REDESIGN: { SESSIONS_COUNT: 'Сессий: {{count}}' } } });
+        translate.setTranslation('en', { FASTING: { HOURS: 'h', REDESIGN: { SESSIONS_COUNT: 'Sessions: {{count}}' } } });
+        translate.use('ru');
         fixture = TestBed.createComponent(FastingRedesignPreviewComponent);
         component = fixture.componentInstance;
         fixture.componentRef.setInput('stats', null);
@@ -168,7 +152,7 @@ describe('FastingRedesignPreviewComponent', () => {
         expect(component['protocolLabel']()).toBe('72 ч');
 
         hoursLabel = 'h';
-        languageChanges.next({ lang: 'en' });
+        translate.use('en');
 
         expect(component['protocolLabel']()).toBe('72 h');
     });
@@ -187,7 +171,7 @@ describe('FastingRedesignPreviewComponent', () => {
         expect(component['protocolLabel']()).toBe('2 ч');
         expect(component['rhythmDays']()[1].durationLabel).toBe('2 ч');
         hoursLabel = 'h';
-        languageChanges.next({ lang: 'en' });
+        translate.use('en');
         expect(component['protocolLabel']()).toBe('2 h');
         expect(component['rhythmDays']()[1].durationLabel).toBe('2 h');
     });

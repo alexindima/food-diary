@@ -69,18 +69,13 @@ describe('AuthFlowFacade login', () => {
         );
     });
 
-    it('should map invalid credentials error', async () => {
+    it.each([
+        { code: 'Authentication.InvalidCredentials', password: 'wrong', outcome: 'invalidCredentials' },
+        { code: 'Authentication.AccountDeleted', password: 'password', outcome: 'accountDeleted' },
+    ])('maps $code to $outcome', async ({ code, password, outcome }) => {
         const facade = TestBed.inject(AuthFlowFacade);
-        authServiceMock.login.mockReturnValue(throwError(() => createApiError('Authentication.InvalidCredentials')));
-
-        await expect(firstValueFrom(facade.login({ email: 'user@example.com', password: 'wrong' }))).resolves.toBe('invalidCredentials');
-    });
-
-    it('should map deleted account error', async () => {
-        const facade = TestBed.inject(AuthFlowFacade);
-        authServiceMock.login.mockReturnValue(throwError(() => createApiError('Authentication.AccountDeleted')));
-
-        await expect(firstValueFrom(facade.login({ email: 'user@example.com', password: 'password' }))).resolves.toBe('accountDeleted');
+        authServiceMock.login.mockReturnValue(throwError(() => createApiError(code)));
+        await expect(firstValueFrom(facade.login({ email: 'user@example.com', password }))).resolves.toBe(outcome);
     });
 });
 

@@ -3,6 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { findDialogAction } from '../../../../../testing/dialog-actions';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { FastingFacade } from '../../lib/fasting.facade';
@@ -47,16 +48,17 @@ describe('FastingCheckInDialogComponent', () => {
                     },
                 },
             ],
-        })
-            .overrideComponent(FastingCheckInDialogComponent, { set: { template: '' } })
-            .compileComponents();
+        }).compileComponents();
 
         fixture = TestBed.createComponent(FastingCheckInDialogComponent);
         fixture.detectChanges();
     });
 
     it('delegates saving and closes after the save completes', () => {
-        fixture.componentInstance['save']();
+        const save = findDialogAction(fixture.nativeElement as HTMLElement, 'FASTING.CHECK_IN.SAVE');
+        expect(save.disabled).toBe(false);
+        save.click();
+        expect(dialogRef.close).not.toHaveBeenCalled();
         expect(saveCheckIn).toHaveBeenCalledExactlyOnceWith(OPENED_SESSION_ID);
 
         savedVersion.set(1);
@@ -69,6 +71,11 @@ describe('FastingCheckInDialogComponent', () => {
         currentSession.set({ id: entityId<'fasting-session'>('replacement') });
         fixture.detectChanges();
 
+        const host = fixture.nativeElement as HTMLElement;
+        const save = findDialogAction(host, 'FASTING.CHECK_IN.SAVE');
+        expect(save.disabled).toBe(true);
+        expect(host.textContent).toContain('FASTING.SESSION_CHANGED');
+        // A queued click must also be ignored by the handler after the session changes.
         fixture.componentInstance['save']();
 
         expect(saveCheckIn).not.toHaveBeenCalled();

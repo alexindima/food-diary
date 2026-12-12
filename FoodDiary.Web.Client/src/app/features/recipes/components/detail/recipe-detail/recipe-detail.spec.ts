@@ -159,10 +159,6 @@ beforeEach(async () => {
 });
 
 describe('RecipeDetailComponent summary state', () => {
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
     it('should extract nutrition from recipe', () => {
         expect(component['calories']).toBe(TOTAL_CALORIES / SERVINGS_COUNT);
         expect(component['proteins']).toBe(TOTAL_PROTEINS / SERVINGS_COUNT);

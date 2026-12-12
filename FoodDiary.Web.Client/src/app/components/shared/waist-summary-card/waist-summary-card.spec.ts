@@ -35,11 +35,6 @@ describe('WaistSummaryCardComponent', () => {
 
 function registerBasicTests(): void {
     describe('basic rendering', () => {
-        it('should create', () => {
-            fixture.detectChanges();
-            expect(component).toBeTruthy();
-        });
-
         it('should show latest waist measurement', () => {
             fixture.componentRef.setInput('latest', LATEST_WAIST);
             fixture.detectChanges();

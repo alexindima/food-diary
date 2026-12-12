@@ -4,7 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
@@ -39,31 +39,28 @@ describe('AdminUsersService', () => {
         httpMock.verify();
     });
 
-    it('reads and writes manual Premium independently of the user and billing endpoints', () => {
+    it('reads and writes manual Premium independently of the user and billing endpoints', async () => {
         const user = adminId<'user'>('grant-user');
         const path = `${baseUrl}/${user}/premium-grant`;
         const grant = { endsAtUtc: adminUtcInstant('2026-12-12T12:30:00.000Z'), reason: 'Test access' };
         const empty = { endsAtUtc: null, reason: null };
 
-        service.getPremiumGrant(user).subscribe(result => {
-            expect(result).toBeNull();
-        });
+        const currentGrant = firstValueFrom(service.getPremiumGrant(user));
         httpMock.expectOne({ method: 'GET', url: path }).flush(empty);
+        await expect(currentGrant).resolves.toBeNull();
 
-        service.setPremiumGrant(user, grant).subscribe(result => {
-            expect(result).toEqual(grant);
-        });
+        const updatedGrant = firstValueFrom(service.setPremiumGrant(user, grant));
         const update = httpMock.expectOne({ method: 'PUT', url: path });
         expect(update.request.body).toEqual(grant);
         update.flush(grant);
+        await expect(updatedGrant).resolves.toEqual(grant);
 
-        service.revokePremiumGrant(user).subscribe(result => {
-            expect(result).toBeNull();
-        });
+        const revokedGrant = firstValueFrom(service.revokePremiumGrant(user));
         httpMock.expectOne({ method: 'DELETE', url: path }).flush(empty);
+        await expect(revokedGrant).resolves.toBeNull();
     });
 
-    it('should request paged users and map response to items', () => {
+    it('should request paged users and map response to items', async () => {
         const response = {
             data: [
                 {
@@ -89,13 +86,7 @@ describe('AdminUsersService', () => {
             totalItems: number;
         };
 
-        service.getUsers(USERS_PAGE, USERS_LIMIT, 'alex', { status: 'inactive', sort: 'last-login-desc' }).subscribe(result => {
-            expect(result.items).toEqual(response.data);
-            expect(result.page).toBe(USERS_PAGE);
-            expect(result.limit).toBe(USERS_LIMIT);
-            expect(result.totalPages).toBe(USERS_TOTAL_PAGES);
-            expect(result.totalItems).toBe(USERS_TOTAL_ITEMS);
-        });
+        const pending = firstValueFrom(service.getUsers(USERS_PAGE, USERS_LIMIT, 'alex', { status: 'inactive', sort: 'last-login-desc' }));
 
         const req = httpMock.expectOne(
             r =>
@@ -108,24 +99,41 @@ describe('AdminUsersService', () => {
         expect(req.request.method).toBe('GET');
         expect(req.request.params.getAll('sort')).toEqual(['last-login-desc']);
         req.flush(response);
+        const result = await pending;
+        expect(result.items).toEqual(response.data);
+        expect(result.page).toBe(USERS_PAGE);
+        expect(result.limit).toBe(USERS_LIMIT);
+        expect(result.totalPages).toBe(USERS_TOTAL_PAGES);
+        expect(result.totalItems).toBe(USERS_TOTAL_ITEMS);
     });
 
-    it('schedules for the selected user with a stable idempotency key per invocation', () => {
-        const request = service.scheduleTestNotification(adminId<'user'>('selected-user'), {
-            type: 'EatingWindowStarted',
-            delaySeconds: 30,
+    it('reuses the notification key only for subscriptions to the same request', async () => {
+        const crypto = TestBed.inject(DOCUMENT).defaultView?.crypto;
+        if (crypto === undefined) {
+            throw new Error('Expected a browser Crypto object.');
+        }
+        const firstKey = '11111111-1111-4111-8111-111111111111';
+        const nextKey = '22222222-2222-4222-8222-222222222222';
+        const generateKey = vi.spyOn(crypto, 'randomUUID').mockReturnValueOnce(firstKey).mockReturnValueOnce(nextKey);
+        onTestFinished(() => {
+            generateKey.mockRestore();
         });
-        request.subscribe();
-        const first = httpMock.expectOne(`${baseUrl}/selected-user/notifications/test`);
-        const key = first.request.headers.get('Idempotency-Key');
-        expect(key).toBeTruthy();
-        expect(first.request.method).toBe('POST');
-        expect(first.request.body).toEqual({ type: 'EatingWindowStarted', delaySeconds: 30 });
-        first.flush({ type: 'EatingWindowStarted', delaySeconds: 30, scheduledAtUtc: '2026-10-31T12:00:30Z' });
-        request.subscribe();
-        const second = httpMock.expectOne(`${baseUrl}/selected-user/notifications/test`);
-        expect(second.request.headers.get('Idempotency-Key')).toBe(key);
-        second.flush({});
+
+        const user = adminId<'user'>('selected-user');
+        const payload = { type: 'EatingWindowStarted', delaySeconds: 30 } as const;
+        const request = service.scheduleTestNotification(user, payload);
+        const endpoint = { method: 'POST', url: `${baseUrl}/selected-user/notifications/test` };
+        const scheduled = { ...payload, scheduledAtUtc: '2026-10-31T12:00:30Z' };
+
+        for (const key of [firstKey, firstKey, nextKey]) {
+            const pending = firstValueFrom(key === firstKey ? request : service.scheduleTestNotification(user, payload));
+            const call = httpMock.expectOne(endpoint);
+            expect(call.request.headers.get('Idempotency-Key')).toBe(key);
+            expect(call.request.body).toEqual({ type: 'EatingWindowStarted', delaySeconds: 30 });
+            call.flush(scheduled);
+            await expect(pending).resolves.toBeUndefined();
+        }
+        expect(generateKey).toHaveBeenCalledTimes(2);
     });
 
     it('fails locally instead of sending a notification without a secure browser idempotency key', () => {
@@ -216,7 +224,7 @@ describe('AdminUsersService', () => {
         await rejection;
     });
 
-    it('should patch user update payload', () => {
+    it('should patch user update payload', async () => {
         const payload = {
             isActive: false,
             isEmailConfirmed: true,
@@ -224,10 +232,7 @@ describe('AdminUsersService', () => {
             language: 'ru',
         };
 
-        service.updateUser(adminId<'user'>('u1'), payload).subscribe(result => {
-            expect(result.id).toBe('u1');
-            expect(result.language).toBe('ru');
-        });
+        const pending = firstValueFrom(service.updateUser(adminId<'user'>('u1'), payload));
 
         const req = httpMock.expectOne(`${baseUrl}/u1`);
         expect(req.request.method).toBe('PATCH');
@@ -241,29 +246,28 @@ describe('AdminUsersService', () => {
             createdOnUtc: '2026-01-01T00:00:00Z',
             roles: ['Support'],
         });
+        const result = await pending;
+        expect(result.id).toBe('u1');
+        expect(result.language).toBe('ru');
     });
 
-    it('should patch user password payload', () => {
-        service.setPassword(adminId<'user'>('u1'), { newPassword: 'NewPassword123!' }).subscribe(result => {
-            expect(result).toBeNull();
-        });
+    it('should patch user password payload', async () => {
+        const pending = firstValueFrom(service.setPassword(adminId<'user'>('u1'), { newPassword: 'NewPassword123!' }));
 
         const req = httpMock.expectOne(`${baseUrl}/u1/password`);
         expect(req.request.method).toBe('PATCH');
         expect(req.request.body).toEqual({ newPassword: 'NewPassword123!' });
         req.flush(null);
+        await expect(pending).resolves.toBeNull();
     });
 
-    it('should request user details by id', () => {
+    it('should request user details by id', async () => {
         const diaryActivity = {
             mealCount: 4,
             activeDayCount: 2,
             lastMealAddedAtUtc: adminUtcInstant('2026-01-04T14:18:00Z'),
         };
-        service.getUser(adminId<'user'>('u1')).subscribe(result => {
-            expect(result.id).toBe('u1');
-            expect(result.diaryActivity).toEqual(diaryActivity);
-        });
+        const pending = firstValueFrom(service.getUser(adminId<'user'>('u1')));
 
         const req = httpMock.expectOne(`${baseUrl}/u1`);
         expect(req.request.method).toBe('GET');
@@ -276,6 +280,9 @@ describe('AdminUsersService', () => {
             diaryActivity,
             roles: [],
         });
+        const result = await pending;
+        expect(result.id).toBe('u1');
+        expect(result.diaryActivity).toEqual(diaryActivity);
     });
 
     it('normalizes an omitted last meal timestamp for a user with no diary entries', async () => {
@@ -333,10 +340,10 @@ describe('AdminUsersService', () => {
         });
     });
 
-    it('sends a single server sort while filtering login events by user id', () => {
-        service.getLoginEvents(LOGIN_EVENTS_PAGE, LOGIN_EVENTS_LIMIT, null, { userId: 'u1', sort: 'device-desc' }).subscribe(result => {
-            expect(result.items).toEqual([]);
-        });
+    it('sends a single server sort while filtering login events by user id', async () => {
+        const pending = firstValueFrom(
+            service.getLoginEvents(LOGIN_EVENTS_PAGE, LOGIN_EVENTS_LIMIT, null, { userId: 'u1', sort: 'device-desc' }),
+        );
 
         const req = httpMock.expectOne(
             r =>
@@ -354,16 +361,17 @@ describe('AdminUsersService', () => {
             totalPages: 0,
             totalItems: 0,
         });
+        const result = await pending;
+        expect(result.items).toEqual([]);
     });
 
-    it('should request user role audit by user id', () => {
-        service.getUserRoleAudit(adminId<'user'>('u1'), ROLE_AUDIT_LIMIT).subscribe(result => {
-            expect(result).toEqual([]);
-        });
+    it('should request user role audit by user id', async () => {
+        const pending = firstValueFrom(service.getUserRoleAudit(adminId<'user'>('u1'), ROLE_AUDIT_LIMIT));
 
         const req = httpMock.expectOne(r => r.url === `${baseUrl}/u1/role-audit` && r.params.get('limit') === String(ROLE_AUDIT_LIMIT));
         expect(req.request.method).toBe('GET');
         req.flush([]);
+        await expect(pending).resolves.toEqual([]);
     });
 
     it('sends account creation preferences and maps a returned account without an email address', async () => {

@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, signal, type WritableSignal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { type Observable, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
+import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { SIDEBAR_MOBILE_VIEWPORT_QUERY } from '../../config/runtime-ui.tokens';
 import { DashboardService } from '../../features/dashboard/api/dashboard.service';
 import { AuthService } from '../../services/auth.service';
@@ -16,7 +16,7 @@ import { UnsavedChangesService } from '../../services/unsaved-changes.service';
 import { UserService } from '../../shared/api/user.service';
 import { NotificationService } from '../../shared/notifications/notification.service';
 import { SidebarComponent } from './sidebar';
-import type { DesktopSectionId, MobileSheetId, SidebarActionItem, SidebarRouteItem } from './sidebar-lib/sidebar.models';
+import type { MobileSheetId, SidebarActionItem, SidebarRouteItem } from './sidebar-lib/sidebar.models';
 
 @Component({ template: '', changeDetection: ChangeDetectionStrategy.OnPush })
 class SidebarRouteStubComponent {}
@@ -34,10 +34,7 @@ type SidebarHarness = {
     onMobileAction: (action: SidebarActionItem['action']) => void;
     onRouteSelected: (item: SidebarRouteItem) => void;
     openAdminPanel: () => void;
-    openDesktopSection: WritableSignal<DesktopSectionId>;
     pendingRoute: WritableSignal<string | null>;
-    toggleBodyTracking: () => void;
-    toggleFoodTracking: () => void;
     toggleMobileFood: (trigger: HTMLElement) => void;
 };
 
@@ -74,17 +71,26 @@ describe('SidebarComponent behavior', () => {
         expect(harness.pendingRoute()).toBe(pending);
     });
 
-    it('toggles desktop food and body sections', () => {
-        const { component } = createComponent();
-        const harness = component as unknown as SidebarHarness;
+    it('toggles desktop food and body sections through their controls', () => {
+        const { fixture } = createComponent();
+        const root = fixture.nativeElement as HTMLElement;
+        const headers = [...root.querySelectorAll<HTMLButtonElement>('fd-sidebar-desktop button[aria-expanded]')];
+        const food = headers.find(header => header.textContent.includes('SIDEBAR.FOOD_TRACKING'));
+        const body = headers.find(header => header.textContent.includes('SIDEBAR.BODY_TRACKING'));
+        if (food === undefined || body === undefined) {
+            throw new Error('Expected both tracking section buttons.');
+        }
+        expect(food.getAttribute('aria-expanded')).toBe('true');
+        expect(body.getAttribute('aria-expanded')).toBe('false');
 
-        expect(harness.openDesktopSection()).toBe('food');
-
-        harness.toggleFoodTracking();
-        expect(harness.openDesktopSection()).toBeNull();
-
-        harness.toggleBodyTracking();
-        expect(harness.openDesktopSection()).toBe('body');
+        food.click();
+        fixture.detectChanges();
+        expect(food.getAttribute('aria-expanded')).toBe('false');
+        expect(body.getAttribute('aria-expanded')).toBe('false');
+        body.click();
+        fixture.detectChanges();
+        expect(body.getAttribute('aria-expanded')).toBe('true');
+        expect(food.getAttribute('aria-expanded')).toBe('false');
     });
 
     it('closes mobile menus before forwarding mobile actions', () => {
@@ -253,6 +259,7 @@ function configureSidebarViewport(options: SidebarViewportOptions): void {
 function createComponent(options: SidebarViewportOptions = {}): {
     authService: ReturnType<typeof createAuthServiceMock>;
     component: SidebarComponent;
+    fixture: ComponentFixture<SidebarComponent>;
     dialogService: { open: ReturnType<typeof vi.fn> };
     router: Router;
     toastService: { error: ReturnType<typeof vi.fn> };
@@ -304,19 +311,13 @@ function createComponent(options: SidebarViewportOptions = {}): {
             { provide: UnsavedChangesService, useValue: { getHandler: vi.fn(() => unsavedHandler) } },
             { provide: FdUiDialogService, useValue: dialogService },
             { provide: FdUiToastService, useValue: toastService },
-            { provide: TranslateService, useValue: { instant: (key: string): string => key } },
+            provideTranslateTesting(),
             provideRouter([
                 { path: 'editor', component: SidebarEditorStubComponent },
                 { path: '**', component: SidebarRouteStubComponent },
             ]),
             { provide: SIDEBAR_MOBILE_VIEWPORT_QUERY, useValue: '(max-width: 767px)' },
         ],
-    });
-    TestBed.overrideComponent(SidebarComponent, {
-        set: {
-            imports: [],
-            template: '',
-        },
     });
 
     const fixture = TestBed.createComponent(SidebarComponent);
@@ -325,6 +326,7 @@ function createComponent(options: SidebarViewportOptions = {}): {
     return {
         authService,
         component: fixture.componentInstance,
+        fixture,
         dialogService,
         router: TestBed.inject(Router),
         toastService,

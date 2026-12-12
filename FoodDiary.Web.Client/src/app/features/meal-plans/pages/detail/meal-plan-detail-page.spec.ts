@@ -41,7 +41,7 @@ describe('MealPlanDetailPageComponent route reuse', () => {
             ],
         });
         TestBed.overrideComponent(MealPlanDetailPageComponent, {
-            set: { providers: [{ provide: MealPlanFacade, useValue: facade }], template: '' },
+            set: { providers: [{ provide: MealPlanFacade, useValue: facade }] },
         });
         const harness = await RouterTestingHarness.create();
         const first = await harness.navigateByUrl('/meal-plans/plan-1', MealPlanDetailPageComponent);
@@ -127,7 +127,7 @@ describe('MealPlanDetailPageComponent', () => {
     });
 });
 
-type FacadeStub = {
+type FacadeStub = Pick<MealPlanFacade, 'actionErrorKey' | 'addingMealId' | 'hasDetailLoadError' | 'hasMealDraft'> & {
     addMealToDiary: ReturnType<typeof vi.fn>;
     pendingAction: ReturnType<typeof signal<'adopt' | 'shopping' | 'delete' | null>>;
     deletePlan: ReturnType<typeof vi.fn<(id: string, onSuccess: () => void) => void>>;
@@ -156,7 +156,7 @@ function createComponent(
         ],
     });
     TestBed.overrideComponent(MealPlanDetailPageComponent, {
-        set: { providers: [{ provide: MealPlanFacade, useValue: facade }], template: '' },
+        set: { providers: [{ provide: MealPlanFacade, useValue: facade }] },
     });
     const fixture = TestBed.createComponent(MealPlanDetailPageComponent);
     fixture.componentRef.setInput('id', routeId ?? undefined);
@@ -180,6 +180,10 @@ function createFacadeStub(plan: MealPlan | null): FacadeStub {
         deletePlan: vi.fn(),
         selectedPlan: signal(plan),
         isDetailLoading: signal(false),
+        actionErrorKey: signal(null),
+        addingMealId: signal(null),
+        hasDetailLoadError: signal(false),
+        hasMealDraft: signal(false),
         loadPlan: vi.fn(),
         adopt: vi.fn(),
         generateShoppingList: vi.fn(),

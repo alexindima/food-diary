@@ -7,7 +7,6 @@ import { provideTranslateTesting } from '../../../../../src/testing/translate-te
 import { FdUiConfirmDialogComponent, type FdUiConfirmDialogData } from './fd-ui-confirm-dialog';
 
 describe('FdUiConfirmDialogComponent', () => {
-    let component: FdUiConfirmDialogComponent;
     let fixture: ComponentFixture<FdUiConfirmDialogComponent>;
     let dialogRefSpy: { close: ReturnType<typeof vi.fn> };
 
@@ -24,14 +23,8 @@ describe('FdUiConfirmDialogComponent', () => {
         });
 
         fixture = TestBed.createComponent(FdUiConfirmDialogComponent);
-        component = fixture.componentInstance;
         fixture.detectChanges();
     }
-
-    it('should create', () => {
-        createComponent({ title: 'Confirm', message: 'Are you sure?' });
-        expect(component).toBeTruthy();
-    });
 
     it('should display title and message', () => {
         createComponent({ title: 'Delete Item', message: 'This action cannot be undone.' });
@@ -44,16 +37,19 @@ describe('FdUiConfirmDialogComponent', () => {
         expect(messageEl?.textContent).toContain('This action cannot be undone.');
     });
 
-    it('should close with true on confirm', () => {
+    it.each([
+        { label: 'COMMON.CONFIRM', result: true },
+        { label: 'COMMON.CANCEL', result: false },
+    ])('closes exactly once with $result when the user clicks $label', ({ label, result }) => {
         createComponent({ title: 'Confirm', message: 'Proceed?' });
-        component['onConfirm']();
-        expect(dialogRefSpy.close).toHaveBeenCalledWith(true);
-    });
-
-    it('should close with false on cancel', () => {
-        createComponent({ title: 'Confirm', message: 'Proceed?' });
-        component['onCancel']();
-        expect(dialogRefSpy.close).toHaveBeenCalledWith(false);
+        const actions = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.fd-ui-confirm-dialog__footer button');
+        expect([...actions].map(button => button.textContent.trim())).toEqual(['COMMON.CANCEL', 'COMMON.CONFIRM']);
+        const action = [...actions].find(button => button.textContent.trim() === label);
+        if (action === undefined) {
+            throw new Error(`Expected action ${label}`);
+        }
+        action.click();
+        expect(dialogRefSpy.close).toHaveBeenCalledExactlyOnceWith(result);
     });
 
     it('should use danger variant when danger is true', () => {
@@ -83,15 +79,5 @@ describe('FdUiConfirmDialogComponent', () => {
         const footer = nativeEl.querySelector('[fdUiDialogFooter]');
         expect(footer).toBeTruthy();
         expect(footer?.classList).toContain('fd-ui-confirm-dialog__footer');
-    });
-
-    it('should use default button texts when labels are not provided', () => {
-        createComponent({ title: 'Confirm', message: 'Sure?' });
-        const nativeEl = fixture.nativeElement as HTMLElement;
-        const buttons = nativeEl.querySelectorAll('fd-ui-button');
-        // With provideTranslateTesting() and no translations loaded, keys are returned as-is
-        expect(buttons.length).toBe(2);
-        expect(buttons[0].textContent.trim()).toBeTruthy();
-        expect(buttons[1].textContent.trim()).toBeTruthy();
     });
 });

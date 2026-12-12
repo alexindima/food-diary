@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { form } from '@angular/forms/signals';
 import { provideTranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
@@ -31,10 +32,14 @@ const PAGE_SIZE = 10;
 describe('ProductListDialogComponent', () => {
     it('maps products to selectable dialog items with resolved images', () => {
         const product = createProduct();
-        const { component, facade } = setupComponent();
+        const { component, facade, fixture } = setupComponent();
         facade.productData.setData({ data: [product], page: 1, limit: PAGE_SIZE, totalPages: 1, totalItems: 1 });
         facade.resolveImage.mockReturnValue('https://example.test/apple.jpg');
 
+        fixture.detectChanges();
+        expect((fixture.nativeElement as HTMLElement).querySelector('.product-select__thumb img')?.getAttribute('src')).toBe(
+            'https://example.test/apple.jpg',
+        );
         expect(readProductItems(component)).toEqual([
             {
                 product,
@@ -45,16 +50,18 @@ describe('ProductListDialogComponent', () => {
 
     it('closes dialog with selected product when used as a dialog', () => {
         const product = createProduct();
-        const { component, dialogRef } = setupComponent();
+        const { fixture, facade, dialogRef } = setupComponent();
 
-        component['onProductClick'](product);
+        facade.productData.setData({ data: [product], page: 1, limit: PAGE_SIZE, totalItems: 1, totalPages: 1 });
+        fixture.detectChanges();
+        clickButton(fixture, '.product-select__action button');
 
         expect(dialogRef.close).toHaveBeenCalledWith(product);
     });
 
     it('emits selected product when embedded', () => {
         const product = createProduct();
-        const { component, fixture, dialogRef } = setupComponent();
+        const { component, fixture, facade, dialogRef } = setupComponent();
         const selected: Product[] = [];
         component['productSelected'].subscribe(value => {
             selected.push(value);
@@ -62,7 +69,9 @@ describe('ProductListDialogComponent', () => {
         fixture.componentRef.setInput('embedded', true);
         fixture.detectChanges();
 
-        component['onProductClick'](product);
+        facade.productData.setData({ data: [product], page: 1, limit: PAGE_SIZE, totalItems: 1, totalPages: 1 });
+        fixture.detectChanges();
+        clickButton(fixture, '.product-select__action button');
 
         expect(dialogRef.close).not.toHaveBeenCalled();
         expect(selected).toEqual([product]);
@@ -70,32 +79,40 @@ describe('ProductListDialogComponent', () => {
 
     it('opens add product dialog and forwards created product to selection flow', () => {
         const product = createProduct();
-        const { component, dialogService, dialogRef } = setupComponent();
+        const { fixture, dialogService, dialogRef } = setupComponent();
         dialogService.open.mockReturnValue({ afterClosed: () => of(product) });
 
-        component['onAddProductClick']();
+        clickButton(fixture, '.product-select__footer button');
 
         expect(dialogService.open).toHaveBeenCalledWith(ProductAddDialogComponent, expect.objectContaining({ preset: 'fullscreen' }));
         expect(dialogRef.close).toHaveBeenCalledWith(product);
     });
 
     it('ignores canceled add product dialog', () => {
-        const { component, dialogService, dialogRef } = setupComponent();
+        const { fixture, dialogService, dialogRef } = setupComponent();
         dialogService.open.mockReturnValue({ afterClosed: () => of(null) });
 
-        component['onAddProductClick']();
+        clickButton(fixture, '.product-select__footer button');
 
         expect(dialogRef.close).not.toHaveBeenCalled();
     });
 
     it('opens structured product filters from picker controls', () => {
-        const { component, facade } = setupComponent();
+        const { fixture, facade } = setupComponent();
 
-        component['openFilters']();
+        clickButton(fixture, '.product-select__filter-button button');
 
         expect(facade.openFilters).toHaveBeenCalledTimes(1);
     });
 });
+
+function clickButton(fixture: ComponentFixture<ProductListDialogComponent>, selector: string): void {
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(selector);
+    if (button === null) {
+        throw new Error(`Missing picker action ${selector}`);
+    }
+    button.click();
+}
 
 function setupComponent(): {
     fixture: ComponentFixture<ProductListDialogComponent>;
@@ -115,9 +132,11 @@ function setupComponent(): {
     });
     TestBed.overrideComponent(ProductListDialogComponent, {
         set: {
-            template: '',
             providers: [
-                { provide: ProductListFacade, useValue: facade },
+                {
+                    provide: ProductListFacade,
+                    useFactory: (): ProductListFacadeMock => ({ ...facade, searchForm: form(facade.searchModel) }),
+                },
                 { provide: FdUiDialogService, useValue: dialogService },
             ],
         },
@@ -147,7 +166,6 @@ function createProductListFacadeMock(): ProductListFacadeMock {
 
     return {
         searchModel,
-        searchForm: {},
         productData: new PagedData<Product>(),
         favorites: signal<FavoriteProduct[]>([]),
         favoriteTotalCount: signal(0),

@@ -63,74 +63,69 @@ afterEach(() => {
 });
 
 describe('UserService info', () => {
-    it('keeps a returned birth date as a calendar string', () => {
-        service.getInfo().subscribe(user => {
-            expect(user?.birthDate).toBe('2000-10-02');
-        });
+    it('keeps a returned birth date as a calendar string', async () => {
+        const pending = firstValueFrom(service.getInfo());
         httpMock.expectOne(`${BASE_URL}/info`).flush({ ...MOCK_USER, birthDate: calendarDate('2000-10-02') });
+        const user = await pending;
+        expect(user?.birthDate).toBe('2000-10-02');
     });
-    it('should get user info and update signal', () => {
-        service.getInfo().subscribe(result => {
-            expect(result).toEqual(MOCK_USER);
-        });
+    it('should get user info and update signal', async () => {
+        const pending = firstValueFrom(service.getInfo());
 
         const req = httpMock.expectOne(`${BASE_URL}/info`);
         expect(req.request.method).toBe('GET');
         req.flush(MOCK_USER);
+        await expect(pending).resolves.toEqual(MOCK_USER);
 
         expect(service.user()).toEqual(MOCK_USER);
     });
 
-    it('should return null on getInfo error', () => {
-        service.getInfo().subscribe(result => {
-            expect(result).toBeNull();
-        });
+    it('should return null on getInfo error', async () => {
+        const pending = firstValueFrom(service.getInfo());
 
         const req = httpMock.expectOne(`${BASE_URL}/info`);
         req.flush('Server error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).resolves.toBeNull();
 
         expect(service.user()).toBeNull();
     });
 
-    it('should get user info silently when requested', () => {
-        service.getInfoSilently().subscribe(result => {
-            expect(result).toEqual(MOCK_USER);
-        });
+    it('should get user info silently when requested', async () => {
+        const pending = firstValueFrom(service.getInfoSilently());
 
         const req = httpMock.expectOne(`${BASE_URL}/info`);
         expect(req.request.method).toBe('GET');
         expect(req.request.context.get(SKIP_GLOBAL_LOADING)).toBe(true);
         req.flush(MOCK_USER);
+        await expect(pending).resolves.toEqual(MOCK_USER);
     });
 
-    it('should update user and update signal', () => {
+    it('should update user and update signal', async () => {
         const updateData = new UpdateUserDto({ username: 'updated-user' });
         const updatedUser: User = { ...MOCK_USER, username: 'updated-user' };
 
-        service.update(updateData).subscribe(result => {
-            expect(result).toEqual(updatedUser);
-        });
+        const pending = firstValueFrom(service.update(updateData));
 
         const req = httpMock.expectOne(`${BASE_URL}/info`);
         expect(req.request.method).toBe('PATCH');
         expect(req.request.body).toEqual(updateData);
         req.flush(updatedUser);
+        await expect(pending).resolves.toEqual(updatedUser);
 
         expect(service.user()).toEqual(updatedUser);
     });
 
-    it('should update appearance and update signal', () => {
+    it('should update appearance and update signal', async () => {
         const appearance = new UpdateUserAppearanceDto({ theme: UPDATED_THEME, uiStyle: UPDATED_UI_STYLE });
         const updatedUser: User = { ...MOCK_USER, theme: UPDATED_THEME, uiStyle: UPDATED_UI_STYLE };
 
-        service.updateAppearance(appearance).subscribe(result => {
-            expect(result).toEqual(updatedUser);
-        });
+        const pending = firstValueFrom(service.updateAppearance(appearance));
 
         const req = httpMock.expectOne(`${BASE_URL}/preferences/appearance`);
         expect(req.request.method).toBe('PATCH');
         expect(req.request.body).toEqual(appearance);
         req.flush(updatedUser);
+        await expect(pending).resolves.toEqual(updatedUser);
 
         expect(service.user()).toEqual(updatedUser);
     });
@@ -392,31 +387,26 @@ describe('UserService optional profile names', () => {
         });
         req.flush(MOCK_USER);
     });
-
-    it('omits name fields from an unrelated profile update', () => {
-        service.update(new UpdateUserDto({ heightCm: 175 })).subscribe();
-
-        const req = httpMock.expectOne(`${BASE_URL}/info`);
-        expect(JSON.parse(req.request.serializeBody() as string)).toEqual({ heightCm: 175 });
-        req.flush(MOCK_USER);
-    });
 });
 
-describe('UserService optional height', () => {
-    it.each([null, UPDATED_PROFILE_HEIGHT_CM])('preserves explicit height value: %s', heightCm => {
+describe('UserService partial profile updates', () => {
+    it('sends only language, omitting names, height, birth date and avatar', async () => {
+        const pending = firstValueFrom(service.update(new UpdateUserDto({ language: 'ru' })));
+
+        const req = httpMock.expectOne(`${BASE_URL}/info`);
+        expect(req.request.method).toBe('PATCH');
+        expect(JSON.parse(req.request.serializeBody() as string)).toEqual({ language: 'ru' });
+        req.flush({ ...MOCK_USER, language: 'ru' });
+        await expect(pending).resolves.toMatchObject({ language: 'ru' });
+        expect(service.user()?.language).toBe('ru');
+    });
+
+    it.each([null, UPDATED_PROFILE_HEIGHT_CM])('sends only the explicit height value %s', heightCm => {
         service.update(new UpdateUserDto({ heightCm })).subscribe();
 
         const req = httpMock.expectOne(`${BASE_URL}/info`);
         expect(req.request.method).toBe('PATCH');
         expect(JSON.parse(req.request.serializeBody() as string)).toEqual({ heightCm });
-        req.flush(MOCK_USER);
-    });
-
-    it('omits height from an unrelated update', () => {
-        service.update(new UpdateUserDto({ language: 'ru' })).subscribe();
-
-        const req = httpMock.expectOne(`${BASE_URL}/info`);
-        expect(JSON.parse(req.request.serializeBody() as string)).toEqual({ language: 'ru' });
         req.flush(MOCK_USER);
     });
 });
@@ -427,14 +417,6 @@ describe('UserService optional birth date', () => {
 
         const req = httpMock.expectOne(`${BASE_URL}/info`);
         expect(JSON.parse(req.request.serializeBody() as string)).toEqual({ birthDate: null });
-        req.flush(MOCK_USER);
-    });
-
-    it('omits birth date from an unrelated update', () => {
-        service.update(new UpdateUserDto({ language: 'ru' })).subscribe();
-
-        const req = httpMock.expectOne(`${BASE_URL}/info`);
-        expect(JSON.parse(req.request.serializeBody() as string)).toEqual({ language: 'ru' });
         req.flush(MOCK_USER);
     });
 
@@ -456,14 +438,6 @@ describe('UserService optional avatar', () => {
         req.flush(MOCK_USER);
     });
 
-    it('omits avatar fields from an unrelated update', () => {
-        service.update(new UpdateUserDto({ language: 'ru' })).subscribe();
-
-        const req = httpMock.expectOne(`${BASE_URL}/info`);
-        expect(JSON.parse(req.request.serializeBody() as string)).toEqual({ language: 'ru' });
-        req.flush(MOCK_USER);
-    });
-
     it('transmits the selected image URL and asset together', () => {
         const image = imageSelection('https://example.test/avatar.png', 'a596aacf-054e-4c1b-82f9-cd0e464a3e71');
         service.update(new UpdateUserDto({ profileImage: image })).subscribe();
@@ -475,41 +449,38 @@ describe('UserService optional avatar', () => {
 });
 
 describe('UserService password', () => {
-    it('should change password', () => {
+    it('should change password', async () => {
         const request: ChangePasswordRequest = { currentPassword: 'old', newPassword: 'new' };
 
-        service.changePassword(request).subscribe(result => {
-            expect(result).toBe(true);
-        });
+        const pending = firstValueFrom(service.changePassword(request));
 
         const req = httpMock.expectOne(`${BASE_URL}/password`);
         expect(req.request.method).toBe('PATCH');
         expect(req.request.body).toEqual(request);
         req.flush(null);
+        await expect(pending).resolves.toBe(true);
     });
 
-    it('should return false on changePassword error', () => {
+    it('should return false on changePassword error', async () => {
         const request: ChangePasswordRequest = { currentPassword: 'old', newPassword: 'new' };
 
-        service.changePassword(request).subscribe(result => {
-            expect(result).toBe(false);
-        });
+        const pending = firstValueFrom(service.changePassword(request));
 
         const req = httpMock.expectOne(`${BASE_URL}/password`);
         req.flush('Server error', { status: HttpStatusCode.BadRequest, statusText: 'Bad Request' });
+        await expect(pending).resolves.toBe(false);
     });
 
-    it('should set password and update hasPassword in signal', () => {
+    it('should set password and update hasPassword in signal', async () => {
         setCurrentUser({ ...MOCK_USER, hasPassword: false });
 
-        service.setPassword({ newPassword: 'new-secret' }).subscribe(result => {
-            expect(result).toBe(true);
-        });
+        const pending = firstValueFrom(service.setPassword({ newPassword: 'new-secret' }));
 
         const req = httpMock.expectOne(`${BASE_URL}/password/set`);
         expect(req.request.method).toBe('PATCH');
         expect(req.request.body).toEqual({ newPassword: 'new-secret' });
         req.flush(null);
+        await expect(pending).resolves.toBe(true);
 
         expect(service.user()?.hasPassword).toBe(true);
     });
@@ -525,51 +496,47 @@ describe('UserService password', () => {
 });
 
 describe('UserService deletion', () => {
-    it('should delete current user and clear signal', () => {
+    it('should delete current user and clear signal', async () => {
         setCurrentUser();
 
-        service.deleteCurrentUser().subscribe(result => {
-            expect(result).toBe(true);
-        });
+        const pending = firstValueFrom(service.deleteCurrentUser());
 
         const req = httpMock.expectOne(BASE_URL);
         expect(req.request.method).toBe('DELETE');
         req.flush(null);
+        await expect(pending).resolves.toBe(true);
 
         expect(service.user()).toBeNull();
     });
 });
 
 describe('UserService goals', () => {
-    it('should get user calories', () => {
-        service.getUserCalories().subscribe(result => {
-            expect(result).toBe(USER_CALORIES);
-        });
+    it('should get user calories', async () => {
+        const pending = firstValueFrom(service.getUserCalories());
 
         const req = httpMock.expectOne(`${BASE_URL}/info`);
         expect(req.request.method).toBe('GET');
         req.flush(MOCK_USER);
+        await expect(pending).resolves.toBe(USER_CALORIES);
     });
 
-    it('should get desired weight', () => {
-        service.getDesiredWeight().subscribe(result => {
-            expect(result).toBe(DESIRED_WEIGHT);
-        });
+    it('should get desired weight', async () => {
+        const pending = firstValueFrom(service.getDesiredWeight());
 
         const req = httpMock.expectOne(`${BASE_URL}/desired-weight`);
         expect(req.request.method).toBe('GET');
         req.flush({ desiredWeightKg: DESIRED_WEIGHT });
+        await expect(pending).resolves.toBe(DESIRED_WEIGHT);
     });
 
-    it('should update desired weight', () => {
-        service.updateDesiredWeight(UPDATED_DESIRED_WEIGHT).subscribe(result => {
-            expect(result).toBe(UPDATED_DESIRED_WEIGHT);
-        });
+    it('should update desired weight', async () => {
+        const pending = firstValueFrom(service.updateDesiredWeight(UPDATED_DESIRED_WEIGHT));
 
         const req = httpMock.expectOne(`${BASE_URL}/desired-weight`);
         expect(req.request.method).toBe('PUT');
         expect(req.request.body).toEqual({ desiredWeightKg: UPDATED_DESIRED_WEIGHT });
         req.flush({ desiredWeightKg: UPDATED_DESIRED_WEIGHT });
+        await expect(pending).resolves.toBe(UPDATED_DESIRED_WEIGHT);
     });
 });
 

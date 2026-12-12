@@ -5,6 +5,7 @@ import { ESLint, Linter } from 'eslint';
 
 const eslint = new ESLint();
 const suiteTitle = 'local/no-duplicate-suite-title';
+const subscription = 'local/no-expect-in-subscribe';
 const testRules = [
     suiteTitle,
     'sonarjs/no-exclusive-tests',
@@ -13,10 +14,10 @@ const testRules = [
     'sonarjs/async-test-assertions',
 ];
 
-async function diagnostics(filename, source) {
+async function diagnostics(filename, source, ruleNames = testRules) {
     const { rules, plugins, languageOptions } = await eslint.calculateConfigForFile(filename);
     const selected = {};
-    for (const rule of testRules) {
+    for (const rule of ruleNames) {
         assert.equal(rules[rule]?.[0], 2, `${rule} must be an error for ${filename}`);
         selected[rule] = rules[rule];
     }
@@ -76,7 +77,32 @@ test('independent parents, computed titles, shadowed names and unrelated methods
     assert.deepEqual(await diagnostics('src/app/fixture.spec.ts', source), []);
 });
 
+test('Vitest requires observable assertions for inline subscription handlers', async () => {
+    const source = `
+        import { expect as check } from 'vitest';
+        result$.subscribe(value => check(value).toBe(1));
+        result$.subscribe({
+            next(value) { check.soft(value).toBe(2); },
+            error: err => check(err.status).toBe(400),
+            complete: () => check(done).toBe(true),
+        });`;
+    for (const file of ['src/app/fixture.spec.ts', 'projects/fooddiary-admin/src/app/fixture.spec.ts']) {
+        assert.deepEqual(await diagnostics(file, source, [subscription]), Array(4).fill(subscription));
+    }
+});
+
+test('subscription spies, awaited results, shadowed names and other callbacks are allowed', async () => {
+    const source = `
+        import { expect } from 'vitest';
+        result$.subscribe({ next: spy });
+        expect(spy).toHaveBeenCalledWith(1);
+        await expect(firstValueFrom(result$)).resolves.toBe(1);
+        function helper(expect) { result$.subscribe(value => expect(value)); }
+        values.forEach(value => expect(value).toBe(1));`;
+    assert.deepEqual(await diagnostics('src/app/fixture.spec.ts', source, [subscription]), []);
+});
+
 test('test rules do not apply to production code', async () => {
     const { rules } = await eslint.calculateConfigForFile('src/app/fixture.ts');
-    for (const rule of testRules) assert.equal(rules[rule]?.[0] ?? 0, 0, rule);
+    for (const rule of [...testRules, subscription]) assert.equal(rules[rule]?.[0] ?? 0, 0, rule);
 });

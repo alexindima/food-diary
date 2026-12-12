@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
@@ -35,19 +36,21 @@ afterEach(() => {
     httpMock.verify();
 });
 
-describe('AdminBillingFacade payments', () => {
-    it('should request revenue summary without pagination parameters', () => {
-        service.getRevenueSummary({ fromUtc: '2026-04-01T00:00:00.000Z', toUtc: '2026-05-01T00:00:00.000Z' }).subscribe(result => {
-            expect(result.currencies[0]?.net).toBe(NET_REVENUE);
-        });
+describe('AdminBillingService payments', () => {
+    it('should request revenue summary without pagination parameters', async () => {
+        const pending = firstValueFrom(
+            service.getRevenueSummary({ fromUtc: '2026-04-01T00:00:00.000Z', toUtc: '2026-05-01T00:00:00.000Z' }),
+        );
 
         const req = httpMock.expectOne(
             request =>
                 request.url === `${BASE_URL}/revenue-summary` &&
                 request.params.get('fromUtc') === '2026-04-01T00:00:00.000Z' &&
                 request.params.get('toUtc') === '2026-05-01T00:00:00.000Z' &&
-                !request.params.has('page'),
+                !request.params.has('page') &&
+                !request.params.has('limit'),
         );
+        expect(req.request.method).toBe('GET');
         req.flush({
             fromUtc: '2026-04-01T00:00:00Z',
             toUtc: '2026-05-01T00:00:00Z',
@@ -67,25 +70,23 @@ describe('AdminBillingFacade payments', () => {
                 },
             ],
         });
+        const result = await pending;
+        expect(result.currencies[0]?.net).toBe(NET_REVENUE);
     });
 
-    it('should request filtered payments and map paged response', () => {
+    it('should request filtered payments and map paged response', async () => {
         const response = createPaymentsResponse();
 
-        service
-            .getPayments(PAGE, LIMIT, {
+        const pending = firstValueFrom(
+            service.getPayments(PAGE, LIMIT, {
                 provider: 'Paddle',
                 status: 'paid',
                 kind: 'webhook',
                 search: 'buyer@example.com',
                 fromUtc: '2026-04-01T00:00:00.000Z',
                 toUtc: '2026-04-30T23:59:59.999Z',
-            })
-            .subscribe(result => {
-                expect(result.items).toEqual(response.data);
-                expect(result.page).toBe(PAGE);
-                expect(result.totalItems).toBe(TOTAL_ITEMS);
-            });
+            }),
+        );
 
         const req = httpMock.expectOne(
             r =>
@@ -101,16 +102,23 @@ describe('AdminBillingFacade payments', () => {
         );
         expect(req.request.method).toBe('GET');
         req.flush(response);
+        const result = await pending;
+        expect(result.items).toEqual(response.data);
+        expect(result.limit).toBe(LIMIT);
+        expect(result.totalPages).toBe(TOTAL_PAGES);
+        expect(result.page).toBe(PAGE);
+        expect(result.totalItems).toBe(TOTAL_ITEMS);
     });
 });
 
-describe('AdminBillingFacade subscriptions', () => {
-    it('should omit empty filters for subscriptions', () => {
-        service.getSubscriptions(1, LIMIT, { provider: '', status: null, search: undefined }).subscribe(result => {
-            expect(result.items).toEqual([]);
-        });
+describe('AdminBillingService subscriptions', () => {
+    it('should omit empty filters for subscriptions', async () => {
+        const pending = firstValueFrom(service.getSubscriptions(1, LIMIT, { provider: '', status: null, search: undefined }));
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/subscriptions`);
+        expect(req.request.method).toBe('GET');
+        expect(req.request.params.get('page')).toBe('1');
+        expect(req.request.params.get('limit')).toBe(String(LIMIT));
         expect(req.request.params.get('provider')).toBeNull();
         expect(req.request.params.get('status')).toBeNull();
         expect(req.request.params.get('search')).toBeNull();
@@ -121,16 +129,18 @@ describe('AdminBillingFacade subscriptions', () => {
             totalPages: 0,
             totalItems: 0,
         });
+        const result = await pending;
+        expect(result.items).toEqual([]);
     });
 });
 
-describe('AdminBillingFacade webhook events', () => {
-    it('should request webhook events endpoint', () => {
-        service.getWebhookEvents(1, LIMIT, { provider: 'YooKassa' }).subscribe(result => {
-            expect(result.items[0].eventId).toBe('evt_1');
-        });
+describe('AdminBillingService webhook events', () => {
+    it('should request webhook events endpoint', async () => {
+        const pending = firstValueFrom(service.getWebhookEvents(1, LIMIT, { provider: 'YooKassa' }));
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/webhook-events` && r.params.get('provider') === 'YooKassa');
+        expect(req.request.params.get('page')).toBe('1');
+        expect(req.request.params.get('limit')).toBe(String(LIMIT));
         expect(req.request.method).toBe('GET');
         req.flush({
             data: [
@@ -149,6 +159,8 @@ describe('AdminBillingFacade webhook events', () => {
             totalPages: 1,
             totalItems: 1,
         });
+        const result = await pending;
+        expect(result.items[0].eventId).toBe('evt_1');
     });
 });
 
@@ -182,27 +194,23 @@ function createPaymentsResponse(): {
 }
 
 describe('Admin cancellation adapter', () => {
-    it('preserves filtering, pagination and summary totals from the API', () => {
-        service
-            .getCancellations(2, LIMIT, {
+    it('preserves filtering, pagination and summary totals from the API', async () => {
+        const pending = firstValueFrom(
+            service.getCancellations(2, LIMIT, {
                 status: 'scheduled',
                 search: 'owned',
                 fromUtc: '2026-11-01T00:00:00Z',
                 toUtc: '2026-12-01T00:00:00Z',
-            })
-            .subscribe(report => {
-                expect(report.totalItems).toBe(CANCELLATION_TOTAL);
-                expect(report.feedbackCount).toBe(CANCELLATION_FEEDBACK_COUNT);
-                expect(report.reasons).toEqual([{ reasonCode: null, count: 34 }]);
-                expect(report.items).toEqual([]);
-            });
-        const request = httpMock.expectOne(
-            value =>
-                value.url === `${BASE_URL}/cancellations` &&
-                value.params.get('page') === '2' &&
-                value.params.get('status') === 'scheduled' &&
-                value.params.get('toUtc') === '2026-12-01T00:00:00Z',
+            }),
         );
+        const request = httpMock.expectOne(value => value.url === `${BASE_URL}/cancellations`);
+        expect(request.request.method).toBe('GET');
+        expect(request.request.params.getAll('page')).toEqual(['2']);
+        expect(request.request.params.getAll('limit')).toEqual([String(LIMIT)]);
+        expect(request.request.params.getAll('status')).toEqual(['scheduled']);
+        expect(request.request.params.getAll('search')).toEqual(['owned']);
+        expect(request.request.params.getAll('fromUtc')).toEqual(['2026-11-01T00:00:00Z']);
+        expect(request.request.params.getAll('toUtc')).toEqual(['2026-12-01T00:00:00Z']);
         request.flush({
             data: [],
             page: 2,
@@ -212,6 +220,12 @@ describe('Admin cancellation adapter', () => {
             feedbackCount: 7,
             reasons: [{ reasonCode: null, count: 34 }],
         });
+        const report = await pending;
+        expect(report).toMatchObject({ page: 2, limit: LIMIT, totalPages: 3 });
+        expect(report.totalItems).toBe(CANCELLATION_TOTAL);
+        expect(report.feedbackCount).toBe(CANCELLATION_FEEDBACK_COUNT);
+        expect(report.reasons).toEqual([{ reasonCode: null, count: 34 }]);
+        expect(report.items).toEqual([]);
     });
 });
 

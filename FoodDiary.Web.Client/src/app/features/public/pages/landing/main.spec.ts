@@ -43,27 +43,7 @@ afterEach(() => {
 });
 
 async function createComponentAsync(queryParams: Record<string, string | string[]> = {}): Promise<void> {
-    TestBed.overrideComponent(MainComponent, {
-        set: {
-            imports: [],
-            template: '',
-        },
-    });
-
-    routeStub = {};
-
-    await TestBed.configureTestingModule({
-        imports: [MainComponent],
-        providers: [
-            { provide: PublicAuthDialogService, useValue: authDialogServiceMock },
-            { provide: AuthService, useValue: authServiceMock },
-            { provide: NavigationService, useValue: navigationServiceMock },
-            { provide: Router, useValue: routerMock },
-            { provide: ActivatedRoute, useValue: routeStub },
-        ],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(MainComponent);
+    await createRenderedComponentAsync();
     setAuthInputs(queryParams);
 }
 

@@ -44,12 +44,6 @@ async function setupNutrientInputAsync(): Promise<NutrientInputTestContext> {
 }
 
 describe('FdUiNutrientInputComponent', () => {
-    it('should create', async () => {
-        const { component } = await setupNutrientInputAsync();
-
-        expect(component).toBeTruthy();
-    });
-
     it('should render unit label in the label line instead of value line', async () => {
         const { fixture } = await setupNutrientInputAsync();
         fixture.componentRef.setInput('label', 'Proteins');
@@ -297,28 +291,16 @@ describe('FdUiNutrientInputComponent dynamic width', () => {
         expect(input().size).toBe(1);
     });
 
-    it('should apply compact value density for long values', async () => {
-        const { component, fixture, host } = await setupNutrientInputAsync();
-        component.value.set('123456');
+    it.each([
+        { value: '123456', density: 'compact' },
+        { value: '1234567', density: 'dense' },
+        { value: '12345678', density: 'x-dense' },
+    ])('renders $value with $density density', async ({ value, density }) => {
+        const { fixture, host, input } = await setupNutrientInputAsync();
+        fixture.componentRef.setInput('value', value);
         fixture.detectChanges();
-
-        expect(host().querySelector('.fd-ui-nutrient-input')?.classList).toContain('fd-ui-nutrient-input--value-compact');
-    });
-
-    it('should apply dense value density for longer values', async () => {
-        const { component, fixture, host } = await setupNutrientInputAsync();
-        component.value.set('1234567');
-        fixture.detectChanges();
-
-        expect(host().querySelector('.fd-ui-nutrient-input')?.classList).toContain('fd-ui-nutrient-input--value-dense');
-    });
-
-    it('should apply extra dense value density for clamped values', async () => {
-        const { component, fixture, host } = await setupNutrientInputAsync();
-        component.value.set('12345678');
-        fixture.detectChanges();
-
-        expect(host().querySelector('.fd-ui-nutrient-input')?.classList).toContain('fd-ui-nutrient-input--value-x-dense');
+        expect(input().value).toBe(value);
+        expect(host().querySelector('.fd-ui-nutrient-input')?.classList).toContain(`fd-ui-nutrient-input--value-${density}`);
     });
 });
 

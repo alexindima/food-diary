@@ -89,23 +89,16 @@ afterEach(() => {
     httpMock.verify();
 });
 
-describe('RecipeService', () => {
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
-});
-
 describe('RecipeService query', () => {
-    it('should query recipes with pagination params', () => {
-        service.query(1, DEFAULT_PAGE_LIMIT).subscribe(result => {
-            expect(result).toEqual(MOCK_PAGE);
-        });
+    it('should query recipes with pagination params', async () => {
+        const pending = firstValueFrom(service.query(1, DEFAULT_PAGE_LIMIT));
 
         const req = httpMock.expectOne(r => r.url === BASE_URL && r.method === 'GET');
         expect(req.request.params.get('page')).toBe('1');
         expect(req.request.params.get('limit')).toBe(String(DEFAULT_RECENT_LIMIT));
         expect(req.request.params.get('includePublic')).toBe('true');
         req.flush(MOCK_PAGE);
+        await expect(pending).resolves.toEqual(MOCK_PAGE);
     });
 
     it('should include search filter in query params', () => {
@@ -119,13 +112,12 @@ describe('RecipeService query', () => {
         req.flush(MOCK_PAGE);
     });
 
-    it('should return empty PageOf on query failure', () => {
-        service.query(1, DEFAULT_PAGE_LIMIT).subscribe(result => {
-            expect(result).toEqual({ data: [], page: 1, limit: DEFAULT_PAGE_LIMIT, totalPages: 0, totalItems: 0 });
-        });
+    it('should return empty PageOf on query failure', async () => {
+        const pending = firstValueFrom(service.query(1, DEFAULT_PAGE_LIMIT));
 
         const req = httpMock.expectOne(r => r.url === BASE_URL && r.method === 'GET');
         req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).resolves.toEqual({ data: [], page: 1, limit: DEFAULT_PAGE_LIMIT, totalPages: 0, totalItems: 0 });
     });
 
     it('propagates HTTP failures to the recipe picker through its facade', async () => {
@@ -143,24 +135,22 @@ describe('RecipeService query', () => {
 });
 
 describe('RecipeService reads', () => {
-    it('should get recipe by id with includePublic param', () => {
-        service.getById(entityId<'recipe'>('r1')).subscribe(result => {
-            expect(result).toEqual(MOCK_RECIPE);
-        });
+    it('should get recipe by id with includePublic param', async () => {
+        const pending = firstValueFrom(service.getById(entityId<'recipe'>('r1')));
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/r1` && r.method === 'GET');
         expect(req.request.params.get('includePublic')).toBe('true');
         req.flush(MOCK_RECIPE);
+        await expect(pending).resolves.toEqual(MOCK_RECIPE);
     });
 
-    it('should get recipe by id with includePublic false', () => {
-        service.getById(entityId<'recipe'>('r1'), false).subscribe(result => {
-            expect(result).toEqual(MOCK_RECIPE);
-        });
+    it('should get recipe by id with includePublic false', async () => {
+        const pending = firstValueFrom(service.getById(entityId<'recipe'>('r1'), false));
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/r1` && r.method === 'GET');
         expect(req.request.params.get('includePublic')).toBe('false');
         req.flush(MOCK_RECIPE);
+        await expect(pending).resolves.toEqual(MOCK_RECIPE);
     });
 
     it.each(['ChangesRequested', null] as const)(
@@ -184,13 +174,12 @@ describe('RecipeService reads', () => {
         await expect(result).resolves.toBeNull();
     });
 
-    it('should return null on getById failure', () => {
-        service.getById(entityId<'recipe'>('r1')).subscribe(result => {
-            expect(result).toBeNull();
-        });
+    it('should return null on getById failure', async () => {
+        const pending = firstValueFrom(service.getById(entityId<'recipe'>('r1')));
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/r1` && r.method === 'GET');
         req.flush('Not Found', { status: HttpStatusCode.NotFound, statusText: 'Not Found' });
+        await expect(pending).resolves.toBeNull();
     });
 });
 
@@ -273,31 +262,29 @@ it('loads a private cooked recipe with ordered galleries and distinct ingredient
 });
 
 describe('RecipeService mutations', () => {
-    it('should create recipe', () => {
+    it('should create recipe', async () => {
         const createData = createRecipeDto('New Recipe');
 
-        service.create(createData).subscribe(result => {
-            expect(result).toEqual(MOCK_RECIPE);
-        });
+        const pending = firstValueFrom(service.create(createData));
 
         const req = httpMock.expectOne(BASE_URL);
         expect(req.request.method).toBe('POST');
         expect(req.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(req.request.body).toEqual(createData);
         req.flush(MOCK_RECIPE);
+        await expect(pending).resolves.toEqual(MOCK_RECIPE);
     });
 
-    it('should update recipe via PATCH', () => {
+    it('should update recipe via PATCH', async () => {
         const updateData = createRecipeDto('Updated Recipe');
 
-        service.update(entityId<'recipe'>('r1'), updateData).subscribe(result => {
-            expect(result).toEqual(MOCK_RECIPE);
-        });
+        const pending = firstValueFrom(service.update(entityId<'recipe'>('r1'), updateData));
 
         const req = httpMock.expectOne(`${BASE_URL}/r1`);
         expect(req.request.method).toBe('PATCH');
         expect(req.request.body).toEqual({ ...updateData, clearPrepTime: false, clearCookTime: false });
         req.flush(MOCK_RECIPE);
+        await expect(pending).resolves.toEqual(MOCK_RECIPE);
     });
 
     it('should delete recipe by id', () => {
@@ -308,31 +295,29 @@ describe('RecipeService mutations', () => {
         req.flush(null);
     });
 
-    it('should duplicate recipe', () => {
-        service.duplicate(entityId<'recipe'>('r1')).subscribe(result => {
-            expect(result).toEqual(MOCK_RECIPE);
-        });
+    it('should duplicate recipe', async () => {
+        const pending = firstValueFrom(service.duplicate(entityId<'recipe'>('r1')));
 
         const req = httpMock.expectOne(`${BASE_URL}/r1/duplicate`);
         expect(req.request.method).toBe('POST');
         expect(req.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(req.request.body).toBeNull();
         req.flush(MOCK_RECIPE);
+        await expect(pending).resolves.toEqual(MOCK_RECIPE);
     });
 });
 
 describe('RecipeService recent', () => {
-    it('should get recent recipes with default params', () => {
+    it('should get recent recipes with default params', async () => {
         const recentRecipes = [MOCK_RECIPE];
 
-        service.getRecent().subscribe(result => {
-            expect(result).toEqual(recentRecipes);
-        });
+        const pending = firstValueFrom(service.getRecent());
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/recent` && r.method === 'GET');
         expect(req.request.params.get('limit')).toBe(String(DEFAULT_PAGE_LIMIT));
         expect(req.request.params.get('includePublic')).toBe('true');
         req.flush(recentRecipes);
+        await expect(pending).resolves.toEqual(recentRecipes);
     });
 
     it('should get recent recipes with custom params', () => {
@@ -344,21 +329,18 @@ describe('RecipeService recent', () => {
         req.flush([]);
     });
 
-    it('should return empty array on getRecent failure', () => {
-        service.getRecent().subscribe(result => {
-            expect(result).toEqual([]);
-        });
+    it('should return empty array on getRecent failure', async () => {
+        const pending = firstValueFrom(service.getRecent());
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/recent` && r.method === 'GET');
         req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).resolves.toEqual([]);
     });
 });
 
 describe('RecipeService defaults', () => {
-    it('should use injected overview limits by default', () => {
-        service.queryOverview({ page: 1, limit: DEFAULT_PAGE_LIMIT }).subscribe(result => {
-            expect(result.recentItems).toEqual([]);
-        });
+    it('should use injected overview limits by default', async () => {
+        const pending = firstValueFrom(service.queryOverview({ page: 1, limit: DEFAULT_PAGE_LIMIT }));
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/overview` && r.method === 'GET');
         expect(req.request.params.get('recentLimit')).toBe(String(DEFAULT_OVERVIEW_RECENT_LIMIT));
@@ -369,6 +351,8 @@ describe('RecipeService defaults', () => {
             favoriteTotalCount: 0,
             allRecipes: MOCK_PAGE,
         });
+        const result = await pending;
+        expect(result.recentItems).toEqual([]);
     });
 
     it('should allow recipe API limits to be overridden through DI', () => {
@@ -410,19 +394,17 @@ describe('RecipeService defaults', () => {
 });
 
 describe('RecipeService overview', () => {
-    it('should query overview with trimmed search, includePublic flag, and custom limits', () => {
-        service
-            .queryOverview({
+    it('should query overview with trimmed search, includePublic flag, and custom limits', async () => {
+        const pending = firstValueFrom(
+            service.queryOverview({
                 page: 1,
                 limit: DEFAULT_PAGE_LIMIT,
                 filters: { search: ' salad ' },
                 includePublic: false,
                 recentLimit: OVERRIDE_OVERVIEW_RECENT_LIMIT,
                 favoriteLimit: OVERRIDE_OVERVIEW_FAVORITE_LIMIT,
-            })
-            .subscribe(result => {
-                expect(result.allRecipes).toEqual(MOCK_PAGE);
-            });
+            }),
+        );
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/overview` && r.method === 'GET');
         expect(req.request.params.get('page')).toBe('1');
@@ -437,22 +419,16 @@ describe('RecipeService overview', () => {
             favoriteTotalCount: 0,
             allRecipes: MOCK_PAGE,
         });
+        const result = await pending;
+        expect(result.allRecipes).toEqual(MOCK_PAGE);
     });
 
-    it('omits blank overview search and propagates failures to the page error state', () => {
-        let failed = false;
-        service.queryOverview({ page: 1, limit: DEFAULT_PAGE_LIMIT, filters: { search: '   ' } }).subscribe({
-            next: () => {
-                throw new Error('Failed overview must not be an empty result');
-            },
-            error: () => {
-                failed = true;
-            },
-        });
+    it('omits blank overview search and propagates failures to the page error state', async () => {
+        const pending = firstValueFrom(service.queryOverview({ page: 1, limit: DEFAULT_PAGE_LIMIT, filters: { search: '   ' } }));
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/overview` && r.method === 'GET');
         expect(req.request.params.has('search')).toBe(false);
         req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
-        expect(failed).toBe(true);
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.InternalServerError });
     });
 });
 
@@ -469,25 +445,16 @@ function createRecipeDto(name: string): RecipeDto {
 }
 
 describe('RecipeService mutation failures and filters', () => {
-    it.each(['create', 'update', 'delete', 'duplicate'] as const)('propagates %s errors to the caller', operation => {
+    it.each(['create', 'update', 'delete', 'duplicate'] as const)('propagates %s errors to the caller', async operation => {
         const requests = {
             create: (): Observable<unknown> => service.create(createRecipeDto('Rice')),
             update: (): Observable<unknown> => service.update(entityId<'recipe'>('r1'), createRecipeDto('Rice')),
             delete: (): Observable<unknown> => service.deleteById(entityId<'recipe'>('r1')),
             duplicate: (): Observable<unknown> => service.duplicate(entityId<'recipe'>('r1')),
         };
-        let status = 0;
-        const request: Observable<unknown> = requests[operation]();
-        request.subscribe({
-            next: () => {
-                throw new Error('Must not succeed');
-            },
-            error: (error: unknown) => {
-                status = error instanceof HttpErrorResponse ? error.status : 0;
-            },
-        });
         vi.useFakeTimers();
         try {
+            const pending = firstValueFrom(requests[operation]());
             const failure = { status: HttpStatusCode.ServiceUnavailable, statusText: 'Unavailable' };
             const initial = httpMock.expectOne(req => req.url.startsWith(BASE_URL));
             initial.flush({}, failure);
@@ -500,7 +467,8 @@ describe('RecipeService mutation failures and filters', () => {
                 expect(retry.request.body).toEqual(initial.request.body);
                 retry.flush({}, failure);
             }
-            expect(status).toBe(HttpStatusCode.ServiceUnavailable);
+            await expect(pending).rejects.toBeInstanceOf(HttpErrorResponse);
+            await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.ServiceUnavailable });
         } finally {
             vi.useRealTimers();
         }

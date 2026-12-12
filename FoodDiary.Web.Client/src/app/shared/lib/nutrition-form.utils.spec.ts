@@ -99,7 +99,7 @@ describe('nutrition-form.utils', () => {
 
 function registerCaloriesFromMacrosTests(): void {
     describe('calculateCaloriesFromMacros', () => {
-        it('should calculate P*4 + F*9 + C*4', () => {
+        it('calculates P*4 + F*9 + C*4 when alcohol is omitted', () => {
             expect(calculateCaloriesFromMacros(PROTEIN_10, FAT_5, CARBS_20)).toBe(CALORIES_165);
         });
 
@@ -129,10 +129,6 @@ function registerCaloriesFromMacrosTests(): void {
 
         it('should treat negative values as 0', () => {
             expect(calculateCaloriesFromMacros(NEGATIVE_PROTEIN, NEGATIVE_FAT, NEGATIVE_CARBS, NEGATIVE_ALCOHOL)).toBe(0);
-        });
-
-        it('should default alcohol to 0 when omitted', () => {
-            expect(calculateCaloriesFromMacros(PROTEIN_10, FAT_5, CARBS_20)).toBe(CALORIES_165);
         });
 
         it('should handle a mix of valid and null values', () => {

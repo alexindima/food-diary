@@ -152,20 +152,13 @@ describe('LocalizationService initialization', () => {
         expect(translateSpy.use).toHaveBeenCalledWith('en');
     });
 
-    it("should normalize unknown language to 'en'", async () => {
-        translateSpy.getBrowserLang.mockReturnValue('fr');
-
+    it.each([
+        { browser: 'fr', expected: 'en' },
+        { browser: 'ru', expected: 'ru' },
+    ])('selects $expected for browser language $browser', async ({ browser, expected }) => {
+        translateSpy.getBrowserLang.mockReturnValue(browser);
         await service.initializeLocalizationAsync();
-
-        expect(translateSpy.use).toHaveBeenCalledWith('en');
-    });
-
-    it("should normalize 'ru' correctly", async () => {
-        translateSpy.getBrowserLang.mockReturnValue('ru');
-
-        await service.initializeLocalizationAsync();
-
-        expect(translateSpy.use).toHaveBeenCalledWith('ru');
+        expect(translateSpy.use).toHaveBeenCalledWith(expected);
     });
 });
 

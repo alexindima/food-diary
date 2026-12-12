@@ -68,14 +68,6 @@ function pressListboxKey(fixture: ComponentFixture<FdUiSelectComponent<string>>,
     fixture.detectChanges();
 }
 
-describe('FdUiSelectComponent', () => {
-    it('should create', async () => {
-        const { component } = await setupSelectAsync();
-
-        expect(component).toBeTruthy();
-    });
-});
-
 describe('FdUiSelectComponent active option accessibility', () => {
     it('uses typeahead to move the active option before an explicit selection', async () => {
         const { component, fixture, requireElement } = await setupSelectAsync();

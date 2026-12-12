@@ -8,16 +8,14 @@ import type { ClientCardViewModel } from '../dietologist-clients-lib/dietologist
 import { DietologistClientsListComponent } from './dietologist-clients-list';
 
 describe('DietologistClientsListComponent', () => {
-    it('renders loading state', () => {
-        const fixture = createComponent({ loading: true, items: [] });
-
-        expect(getHost(fixture).textContent).toContain('DIETOLOGIST.CLIENTS.LOADING');
-    });
-
-    it('renders empty state', () => {
-        const fixture = createComponent({ loading: false, items: [] });
-
-        expect(getHost(fixture).textContent).toContain('DIETOLOGIST.CLIENTS.EMPTY');
+    it.each([
+        { loading: true, visible: 'DIETOLOGIST.CLIENTS.LOADING', hidden: 'DIETOLOGIST.CLIENTS.EMPTY' },
+        { loading: false, visible: 'DIETOLOGIST.CLIENTS.EMPTY', hidden: 'DIETOLOGIST.CLIENTS.LOADING' },
+    ])('renders only $visible when there are no clients', ({ loading, visible, hidden }) => {
+        const fixture = createComponent({ loading, items: [] });
+        const text = getHost(fixture).textContent;
+        expect(text).toContain(visible);
+        expect(text).not.toContain(hidden);
     });
 
     it('renders client cards and forwards open event', () => {

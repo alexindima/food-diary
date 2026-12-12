@@ -2,36 +2,21 @@ import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { form } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
-import { Subject } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
+import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { MeasurementUnit } from '../../../../../shared/models/product.data';
 import { createProductAiRecognitionFormModel } from '../product-ai-recognition-lib/product-ai-recognition.helpers';
 import { ProductAiRecognitionResultComponent } from './product-ai-recognition-result';
 
 let fixture: ComponentFixture<ProductAiRecognitionResultComponent>;
 let component: ProductAiRecognitionResultComponent;
-let languageChanges$: Subject<unknown>;
 
 beforeEach(() => {
-    languageChanges$ = new Subject<unknown>();
-
-    TestBed.configureTestingModule({
-        imports: [ProductAiRecognitionResultComponent],
-        providers: [
-            {
-                provide: TranslateService,
-                useValue: {
-                    instant: vi.fn((key: string) => key),
-                    onLangChange: languageChanges$.asObservable(),
-                },
-            },
-        ],
-    });
-    TestBed.overrideComponent(ProductAiRecognitionResultComponent, {
-        set: { template: '' },
-    });
-
+    TestBed.configureTestingModule({ imports: [ProductAiRecognitionResultComponent], providers: [provideTranslateTesting()] });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {});
+    translate.use('en');
     fixture = TestBed.createComponent(ProductAiRecognitionResultComponent);
     component = fixture.componentInstance;
 });
@@ -51,25 +36,22 @@ describe('ProductAiRecognitionResultComponent', () => {
     it('rebuilds unit options when language changes', () => {
         setRequiredInputs(['Apple']);
         fixture.detectChanges();
-        const firstOptions = component['unitOptions']();
-
-        languageChanges$.next(null);
-
-        expect(component['unitOptions']()).not.toBe(firstOptions);
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('ru', { PRODUCT_AMOUNT_UNITS: { G: 'г', ML: 'мл', PCS: 'шт.' } });
+        translate.use('ru');
+        fixture.detectChanges();
+        expect(component['unitOptions']().map(option => option.label)).toEqual(['г', 'мл', 'шт.']);
     });
 
-    it('detects multiple recognized item names', () => {
-        setRequiredInputs(['Apple', 'Milk']);
+    it.each([
+        { names: ['Apple'], multiple: false },
+        { names: ['Apple', 'Milk'], multiple: true },
+    ])('renders $names with multiple-items note=$multiple', ({ names, multiple }) => {
+        setRequiredInputs(names);
         fixture.detectChanges();
-
-        expect(component['hasMultipleItems']()).toBe(true);
-    });
-
-    it('detects single recognized item name', () => {
-        setRequiredInputs(['Apple']);
-        fixture.detectChanges();
-
-        expect(component['hasMultipleItems']()).toBe(false);
+        const host = fixture.nativeElement as HTMLElement;
+        expect([...host.querySelectorAll('.product-ai-dialog__item-chip')].map(chip => chip.textContent.trim())).toEqual(names);
+        expect(host.textContent.includes('PRODUCT_AI_DIALOG.MULTIPLE_ITEMS_NOTE')).toBe(multiple);
     });
 });
 

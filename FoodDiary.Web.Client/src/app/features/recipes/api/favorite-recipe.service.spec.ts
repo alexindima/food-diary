@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import type { Observable } from 'rxjs';
+import { firstValueFrom, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { FavoriteRecipe } from '../../../shared/models/recipe.data';
@@ -73,45 +73,35 @@ describe('FavoriteRecipeService lookup pagination', () => {
 });
 
 describe('FavoriteRecipeService', () => {
-    it('requests a trimmed search and preserves pagination and nutrition metadata', () => {
+    it('requests a trimmed search and preserves pagination and nutrition metadata', async () => {
         const data = [{ ...createFavoriteRecipe(), totalFiber: 8, ingredientNames: ['Rice'] }];
         const expected = { data, page: 2, limit: 10, totalItems: 12, totalPages: 2 };
-        service.getPage(2, undefined, '  Rice  ').subscribe(result => {
-            expect(result).toEqual(expected);
-        });
+        const pending = firstValueFrom(service.getPage(2, undefined, '  Rice  '));
         const request = httpMock.expectOne(req => req.url === `${BASE_URL}/page`);
         expect(request.request.params.get('page')).toBe('2');
         expect(request.request.params.get('limit')).toBe('10');
         expect(request.request.params.get('search')).toBe('Rice');
         request.flush(expected);
+        await expect(pending).resolves.toEqual(expected);
     });
 
-    it('propagates page errors instead of presenting an empty favorites list', () => {
-        let failed = false;
-        service.getPage(1).subscribe({
-            next: () => {
-                throw new Error('An HTTP failure must not become an empty page');
-            },
-            error: () => {
-                failed = true;
-            },
-        });
+    it('propagates errors when loading favorite recipes', async () => {
+        const pending = firstValueFrom(service.getPage(1));
         httpMock
             .expectOne(req => req.url === `${BASE_URL}/page`)
             .flush('Unavailable', { status: HttpStatusCode.ServiceUnavailable, statusText: 'Service Unavailable' });
-        expect(failed).toBe(true);
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.ServiceUnavailable });
     });
 
-    it('gets all favorite recipes', () => {
+    it('gets all favorite recipes', async () => {
         const favorites = [createFavoriteRecipe()];
 
-        service.getLookupPage().subscribe(result => {
-            expect(result).toEqual(favorites);
-        });
+        const pending = firstValueFrom(service.getLookupPage());
 
         const req = httpMock.expectOne(request => request.url === `${BASE_URL}/page` && request.params.get('limit') === '100');
         expect(req.request.method).toBe('GET');
         req.flush({ data: favorites, page: 1, limit: 100, totalPages: 1, totalItems: 1 });
+        await expect(pending).resolves.toEqual(favorites);
     });
 
     it('propagates lookup failures', () => {
@@ -125,14 +115,13 @@ describe('FavoriteRecipeService', () => {
         expect(error).toHaveBeenCalledWith(expect.objectContaining({ status: HttpStatusCode.InternalServerError }));
     });
 
-    it('checks favorite state', () => {
-        service.isFavorite(entityId<'recipe'>('recipe-1')).subscribe(result => {
-            expect(result).toBe(true);
-        });
+    it('checks favorite state', async () => {
+        const pending = firstValueFrom(service.isFavorite(entityId<'recipe'>('recipe-1')));
 
         const req = httpMock.expectOne(`${BASE_URL}/check/recipe-1`);
         expect(req.request.method).toBe('GET');
         req.flush(true);
+        await expect(pending).resolves.toBe(true);
     });
 
     it('propagates favorite check failures', () => {
@@ -146,17 +135,16 @@ describe('FavoriteRecipeService', () => {
         expect(error).toHaveBeenCalledWith(expect.objectContaining({ status: HttpStatusCode.InternalServerError }));
     });
 
-    it('adds favorite recipe with optional name', () => {
+    it('adds favorite recipe with optional name', async () => {
         const favorite = createFavoriteRecipe();
 
-        service.add(entityId<'recipe'>('recipe-1'), 'Soup').subscribe(result => {
-            expect(result).toEqual(favorite);
-        });
+        const pending = firstValueFrom(service.add(entityId<'recipe'>('recipe-1'), 'Soup'));
 
         const req = httpMock.expectOne(BASE_URL);
         expect(req.request.method).toBe('POST');
         expect(req.request.body).toEqual({ recipeId: 'recipe-1', name: 'Soup' });
         req.flush(favorite);
+        await expect(pending).resolves.toEqual(favorite);
     });
 
     it('removes favorite recipe', () => {
@@ -184,21 +172,14 @@ function createFavoriteRecipe(): FavoriteRecipe {
 }
 
 describe('FavoriteRecipeService mutation failures', () => {
-    it.each(['add', 'remove'] as const)('propagates %s failure', operation => {
-        let status = 0;
+    it.each(['add', 'remove'] as const)('propagates %s failure', async operation => {
         const request: Observable<unknown> =
             operation === 'add' ? service.add(entityId<'recipe'>('recipe-1')) : service.remove(entityId<'favorite-recipe'>('favorite-1'));
-        request.subscribe({
-            next: () => {
-                throw new Error('Must not succeed');
-            },
-            error: (error: unknown) => {
-                status = error instanceof HttpErrorResponse ? error.status : 0;
-            },
-        });
+        const pending = firstValueFrom(request);
         httpMock
             .expectOne(req => req.method === (operation === 'add' ? 'POST' : 'DELETE'))
             .flush({}, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Unavailable' });
-        expect(status).toBe(HttpStatusCode.ServiceUnavailable);
+        await expect(pending).rejects.toBeInstanceOf(HttpErrorResponse);
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.ServiceUnavailable });
     });
 });

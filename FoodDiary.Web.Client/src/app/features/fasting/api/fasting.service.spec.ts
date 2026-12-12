@@ -114,14 +114,14 @@ describe('FastingService start encoding', () => {
             cyclicFastingStart(fastingCycleDays(2), fastingCycleDays(1), fastingDailyWindow(CYCLIC_EAT_DAY_FAST_HOURS)),
             { planType: 'Cyclic', cyclicFastDays: 2, cyclicEatDays: 1, cyclicEatDayFastHours: 18, cyclicEatDayEatingWindowHours: 6 },
         ],
-    ] as const)('preserves the scalar SDK body for $0.planType', (intent, expectedBody) => {
-        service.start(intent).subscribe(result => {
-            expect(result.id).toBe(SESSION_RESPONSE.id);
-        });
+    ] as const)('preserves the scalar SDK body for $0.planType', async (intent, expectedBody) => {
+        const pending = firstValueFrom(service.start(intent));
         const request = httpMock.expectOne(`${BASE_URL}/start`);
         expect(request.request.method).toBe('POST');
         expect(request.request.body).toEqual(expectedBody);
         request.flush(SESSION_RESPONSE);
+        const result = await pending;
+        expect(result.id).toBe(SESSION_RESPONSE.id);
     });
 });
 
@@ -168,16 +168,15 @@ describe('FastingService start notes', () => {
 });
 
 describe('FastingService overview', () => {
-    it('should request fasting overview', () => {
+    it('should request fasting overview', async () => {
         const overview = createOverview();
 
-        service.getOverview().subscribe(result => {
-            expect(result).toEqual(overview);
-        });
+        const pending = firstValueFrom(service.getOverview());
 
         const req = httpMock.expectOne(`${BASE_URL}/overview`);
         expect(req.request.method).toBe('GET');
         req.flush(overview);
+        await expect(pending).resolves.toEqual(overview);
     });
 
     it('propagates a failed overview request', async () => {
@@ -211,7 +210,7 @@ describe('FastingService history', () => {
         expect(error).toHaveBeenCalledOnce();
     });
 
-    it('should request paged fasting history with query params', () => {
+    it('should request paged fasting history with query params', async () => {
         const payload = {
             data: [],
             page: 2,
@@ -220,16 +219,14 @@ describe('FastingService history', () => {
             totalItems: 21,
         };
 
-        service
-            .getHistory({
+        const pending = firstValueFrom(
+            service.getHistory({
                 from: '2026-04-01T00:00:00.000Z',
                 to: '2026-04-30T23:59:59.000Z',
                 page: 2,
                 limit: DEFAULT_HISTORY_PAGE_SIZE,
-            })
-            .subscribe(result => {
-                expect(result).toEqual(payload);
-            });
+            }),
+        );
 
         const req = httpMock.expectOne(
             request =>
@@ -241,25 +238,26 @@ describe('FastingService history', () => {
         );
         expect(req.request.method).toBe('GET');
         req.flush(payload);
+        await expect(pending).resolves.toEqual(payload);
     });
 
-    it('should use configured default history limit when query limit is omitted', () => {
+    it('should use configured default history limit when query limit is omitted', async () => {
         resetTestingModuleWithCustomHistoryLimit(CUSTOM_HISTORY_PAGE_SIZE);
 
-        service.getHistory({ from: '2026-04-01T00:00:00.000Z', to: '2026-04-30T23:59:59.000Z', page: 1 }).subscribe(result => {
-            expect(result.limit).toBe(CUSTOM_HISTORY_PAGE_SIZE);
-        });
+        const pending = firstValueFrom(service.getHistory({ from: '2026-04-01T00:00:00.000Z', to: '2026-04-30T23:59:59.000Z', page: 1 }));
 
         const req = httpMock.expectOne(
             request => request.url === `${BASE_URL}/history` && request.params.get('limit') === String(CUSTOM_HISTORY_PAGE_SIZE),
         );
         expect(req.request.method).toBe('GET');
         req.flush({ data: [], page: 1, limit: CUSTOM_HISTORY_PAGE_SIZE, totalPages: 0, totalItems: 0 });
+        const result = await pending;
+        expect(result.limit).toBe(CUSTOM_HISTORY_PAGE_SIZE);
     });
 });
 
 describe('FastingService current session', () => {
-    it('should send check-in update to current/check-in', () => {
+    it('should send check-in update to current/check-in', async () => {
         const payload = {
             hungerLevel: 2,
             energyLevel: 4,
@@ -268,18 +266,17 @@ describe('FastingService current session', () => {
             checkInNotes: 'steady',
         };
 
-        service.updateCheckIn(payload, SESSION_RESPONSE.id).subscribe(result => {
-            expect(result).toEqual(SESSION_RESPONSE);
-        });
+        const pending = firstValueFrom(service.updateCheckIn(payload, SESSION_RESPONSE.id));
 
         const req = httpMock.expectOne(request => request.url === `${BASE_URL}/current/check-in`);
         expect(req.request.method).toBe('PUT');
         expect(req.request.params.get('expectedSessionId')).toBe(SESSION_RESPONSE.id);
         expect(req.request.body).toEqual(payload);
         req.flush(SESSION_RESPONSE);
+        await expect(pending).resolves.toEqual(SESSION_RESPONSE);
     });
 
-    it('should send reduce target request to current/duration/reduce', () => {
+    it('should send reduce target request to current/duration/reduce', async () => {
         const response = {
             ...SESSION_RESPONSE,
             initialPlannedDurationHours: 36,
@@ -296,14 +293,13 @@ describe('FastingService current session', () => {
             checkInNotes: null,
         };
 
-        service.reduceTarget({ reducedHours: 8 }).subscribe(result => {
-            expect(result).toEqual(response);
-        });
+        const pending = firstValueFrom(service.reduceTarget({ reducedHours: 8 }));
 
         const req = httpMock.expectOne(`${BASE_URL}/current/duration/reduce`);
         expect(req.request.method).toBe('PUT');
         expect(req.request.body).toEqual({ reducedHours: 8 });
         req.flush(response);
+        await expect(pending).resolves.toEqual(response);
     });
 });
 

@@ -37,27 +37,14 @@ describe('RecipeServingWeightService', () => {
         expect(recipeServingsFromInput(TOTAL_WEIGHT, mass)).toBe(SERVINGS);
     });
 
-    it('should load full recipe when list recipe has no ingredient weights', () => {
+    it('loads the full recipe once and reuses its serving mass when the list has no ingredient weights', async () => {
         setupService(createRecipeLookup());
         const recipe = createRecipe({ steps: [] });
 
-        service.loadServingMass(recipe).subscribe(result => {
-            expect(result).toEqual(servingMassFromObservation(SERVING_WEIGHT));
-        });
-
-        expect(recipeLookupService.getById).toHaveBeenCalledWith('recipe-1');
-    });
-
-    it('should cache lookup result and avoid repeated requests', () => {
-        setupService(createRecipeLookup());
-        const recipe = createRecipe({ steps: [] });
-
-        service.loadServingMass(recipe).subscribe();
-        service.loadServingMass(recipe).subscribe(result => {
-            expect(result).toEqual(servingMassFromObservation(SERVING_WEIGHT));
-        });
-
-        expect(recipeLookupService.getById).toHaveBeenCalledTimes(1);
+        const mass = await firstValueFrom(service.loadServingMass(recipe));
+        expect(mass).toEqual(servingMassFromObservation(SERVING_WEIGHT));
+        await expect(firstValueFrom(service.loadServingMass(recipe))).resolves.toEqual(mass);
+        expect(recipeLookupService.getById).toHaveBeenCalledExactlyOnceWith('recipe-1');
     });
 
     it('keeps an explicit servings display for a missing recipe id', async () => {
@@ -93,7 +80,7 @@ describe('RecipeServingWeightService', () => {
         expect(recipeLookupService.getById).toHaveBeenCalledTimes(1);
     });
 
-    it('should ignore unsupported or non-positive ingredient amounts', () => {
+    it('should ignore unsupported or non-positive ingredient amounts', async () => {
         setupService(createUnsupportedRecipeLookup());
         const recipe = createRecipe({
             steps: [
@@ -109,9 +96,7 @@ describe('RecipeServingWeightService', () => {
             ],
         });
 
-        service.loadServingMass(recipe).subscribe(result => {
-            expect(result).toEqual(UNKNOWN_SERVING_MASS);
-        });
+        await expect(firstValueFrom(service.loadServingMass(recipe))).resolves.toEqual(UNKNOWN_SERVING_MASS);
     });
 });
 

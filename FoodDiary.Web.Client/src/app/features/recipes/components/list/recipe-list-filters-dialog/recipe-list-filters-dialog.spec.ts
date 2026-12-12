@@ -53,19 +53,12 @@ describe('RecipeListFiltersDialogComponent', () => {
         expect(component['maxTotalTimeError']()).toBe(false);
     });
 
-    it('should create', () => {
-        createComponent();
-        expect(component).toBeTruthy();
-    });
-
-    it('should initialize visibility from data when onlyMine is false', () => {
-        createComponent({ ...DEFAULT_DIALOG_DATA, onlyMine: false });
-        expect(component['visibilityValue']).toBe('all');
-    });
-
-    it('should initialize visibility from data when onlyMine is true', () => {
-        createComponent({ ...DEFAULT_DIALOG_DATA, onlyMine: true });
-        expect(component['visibilityValue']).toBe('mine');
+    it.each([
+        { onlyMine: false, visibility: 'all' },
+        { onlyMine: true, visibility: 'mine' },
+    ])('initializes visibility to $visibility when onlyMine=$onlyMine', ({ onlyMine, visibility }) => {
+        createComponent({ ...DEFAULT_DIALOG_DATA, onlyMine });
+        expect(component['visibilityValue']).toBe(visibility);
     });
 
     it('should change visibility', () => {
