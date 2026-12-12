@@ -1,4 +1,5 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Results;
 
@@ -9,4 +10,6 @@ public sealed record CreateClientTaskCommand(
     Guid ClientUserId,
     string Title,
     string? Details,
-    DateTime? DueAtUtc) : ICommand<Result<ClientTaskModel>>, IUserRequest;
+    DateTime? DueAtUtc) : ICommand<Result<ClientTaskModel>>, IUserRequest, IIdempotentAtomicCommand {
+    public AtomicOperation? Operation { get; init; }
+}

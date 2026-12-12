@@ -21,11 +21,10 @@ public sealed class RecurringJobsHostedService(
     IOptions<ClientTaskReminderOptions> clientTaskReminderOptions,
     IOptions<WeeklyGoalReminderOptions> weeklyGoalReminderOptions,
     ILogger<RecurringJobsHostedService> logger,
+    JobManagerHealth health,
     IOptions<AchievementEvaluationOutboxOptions>? achievementEvaluationOutboxOptions = null,
     IOptions<FastingTelemetryCleanupOptions>? fastingTelemetryCleanupOptions = null,
     IOptions<UserSessionCleanupOptions>? userSessionCleanupOptions = null) : IHostedService {
-    private static readonly TimeSpan RegistrationRetryDelay = TimeSpan.FromSeconds(1);
-
     public async Task StartAsync(CancellationToken cancellationToken) {
         int retryCount = 0;
 
@@ -46,13 +45,15 @@ public sealed class RecurringJobsHostedService(
                 cancellationToken.ThrowIfCancellationRequested();
                 retryCount++;
 
-                if (retryCount == 1) {
+                int delaySeconds = Math.Min(30, 1 << Math.Min(5, retryCount - 1));
+                if (retryCount == 1 || retryCount % 10 == 0) {
                     logger.LogWarning(
-                        "Recurring job registration could not acquire a distributed lock. " +
-                        "The JobManager will retry without restarting the host.");
+                        "Recurring job registration lock unavailable after {RetryCount} attempts. Retrying in {DelaySeconds} seconds.",
+                        retryCount,
+                        delaySeconds);
                 }
 
-                await Task.Delay(RegistrationRetryDelay, cancellationToken);
+                await Task.Delay(TimeSpan.FromSeconds(delaySeconds), cancellationToken);
             }
         }
     }
@@ -67,98 +68,129 @@ public sealed class RecurringJobsHostedService(
         EmailOutboxOptions emailOutboxSettings = emailOutboxOptions.Value;
         NotificationWebPushOutboxOptions notificationOutboxSettings = notificationWebPushOutboxOptions.Value;
         AchievementEvaluationOutboxOptions achievementOutboxSettings = achievementEvaluationOutboxOptions?.Value ?? new();
+        Register(
+            ImageCleanupJob.JobName,
+            RecurringJobIds.ImageAssetsCleanup,
+            Job.FromExpression<ImageCleanupJob>(job => job.Execute(CancellationToken.None)),
+            ResolveCron(settings.Cron, "0 * * * *"));
+        Register(
+            BillingRenewalJob.JobName,
+            RecurringJobIds.BillingRenewal,
+            Job.FromExpression<BillingRenewalJob>(job => job.Execute(CancellationToken.None)),
+            ResolveCron(billingRenewalSettings.Cron, "15 * * * *"),
+            billingRenewalSettings.Enabled);
+        RegisterBillingJobs();
+        Register(
+            FastingNotificationJob.JobName,
+            RecurringJobIds.FastingNotifications,
+            Job.FromExpression<FastingNotificationJob>(job => job.Execute(CancellationToken.None)),
+            ResolveCron(fastingNotificationSettings.Cron, "* * * * *"),
+            fastingNotificationSettings.Enabled);
+        Register(
+            ImageObjectDeletionOutboxJob.JobName,
+            RecurringJobIds.ImageObjectDeletionOutbox,
+            Job.FromExpression<ImageObjectDeletionOutboxJob>(job => job.Execute(CancellationToken.None)),
+            ResolveCron(imageOutboxSettings.Cron, "* * * * *"),
+            imageOutboxSettings.Enabled);
+        Register(
+            EmailOutboxJob.JobName,
+            RecurringJobIds.EmailOutbox,
+            Job.FromExpression<EmailOutboxJob>(job => job.Execute(CancellationToken.None)),
+            ResolveCron(emailOutboxSettings.Cron, "* * * * *"),
+            emailOutboxSettings.Enabled);
+        Register(
+            NotificationWebPushOutboxJob.JobName,
+            RecurringJobIds.NotificationWebPushOutbox,
+            Job.FromExpression<NotificationWebPushOutboxJob>(job => job.Execute(CancellationToken.None)),
+            ResolveCron(notificationOutboxSettings.Cron, "* * * * *"),
+            notificationOutboxSettings.Enabled);
+        RegisterAchievementOutboxJob(achievementOutboxSettings);
+        RegisterRetentionJobs();
+        RegisterReminderJobs();
+        recurringJobRegistrationVerifier.EnsureRegistered(RecurringJobIds.All);
+        health.RecordRegistration();
+    }
+
+    private void RegisterRetentionJobs() {
         NotificationCleanupOptions notificationSettings = notificationCleanupOptions.Value;
         UserLoginEventCleanupOptions userLoginEventSettings = userLoginEventCleanupOptions.Value;
         MarketingAttributionCleanupOptions marketingAttributionSettings = marketingAttributionCleanupOptions.Value;
         FastingTelemetryCleanupOptions fastingTelemetrySettings = fastingTelemetryCleanupOptions?.Value ?? new();
         UserCleanupOptions userSettings = userCleanupOptions.Value;
-        recurringJobManager.AddOrUpdate(
-            RecurringJobIds.ImageAssetsCleanup,
-            Job.FromExpression<ImageCleanupJob>(job => job.Execute(CancellationToken.None)),
-            ResolveCron(settings.Cron, "0 * * * *"));
-        recurringJobManager.AddOrUpdate(
-            RecurringJobIds.BillingRenewal,
-            Job.FromExpression<BillingRenewalJob>(job => job.Execute(CancellationToken.None)),
-            ResolveCron(billingRenewalSettings.Cron, "15 * * * *"));
-        RegisterBillingJobs();
-        recurringJobManager.AddOrUpdate(
-            RecurringJobIds.FastingNotifications,
-            Job.FromExpression<FastingNotificationJob>(job => job.Execute(CancellationToken.None)),
-            ResolveCron(fastingNotificationSettings.Cron, "* * * * *"));
-        recurringJobManager.AddOrUpdate(
-            RecurringJobIds.ImageObjectDeletionOutbox,
-            Job.FromExpression<ImageObjectDeletionOutboxJob>(job => job.Execute(CancellationToken.None)),
-            ResolveCron(imageOutboxSettings.Cron, "* * * * *"));
-        recurringJobManager.AddOrUpdate(
-            RecurringJobIds.EmailOutbox,
-            Job.FromExpression<EmailOutboxJob>(job => job.Execute(CancellationToken.None)),
-            ResolveCron(emailOutboxSettings.Cron, "* * * * *"));
-        recurringJobManager.AddOrUpdate(
-            RecurringJobIds.NotificationWebPushOutbox,
-            Job.FromExpression<NotificationWebPushOutboxJob>(job => job.Execute(CancellationToken.None)),
-            ResolveCron(notificationOutboxSettings.Cron, "* * * * *"));
-        RegisterAchievementOutboxJob(achievementOutboxSettings);
-        recurringJobManager.AddOrUpdate(
+        Register(
+            AtomicCommandReceiptCleanupJob.JobName,
             RecurringJobIds.AtomicCommandReceiptsCleanup,
             Job.FromExpression<AtomicCommandReceiptCleanupJob>(job => job.Execute(CancellationToken.None)),
             "*/15 * * * *");
         RegisterAdminMcpDraftCleanup();
-        recurringJobManager.AddOrUpdate(
+        Register(
+            NotificationCleanupJob.JobName,
             RecurringJobIds.NotificationsCleanup,
             Job.FromExpression<NotificationCleanupJob>(job => job.Execute(CancellationToken.None)),
             ResolveCron(notificationSettings.Cron, "0 4 * * *"));
-        recurringJobManager.AddOrUpdate(
+        Register(
+            UserCleanupJob.JobName,
             RecurringJobIds.UsersCleanup,
             Job.FromExpression<UserCleanupJob>(job => job.Execute(CancellationToken.None)),
             ResolveCron(userSettings.Cron, "0 3 * * *"));
-        recurringJobManager.AddOrUpdate(
+        Register(
+            UserLoginEventCleanupJob.JobName,
             RecurringJobIds.UserLoginEventsCleanup,
             Job.FromExpression<UserLoginEventCleanupJob>(job => job.Execute(CancellationToken.None)),
-            ResolveCron(userLoginEventSettings.Cron, "0 3 * * *"));
+            ResolveCron(userLoginEventSettings.Cron, "0 3 * * *"),
+            userLoginEventSettings.Enabled);
         RegisterSessionCleanup();
         RegisterTelemetryCleanupJobs(marketingAttributionSettings, fastingTelemetrySettings);
-        RegisterReminderJobs();
-        recurringJobRegistrationVerifier.EnsureRegistered(RecurringJobIds.All);
     }
 
     private void RegisterReminderJobs() {
-        recurringJobManager.AddOrUpdate(
+        Register(
+            ClientTaskReminderJob.JobName,
             RecurringJobIds.ClientTaskReminders,
             Job.FromExpression<ClientTaskReminderJob>(job => job.Execute(CancellationToken.None)),
-            ResolveCron(clientTaskReminderOptions.Value.Cron, "0 * * * *"));
-        recurringJobManager.AddOrUpdate(
+            ResolveCron(clientTaskReminderOptions.Value.Cron, "0 * * * *"),
+            clientTaskReminderOptions.Value.Enabled);
+        Register(
+            WeeklyGoalReminderJob.JobName,
             RecurringJobIds.WeeklyGoalReminders,
             Job.FromExpression<WeeklyGoalReminderJob>(job => job.Execute(CancellationToken.None)),
-            ResolveCron(weeklyGoalReminderOptions.Value.Cron, "*/15 * * * *"));
+            ResolveCron(weeklyGoalReminderOptions.Value.Cron, "*/15 * * * *"),
+            weeklyGoalReminderOptions.Value.Enabled);
     }
 
     private void RegisterSessionCleanup() =>
-        recurringJobManager.AddOrUpdate(
+        Register(
+            UserSessionCleanupJob.JobName,
             RecurringJobIds.UserSessionsCleanup,
             Job.FromExpression<UserSessionCleanupJob>(job => job.Execute(CancellationToken.None)),
-            ResolveCron(userSessionCleanupOptions?.Value.Cron, "15 3 * * *"));
+            ResolveCron(userSessionCleanupOptions?.Value.Cron, "15 3 * * *"),
+            userSessionCleanupOptions?.Value.Enabled ?? true);
 
     private void RegisterAdminMcpDraftCleanup() =>
-        recurringJobManager.AddOrUpdate(
+        Register(
+            AdminMcpDraftCleanupJob.JobName,
             RecurringJobIds.AdminMcpDraftsCleanup,
             Job.FromExpression<AdminMcpDraftCleanupJob>(job => job.Execute(CancellationToken.None)),
-            "45 3 * * *",
-            new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
+            "45 3 * * *");
 
     private void RegisterBillingJobs() {
-        recurringJobManager.AddOrUpdate(
+        Register(
+            BillingCancellationEmailJob.JobName,
             RecurringJobIds.BillingCancellationEmail,
             Job.FromExpression<BillingCancellationEmailJob>(job => job.Execute(CancellationToken.None)),
             "* * * * *");
-        recurringJobManager.AddOrUpdate(
+        Register(
+            BillingCancellationTelegramJob.JobName,
             RecurringJobIds.BillingCancellationTelegram,
             Job.FromExpression<BillingCancellationTelegramJob>(job => job.Execute(CancellationToken.None)),
             "* * * * *");
-        recurringJobManager.AddOrUpdate(
+        Register(
+            BillingWebhookInboxJob.JobName,
             RecurringJobIds.BillingWebhookInbox,
             Job.FromExpression<BillingWebhookInboxJob>(job => job.Execute(CancellationToken.None)),
             "* * * * *");
-        recurringJobManager.AddOrUpdate(
+        Register(
+            PaddleNotificationRecoveryJob.JobName,
             RecurringJobIds.PaddleNotificationRecovery,
             Job.FromExpression<PaddleNotificationRecoveryJob>(job => job.Execute(CancellationToken.None)),
             "17 * * * *");
@@ -167,21 +199,32 @@ public sealed class RecurringJobsHostedService(
     private void RegisterTelemetryCleanupJobs(
         MarketingAttributionCleanupOptions marketingAttributionSettings,
         FastingTelemetryCleanupOptions fastingTelemetrySettings) {
-        recurringJobManager.AddOrUpdate(
+        Register(
+            MarketingAttributionCleanupJob.JobName,
             RecurringJobIds.MarketingAttributionCleanup,
             Job.FromExpression<MarketingAttributionCleanupJob>(job => job.Execute(CancellationToken.None)),
-            ResolveCron(marketingAttributionSettings.Cron, "30 3 * * *"));
-        recurringJobManager.AddOrUpdate(
+            ResolveCron(marketingAttributionSettings.Cron, "30 3 * * *"),
+            marketingAttributionSettings.Enabled);
+        Register(
+            FastingTelemetryCleanupJob.JobName,
             RecurringJobIds.FastingTelemetryCleanup,
             Job.FromExpression<FastingTelemetryCleanupJob>(job => job.Execute(CancellationToken.None)),
-            ResolveCron(fastingTelemetrySettings.Cron, "45 3 * * *"));
+            ResolveCron(fastingTelemetrySettings.Cron, "45 3 * * *"),
+            fastingTelemetrySettings.Enabled);
     }
 
     private void RegisterAchievementOutboxJob(AchievementEvaluationOutboxOptions settings) =>
-        recurringJobManager.AddOrUpdate(
+        Register(
+            AchievementEvaluationOutboxJob.JobName,
             RecurringJobIds.AchievementEvaluationOutbox,
             Job.FromExpression<AchievementEvaluationOutboxJob>(job => job.Execute(CancellationToken.None)),
-            ResolveCron(settings.Cron, "* * * * *"));
+            ResolveCron(settings.Cron, "* * * * *"),
+            settings.Enabled);
+
+    private void Register(string name, string id, Job job, string cron, bool enabled = true) {
+        recurringJobManager.AddOrUpdate(id, job, cron, new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
+        health.RecordSchedule(name, cron, enabled);
+    }
 
     private static string ResolveCron(string? configuredCron, string fallbackCron) =>
         string.IsNullOrWhiteSpace(configuredCron) ? fallbackCron : configuredCron;

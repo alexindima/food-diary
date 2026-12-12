@@ -35,7 +35,7 @@ public sealed class DietologistClientTasksController(ISender mediator) : Authori
         [FromCurrentUser] Guid userId,
         [FromBody] CreateClientTaskHttpRequest request) =>
         HandleCreated(
-            request.ToCommand(userId, clientUserId),
+            request.ToCommand(userId, clientUserId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
             static value => value.ToHttpResponse());
 
     [HttpPut("tasks/{taskId:guid}/cancel")]

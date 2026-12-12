@@ -1279,6 +1279,8 @@ public partial class UsersFeatureTests {
     [ExcludeFromCodeCoverage]
     private sealed class FixedDietologistInvitationRepository(DietologistInvitation? invitation)
         : IDietologistInvitationRepository, IDietologistInvitationReadService, IProfileDietologistReadService {
+        public Task LockClientAsync(UserId clientUserId, CancellationToken cancellationToken) => Task.CompletedTask;
+
         public async Task<Result<ProfileDietologistRelationshipModel?>> GetRelationshipAsync(
             UserId userId,
             CancellationToken cancellationToken) {

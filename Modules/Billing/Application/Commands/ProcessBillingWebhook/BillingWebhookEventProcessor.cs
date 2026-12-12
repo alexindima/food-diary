@@ -3,7 +3,6 @@ using FoodDiary.Modules.Billing.Application.Abstractions.Models;
 using FoodDiary.Results;
 using FoodDiary.Modules.Billing.Application.Services;
 using FoodDiary.Modules.Billing.Domain.Entities;
-using FoodDiary.Modules.Billing.Domain.Enums;
 
 namespace FoodDiary.Modules.Billing.Application.Commands.ProcessBillingWebhook;
 
@@ -30,7 +29,7 @@ public sealed class BillingWebhookEventProcessor(
                 if (inboxEvent is not null) {
                     inboxEvent = await billingWebhookEventRepository.GetByIdAsync(inboxEvent.TypedId, ct)
                         ?? throw new InvalidOperationException("The webhook inbox event no longer exists.");
-                    if (inboxEvent.ProcessingState == BillingWebhookProcessingState.Processed) {
+                    if (!inboxEvent.CanProcessAt(timeProvider.GetUtcNow().UtcDateTime)) {
                         return;
                     }
                 }
@@ -66,9 +65,12 @@ public sealed class BillingWebhookEventProcessor(
                 return Result.Success();
             }
 
-            await billingTransactionRunner.ExecuteAsync(async ct => {
+            await billingTransactionRunner.ExecuteSerializedAsync(serializationKey, async ct => {
                 inboxEvent = await billingWebhookEventRepository.GetByIdAsync(inboxEvent.TypedId, ct)
                     ?? throw new InvalidOperationException("The webhook inbox event no longer exists.", exception);
+                if (!inboxEvent.CanProcessAt(timeProvider.GetUtcNow().UtcDateTime)) {
+                    return;
+                }
                 inboxEvent.MarkProcessed(timeProvider.GetUtcNow().UtcDateTime);
                 await billingWebhookEventRepository.UpdateAsync(inboxEvent, ct);
             },

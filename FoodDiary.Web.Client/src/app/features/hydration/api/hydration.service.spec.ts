@@ -2,7 +2,7 @@ import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
 import type { HydrationDailyHttpResponse } from '../../../shared/api/sdk/generated/model/hydration-daily-http-response';
@@ -50,6 +50,23 @@ describe('HydrationService', () => {
         expect(request.request.method).toBe('DELETE');
         request.flush(null, { status: HttpStatusCode.InternalServerError, statusText: 'Failure' });
         expect(failed).toBe(true);
+    });
+
+    it('retries lost completion with the original key, instant and amount', async () => {
+        vi.useFakeTimers();
+        try {
+            const result = firstValueFrom(service.addEntry(ENTRY_AMOUNT_ML, TEST_DATE, 'same-action'));
+            const first = httpMock.expectOne(BASE_URL);
+            first.flush({ error: 'Idempotency.LeaseLost' }, { status: HttpStatusCode.Conflict, statusText: 'Lost' });
+            await vi.runOnlyPendingTimersAsync();
+            const second = httpMock.expectOne(BASE_URL);
+            expect(second.request.headers.get('Idempotency-Key')).toBe('same-action');
+            expect(second.request.body).toStrictEqual(first.request.body);
+            second.flush(MOCK_ENTRY);
+            expect(await result).toStrictEqual(MOCK_ENTRY);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });
 

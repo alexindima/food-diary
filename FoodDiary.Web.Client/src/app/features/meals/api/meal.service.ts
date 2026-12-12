@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import { replayableCreate } from 'fd-api/replayable-create';
 import { catchError, map, type Observable, of } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
@@ -66,8 +67,16 @@ export class MealService {
         );
     }
 
-    public create(data: MealManageDto, idempotencyKey: string = crypto.randomUUID()): Observable<Meal> {
-        return this.sdk.client.postMeals({ version: this.sdk.version, idempotencyKey, createMealHttpRequest: mealRequestToSdk(data) }).pipe(
+    public create(data: MealManageDto, idempotencyKey?: string): Observable<Meal> {
+        return replayableCreate(
+            key =>
+                this.sdk.client.postMeals({
+                    version: this.sdk.version,
+                    idempotencyKey: key,
+                    createMealHttpRequest: mealRequestToSdk(data),
+                }),
+            idempotencyKey,
+        ).pipe(
             map(response => mealFromSdk(response)),
             catchError((error: unknown) => rethrowApiError('Create meal error', error)),
         );
@@ -87,7 +96,14 @@ export class MealService {
     }
 
     public repeat(id: MealId, targetDate: UtcInstant, mealType?: string): Observable<Meal> {
-        return this.sdk.client.postMealsByIdRepeat({ version: this.sdk.version, id, repeatMealHttpRequest: { targetDate, mealType } }).pipe(
+        return replayableCreate(idempotencyKey =>
+            this.sdk.client.postMealsByIdRepeat({
+                version: this.sdk.version,
+                id,
+                idempotencyKey,
+                repeatMealHttpRequest: { targetDate, mealType },
+            }),
+        ).pipe(
             map(response => mealFromSdk(response)),
             catchError((error: unknown) => rethrowApiError('Repeat meal error', error)),
         );

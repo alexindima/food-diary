@@ -28,7 +28,7 @@ public sealed class FastingNotificationJobTests {
 
         Assert.Equal(0, scheduler.CallCount);
         Assert.Equal(0, tracker.GetSnapshot("fasting.notifications")?.ConsecutiveFailures);
-        Assert.Equal(now, tracker.GetSnapshot("fasting.notifications")?.LastSucceededAtUtc);
+        Assert.Null(tracker.GetSnapshot("fasting.notifications")?.LastSucceededAtUtc);
     }
 
     [Fact]

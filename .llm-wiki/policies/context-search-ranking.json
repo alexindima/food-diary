@@ -147,7 +147,6 @@
     "настройки|настройке|настроек": ["options","settings"],
     "workers": ["runtime","topology"],
     "finds|search|поиска|поиск": ["find","lookup"],
-    "searches": ["search","find"],
     "compile|compiles": ["compile","get","plan"],
     "checks": ["check","test"],
     "scheduled": ["schedule"],
@@ -163,6 +162,7 @@
     "isolate": ["invoke","run"]
   },
   "queryContextExpansions": [
+    {"requiredTerms":["provider","notification|notifications|callback","controller|endpoint|http"],"terms":["webhook"]},
     {"requiredTerms":["wiki","background"],"terms":["runtime","topology"]},
     {"requiredTerms":["daily","target","calories"],"terms":["tdee","calculator"]},
     {"requiredTerms":["hydration","persist"],"terms":["repository","entry"]},
@@ -343,7 +343,7 @@
     "рабоч|пространств": ["workspace"],
     "тест": ["test"],
     "команд": ["command","tool"],
-    "найт": ["find","search"],
+    "найт|searches$": ["find","search"],
     "вопрос": ["question"],
     "исслед": ["research"],
     "приоритет": ["priority"],

@@ -2,6 +2,7 @@ using FoodDiary.Modules.Billing.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Billing.Application.Abstractions.Common;
 using FoodDiary.Modules.Billing.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace FoodDiary.Modules.Billing.Infrastructure.Persistence;
 
@@ -28,6 +29,12 @@ public sealed class BillingWebhookEventRepository(DbSet<BillingWebhookEvent> web
     public async Task<BillingWebhookEvent?> GetByIdAsync(BillingWebhookEventId id, CancellationToken cancellationToken = default) {
         await SynchronizeTransactionAsync(cancellationToken);
         Guid storedId = id.Value;
+        // The first read can predate the serialization lock. A tracking query alone returns stale values.
+        if (webhookEvents.Local.FirstOrDefault(item => item.Id == storedId) is { } tracked) {
+            EntityEntry<BillingWebhookEvent> entry = webhookEvents.Entry(tracked);
+            await entry.ReloadAsync(cancellationToken);
+            return entry.State == EntityState.Detached ? null : tracked;
+        }
         return await webhookEvents.SingleOrDefaultAsync(webhookEvent => webhookEvent.Id == storedId, cancellationToken);
     }
 
@@ -35,10 +42,10 @@ public sealed class BillingWebhookEventRepository(DbSet<BillingWebhookEvent> web
         int limit,
         CancellationToken cancellationToken = default) {
         await SynchronizeTransactionAsync(cancellationToken);
-        return await webhookEvents
+        return await webhookEvents.AsNoTracking()
             .Where(webhookEvent =>
                 (webhookEvent.Status == BillingWebhookEvent.ReceivedStatus || webhookEvent.Status == BillingWebhookEvent.FailedStatus) &&
-                webhookEvent.AttemptCount < 10 &&
+                webhookEvent.AttemptCount < BillingWebhookEvent.MaximumAttempts &&
                 (webhookEvent.NextAttemptAtUtc == null || webhookEvent.NextAttemptAtUtc <= _timeProvider.GetUtcNow().UtcDateTime))
             .OrderBy(webhookEvent => webhookEvent.ReceivedAtUtc)
             .Take(limit)

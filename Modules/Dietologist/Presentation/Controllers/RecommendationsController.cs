@@ -49,6 +49,6 @@ public sealed class RecommendationsController(ISender mediator) : AuthorizedCont
         [FromCurrentUser] Guid userId,
         [FromBody] CreateRecommendationCommentHttpRequest request) =>
         HandleCreated(
-            request.ToCommand(userId, recommendationId),
+            request.ToCommand(userId, recommendationId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
             static value => value.ToHttpResponse());
 }

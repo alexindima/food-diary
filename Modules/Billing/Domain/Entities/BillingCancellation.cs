@@ -6,6 +6,17 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Billing.Domain.Entities;
 
 public sealed class BillingCancellation : Entity<Guid> {
+    public const int MaximumConfirmationAttempts = 10;
+
+    public static DateTime? NextConfirmationAttempt(DateTime now, int completedAttempts) {
+        ArgumentOutOfRangeException.ThrowIfNegative(completedAttempts);
+        if (completedAttempts >= MaximumConfirmationAttempts - 1) {
+            return null;
+        }
+        // The scheduler runs every minute. Give later items a turn even after the first failure.
+        return RequireUtc(now).AddMinutes(Math.Min(60, 2 << completedAttempts));
+    }
+
     public BillingCancellationId TypedId => new(Id);
     public UserId UserId { get; private set; }
     public string Provider { get; private set; } = string.Empty;
@@ -20,6 +31,12 @@ public sealed class BillingCancellation : Entity<Guid> {
     public DateTime? FeedbackSubmittedAtUtc { get; private set; }
     public DateTime? ConfirmationEmailHandledAtUtc { get; private set; }
     public DateTime? ConfirmationTelegramHandledAtUtc { get; [ExcludeFromCodeCoverage] private set; }
+
+    public int ConfirmationEmailAttemptCount { get; [ExcludeFromCodeCoverage] private set; }
+    public int ConfirmationTelegramAttemptCount { get; [ExcludeFromCodeCoverage] private set; }
+    public DateTime? ConfirmationEmailNextAttemptAtUtc { get; private set; }
+    public DateTime? ConfirmationTelegramNextAttemptAtUtc { get; [ExcludeFromCodeCoverage] private set; }
+    public DateTime? ConfirmationTelegramDispatchStartedAtUtc { get; [ExcludeFromCodeCoverage] private set; }
 
     private BillingCancellation() { }
 
@@ -86,6 +103,7 @@ public sealed class BillingCancellation : Entity<Guid> {
             return;
         }
         ConfirmationEmailHandledAtUtc = RequireUtc(handledAtUtc);
+        ConfirmationEmailNextAttemptAtUtc = null;
         SetModified(handledAtUtc);
     }
 

@@ -31,9 +31,9 @@ public sealed class CreateRecipeCommandHandler(
     IRecipePublicationQueue? publicationQueue = null)
     : ICommandHandler<CreateRecipeCommand, Result<RecipeModel>> {
     public Task<Result<RecipeModel>> Handle(CreateRecipeCommand command, CancellationToken cancellationToken) =>
-        transactionRunner.ExecuteAsync(
-            token => HandleCoreAsync(command, token),
-            cancellationToken);
+        command.Operation is null
+            ? transactionRunner.ExecuteAsync(token => HandleCoreAsync(command, token), cancellationToken)
+            : HandleCoreAsync(command, cancellationToken);
 
     private async Task<Result<RecipeModel>> HandleCoreAsync(CreateRecipeCommand command, CancellationToken cancellationToken) {
         Result<CreateRecipeValues> valuesResult = await CreateRecipeValuePreparer.PrepareAsync(

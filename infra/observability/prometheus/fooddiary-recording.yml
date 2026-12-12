@@ -24,8 +24,27 @@ groups:
       > 0)
   - record: fooddiary:api_eligible_requests_5m
     expr: sum(increase(fooddiary_api_requests_total{exported_job="FoodDiary.Web.Api",url_path=~"/api/.*",url_path!~"/api/v[^/]+/auth/telegram/bot/operations/.*|/api/v[^/]+/logs",http_response_status_code!~"4.."}[5m]))
+  - record: fooddiary:job_observed_seconds
+    expr: timestamp(max by(fooddiary_job_name)(fooddiary_job_expected_interval_seconds))
+  - record: fooddiary:job_reference_seconds
+    expr: max by(fooddiary_job_name)(timestamp(fooddiary_job_configured_interval_seconds
+      == 0) or fooddiary_job_last_success_timestamp_seconds)
+  - record: fooddiary:job_interval_seconds
+    expr: ((max by(fooddiary_job_name)(fooddiary_job_configured_interval_seconds)
+      > 0) or max by(fooddiary_job_name)(fooddiary_job_expected_interval_seconds))
+      unless (max by(fooddiary_job_name)(fooddiary_job_configured_interval_seconds)
+      == 0)
   - record: fooddiary:job_success_deadline_exceeded
-    expr: (fooddiary_job_last_success_age_seconds > on(fooddiary_job_name) (2*fooddiary_job_expected_interval_seconds+300))
-      or ((fooddiary_job_expected_interval_seconds unless on(fooddiary_job_name) fooddiary_job_last_success_age_seconds)
-      and on(fooddiary_job_name) ((time()-scalar(max(fooddiary_container_started_timestamp_seconds{service="job-manager"})))
-      > fooddiary_job_expected_interval_seconds*2+300))
+    expr: fooddiary:job_interval_seconds and ((time() - (max_over_time(fooddiary:job_reference_seconds[3d])
+      or min_over_time(fooddiary:job_observed_seconds[3d]))) > (2*fooddiary:job_interval_seconds+300))
+  - record: fooddiary:job_configuration_issue
+    expr: (max by(fooddiary_job_name)(fooddiary_job_expected_interval_seconds) unless
+      max by(fooddiary_job_name)(fooddiary_job_configured_interval_seconds)) or (1
+      - (max by(fooddiary_job_name)(fooddiary_job_configured_interval_seconds) < 0))
+      or (1 - max by(fooddiary_job_name)(fooddiary_job_configured_interval_seconds{fooddiary_job_name!="billing.renewal"}
+      == 0))
+  - record: fooddiary:worker_poll_age_seconds
+    expr: time() - (max by(fooddiary_worker_name)(fooddiary_worker_last_poll_timestamp_seconds)
+      or (0 * absent(fooddiary_worker_last_poll_timestamp_seconds{fooddiary_worker_name="food_recognition"}))
+      or (0 * absent(fooddiary_worker_last_poll_timestamp_seconds{fooddiary_worker_name="recipe_moderation"}))
+      or (0 * absent(fooddiary_worker_last_poll_timestamp_seconds{fooddiary_worker_name="recipe_observation"})))

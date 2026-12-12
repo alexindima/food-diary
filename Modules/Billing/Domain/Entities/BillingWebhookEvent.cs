@@ -10,6 +10,7 @@ namespace FoodDiary.Modules.Billing.Domain.Entities;
 public sealed class BillingWebhookEvent : Entity<Guid> {
     public BillingWebhookEventId TypedId => new(Id);
     private const int JsonMaxLength = 65536;
+    public const int MaximumAttempts = 10;
     public const string ReceivedStatus = "received";
     public const string ProcessedStatus = "processed";
     public const string FailedStatus = "failed";
@@ -108,6 +109,11 @@ public sealed class BillingWebhookEvent : Entity<Guid> {
         SetModified(ProcessedAtUtc.Value);
     }
 
+    public bool CanProcessAt(DateTime nowUtc) =>
+        ProcessingState is BillingWebhookProcessingState.Received or BillingWebhookProcessingState.Failed &&
+        AttemptCount < MaximumAttempts &&
+        (NextAttemptAtUtc is null || NextAttemptAtUtc <= nowUtc);
+
     public void MarkFailed(DateTime failedAtUtc, string errorMessage) {
         if (ProcessingState == BillingWebhookProcessingState.Processed) {
             throw new InvalidOperationException("A processed webhook event cannot be marked as failed.");
@@ -122,7 +128,7 @@ public sealed class BillingWebhookEvent : Entity<Guid> {
         AttemptCount = nextAttemptCount;
         SetProcessingState(BillingWebhookProcessingState.Failed);
         ErrorMessage = normalizedError;
-        NextAttemptAtUtc = nextAttemptAtUtc;
+        NextAttemptAtUtc = nextAttemptCount < MaximumAttempts ? nextAttemptAtUtc : null;
         SetModified(normalizedFailedAtUtc);
     }
 

@@ -20,8 +20,10 @@ internal sealed class CommandTransactionBehavior<TRequest, TResponse>(
         RequestHandlerDelegate<TResponse> next,
         CancellationToken cancellationToken) {
         using CommandExecutionScope.Lease scope = _executionScope.Enter();
+        AtomicOperation? identity = (request as IReplayableCommand)?.Operation;
+        bool atomic = request is IAtomicCommand || identity is not null;
         if (!scope.IsOutermost) {
-            if (request is IAtomicCommand) {
+            if (atomic) {
                 _executionScope.MarkNestedFailure();
                 throw new InvalidOperationException("An atomic command must own the outer command boundary.");
             }
@@ -37,17 +39,18 @@ internal sealed class CommandTransactionBehavior<TRequest, TResponse>(
             }
         }
         try {
-            bool atomic = request is IAtomicCommand;
             TResponse response;
             if (atomic) {
                 IAtomicCommandExecutor executor = atomicCommandExecutor ?? throw new InvalidOperationException("Atomic commands require a persistence executor.");
-                if (request is IIdempotentAtomicCommand { Operation: { } operation } && request is IUserRequest userRequest
-                    && operation.UserId != userRequest.UserId) {
+                if (identity is not null && request is IUserRequest userRequest
+                    && identity.UserId != userRequest.UserId) {
                     throw new InvalidOperationException("The atomic operation must belong to the command's authenticated user.");
                 }
-                response = request is IIdempotentAtomicCommand { Operation: { } identity }
-                    ? await executor.ExecuteAsync(identity, ExecuteHandlerAsync, cancellationToken)
-                    : await executor.ExecuteAsync(ExecuteHandlerAsync, cancellationToken);
+                response = identity switch {
+                    null => await executor.ExecuteAsync(ExecuteHandlerAsync, cancellationToken),
+                    _ when request is ISerializableReplayableCommand => await executor.ExecuteSerializableAsync(identity, ExecuteHandlerAsync, cancellationToken),
+                    _ => await executor.ExecuteAsync(identity, ExecuteHandlerAsync, cancellationToken),
+                };
             } else {
                 response = await ExecuteHandlerAsync(cancellationToken);
             }

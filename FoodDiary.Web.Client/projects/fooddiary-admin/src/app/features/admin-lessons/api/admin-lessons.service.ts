@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import { replayableCreate } from 'fd-api/replayable-create';
 import type { Observable } from 'rxjs';
 import { map } from 'rxjs';
 
@@ -30,9 +31,9 @@ export class AdminLessonsService {
     }
 
     public create(request: AdminLessonCreateRequest): Observable<AdminLesson> {
-        return this.sdk.client
-            .postAdminLessons({ version: this.sdk.version, adminLessonCreateHttpRequest: request })
-            .pipe(map(adminLessonFromSdk));
+        return replayableCreate(idempotencyKey =>
+            this.sdk.client.postAdminLessons({ version: this.sdk.version, idempotencyKey, adminLessonCreateHttpRequest: request }),
+        ).pipe(map(adminLessonFromSdk));
     }
 
     public update(id: AdminId<'lesson'>, request: AdminLessonUpdateRequest): Observable<AdminLesson> {

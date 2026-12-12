@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import { replayableCreate } from 'fd-api/replayable-create';
 import { catchError, map, type Observable } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
@@ -27,12 +28,17 @@ export class CommentService {
     }
 
     public createComment(recipeId: RecipeId, dto: CreateCommentDto): Observable<RecipeComment> {
-        return this.sdk.client
-            .postRecipesByRecipeIdComments({ version: this.sdk.version, recipeId, createRecipeCommentHttpRequest: dto })
-            .pipe(
-                map(commentFromSdk),
-                catchError((error: unknown) => rethrowApiError('Create comment error', error)),
-            );
+        return replayableCreate(idempotencyKey =>
+            this.sdk.client.postRecipesByRecipeIdComments({
+                version: this.sdk.version,
+                recipeId,
+                idempotencyKey,
+                createRecipeCommentHttpRequest: dto,
+            }),
+        ).pipe(
+            map(commentFromSdk),
+            catchError((error: unknown) => rethrowApiError('Create comment error', error)),
+        );
     }
 
     public updateComment(recipeId: RecipeId, commentId: RecipeCommentId, dto: UpdateCommentDto): Observable<RecipeComment> {

@@ -10,7 +10,7 @@ public sealed class PaddleNotificationRecoveryJob(
     ISender sender,
     JobExecutionObserver observer,
     ILogger<PaddleNotificationRecoveryJob> logger) {
-    private const string JobName = "billing.paddle-notification-recovery";
+    internal const string JobName = "billing.paddle-notification-recovery";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]

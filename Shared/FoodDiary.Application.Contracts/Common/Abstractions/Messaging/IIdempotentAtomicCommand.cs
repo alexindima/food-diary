@@ -1,7 +1,4 @@
-using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
-
 namespace FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 
-public interface IIdempotentAtomicCommand : IAtomicCommand {
-    AtomicOperation? Operation { get; }
-}
+/// <summary>Always atomic, including when the caller supplied no operation key.</summary>
+public interface IIdempotentAtomicCommand : IAtomicCommand, IReplayableCommand;

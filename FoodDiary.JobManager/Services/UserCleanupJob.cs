@@ -11,7 +11,7 @@ public sealed class UserCleanupJob(
     IOptions<UserCleanupOptions> options,
     JobExecutionObserver observer,
     ILogger<UserCleanupJob> logger) {
-    private const string JobName = "users.cleanup";
+    internal const string JobName = "users.cleanup";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]

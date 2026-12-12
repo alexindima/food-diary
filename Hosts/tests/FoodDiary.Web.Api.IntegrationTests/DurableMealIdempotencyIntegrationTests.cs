@@ -17,8 +17,8 @@ namespace FoodDiary.Web.Api.IntegrationTests;
 [ExcludeFromCodeCoverage]
 public sealed class DurableMealIdempotencyIntegrationTests(PostgresApiWebApplicationFactory factory) : IClassFixture<PostgresApiWebApplicationFactory> {
     [RequiresDockerTheory]
-    [WriteGuarantee("CreateMealCommand")]
-    [WriteGuarantee("RepeatMealCommand")]
+    [WriteGuarantee("FoodDiary.Modules.Meals.Application.Commands.CreateMeal.CreateMealCommand")]
+    [WriteGuarantee("FoodDiary.Modules.Meals.Application.Commands.RepeatMeal.RepeatMealCommand")]
     [InlineData(false)]
     [InlineData(true)]
     public async Task MissingCacheCompletion_ReplaysTheCommittedMealAndOriginalResponse(bool repeat) {

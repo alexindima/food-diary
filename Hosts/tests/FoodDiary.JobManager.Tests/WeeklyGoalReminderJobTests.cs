@@ -13,7 +13,7 @@ namespace FoodDiary.JobManager.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class WeeklyGoalReminderJobTests {
     [Fact]
-    public async Task Execute_WhenDisabled_RecordsSuccessWithoutReadingCandidates() {
+    public async Task Execute_WhenDisabled_RecordsDisabledWithoutReadingCandidates() {
         var repository = new RecordingRepository();
         JobExecutionStateTracker tracker = new();
         WeeklyGoalReminderJob job = CreateJob(repository, enabled: false, tracker);
@@ -22,6 +22,7 @@ public sealed class WeeklyGoalReminderJobTests {
 
         Assert.Multiple(
             () => Assert.Equal(0, repository.CallCount),
+            () => Assert.Null(tracker.GetSnapshot("weekly_goals.reminders")?.LastSucceededAtUtc),
             () => Assert.Equal(0, tracker.GetSnapshot("weekly_goals.reminders")?.ConsecutiveFailures));
     }
 

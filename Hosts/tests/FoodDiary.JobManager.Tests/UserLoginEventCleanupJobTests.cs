@@ -26,6 +26,7 @@ public sealed class UserLoginEventCleanupJobTests : IDisposable {
         JobExecutionStateSnapshot? snapshot = _stateTracker.GetSnapshot("users.login_events_cleanup");
         Assert.NotNull(snapshot);
         Assert.Equal(0, snapshot.Value.ConsecutiveFailures);
+        Assert.Null(snapshot.Value.LastSucceededAtUtc);
     }
 
     [Fact]

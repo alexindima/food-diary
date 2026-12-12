@@ -20,6 +20,8 @@ public static class ModuleRegistration {
         services.TryAddEnumerable(ServiceDescriptor.Scoped<ISaveChangesInterceptor, CollaborationAuditInterceptor>());
         services.AddScoped<IDietologistInvitationRepository, DietologistInvitationRepository>();
         services.AddScoped<IDietologistInvitationReadRepository>(static provider => provider.GetRequiredService<IDietologistInvitationRepository>());
+        services.AddScoped<IDietologistInvitationCreationRepository>(static provider =>
+            provider.GetRequiredService<IDietologistInvitationRepository>());
         services.AddScoped<IDietologistInvitationWriteRepository>(static provider => provider.GetRequiredService<IDietologistInvitationRepository>());
         services.AddScoped<IRecommendationRepository>(static provider => new RecommendationRepository(provider.GetRequiredService<DietologistDbContext>().Recommendations, provider.GetRequiredService<IRecommendationReadModelRepository>()));
         services.AddScoped<IRecommendationReadRepository>(static provider => provider.GetRequiredService<IRecommendationRepository>());

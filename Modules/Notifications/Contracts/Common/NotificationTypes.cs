@@ -24,4 +24,12 @@ public static class NotificationTypes {
     public const string Lesson = "Lesson";
     public const string MealPlan = "MealPlan";
     public const string Achievement = "Achievement";
+
+    public static bool IsKnown(string? type) => type is
+        NewRecommendation or NewRecommendationComment or NewRecommendationCommentForDietologist or
+        NewClientTask or ClientTaskChangedForDietologist or ClientTaskCancelled or ClientTaskDueSoon or
+        PasswordSetupSuggested or DietologistInvitationReceived or DietologistInvitationAccepted or
+        DietologistInvitationDeclined or NewComment or FastingCompleted or EatingWindowStarted or
+        FastingWindowStarted or FastingCheckInReminder or WeeklyCheckIn or WeeklyGoalReminder or
+        Hydration or GoalReached or Lesson or MealPlan or Achievement;
 }

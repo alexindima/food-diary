@@ -24,6 +24,7 @@ public sealed class UserSessionCleanupJobTests {
             await repository.Received(1).DeleteInactiveBeforeAsync(now.AddDays(-30), 25, CancellationToken.None);
         } else {
             Assert.Empty(repository.ReceivedCalls());
+            Assert.Null(tracker.GetSnapshot("users.sessions_cleanup")?.LastSucceededAtUtc);
         }
     }
 

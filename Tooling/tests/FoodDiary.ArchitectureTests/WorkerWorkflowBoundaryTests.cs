@@ -17,7 +17,8 @@ public sealed class WorkerWorkflowBoundaryTests {
             .GetRoot().DescendantNodes().OfType<RecordDeclarationSyntax>());
 
         Assert.NotNull(declaration.BaseList);
-        Assert.Equal($"IRequest<{response}>", Assert.Single(declaration.BaseList.Types).Type.ToString());
+        string policy = string.Equals(command, "ReplayFailedPaddleNotifications", StringComparison.Ordinal) ? "IExternalEffectRequest" : "IIndependentlyCommittedRequest";
+        Assert.Equal([$"IRequest<{response}>", policy], declaration.BaseList.Types.Select(type => type.Type.ToString()), StringComparer.Ordinal);
     }
 
     [Theory]
@@ -30,7 +31,8 @@ public sealed class WorkerWorkflowBoundaryTests {
             .GetRoot().DescendantNodes().OfType<RecordDeclarationSyntax>());
 
         Assert.NotNull(declaration.BaseList);
-        Assert.Equal($"IRequest<{response}>", Assert.Single(declaration.BaseList.Types).Type.ToString());
+        Assert.Equal([$"IRequest<{response}>", "IIndependentlyCommittedRequest"],
+            declaration.BaseList.Types.Select(type => type.Type.ToString()), StringComparer.Ordinal);
     }
 
     [Theory]

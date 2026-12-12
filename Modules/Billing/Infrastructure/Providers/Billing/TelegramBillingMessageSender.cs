@@ -21,6 +21,9 @@ public sealed class TelegramBillingMessageSender(HttpClient client, IOptions<Tel
             if (response.StatusCode is HttpStatusCode.Forbidden) {
                 return TelegramMessageDeliveryResult.RecipientUnavailable;
             }
+            if ((int)response.StatusCode >= 500 || response.StatusCode == HttpStatusCode.RequestTimeout) {
+                return TelegramMessageDeliveryResult.Unconfirmed;
+            }
             if (!response.IsSuccessStatusCode) {
                 return TelegramMessageDeliveryResult.Retry;
             }
@@ -29,11 +32,11 @@ public sealed class TelegramBillingMessageSender(HttpClient client, IOptions<Tel
             return root.ValueKind is JsonValueKind.Object && root.TryGetProperty("ok", out JsonElement ok) && ok.ValueKind is JsonValueKind.True &&
                 root.TryGetProperty("result", out JsonElement result) && result.ValueKind is JsonValueKind.Object &&
                 result.TryGetProperty("message_id", out JsonElement messageId) && messageId.ValueKind is JsonValueKind.Number && messageId.TryGetInt64(out long id) && id > 0
-                ? TelegramMessageDeliveryResult.Sent : TelegramMessageDeliveryResult.Retry;
+                ? TelegramMessageDeliveryResult.Sent : TelegramMessageDeliveryResult.Unconfirmed;
         } catch (Exception exception) when (exception is HttpRequestException or JsonException ||
             (exception is OperationCanceledException && !cancellationToken.IsCancellationRequested)) {
             // A transport exception can contain the bot token; never propagate its message or request URI.
-            return TelegramMessageDeliveryResult.Retry;
+            return TelegramMessageDeliveryResult.Unconfirmed;
         }
     }
 }

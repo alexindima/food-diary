@@ -22,6 +22,7 @@ public sealed class FastingOccurrence : AggregateRoot<FastingOccurrenceId> {
     public DateTime? ScheduledForUtc { get; private set; }
     public DateTime StartedAtUtc { get; private set; }
     public DateTime? EndedAtUtc { get; private set; }
+    public DateTime? NotificationsProcessedThroughUtc { get; private set; }
     public int? InitialTargetHours { get; private set; }
     public int AddedTargetHours { get; private set; }
     public int? TargetHours => InitialTargetHours + AddedTargetHours;
@@ -119,6 +120,16 @@ public sealed class FastingOccurrence : AggregateRoot<FastingOccurrenceId> {
         Status = FastingOccurrenceStatus.Active;
         EndedAtUtc = null;
         SetModified();
+    }
+
+    public void AdvanceNotificationProgress(DateTime throughUtc) {
+        EnsureActiveTransition("processed for notifications");
+        DateTime instant = NormalizeTimestamp(throughUtc, nameof(throughUtc));
+        if (instant < StartedAtUtc || instant < NotificationsProcessedThroughUtc) {
+            throw new ArgumentOutOfRangeException(nameof(throughUtc), "Notification progress cannot precede the start or move backwards.");
+        }
+
+        NotificationsProcessedThroughUtc = instant;
     }
 
     public void Complete(DateTime endedAtUtc) {

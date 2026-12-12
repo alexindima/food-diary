@@ -55,11 +55,12 @@ public sealed class AdminControllersCoverageTests {
         AdminLessonsController createController = CreateController(new AdminLessonsController(createSender));
         var lessonId = Guid.NewGuid();
 
-        IActionResult create = await createController.Create(CreateLessonRequest());
+        var actor = Guid.NewGuid();
+        IActionResult create = await createController.Create(actor, CreateLessonRequest());
 
         CreatedResult created = Assert.IsType<CreatedResult>(create);
         Assert.IsType<AdminLessonHttpResponse>(created.Value);
-        Assert.IsType<CreateAdminLessonCommand>(createSender.Request);
+        Assert.Equal(actor, Assert.IsType<CreateAdminLessonCommand>(createSender.Request).UserId);
 
         CapturedSender updateSender = SubstituteSender.Capture(Result.Success(lesson));
         AdminLessonsController updateController = CreateController(new AdminLessonsController(updateSender));

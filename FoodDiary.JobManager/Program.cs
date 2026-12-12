@@ -103,9 +103,10 @@ builder.Services.AddHangfire((_, config) => {
 });
 builder.Services.AddHangfireServer();
 builder.Services.AddSingleton<IRecurringJobRegistrationVerifier, HangfireRecurringJobRegistrationVerifier>();
-builder.Services.AddHostedService<RecurringJobsHostedService>();
+// Pollers do not depend on the Hangfire registration lock.
 builder.Services.AddHostedService<FoodRecognitionWorker>();
 builder.Services.AddHostedService<RecipeModerationWorker>();
+builder.Services.AddHostedService<RecurringJobsHostedService>();
 
 IHost app = builder.Build();
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1716,
+    "productionProjectEdges": 1727,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -13,7 +13,7 @@
     "selectorUnreferencedComponents": 120,
     "routedStandaloneComponents": 76,
     "componentsWithoutDirectSpecs": 132,
-    "criticalSymbolsWithoutTestReferences": 59,
+    "criticalSymbolsWithoutTestReferences": 55,
     "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
@@ -6228,26 +6228,6 @@
       "coveredThrough": []
     },
     {
-      "name": "AdminDailyAdvicesController",
-      "role": "Controller",
-      "path": "Modules/Admin/Presentation/Controllers/AdminDailyAdvicesController.cs",
-      "line": 20,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
-      "name": "AdminUserDiaryFeedbackController",
-      "role": "Controller",
-      "path": "Modules/Admin/Presentation/Controllers/AdminUserDiaryFeedbackController.cs",
-      "line": 17,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
       "name": "AdminUserPremiumGrantController",
       "role": "Controller",
       "path": "Modules/Admin/Presentation/Controllers/AdminUserPremiumGrantController.cs",
@@ -6281,26 +6261,6 @@
       "name": "MailInboxExportController",
       "role": "Controller",
       "path": "Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Export/MailInboxExportController.cs",
-      "line": 14,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
-      "name": "MealRecognitionsController",
-      "role": "Controller",
-      "path": "Modules/Meals/Presentation/Controllers/MealRecognitionsController.cs",
-      "line": 17,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
-      "name": "UserActivityController",
-      "role": "Controller",
-      "path": "Modules/Users/Presentation/Controllers/UserActivityController.cs",
       "line": 14,
       "testReferenceCount": 0,
       "testReferences": [],
@@ -6746,7 +6706,7 @@
     },
     {
       "path": "FoodDiary.JobManager/Services/JobExecutionObserver.cs",
-      "line": 34,
+      "line": 45,
       "marker": "SuppressMessage"
     },
     {

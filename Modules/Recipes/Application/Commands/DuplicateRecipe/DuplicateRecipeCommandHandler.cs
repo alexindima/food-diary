@@ -28,9 +28,9 @@ public sealed class DuplicateRecipeCommandHandler(
     IRecipePublicationQueue? publicationQueue = null)
     : ICommandHandler<DuplicateRecipeCommand, Result<RecipeModel>> {
     public Task<Result<RecipeModel>> Handle(DuplicateRecipeCommand command, CancellationToken cancellationToken) =>
-        transactionRunner.ExecuteAsync(
-            token => HandleCoreAsync(command, token),
-            cancellationToken);
+        command.Operation is null
+            ? transactionRunner.ExecuteAsync(token => HandleCoreAsync(command, token), cancellationToken)
+            : HandleCoreAsync(command, cancellationToken);
 
     private async Task<Result<RecipeModel>> HandleCoreAsync(DuplicateRecipeCommand command, CancellationToken cancellationToken) {
         Result<RecipeId> recipeIdResult = RecipeRequiredIdParser.Parse(

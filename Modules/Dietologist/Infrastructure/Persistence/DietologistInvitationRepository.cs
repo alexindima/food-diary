@@ -10,6 +10,15 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 namespace FoodDiary.Modules.Dietologist.Infrastructure.Persistence;
 
 public sealed class DietologistInvitationRepository(DietologistDbContext context, IDietologistInvitationReadModelRepository readModels) : IDietologistInvitationRepository {
+    public async Task LockClientAsync(UserId clientUserId, CancellationToken cancellationToken) {
+        if (context.Database.CurrentTransaction is null) {
+            throw new InvalidOperationException("Invitation creation requires an active transaction.");
+        }
+        // Serialize even when there is no existing row to lock. Read state only after acquiring the lock.
+        string key = $"dietologist:invitation:{clientUserId.Value:N}";
+        await context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))", cancellationToken);
+    }
+
     public Task<DietologistInvitationReadModel?> GetByIdReadModelAsync(
         DietologistInvitationId id,
         CancellationToken cancellationToken = default) =>

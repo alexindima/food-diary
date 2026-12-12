@@ -313,6 +313,10 @@ public sealed class OptionsValidationTests {
     [InlineData(null)]
     [InlineData("")]
     [InlineData(" ")]
+    [InlineData("fasting_completed")]
+    [InlineData("eating_window_started")]
+    [InlineData("hydration")]
+    [InlineData("Unknown")]
     public void NotificationCleanupOptions_WithInvalidTransientType_FailsValidation(string? transientType) {
         var options = new NotificationCleanupOptions {
             TransientTypes = [transientType!],

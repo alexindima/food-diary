@@ -50,7 +50,9 @@ public sealed class MealPlansController(ISender mediator) : AuthorizedController
     public Task<IActionResult> Adopt(
         [FromCurrentUser] Guid userId,
         Guid id) =>
-        HandleCreated(userId.ToAdoptCommand(id), static value => value.ToHttpResponse());
+        HandleCreated(
+            userId.ToAdoptCommand(id) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
+            static value => value.ToHttpResponse());
 
     [HttpPost("{id:guid}/shopping-list")]
     [ProducesResponseType<ShoppingListHttpResponse>(StatusCodes.Status201Created)]
@@ -58,5 +60,7 @@ public sealed class MealPlansController(ISender mediator) : AuthorizedController
     public Task<IActionResult> GenerateShoppingList(
         [FromCurrentUser] Guid userId,
         Guid id) =>
-        HandleCreated(userId.ToGenerateShoppingListCommand(id), static value => ShoppingListResponseMappings.ToHttpResponse(value));
+        HandleCreated(
+            userId.ToGenerateShoppingListCommand(id) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
+            static value => ShoppingListResponseMappings.ToHttpResponse(value));
 }

@@ -12,7 +12,7 @@ public sealed class BillingRenewalJob(
     IOptions<BillingRenewalOptions> options,
     JobExecutionObserver observer,
     ILogger<BillingRenewalJob> logger) {
-    private const string JobName = "billing.renewal";
+    internal const string JobName = "billing.renewal";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]
@@ -24,7 +24,7 @@ public sealed class BillingRenewalJob(
             cancellationToken.ThrowIfCancellationRequested();
 
             if (!settings.Enabled) {
-                observer.RecordSuccess(JobName, processed: 0);
+                JobExecutionObserver.RecordDisabled(JobName);
                 return;
             }
 
@@ -41,6 +41,10 @@ public sealed class BillingRenewalJob(
                     result.Failed);
             }
 
+            if (result.Failed > 0) {
+                observer.RecordBatchFailure(JobName, result.Processed - result.Failed, result.Failed);
+                return;
+            }
             observer.RecordSuccess(JobName, processed: result.Processed);
         } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
             logger.LogInformation("Billing renewal job was canceled.");

@@ -82,6 +82,8 @@ public sealed class JobExecutionStateTrackerTests : IDisposable {
     [Fact]
     public void ObservableGauges_ReportSuccessAgeAndFailureStreak() {
         var successAges = new List<long>();
+        var successTimes = new Dictionary<string, long>(StringComparer.Ordinal);
+        var failureTimes = new Dictionary<string, long>(StringComparer.Ordinal);
         var failureStreaks = new Dictionary<string, int>(StringComparer.Ordinal);
         DateTime now = DateTime.UtcNow;
         _tracker.RecordSuccess("job-a", now.AddSeconds(-10));
@@ -91,13 +93,17 @@ public sealed class JobExecutionStateTrackerTests : IDisposable {
         using var listener = new MeterListener();
         listener.InstrumentPublished = (instrument, meterListener) => {
             if (string.Equals(instrument.Meter.Name, JobManagerMeterName, StringComparison.Ordinal) &&
-                instrument.Name is "fooddiary.job.last_success_age" or "fooddiary.job.failure_streak") {
+                instrument.Name is "fooddiary.job.last_success_age" or "fooddiary.job.failure_streak"
+                    or "fooddiary.job.last_success_timestamp" or "fooddiary.job.last_failure_timestamp") {
                 meterListener.EnableMeasurementEvents(instrument);
             }
         };
-        listener.SetMeasurementEventCallback<long>((instrument, value, _, _) => {
+        listener.SetMeasurementEventCallback<long>((instrument, value, tags, _) => {
             if (string.Equals(instrument.Name, "fooddiary.job.last_success_age", StringComparison.Ordinal)) {
                 successAges.Add(value);
+            } else if (GetTagValue(tags, "fooddiary.job.name") is { } jobName) {
+                Dictionary<string, long> target = instrument.Name is "fooddiary.job.last_success_timestamp" ? successTimes : failureTimes;
+                target[jobName] = value;
             }
         });
         listener.SetMeasurementEventCallback<int>((instrument, value, tags, _) => {
@@ -115,6 +121,10 @@ public sealed class JobExecutionStateTrackerTests : IDisposable {
         listener.RecordObservableInstruments();
 
         Assert.Contains(successAges, age => age >= 0);
+        Assert.Equal(new DateTimeOffset(now.AddSeconds(-10)).ToUnixTimeSeconds(), successTimes["job-a"]);
+        Assert.Equal(new DateTimeOffset(now.AddSeconds(1)).ToUnixTimeSeconds(), failureTimes["job-b"]);
+        Assert.DoesNotContain("job-b", successTimes.Keys, StringComparer.Ordinal);
+        Assert.DoesNotContain("job-a", failureTimes.Keys, StringComparer.Ordinal);
         Assert.Equal(0, failureStreaks["job-a"]);
         Assert.Equal(1, failureStreaks["job-b"]);
     }

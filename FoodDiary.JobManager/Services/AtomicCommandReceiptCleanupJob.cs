@@ -5,7 +5,7 @@ using System.Diagnostics;
 namespace FoodDiary.JobManager.Services;
 
 public sealed class AtomicCommandReceiptCleanupJob(IAtomicCommandReceiptMaintenance maintenance, JobExecutionObserver observer) {
-    private const string JobName = "atomic-command-receipts.cleanup";
+    internal const string JobName = "atomic-command-receipts.cleanup";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]

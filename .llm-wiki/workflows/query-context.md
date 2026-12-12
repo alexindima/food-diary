@@ -45,6 +45,9 @@ frontend lookup still requires TypeScript. The scoped mode is restored after the
 snapshot call and participates in context-cache identity; it does not change the
 caller checkout or silently authorize a partial frontend projection.
 
+A provider notification or callback at an HTTP endpoint also searches for the
+webhook transport. Notification feed queries alone do not imply a webhook.
+
 For an existing provider operation include the known provider and operation name
 or pass its confirmed module/path scope. A query such as `billing portal session
 management provider flow` is ambiguous across configured billing providers; a
@@ -90,6 +93,10 @@ reports the declared commit owner, replay conditions and source links to tests.
 It distinguishes explicit regression links from files referencing a name.
 A stale graph, an ambiguous declaration or missing markers leave uncertainty
 explicit. Check the handler, transport and provider before assuming a retry is safe.
+When modules share a command name, resolve the declaration path first.
+A matching namespace distinguishes qualified integration evidence. The reader
+discards name-only matches for such requests. A handler-only trace with an
+ambiguous target still needs source inspection.
 
 The CLI reads candidate features in one parameterized batch from `context_search_features`, joining the FTS table by rowid. It selects the first source row for each requested path and record type, preserving the earlier feature selection and candidate order without scanning the FTS table once per candidate.
 

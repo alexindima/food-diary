@@ -168,6 +168,7 @@ describe('ShoppingListService mutations', () => {
 
         const req = httpMock.expectOne(BASE_URL);
         expect(req.request.method).toBe('POST');
+        expect(req.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(req.request.body).toEqual(createData);
         req.flush(response);
     });
@@ -196,6 +197,27 @@ describe('ShoppingListService mutations', () => {
 });
 
 describe('ShoppingListService failures', () => {
+    it('retries a lost completion with the original key and payload', () => {
+        vi.useFakeTimers();
+        try {
+            const received = vi.fn();
+            const body = { name: 'Market' };
+            service.create(body).subscribe(received);
+            const original = httpMock.expectOne({ method: 'POST', url: BASE_URL });
+            const key = original.request.headers.get('Idempotency-Key');
+            expect(key).toBeTruthy();
+            original.flush({ error: 'Idempotency.LeaseLost' }, { status: HttpStatusCode.Conflict, statusText: 'Conflict' });
+            vi.runOnlyPendingTimers();
+            const retry = httpMock.expectOne({ method: 'POST', url: BASE_URL });
+            expect(retry.request.headers.get('Idempotency-Key')).toBe(key);
+            expect(retry.request.body).toEqual(body);
+            retry.flush(MOCK_LIST);
+            expect(received).toHaveBeenCalledExactlyOnceWith(MOCK_LIST);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it.each(['create', 'delete'] as const)('returns a rejected %s to its caller without repeating it', operation => {
         const failed = vi.fn();
         const write: Observable<ShoppingList | void> =
@@ -203,8 +225,9 @@ describe('ShoppingListService failures', () => {
         const method = operation === 'create' ? 'POST' : 'DELETE';
         const url = operation === 'create' ? BASE_URL : `${BASE_URL}/${MOCK_LIST.id}`;
         write.subscribe({ error: failed });
-        httpMock.expectOne({ method, url }).flush('offline', { status: HttpStatusCode.ServiceUnavailable, statusText: 'Unavailable' });
-        expect(failed).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ status: HttpStatusCode.ServiceUnavailable }));
+        const status = operation === 'create' ? HttpStatusCode.BadRequest : HttpStatusCode.ServiceUnavailable;
+        httpMock.expectOne({ method, url }).flush('rejected', { status, statusText: 'Rejected' });
+        expect(failed).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ status }));
         httpMock.expectNone({ method, url });
     });
     it('preserves a stale-revision conflict without retrying the PATCH', () => {

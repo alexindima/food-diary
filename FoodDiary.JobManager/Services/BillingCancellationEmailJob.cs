@@ -8,7 +8,7 @@ namespace FoodDiary.JobManager.Services;
 
 public sealed class BillingCancellationEmailJob(ISender sender, JobExecutionObserver observer,
     ILogger<BillingCancellationEmailJob> logger) {
-    private const string JobName = "billing.cancellation-email";
+    internal const string JobName = "billing.cancellation-email";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]
@@ -19,6 +19,10 @@ public sealed class BillingCancellationEmailJob(ISender sender, JobExecutionObse
             if (result.Queued > 0 || result.Failed > 0) {
                 logger.LogInformation("Cancellation confirmations: queued={Queued}, skipped={Skipped}, failed={Failed}.",
                     result.Queued, result.Skipped, result.Failed);
+            }
+            if (result.Failed > 0) {
+                observer.RecordBatchFailure(JobName, result.Queued + result.Skipped, result.Failed);
+                return;
             }
             observer.RecordSuccess(JobName, result.Queued + result.Skipped);
         } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {

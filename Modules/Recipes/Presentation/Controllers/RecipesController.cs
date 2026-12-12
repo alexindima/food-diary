@@ -49,7 +49,7 @@ public sealed class RecipesController(ISender mediator) : AuthorizedController(m
     [ProducesApiErrorResponse(StatusCodes.Status413PayloadTooLarge)]
     public Task<IActionResult> Create([FromCurrentUser] Guid userId, [FromBody] CreateRecipeHttpRequest request) =>
         HandleCreated(
-            request.ToCommand(userId),
+            request.ToCommand(userId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
             nameof(GetById),
             static value => new { id = value.Id },
             static value => value.ToHttpResponse());
@@ -76,5 +76,7 @@ public sealed class RecipesController(ISender mediator) : AuthorizedController(m
     [ProducesResponseType<RecipeHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     public Task<IActionResult> Duplicate(Guid id, [FromCurrentUser] Guid userId) =>
-        HandleOk(id.ToDuplicateCommand(userId), static value => value.ToHttpResponse());
+        HandleOk(
+            id.ToDuplicateCommand(userId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
+            static value => value.ToHttpResponse());
 }

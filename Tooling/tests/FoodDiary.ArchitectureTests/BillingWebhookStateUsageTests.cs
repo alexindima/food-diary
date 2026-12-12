@@ -22,7 +22,10 @@ public sealed class BillingWebhookStateUsageTests {
                 }
                 covered.Add(declaration.Identifier.ValueText);
                 MemberAccessExpressionSyntax[] accesses = [.. declaration.DescendantNodes().OfType<MemberAccessExpressionSyntax>()];
-                Assert.Contains(accesses, access => string.Equals(access.Name.Identifier.ValueText, "ProcessingState", StringComparison.Ordinal));
+                // Both the initial selection and the post-lock read must honor lifecycle, due time and exhaustion.
+                Assert.True(declaration.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Count(call => call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "CanProcessAt" }
+                        or MemberBindingExpressionSyntax { Name.Identifier.ValueText: "CanProcessAt" }) >= 2);
                 Assert.DoesNotContain(accesses, access => string.Equals(access.Name.Identifier.ValueText, "Status", StringComparison.Ordinal));
                 Assert.DoesNotContain(declaration.DescendantNodes().OfType<IdentifierNameSyntax>(),
                     name => string.Equals(name.Identifier.ValueText, "ProcessedStatus", StringComparison.Ordinal));

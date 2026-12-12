@@ -10,7 +10,7 @@ public sealed class AchievementEvaluationOutboxJob(
     IOptions<AchievementEvaluationOutboxOptions> options,
     JobExecutionObserver observer,
     ILogger<AchievementEvaluationOutboxJob> logger) {
-    private const string JobName = "achievements.evaluation_outbox";
+    internal const string JobName = "achievements.evaluation_outbox";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]
@@ -20,7 +20,7 @@ public sealed class AchievementEvaluationOutboxJob(
         try {
             cancellationToken.ThrowIfCancellationRequested();
             if (!settings.Enabled) {
-                observer.RecordSuccess(JobName, processed: 0);
+                JobExecutionObserver.RecordDisabled(JobName);
                 return;
             }
 

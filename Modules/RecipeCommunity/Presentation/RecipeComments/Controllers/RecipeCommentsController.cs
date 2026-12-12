@@ -30,7 +30,9 @@ public sealed class RecipeCommentsController(ISender mediator) : AuthorizedContr
         [FromCurrentUser] Guid userId,
         Guid recipeId,
         [FromBody] CreateRecipeCommentHttpRequest request) =>
-        HandleCreated(request.ToCommand(userId, recipeId), static value => value.ToHttpResponse());
+        HandleCreated(
+            request.ToCommand(userId, recipeId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
+            static value => value.ToHttpResponse());
 
     [HttpPatch("{commentId:guid}")]
     [ProducesResponseType<RecipeCommentHttpResponse>(StatusCodes.Status200OK)]

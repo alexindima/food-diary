@@ -11,7 +11,7 @@ public sealed class ClientTaskReminderJob(
     IOptions<ClientTaskReminderOptions> options,
     JobExecutionObserver observer,
     ILogger<ClientTaskReminderJob> logger) {
-    private const string JobName = "dietologist.client_task_reminders";
+    internal const string JobName = "dietologist.client_task_reminders";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]
@@ -19,7 +19,7 @@ public sealed class ClientTaskReminderJob(
         Stopwatch stopwatch = observer.Start(JobName);
         try {
             if (!options.Value.Enabled) {
-                observer.RecordSuccess(JobName, processed: 0);
+                JobExecutionObserver.RecordDisabled(JobName);
                 return;
             }
 

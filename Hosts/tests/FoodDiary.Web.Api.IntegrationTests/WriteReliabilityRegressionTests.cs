@@ -2,6 +2,13 @@ using System.Net;
 using System.Text.Json;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Mediator;
+using FoodDiary.Modules.Billing.Contracts.Commands.ProcessBillingWebhookInbox;
+using FoodDiary.Modules.Billing.Contracts.Models;
+using FoodDiary.Modules.Billing.Domain.Entities;
+using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
+using FoodDiary.Modules.Users.Contracts.Commands.EnsureUserPremiumRole;
+using FoodDiary.Modules.Users.Contracts.Commands.RemoveUserPremiumRole;
 using FoodDiary.Modules.Dietologist.Presentation.Requests;
 using FoodDiary.Modules.Exercises.Presentation.Requests;
 using FoodDiary.Modules.Identity.Presentation.Features.Auth.Requests;
@@ -21,7 +28,7 @@ namespace FoodDiary.Web.Api.IntegrationTests;
 public sealed class WriteReliabilityRegressionTests(PostgresApiWebApplicationFactory factory)
     : IClassFixture<PostgresApiWebApplicationFactory> {
     [RequiresDockerFact]
-    [WriteGuarantee("CreateExerciseEntryCommand")]
+    [WriteGuarantee("FoodDiary.Modules.Exercises.Application.Commands.CreateExerciseEntry.CreateExerciseEntryCommand")]
     public async Task CreateExercise_AfterLostCacheCompletion_ReplaysOriginalEntryAsync() {
         var cache = new LosingCompletionStore();
         await using WebApplicationFactory<Program> isolated = WithCache(cache);
@@ -45,7 +52,7 @@ public sealed class WriteReliabilityRegressionTests(PostgresApiWebApplicationFac
     }
 
     [RequiresDockerFact]
-    [WriteGuarantee("CreateExerciseEntryCommand")]
+    [WriteGuarantee("FoodDiary.Modules.Exercises.Application.Commands.CreateExerciseEntry.CreateExerciseEntryCommand")]
     public async Task CreateExercise_ReusedKeyWithDifferentPayload_ReturnsConflictAsync() {
         await using WebApplicationFactory<Program> isolated = WithCache(new LosingCompletionStore());
         using HttpClient client = isolated.CreateClient();
@@ -62,7 +69,7 @@ public sealed class WriteReliabilityRegressionTests(PostgresApiWebApplicationFac
     }
 
     [RequiresDockerFact]
-    [WriteGuarantee("CreateExerciseEntryCommand")]
+    [WriteGuarantee("FoodDiary.Modules.Exercises.Application.Commands.CreateExerciseEntry.CreateExerciseEntryCommand")]
     public async Task CreateExercise_ConcurrentRetries_CommitOneEntryAsync() {
         var cache = new LosingCompletionStore();
         await using WebApplicationFactory<Program> isolated = WithCache(cache);
@@ -83,7 +90,7 @@ public sealed class WriteReliabilityRegressionTests(PostgresApiWebApplicationFac
     }
 
     [RequiresDockerFact]
-    [WriteGuarantee("CreateExerciseEntryCommand")]
+    [WriteGuarantee("FoodDiary.Modules.Exercises.Application.Commands.CreateExerciseEntry.CreateExerciseEntryCommand")]
     public async Task CreateExercise_ScopesKeysToUserAndAllowsUnkeyedWritesAsync() {
         await using WebApplicationFactory<Program> isolated = WithCache(new LosingCompletionStore());
         using HttpClient first = isolated.CreateClient();
@@ -108,9 +115,78 @@ public sealed class WriteReliabilityRegressionTests(PostgresApiWebApplicationFac
             () => Assert.Equal(secondId, Assert.Single(secondRows)));
     }
 
+    [RequiresDockerFact]
+    [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.Commands.InviteDietologist.InviteDietologistCommand")]
+    public async Task InviteDietologist_ParallelUnkeyedInvites_CreateOneOfferAndNotificationAsync() {
+        using HttpClient client = factory.CreateClient();
+        using HttpClient recipient = factory.CreateClient();
+        string owner = await RegisterAsync(client, confirm: true);
+        string email = await RegisterAsync(recipient, confirm: true);
+        var offer = new InviteDietologistHttpRequest(email, new DietologistPermissionsHttpRequest());
+        const string route = "/api/v1/dietologist/invite";
+        Task<HttpResponseMessage> first = client.PostAsJsonAsync(route, offer);
+        Task<HttpResponseMessage> second = client.PostAsJsonAsync(route, offer);
+        await Task.WhenAll(first, second);
+        using HttpResponseMessage response1 = await first;
+        using HttpResponseMessage response2 = await second;
+        Assert.Equal([HttpStatusCode.NoContent, HttpStatusCode.Conflict],
+            new[] { response1.StatusCode, response2.StatusCode }.Order().ToArray());
+
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        FoodDiaryDbContext db = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        UserId userId = (await db.Users.AsNoTracking().SingleAsync(u => u.Email == owner)).Id;
+        string reference = (await db.DietologistInvitations.AsNoTracking().SingleAsync(i => i.DietologistEmail == email)).Id.Value.ToString();
+        Assert.Equal(1, await db.Notifications.CountAsync(n => n.ReferenceId == reference));
+        IDietologistInvitationCreationRepository invitations = scope.ServiceProvider.GetRequiredService<IDietologistInvitationCreationRepository>();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => invitations.LockClientAsync(userId, CancellationToken.None));
+    }
+
+    [RequiresDockerFact]
+    [WriteGuarantee("FoodDiary.Modules.Users.Contracts.Commands.EnsureUserPremiumRole.EnsureUserPremiumRoleCommand")]
+    [WriteGuarantee("FoodDiary.Modules.Users.Contracts.Commands.RemoveUserPremiumRole.RemoveUserPremiumRoleCommand")]
+    public async Task PremiumRoleCommands_RejectDispatchOutsideTheBillingTransactionAsync() {
+        using HttpClient client = factory.CreateClient();
+        string owner = await RegisterAsync(client, confirm: true);
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        FoodDiaryDbContext db = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        UserId userId = (await db.Users.AsNoTracking().SingleAsync(u => u.Email == owner)).Id;
+        ISender sender = scope.ServiceProvider.GetRequiredService<ISender>();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => sender.Send(new EnsureUserPremiumRoleCommand(userId, DateTime.UtcNow.AddDays(1)), CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => sender.Send(new RemoveUserPremiumRoleCommand(userId), CancellationToken.None));
+        Assert.False(await db.UserRoles.AnyAsync(role => role.UserId == userId && role.Role.Name == RoleNames.Premium));
+    }
+
+    [RequiresDockerFact]
+    public async Task ProcessBillingWebhookInbox_LastFailedAttemptStopsAutomaticRetriesAsync() {
+        DateTime now = DateTime.UtcNow.AddDays(-2);
+        var item = BillingWebhookEvent.CreateReceived("Paddle", $"evt_{Guid.NewGuid():N}", "transaction.completed", externalObjectId: null, now, "{}", "[]");
+        for (int attempt = 1; attempt < BillingWebhookEvent.MaximumAttempts; attempt++) {
+            item.MarkFailed(now, "failed");
+            now = item.NextAttemptAtUtc!.Value;
+        }
+        await using (AsyncServiceScope setup = factory.Services.CreateAsyncScope()) {
+            FoodDiaryDbContext db = setup.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+            db.BillingWebhookEvents.Add(item);
+            await db.SaveChangesAsync();
+        }
+        await using (AsyncServiceScope execution = factory.Services.CreateAsyncScope()) {
+            ISender sender = execution.ServiceProvider.GetRequiredService<ISender>();
+            BillingWebhookInboxRunResult result = await sender.Send(new ProcessBillingWebhookInboxCommand(100), CancellationToken.None);
+            Assert.Equal(1, result.Failed);
+        }
+        await using AsyncServiceScope verification = factory.Services.CreateAsyncScope();
+        BillingWebhookInboxRunResult retry = await verification.ServiceProvider.GetRequiredService<ISender>().Send(new ProcessBillingWebhookInboxCommand(100), CancellationToken.None);
+        Assert.Equal(0, retry.Failed);
+        FoodDiaryDbContext persisted = verification.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        BillingWebhookEvent row = await persisted.BillingWebhookEvents.AsNoTracking().SingleAsync(e => e.EventId == item.EventId);
+        Assert.Equal(BillingWebhookEvent.FailedStatus, row.Status);
+        Assert.Equal(BillingWebhookEvent.MaximumAttempts, row.AttemptCount);
+        Assert.Null(row.NextAttemptAtUtc);
+    }
+
     [RequiresDockerTheory]
-    [WriteGuarantee("AcceptInvitationCommand")]
-    [WriteGuarantee("AcceptInvitationForCurrentUserCommand")]
+    [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.Commands.AcceptInvitation.AcceptInvitationCommand")]
+    [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.Commands.AcceptInvitationForCurrentUser.AcceptInvitationForCurrentUserCommand")]
     [InlineData(false)]
     [InlineData(true)]
     public async Task AcceptInvitation_WhenNotificationWriteFails_RollsBackRoleAndVersionAsync(bool withToken) {

@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3023,
+    "typescriptFiles": 3025,
     "symbols": 905,
     "routes": 117,
     "features": 46,
-    "specs": 993,
+    "specs": 994,
     "localeFiles": 5,
     "roles": {
       "Component": 522,
@@ -2775,7 +2775,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/api/admin-lessons.service.ts",
-      "line": 21
+      "line": 22
     },
     {
       "name": "AdminLessonEditDialogComponent",
@@ -2873,7 +2873,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-meal-plans/api/admin-meal-plans.service.ts",
-      "line": 15
+      "line": 16
     },
     {
       "name": "AdminMealPlansFacade",
@@ -4658,7 +4658,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 55
+      "line": 56
     },
     {
       "name": "BulkRecommendationReviewComponent",
@@ -4763,7 +4763,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/explore/api/comment.service.ts",
-      "line": 16
+      "line": 17
     },
     {
       "name": "ExploreService",
@@ -5106,7 +5106,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/hydration/api/hydration.service.ts",
-      "line": 17
+      "line": 18
     },
     {
       "name": "LessonService",
@@ -5183,7 +5183,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/api/meal-plan.service.ts",
-      "line": 21
+      "line": 22
     },
     {
       "name": "MealPlanListRouteStateFacade",
@@ -5260,7 +5260,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 20
+      "line": 21
     },
     {
       "name": "MealDetailItemPreviewComponent",
@@ -5638,7 +5638,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
-      "line": 35
+      "line": 36
     },
     {
       "name": "PublicProductService",
@@ -6254,7 +6254,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 28
+      "line": 29
     },
     {
       "name": "RecipeCookModeComponent",
@@ -6625,7 +6625,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/api/recommendations.service.ts",
-      "line": 20
+      "line": 21
     },
     {
       "name": "RecommendationThreadComponent",
@@ -6653,7 +6653,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/api/shopping-list.service.ts",
-      "line": 25
+      "line": 26
     },
     {
       "name": "ShoppingListBrowserComponent",

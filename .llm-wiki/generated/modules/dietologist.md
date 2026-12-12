@@ -127,17 +127,17 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: ClientTask, DietologistInvitation, Recommendation, RecommendationBulkDispatch, RecommendationComment, RecommendationTemplate
-- Public contract files: 34
+- Public contract files: 35
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 34
-- Interfaces: 22
+- Public contract types: 35
+- Interfaces: 23
 - DTO/read-model/projection types: 10
 - Enums: 0
-- Exported repository-shaped contracts: 20
+- Exported repository-shaped contracts: 21
 - Contracts referencing domain entities: 8
 - `IClientTaskWriteRepository` references `ClientTask` in `Modules/Dietologist/Application.Abstractions/Common/IClientTaskWriteRepository.cs`
 - `IDietologistInvitationReadRepository` references `DietologistInvitation` in `Modules/Dietologist/Application.Abstractions/Common/IDietologistInvitationReadRepository.cs`
@@ -153,6 +153,7 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - `interface IClientTaskRepository`
 - `interface IClientTaskWriteRepository`
 - `interface IDietologistEmailSender`
+- `interface IDietologistInvitationCreationRepository`
 - `interface IDietologistInvitationReadModelRepository`
 - `interface IDietologistInvitationReadRepository`
 - `interface IDietologistInvitationRepository`
@@ -176,8 +177,7 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - `record ClientTaskReadModel`
 - `record DietologistInvitationMessage`
 - `record DietologistInvitationReadModel`
-- `record RecommendationBulkDispatchReadModel`
-- ... 4 more type(s)
+- ... 5 more type(s)
 
 ## Focused Tests
 

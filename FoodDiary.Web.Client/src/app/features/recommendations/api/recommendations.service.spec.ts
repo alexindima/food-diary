@@ -29,6 +29,25 @@ afterEach(() => {
 });
 
 describe('RecommendationsService', () => {
+    it('reuses a comment key on resubscription and assigns a fresh key to a separate submission', () => {
+        const id = entityId<'recommendation'>('recommendation-1');
+        const body = { text: 'What portion should I use?' };
+        const write = service.createComment(id, body);
+        const send = (operation: typeof write): string | null => {
+            operation.subscribe();
+            const request = httpMock.expectOne({ method: 'POST', url: `${BASE_URL}/${id}/comments` });
+            expect(request.request.body).toEqual(body);
+            const key = request.request.headers.get('Idempotency-Key');
+            expect(key).toBeTruthy();
+            request.flush({ id: 'comment-1', recommendationId: id, authorUserId: 'user-1', ...body, createdAtUtc: '2026-03-29T12:00:00Z' });
+            return key;
+        };
+
+        const key = send(write);
+        expect(send(write)).toBe(key);
+        expect(send(service.createComment(id, body))).not.toBe(key);
+    });
+
     it('gets current user recommendations', () => {
         const recommendations = [createRecommendation()];
 

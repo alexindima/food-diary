@@ -78,6 +78,7 @@ describe('Admin lesson API requests', () => {
     it('creates a hidden lesson and targets that lesson on delete', async () => {
         const created = firstValueFrom(lessons.create(draft));
         const create = http.expectOne(request => request.method === 'POST' && request.url.endsWith('/admin/lessons'));
+        expect(create.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(create.request.body).toEqual(draft);
         create.flush(draftResponse);
         expect(await created).toEqual({ ...draftResponse, modifiedOnUtc: null });

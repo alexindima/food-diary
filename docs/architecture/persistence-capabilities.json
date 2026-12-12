@@ -456,7 +456,7 @@
         "tracked:BillingWebhookEvent"
       ],
       "reason": "Billing owns cancellation history writes. The owner repository synchronizes the shared transaction before reads; the caller retains per-user serialization and final commit. Registration supplies only the Billing owner entity set.",
-      "technicalSourceSha256": "cc1378d70ae214c25a81cbe9c92ce82e30d23e36b89f048070cb3bc507d007c7"
+      "technicalSourceSha256": "35bd1887b5b615a4bfb7f522a938d42d95d0e750219965dffd9e76dc1bc7d301"
     },
     "Modules/Billing/Infrastructure/Persistence/BillingPaymentRepository.cs": {
       "module": "Billing",
@@ -620,13 +620,14 @@
     "Modules/Dietologist/Infrastructure/Persistence/DietologistInvitationRepository.cs": {
       "module": "Dietologist",
       "capabilities": [
+        "context:Database",
         "context:Entry",
         "entity:DietologistInvitation",
         "tracked:DietologistInvitation",
         "write:DietologistInvitation"
       ],
-      "reason": "Owner repository retains writes and delegates joined DTO reads to composition.",
-      "technicalSourceSha256": "17fba197209bba3ddfc20b62405877c3ddaa2f8aef1356ac9dcc5e7f33eb5b29"
+      "reason": "The repository takes a transaction-scoped PostgreSQL advisory lock before checking pending invitations. Joined DTO reads stay in composition.",
+      "technicalSourceSha256": "67f4fa95dfb0873ae58d043b49413ce5379e2a3c37c6ae3a17e6c2c7dd069178"
     },
     "Modules/Dietologist/Infrastructure/Persistence/DietologistUserDataPurgeParticipant.cs": {
       "module": "Dietologist",
@@ -729,6 +730,7 @@
     "Modules/Fasting/Infrastructure/Persistence/FastingOccurrenceRepository.cs": {
       "module": "Fasting",
       "capabilities": [
+        "call:FastingOccurrence.AdvanceNotificationProgress",
         "entity:FastingOccurrence",
         "entity:FastingPlan",
         "tracked:FastingOccurrence",
@@ -1434,7 +1436,7 @@
         "write:UserRole"
       ],
       "reason": "Users owns atomic role changes, a nullable paid Premium expiration, and security-version updates. Expiration SQL updates only the selected undeleted Users row; shortening access invalidates prior tokens, while extension preserves sessions. SQL remains restricted to UserRoles/Roles/Users; no commit or foreign aggregate write is introduced.",
-      "technicalSourceSha256": "f79f1d3d134a94e797f4d768a37a8a6a9bd5335a12fbcaa378e5904a84b97902"
+      "technicalSourceSha256": "0f436397fd74058b5e2f729788ea7ae3eb5d4fd85c8fe659c4a0317db49dd710"
     },
     "Modules/Wearables/Infrastructure/Persistence/EfWearableTransactionRunner.cs": {
       "module": "Wearables",
@@ -1767,7 +1769,7 @@
         "tracked:RecommendationTemplate"
       ],
       "reason": "Creates the owner runtime context and supplies only Dietologist sets to repositories.",
-      "technicalSourceSha256": "827fa413f441e3e188302f25a6c67dabee64b10b075a9a0c3fadb227ead11f2f"
+      "technicalSourceSha256": "b08ea2accc0a8822030f5015563a952168ada8445ef869d31c965867e3d2ec5c"
     },
     "FoodDiary.ReadModel.Composition/Meals/MealSourceSnapshotQuery.cs": {
       "module": "ReadModelComposition",
@@ -2000,6 +2002,7 @@
     "Modules/Billing/Infrastructure/Persistence/BillingCancellationRepository.cs": {
       "module": "Billing",
       "capabilities": [
+        "call:BillingCancellation.NextConfirmationAttempt",
         "entity:BillingCancellation",
         "tracked:BillingCancellation",
         "write:BillingCancellation"

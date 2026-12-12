@@ -1,5 +1,6 @@
 import { HttpClient, type HttpContext } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import { replayableCreate } from 'fd-api/replayable-create';
 import { catchError, map, type Observable } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
@@ -92,7 +93,9 @@ export class RecipeService {
     }
 
     public create(data: RecipeDto): Observable<Recipe> {
-        return this.sdk.client.postRecipes({ version: this.sdk.version, createRecipeHttpRequest: data }).pipe(
+        return replayableCreate(idempotencyKey =>
+            this.sdk.client.postRecipes({ version: this.sdk.version, idempotencyKey, createRecipeHttpRequest: data }),
+        ).pipe(
             map(recipeFromSdk),
             catchError((error: unknown) => rethrowApiError('Create recipe error', error)),
         );
@@ -135,7 +138,9 @@ export class RecipeService {
     }
 
     public duplicate(id: RecipeId): Observable<Recipe> {
-        return this.sdk.client.postRecipesByIdDuplicate({ version: this.sdk.version, id }).pipe(
+        return replayableCreate(idempotencyKey =>
+            this.sdk.client.postRecipesByIdDuplicate({ version: this.sdk.version, id, idempotencyKey }),
+        ).pipe(
             map(recipeFromSdk),
             catchError((error: unknown) => rethrowApiError('Duplicate recipe error', error)),
         );

@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpStatusCode, provideHttpClient } from '@angular/c
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, type Observable } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { RecipeHttpResponse } from '../../../shared/api/sdk/generated/model/recipe-http-response';
 import type { PageOf } from '../../../shared/models/page-of.data';
@@ -282,6 +282,7 @@ describe('RecipeService mutations', () => {
 
         const req = httpMock.expectOne(BASE_URL);
         expect(req.request.method).toBe('POST');
+        expect(req.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(req.request.body).toEqual(createData);
         req.flush(MOCK_RECIPE);
     });
@@ -314,6 +315,7 @@ describe('RecipeService mutations', () => {
 
         const req = httpMock.expectOne(`${BASE_URL}/r1/duplicate`);
         expect(req.request.method).toBe('POST');
+        expect(req.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(req.request.body).toBeNull();
         req.flush(MOCK_RECIPE);
     });
@@ -484,10 +486,24 @@ describe('RecipeService mutation failures and filters', () => {
                 status = error instanceof HttpErrorResponse ? error.status : 0;
             },
         });
-        httpMock
-            .expectOne(req => req.url.startsWith(BASE_URL))
-            .flush({}, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Unavailable' });
-        expect(status).toBe(HttpStatusCode.ServiceUnavailable);
+        vi.useFakeTimers();
+        try {
+            const failure = { status: HttpStatusCode.ServiceUnavailable, statusText: 'Unavailable' };
+            const initial = httpMock.expectOne(req => req.url.startsWith(BASE_URL));
+            initial.flush({}, failure);
+            if (operation === 'create' || operation === 'duplicate') {
+                const key = initial.request.headers.get('Idempotency-Key');
+                expect(key).toBeTruthy();
+                vi.runOnlyPendingTimers();
+                const retry = httpMock.expectOne({ method: 'POST', url: initial.request.url });
+                expect(retry.request.headers.get('Idempotency-Key')).toBe(key);
+                expect(retry.request.body).toEqual(initial.request.body);
+                retry.flush({}, failure);
+            }
+            expect(status).toBe(HttpStatusCode.ServiceUnavailable);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it('sends structured filters including false and zero without dropping them', () => {

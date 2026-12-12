@@ -6,7 +6,7 @@ using Hangfire;
 namespace FoodDiary.JobManager.Services;
 
 public sealed class AdminMcpDraftCleanupJob(ISender sender, JobExecutionObserver observer) {
-    private const string JobName = "admin.mcp_drafts_cleanup";
+    internal const string JobName = "admin.mcp_drafts_cleanup";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]

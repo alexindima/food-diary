@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace FoodDiary.JobManager.Services;
 
 public sealed class UserSessionCleanupJob(ISender sender, IOptions<UserSessionCleanupOptions> options, JobExecutionObserver observer) {
-    private const string JobName = "users.sessions_cleanup";
+    internal const string JobName = "users.sessions_cleanup";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]
@@ -16,9 +16,13 @@ public sealed class UserSessionCleanupJob(ISender sender, IOptions<UserSessionCl
         try {
             cancellationToken.ThrowIfCancellationRequested();
             UserSessionCleanupOptions settings = options.Value;
-            int deleted = settings.Enabled
-                ? await sender.Send(new CleanupSessionsCommand(observer.UtcNow.AddDays(-settings.RetentionDays), settings.BatchSize, settings.MaxBatches), cancellationToken)
-                : 0;
+            if (!settings.Enabled) {
+                JobExecutionObserver.RecordDisabled(JobName);
+                return;
+            }
+            int deleted = await sender.Send(
+                new CleanupSessionsCommand(observer.UtcNow.AddDays(-settings.RetentionDays), settings.BatchSize, settings.MaxBatches),
+                cancellationToken);
             observer.RecordSuccess(JobName, deleted: deleted);
         } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
             observer.RecordCanceled(JobName);

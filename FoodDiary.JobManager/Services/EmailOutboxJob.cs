@@ -10,7 +10,7 @@ public sealed class EmailOutboxJob(
     IOptions<EmailOutboxOptions> options,
     JobExecutionObserver observer,
     ILogger<EmailOutboxJob> logger) {
-    private const string JobName = "email.outbox";
+    internal const string JobName = "email.outbox";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]
@@ -22,7 +22,7 @@ public sealed class EmailOutboxJob(
             cancellationToken.ThrowIfCancellationRequested();
 
             if (!settings.Enabled) {
-                observer.RecordSuccess(JobName, processed: 0);
+                JobExecutionObserver.RecordDisabled(JobName);
                 return;
             }
 

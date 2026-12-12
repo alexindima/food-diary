@@ -2,6 +2,9 @@ using System.Data;
 using System.Security.Cryptography;
 using System.Data.Common;
 using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Billing.Domain.Entities;
+using FoodDiary.Modules.Fasting.Domain.Entities.Tracking.Fasting;
+using FoodDiary.Modules.Fasting.Domain.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +19,39 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 [ExcludeFromCodeCoverage]
 public sealed class MigrationSafetyIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     private const string Baseline = "20261017130323_InitialBaseline";
+
+    [RequiresDockerFact]
+    public async Task NotificationUpgrade_StartsExistingSessionsAtCutoverAndRetiresExhaustedAttemptsAsync() {
+        const string previous = "20261208162815_ProductUnknownNutrients";
+        const string migration = "20261212010324_DurableNotificationProgressAndBillingRetries";
+        await using FoodDiaryDbContext context = await CreateBaselineDatabaseAsync();
+        IMigrator migrator = context.GetService<IMigrator>();
+        await migrator.MigrateAsync(migration);
+        DateTime start = DateTime.UtcNow.AddDays(-92);
+        var user = User.Create("cutover@example.test", "hash");
+        var plan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, start);
+        var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastingWindow, start, 1, 16);
+        var failed = BillingWebhookEvent.CreateReceived("Paddle", "evt_cutover", "transaction.completed",
+            externalObjectId: null, start, "{}", "{}");
+        failed.MarkFailed(start, "expired");
+        context.AddRange(user, plan, occurrence, failed);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        await migrator.MigrateAsync(previous);
+        await context.Database.ExecuteSqlAsync($"""
+            UPDATE "BillingWebhookEvents" SET "AttemptCount" = {BillingWebhookEvent.MaximumAttempts}
+            WHERE "Id" = {failed.Id}
+            """);
+        DateTime cutover = await context.Database.SqlQuery<DateTime>($"""SELECT CURRENT_TIMESTAMP AS "Value" """).SingleAsync();
+        await migrator.MigrateAsync(migration);
+        FastingOccurrence migrated = await context.FastingOccurrences.AsNoTracking().SingleAsync();
+        Assert.True(migrated.NotificationsProcessedThroughUtc >= cutover);
+        BillingWebhookEvent retired = await context.BillingWebhookEvents.AsNoTracking().SingleAsync();
+        Assert.Equal(failed.Id, retired.Id);
+        Assert.Equal(BillingWebhookEvent.MaximumAttempts, retired.AttemptCount);
+        Assert.Null(retired.NextAttemptAtUtc);
+    }
 
     [RequiresDockerFact]
     public async Task CleanDatabase_MigrateToLatest_AppliesBaselineAndReferenceData() {

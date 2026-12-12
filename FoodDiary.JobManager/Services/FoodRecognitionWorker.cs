@@ -3,13 +3,15 @@ using FoodDiary.Modules.Ai.Contracts.Commands.ProcessNextFoodRecognition;
 
 namespace FoodDiary.JobManager.Services;
 
-public sealed class FoodRecognitionWorker(IServiceScopeFactory scopes, ILogger<FoodRecognitionWorker> logger) : BackgroundService {
+public sealed class FoodRecognitionWorker(
+    IServiceScopeFactory scopes, ILogger<FoodRecognitionWorker> logger, JobManagerHealth health) : BackgroundService {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken) {
         while (!stoppingToken.IsCancellationRequested) {
             try {
                 using IServiceScope scope = scopes.CreateScope();
                 bool processed = await scope.ServiceProvider.GetRequiredService<ISender>()
                     .Send(new ProcessNextFoodRecognitionCommand(), stoppingToken);
+                health.RecordPoll(JobManagerHealth.Recognition);
                 if (processed) {
                     continue;
                 }

@@ -11,7 +11,7 @@ public sealed class ImageCleanupJob(
     IOptions<ImageCleanupOptions> options,
     JobExecutionObserver observer,
     ILogger<ImageCleanupJob> logger) {
-    private const string JobName = "images.cleanup";
+    internal const string JobName = "images.cleanup";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]

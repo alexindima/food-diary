@@ -11,7 +11,7 @@ public sealed class FastingNotificationJob(
     IOptions<FastingNotificationOptions> options,
     JobExecutionObserver observer,
     ILogger<FastingNotificationJob> logger) {
-    private const string JobName = "fasting.notifications";
+    internal const string JobName = "fasting.notifications";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]
@@ -23,7 +23,7 @@ public sealed class FastingNotificationJob(
             cancellationToken.ThrowIfCancellationRequested();
 
             if (!settings.Enabled) {
-                observer.RecordSuccess(JobName, processed: 0);
+                JobExecutionObserver.RecordDisabled(JobName);
                 return;
             }
 

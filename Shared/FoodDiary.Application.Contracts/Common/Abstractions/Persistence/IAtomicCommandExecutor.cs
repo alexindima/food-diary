@@ -4,6 +4,9 @@ namespace FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 public interface IAtomicCommandExecutor {
     Task<T> ExecuteAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken = default);
 
+    Task<T> ExecuteSerializableAsync<T>(AtomicOperation identity, Func<CancellationToken, Task<T>> operation,
+        CancellationToken cancellationToken = default);
+
     Task<T> ExecuteAsync<T>(AtomicOperation identity, Func<CancellationToken, Task<T>> operation,
         CancellationToken cancellationToken = default);
 }

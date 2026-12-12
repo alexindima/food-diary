@@ -9,6 +9,49 @@ namespace FoodDiary.Application.Runtime.Tests.Behaviors;
 [ExcludeFromCodeCoverage]
 public sealed class AtomicCommandBehaviorTests {
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ReplayableCommand_UsesSerializableExecutorOnlyWithAKeyAsync(bool keyed) {
+        var actor = Guid.NewGuid();
+        var identity = new AtomicOperation(actor, "action", "payload", TimeSpan.FromDays(1));
+        var command = new ConditionalCommand(actor, keyed ? identity : null);
+        IUnitOfWork unit = Substitute.For<IUnitOfWork>();
+        unit.HasPendingChanges.Returns(_ => true);
+        IAtomicCommandExecutor executor = Substitute.For<IAtomicCommandExecutor>();
+        executor.ExecuteSerializableAsync(identity, Arg.Any<Func<CancellationToken, Task<Result<string>>>>(), CancellationToken.None)
+            .Returns(call => call.Arg<Func<CancellationToken, Task<Result<string>>>>()(CancellationToken.None));
+        var behavior = new CommandTransactionBehavior<ConditionalCommand, Result<string>>(unit, Substitute.For<IPostCommitActionQueue>(), executor);
+        Result<string> result = await behavior.Handle(command, _ => Task.FromResult(Result.Success("value")), CancellationToken.None);
+        Assert.Equal("value", result.Value);
+        await executor.Received(keyed ? 1 : 0).ExecuteSerializableAsync(identity, Arg.Any<Func<CancellationToken, Task<Result<string>>>>(), CancellationToken.None);
+        await unit.Received(keyed ? 0 : 1).SaveChangesAsync(CancellationToken.None);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task NestedReplayableCommand_CannotSilentlyDropTheReceiptAsync(bool keyed) {
+        var actor = Guid.NewGuid();
+        var identity = new AtomicOperation(actor, "action", "payload", TimeSpan.FromDays(1));
+        var scope = new CommandExecutionScope();
+        using CommandExecutionScope.Lease outer = scope.Enter();
+        var behavior = new CommandTransactionBehavior<ConditionalCommand, Result<string>>(
+            Substitute.For<IUnitOfWork>(), Substitute.For<IPostCommitActionQueue>(), executionScope: scope);
+        var request = new ConditionalCommand(actor, keyed ? identity : null);
+        Task<Result<string>> response = behavior.Handle(request, _ => Task.FromResult(Result.Success("nested")), CancellationToken.None);
+        if (keyed) {
+            await Assert.ThrowsAsync<InvalidOperationException>(() => response);
+        } else {
+            Assert.Equal("nested", (await response).Value);
+        }
+        Assert.Equal(keyed, scope.HasFailedNestedCommand);
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed record ConditionalCommand(Guid? UserId, AtomicOperation? Operation)
+        : ICommand<Result<string>>, ISerializableReplayableCommand, IUserRequest;
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task IdempotentCommand_RequiresTheAuthenticatedOwnerAndForwardsItsOperation(bool wrongOwner) {

@@ -328,6 +328,7 @@ describe('MealService create', () => {
 
         const req = httpMock.expectOne(BASE_URL);
         expect(req.request.method).toBe('POST');
+        expect(req.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(req.request.body).toEqual({
             ...createData,
             date: createData.date.toISOString(),
@@ -335,6 +336,17 @@ describe('MealService create', () => {
             postMealSatietyLevel: 0,
         });
         req.flush(MOCK_MEAL_DTO);
+    });
+
+    it('preserves the action key supplied by the meal editor across subscriptions', () => {
+        const key = 'meal-editor-action';
+        const action = service.create(createMealManageDto(), key);
+        for (let i = 0; i < 2; i++) {
+            action.subscribe();
+            const req = httpMock.expectOne({ method: 'POST', url: BASE_URL });
+            expect(req.request.headers.get('Idempotency-Key')).toBe(key);
+            req.flush(MOCK_MEAL_DTO);
+        }
     });
 
     it('should rethrow create errors', () => {
@@ -689,6 +701,7 @@ describe('MealService repeat and overview transport', () => {
         });
         const request = httpMock.expectOne(`${BASE_URL}/original/repeat`);
         expect(request.request.method).toBe('POST');
+        expect(request.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(request.request.body).toEqual({ targetDate: date, mealType: type });
         request.flush(MOCK_MEAL_DTO);
     });

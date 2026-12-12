@@ -41,7 +41,7 @@ public sealed class RenewDueSubscriptionsCommandHandler(
         RenewDueSubscriptionsCommand request,
         CancellationToken cancellationToken) {
         if (!TryGetRecurringGateway(request.Provider, out IBillingRecurringProviderGateway recurringGateway)) {
-            return new BillingRenewalRunResult(0, 0, 0);
+            throw new InvalidOperationException("No recurring billing gateway is registered for the configured provider.");
         }
 
         DateTime now = dateTimeProvider.GetUtcNow().UtcDateTime;

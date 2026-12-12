@@ -24,8 +24,12 @@ internal sealed class FastingOccurrenceConfiguration : IEntityTypeConfiguration<
             .HasMaxLength(24);
 
         builder.Property(occurrence => occurrence.Status)
+            .IsConcurrencyToken()
             .HasConversion<string>()
             .HasMaxLength(16);
+
+        builder.Property(occurrence => occurrence.NotificationsProcessedThroughUtc)
+            .IsConcurrencyToken();
 
         builder.Property(occurrence => occurrence.Notes)
             .HasMaxLength(500);

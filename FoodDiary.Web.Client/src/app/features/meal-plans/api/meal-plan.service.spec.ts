@@ -83,6 +83,7 @@ describe('MealPlanService', () => {
 
         const request = httpMock.expectOne(`${environment.apiUrls.mealPlans}/plan-1/adopt`);
         expect(request.request.method).toBe('POST');
+        expect(request.request.headers.get('Idempotency-Key')).toBeTruthy();
         request.flush(plan);
     });
 
@@ -106,6 +107,7 @@ describe('MealPlanService', () => {
 
         const request = httpMock.expectOne(`${environment.apiUrls.mealPlans}/plan-1/shopping-list`);
         expect(request.request.method).toBe('POST');
+        expect(request.request.headers.get('Idempotency-Key')).toBeTruthy();
         request.flush(shoppingList);
     });
 });

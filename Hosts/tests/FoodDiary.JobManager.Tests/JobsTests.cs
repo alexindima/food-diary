@@ -198,7 +198,7 @@ public sealed class JobsTests {
     }
 
     [Fact]
-    public async Task ImageObjectDeletionOutboxJob_WhenDisabled_RecordsSuccessWithoutProcessing() {
+    public async Task ImageObjectDeletionOutboxJob_WhenDisabled_RecordsDisabledWithoutProcessing() {
         var processor = new RecordingImageObjectDeletionOutboxProcessor(processed: 3);
         var now = new DateTime(2026, 2, 23, 12, 0, 0, DateTimeKind.Utc);
         var tracker = new JobExecutionStateTracker();
@@ -213,7 +213,7 @@ public sealed class JobsTests {
         Assert.Multiple(
             () => Assert.Null(processor.BatchSize),
             () => Assert.Equal(0, tracker.GetSnapshot("images.object_deletion_outbox")?.ConsecutiveFailures),
-            () => Assert.Equal(now, tracker.GetSnapshot("images.object_deletion_outbox")?.LastSucceededAtUtc));
+            () => Assert.Null(tracker.GetSnapshot("images.object_deletion_outbox")?.LastSucceededAtUtc));
     }
 
     [Fact]
@@ -332,7 +332,7 @@ public sealed class JobsTests {
     }
 
     [Fact]
-    public async Task EmailOutboxJob_WhenDisabled_RecordsSuccessWithoutProcessing() {
+    public async Task EmailOutboxJob_WhenDisabled_RecordsDisabledWithoutProcessing() {
         var processor = new RecordingEmailOutboxProcessor(processed: 5);
         var now = new DateTime(2026, 2, 23, 12, 0, 0, DateTimeKind.Utc);
         var tracker = new JobExecutionStateTracker();
@@ -347,7 +347,7 @@ public sealed class JobsTests {
         Assert.Multiple(
             () => Assert.Null(processor.BatchSize),
             () => Assert.Equal(0, tracker.GetSnapshot("email.outbox")?.ConsecutiveFailures),
-            () => Assert.Equal(now, tracker.GetSnapshot("email.outbox")?.LastSucceededAtUtc));
+            () => Assert.Null(tracker.GetSnapshot("email.outbox")?.LastSucceededAtUtc));
     }
 
     [Fact]
@@ -496,6 +496,7 @@ public sealed class JobsTests {
 
         Assert.Null(processor.BatchSize);
         Assert.Equal(0, tracker.GetSnapshot("achievements.evaluation_outbox")?.ConsecutiveFailures);
+        Assert.Null(tracker.GetSnapshot("achievements.evaluation_outbox")?.LastSucceededAtUtc);
     }
 
     [Fact]
@@ -531,7 +532,7 @@ public sealed class JobsTests {
     }
 
     [Fact]
-    public async Task NotificationWebPushOutboxJob_WhenDisabled_RecordsSuccessWithoutProcessing() {
+    public async Task NotificationWebPushOutboxJob_WhenDisabled_RecordsDisabledWithoutProcessing() {
         var processor = new RecordingNotificationWebPushOutboxProcessor(processed: 4);
         var now = new DateTime(2026, 2, 23, 12, 0, 0, DateTimeKind.Utc);
         var tracker = new JobExecutionStateTracker();
@@ -546,7 +547,7 @@ public sealed class JobsTests {
         Assert.Multiple(
             () => Assert.Null(processor.BatchSize),
             () => Assert.Equal(0, tracker.GetSnapshot("notifications.web_push_outbox")?.ConsecutiveFailures),
-            () => Assert.Equal(now, tracker.GetSnapshot("notifications.web_push_outbox")?.LastSucceededAtUtc));
+            () => Assert.Null(tracker.GetSnapshot("notifications.web_push_outbox")?.LastSucceededAtUtc));
     }
 
     [Fact]
@@ -904,7 +905,7 @@ public sealed class JobsTests {
     }
 
     [Fact]
-    public async Task BillingRenewalJob_WhenDisabled_RecordsSuccessWithoutService() {
+    public async Task BillingRenewalJob_WhenDisabled_RecordsDisabledWithoutService() {
         long? executionCount = null;
         string? outcome = null;
         double? duration = null;
@@ -929,15 +930,15 @@ public sealed class JobsTests {
         await job.Execute();
 
         Assert.Equal(1, executionCount);
-        Assert.Equal("success", outcome);
+        Assert.Equal("disabled", outcome);
         Assert.NotNull(duration);
         Assert.True(duration >= 0);
         Assert.Equal(0, tracker.GetSnapshot("billing.renewal")?.ConsecutiveFailures);
-        Assert.Equal(now, tracker.GetSnapshot("billing.renewal")?.LastSucceededAtUtc);
+        Assert.Null(tracker.GetSnapshot("billing.renewal")?.LastSucceededAtUtc);
     }
 
     [Fact]
-    public async Task BillingRenewalJob_WhenProviderHasNoGateway_RecordsSuccess() {
+    public async Task BillingRenewalJob_WhenProviderHasNoGateway_RecordsFailureAndRethrows() {
         long? executionCount = null;
         string? outcome = null;
         double? duration = null;
@@ -964,14 +965,46 @@ public sealed class JobsTests {
             new JobExecutionObserver(new FixedDateTimeProvider(now), tracker),
             NullLogger<BillingRenewalJob>.Instance);
 
-        await job.Execute();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => job.Execute());
 
         Assert.Equal(1, executionCount);
-        Assert.Equal("success", outcome);
+        Assert.Equal("failure", outcome);
         Assert.NotNull(duration);
         Assert.True(duration >= 0);
-        Assert.Equal(0, tracker.GetSnapshot("billing.renewal")?.ConsecutiveFailures);
-        Assert.Equal(now, tracker.GetSnapshot("billing.renewal")?.LastSucceededAtUtc);
+        Assert.Equal(1, tracker.GetSnapshot("billing.renewal")?.ConsecutiveFailures);
+        Assert.Null(tracker.GetSnapshot("billing.renewal")?.LastSucceededAtUtc);
+    }
+
+    [Theory]
+    [InlineData(1, 2, "partial")]
+    [InlineData(0, 3, "failure")]
+    public async Task BillingRenewalJob_FailedItemsDoNotAdvanceLastSuccess(int renewed, int failed, string expectedOutcome) {
+        const string name = "billing.renewal";
+        long? processed = null;
+        long? failures = null;
+        string? outcome = null;
+        using MeterListener listener = CreateJobManagerListener(
+            name,
+            (_, tags) => outcome = GetTagValue(tags, "fooddiary.job.outcome"),
+            onDeletedItems: null,
+            onProcessedItems: (value, _) => processed = value,
+            onFailedItems: (value, _) => failures = value);
+        var previous = new DateTime(2026, 2, 22, 12, 0, 0, DateTimeKind.Utc);
+        using var tracker = new JobExecutionStateTracker();
+        tracker.RecordSuccess(name, previous);
+        await using ServiceProvider provider = CreateRenewalProvider(
+            new RenewalRequestCapture(new BillingRenewalRunResult(renewed + failed, renewed, failed)));
+        var job = new BillingRenewalJob(provider.GetRequiredService<ISender>(),
+            Options.Create(new BillingRenewalOptions { Enabled = true }),
+            new JobExecutionObserver(new FixedDateTimeProvider(previous.AddHours(1)), tracker),
+            NullLogger<BillingRenewalJob>.Instance);
+        await job.Execute();
+        Assert.Multiple(
+            () => Assert.Equal(expectedOutcome, outcome),
+            () => Assert.Equal(renewed, processed),
+            () => Assert.Equal(failed, failures),
+            () => Assert.Equal(1, tracker.GetSnapshot(name)?.ConsecutiveFailures),
+            () => Assert.Equal(previous, tracker.GetSnapshot(name)?.LastSucceededAtUtc));
     }
 
     [Fact]
@@ -1135,7 +1168,8 @@ public sealed class JobsTests {
     public async Task RecurringJobsHostedService_RegistersSessionRetentionCleanup() {
         var manager = new RecordingRecurringJobManager();
         var verifier = new RecordingRecurringJobRegistrationVerifier();
-        await CreateRecurringJobsHostedService(manager, verifier).StartAsync(CancellationToken.None);
+        using var health = new JobManagerHealth(TimeProvider.System);
+        await CreateRecurringJobsHostedService(manager, verifier, health).StartAsync(CancellationToken.None);
         Assert.True(manager.JobIds.Contains("user-sessions-cleanup", StringComparer.Ordinal),
             "Expired and revoked session retention cleanup must be scheduled.");
     }
@@ -1144,10 +1178,20 @@ public sealed class JobsTests {
     public async Task RecurringJobsHostedService_StartAsync_RegistersExpectedJobs_AndVerifiesThem() {
         var recurringJobManager = new RecordingRecurringJobManager();
         var verifier = new RecordingRecurringJobRegistrationVerifier();
-        RecurringJobsHostedService service = CreateRecurringJobsHostedService(recurringJobManager, verifier);
+        using var health = new JobManagerHealth(TimeProvider.System);
+        RecurringJobsHostedService service = CreateRecurringJobsHostedService(recurringJobManager, verifier, health);
 
         await service.StartAsync(CancellationToken.None);
 
+        var metrics = new JobHealthReadings(health);
+        Assert.Multiple(
+            () => Assert.Equal(1, metrics.Ready),
+            () => Assert.Equal(RecurringJobIds.All.Length, metrics.Intervals.Count),
+            () => Assert.Equal(0, metrics.Intervals["billing.renewal"]),
+            () => Assert.Equal(60, metrics.Intervals["billing.cancellation-telegram"]),
+            () => Assert.Equal(900, metrics.Intervals["atomic-command-receipts.cleanup"]),
+            () => Assert.Equal(3600, metrics.Intervals["weekly_goals.reminders"]),
+            () => Assert.Equal(86400, metrics.Intervals["admin.mcp_drafts_cleanup"]));
         Assert.Equal(("45 3 * * *", TimeZoneInfo.Utc), recurringJobManager.Schedules[RecurringJobIds.AdminMcpDraftsCleanup]);
         Assert.Equal(
             [
@@ -1205,7 +1249,8 @@ public sealed class JobsTests {
     public async Task RecurringJobsHostedService_StartAsync_WhenRegistrationLockTimesOut_RetriesWithoutRestarting() {
         var recurringJobManager = new RecordingRecurringJobManager(RecurringJobIds.ImageObjectDeletionOutbox);
         var verifier = new RecordingRecurringJobRegistrationVerifier();
-        RecurringJobsHostedService service = CreateRecurringJobsHostedService(recurringJobManager, verifier);
+        using var health = new JobManagerHealth(TimeProvider.System);
+        RecurringJobsHostedService service = CreateRecurringJobsHostedService(recurringJobManager, verifier, health);
 
         await service.StartAsync(CancellationToken.None);
 
@@ -1218,14 +1263,17 @@ public sealed class JobsTests {
     public async Task RecurringJobsHostedService_StartAsync_WhenVerificationFails_Throws() {
         var recurringJobManager = new RecordingRecurringJobManager();
         var verifier = new ThrowingRecurringJobRegistrationVerifier();
-        RecurringJobsHostedService service = CreateRecurringJobsHostedService(recurringJobManager, verifier);
+        using var health = new JobManagerHealth(TimeProvider.System);
+        RecurringJobsHostedService service = CreateRecurringJobsHostedService(recurringJobManager, verifier, health);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.StartAsync(CancellationToken.None));
+        Assert.Equal(0, new JobHealthReadings(health).Ready);
     }
 
     [Fact]
     public async Task RecurringJobsHostedService_StopAsync_CompletesWithoutWork() {
         var service = new RecurringJobsHostedService(
+            null!,
             null!,
             null!,
             null!,
@@ -1323,14 +1371,15 @@ public sealed class JobsTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class RenewalRequestCapture : IRequestHandler<RenewDueSubscriptionsCommand, BillingRenewalRunResult> {
+    private sealed class RenewalRequestCapture(BillingRenewalRunResult? result = null)
+        : IRequestHandler<RenewDueSubscriptionsCommand, BillingRenewalRunResult> {
         public RenewDueSubscriptionsCommand? Request { get; private set; }
         public CancellationToken CancellationToken { get; private set; }
 
         public Task<BillingRenewalRunResult> Handle(RenewDueSubscriptionsCommand request, CancellationToken cancellationToken) {
             Request = request;
             CancellationToken = cancellationToken;
-            return Task.FromResult(new BillingRenewalRunResult(0, 0, 0));
+            return Task.FromResult(result ?? new BillingRenewalRunResult(0, 0, 0));
         }
     }
 
@@ -1360,14 +1409,16 @@ public sealed class JobsTests {
         Action<long, ReadOnlySpan<KeyValuePair<string, object?>>>? onExecution,
         Action<long, ReadOnlySpan<KeyValuePair<string, object?>>>? onDeletedItems,
         Action<long, ReadOnlySpan<KeyValuePair<string, object?>>>? onProcessedItems = null,
-        Action<double, ReadOnlySpan<KeyValuePair<string, object?>>>? onDuration = null) {
+        Action<double, ReadOnlySpan<KeyValuePair<string, object?>>>? onDuration = null,
+        Action<long, ReadOnlySpan<KeyValuePair<string, object?>>>? onFailedItems = null) {
         var listener = new MeterListener();
         listener.InstrumentPublished = (instrument, meterListener) => {
             if (!string.Equals(instrument.Meter.Name, JobManagerMeterName, StringComparison.Ordinal)) {
                 return;
             }
 
-            if (instrument.Name is "fooddiary.job.execution.events" or "fooddiary.job.deleted_items" or "fooddiary.job.processed_items" or "fooddiary.job.execution.duration") {
+            if (instrument.Name is "fooddiary.job.execution.events" or "fooddiary.job.deleted_items" or "fooddiary.job.processed_items"
+                or "fooddiary.job.failed_items" or "fooddiary.job.execution.duration") {
                 meterListener.EnableMeasurementEvents(instrument);
             }
         };
@@ -1382,6 +1433,8 @@ public sealed class JobsTests {
                 onDeletedItems?.Invoke(value, tags);
             } else if (string.Equals(instrument.Name, "fooddiary.job.processed_items", StringComparison.Ordinal)) {
                 onProcessedItems?.Invoke(value, tags);
+            } else if (string.Equals(instrument.Name, "fooddiary.job.failed_items", StringComparison.Ordinal)) {
+                onFailedItems?.Invoke(value, tags);
             }
         });
         listener.SetMeasurementEventCallback<double>((instrument, value, tags, _) => {
@@ -1854,7 +1907,8 @@ public sealed class JobsTests {
     [ExcludeFromCodeCoverage]
     private static RecurringJobsHostedService CreateRecurringJobsHostedService(
         IRecurringJobManager recurringJobManager,
-        IRecurringJobRegistrationVerifier verifier) =>
+        IRecurringJobRegistrationVerifier verifier,
+        JobManagerHealth health) =>
         new(
             recurringJobManager,
             verifier,
@@ -1873,7 +1927,8 @@ public sealed class JobsTests {
             Options.Create(new UserCleanupOptions { Cron = "30 2 * * *" }),
             Options.Create(new ClientTaskReminderOptions { Cron = "0 * * * *" }),
             Options.Create(new WeeklyGoalReminderOptions { Cron = "0 * * * *" }),
-            NullLogger<RecurringJobsHostedService>.Instance);
+            NullLogger<RecurringJobsHostedService>.Instance,
+            health);
 
     [ExcludeFromCodeCoverage]
     private sealed class RecordingRecurringJobManager(string? transientLockJobId = null) : IRecurringJobManager {

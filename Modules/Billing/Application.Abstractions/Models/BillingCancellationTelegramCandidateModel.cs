@@ -3,4 +3,4 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Billing.Application.Abstractions.Models;
 
-public sealed record BillingCancellationTelegramCandidateModel(BillingCancellationId Id, UserId UserId);
+public sealed record BillingCancellationTelegramCandidateModel(BillingCancellationId Id, UserId UserId, int AttemptCount = 0);

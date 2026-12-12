@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Billing.Application.Abstractions.Models;
 using FoodDiary.Mediator;
 using FoodDiary.Results;
@@ -9,4 +10,4 @@ public sealed record CreateCheckoutSessionCommand(
     string Plan,
     string? Provider,
     string? IdempotencyKey = null)
-    : IRequest<Result<BillingCheckoutSessionModel>>;
+    : IRequest<Result<BillingCheckoutSessionModel>>, IIndependentlyCommittedRequest;

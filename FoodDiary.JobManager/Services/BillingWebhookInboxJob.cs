@@ -10,7 +10,7 @@ public sealed class BillingWebhookInboxJob(
     ISender sender,
     JobExecutionObserver observer,
     ILogger<BillingWebhookInboxJob> logger) {
-    private const string JobName = "billing.webhook-inbox";
+    internal const string JobName = "billing.webhook-inbox";
     private const int BatchSize = 100;
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
@@ -28,6 +28,10 @@ public sealed class BillingWebhookInboxJob(
                     result.Failed);
             }
 
+            if (result.Failed > 0) {
+                observer.RecordBatchFailure(JobName, result.Processed, result.Failed);
+                return;
+            }
             observer.RecordSuccess(JobName, result.Processed);
         } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
             observer.RecordCanceled(JobName);

@@ -9,6 +9,8 @@ internal sealed class LosingCompletionStore : IIdempotencyStore {
     private TaskCompletionSource? _bothReserved;
     private int _arrivals;
 
+    public (int StatusCode, string? Body, string? Location) LostResponse { get; private set; }
+
     public void LoseNextCompletion() => Interlocked.Exchange(ref _loseNext, 1);
 
     public void RequireConcurrentPair() => _bothReserved = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -25,7 +27,12 @@ internal sealed class LosingCompletionStore : IIdempotencyStore {
     }
 
     public Task<bool> RenewAsync(string key, string requestHash, string ownerToken, TimeSpan processingTtl, CancellationToken cancellationToken = default) => Task.FromResult(true);
-    public Task<bool> CompleteAsync(string key, string requestHash, string ownerToken, int statusCode, string? body, string? location, TimeSpan responseTtl, CancellationToken cancellationToken = default) =>
-        Task.FromResult(Interlocked.Exchange(ref _loseNext, 0) == 0);
+    public Task<bool> CompleteAsync(string key, string requestHash, string ownerToken, int statusCode, string? body, string? location, TimeSpan responseTtl, CancellationToken cancellationToken = default) {
+        if (Interlocked.Exchange(ref _loseNext, 0) == 0) {
+            return Task.FromResult(true);
+        }
+        LostResponse = (statusCode, body, location);
+        return Task.FromResult(false);
+    }
     public Task ReleaseAsync(string key, string requestHash, string ownerToken, CancellationToken cancellationToken = default) => Task.CompletedTask;
 }

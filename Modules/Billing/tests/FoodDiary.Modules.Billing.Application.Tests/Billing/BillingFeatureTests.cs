@@ -729,22 +729,28 @@ public partial class BillingFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class DuplicatePaymentBillingTransactionRunner : IBillingTransactionRunner {
+        private string? _firstKey;
         public int CompletionTransactionCount { get; private set; }
 
-        public async Task ExecuteAsync(
+        public Task ExecuteAsync(
             Func<CancellationToken, Task> operation,
-            CancellationToken cancellationToken = default) {
-            CompletionTransactionCount++;
-            await operation(cancellationToken);
-        }
+            CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("Completion must reacquire the original serialization lock.");
 
         public Task ExecuteSerializedAsync(
             string serializationKey,
             Func<CancellationToken, Task> operation,
-            CancellationToken cancellationToken = default) =>
-            Task.FromException(new BillingPaymentAlreadyExistsException(
-                BillingProviderNames.Paddle,
-                "pay_queued_duplicate_payment"));
+            CancellationToken cancellationToken = default) {
+            if (_firstKey is null) {
+                _firstKey = serializationKey;
+                return Task.FromException(new BillingPaymentAlreadyExistsException(
+                    BillingProviderNames.Paddle,
+                    "pay_queued_duplicate_payment"));
+            }
+            Assert.Equal(_firstKey, serializationKey);
+            CompletionTransactionCount++;
+            return operation(cancellationToken);
+        }
     }
 
     [ExcludeFromCodeCoverage]

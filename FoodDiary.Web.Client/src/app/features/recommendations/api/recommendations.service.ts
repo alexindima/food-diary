@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import { replayableCreate } from 'fd-api/replayable-create';
 import { EMPTY, expand, map, type Observable, reduce } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
@@ -44,13 +45,14 @@ export class RecommendationsService {
         recommendationId: RecommendationId,
         request: CreateRecommendationCommentRequest,
     ): Observable<RecommendationComment> {
-        return this.sdk.client
-            .postRecommendationsByRecommendationIdComments({
+        return replayableCreate(idempotencyKey =>
+            this.sdk.client.postRecommendationsByRecommendationIdComments({
                 version: this.sdk.version,
                 recommendationId,
+                idempotencyKey,
                 createRecommendationCommentHttpRequest: request,
-            })
-            .pipe(map(recommendationCommentFromSdk));
+            }),
+        ).pipe(map(recommendationCommentFromSdk));
     }
 
     private getCommentPage(recommendationId: RecommendationId, page: number): Observable<PageOf<RecommendationComment>> {

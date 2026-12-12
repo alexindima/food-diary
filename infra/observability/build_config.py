@@ -10,7 +10,22 @@ PROM = "cfhlwwx2t4w00a"
 LOKI = "cfhlezxl8fdvka"
 FD_UTILIZATION = "fooddiary_container_process_open_fds / clamp_min(fooddiary_container_process_max_fds, 1)"
 API = 'exported_job="FoodDiary.Web.Api",url_path=~"/api/.*",url_path!~"/api/v[^/]+/auth/telegram/bot/operations/.*|/api/v[^/]+/logs"'
-JOB_DEADLINE = '(fooddiary_job_last_success_age_seconds > on(fooddiary_job_name) (2*fooddiary_job_expected_interval_seconds+300)) or ((fooddiary_job_expected_interval_seconds unless on(fooddiary_job_name) fooddiary_job_last_success_age_seconds) and on(fooddiary_job_name) ((time()-scalar(max(fooddiary_container_started_timestamp_seconds{service="job-manager"}))) > fooddiary_job_expected_interval_seconds*2+300))'
+JOB_BASELINE = 'max by(fooddiary_job_name)(fooddiary_job_expected_interval_seconds)'
+JOB_CONFIG = 'max by(fooddiary_job_name)(fooddiary_job_configured_interval_seconds)'
+# A current pause grants a fresh scheduling window when work resumes. Neither
+# a missing heartbeat nor a JobManager restart resets the first-run grace.
+JOB_INTERVAL = f'(({JOB_CONFIG} > 0) or {JOB_BASELINE}) unless ({JOB_CONFIG} == 0)'
+JOB_REFERENCE = ('max by(fooddiary_job_name)(timestamp(fooddiary_job_configured_interval_seconds == 0) '
+                 'or fooddiary_job_last_success_timestamp_seconds)')
+JOB_DEADLINE = ('fooddiary:job_interval_seconds and ((time() - (max_over_time(fooddiary:job_reference_seconds[3d]) '
+                'or min_over_time(fooddiary:job_observed_seconds[3d]))) > (2*fooddiary:job_interval_seconds+300))')
+JOB_CONFIGURATION_ISSUE = (f'({JOB_BASELINE} unless {JOB_CONFIG}) or (1 - ({JOB_CONFIG} < 0)) or '
+                           '(1 - max by(fooddiary_job_name)(fooddiary_job_configured_interval_seconds'
+                           '{fooddiary_job_name!="billing.renewal"} == 0))')
+WORKERS = ("food_recognition", "recipe_moderation", "recipe_observation")
+WORKER_POLL = ('max by(fooddiary_worker_name)(fooddiary_worker_last_poll_timestamp_seconds)' +
+               ''.join(f' or (0 * absent(fooddiary_worker_last_poll_timestamp_seconds{{fooddiary_worker_name="{name}"}}))'
+                       for name in WORKERS))
 
 # Keep internal rule titles stable for routing and existing alert identities.
 # Operator-facing Telegram text comes from these Russian annotations.
@@ -24,6 +39,13 @@ NOTIFICATION_TITLES = {
     "fd-host-probes-stale": "Инфраструктурные проверки не завершались более 3 минут",
     "fd-host-probe-failed": "Не удалось выполнить инфраструктурную проверку",
     "fd-job-schedule-missed": "Фоновое задание пропустило срок успешного выполнения",
+    "fd-job-configuration": "Задание отключено, отсутствует или его интервал не определён",
+    "fd-job-registration": "JobManager не подтвердил регистрацию всех заданий",
+    "fd-job-failed": "Фоновое задание завершилось с ошибками",
+    "fd-worker-stalled": "Фоновый обработчик перестал завершать опрос очереди",
+    "fd-billing-exhausted": "В очереди платежей исчерпаны попытки обработки",
+    "fd-billing-overdue": "Просрочена обработка очереди платежей",
+    "fd-billing-uncertain": "Требуется ручная проверка отправки подтверждения отмены через Telegram",
     "fd-container-missing": "Обязательный контейнер приложения не запущен",
     "fd-container-unhealthy": "Проверка здоровья контейнера завершилась ошибкой",
     "fd-container-restarted": "Контейнер приложения недавно перезапустился",
@@ -87,7 +109,9 @@ def alert(uid, title, expr, threshold=0, pending="5m", severity="warning", servi
                  "database" if service in {"backup", "postgresql"} and uid != "fd-db-command-errors" else
                  "target" if service in {"tls", "availability"} else
                  "component" if uid == "fd-host-probe-failed" else
-                 "fooddiary_job_name" if uid == "fd-job-schedule-missed" else None)
+                 "fooddiary_job_name" if uid in {"fd-job-schedule-missed", "fd-job-configuration", "fd-job-failed"} else
+                 "fooddiary_worker_name" if uid == "fd-worker-stalled" else
+                 "queue" if uid in {"fd-billing-exhausted", "fd-billing-overdue"} else None)
     notification_title = NOTIFICATION_TITLES[uid]
     summary = notification_title + (": {{ $labels." + dimension + " }}" if dimension else "")
     if uid in {"fd-process-fds-warning", "fd-process-fds-critical"}:
@@ -130,7 +154,14 @@ def dashboard(uid, title, panels, variables=None):
 def generate():
     records = [{"record": "fooddiary:api_error_ratio_"+window, "expr": ratio(window)} for window in ["5m", "30m", "1h", "6h"]]
     records.append({"record": "fooddiary:api_eligible_requests_5m", "expr": f'sum(increase(fooddiary_api_requests_total{{{API},http_response_status_code!~"4.."}}[5m]))'})
-    records.append({"record": "fooddiary:job_success_deadline_exceeded", "expr": JOB_DEADLINE})
+    records.extend([
+        {"record": "fooddiary:job_observed_seconds", "expr": f"timestamp({JOB_BASELINE})"},
+        {"record": "fooddiary:job_reference_seconds", "expr": JOB_REFERENCE},
+        {"record": "fooddiary:job_interval_seconds", "expr": JOB_INTERVAL},
+        {"record": "fooddiary:job_success_deadline_exceeded", "expr": JOB_DEADLINE},
+        {"record": "fooddiary:job_configuration_issue", "expr": JOB_CONFIGURATION_ISSUE},
+        {"record": "fooddiary:worker_poll_age_seconds", "expr": f"time() - ({WORKER_POLL})"},
+    ])
     (ROOT / "prometheus/fooddiary-recording.yml").write_text(yaml.safe_dump({"groups": [{"name": "fooddiary-user-api", "interval": "30s", "rules": records}]}, sort_keys=False), encoding="utf-8", newline="\n")
     # The optional Prometheus paging rules share the same recording definitions
     # as Grafana. Loading both files must not create duplicate recording rules.
@@ -167,10 +198,17 @@ def generate():
         alert("fd-otel-unavailable", "Application metric collector unavailable", '1 - up{job="otel-collector"}', pending="2m", severity="critical", service="telemetry", no_data="Alerting"),
         alert("fd-monitoring-service-down", "Monitoring service scrape is failing", '1-up{job=~"prometheus|loki|promtail|otel-internal"}', pending="2m", severity="critical", service="telemetry", no_data="Alerting"),
         alert("fd-api-metrics-missing", "API runtime metrics stopped", 'absent_over_time(dotnet_process_memory_working_set_bytes{exported_job="FoodDiary.Web.Api"}[5m]) or vector(0)', pending="2m", severity="critical", service="telemetry"),
-        alert("fd-job-metrics-missing", "JobManager metrics stopped", 'absent_over_time(fooddiary_job_last_success_age_seconds[5m]) or vector(0)', pending="2m", severity="critical", service="telemetry"),
+        alert("fd-job-metrics-missing", "JobManager metrics stopped", 'absent_over_time(fooddiary_job_configured_interval_seconds[5m]) or absent_over_time(fooddiary_job_expected_interval_seconds[5m]) or vector(0)', pending="2m", severity="critical", service="telemetry"),
         alert("fd-host-probes-stale", "Infrastructure probes have not completed for 3 minutes", 'time()-fooddiary_collector_last_run_timestamp_seconds', 180, "1m", "critical", "telemetry", "Alerting"),
         alert("fd-host-probe-failed", "An infrastructure probe is failing", '1-fooddiary_collector_component_success', pending="3m", severity="critical", service="telemetry", no_data="Alerting"),
         alert("fd-job-schedule-missed", "Recurring job missed its success deadline", 'fooddiary:job_success_deadline_exceeded', pending="2m", severity="critical", service="job-manager"),
+        alert("fd-job-configuration", "Recurring job disabled, missing or interval unknown", "fooddiary:job_configuration_issue", pending="5m", service="job-manager"),
+        alert("fd-job-registration", "Recurring job registration not ready", "1 - (max(fooddiary_job_registration_ready) or vector(0))", pending="3m", severity="critical", service="job-manager"),
+        alert("fd-job-failed", "Job or batch item failed", "max by(fooddiary_job_name)(max_over_time(fooddiary_job_last_failure_timestamp_seconds[10m])) > bool (time()-600)", pending="0m", service="job-manager"),
+        alert("fd-worker-stalled", "Worker polling stopped", "fooddiary:worker_poll_age_seconds", 300, "3m", "critical", "job-manager", "Alerting"),
+        alert("fd-billing-exhausted", "Billing queue retry limit reached", "fooddiary_billing_queue_exhausted", pending="1m", severity="critical", service="billing", no_data="Alerting"),
+        alert("fd-billing-overdue", "Billing queue overdue", "fooddiary_billing_queue_overdue", pending="2m", severity="critical", service="billing", no_data="Alerting"),
+        alert("fd-billing-uncertain", "Telegram cancellation dispatch requires reconciliation", "fooddiary_billing_telegram_dispatch_uncertain", pending="1m", severity="critical", service="billing", no_data="Alerting"),
         # NoData must reset this timer: telemetry failure before a brief planned
         # stop must not count as three minutes of measured container downtime.
         # Separate probe-failure/staleness rules retain critical coverage.
@@ -247,6 +285,11 @@ def generate():
         panel("TLS certificate remaining lifetime", "fooddiary_public_probe_tls_seconds_remaining", "s"),
         panel("CPU steal / I/O wait", 'sum by(mode) (rate(node_cpu_seconds_total{mode=~"steal|iowait"}[5m])) / scalar(count(node_cpu_seconds_total{mode="idle"}))', "percentunit"),
         panel("Free inode fraction", 'node_filesystem_files_free{mountpoint="/"}/node_filesystem_files{mountpoint="/"}', "percentunit"),
+        panel("Job schedule (0 paused, -1 unknown)", "fooddiary_job_configured_interval_seconds", "s"),
+        panel("Job registration ready", "fooddiary_job_registration_ready"),
+        panel("Job items failed in 15 minutes", "increase(fooddiary_job_failed_items_total[15m])"),
+        panel("Worker time since completed poll", "fooddiary:worker_poll_age_seconds", "s"),
+        panel("Billing queue exceptions", ["fooddiary_billing_queue_exhausted", "fooddiary_billing_queue_overdue", "fooddiary_billing_telegram_dispatch_uncertain"]),
     ]
     fd_counts = panel(
         "Process open file descriptors / soft limit",

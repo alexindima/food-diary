@@ -227,6 +227,7 @@ describe('DietologistService client workspace', () => {
         service.createRecommendation(entityId<'user'>('client-1'), { text: 'Please add more protein.' }).subscribe();
         const createReq = httpMock.expectOne(`${BASE_URL}/clients/client-1/recommendations`);
         expect(createReq.request.method).toBe('POST');
+        expect(createReq.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(createReq.request.body).toEqual({ text: 'Please add more protein.' });
         createReq.flush({
             id: entityId<'recommendation'>('recommendation-1'),
@@ -326,6 +327,7 @@ describe('DietologistService tasks and templates', () => {
         const taskDraft = { title: task.title, details: 'Compare the meals', dueAtUtc: '2026-05-24T20:00:00Z' };
         const created = firstValueFrom(service.createTask(entityId<'user'>(task.clientUserId), taskDraft));
         const create = httpMock.expectOne({ method: 'POST', url: `${BASE_URL}/clients/${task.clientUserId}/tasks` });
+        expect(create.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(create.request.body).toEqual(taskDraft);
         create.flush({ ...task, ...taskDraft });
         expect(await created).toEqual({ ...task, ...taskDraft, statusChangedAtUtc: null });
@@ -361,6 +363,7 @@ describe('DietologistService tasks and templates', () => {
         const creation = firstValueFrom(service.createRecommendationTemplate(draft));
         const path = `${BASE_URL}/recommendation-templates`;
         const create = httpMock.expectOne({ method: 'POST', url: path });
+        expect(create.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(create.request.body).toEqual(draft);
         create.flush(template);
         const created = await creation;

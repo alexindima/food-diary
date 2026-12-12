@@ -11,7 +11,7 @@ public sealed class UserLoginEventCleanupJob(
     IOptions<UserLoginEventCleanupOptions> options,
     JobExecutionObserver observer,
     ILogger<UserLoginEventCleanupJob> logger) {
-    private const string JobName = "users.login_events_cleanup";
+    internal const string JobName = "users.login_events_cleanup";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]
@@ -24,7 +24,7 @@ public sealed class UserLoginEventCleanupJob(
             cancellationToken.ThrowIfCancellationRequested();
 
             if (!settings.Enabled) {
-                observer.RecordSuccess(JobName, deleted: totalDeletedCount);
+                JobExecutionObserver.RecordDisabled(JobName);
                 return;
             }
 

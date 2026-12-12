@@ -19,7 +19,9 @@ public sealed class SaveCatalogMealPlanCommandHandler(IMealPlanCatalogRepository
     IMealPlanWriteRepository repository, IMealPlanCatalogRecipeReader recipes,
     IMealPlanCompositionReader composition, IMealPlanCatalogTransactionRunner transactionRunner) : ICommandHandler<SaveCatalogMealPlanCommand, Result<MealPlanModel>> {
     public Task<Result<MealPlanModel>> Handle(SaveCatalogMealPlanCommand command, CancellationToken cancellationToken) =>
-        transactionRunner.ExecuteAsync(token => HandleCoreAsync(command, token), cancellationToken);
+        command.Operation is null
+            ? transactionRunner.ExecuteAsync(token => HandleCoreAsync(command, token), cancellationToken)
+            : HandleCoreAsync(command, cancellationToken);
 
     private async Task<Result<MealPlanModel>> HandleCoreAsync(SaveCatalogMealPlanCommand command, CancellationToken cancellationToken) {
         ValidationResult validation = await new SaveCatalogMealPlanCommandValidator().ValidateAsync(command, cancellationToken);

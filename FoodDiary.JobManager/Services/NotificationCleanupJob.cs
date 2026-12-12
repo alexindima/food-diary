@@ -12,7 +12,7 @@ public sealed class NotificationCleanupJob(
     IOptions<NotificationCleanupOptions> options,
     JobExecutionObserver observer,
     ILogger<NotificationCleanupJob> logger) {
-    private const string JobName = "notifications.cleanup";
+    internal const string JobName = "notifications.cleanup";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]

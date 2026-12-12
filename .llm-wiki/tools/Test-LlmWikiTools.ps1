@@ -699,6 +699,13 @@ Assert-Wiki (-not [string]::IsNullOrWhiteSpace([string]$runtime.freshness.source
 Assert-Wiki ($runtime.summary.hostedServices -gt 0) 'Runtime topology did not extract hosted services.'
 Assert-Wiki ($runtime.summary.httpClients -gt 0) 'Runtime topology did not extract HTTP clients.'
 Assert-Wiki ($runtime.summary.recurringJobRegistrations -gt 0) 'Runtime topology did not extract recurring jobs.'
+$jobIdsSource = Get-Content -LiteralPath (Join-Path $repositoryRoot 'FoodDiary.JobManager/Services/RecurringJobIds.cs') -Raw
+$registeredIds = @([regex]::Matches($jobIdsSource, 'public const string (\w+)\s*=') |
+    ForEach-Object { 'RecurringJobIds.' + $_.Groups[1].Value } | Sort-Object)
+$indexedIds = @($runtime.recurringJobRegistrations |
+    Where-Object { $_.path -eq 'FoodDiary.JobManager/Services/RecurringJobsHostedService.cs' } |
+    ForEach-Object { $_.detail } | Sort-Object)
+Assert-Wiki ($registeredIds.Count -gt 0 -and ($registeredIds -join ',') -ceq ($indexedIds -join ',')) 'Runtime topology must include each scheduler ID exactly once.'
 Assert-Wiki ($runtime.summary.networkPolicies -gt 0) 'Runtime topology did not extract outbound network policy evidence.'
 Assert-Wiki (@($runtime.hostedServices + $runtime.httpClients + $runtime.webhooks + $runtime.recurringJobRegistrations + $runtime.networkPolicies | Where-Object { [string]::IsNullOrWhiteSpace([string]$_.behaviorSignalScope) }).Count -eq 0) 'Runtime topology omitted the local evidence scope for inferred behavior signals.'
 $mailInboxCompose = @($runtime.composeServices | Where-Object name -eq 'mail-inbox')

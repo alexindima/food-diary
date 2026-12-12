@@ -72,6 +72,13 @@ public sealed class FastingOccurrenceRepository(DbSet<FastingOccurrence> entries
             .ToArray();
     }
 
+    public void StageNotificationProgress(FastingOccurrence occurrence, DateTime throughUtc) {
+        // Attach just the due occurrence, not its detached plan graph. The old
+        // progress and active status fence concurrent runs in the shared save.
+        entries.Entry(occurrence).State = EntityState.Unchanged;
+        occurrence.AdvanceNotificationProgress(throughUtc);
+    }
+
     public async Task<FastingOccurrence?> GetCurrentAsync(UserId userId, bool asTracking = false, CancellationToken cancellationToken = default) {
         IIncludableQueryable<FastingOccurrence, FastingPlan> query = (asTracking
             ? entries.AsQueryable()

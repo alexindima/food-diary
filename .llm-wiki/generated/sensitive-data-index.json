@@ -6,11 +6,11 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1880,
+    "candidateFields": 1887,
     "credential": 194,
-    "identity": 234,
+    "identity": 239,
     "health": 839,
-    "financial": 187,
+    "financial": 189,
     "privateContent": 426,
     "boundaryFiles": 258,
     "potentialLoggingLeads": 1,
@@ -631,7 +631,7 @@
       "name": "Password",
       "type": "string",
       "path": "Modules/Identity/Contracts/Authentication/Commands/BootstrapInitialAdmin/BootstrapInitialAdminCommand.cs",
-      "line": 8
+      "line": 9
     },
     {
       "category": "credential",
@@ -2199,14 +2199,14 @@
       "name": "ExternalSubscriptionId",
       "type": "string",
       "path": "Modules/Billing/Domain/Entities/BillingCancellation.cs",
-      "line": 12
+      "line": 23
     },
     {
       "category": "financial",
       "name": "ExternalSubscriptionId",
       "type": "subscription.ExternalSubscriptionId,",
       "path": "Modules/Billing/Domain/Entities/BillingCancellation.cs",
-      "line": 51
+      "line": 68
     },
     {
       "category": "financial",
@@ -2634,6 +2634,20 @@
       "type": "string",
       "path": "Modules/Notifications/PersistenceModel/NotificationWebPushOutboxMessage.cs",
       "line": 22
+    },
+    {
+      "category": "financial",
+      "name": "IRequiresTransaction",
+      "type": "IRequest<Unit>,",
+      "path": "Modules/Users/Contracts/Commands/EnsureUserPremiumRole/EnsureUserPremiumRoleCommand.cs",
+      "line": 9
+    },
+    {
+      "category": "financial",
+      "name": "IRequiresTransaction",
+      "type": "IRequest<Unit>,",
+      "path": "Modules/Users/Contracts/Commands/RemoveUserPremiumRole/RemoveUserPremiumRoleCommand.cs",
+      "line": 8
     },
     {
       "category": "financial",
@@ -4229,7 +4243,7 @@
       "name": "Weight",
       "type": "int",
       "path": "Modules/DailyAdvices/Contracts/Commands/UpdateDailyAdviceGroup/UpdateDailyAdviceGroupCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "category": "health",
@@ -5258,7 +5272,7 @@
       "name": "TargetCaloriesPerDay",
       "type": "double?",
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommand.cs",
-      "line": 8
+      "line": 9
     },
     {
       "category": "health",
@@ -5888,7 +5902,7 @@
       "name": "CaloriesPerBase",
       "type": "double",
       "path": "Modules/Products/Application/Commands/CreateProduct/CreateProductCommand.cs",
-      "line": 21
+      "line": 22
     },
     {
       "category": "health",
@@ -6042,14 +6056,14 @@
       "name": "CalculateNutritionAutomatically",
       "type": "bool",
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommand.cs",
-      "line": 20
+      "line": 21
     },
     {
       "category": "health",
       "name": "ManualCalories",
       "type": "double?",
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommand.cs",
-      "line": 21
+      "line": 22
     },
     {
       "category": "health",
@@ -9101,14 +9115,49 @@
       "name": "ConfirmationEmailHandledAtUtc",
       "type": "DateTime?",
       "path": "Modules/Billing/Domain/Entities/BillingCancellation.cs",
-      "line": 21
+      "line": 32
     },
     {
       "category": "identity",
       "name": "ConfirmationTelegramHandledAtUtc",
       "type": "DateTime?",
       "path": "Modules/Billing/Domain/Entities/BillingCancellation.cs",
-      "line": 22
+      "line": 33
+    },
+    {
+      "category": "identity",
+      "name": "ConfirmationEmailAttemptCount",
+      "type": "int",
+      "path": "Modules/Billing/Domain/Entities/BillingCancellation.cs",
+      "line": 35
+    },
+    {
+      "category": "identity",
+      "name": "ConfirmationTelegramAttemptCount",
+      "type": "int",
+      "path": "Modules/Billing/Domain/Entities/BillingCancellation.cs",
+      "line": 36
+    },
+    {
+      "category": "identity",
+      "name": "ConfirmationEmailNextAttemptAtUtc",
+      "type": "DateTime?",
+      "path": "Modules/Billing/Domain/Entities/BillingCancellation.cs",
+      "line": 37
+    },
+    {
+      "category": "identity",
+      "name": "ConfirmationTelegramNextAttemptAtUtc",
+      "type": "DateTime?",
+      "path": "Modules/Billing/Domain/Entities/BillingCancellation.cs",
+      "line": 38
+    },
+    {
+      "category": "identity",
+      "name": "ConfirmationTelegramDispatchStartedAtUtc",
+      "type": "DateTime?",
+      "path": "Modules/Billing/Domain/Entities/BillingCancellation.cs",
+      "line": 39
     },
     {
       "category": "identity",
@@ -9437,7 +9486,7 @@
       "name": "Email",
       "type": "string",
       "path": "Modules/Identity/Contracts/Authentication/Commands/BootstrapInitialAdmin/BootstrapInitialAdminCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "category": "identity",
@@ -9507,7 +9556,7 @@
       "name": "ToEmail",
       "type": "string",
       "path": "Modules/Identity/Contracts/Email/Commands/QueueSubscriptionCancellationEmail/QueueSubscriptionCancellationEmailCommand.cs",
-      "line": 8
+      "line": 9
     },
     {
       "category": "identity",
@@ -10760,14 +10809,14 @@
       "name": "Comment",
       "type": "string?",
       "path": "Modules/Billing/Application/Commands/SubmitCancellationFeedback/SubmitCancellationFeedbackCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "category": "privateContent",
       "name": "Comment",
       "type": "string?",
       "path": "Modules/Billing/Domain/Entities/BillingCancellation.cs",
-      "line": 19
+      "line": 30
     },
     {
       "category": "privateContent",
@@ -11271,14 +11320,14 @@
       "name": "Notes",
       "type": "string?",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 28
+      "line": 29
     },
     {
       "category": "privateContent",
       "name": "CheckInNotes",
       "type": "string?",
       "path": "Modules/Fasting/Domain/Entities/Tracking/Fasting/FastingOccurrence.cs",
-      "line": 34
+      "line": 35
     },
     {
       "category": "privateContent",
@@ -11971,28 +12020,28 @@
       "name": "Comment",
       "type": "string?",
       "path": "Modules/Products/Application/Commands/CreateProduct/CreateProductCommand.cs",
-      "line": 15
+      "line": 16
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/Products/Application/Commands/CreateProduct/CreateProductCommand.cs",
-      "line": 16
+      "line": 17
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "Guid?",
       "path": "Modules/Products/Application/Commands/CreateProduct/CreateProductCommand.cs",
-      "line": 17
+      "line": 18
     },
     {
       "category": "privateContent",
       "name": "ImageAssetIds",
       "type": "IReadOnlyList<Guid>?",
       "path": "Modules/Products/Application/Commands/CreateProduct/CreateProductCommand.cs",
-      "line": 31
+      "line": 33
     },
     {
       "category": "privateContent",
@@ -12475,28 +12524,28 @@
       "name": "Comment",
       "type": "string?",
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommand.cs",
-      "line": 12
+      "line": 13
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommand.cs",
-      "line": 14
+      "line": 15
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "Guid?",
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommand.cs",
-      "line": 15
+      "line": 16
     },
     {
       "category": "privateContent",
       "name": "ImageAssetIds",
       "type": "IReadOnlyList<Guid>?",
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommand.cs",
-      "line": 31
+      "line": 33
     },
     {
       "category": "privateContent",

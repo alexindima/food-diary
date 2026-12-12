@@ -1,3 +1,11 @@
+using System.Reflection;
+using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
+using FoodDiary.Modules.Dietologist.Application.Commands.InviteDietologist;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -6,47 +14,155 @@ namespace FoodDiary.ArchitectureTests;
 
 [ExcludeFromCodeCoverage]
 public sealed class HttpWritePolicyTests {
-    // Remove entries when migrated. A cached response alone cannot replay a committed write after cache loss.
-    private static readonly string[] PendingReceipts = [
-        "AdminAchievementDefinitionsController.Create",
-        "AdminLessonsController.Create",
-        "AdminMealPlansController.Create",
-        "AdminUserCreationController.CreateUser (no key filter)",
-        "ContentReportsController.Create",
-        "DietologistClientTasksController.CreateTask",
-        "DietologistClientsController.CreateRecommendation",
-        "HydrationEntriesController.Create",
-        "MealPlansController.Adopt",
-        "MealPlansController.GenerateShoppingList",
-        "ProductsController.Create",
-        "RecipeCommentsController.Create",
-        "RecipesController.Create",
-        "RecommendationTemplatesController.Create",
-        "RecommendationsController.CreateComment",
-        "ShoppingListsController.Create",
-        "WaistEntriesController.Create",
-        "WeightEntriesController.Create",
-    ];
+    // Natural keys prevent duplicates. A retry can still report an existing resource.
+    private static readonly Dictionary<string, (string Entity, string Columns, string? Filter)> UniqueCreates = new(StringComparer.Ordinal) {
+        ["AdminAchievementDefinitionsController.Create"] = ("AchievementDefinition", "Key", null),
+        ["AdminUserCreationController.CreateUser"] = ("User", "Email", null),
+        ["ContentReportsController.Create"] = ("ContentReport", "UserId,TargetType,TargetId", null),
+        ["WaistEntriesController.Create"] = ("WaistEntry", "UserId,Date", null),
+        ["WeightEntriesController.Create"] = ("WeightEntry", "UserId,Date", null),
+        ["CyclesController.Create"] = ("CycleProfile", "UserId", null),
+        ["FavoriteMealsController.Add"] = ("FavoriteMeal", "UserId,MealId", "\"RemovedAtUtc\" IS NULL"),
+        ["FavoriteProductsController.Add"] = ("FavoriteProduct", "UserId,ProductId", null),
+        ["FavoriteRecipesController.Add"] = ("FavoriteRecipe", "UserId,RecipeId", null),
+        ["BulkRecommendationsController.Create"] = ("RecommendationBulkDispatch", "DietologistUserId,IdempotencyKey,ClientUserId", null),
+        ["HydrationEntriesController.CreateFromOperation"] = ("HydrationOperationReceipt", "UserId,OperationId", null),
+        ["MealRecognitionsController.CreateFromRecognition"] = ("MealRecognitionReceipt", "UserId,RecognitionId", null),
+        ["MarketingAttributionController.Create"] = ("MarketingAttributionEvent", "Id", null),
+        ["MarketingAttributionController.CreateSignup"] = ("MarketingAttributionEvent", "Id", null),
+    };
+
+    // Review even a new 200/204 POST with an unfamiliar name. These existing workflows have
+    // endpoint-specific semantics (login, transitions, imports, provider requests, etc.).
+    // A create belongs in the receipt or owner-policy checks below, never here.
+    private static readonly Dictionary<string, string[]> OtherPostWorkflows = new(StringComparer.Ordinal) {
+        ["AdminAiPromptsController"] = ["Preview", "Test"],
+        ["AdminCatalogProductsController"] = ["Import", "Preview"],
+        ["AdminCatalogRecipesController"] = ["Import", "Preview"],
+        ["AdminDailyAdvicesController"] = ["Import", "ImportPairs"],
+        ["AdminEmailTemplatesController"] = ["SendTest"],
+        ["AdminLessonsController"] = ["Import"],
+        ["AdminMailInboxController"] = ["MarkRead", "SendReply"],
+        ["AdminModerationController"] = ["Dismiss", "Review"],
+        ["AdminNotificationsController"] = ["ScheduleTestNotification"],
+        ["AdminRecipeModerationController"] = ["ResolveRecipe", "RestoreRules", "RetryRecipe"],
+        ["AdminSsoController"] = ["AdminGoogleLogin", "AdminPasswordLogin", "AdminSsoExchange", "AdminSsoStart"],
+        ["AdminUserDiaryFeedbackController"] = ["QueueDiaryFeedback"],
+        ["AdminUsersController"] = ["StartImpersonation"],
+        ["AiFoodController"] = ["AnalyzeFood", "CalculateNutrition", "ImportRecipe", "ParseFoodText"],
+        ["AuthImpersonationController"] = ["ExchangeImpersonation"],
+        ["AuthPasswordController"] = ["ConfirmPasswordReset", "RequestPasswordReset"],
+        ["AuthSessionController"] = ["GoogleLogin", "LinkGoogle", "Login", "Refresh", "Register", "ResendVerifyEmail", "RestoreAccount", "VerifyEmail"],
+        ["AuthSessionLifecycleController"] = ["Logout"],
+        ["AuthTelegramBackupEmailController"] = ["CompleteBackupEmail", "StartBackupEmail", "TransferDiary", "VerifyBackupEmail"],
+        ["AuthTelegramController"] = ["ConfirmTelegramDisconnect", "DisconnectTelegram", "LinkTelegram", "RequestBackupEmail", "TelegramBotAuth", "TelegramLoginWidget", "TelegramVerify", "UnlinkTelegram"],
+        ["AuthTelegramOnboardingController"] = ["Begin", "BeginLink", "Complete", "CompleteLink", "ExchangeOidc", "StartOidc", "StartOidcLink"],
+        ["AuthTelegramUnlinkController"] = ["CompleteUnlink", "StartUnlink"],
+        ["BillingController"] = ["CancelSubscription", "StartPremiumTrial", "SubmitCancellationFeedback"],
+        ["BillingWebhookController"] = ["HandleWebhook"],
+        ["BrowserSessionController"] = ["Restore"],
+        ["DashboardController"] = ["SendTestEmail"],
+        ["DietologistInvitationsController"] = ["Accept", "AcceptForCurrentUser", "Decline", "DeclineForCurrentUser"],
+        ["ExportController"] = ["ExportSensitiveCycle"],
+        ["FastingController"] = ["Start"],
+        ["FavoriteMealsController"] = ["Restore"],
+        ["FoodRecognitionController"] = ["Start"],
+        ["ImagesController"] = ["Confirm", "GetUploadUrl"],
+        ["LessonsController"] = ["MarkRead"],
+        ["MealRecognitionsController"] = ["UndoRecognition"],
+        ["NotificationsController"] = ["GetReadStatus", "ScheduleTestNotification"],
+        ["RecipeLikesController"] = ["Toggle"],
+        ["RecipeVideoImportController"] = ["ImportRecipeVideo"],
+        ["TelegramOperationsController"] = ["Acquire", "Checkpoint", "Register", "Resume"],
+        ["TelegramStarsController"] = ["ProcessUpdate"],
+        ["UserActivityController"] = ["RecordActivity"],
+        ["UserAiConsentController"] = ["AcceptAiConsent"],
+        ["WearablesController"] = ["Connect", "Sync"],
+    };
 
     [Fact]
-    public void CreatedActions_ForwardAuthenticatedOperationOrMatchRemainingLegacyActions() {
+    public void CreatedActions_ForwardAuthenticatedOperationOrHaveAnExplicitOwnerPolicy() {
         string[] roots = [
             ArchitectureTestPaths.FromRoot("FoodDiary.Presentation.Api"),
             .. Directory.GetDirectories(ArchitectureTestPaths.FromRoot("Modules"))
                 .Select(module => Path.Combine(module, "Presentation")).Where(Directory.Exists),
         ];
-        MethodDeclarationSyntax[] actions = [.. SourceScanner.SourceFiles(roots)
-            .SelectMany(path => CreatedActions(File.ReadAllText(path)))];
-        Assert.NotEmpty(actions);
-        string[] actual = [.. actions.Select(MissingReplay).OfType<string>().Order(StringComparer.Ordinal)];
-        Assert.Equal(PendingReceipts, actual);
+        MethodDeclarationSyntax[] actions = [.. SourceScanner.SourceFiles(roots).SelectMany(path => PublicActions(File.ReadAllText(path)))];
+        var reviewed = actions.Where(IsCreation).ToDictionary(ActionName, StringComparer.Ordinal);
+        string[] remaining = [.. actions.Where(method => HasAttribute(method.AttributeLists, "HttpPost") && !IsCreation(method))
+            .Select(ActionName).Order(StringComparer.Ordinal)];
+        Assert.Equal(OtherPostWorkflows.SelectMany(pair => pair.Value.Select(name => $"{pair.Key}.{name}"))
+            .Order(StringComparer.Ordinal).ToArray(), remaining);
+        using var db = new FoodDiaryDbContext(new DbContextOptionsBuilder<FoodDiaryDbContext>().UseNpgsql().Options);
+        IModel model = db.GetService<IDesignTimeModel>().Model;
+        foreach ((string action, (string Entity, string Columns, string? Filter) policy) in UniqueCreates) {
+            MethodDeclarationSyntax entry = TakePost(reviewed, action);
+            IEntityType entity = Assert.Single(model.GetEntityTypes(), type => type.ClrType.Name.Equals(policy.Entity, StringComparison.Ordinal));
+            Assert.True(entity.GetKeys().Any(key => policy.Filter is null && Columns(key.Properties).Equals(policy.Columns, StringComparison.Ordinal))
+                || entity.GetIndexes().Any(index => index.IsUnique && string.Equals(index.GetFilter(), policy.Filter, StringComparison.Ordinal) && Columns(index.Properties).Equals(policy.Columns, StringComparison.Ordinal)),
+                $"{action} requires a unique {policy.Entity}({policy.Columns}) constraint.");
+            if (policy.Entity is "MarketingAttributionEvent") {
+                Assert.True(RequiresKey(entry));
+                ParameterSyntax eventKey = Assert.Single(entry.ParameterList.Parameters, parameter => parameter.AttributeLists.SelectMany(list => list.Attributes)
+                    .Any(attribute => NameOf(attribute.Name) is "FromHeader" && attribute.ArgumentList?.Arguments
+                        .Any(arg => arg.Expression is LiteralExpressionSyntax { Token.Value: "Idempotency-Key" }) == true));
+                Assert.Contains(Calls(entry), call => NameOf(call.Expression) is "ToCommand" && HasArgument(call, eventKey.Identifier.ValueText));
+            }
+            if (policy.Entity is "WaistEntry") {
+                Assert.True(RequiresKey(entry));
+            }
+            if (policy.Entity is "User") {
+                // Created administrator responses include a temporary password.
+                Assert.False(HasAttribute(entry.AttributeLists, "EnableIdempotency"));
+            }
+        }
+
+        // Invitation creation serializes against the current client's pending and active invitations.
+        // WriteBoundaryTests also requires regression evidence for the transaction-bound repository.
+        MethodDeclarationSyntax invite = TakePost(reviewed, "DietologistController.Invite");
+        Assert.True(HasAttribute(invite.AttributeLists, "EnableIdempotency"));
+        Assert.True(typeof(IAtomicCommand).IsAssignableFrom(typeof(InviteDietologistCommand)));
+        Type port = typeof(IDietologistInvitationCreationRepository);
+        MethodInfo clientLock = Assert.Single(port.GetInterfaces().Append(port).SelectMany(contract => contract.GetMethods()),
+            method => method.Name.Equals(nameof(IDietologistInvitationCreationRepository.LockClientAsync), StringComparison.Ordinal));
+        Assert.True(clientLock.IsDefined(typeof(RequiresTransactionAttribute), inherit: false));
+        string? sender = Actor(invite);
+        Assert.NotNull(sender);
+        Assert.Contains(Calls(invite), call => NameOf(call.Expression) is "ToCommand" && HasArgument(call, sender));
+
+        // Provider sessions and anonymous telemetry do not create a replayable local resource.
+        MethodDeclarationSyntax checkout = TakePost(reviewed, "BillingController.CreateCheckoutSession");
+        Assert.True(RequiresKey(checkout));
+        Assert.Contains(Calls(checkout), call => NameOf(call.Expression) is "GetRequestId");
+        Assert.True(HasAttribute(TakePost(reviewed, "BillingController.CreatePortalSession").AttributeLists, "EnableIdempotency"));
+        Assert.Contains(Calls(TakePost(reviewed, "LogsController.Create")), call => NameOf(call.Expression) is "ProcessAsync");
+
+        Assert.True(RequiresKey(reviewed["HydrationEntriesController.Create"]));
+        Assert.Empty(reviewed.Values.Select(MissingReplay).OfType<string>().Order(StringComparer.Ordinal));
     }
+
+    private static string Columns(IEnumerable<IPropertyBase> properties) => string.Join(',', properties.Select(property => property.Name));
+
+    private static MethodDeclarationSyntax TakePost(Dictionary<string, MethodDeclarationSyntax> actions, string name) {
+        Assert.True(actions.Remove(name, out MethodDeclarationSyntax? action), $"Remove stale HTTP policy for {name}.");
+        Assert.True(HasAttribute(action.AttributeLists, "HttpPost"), $"{name} must remain a POST.");
+        return action;
+    }
+
+    private static bool RequiresKey(MethodDeclarationSyntax action) =>
+        action.AttributeLists.SelectMany(list => list.Attributes).Any(attribute =>
+            NameOf(attribute.Name) is "EnableIdempotency" or "EnableIdempotencyAttribute"
+            && attribute.ArgumentList?.Arguments.Any(arg => arg.Expression.IsKind(SyntaxKind.TrueLiteralExpression)) == true);
 
     [Theory]
     [InlineData("", "request.ToCommand(actor) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, actor) }", "ProbeController.Create (no key filter)")]
     [InlineData("[EnableIdempotency]", "request.ToCommand(actor)", "ProbeController.Create")]
     [InlineData("[EnableIdempotency]", "request.ToCommand(actor) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, other) }", "ProbeController.Create")]
     [InlineData("[EnableIdempotency]", "request.ToCommand(other) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, actor) }", "ProbeController.Create")]
+    [InlineData("[EnableIdempotency]", "request.ToCommand(actor) with { UserId = other, Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, actor) }", "ProbeController.Create")]
+    [InlineData("[EnableIdempotency]", "request.ToCommand(other, actor) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, actor) }", "ProbeController.Create")]
+    [InlineData("[EnableIdempotency]", "actor.ToCommand(other) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, actor) }", null)]
+    [InlineData("[EnableIdempotency]", "request.ToCommand() with { UserId = actor, Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, actor) }", null)]
     [InlineData("[EnableIdempotency]", "request.ToCommand(actor) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, actor) }", null)]
     public void HandleCreated_ChecksFilterAndOperationOnTheDispatchedRequest(string filter, string request, string? expected) {
         MethodDeclarationSyntax action = Assert.Single(CreatedActions($$"""
@@ -77,51 +193,98 @@ public sealed class HttpWritePolicyTests {
         MethodDeclarationSyntax action = Assert.Single(CreatedActions($$"""
             class ProbeController {
                 [HttpPost] {{response}} [EnableIdempotency]
-                public object Create() => Dispatch();
+                public object Save() => Dispatch();
                 [HttpPost] public object Update() => Ok();
             }
             """));
-        Assert.Equal("ProbeController.Create", MissingReplay(action));
+        Assert.Equal("ProbeController.Save", MissingReplay(action));
     }
 
-    private static IEnumerable<MethodDeclarationSyntax> CreatedActions(string source) =>
+    [Theory]
+    [InlineData("Duplicate", "HandleOk", "copy-result")]
+    [InlineData("Invite", "HandleNoContent", "send")]
+    [InlineData("CreateNote", "HandleNoContent", "notes")]
+    [InlineData("Fork", "HandleOk", "{id:guid}/duplicate")]
+    public void Non201Creation_RequiresMoreThanTheCache(string action, string dispatch, string route) {
+        MethodDeclarationSyntax method = Assert.Single(CreatedActions($$"""
+            class ProbeController {
+                [HttpPost("{{route}}")] [EnableIdempotency]
+                public object {{action}}([FromCurrentUser] Guid actor) => {{dispatch}}(request.ToCommand(actor));
+            }
+            """));
+        Assert.Equal($"ProbeController.{action}", MissingReplay(method));
+    }
+
+    private static IEnumerable<MethodDeclarationSyntax> CreatedActions(string source) => PublicActions(source).Where(IsCreation);
+
+    private static IEnumerable<MethodDeclarationSyntax> PublicActions(string source) =>
         CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>()
             .Where(type => type.Identifier.ValueText.EndsWith("Controller", StringComparison.Ordinal)
                 || HasAttribute(type.AttributeLists, "ApiController"))
             .SelectMany(type => type.Members.OfType<MethodDeclarationSyntax>())
             .Where(method => method.Modifiers.Any(SyntaxKind.PublicKeyword) && !method.Modifiers.Any(SyntaxKind.StaticKeyword)
-                && !HasAttribute(method.AttributeLists, "NonAction"))
-            .Where(method => method.AttributeLists.SelectMany(list => list.Attributes).Any(attribute =>
+                && !HasAttribute(method.AttributeLists, "NonAction"));
+
+    private static bool IsCreation(MethodDeclarationSyntax method) =>
+        method.AttributeLists.SelectMany(list => list.Attributes).Any(attribute =>
                 NameOf(attribute.Name) is "ProducesResponseType" or "ProducesResponseTypeAttribute"
                 && attribute.ArgumentList?.Arguments.Any(arg => arg.Expression is LiteralExpressionSyntax { Token.Value: 201 }
                     || NameOf(arg.Expression) is "Status201Created") == true)
-                || CreationCalls(method).Any());
+                || Calls(method).Any(call => NameOf(call.Expression) is "HandleCreated" or "Created" or "CreatedAtAction" or "CreatedAtRoute")
+                || IsCreationPost(method);
 
-    private static IEnumerable<InvocationExpressionSyntax> CreationCalls(MethodDeclarationSyntax method) =>
-        method.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(call => NameOf(call.Expression) is "HandleCreated" or "Created" or "CreatedAtAction" or "CreatedAtRoute");
+    private static bool IsCreationPost(MethodDeclarationSyntax method) {
+        string[] verbs = ["Create", "Add", "Adopt", "Generate", "Duplicate", "Copy", "Clone", "Invite", "Repeat"];
+        return method.AttributeLists.SelectMany(list => list.Attributes).Any(attribute =>
+            NameOf(attribute.Name) is "HttpPost" or "HttpPostAttribute" &&
+            (verbs.Any(verb => method.Identifier.ValueText.StartsWith(verb, StringComparison.Ordinal))
+                || attribute.ArgumentList?.Arguments.Any(arg => arg.Expression is LiteralExpressionSyntax literal
+                    && literal.Token.ValueText.Split('/').Intersect(verbs, StringComparer.OrdinalIgnoreCase).Any()) == true));
+    }
+
+    private static IEnumerable<InvocationExpressionSyntax> Calls(MethodDeclarationSyntax method) =>
+        method.DescendantNodes().OfType<InvocationExpressionSyntax>();
+
+    private static string ActionName(MethodDeclarationSyntax action) =>
+        $"{((ClassDeclarationSyntax)action.Parent!).Identifier.ValueText}.{action.Identifier.ValueText}";
+
+    private static string? Actor(MethodDeclarationSyntax action) => action.ParameterList.Parameters
+        .FirstOrDefault(parameter => HasAttribute(parameter.AttributeLists, "FromCurrentUser"))?.Identifier.ValueText;
+
+    private static bool HasArgument(InvocationExpressionSyntax call, string name) =>
+        call.ArgumentList.Arguments.Any(arg => arg.Expression is IdentifierNameSyntax id && id.Identifier.ValueText.Equals(name, StringComparison.Ordinal));
 
     private static string? MissingReplay(MethodDeclarationSyntax action) {
-        string name = $"{((ClassDeclarationSyntax)action.Parent!).Identifier.ValueText}.{action.Identifier.ValueText}";
+        string name = ActionName(action);
         if (!HasAttribute(action.AttributeLists, "HttpPost")) {
             return name + " (outside POST filter)";
         }
         if (!HasAttribute(action.AttributeLists, "EnableIdempotency")) {
             return name + " (no key filter)";
         }
-        ParameterSyntax? actor = action.ParameterList.Parameters.FirstOrDefault(parameter => HasAttribute(parameter.AttributeLists, "FromCurrentUser"));
-        InvocationExpressionSyntax[] calls = [.. CreationCalls(action)];
+        string? actor = Actor(action);
+        InvocationExpressionSyntax[] calls = [.. Calls(action).Where(call => NameOf(call.Expression) is
+            "HandleCreated" or "HandleOk" or "HandleNoContent" or "Created" or "CreatedAtAction" or "CreatedAtRoute")];
         if (actor is null || calls.Length == 0) {
             return name;
         }
         ExpressionSyntax operation = SyntaxFactory.ParseExpression(
-            $"IdempotencyRequestContext.GetAtomicOperation(HttpContext, {actor.Identifier.Text})");
-        return calls.All(call => NameOf(call.Expression) is "HandleCreated"
+            $"IdempotencyRequestContext.GetAtomicOperation(HttpContext, {actor})");
+        return calls.All(call => NameOf(call.Expression) is "HandleCreated" or "HandleOk" or "HandleNoContent"
             && call.ArgumentList.Arguments.FirstOrDefault()?.Expression is WithExpressionSyntax { Expression: InvocationExpressionSyntax mapping } command
-            && mapping.ArgumentList.Arguments.Any(arg => arg.Expression is IdentifierNameSyntax id
-                && id.Identifier.ValueText.Equals(actor.Identifier.ValueText, StringComparison.Ordinal))
+            && ForwardsActor(mapping, command, actor)
             && command.Initializer.Expressions.OfType<AssignmentExpressionSyntax>().Any(assignment =>
                 NameOf(assignment.Left) is "Operation" && SyntaxFactory.AreEquivalent(operation, assignment.Right))) ? null : name;
+    }
+
+    private static bool ForwardsActor(InvocationExpressionSyntax mapping, WithExpressionSyntax command, string actor) {
+        AssignmentExpressionSyntax? owner = command.Initializer.Expressions.OfType<AssignmentExpressionSyntax>()
+            .FirstOrDefault(assignment => NameOf(assignment.Left) is "UserId");
+        if (owner is not null) {
+            return owner.Right is IdentifierNameSyntax id && id.Identifier.ValueText.Equals(actor, StringComparison.Ordinal);
+        }
+        return (mapping.Expression is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax receiver } && receiver.Identifier.ValueText.Equals(actor, StringComparison.Ordinal))
+            || (mapping.ArgumentList.Arguments.FirstOrDefault()?.Expression is IdentifierNameSyntax first && first.Identifier.ValueText.Equals(actor, StringComparison.Ordinal));
     }
 
     private static bool HasAttribute(SyntaxList<AttributeListSyntax> lists, string name) =>

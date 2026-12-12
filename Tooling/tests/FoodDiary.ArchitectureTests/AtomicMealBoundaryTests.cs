@@ -35,9 +35,12 @@ public sealed class AtomicMealBoundaryTests {
     [Fact]
     public void AtomicExecutionPort_DoesNotExposeDatabaseCapabilities() {
         MethodInfo[] methods = typeof(IAtomicCommandExecutor).GetMethods();
-        Assert.Equal(2, methods.Length);
+        Assert.Equal(["ExecuteAsync", "ExecuteAsync", "ExecuteSerializableAsync"],
+            methods.Select(method => method.Name).Order(StringComparer.Ordinal), StringComparer.Ordinal);
         Assert.All(methods, method => {
-            Assert.Equal("ExecuteAsync", method.Name);
+            if (method.Name.Equals("ExecuteSerializableAsync", StringComparison.Ordinal)) {
+                Assert.Equal(3, method.GetParameters().Length);
+            }
             Assert.True(method.IsGenericMethodDefinition);
             Type[] parameters = [.. method.GetParameters().Select(parameter => parameter.ParameterType)];
             Assert.Equal(typeof(CancellationToken), parameters[^1]);

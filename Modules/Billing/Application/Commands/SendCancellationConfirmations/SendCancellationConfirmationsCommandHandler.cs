@@ -39,7 +39,8 @@ public sealed class SendCancellationConfirmationsCommandHandler(
                 throw;
             } catch (Exception exception) {
                 failed++;
-                logger.LogWarning(exception, "Could not queue cancellation confirmation {CancellationId}; the intent remains retryable.", candidate.Id);
+                logger.LogWarning(exception, "Could not queue cancellation confirmation {CancellationId}.", candidate.Id);
+                await cancellations.DeferEmailAsync(candidate, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
             }
         }
         return new BillingCancellationEmailRunResult(queued, skipped, failed);
@@ -50,7 +51,8 @@ public sealed class SendCancellationConfirmationsCommandHandler(
         await transactions.ExecuteSerializedAsync(BillingOperationLockKeys.ForUser(candidate.UserId.Value), async token => {
             queued = false;
             BillingCancellation? cancellation = await cancellations.GetOwnedAsync(candidate.Id, candidate.UserId, token);
-            if (cancellation is null || cancellation.ConfirmationEmailHandledAtUtc is not null) {
+            if (cancellation is null || cancellation.ConfirmationEmailHandledAtUtc is not null ||
+                cancellation.ConfirmationEmailAttemptCount != candidate.AttemptCount) {
                 return;
             }
             UserBillingProfileModel? user = await sender.Send(new GetUserBillingProfileIncludingDeletedQuery(candidate.UserId), token);

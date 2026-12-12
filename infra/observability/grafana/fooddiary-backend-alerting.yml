@@ -158,7 +158,7 @@ groups:
           type: prometheus
           uid: cfhlwwx2t4w00a
         editorMode: code
-        expr: max(fooddiary_job_failure_streak)
+        expr: max by(fooddiary_job_name)(fooddiary_job_failure_streak)
         instant: true
         intervalMs: 1000
         maxDataPoints: 43200

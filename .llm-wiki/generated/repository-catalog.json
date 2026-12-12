@@ -324,6 +324,7 @@
           "Modules/Meals/Infrastructure/FoodDiary.Modules.Meals.Infrastructure.csproj",
           "Modules/Notifications/Application.Abstractions/FoodDiary.Modules.Notifications.Application.Abstractions.csproj",
           "Modules/Notifications/Application/FoodDiary.Modules.Notifications.Application.csproj",
+          "Modules/Notifications/Contracts/FoodDiary.Modules.Notifications.Contracts.csproj",
           "Modules/Notifications/Infrastructure/FoodDiary.Modules.Notifications.Infrastructure.csproj",
           "Modules/OpenFoodFacts/Application/FoodDiary.Modules.OpenFoodFacts.Application.csproj",
           "Modules/OpenFoodFacts/Infrastructure/FoodDiary.Modules.OpenFoodFacts.Infrastructure.csproj",
@@ -909,6 +910,8 @@
           "Modules/Ai/Contracts/FoodDiary.Modules.Ai.Contracts.csproj",
           "Modules/Ai/Domain/FoodDiary.Modules.Ai.Domain.csproj",
           "Modules/Ai/Presentation/FoodDiary.Modules.Ai.Presentation.csproj",
+          "Modules/Billing/Contracts/FoodDiary.Modules.Billing.Contracts.csproj",
+          "Modules/Billing/Domain/FoodDiary.Modules.Billing.Domain.csproj",
           "Modules/Billing/Presentation/FoodDiary.Modules.Billing.Presentation.csproj",
           "Modules/BodyMetrics/Presentation/FoodDiary.Modules.BodyMetrics.Presentation.csproj",
           "Modules/ContentReports/Presentation/FoodDiary.Modules.ContentReports.Presentation.csproj",
@@ -916,9 +919,12 @@
           "Modules/Cycles/Domain/FoodDiary.Modules.Cycles.Domain.csproj",
           "Modules/Cycles/Presentation/FoodDiary.Modules.Cycles.Presentation.csproj",
           "Modules/Dashboard/Presentation/FoodDiary.Modules.Dashboard.Presentation.csproj",
+          "Modules/Dietologist/Application.Abstractions/FoodDiary.Modules.Dietologist.Application.Abstractions.csproj",
           "Modules/Dietologist/Presentation/FoodDiary.Modules.Dietologist.Presentation.csproj",
           "Modules/Exercises/Presentation/FoodDiary.Modules.Exercises.Presentation.csproj",
           "Modules/Export/Presentation/FoodDiary.Modules.Export.Presentation.csproj",
+          "Modules/Fasting/Contracts/FoodDiary.Modules.Fasting.Contracts.csproj",
+          "Modules/Fasting/Domain/FoodDiary.Modules.Fasting.Domain.csproj",
           "Modules/Fasting/Presentation/FoodDiary.Modules.Fasting.Presentation.csproj",
           "Modules/Favorites/Presentation/FoodDiary.Modules.Favorites.Presentation.csproj",
           "Modules/Gamification/Presentation/FoodDiary.Modules.Gamification.Presentation.csproj",
@@ -940,6 +946,8 @@
           "Modules/Meals/Domain.Contracts/FoodDiary.Modules.Meals.Domain.Contracts.csproj",
           "Modules/Meals/Domain/FoodDiary.Modules.Meals.Domain.csproj",
           "Modules/Meals/Presentation/FoodDiary.Modules.Meals.Presentation.csproj",
+          "Modules/Notifications/Contracts/FoodDiary.Modules.Notifications.Contracts.csproj",
+          "Modules/Notifications/Domain/FoodDiary.Modules.Notifications.Domain.csproj",
           "Modules/Notifications/Presentation/FoodDiary.Modules.Notifications.Presentation.csproj",
           "Modules/OpenFoodFacts/Presentation/FoodDiary.Modules.OpenFoodFacts.Presentation.csproj",
           "Modules/Products/Contracts/FoodDiary.Modules.Products.Contracts.csproj",
@@ -1617,6 +1625,7 @@
         "isTestProject": false,
         "projectReferences": [
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
           "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
         ],
@@ -1972,6 +1981,7 @@
         ],
         "isTestProject": false,
         "projectReferences": [
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj"
         ],
         "packageReferences": []
@@ -2644,6 +2654,7 @@
         "projectReferences": [
           "Modules/ContentReports/Domain.Contracts/FoodDiary.Modules.ContentReports.Domain.Contracts.csproj",
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
           "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
         ],
@@ -3879,6 +3890,7 @@
           "Modules/Dietologist/Contracts/FoodDiary.Modules.Dietologist.Contracts.csproj",
           "Modules/Dietologist/Domain/FoodDiary.Modules.Dietologist.Domain.csproj",
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
         ],
         "packageReferences": []
@@ -5491,6 +5503,7 @@
         "isTestProject": false,
         "projectReferences": [
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
           "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
         ],
@@ -6200,6 +6213,7 @@
         "isTestProject": false,
         "projectReferences": [
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
           "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
         ],
@@ -7058,6 +7072,7 @@
         "isTestProject": false,
         "projectReferences": [
           "Modules/Lessons/Domain.Contracts/FoodDiary.Modules.Lessons.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
           "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
         ],
@@ -7369,6 +7384,7 @@
         ],
         "isTestProject": false,
         "projectReferences": [
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
           "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
         ],
@@ -8503,6 +8519,7 @@
         "isTestProject": false,
         "projectReferences": [
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj"
         ],
         "packageReferences": []
@@ -12072,6 +12089,7 @@
         "isTestProject": false,
         "projectReferences": [
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj"
         ],
         "packageReferences": []
@@ -15509,17 +15527,17 @@
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/admin/lessons/import",
-            "line": 34
+            "line": 39
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/admin/lessons/{id:guid}",
-            "line": 45
+            "line": 50
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/admin/lessons/{id:guid}",
-            "line": 52
+            "line": 57
           }
         ]
       },
@@ -16337,12 +16355,12 @@
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/dietologist/recommendation-templates/{templateId:guid}",
-            "line": 42
+            "line": 44
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/dietologist/recommendation-templates/{templateId:guid}",
-            "line": 51
+            "line": 53
           }
         ]
       },
@@ -16619,17 +16637,17 @@
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/hydrations/{id:guid}",
-            "line": 39
+            "line": 41
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/hydrations/{id:guid}",
-            "line": 47
+            "line": 49
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/hydrations/operations/{operationId:guid}",
-            "line": 53
+            "line": 55
           }
         ]
       },
@@ -17039,7 +17057,7 @@
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/admin/meal-plans/{id:guid}",
-            "line": 44
+            "line": 49
           }
         ]
       },
@@ -17071,7 +17089,7 @@
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/shopping-list",
-            "line": 55
+            "line": 57
           }
         ]
       },
@@ -17390,12 +17408,12 @@
           {
             "verb": "PATCH",
             "route": "/api/v{version:apiVersion}/recipes/{recipeId:guid}/comments/{commentId:guid}",
-            "line": 35
+            "line": 37
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/recipes/{recipeId:guid}/comments/{commentId:guid}",
-            "line": 45
+            "line": 47
           }
         ]
       },

@@ -11,7 +11,7 @@ public sealed class MarketingAttributionCleanupJob(
     IOptions<MarketingAttributionCleanupOptions> options,
     JobExecutionObserver observer,
     ILogger<MarketingAttributionCleanupJob> logger) {
-    private const string JobName = "marketing.attribution_cleanup";
+    internal const string JobName = "marketing.attribution_cleanup";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]
@@ -24,7 +24,7 @@ public sealed class MarketingAttributionCleanupJob(
             cancellationToken.ThrowIfCancellationRequested();
 
             if (!settings.Enabled) {
-                observer.RecordSuccess(JobName, deleted: totalDeletedCount);
+                JobExecutionObserver.RecordDisabled(JobName);
                 return;
             }
 

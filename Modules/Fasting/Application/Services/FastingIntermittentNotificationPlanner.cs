@@ -11,7 +11,7 @@ internal static class FastingIntermittentNotificationPlanner {
         DateTime nowUtc) {
         int? fastHours = plan.IntermittentFastHours ?? occurrence.TargetHours;
         int? eatingWindowHours = plan.IntermittentEatingWindowHours;
-        if (!fastHours.HasValue || !eatingWindowHours.HasValue) {
+        if (fastHours is not (> 0 and < 24) || eatingWindowHours != 24 - fastHours.Value) {
             return [];
         }
 
@@ -21,9 +21,9 @@ internal static class FastingIntermittentNotificationPlanner {
         }
 
         var notifications = new List<FastingWindowNotificationPlan>();
-        int cycleLengthHours = fastHours.Value + eatingWindowHours.Value;
-        int completedCycles = (int)Math.Floor(elapsed.TotalHours / cycleLengthHours);
-        for (int cycleIndex = 0; cycleIndex <= completedCycles; cycleIndex++) {
+        const int cycleLengthHours = 24;
+        int completedCycles = elapsed.Days;
+        for (int cycleIndex = Math.Max(0, completedCycles - 1); cycleIndex <= completedCycles; cycleIndex++) {
             AddEatingWindowNotification(occurrence, nowUtc, fastHours.Value, cycleLengthHours, cycleIndex, notifications);
             AddFastingWindowNotification(occurrence, nowUtc, cycleLengthHours, cycleIndex, notifications);
         }
@@ -38,8 +38,7 @@ internal static class FastingIntermittentNotificationPlanner {
         int cycleLengthHours,
         int cycleIndex,
         ICollection<FastingWindowNotificationPlan> notifications) {
-        DateTime eatingWindowStartUtc = occurrence.StartedAtUtc.AddHours((cycleIndex * cycleLengthHours) + fastHours);
-        if (eatingWindowStartUtc > nowUtc) {
+        if (!FastingNotificationWindow.IsDue(occurrence, (cycleIndex * cycleLengthHours) + fastHours, nowUtc)) {
             return;
         }
 
@@ -54,8 +53,7 @@ internal static class FastingIntermittentNotificationPlanner {
         int cycleLengthHours,
         int cycleIndex,
         ICollection<FastingWindowNotificationPlan> notifications) {
-        DateTime fastingWindowStartUtc = occurrence.StartedAtUtc.AddHours((cycleIndex + 1) * cycleLengthHours);
-        if (fastingWindowStartUtc > nowUtc) {
+        if (!FastingNotificationWindow.IsDue(occurrence, (cycleIndex + 1) * cycleLengthHours, nowUtc)) {
             return;
         }
 

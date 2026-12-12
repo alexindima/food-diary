@@ -13,6 +13,17 @@ public sealed class JobExecutionObserver(
         return Stopwatch.StartNew();
     }
 
+    public static void RecordDisabled(string jobName) => RecordExecution(jobName, "disabled");
+
+    // Item retries belong to the durable queue. Throwing here would replay the whole batch.
+    public void RecordBatchFailure(string jobName, int completed, int failed) {
+        RecordExecution(jobName, completed > 0 ? "partial" : "failure");
+        var tag = new KeyValuePair<string, object?>("fooddiary.job.name", jobName);
+        JobManagerTelemetry.JobProcessedItemsCounter.Add(completed, tag);
+        JobManagerTelemetry.JobFailedItemsCounter.Add(failed, tag);
+        executionStateTracker.RecordFailure(jobName, UtcNow);
+    }
+
     public void RecordSuccess(string jobName, int? processed = null, int? deleted = null) {
         RecordExecution(jobName, "success");
 

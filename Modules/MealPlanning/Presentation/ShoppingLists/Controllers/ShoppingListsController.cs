@@ -52,7 +52,7 @@ public sealed class ShoppingListsController(ISender mediator) : AuthorizedContro
     [ProducesApiErrorResponse(StatusCodes.Status413PayloadTooLarge)]
     public Task<IActionResult> Create([FromCurrentUser] Guid userId, [FromBody] CreateShoppingListHttpRequest request) =>
         HandleCreated(
-            request.ToCommand(userId),
+            request.ToCommand(userId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
             nameof(GetById),
             static value => new { id = value.Id },
             static value => value.ToHttpResponse());

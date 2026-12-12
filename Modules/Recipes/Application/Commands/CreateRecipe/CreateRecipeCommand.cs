@@ -1,4 +1,5 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
 using FoodDiary.Modules.Recipes.Application.Common;
 using FoodDiary.Modules.Recipes.Application.Models;
@@ -24,7 +25,8 @@ public record CreateRecipeCommand(
     double? ManualCarbs,
     double? ManualFiber,
     double? ManualAlcohol,
-    IReadOnlyList<RecipeStepInput> Steps) : ICommand<Result<RecipeModel>>, IUserRequest {
+    IReadOnlyList<RecipeStepInput> Steps) : ICommand<Result<RecipeModel>>, IUserRequest, ISerializableReplayableCommand {
+    public AtomicOperation? Operation { get; init; }
     internal Guid? CatalogImportId { get; init; }
     public bool LanguageConfirmed { get; init; }
     public string? Language { get; init; }

@@ -2,7 +2,8 @@ using FoodDiary.Modules.Recipes.Infrastructure.Moderation;
 
 namespace FoodDiary.JobManager.Services;
 
-public sealed class RecipeModerationWorker(IServiceScopeFactory scopes, ILogger<RecipeModerationWorker> logger) : BackgroundService {
+public sealed class RecipeModerationWorker(
+    IServiceScopeFactory scopes, ILogger<RecipeModerationWorker> logger, JobManagerHealth health) : BackgroundService {
     protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
         Task.WhenAll(RunAsync(observation: false, stoppingToken), RunAsync(observation: true, stoppingToken));
 
@@ -11,7 +12,9 @@ public sealed class RecipeModerationWorker(IServiceScopeFactory scopes, ILogger<
             try {
                 await using AsyncServiceScope scope = scopes.CreateAsyncScope();
                 IRecipeModerationProcessor processor = scope.ServiceProvider.GetRequiredService<IRecipeModerationProcessor>();
-                if (await processor.ProcessNextAsync(observation, cancellationToken)) {
+                bool processed = await processor.ProcessNextAsync(observation, cancellationToken);
+                health.RecordPoll(observation ? JobManagerHealth.Observation : JobManagerHealth.Moderation);
+                if (processed) {
                     continue;
                 }
             } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {

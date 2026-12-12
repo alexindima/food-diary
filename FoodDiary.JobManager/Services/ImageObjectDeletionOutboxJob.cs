@@ -10,7 +10,7 @@ public sealed class ImageObjectDeletionOutboxJob(
     IOptions<ImageObjectDeletionOutboxOptions> options,
     JobExecutionObserver observer,
     ILogger<ImageObjectDeletionOutboxJob> logger) {
-    private const string JobName = "images.object_deletion_outbox";
+    internal const string JobName = "images.object_deletion_outbox";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]
@@ -22,7 +22,7 @@ public sealed class ImageObjectDeletionOutboxJob(
             cancellationToken.ThrowIfCancellationRequested();
 
             if (!settings.Enabled) {
-                observer.RecordSuccess(JobName, processed: 0);
+                JobExecutionObserver.RecordDisabled(JobName);
                 return;
             }
 

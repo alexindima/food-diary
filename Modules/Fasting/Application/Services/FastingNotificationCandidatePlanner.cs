@@ -45,12 +45,7 @@ internal static class FastingNotificationCandidatePlanner {
         FastingOccurrence occurrence,
         FastingPlan plan,
         DateTime nowUtc) {
-        if (!occurrence.TargetHours.HasValue) {
-            return null;
-        }
-
-        DateTime completionAtUtc = occurrence.StartedAtUtc.AddHours(occurrence.TargetHours.Value);
-        if (completionAtUtc > nowUtc) {
+        if (occurrence.TargetHours is not { } target || !FastingNotificationWindow.IsDue(occurrence, target, nowUtc)) {
             return null;
         }
 

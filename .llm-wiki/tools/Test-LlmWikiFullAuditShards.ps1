@@ -21,7 +21,9 @@ $expected = @{
     # ADR0060 adds two Compose slots. Retain all336 prior Core assertions,
     # update the exact service count, and add green API uniqueness plus the
     # green SSR's matching API dependency; no coverage or shard was removed.
-    Core = @{ count = 338; hash = '7d594d862b4ca5a1eecfc6f21ba2dc28af3021e0cff29e03dfdcefb06105fe00' }
+    # Keep all 338 Core checks and compare the complete indexed set of
+    # recurring jobs with the IDs declared by JobManager.
+    Core = @{ count = 339; hash = '408923ee194aed41e1ab28609282079b4044d80a4bcc20e723297317db988f12' }
     # The lease assertion requires fresh-orphan recovery with unchanged stable
     # lock identity; its old unlink requirement is replaced. Counts remain frozen.
     # CI repair retains tamper rejection and adds separate stale-metadata and

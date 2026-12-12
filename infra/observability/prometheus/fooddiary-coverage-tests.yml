@@ -83,3 +83,79 @@ tests:
       - expr: fooddiary:job_success_deadline_exceeded
         eval_time: 15m
         exp_samples: []
+  - name: restarts cannot grant fresh grace for new or previously healthy jobs
+    interval: 1m
+    input_series:
+      - series: 'fooddiary_job_expected_interval_seconds{fooddiary_job_name="billing.cancellation-telegram",job="node"}'
+        values: '60+0x20'
+      - series: 'fooddiary_job_expected_interval_seconds{fooddiary_job_name="billing.webhook-inbox",job="node"}'
+        values: '60+0x20'
+      - series: 'fooddiary_job_last_success_timestamp_seconds{fooddiary_job_name="billing.webhook-inbox",instance="old"}'
+        values: '0 60 120 180 240 stale'
+      - series: 'fooddiary_container_started_timestamp_seconds{service="job-manager"}'
+        values: '0+60x20'
+    promql_expr_test:
+      - expr: fooddiary:job_success_deadline_exceeded
+        eval_time: 10m
+        exp_samples:
+          - labels: 'fooddiary:job_success_deadline_exceeded{fooddiary_job_name="billing.cancellation-telegram"}'
+            value: 60
+      - expr: fooddiary:job_success_deadline_exceeded
+        eval_time: 12m
+        exp_samples:
+          - labels: 'fooddiary:job_success_deadline_exceeded{fooddiary_job_name="billing.cancellation-telegram"}'
+            value: 60
+          - labels: 'fooddiary:job_success_deadline_exceeded{fooddiary_job_name="billing.webhook-inbox"}'
+            value: 60
+  - name: overrides, explicit pauses and missing schedules are distinct
+    interval: 1m
+    input_series:
+      - series: 'fooddiary_job_expected_interval_seconds{fooddiary_job_name="email.outbox"}'
+        values: '60+0x20'
+      - series: 'fooddiary_job_configured_interval_seconds{fooddiary_job_name="email.outbox"}'
+        values: '900+0x20'
+      - series: 'fooddiary_job_expected_interval_seconds{fooddiary_job_name="billing.renewal"}'
+        values: '3600+0x20'
+      - series: 'fooddiary_job_configured_interval_seconds{fooddiary_job_name="billing.renewal"}'
+        values: '0+0x20'
+      - series: 'fooddiary_job_expected_interval_seconds{fooddiary_job_name="images.cleanup"}'
+        values: '3600+0x20'
+      - series: 'fooddiary_job_configured_interval_seconds{fooddiary_job_name="images.cleanup"}'
+        values: '-1+0x20'
+      - series: 'fooddiary_job_expected_interval_seconds{fooddiary_job_name="admin.mcp_drafts_cleanup"}'
+        values: '86400+0x20'
+      - series: 'fooddiary_job_expected_interval_seconds{fooddiary_job_name="notifications.web_push_outbox"}'
+        values: '60+0x20'
+      - series: 'fooddiary_job_configured_interval_seconds{fooddiary_job_name="notifications.web_push_outbox"}'
+        values: '0+0x15 60+0x4'
+    promql_expr_test:
+      - expr: fooddiary:job_success_deadline_exceeded
+        eval_time: 15m
+        exp_samples: []
+      - expr: fooddiary:job_success_deadline_exceeded
+        eval_time: 20m
+        exp_samples: []
+      - expr: fooddiary:job_configuration_issue
+        eval_time: 15m
+        exp_samples:
+          - labels: 'fooddiary:job_configuration_issue{fooddiary_job_name="notifications.web_push_outbox"}'
+            value: 1
+          - labels: 'fooddiary:job_configuration_issue{fooddiary_job_name="images.cleanup"}'
+            value: 2
+          - labels: 'fooddiary:job_configuration_issue{fooddiary_job_name="admin.mcp_drafts_cleanup"}'
+            value: 86400
+  - name: one blocked lane and one absent lane are visible alongside an idle healthy worker
+    interval: 1m
+    input_series:
+      - series: 'fooddiary_worker_last_poll_timestamp_seconds{fooddiary_worker_name="food_recognition"}'
+        values: '0+60x10'
+      - series: 'fooddiary_worker_last_poll_timestamp_seconds{fooddiary_worker_name="recipe_moderation"}'
+        values: '60+0x10'
+    promql_expr_test:
+      - expr: fooddiary:worker_poll_age_seconds > 300
+        eval_time: 10m
+        exp_samples:
+          - labels: 'fooddiary:worker_poll_age_seconds{fooddiary_worker_name="recipe_moderation"}'
+            value: 540
+          - labels: 'fooddiary:worker_poll_age_seconds{fooddiary_worker_name="recipe_observation"}'
+            value: 600

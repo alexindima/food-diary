@@ -20,6 +20,26 @@ namespace FoodDiary.Modules.Billing.Application.Tests.Billing;
 
 public partial class BillingFeatureTests {
     [Theory]
+    [InlineData(1)]
+    [InlineData(BillingWebhookEvent.MaximumAttempts)]
+    public async Task Inbox_DeferredOrExhaustedEvent_CannotBeForcedByStaleBatchAsync(int attempts) {
+        User user = CreatePremiumUser("stale-inbox@example.com");
+        BillingWebhookEvent inbox = CreateReceivedEvent(CreateWebhookPaymentEvent(user, "evt_stale", "pay_stale"));
+        for (int i = 0; i < attempts; i++) {
+            inbox.MarkFailed(DateTime.UtcNow.AddYears(10), "attempt");
+        }
+        IBillingWebhookEventWriteRepository events = Substitute.For<IBillingWebhookEventWriteRepository>();
+        events.GetByIdAsync(inbox.TypedId, Arg.Any<CancellationToken>()).Returns(inbox);
+        ISender users = Substitute.For<ISender>();
+        ProcessQueuedBillingWebhookCommandHandler handler = CreateResilientInboxHandler(events, users);
+        Result result = await handler.Handle(new ProcessQueuedBillingWebhookCommand(inbox.Id), CancellationToken.None);
+        Assert.True(result.IsSuccess);
+        Assert.Equal(attempts, inbox.AttemptCount);
+        Assert.Empty(users.ReceivedCalls());
+        await events.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task Inbox_RecordsFailureAndContinuesBatch_UnlessCanceled(bool canceled) {

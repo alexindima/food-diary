@@ -69,6 +69,11 @@ does not certify every guide or every application screen.
 
 ## API SDK
 
+The web and admin clients use `fd-api/replayable-create` for creation endpoints
+with durable receipts. Construct the payload once and keep its key across
+resubscriptions. Only a new user action should receive a new key. See
+[replay after an uncertain response](../../docs/architecture/ai-development-reliability.md#replay-after-an-uncertain-response).
+
 For current HTTP operations, inspect the method entries under `paths` in the
 [user](../../FoodDiary.Web.Client/api-sdk/user.openapi.json),
 [admin](../../FoodDiary.Web.Client/api-sdk/admin.openapi.json) or

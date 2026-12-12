@@ -44,12 +44,12 @@ public static class JobManagerServiceCollectionExtensions {
             services.AddOptions<NotificationCleanupOptions>()
                 .Bind(configuration.GetSection(NotificationCleanupOptions.SectionName))
                 .Validate(NotificationCleanupOptions.HasValidConfiguration,
-                    "NotificationCleanup configuration requires positive retention days/batch size and a non-empty Cron.")
+                    "NotificationCleanup requires exact NotificationTypes names, positive retention days/batch size and a non-empty Cron.")
                 .ValidateOnStart();
             services.AddOptions<BillingRenewalOptions>()
                 .Bind(configuration.GetSection(BillingRenewalOptions.SectionName))
                 .Validate(BillingRenewalOptions.HasValidConfiguration,
-                    "BillingRenewal configuration requires a provider, a positive batch size, and a non-empty cron when enabled.")
+                    "BillingRenewal configuration requires the YooKassa recurring provider, a positive batch size, and a non-empty cron when enabled.")
                 .ValidateOnStart();
             services.AddOptions<FastingNotificationOptions>()
                 .Bind(configuration.GetSection(FastingNotificationOptions.SectionName))
@@ -135,6 +135,7 @@ public static class JobManagerServiceCollectionExtensions {
         private void AddJobExecutionState() {
             services.AddSingleton<IJobExecutionStateTracker, JobExecutionStateTracker>();
             services.AddSingleton<JobExecutionObserver>();
+            services.AddSingleton<JobManagerHealth>();
         }
     }
 }

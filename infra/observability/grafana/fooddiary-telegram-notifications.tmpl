@@ -102,7 +102,11 @@
 {{ end -}}
 {{ if .Labels.rulename }}Правило: {{ printf "%.100s" .Labels.rulename | html }}
 {{ end -}}
-{{ if .Labels.job_name }}Задание: {{ printf "%.80s" .Labels.job_name | html }}
+{{ with or .Labels.fooddiary_job_name .Labels.job_name }}Задание: {{ printf "%.80s" . | html }}
+{{ end -}}
+{{ if .Labels.fooddiary_worker_name }}Обработчик: {{ printf "%.80s" .Labels.fooddiary_worker_name | html }}
+{{ end -}}
+{{ if .Labels.queue }}Очередь: {{ printf "%.80s" .Labels.queue | html }}
 {{ end -}}
 {{- $url := "https://grafana.fooddiary.club/alerting/list" -}}
 {{- if match "^https?://[^/]+/" .GeneratorURL -}}

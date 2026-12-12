@@ -16,12 +16,15 @@ public sealed class FoodRecognitionWorkerTests {
         var state = new ProcessorState(firstOutcome);
         await using ServiceProvider services = new ServiceCollection()
             .AddFoodDiaryMediator(_ => { }).AddSingleton(state).AddScoped<IRequestHandler<ProcessNextFoodRecognitionCommand, bool>, Processor>().BuildServiceProvider();
-        using var worker = new FoodRecognitionWorker(services.GetRequiredService<IServiceScopeFactory>(), NullLogger<FoodRecognitionWorker>.Instance);
+        using var health = new JobManagerHealth(TimeProvider.System);
+        using var worker = new FoodRecognitionWorker(services.GetRequiredService<IServiceScopeFactory>(), NullLogger<FoodRecognitionWorker>.Instance, health);
 
         await worker.StartAsync(CancellationToken.None);
         await state.SecondCall.Task.WaitAsync(TimeSpan.FromSeconds(10));
         await worker.StopAsync(CancellationToken.None);
 
+        var metrics = new JobHealthReadings(health);
+        Assert.Equal(firstOutcome is not "error", metrics.Polls["food_recognition"] > 0);
         Assert.Equal(2, state.Calls);
         Assert.Equal(2, state.Disposed);
         Assert.True(worker.ExecuteTask!.IsCompletedSuccessfully);

@@ -1,6 +1,7 @@
 import { HttpClient, type HttpContext } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { replayableCreate } from 'fd-api/replayable-create';
 import { catchError, map, type Observable } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
@@ -137,7 +138,9 @@ export class ProductService {
     }
 
     public create(data: CreateProductRequest): Observable<Product> {
-        return this.sdk.client.createProduct({ version: this.sdk.version, createProductHttpRequest: data }).pipe(
+        return replayableCreate(idempotencyKey =>
+            this.sdk.client.createProduct({ version: this.sdk.version, idempotencyKey, createProductHttpRequest: data }),
+        ).pipe(
             map(productFromSdk),
             catchError((error: unknown) => rethrowApiError('Create product error', error)),
         );
@@ -158,7 +161,7 @@ export class ProductService {
     }
 
     public duplicate(id: ProductId): Observable<Product> {
-        return this.sdk.client.duplicateProduct({ version: this.sdk.version, id }).pipe(
+        return replayableCreate(idempotencyKey => this.sdk.client.duplicateProduct({ version: this.sdk.version, id, idempotencyKey })).pipe(
             map(productFromSdk),
             catchError((error: unknown) => rethrowApiError('Duplicate product error', error)),
         );

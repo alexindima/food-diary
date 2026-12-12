@@ -151,11 +151,20 @@ foreach ($file in $sourceFiles) {
             runtimeEvidenceRequired = @('effective DNS result at connection time', 'effective proxy and redirect behavior')
         })
     }
-    foreach ($match in [regex]::Matches(
-        $content,
-        '(?ms)(?<api>(?:recurringJobManager|RecurringJob)\.(?:AddOrUpdate|RemoveIfExists))\s*\(\s*(?<detail>[^,\r\n\)]+)')) {
+    $registrationPattern = '(?ms)(?<api>(?:recurringJobManager|RecurringJob)\.(?:AddOrUpdate|RemoveIfExists))\s*\(\s*(?<detail>[^,\r\n\)]+)'
+    # The scheduler's helper records health and forwards its second argument to Hangfire.
+    # Publish the caller's job ID instead of the single parameter named "id".
+    $usesHealthWrapper = $path -eq 'FoodDiary.JobManager/Services/RecurringJobsHostedService.cs' -and
+        $content -match 'recurringJobManager\.AddOrUpdate\(id,'
+    if ($usesHealthWrapper) {
+        $registrationPattern += '|\b(?<api>Register)\(\s*\w+\.JobName,\s*(?<detail>RecurringJobIds\.\w+)\s*,'
+    }
+    foreach ($match in [regex]::Matches($content, $registrationPattern)) {
+        $api = $match.Groups['api'].Value
+        if ($usesHealthWrapper -and $api -eq 'recurringJobManager.AddOrUpdate' -and $match.Groups['detail'].Value.Trim() -eq 'id') { continue }
+        if ($usesHealthWrapper -and $api -eq 'Register') { $api = 'recurringJobManager.AddOrUpdate' }
         $jobRegistrations.Add([pscustomobject]@{
-            api = $match.Groups['api'].Value
+            api = $api
             detail = $match.Groups['detail'].Value.Trim()
             path = $path
             behaviorSignals = @(Get-BehaviorSignals -Content $match.Value)

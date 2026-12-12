@@ -105,6 +105,7 @@ describe('Recipe comment write responses', () => {
         const pending = firstValueFrom(service.createComment(recipeId, body));
         const removed = { error: 'Recipe.NotFound' } satisfies ApiErrorHttpResponse;
         const request = httpMock.expectOne({ method: 'POST', url: collection });
+        expect(request.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(request.request.body).toEqual(body);
         request.flush(removed, { status: HttpStatusCode.NotFound, statusText: 'Not Found' });
 

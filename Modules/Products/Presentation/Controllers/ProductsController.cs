@@ -45,7 +45,7 @@ public sealed class ProductsController(ISender mediator) : AuthorizedController(
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Create([FromCurrentUser] Guid userId, [FromBody] CreateProductHttpRequest request) =>
         HandleCreated(
-            request.ToCommand(userId),
+            request.ToCommand(userId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
             nameof(GetById),
             static value => new { id = value.Id },
             static value => value.ToHttpResponse());
@@ -69,5 +69,7 @@ public sealed class ProductsController(ISender mediator) : AuthorizedController(
     [ProducesResponseType<ProductHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     public Task<IActionResult> Duplicate(Guid id, [FromCurrentUser] Guid userId) =>
-        HandleOk(id.ToDuplicateCommand(userId), static value => value.ToHttpResponse());
+        HandleOk(
+            id.ToDuplicateCommand(userId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
+            static value => value.ToHttpResponse());
 }

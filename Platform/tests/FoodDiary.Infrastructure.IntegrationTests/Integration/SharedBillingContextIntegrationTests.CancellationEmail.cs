@@ -38,7 +38,9 @@ public sealed partial class SharedBillingContextIntegrationTests {
         context.BillingCancellations.Add(cancellation);
         await context.SaveChangesAsync();
         string correlation = $"billing-cancellation:{cancellation.Id:N}";
-        await using ServiceProvider provider = CreateProvider(context);
+        TimeProvider clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(new DateTimeOffset(now));
+        await using ServiceProvider provider = CreateProvider(context, clock: clock);
         ISender sender = Substitute.For<ISender>();
         sender.Send(Arg.Any<GetUserBillingProfileIncludingDeletedQuery>(), Arg.Any<CancellationToken>())
             .Returns(new UserBillingProfileModel(user.Id, user.Email, IsActive: true, IsDeleted: false, HasPaidPremium: true,
@@ -57,13 +59,18 @@ public sealed partial class SharedBillingContextIntegrationTests {
             return Result.Success();
         });
         var handler = new SendCancellationConfirmationsCommandHandler(provider.GetRequiredService<IBillingCancellationRepository>(),
-            provider.GetRequiredService<IBillingTransactionRunner>(), sender, TimeProvider.System,
+            provider.GetRequiredService<IBillingTransactionRunner>(), sender, clock,
             NullLogger<SendCancellationConfirmationsCommandHandler>.Instance);
         Assert.Equal(new BillingCancellationEmailRunResult(0, 0, 1),
             await handler.Handle(new SendCancellationConfirmationsCommand(100), CancellationToken.None));
         Assert.False(await context.EmailOutbox.AsNoTracking().AnyAsync(item => item.CorrelationId == correlation));
         Assert.Null((await context.BillingCancellations.AsNoTracking().SingleAsync(item => item.Id == cancellation.Id)).ConfirmationEmailHandledAtUtc);
         failAfterSave = false;
+        Assert.Equal(0, (await handler.Handle(new SendCancellationConfirmationsCommand(100), CancellationToken.None)).Queued);
+        BillingCancellation deferred = await context.BillingCancellations.AsNoTracking().SingleAsync(item => item.Id == cancellation.Id);
+        Assert.Equal(1, deferred.ConfirmationEmailAttemptCount);
+        Assert.Equal(now.AddMinutes(2), deferred.ConfirmationEmailNextAttemptAtUtc);
+        clock.GetUtcNow().Returns(new DateTimeOffset(now.AddMinutes(2)));
         Assert.Equal(1, (await handler.Handle(new SendCancellationConfirmationsCommand(100), CancellationToken.None)).Queued);
         Assert.Equal(0, (await handler.Handle(new SendCancellationConfirmationsCommand(100), CancellationToken.None)).Queued);
         Assert.Single(await context.EmailOutbox.AsNoTracking().Where(item => item.CorrelationId == correlation).ToListAsync());

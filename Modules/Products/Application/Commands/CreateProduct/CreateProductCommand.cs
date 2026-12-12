@@ -1,4 +1,5 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
 using FoodDiary.Modules.Products.Application.Models;
 
@@ -25,7 +26,8 @@ public record CreateProductCommand(
     double FiberPerBase,
     double AlcoholPerBase,
     string Visibility
-) : ICommand<Result<ProductModel>>, IUserRequest {
+) : ICommand<Result<ProductModel>>, IUserRequest, IReplayableCommand {
+    public AtomicOperation? Operation { get; init; }
     internal Guid? CatalogImportId { get; init; }
     public IReadOnlyList<string>? UnknownNutrients { get; init; }
     public IReadOnlyList<Guid>? ImageAssetIds { get; init; }

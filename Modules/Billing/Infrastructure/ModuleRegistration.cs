@@ -30,7 +30,8 @@ public static class ModuleRegistration {
         services.AddScoped<IBillingWebhookEventReadRepository>(static provider => provider.GetRequiredService<BillingWebhookEventRepository>());
         services.AddScoped<IBillingWebhookEventWriteRepository>(static provider => provider.GetRequiredService<BillingWebhookEventRepository>());
         services.AddScoped<IBillingCancellationRepository>(static provider =>
-            new BillingCancellationRepository(provider.GetRequiredService<BillingDbContext>().BillingCancellations, CreateTransactionSynchronizer(provider)));
+            new BillingCancellationRepository(provider.GetRequiredService<BillingDbContext>().BillingCancellations, CreateTransactionSynchronizer(provider),
+                provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<IBillingTransactionRunner, EfBillingTransactionRunner>();
         services.AddScoped<IBillingCheckoutLock, PostgresBillingCheckoutLock>();
         return services;

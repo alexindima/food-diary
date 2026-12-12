@@ -147,8 +147,11 @@ public partial class BillingFeatureTests {
         Assert.Single(paymentRepository.Payments);
     }
 
-    [Fact]
-    public async Task RenewDueSubscriptionsCommandHandler_WhenProviderMissing_DoesNotProcessSubscriptions() {
+    [Theory]
+    [InlineData(BillingProviderNames.YooKassa)]
+    [InlineData("Unknown")]
+    [InlineData(" ")]
+    public async Task RenewDueSubscriptionsCommandHandler_WhenProviderMissing_RejectsMisconfiguration(string provider) {
         var service = new RenewDueSubscriptionsCommandHandler(
             new InMemoryBillingSubscriptionRepository(),
             new RecordingBillingPaymentRepository(),
@@ -161,11 +164,8 @@ public partial class BillingFeatureTests {
                 new FixedDateTimeProvider(Now)),
             new FixedDateTimeProvider(Now));
 
-        BillingRenewalRunResult result = await service.Handle(new RenewDueSubscriptionsCommand(BillingProviderNames.YooKassa, 10), CancellationToken.None);
-
-        Assert.Equal(0, result.Processed);
-        Assert.Equal(0, result.Renewed);
-        Assert.Equal(0, result.Failed);
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.Handle(new RenewDueSubscriptionsCommand(provider, 10), CancellationToken.None));
     }
 
     [Fact]

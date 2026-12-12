@@ -153,6 +153,12 @@ in module adapters. These are engineering guardrails, not a database security sa
 
 ## Transaction and delivery reliability
 
+Every handled command declares an ownership policy. The [write reliability guide](../../docs/architecture/ai-development-reliability.md)
+distinguishes staged and caller-owned operations, pipeline saves, independent
+commits and external effects. For a keyed create, check the conditional atomic
+or serializable receipt path, the controller's forwarding of the actor and
+the PostgreSQL regression linked to the fully qualified command.
+
 [ADR 0052](../../docs/adr/0052-backend-transaction-and-delivery-reliability.md)
 defines verified COMMIT outcomes, durable CreateMeal/RepeatMeal receipts, outer
 command cleanup, explicit save priorities and rejection of enlistment during save.

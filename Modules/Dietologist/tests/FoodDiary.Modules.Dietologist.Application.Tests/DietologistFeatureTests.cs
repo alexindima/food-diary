@@ -363,6 +363,8 @@ public partial class DietologistFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class InMemoryInvitationRepository : IDietologistInvitationRepository {
+        public Task LockClientAsync(UserId clientUserId, CancellationToken cancellationToken) => Task.CompletedTask;
+
         private readonly List<DietologistInvitation> _invitations = [];
         public List<DietologistInvitation> Added { get; } = [];
 

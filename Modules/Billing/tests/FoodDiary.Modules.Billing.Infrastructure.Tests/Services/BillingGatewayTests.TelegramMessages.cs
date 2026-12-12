@@ -40,7 +40,7 @@ public partial class BillingGatewayTests {
     [InlineData(HttpStatusCode.Unauthorized, TelegramMessageDeliveryResult.Retry)]
     [InlineData(HttpStatusCode.BadRequest, TelegramMessageDeliveryResult.Retry)]
     [InlineData(HttpStatusCode.TooManyRequests, TelegramMessageDeliveryResult.Retry)]
-    [InlineData(HttpStatusCode.InternalServerError, TelegramMessageDeliveryResult.Retry)]
+    [InlineData(HttpStatusCode.InternalServerError, TelegramMessageDeliveryResult.Unconfirmed)]
     public async Task TelegramConfirmation_ClassifiesForbiddenAndRetryableProviderFailures(HttpStatusCode status, TelegramMessageDeliveryResult expected) {
         using var http = new RecordingHttpMessageHandler(new HttpResponseMessage(status));
         using var client = new HttpClient(http);
@@ -54,11 +54,11 @@ public partial class BillingGatewayTests {
     [InlineData("{\"ok\":false}")]
     [InlineData("{\"ok\":true,\"result\":true}")]
     [InlineData("{\"ok\":true,\"result\":{\"message_id\":\"invalid\"}}")]
-    public async Task TelegramConfirmation_InvalidAcknowledgementRetainsRetry(string body) {
+    public async Task TelegramConfirmation_InvalidAcknowledgementRequiresReconciliation(string body) {
         using var http = new RecordingHttpMessageHandler(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent(body) });
         using var client = new HttpClient(http);
         var sender = new TelegramBillingMessageSender(client, Options.Create(new TelegramStarsOptions { BotToken = "123:synthetic" }));
-        Assert.Equal(TelegramMessageDeliveryResult.Retry, await sender.SendAsync(456, "confirmation", CancellationToken.None));
+        Assert.Equal(TelegramMessageDeliveryResult.Unconfirmed, await sender.SendAsync(456, "confirmation", CancellationToken.None));
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public partial class BillingGatewayTests {
         using var http = new ScriptedHttpMessageHandler(failure);
         using var client = new HttpClient(http);
         var sender = new TelegramBillingMessageSender(client, Options.Create(new TelegramStarsOptions { BotToken = "123:synthetic" }));
-        Assert.Equal(TelegramMessageDeliveryResult.Retry, await sender.SendAsync(456, "confirmation", CancellationToken.None));
+        Assert.Equal(TelegramMessageDeliveryResult.Unconfirmed, await sender.SendAsync(456, "confirmation", CancellationToken.None));
     }
 
     [Fact]

@@ -271,7 +271,21 @@ it('keeps a failed reminder draft and applies the accepted task states only to i
     harness.detectChanges();
 
     button(tasks, TASK_CREATE).click();
-    unavailable(createTaskRequest());
+    const first = createTaskRequest();
+    const key = first.request.headers.get('Idempotency-Key');
+    expect(key).toBeTruthy();
+    vi.useFakeTimers();
+    try {
+        unavailable(first);
+        await vi.runOnlyPendingTimersAsync();
+        const retry = createTaskRequest();
+        expect(retry.request.headers.get('Idempotency-Key')).toBe(key);
+        expect(retry.request.body).toEqual(first.request.body);
+        expect(toastError).not.toHaveBeenCalled();
+        unavailable(retry);
+    } finally {
+        vi.useRealTimers();
+    }
     await vi.waitFor(() => {
         harness.detectChanges();
         expect(toastError).toHaveBeenCalledExactlyOnceWith('CLIENT_TASKS.CREATE_ERROR');

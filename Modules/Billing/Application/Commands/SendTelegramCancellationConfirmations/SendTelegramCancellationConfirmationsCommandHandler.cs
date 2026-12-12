@@ -42,7 +42,8 @@ public sealed class SendTelegramCancellationConfirmationsCommandHandler(
             } catch (Exception) {
                 failed++;
                 // Exceptions from HTTP transports can contain a credential-bearing request URL.
-                logger.LogWarning("Could not deliver Telegram cancellation confirmation; the intent remains retryable.");
+                logger.LogWarning("Could not confirm Telegram cancellation delivery. Check pending dispatches.");
+                await cancellations.DeferTelegramAsync(candidate, timeProvider.GetUtcNow().UtcDateTime, rejected: false, cancellationToken);
             }
         }
         return new BillingCancellationTelegramRunResult(sent, skipped, failed);
@@ -61,6 +62,7 @@ public sealed class SendTelegramCancellationConfirmationsCommandHandler(
             BillingSubscriptionOverviewReadModel? subscription = await subscriptions.GetOverviewReadModelByUserIdAsync(candidate.UserId, token);
             DateTime now = timeProvider.GetUtcNow().UtcDateTime;
             if (IsEligible(candidate, cancellation, user, subscription, now)) {
+                await cancellations.StartTelegramDispatchAsync(candidate, now, token);
                 notice = (user!.TelegramUserId!.Value,
                     TelegramCancellationConfirmationContent.Render(cancellation.EffectiveAtUtc, user.Language, user.TimeZoneId));
             } else {
@@ -72,7 +74,12 @@ public sealed class SendTelegramCancellationConfirmationsCommandHandler(
         }
         // Never replay sendMessage inside a retryable database transaction.
         TelegramMessageDeliveryResult delivery = await messages.SendAsync(ready.Recipient, ready.Text, cancellationToken);
+        if (delivery is TelegramMessageDeliveryResult.Unconfirmed) {
+            // Preserve the dispatch record for reconciliation even if the provider accepted the message.
+            return delivery;
+        }
         if (delivery is TelegramMessageDeliveryResult.Retry) {
+            await cancellations.DeferTelegramAsync(candidate, timeProvider.GetUtcNow().UtcDateTime, rejected: true, cancellationToken);
             return delivery;
         }
         await transactions.ExecuteSerializedAsync(BillingOperationLockKeys.ForUser(candidate.UserId.Value),

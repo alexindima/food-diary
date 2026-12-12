@@ -14,13 +14,8 @@ internal static class FastingCheckInReminderPlanner {
             return [];
         }
 
-        TimeSpan elapsed = nowUtc - occurrence.StartedAtUtc;
-        if (elapsed < TimeSpan.Zero) {
-            return [];
-        }
-
         return [.. reminderDelays.DueHours
-            .Where(hour => elapsed.TotalHours >= hour)
+            .Where(hour => FastingNotificationWindow.IsDue(occurrence, hour, nowUtc))
             .Select(hour => string.Create(
                 CultureInfo.InvariantCulture,
                 $"fasting-check-in-reminder:{occurrence.Id.Value}:{hour}"))];

@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import { replayableCreate } from 'fd-api/replayable-create';
 import { catchError, EMPTY, expand, map, type Observable, reduce } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
@@ -58,7 +59,9 @@ export class ShoppingListService {
     }
 
     public create(data: ShoppingListCreateDto): Observable<ShoppingList> {
-        return this.sdk.client.postShoppingLists({ version: this.sdk.version, createShoppingListHttpRequest: data }).pipe(
+        return replayableCreate(idempotencyKey =>
+            this.sdk.client.postShoppingLists({ version: this.sdk.version, idempotencyKey, createShoppingListHttpRequest: data }),
+        ).pipe(
             map(shoppingListFromSdk),
             catchError((error: unknown) => rethrowApiError('Create shopping list error', error)),
         );

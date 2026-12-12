@@ -8,14 +8,14 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5110,
-    "symbols": 5091,
+    "sourceFiles": 5116,
+    "symbols": 5097,
     "interfaceImplementationLinks": 232,
     "dependencyInjectionRegistrations": 83,
     "kinds": {
-      "class": 2614,
+      "class": 2616,
       "enum": 84,
-      "interface": 456,
+      "interface": 460,
       "record": 1778,
       "record class": 5,
       "record struct": 144,
@@ -23,7 +23,7 @@
       "union": 9
     },
     "roles": {
-      "Command": 265,
+      "Command": 267,
       "CommandHandler": 258,
       "Configuration": 112,
       "Controller": 121,
@@ -35,13 +35,13 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2179,
+      "Other": 2181,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
-      "Repository": 110,
-      "Request": 193,
+      "Repository": 111,
+      "Request": 194,
       "Response": 293,
       "Service": 185,
       "Validator": 243,
@@ -944,7 +944,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 115
+      "line": 116
     },
     {
       "name": "AchievementEvaluationOutboxJob",
@@ -1143,6 +1143,13 @@
       "line": 6
     },
     {
+      "name": "JobManagerHealth",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.JobManager/Services/JobManagerHealth.cs",
+      "line": 7
+    },
+    {
       "name": "JobManagerServiceCollectionExtensions",
       "kind": "class",
       "role": "Other",
@@ -1203,7 +1210,7 @@
       "kind": "class",
       "role": "Options",
       "path": "FoodDiary.JobManager/Services/NotificationCleanupOptions.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "NotificationWebPushOutboxJob",
@@ -3534,7 +3541,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Admin/Application/Commands/CreateAdminLesson/CreateAdminLessonCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "CreateAdminLessonCommandHandler",
@@ -3793,7 +3800,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Admin/Application/Commands/SendAdminMailReply/SendAdminMailReplyCommand.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "SendAdminMailReplyCommandHandler",
@@ -3877,7 +3884,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Admin/Application/Commands/TestAdminAiPrompt/TestAdminAiPromptCommand.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "TestAdminAiPromptCommandHandler",
@@ -5004,7 +5011,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Admin/Contracts/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommand.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "ConfirmAdminMcpOperationCommand",
@@ -5046,7 +5053,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Admin/Contracts/Commands/SendBugAcknowledgements/SendBugAcknowledgementsCommand.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "AdminMcpOperationErrors",
@@ -6901,7 +6908,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Ai/Application/Commands/DeleteFoodRecognition/DeleteFoodRecognitionCommand.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "DeleteFoodRecognitionCommandHandler",
@@ -7167,14 +7174,14 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Ai/Contracts/Commands/ProcessNextFoodRecognition/ProcessNextFoodRecognitionCommand.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "TestAiPromptCommand",
       "kind": "record",
       "role": "Command",
       "path": "Modules/Ai/Contracts/Commands/TestAiPrompt/TestAiPromptCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "UpsertAiPromptCommand",
@@ -8231,7 +8238,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Billing/Application/Commands/CancelSubscription/CancelSubscriptionCommand.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "CancelSubscriptionCommandHandler",
@@ -8245,7 +8252,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Billing/Application/Commands/CreateCheckoutSession/CreateCheckoutSessionCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "CreateCheckoutSessionCommandHandler",
@@ -8287,7 +8294,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookEventProcessor.cs",
-      "line": 10
+      "line": 9
     },
     {
       "name": "BillingWebhookEventValidator",
@@ -8357,21 +8364,21 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Billing/Application/Commands/ProcessQueuedBillingWebhook/ProcessQueuedBillingWebhookCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "ProcessQueuedBillingWebhookCommandHandler",
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Billing/Application/Commands/ProcessQueuedBillingWebhook/ProcessQueuedBillingWebhookCommandHandler.cs",
-      "line": 13
+      "line": 12
     },
     {
       "name": "ProcessTelegramStarsUpdateCommand",
       "kind": "record",
       "role": "Command",
       "path": "Modules/Billing/Application/Commands/ProcessTelegramStarsUpdate/ProcessTelegramStarsUpdateCommand.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "ProcessTelegramStarsUpdateCommandHandler",
@@ -8385,7 +8392,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Billing/Application/Commands/RecoverStarsRefundCancellation/RecoverStarsRefundCancellationCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "RecoverStarsRefundCancellationCommandHandler",
@@ -8448,7 +8455,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Billing/Application/Commands/SubmitCancellationFeedback/SubmitCancellationFeedbackCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "SubmitCancellationFeedbackCommandHandler",
@@ -8560,35 +8567,35 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Billing/Contracts/Commands/ProcessBillingWebhookInbox/ProcessBillingWebhookInboxCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "RenewDueSubscriptionsCommand",
       "kind": "record",
       "role": "Command",
       "path": "Modules/Billing/Contracts/Commands/RenewDueSubscriptions/RenewDueSubscriptionsCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "ReplayFailedPaddleNotificationsCommand",
       "kind": "record",
       "role": "Command",
       "path": "Modules/Billing/Contracts/Commands/ReplayFailedPaddleNotifications/ReplayFailedPaddleNotificationsCommand.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "SendCancellationConfirmationsCommand",
       "kind": "record",
       "role": "Command",
       "path": "Modules/Billing/Contracts/Commands/SendCancellationConfirmations/SendCancellationConfirmationsCommand.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "SendTelegramCancellationConfirmationsCommand",
       "kind": "record",
       "role": "Command",
       "path": "Modules/Billing/Contracts/Commands/SendTelegramCancellationConfirmations/SendTelegramCancellationConfirmationsCommand.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "BillingCancellationEmailRunResult",
@@ -8798,7 +8805,7 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Billing/Infrastructure/Persistence/BillingWebhookEventRepository.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "EfBillingTransactionRunner",
@@ -11290,28 +11297,28 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/DailyAdvices/Contracts/Commands/DeleteDailyAdviceGroup/DeleteDailyAdviceGroupCommand.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "ImportDailyAdvicePairsCommand",
       "kind": "record",
       "role": "Command",
       "path": "Modules/DailyAdvices/Contracts/Commands/ImportDailyAdvicePairs/ImportDailyAdvicePairsCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "ImportDailyAdvicesCommand",
       "kind": "record",
       "role": "Command",
       "path": "Modules/DailyAdvices/Contracts/Commands/ImportDailyAdvices/ImportDailyAdvicesCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "UpdateDailyAdviceGroupCommand",
       "kind": "record",
       "role": "Command",
       "path": "Modules/DailyAdvices/Contracts/Commands/UpdateDailyAdviceGroup/UpdateDailyAdviceGroupCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "DailyAdviceGroupModel",
@@ -11986,6 +11993,13 @@
       "line": 3
     },
     {
+      "name": "IDietologistInvitationCreationRepository",
+      "kind": "interface",
+      "role": "Repository",
+      "path": "Modules/Dietologist/Application.Abstractions/Common/IDietologistInvitationCreationRepository.cs",
+      "line": 6
+    },
+    {
       "name": "IDietologistInvitationReadModelRepository",
       "kind": "interface",
       "role": "ReadModelRepository",
@@ -12284,7 +12298,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Dietologist/Application/Commands/CreateClientTask/CreateClientTaskCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "CreateClientTaskCommandHandler",
@@ -12305,7 +12319,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Dietologist/Application/Commands/CreateRecommendation/CreateRecommendationCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "CreateRecommendationCommandHandler",
@@ -12326,7 +12340,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Dietologist/Application/Commands/CreateRecommendationComment/CreateRecommendationCommentCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "CreateRecommendationCommentCommandHandler",
@@ -12347,7 +12361,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "CreateRecommendationTemplateCommandHandler",
@@ -14244,7 +14258,7 @@
       "kind": "interface",
       "role": "ReadRepository",
       "path": "Modules/Fasting/Application.Abstractions/Common/IFastingOccurrenceReadRepository.cs",
-      "line": 9
+      "line": 8
     },
     {
       "name": "IFastingOccurrenceRepository",
@@ -14258,7 +14272,7 @@
       "kind": "interface",
       "role": "WriteRepository",
       "path": "Modules/Fasting/Application.Abstractions/Common/IFastingOccurrenceWriteRepository.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "IFastingPlanReadRepository",
@@ -14814,6 +14828,13 @@
       "line": 5
     },
     {
+      "name": "FastingNotificationWindow",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Fasting/Application/Services/FastingNotificationWindow.cs",
+      "line": 5
+    },
+    {
       "name": "FastingOccurrenceAnalysis",
       "kind": "record",
       "role": "Other",
@@ -14860,14 +14881,14 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Fasting/Contracts/Commands/CleanupFastingTelemetry/CleanupFastingTelemetryCommand.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "SendFastingNotificationsCommand",
       "kind": "record",
       "role": "Command",
       "path": "Modules/Fasting/Contracts/Commands/SendFastingNotifications/SendFastingNotificationsCommand.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "ReadCurrentFastingQuery",
@@ -16470,7 +16491,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Gamification/Contracts/Commands/ReconcileAchievements/ReconcileAchievementsCommand.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "UpdateAchievementDefinitionCommand",
@@ -16736,7 +16757,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "CreateHydrationEntryCommandHandler",
@@ -18605,7 +18626,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Identity/Contracts/Authentication/Commands/BootstrapInitialAdmin/BootstrapInitialAdminCommand.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "BootstrapInitialAdminModel",
@@ -18626,14 +18647,14 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Identity/Contracts/Authentication/Commands/CleanupLoginEvents/CleanupLoginEventsCommand.cs",
-      "line": 4
+      "line": 5
     },
     {
       "name": "CleanupSessionsCommand",
       "kind": "record",
       "role": "Command",
       "path": "Modules/Identity/Contracts/Authentication/Commands/CleanupSessions/CleanupSessionsCommand.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "AccountCreatedMessage",
@@ -18787,7 +18808,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Identity/Contracts/Email/Commands/QueueSubscriptionCancellationEmail/QueueSubscriptionCancellationEmailCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "UpsertEmailTemplateCommand",
@@ -20264,14 +20285,14 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Images/Service.Contracts/Commands/CleanupOrphanImages/CleanupOrphanImagesCommand.cs",
-      "line": 4
+      "line": 5
     },
     {
       "name": "ProcessOwnedImageDeletionsCommand",
       "kind": "record",
       "role": "Command",
       "path": "Modules/Images/Service.Contracts/Commands/ProcessOwnedImageDeletions/ProcessOwnedImageDeletionsCommand.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "DeleteImageAssetResult",
@@ -20915,7 +20936,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Marketing/Contracts/Commands/CleanupMarketingAttribution/CleanupMarketingAttributionCommand.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "RecordPremiumConversionCommand",
@@ -21335,7 +21356,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/AdoptMealPlan/AdoptMealPlanCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "AdoptMealPlanCommandHandler",
@@ -21377,7 +21398,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "GenerateShoppingListCommandHandler",
@@ -21412,7 +21433,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "SaveCatalogMealPlanCommandHandler",
@@ -21594,7 +21615,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/CreateShoppingList/CreateShoppingListCommand.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "CreateShoppingListCommandHandler",
@@ -24079,7 +24100,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Notifications/Contracts/Commands/CleanupExpiredNotifications/CleanupExpiredNotificationsCommand.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "DietologistInvitationDecisionNotificationPayload",
@@ -24765,7 +24786,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Products/Application/Commands/CreateProduct/CreateProductCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "CreateProductCommandHandler",
@@ -24821,7 +24842,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Products/Application/Commands/DuplicateProduct/DuplicateProductCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "DuplicateProductCommandHandler",
@@ -24842,7 +24863,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Products/Application/Commands/ImportCatalogProduct/ImportCatalogProductCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "ImportCatalogProductCommandHandler",
@@ -25913,7 +25934,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "CreateRecipeCommentCommandHandler",
@@ -26305,7 +26326,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommand.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "CreateRecipeCommandHandler",
@@ -26368,7 +26389,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Recipes/Application/Commands/DuplicateRecipe/DuplicateRecipeCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "DuplicateRecipeCommandHandler",
@@ -26389,7 +26410,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Recipes/Application/Commands/ImportCatalogRecipe/ImportCatalogRecipeCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "ImportCatalogRecipeCommandHandler",
@@ -29329,7 +29350,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Users/Contracts/Commands/PurgeOwnedFixtureUsers/PurgeOwnedFixtureUsersCommand.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "RemoveUserPremiumRoleCommand",
@@ -29343,7 +29364,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Users/Contracts/Commands/SetUserManualPremiumGrant/SetUserManualPremiumGrantCommand.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "SetUserPasswordByAdministratorCommand",
@@ -29574,7 +29595,7 @@
       "kind": "interface",
       "role": "Service",
       "path": "Modules/Users/Contracts/Common/IUserRoleMembershipService.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "IUserSessionPrincipalReader",
@@ -31807,7 +31828,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/WeeklyGoals/Contracts/Commands/SendWeeklyGoalReminders/SendWeeklyGoalRemindersCommand.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "WeeklyGoalModel",
@@ -34456,11 +34477,18 @@
       "line": 5
     },
     {
+      "name": "IExternalEffectRequest",
+      "kind": "interface",
+      "role": "Request",
+      "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IExternalEffectRequest.cs",
+      "line": 4
+    },
+    {
       "name": "IIdempotentAtomicCommand",
       "kind": "interface",
       "role": "Command",
       "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IIdempotentAtomicCommand.cs",
-      "line": 5
+      "line": 4
     },
     {
       "name": "IIndependentlyCommittedRequest",
@@ -34484,10 +34512,24 @@
       "line": 5
     },
     {
+      "name": "IReplayableCommand",
+      "kind": "interface",
+      "role": "Command",
+      "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IReplayableCommand.cs",
+      "line": 6
+    },
+    {
       "name": "IRequiresTransaction",
       "kind": "interface",
       "role": "Other",
       "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IRequiresTransaction.cs",
+      "line": 4
+    },
+    {
+      "name": "ISerializableReplayableCommand",
+      "kind": "interface",
+      "role": "Command",
+      "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ISerializableReplayableCommand.cs",
       "line": 4
     },
     {
@@ -35475,7 +35517,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Shared/FoodDiary.Persistence.Runtime/Persistence/Shared/EfAtomicCommandExecutor.cs",
-      "line": 12
+      "line": 13
     },
     {
       "name": "EfIndependentModuleContextOptionsFactory",

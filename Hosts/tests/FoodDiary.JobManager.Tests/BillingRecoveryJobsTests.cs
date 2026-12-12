@@ -19,7 +19,8 @@ public sealed class BillingRecoveryJobsTests {
     [Theory]
     [InlineData(0, 0)]
     [InlineData(2, 1)]
-    public async Task BillingWebhookInboxJob_WhenServiceSucceeds_RecordsProcessedCount(int processed, int failed) {
+    [InlineData(0, 100)]
+    public async Task BillingWebhookInboxJob_OnlyFullySuccessfulBatchAdvancesSuccess(int processed, int failed) {
         var service = new StubInboxHandler(new BillingWebhookInboxRunResult(processed, failed));
         var tracker = new JobExecutionStateTracker();
         await using ServiceProvider provider = CreateInboxProvider(service);
@@ -30,8 +31,12 @@ public sealed class BillingRecoveryJobsTests {
 
         await job.Execute();
 
-        Assert.Equal(0, tracker.GetSnapshot("billing.webhook-inbox")?.ConsecutiveFailures);
-        Assert.Equal(100, service.LastBatchSize);
+        JobExecutionStateSnapshot snapshot = tracker.GetSnapshot("billing.webhook-inbox")!.Value;
+        Assert.Multiple(
+            () => Assert.Equal(failed == 0 ? 0 : 1, snapshot.ConsecutiveFailures),
+            () => Assert.Equal(failed == 0, snapshot.LastSucceededAtUtc.HasValue),
+            () => Assert.Equal(failed > 0, snapshot.LastFailedAtUtc.HasValue),
+            () => Assert.Equal(100, service.LastBatchSize));
     }
 
     [Fact]

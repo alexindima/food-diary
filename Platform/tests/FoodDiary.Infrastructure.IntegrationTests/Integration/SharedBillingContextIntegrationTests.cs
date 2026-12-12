@@ -168,13 +168,16 @@ public sealed partial class SharedBillingContextIntegrationTests(PostgresDatabas
             amount: 10m, currency: "USD", currentPeriodStartUtc: null, currentPeriodEndUtc: null,
             webhookEventId: null, providerMetadataJson: null);
 
-    private static ServiceProvider CreateProvider(FoodDiaryDbContext context, bool includeUsers = false) {
+    private static ServiceProvider CreateProvider(FoodDiaryDbContext context, bool includeUsers = false, TimeProvider? clock = null) {
         var services = new ServiceCollection();
         services.AddInfrastructure(new ConfigurationBuilder().Build()).AddOutboxProcessing(new ConfigurationBuilder().Build()).AddAuditInfrastructure().AddEmailInfrastructure().AddOutboxReplayManagement();
         services.AddSingleton(context);
         services.AddSingleton<SharedPersistenceDbContext>(context);
         services.AddSingleton<IDomainEventPublisher, NoEvents>();
         services.AddBillingModule();
+        if (clock is not null) {
+            services.AddSingleton(clock);
+        }
         if (includeUsers) {
             services.AddUsersPersistence();
         }

@@ -190,12 +190,58 @@ error ratio even before the first 5xx series exists; no eligible traffic remains
 absent. Optional Prometheus paging files share these definitions. Production
 notifications use the Grafana-managed rules, avoiding a second paging route.
 
-Recurring-job deadlines use twice the configured schedule interval plus five
-minutes. `JOB_INTERVALS` follows `RecurringJobsHostedService` and must be updated
-when a production cron override changes. Missing first-run series get the same
-startup grace, measured from the JobManager container start time. Daily jobs do
-not become false failures immediately after a deployment. Existing job/outbox
-gauges retain No Data as an alert condition rather than a fabricated zero.
+### JobManager and Billing queue response
+
+The independent `JOB_INTERVALS` inventory covers every recurring registration.
+`test_job_monitoring.py` compares it with Hangfire, DI and the shipped settings.
+Add the baseline and a deadline test whenever a registration changes. An active
+`fooddiary_job_configured_interval_seconds` overrides that baseline. JobManager
+recognizes UTC daily, hourly, minute and minute/hour step schedules. A value of
+`-1` raises a configuration warning and keeps the baseline until monitoring is
+extended for that cron. A value of `0` pauses deadline checks. Only the default
+`billing.renewal` pause is expected. Enabling renewal requires YooKassa.
+
+* Start with **Operational Coverage**. Check the collector and OTLP before
+  diagnosing missing signals. Registration becomes ready only after Hangfire
+  confirms the full inventory. When it stays at zero, check database connectivity,
+  distributed lock contention and startup validation. A running container alone
+  cannot establish that scheduled work or polling has started.
+* The success deadline is twice the active interval plus five minutes. Prometheus
+  retains three days of reference timestamps for these at-most-daily schedules.
+  It uses the latest full success or explicit pause, falling back to first
+  observation of the expected schedule. This survives JobManager restarts while
+  Prometheus history is retained. A fresh Prometheus store starts a new grace period.
+* A disabled invocation records `disabled`. A completed Billing batch with failed
+  items records `partial` or `failure` and increments `fooddiary_job_failed_items_total`.
+  Inspect the last failure timestamp even if a later empty poll reset the streak.
+  The scheduling success timestamp only advances on complete success. Avoid
+  resubmitting entire batches. The owning queue decides which items may retry.
+* Check each of `food_recognition`, `recipe_moderation` and `recipe_observation`
+  separately. A completed idle poll counts as progress. Failures and blocked polls
+  leave the timestamp unchanged. Investigate a missing poll or an age above
+  five minutes by checking provider latency, storage and claims before restarting.
+  Poll health does not establish completion of every claimed task.
+
+The `billing_queues` host probe reads PostgreSQL independently of JobManager under
+a three-second read-only statement timeout. Apply the Billing retry migration
+before installing the probe. A probe failure omits its readings and alerts.
+Only aggregate counts for `webhook`, `cancellation_email` and
+`cancellation_telegram` leave PostgreSQL.
+
+1. `fooddiary_billing_queue_overdue` counts eligible records more than five
+   minutes past their due time. Scheduled backoff is excluded. Check the matching
+   job, provider and queue throughput.
+2. `fooddiary_billing_queue_exhausted` counts unresolved records after ten
+   attempts. Check the failure cause and reconcile provider and local state before
+   any operator-approved recovery. A successful later batch leaves this alert
+   active while those records remain unresolved.
+3. `fooddiary_billing_telegram_dispatch_uncertain` counts unconfirmed dispatches
+   older than fifteen minutes. **Do not automatically retry or clear the dispatch
+   marker.** Verify delivery independently and escalate ambiguous outcomes for
+   manual reconciliation. Email handling continues independently.
+
+Keep provider payloads, message contents and user or payment identifiers out of
+metric labels, alerts and shared diagnostics.
 
 New dashboards are **Operational Coverage**, **Frontend Reliability** and **AI
 Provider Operations**. The Product Usage dashboard parses categories at query

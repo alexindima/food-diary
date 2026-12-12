@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import { replayableCreate } from 'fd-api/replayable-create';
 import type { Observable } from 'rxjs';
 import { map } from 'rxjs';
 
@@ -31,9 +32,13 @@ export class AdminMealPlansService {
 
     public save(id: AdminId<'meal-plan'> | null, request: CatalogPlanRequest): Observable<CatalogPlan> {
         return id === null
-            ? this.sdk.client
-                  .postAdminMealPlans({ version: this.sdk.version, saveCatalogMealPlanHttpRequest: request })
-                  .pipe(map(mealPlanFromSdk))
+            ? replayableCreate(idempotencyKey =>
+                  this.sdk.client.postAdminMealPlans({
+                      version: this.sdk.version,
+                      idempotencyKey,
+                      saveCatalogMealPlanHttpRequest: request,
+                  }),
+              ).pipe(map(mealPlanFromSdk))
             : this.sdk.client
                   .putAdminMealPlansById({ version: this.sdk.version, id, saveCatalogMealPlanHttpRequest: request })
                   .pipe(map(mealPlanFromSdk));

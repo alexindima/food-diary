@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "freshness": {
-    "sourceFingerprint": "a508dff69688fde237dcb8ccd32a85a38de48a67b67bac5ceaff7c9ef90aa9cb",
-    "sourceFileCount": 5111
+    "sourceFingerprint": "1f3a0b294f3289812ea74840134f8daa63f5cab567f88e1ece03bff7422178bc",
+    "sourceFileCount": 5117
   },
   "summary": {
     "composeServices": 20,
@@ -10,7 +10,7 @@
     "httpClients": 27,
     "webhooks": 22,
     "recurringJobRegistrations": 21,
-    "networkPolicies": 53
+    "networkPolicies": 54
   },
   "semantics": {
     "declared": "Compose fields describe repository declarations, not effective production exposure or IAM.",
@@ -2159,6 +2159,25 @@
       "behaviorSignals": [
         "cancellation-propagation-candidate",
         "duplicate-or-replay-control"
+      ],
+      "behaviorSignalScope": "policy-file",
+      "evidenceStatus": "inferred-from-code",
+      "runtimeEvidenceRequired": [
+        "effective DNS result at connection time",
+        "effective proxy and redirect behavior"
+      ]
+    },
+    {
+      "name": "TelegramBillingMessageSender",
+      "path": "Modules/Billing/Infrastructure/Providers/Billing/TelegramBillingMessageSender.cs",
+      "securitySignals": [
+        "timeout-policy",
+        "uri-policy"
+      ],
+      "behaviorSignals": [
+        "cancellation-propagation-candidate",
+        "retry-or-resilience",
+        "timeout-or-delay"
       ],
       "behaviorSignalScope": "policy-file",
       "evidenceStatus": "inferred-from-code",

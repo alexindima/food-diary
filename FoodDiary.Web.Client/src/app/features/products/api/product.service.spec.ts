@@ -250,6 +250,7 @@ describe('ProductService mutations', () => {
 
         const req = httpMock.expectOne(BASE_URL);
         expect(req.request.method).toBe('POST');
+        expect(req.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(req.request.body).toEqual(createData);
         req.flush(MOCK_PRODUCT);
     });
@@ -282,6 +283,7 @@ describe('ProductService mutations', () => {
 
         const req = httpMock.expectOne(`${BASE_URL}/p1/duplicate`);
         expect(req.request.method).toBe('POST');
+        expect(req.request.headers.get('Idempotency-Key')).toBeTruthy();
         expect(req.request.body).toBeNull();
         req.flush(MOCK_PRODUCT);
     });

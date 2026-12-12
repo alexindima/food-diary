@@ -32,10 +32,11 @@ correctly on every control-flow path.
 - For each new command choose one owner. `IStagedCommand` leaves tracked changes
   for its caller to save. `IRequiresTransaction` needs a caller transaction
   already in progress. `IIndependentlyCommittedRequest` performs its own commits
-  and can leave partial progress. These three markers describe existing
-  execution, without enabling pipeline saving. For example, Users stages
-  pending goals, joins a live trial grant and commits cleanup per account.
-  Remove classified commands from the legacy list in WriteBoundaryTests.
+  and can leave partial progress. `IExternalEffectRequest` calls a provider and
+  requires checking the provider outcome before replay. These markers describe
+  behavior without enabling pipeline saving. Every handled command must have
+  exactly one policy, including commands declared in module contracts.
+  `WriteBoundaryTests` checks all command handlers without a legacy exemption.
 - `ITransactionalCommand` saves tracked changes after a successful handler. It
   does not wrap arbitrary SQL executed inside the handler in that save transaction.
 - `IAtomicCommand` includes handler execution and saving in one transaction. Meals
@@ -63,17 +64,66 @@ matching retry replays that result, while a changed payload conflicts. Without a
 key the handler still runs atomically and each request represents a new action.
 See [ADR 0052](../adr/0052-backend-transaction-and-delivery-reliability.md).
 
-Exercise creation and meal creation/repeat use this protocol. The remaining
-legacy HTTP actions in HttpWritePolicyTests lack this common wiring. Individual
-owners may have other guarantees. Review their semantics before migrating.
-Keep external transports out of retried handlers. Use the outbox for durable
-delivery, with provider deduplication where supported.
+Use `IReplayableCommand` for a staged handler that needs the atomic executor
+only when a key is supplied. Use `ISerializableReplayableCommand` when the
+keyed path must preserve serializable isolation. Keep the original unkeyed
+behavior in both cases. A nested call cannot claim a new receipt. Keep
+external transports out of replayable handlers. A direct dependency on a
+transaction-only port always requires an unconditional transaction.
 
-Link PostgreSQL failure tests to requests with `[WriteGuarantee("CommandName")]`.
+The SPA and admin share `replayableCreate` for receipt-backed operations. Build
+one payload per action, including timestamps. The helper makes at most one
+automatic retry for a lost lease or an uncertain network or gateway response.
+Reusing the returned observable keeps the original key. A new invocation normally
+creates a new action. Keep the original key and payload for any explicit retry.
+A business conflict is terminal. Natural-key actions in `HttpWritePolicyTests`
+have separate unique indexes or domain receipts. They can return a conflict
+on a repeated POST. The tests compare the reviewed key columns and filters
+with the actual EF model.
+
+Link PostgreSQL failure tests to requests with a fully qualified command name
+in `[WriteGuarantee("FoodDiary.Modules.Example.Application.Commands.Create.CreateCommand")]`.
 The guard checks these links for immediate-write handlers and receipt commands.
 `trace_backend_flow` exposes commit ownership, conditional replay and test links.
 Unknown markers, stale graphs and ambiguous declarations require source review.
 An evidence link identifies a test and does not assert that it passed.
+
+## Background delivery and recovery
+
+- Invitation creation locks the client in the same database transaction as the
+  pending check, invitation, email and notification. Different keys or devices
+  still compete for a single pending invitation.
+- Fasting stores a processing watermark on the occurrence. Cleanup of the
+  notification feed cannot reset progress. The migration initializes active
+  sessions at migration time to avoid replaying historical reminders.
+- Billing inbox processing rechecks persisted state after serialization.
+  The tenth failure leaves the event failed with no scheduled attempt.
+  Redelivery of the same provider event cannot reactivate it.
+- Cancellation email and Telegram each have a separate ten-attempt budget.
+  Retry delays start at two minutes and cap at one hour. Telegram records
+  dispatch before the external call. A definite rejection can be retried.
+  Missing confirmation remains pending review, including a crash after
+  recording dispatch and before making the call.
+- Inspect the [worker signals and queue metrics](../../infra/observability/README.md)
+  when a job is disabled, partly successful or overdue. Success of the scheduler
+  alone does not establish delivery.
+
+For a terminal event, identify the row by its internal ID and confirm the
+provider outcome and the local payment, access, notification or outbox state.
+Repair the underlying failure first. For an unconfirmed Telegram dispatch,
+a missing local acknowledgement is insufficient evidence to resend. If delivery
+is confirmed, record handling and clear the dispatch marker together. If the
+outcome cannot be established, leave the marker and escalate for manual review.
+
+Only after an authorized decision to requeue, isolate the affected consumer,
+lock and reread that one row in a transaction. Recheck the expected status,
+attempt count and absence of completion. Record the decision and previous
+values in the incident log without payloads. For a failed webhook reset its
+attempt count and set its next attempt to the current UTC instant. Retain the
+original event ID. For a cancellation reset only the selected channel's count
+and next attempt. Clear a Telegram dispatch marker for retry only with evidence
+that delivery did not occur. Verify exactly one affected row before commit.
+Resume the consumer and verify the outcome, error counters and queue age.
 
 ## Executable evidence
 

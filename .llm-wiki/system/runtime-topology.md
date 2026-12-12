@@ -32,6 +32,13 @@ infrastructure remain authoritative.
 
 ## Billing webhook replay path
 
+After a serialization wait, processing reads the persisted event again.
+A failed event at ten attempts has no next attempt. Check the
+[reconciliation procedure](../../docs/architecture/ai-development-reliability.md#background-delivery-and-recovery)
+and [queue monitoring](../../infra/observability/README.md) before retrying.
+Telegram cancellation confirmations with an outstanding dispatch require
+review even if the scheduler itself is healthy.
+
 For billing replay or idempotency work, trace the complete path instead of
 stopping at the HTTP handler:
 

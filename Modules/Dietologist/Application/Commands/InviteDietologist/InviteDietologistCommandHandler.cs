@@ -16,7 +16,7 @@ using FoodDiary.Modules.Users.Contracts.Models;
 namespace FoodDiary.Modules.Dietologist.Application.Commands.InviteDietologist;
 
 public sealed class InviteDietologistCommandHandler(
-    IDietologistInvitationWriteRepository invitationRepository,
+    IDietologistInvitationCreationRepository invitationRepository,
     IDietologistUserContextService dietologistUserContextService,
     IPasswordHasher passwordHasher,
     IDietologistEmailSender emailSender,
@@ -47,6 +47,7 @@ public sealed class InviteDietologistCommandHandler(
             return Result.Failure(DietologistErrors.CannotInviteSelf);
         }
 
+        await invitationRepository.LockClientAsync(userId, cancellationToken);
         DietologistInvitation? activeInvitation = await invitationRepository.GetActiveByClientAsync(userId, cancellationToken: cancellationToken);
         if (activeInvitation is not null) {
             return Result.Failure(DietologistErrors.AlreadyHasDietologist);

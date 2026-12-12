@@ -11,7 +11,7 @@ public sealed class WeeklyGoalReminderJob(
     IOptions<WeeklyGoalReminderOptions> options,
     JobExecutionObserver observer,
     ILogger<WeeklyGoalReminderJob> logger) {
-    private const string JobName = "weekly_goals.reminders";
+    internal const string JobName = "weekly_goals.reminders";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]
@@ -19,7 +19,7 @@ public sealed class WeeklyGoalReminderJob(
         Stopwatch stopwatch = observer.Start(JobName);
         try {
             if (!options.Value.Enabled) {
-                observer.RecordSuccess(JobName, processed: 0);
+                JobExecutionObserver.RecordDisabled(JobName);
                 return;
             }
 

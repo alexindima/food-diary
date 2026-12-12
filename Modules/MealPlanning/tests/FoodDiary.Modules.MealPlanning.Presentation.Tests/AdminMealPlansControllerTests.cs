@@ -80,7 +80,8 @@ public sealed class AdminMealPlansControllerTests {
         ISender sender = CreatePlanSender(plan, cancellation.Token);
         AdminMealPlansController controller = CreateController(sender, cancellation.Token);
 
-        IActionResult action = update ? await controller.Update(plan.Id, request) : await controller.Create(request);
+        var actor = Guid.NewGuid();
+        IActionResult action = update ? await controller.Update(plan.Id, request) : await controller.Create(actor, request);
         ObjectResult result = update ? Assert.IsType<OkObjectResult>(action) : Assert.IsType<CreatedResult>(action);
 
         Assert.Equal(update ? StatusCodes.Status200OK : StatusCodes.Status201Created, result.StatusCode);
@@ -91,6 +92,7 @@ public sealed class AdminMealPlansControllerTests {
         CatalogMealInput savedMeal = Assert.Single(day.Meals);
         Assert.Multiple(
             () => Assert.Equal(update ? plan.Id : (Guid?)null, command.Id),
+            () => Assert.Equal(update ? (Guid?)null : actor, command.UserId),
             () => Assert.Equal("Weekly", command.Name),
             () => Assert.Equal("Description", command.Description),
             () => Assert.Equal("Balanced", command.DietType),

@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import { replayableCreate } from 'fd-api/replayable-create';
 import { catchError, map, type Observable } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
@@ -37,7 +38,9 @@ export class MealPlanService {
     }
 
     public adopt(id: MealPlanId): Observable<MealPlan> {
-        return this.sdk.client.postMealPlansByIdAdopt({ version: this.sdk.version, id }).pipe(
+        return replayableCreate(idempotencyKey =>
+            this.sdk.client.postMealPlansByIdAdopt({ version: this.sdk.version, id, idempotencyKey }),
+        ).pipe(
             map(mealPlanFromSdk),
             catchError((error: unknown) => rethrowApiError('Adopt meal plan error', error)),
         );
@@ -50,7 +53,9 @@ export class MealPlanService {
     }
 
     public generateShoppingList(id: MealPlanId): Observable<ShoppingList> {
-        return this.sdk.client.postMealPlansByIdShoppingList({ version: this.sdk.version, id }).pipe(
+        return replayableCreate(idempotencyKey =>
+            this.sdk.client.postMealPlansByIdShoppingList({ version: this.sdk.version, id, idempotencyKey }),
+        ).pipe(
             map(shoppingListFromSdk),
             catchError((error: unknown) => rethrowApiError('Generate shopping list error', error)),
         );

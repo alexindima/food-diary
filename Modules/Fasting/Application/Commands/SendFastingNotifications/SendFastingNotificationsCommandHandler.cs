@@ -11,7 +11,7 @@ using FoodDiary.Modules.Fasting.Application.Services;
 
 namespace FoodDiary.Modules.Fasting.Application.Commands.SendFastingNotifications;
 
-public sealed class SendFastingNotificationsCommandHandler(IFastingOccurrenceReadRepository fastingOccurrenceRepository,
+public sealed class SendFastingNotificationsCommandHandler(IFastingOccurrenceWriteRepository fastingOccurrenceRepository,
     IFastingCheckInReadRepository fastingCheckInRepository,
     INotificationDeduplicationService notificationDeduplicationService,
     INotificationWriter notificationWriter,
@@ -23,7 +23,10 @@ public sealed class SendFastingNotificationsCommandHandler(IFastingOccurrenceRea
     public async Task<int> Handle(SendFastingNotificationsCommand request, CancellationToken cancellationToken) {
         DateTime now = dateTimeProvider.GetUtcNow().UtcDateTime;
         IReadOnlyList<FastingActiveOccurrenceModel> activeOccurrences = await fastingOccurrenceRepository.GetActiveAsync(cancellationToken);
-        FastingOccurrenceId[] activeOccurrenceIds = [.. activeOccurrences.Select(static x => x.Occurrence.Id)];
+        FastingOccurrenceId[] activeOccurrenceIds = [.. activeOccurrences
+            .Where(active => active.Occurrence.CheckInAtUtc is null && active.ReminderDelays.DueHours.Any(
+                hour => FastingNotificationWindow.IsDue(active.Occurrence, hour, now)))
+            .Select(static active => active.Occurrence.Id)];
         IReadOnlyList<FastingCheckIn> checkIns = activeOccurrenceIds.Length == 0
             ? []
             : await fastingCheckInRepository.GetByOccurrenceIdsAsync(activeOccurrenceIds, cancellationToken);
@@ -31,8 +34,10 @@ public sealed class SendFastingNotificationsCommandHandler(IFastingOccurrenceRea
             FastingCheckInLookup.Create(checkIns);
         var usersToPush = new HashSet<UserId>();
         int createdCount = 0;
+        bool hasProgress = false;
 
         foreach (FastingActiveOccurrenceModel active in activeOccurrences) {
+            cancellationToken.ThrowIfCancellationRequested();
             FastingOccurrence occurrence = active.Occurrence;
             FastingPlan? plan = occurrence.Plan;
             if (plan is null || plan.Status != FastingPlanStatus.Active) {
@@ -40,7 +45,12 @@ public sealed class SendFastingNotificationsCommandHandler(IFastingOccurrenceRea
             }
 
             checkInLookup.TryGetValue(occurrence.Id, out IReadOnlyList<FastingCheckIn>? occurrenceCheckIns);
-            foreach (FastingNotificationCandidate notification in FastingNotificationCandidatePlanner.GetDueNotifications(occurrence, plan, occurrenceCheckIns, now, active.ReminderDelays)) {
+            IReadOnlyList<FastingNotificationCandidate> candidates = FastingNotificationCandidatePlanner.GetDueNotifications(
+                occurrence, plan, occurrenceCheckIns, now, active.ReminderDelays);
+            if (candidates.Count == 0) {
+                continue;
+            }
+            foreach (FastingNotificationCandidate notification in candidates) {
                 bool created = await TryCreateAsync(
                     notification,
                     cancellationToken);
@@ -50,9 +60,13 @@ public sealed class SendFastingNotificationsCommandHandler(IFastingOccurrenceRea
                     createdCount++;
                 }
             }
+            // Advance even when an older version already created the feed item.
+            // Progress, notification and Web Push outbox share the same commit.
+            fastingOccurrenceRepository.StageNotificationProgress(occurrence, now);
+            hasProgress = true;
         }
 
-        if (createdCount > 0) {
+        if (hasProgress) {
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 

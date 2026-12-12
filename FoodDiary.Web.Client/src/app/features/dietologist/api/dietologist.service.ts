@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import { replayableCreate } from 'fd-api/replayable-create';
 import { map, type Observable } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
@@ -139,13 +140,14 @@ export class DietologistService {
     }
 
     public createRecommendation(clientUserId: UserId, request: CreateRecommendationRequest): Observable<DietologistRecommendation> {
-        return this.sdk.client
-            .postDietologistClientsByClientUserIdRecommendations({
+        return replayableCreate(idempotencyKey =>
+            this.sdk.client.postDietologistClientsByClientUserIdRecommendations({
                 version: this.sdk.version,
                 clientUserId,
+                idempotencyKey,
                 createRecommendationHttpRequest: request,
-            })
-            .pipe(map(recommendationFromSdk));
+            }),
+        ).pipe(map(recommendationFromSdk));
     }
 
     public getTasksForClient(clientUserId: UserId): Observable<ClientTask[]> {
@@ -157,9 +159,14 @@ export class DietologistService {
     }
 
     public createTask(clientUserId: UserId, request: CreateClientTaskRequest): Observable<ClientTask> {
-        return this.sdk.client
-            .postDietologistClientsByClientUserIdTasks({ version: this.sdk.version, clientUserId, createClientTaskHttpRequest: request })
-            .pipe(map(clientTaskFromSdk));
+        return replayableCreate(idempotencyKey =>
+            this.sdk.client.postDietologistClientsByClientUserIdTasks({
+                version: this.sdk.version,
+                clientUserId,
+                idempotencyKey,
+                createClientTaskHttpRequest: request,
+            }),
+        ).pipe(map(clientTaskFromSdk));
     }
 
     public cancelTask(taskId: ClientTaskId): Observable<ClientTask> {
@@ -175,9 +182,13 @@ export class DietologistService {
     }
 
     public createRecommendationTemplate(request: RecommendationTemplateRequest): Observable<RecommendationTemplate> {
-        return this.sdk.client
-            .postDietologistRecommendationTemplates({ version: this.sdk.version, recommendationTemplateHttpRequest: request })
-            .pipe(map(recommendationTemplateFromSdk));
+        return replayableCreate(idempotencyKey =>
+            this.sdk.client.postDietologistRecommendationTemplates({
+                version: this.sdk.version,
+                idempotencyKey,
+                recommendationTemplateHttpRequest: request,
+            }),
+        ).pipe(map(recommendationTemplateFromSdk));
     }
 
     public updateRecommendationTemplate(

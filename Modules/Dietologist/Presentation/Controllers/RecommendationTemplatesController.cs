@@ -37,7 +37,9 @@ public sealed class RecommendationTemplatesController(ISender mediator) : Author
     public Task<IActionResult> Create(
         [FromCurrentUser] Guid userId,
         [FromBody] RecommendationTemplateHttpRequest request) =>
-        HandleCreated(request.ToCreateTemplateCommand(userId), static value => value.ToHttpResponse());
+        HandleCreated(
+            request.ToCreateTemplateCommand(userId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
+            static value => value.ToHttpResponse());
 
     [HttpPut("{templateId:guid}")]
     [ProducesResponseType<RecommendationTemplateHttpResponse>(StatusCodes.Status200OK)]

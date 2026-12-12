@@ -34,7 +34,9 @@ public sealed class HydrationEntriesController(ISender mediator, TimeProvider ti
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Create([FromCurrentUser] Guid userId, [FromBody] CreateHydrationEntryHttpRequest request) =>
-        HandleCreated(request.ToCommand(userId), static value => value.ToHttpResponse());
+        HandleCreated(
+            request.ToCommand(userId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
+            static value => value.ToHttpResponse());
 
     [HttpPut("{id:guid}")]
     [ProducesResponseType<HydrationEntryHttpResponse>(StatusCodes.Status200OK)]

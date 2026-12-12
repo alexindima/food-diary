@@ -11,7 +11,7 @@ public sealed class FastingTelemetryCleanupJob(
     IOptions<FastingTelemetryCleanupOptions> options,
     JobExecutionObserver observer,
     ILogger<FastingTelemetryCleanupJob> logger) {
-    private const string JobName = "fasting.telemetry_cleanup";
+    internal const string JobName = "fasting.telemetry_cleanup";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]
@@ -24,7 +24,7 @@ public sealed class FastingTelemetryCleanupJob(
             cancellationToken.ThrowIfCancellationRequested();
 
             if (!settings.Enabled) {
-                observer.RecordSuccess(JobName, deleted: totalDeletedCount);
+                JobExecutionObserver.RecordDisabled(JobName);
                 return;
             }
 

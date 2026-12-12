@@ -62,6 +62,7 @@ public sealed class DependencyInjectionTests {
         using IServiceScope scope = provider.CreateScope();
 
         Assert.Multiple(
+            () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<JobManagerHealth>()),
             () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<ImageCleanupJob>()),
             () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<BillingRenewalJob>()),
             () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<FastingNotificationJob>()),
@@ -75,6 +76,14 @@ public sealed class DependencyInjectionTests {
             () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<UserSessionCleanupJob>()),
             () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<MarketingAttributionCleanupJob>()),
             () => Assert.NotNull(scope.ServiceProvider.GetRequiredService<FastingTelemetryCleanupJob>()));
+    }
+
+    [Fact]
+    public void EnabledRenewal_RejectsUnsupportedRecurringProvider() {
+        IConfiguration configuration = CreateConfiguration();
+        configuration["BillingRenewal:Provider"] = "Unsupported";
+        using ServiceProvider provider = CreateProductionServices(configuration).BuildServiceProvider();
+        Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptions<BillingRenewalOptions>>().Value);
     }
 
     [Fact]

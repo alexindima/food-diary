@@ -17,7 +17,9 @@ public sealed partial class SqliteWikiContextSearchTests {
         CreateWriteFixture("IIdempotentAtomicCommand");
         ExecuteBatchFixtureSql("""
             INSERT INTO typed_edges VALUES (1,'type-inheritance','ICommand<Result<int>>',6);
-            INSERT INTO typed_edges VALUES (3,'write-guarantee','UpdateStockCommand',13);
+            INSERT INTO typed_edges VALUES (1,'declared-namespace','Example.Stock',3);
+            INSERT INTO typed_edges VALUES (3,'write-guarantee','Example.Stock.UpdateStockCommand',13);
+            INSERT INTO typed_edges VALUES (3,'write-guarantee','Example.Other.UpdateStockCommand',14);
             INSERT INTO typed_edges VALUES (3,'write-guarantee','UpdateStockCommand',37);
             INSERT INTO typed_edges VALUES (3,'write-guarantee','OtherCommand',42);
             INSERT INTO file_tokens VALUES (3,'UpdateStockCommand');
@@ -52,6 +54,9 @@ public sealed partial class SqliteWikiContextSearchTests {
     [Theory]
     [InlineData("ICommand<Result<int>>", "outer-command-pipeline", "no-pipeline-receipt", null)]
     [InlineData("ITransactionalCommand", "outer-command-pipeline", "no-pipeline-receipt", null)]
+    [InlineData("IReplayableCommand", "atomic-executor-when-keyed", "durable-receipt-when-operation-present", null)]
+    [InlineData("ISerializableReplayableCommand", "serializable-executor-when-keyed", "durable-receipt-when-operation-present", null)]
+    [InlineData("IExternalEffectRequest", "external-effect", "unknown", "verify-provider-outcome")]
     [InlineData("IAtomicCommand", "atomic-command-executor", "no-pipeline-receipt", null)]
     [InlineData("IStagedCommand", "caller-save", "caller-defined", null)]
     [InlineData("IRequiresTransaction", "caller-transaction", "caller-defined", null)]
@@ -90,6 +95,23 @@ public sealed partial class SqliteWikiContextSearchTests {
             () => Assert.Equal(WritePath, policy.Path),
             () => Assert.True(policy.TestsTruncated),
             () => Assert.Equal(8, policy.Tests.Count));
+    }
+
+    [Fact]
+    public async Task WriteGuarantees_UsesQualifiedEvidenceOnlyForAnExactRequestWithASharedName() {
+        CreateWriteFixture("IStagedCommand");
+        ExecuteBatchFixtureSql("""
+            INSERT INTO files VALUES (6,'Modules/Other/Contracts/UpdateStockCommand.cs');
+            INSERT INTO symbols VALUES (6,'UpdateStockCommand','record',8);
+            INSERT INTO typed_edges VALUES (1,'declared-namespace','Inventory.Commands',3),
+                (6,'declared-namespace','Other.Commands',2),(6,'type-inheritance','ICommand',8),
+                (3,'write-guarantee','Other.Commands.UpdateStockCommand',21),
+                (3,'write-guarantee','Inventory.Commands.UpdateStockCommand',29),
+                (3,'write-guarantee','UpdateStockCommand',39);
+            """);
+        BackendWriteGuarantees policy = await ReadWritePolicyAsync(WriteTrace());
+        Assert.Equal("caller-save", policy.CommitOwner);
+        Assert.Equal(29, Assert.Single(policy.Tests).Line);
     }
 
     [Fact]

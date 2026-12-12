@@ -9,6 +9,14 @@ public sealed class JobExecutionStateTracker : IJobExecutionStateTracker, IDispo
 
     public JobExecutionStateTracker() {
         _meter.CreateObservableGauge(
+            "fooddiary.job.last_success_timestamp",
+            () => ObserveTimestamp(success: true),
+            unit: "s");
+        _meter.CreateObservableGauge(
+            "fooddiary.job.last_failure_timestamp",
+            () => ObserveTimestamp(success: false),
+            unit: "s");
+        _meter.CreateObservableGauge(
             "fooddiary.job.last_success_age",
             ObserveLastSuccessAge,
             unit: "s");
@@ -55,6 +63,17 @@ public sealed class JobExecutionStateTracker : IJobExecutionStateTracker, IDispo
 
     public void Dispose() {
         _meter.Dispose();
+    }
+
+    private IEnumerable<Measurement<long>> ObserveTimestamp(bool success) {
+        foreach (KeyValuePair<string, JobExecutionStateSnapshot> entry in _snapshots) {
+            DateTime? timestamp = success ? entry.Value.LastSucceededAtUtc : entry.Value.LastFailedAtUtc;
+            if (timestamp.HasValue) {
+                yield return new Measurement<long>(
+                    new DateTimeOffset(timestamp.Value, TimeSpan.Zero).ToUnixTimeSeconds(),
+                    new KeyValuePair<string, object?>("fooddiary.job.name", entry.Key));
+            }
+        }
     }
 
     private IEnumerable<Measurement<long>> ObserveLastSuccessAge() {

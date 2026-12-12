@@ -167,6 +167,22 @@
       "reviewedAtUtc": "2026-12-08T15:52:07.1777065Z"
     },
     {
+      "pageId": "system.architecture-health-index",
+      "pagePath": ".llm-wiki/system/architecture-health-index.md",
+      "pageSha256": "dda98eda2eb309e3b3fbd9a27a16c2c57c52cb119caa496350661615eb24a2d8",
+      "sources": [
+        {
+          "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
+          "sha256": "39582d4c71e4a488fce6a63a78c183e5533412108cf4fb9e5449914d91116a2e",
+          "reviewReason": "Reviewed command-policy contract dependencies, JobManager notification types and integration-test references. The dependency direction, architecture index schema and drift review process remain unchanged."
+        }
+      ],
+      "reason": "Reviewed command-policy contract dependencies, JobManager notification types and integration-test references. The dependency direction, architecture index schema and drift review process remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "87f68eb3544c2a3d7badb2a4903383ec42a3fb4f",
+      "reviewedAtUtc": "2026-12-12T01:58:28.1797483Z"
+    },
+    {
       "pageId": "system.backend-contract-index",
       "pagePath": ".llm-wiki/system/backend-contract-index.md",
       "pageSha256": "f4cf626781ca14081f02f38da7cce0a24d4190cc778ec6e0f543f3d5610dd365",
@@ -463,11 +479,6 @@
       "pageSha256": "20d3e15e2bb4fde9b589aafd6671e66c2285642e4cc94f00ffa9e46457598140",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "dc27eb84ccb18c50d0bb597740d36a544f181745f10f4e616465ff707f83f796",
-          "reviewReason": "Checked the cumulative index change from the Admin accounts update. AdminUsersFiltersDialogComponent is opened by type in admin-users.ts even though its selector is unreferenced. The optional statusLabel input and the additional review candidate do not change dependency rules or removal criteria."
-        },
-        {
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
           "sha256": "4b953d81c7099333bc0fd1ada8692cfebd8a631857e690fabbaf10d43540fa8e",
           "reviewReason": "Reviewed conservative removal diagnostics: retained JSON projection inputs are never marked removable solely by a limited text scan. This agrees with the existing dynamic-consumer and behavior-proof guidance; dependency drift enforcement and SQLite query contracts are unchanged."
@@ -484,14 +495,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "eb9f53d165d95a32827a83c574b60aeeb69981e1809ac7df907276c8046e15d9",
-          "reviewReason": "Reviewed the regenerated graph and exact project matrix. The MCP presentation uses owner contracts for meals, hydration and privacy. The combined OAuth, Admin MCP and diary correction integration suite passed 37 tests."
+          "sha256": "39582d4c71e4a488fce6a63a78c183e5533412108cf4fb9e5449914d91116a2e",
+          "reviewReason": "Reviewed command-policy contract dependencies, JobManager notification types and integration-test references. The dependency direction, architecture index schema and drift review process remain unchanged."
         }
       ],
-      "reason": "Checked the cumulative index change from the Admin accounts update. AdminUsersFiltersDialogComponent is opened by type in admin-users.ts even though its selector is unreferenced. The optional statusLabel input and the additional review candidate do not change dependency rules or removal criteria.",
+      "reason": "Reviewed command-policy contract dependencies, JobManager notification types and integration-test references. The dependency direction, architecture index schema and drift review process remain unchanged.",
       "baseRef": "HEAD",
       "gitHead": "87f68eb3544c2a3d7badb2a4903383ec42a3fb4f",
-      "reviewedAtUtc": "2026-12-12T02:01:28.1487070Z"
+      "reviewedAtUtc": "2026-12-12T01:58:27.769933Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1192,18 +1203,28 @@
     {
       "pageId": "workflow-index-pipeline",
       "pagePath": ".llm-wiki/workflows/index-pipeline.md",
-      "pageSha256": "26c73ac69d8c473f913d2564814672441fa800073e40e20fcc7145b4d8263c18",
+      "pageSha256": "0d5e8974d886f5567ffb5c2b4d5cb5e4bc22e8bf78af6d9ce654c848fcbeaf05",
       "sources": [
         {
-          "path": ".github/workflows/ci-tests.yml",
-          "sha256": "1c4b9bbf2d887a97fc61e289a8c6a43dfe231efd87c65450cbea3d1869441f59",
-          "reviewReason": "Reviewed the CI diff and index-pipeline workflow: added deployment Python tests do not alter Wiki index generation, focused/full shard selection, receipts or pre-push isolation. Existing7-stage Wiki verification passed without generated drift."
+          "path": ".llm-wiki/tools/Build-LlmWikiRuntimeTopology.ps1",
+          "sha256": "2a91bfffa83b6f74d193f21e73656d95bb8925b7fd06b8aa0fbb54028b5bc381",
+          "reviewReason": "The topology extractor now expands monitored Hangfire registrations to their existing job IDs. The workflow, provider behavior and scope of inferred security evidence are unchanged. The tool test compares the index with every declared ID."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiFullAuditShards.ps1",
+          "sha256": "5b7b945d05f79a9c4c850b6a21e79fdbd0bdcbe585bad2c90ff69952c675a279",
+          "reviewReason": "The only new Core assertion checks exact inclusion of all registered JobManager IDs. Diff review preserves all 338 prior assertions. The updated inventory verifies 721 assertions across the same isolated shards and unchanged CI gating."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiTools.ps1",
+          "sha256": "3118c3465be89c76154231679b69c5b00ee944408b7c523c426593a37a8310d2",
+          "reviewReason": "The topology extractor now expands monitored Hangfire registrations to their existing job IDs. The workflow, provider behavior and scope of inferred security evidence are unchanged. The tool test compares the index with every declared ID."
         }
       ],
-      "reason": "Reviewed the CI diff and index-pipeline workflow: added deployment Python tests do not alter Wiki index generation, focused/full shard selection, receipts or pre-push isolation. Existing7-stage Wiki verification passed without generated drift.",
-      "baseRef": "origin/master",
-      "gitHead": "e3feac0227bbc86d3e6484322ba5914ae7e12213",
-      "reviewedAtUtc": "2026-12-09T22:42:40.9018313Z"
+      "reason": "The only new Core assertion checks exact inclusion of all registered JobManager IDs. Diff review preserves all 338 prior assertions. The updated inventory verifies 721 assertions across the same isolated shards and unchanged CI gating.",
+      "baseRef": "HEAD",
+      "gitHead": "4708211969be082d8b07f8f9c481f38383dc8a58",
+      "reviewedAtUtc": "2026-12-12T02:20:37.6737906Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1619,8 +1640,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "cd66f16d979acc812d50d7fe5f8be07019cce56e43db2e67d606048d3acb2100",
-          "reviewReason": "The updated recall terms and atomic publication preserve the sensitive data and topology categories used for the independent review."
+          "sha256": "0ec607707d10c954f4f9caef60e2463ade779a18bad3bd2ff488971680c7bf5d",
+          "reviewReason": "A provider callback or notification over HTTP now includes webhook in search. No service or provider is selected by name. Security evidence still needs confirmation in the owning code and tests."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1629,8 +1650,8 @@
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiRuntimeTopology.ps1",
-          "sha256": "85b9959fff91a771713fee433bf7befb9064770d99ca253cee29d79dcdd6252e",
-          "reviewReason": "The updated recall terms and atomic publication preserve the sensitive data and topology categories used for the independent review."
+          "sha256": "2a91bfffa83b6f74d193f21e73656d95bb8925b7fd06b8aa0fbb54028b5bc381",
+          "reviewReason": "The topology extractor now expands monitored Hangfire registrations to their existing job IDs. The workflow, provider behavior and scope of inferred security evidence are unchanged. The tool test compares the index with every declared ID."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiSensitiveDataIndex.ps1",
@@ -1638,10 +1659,10 @@
           "reviewReason": "The updated recall terms and atomic publication preserve the sensitive data and topology categories used for the independent review."
         }
       ],
-      "reason": "The updated recall terms and atomic publication preserve the sensitive data and topology categories used for the independent review.",
+      "reason": "A provider callback or notification over HTTP now includes webhook in search. No service or provider is selected by name. Security evidence still needs confirmation in the owning code and tests.",
       "baseRef": "HEAD",
-      "gitHead": "81dc3b2304e329c7a8c941a80d90b3cc2fecc1d7",
-      "reviewedAtUtc": "2026-12-12T00:32:43.7113099Z"
+      "gitHead": "4708211969be082d8b07f8f9c481f38383dc8a58",
+      "reviewedAtUtc": "2026-12-12T02:12:15.0714557Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",

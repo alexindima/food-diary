@@ -41,7 +41,7 @@ DATABASES = {
 BACKUPS = ("fooddiary", "mailrelay", "mailinbox")
 JOB_INTERVALS = {
     "fasting.notifications": 60, "achievements.evaluation_outbox": 60,
-    "billing.cancellation-email": 60, "billing.webhook-inbox": 60,
+    "billing.cancellation-email": 60, "billing.cancellation-telegram": 60, "billing.webhook-inbox": 60,
     "email.outbox": 60, "images.object_deletion_outbox": 60,
     "notifications.web_push_outbox": 60, "atomic-command-receipts.cleanup": 900,
     "weekly_goals.reminders": 900, "billing.renewal": 3600,
@@ -49,8 +49,35 @@ JOB_INTERVALS = {
     "dietologist.client_task_reminders": 3600, "notifications.cleanup": 86400,
     "users.cleanup": 86400, "users.login_events_cleanup": 86400,
     "users.sessions_cleanup": 86400, "marketing.attribution_cleanup": 86400,
-    "fasting.telemetry_cleanup": 86400,
+    "fasting.telemetry_cleanup": 86400, "admin.mcp_drafts_cleanup": 86400,
 }
+# Only these fixed dimensions may appear outside PostgreSQL. Exhaustion is
+# terminal even on old rows that still have a (now meaningless) next attempt.
+BILLING_QUEUES = ("webhook", "cancellation_email", "cancellation_telegram")
+BILLING_SQL = """
+BEGIN READ ONLY;
+SET LOCAL statement_timeout = '3000ms';
+WITH pending AS (
+    SELECT 'webhook' AS queue, "AttemptCount" AS attempts,
+           coalesce("NextAttemptAtUtc", "ReceivedAtUtc") AS due, NULL::timestamptz AS dispatch
+    FROM "BillingWebhookEvents" WHERE "Status" IN ('received', 'failed')
+    UNION ALL
+    SELECT 'cancellation_email', "ConfirmationEmailAttemptCount",
+           coalesce("ConfirmationEmailNextAttemptAtUtc", "RequestedAtUtc"), NULL
+    FROM "BillingCancellations" WHERE "ConfirmationEmailHandledAtUtc" IS NULL
+    UNION ALL
+    SELECT 'cancellation_telegram', "ConfirmationTelegramAttemptCount",
+           coalesce("ConfirmationTelegramNextAttemptAtUtc", "RequestedAtUtc"), "ConfirmationTelegramDispatchStartedAtUtc"
+    FROM "BillingCancellations" WHERE "Provider" = 'TelegramStars' AND "ConfirmationTelegramHandledAtUtc" IS NULL
+), counts AS (
+    SELECT queue, count(*) FILTER (WHERE dispatch IS NULL AND attempts >= 10) AS exhausted,
+           count(*) FILTER (WHERE dispatch IS NULL AND attempts < 10 AND due < now() - interval '5 minutes') AS overdue,
+           count(*) FILTER (WHERE dispatch < now() - interval '15 minutes') AS uncertain
+    FROM pending GROUP BY queue
+)
+SELECT coalesce(json_object_agg(queue, json_build_array(exhausted, overdue, uncertain)), '{}'::json) FROM counts;
+COMMIT;
+"""
 POSTGRES_SQL = """
 BEGIN READ ONLY;
 SET LOCAL statement_timeout = '3000ms';
@@ -288,9 +315,27 @@ def collect_container_file_descriptors(metrics, containers):
             metrics.add("container_process_" + key, value, service=service, slot=slot)
 
 
+def query_postgres(container, sql):
+    command = 'exec psql --no-password --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -v ON_ERROR_STOP=1 -XqAt -c "$1"'
+    return json.loads(run(["docker", "exec", container, "sh", "-c", command, "probe", sql]))
+
+
+def collect_billing_queues(metrics):
+    values = query_postgres(DATABASES["main"], BILLING_SQL)
+    if not isinstance(values, dict) or set(values) - set(BILLING_QUEUES):
+        raise ValueError("Unexpected Billing queue")
+    for queue in BILLING_QUEUES:
+        counts = values.get(queue, [0, 0, 0])
+        if not isinstance(counts, list) or len(counts) != 3 or any(type(v) is not int or v < 0 for v in counts):
+            raise ValueError("Invalid Billing queue counts")
+        metrics.add("billing_queue_exhausted", counts[0], queue=queue)
+        metrics.add("billing_queue_overdue", counts[1], queue=queue)
+        if queue == "cancellation_telegram":
+            metrics.add("billing_telegram_dispatch_uncertain", counts[2])
+
+
 def collect_postgres(metrics, alias, container):
-    command = 'exec psql --no-password --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -XqAt -c "$1"'
-    values = json.loads(run(["docker", "exec", container, "sh", "-c", command, "probe", POSTGRES_SQL]))
+    values = query_postgres(container, POSTGRES_SQL)
     for key, value in values.items():
         metrics.add("postgres_" + key, value, "counter" if key.endswith("_total") else "gauge", database=alias)
 
@@ -377,6 +422,8 @@ def collect(root):
     metrics = Metrics()
     probes = [("redis", collect_redis), ("rabbitmq", collect_rabbitmq), ("public", collect_public)]
     probes += [("postgres_" + a, lambda m, a=a, c=c: collect_postgres(m, a, c)) for a, c in DATABASES.items()]
+    if "main" in DATABASES:
+        probes.append(("billing_queues", collect_billing_queues))
     probes += [("backup_" + b, lambda m, b=b: collect_backup(m, root, b)) for b in BACKUPS]
     def perform(item):
         component, probe = item

@@ -10,7 +10,7 @@ public sealed class NotificationWebPushOutboxJob(
     IOptions<NotificationWebPushOutboxOptions> options,
     JobExecutionObserver observer,
     ILogger<NotificationWebPushOutboxJob> logger) {
-    private const string JobName = "notifications.web_push_outbox";
+    internal const string JobName = "notifications.web_push_outbox";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]
@@ -22,7 +22,7 @@ public sealed class NotificationWebPushOutboxJob(
             cancellationToken.ThrowIfCancellationRequested();
 
             if (!settings.Enabled) {
-                observer.RecordSuccess(JobName, processed: 0);
+                JobExecutionObserver.RecordDisabled(JobName);
                 return;
             }
 

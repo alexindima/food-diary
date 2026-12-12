@@ -14,64 +14,6 @@ namespace FoodDiary.ArchitectureTests;
 
 [ExcludeFromCodeCoverage]
 public sealed class WriteBoundaryTests {
-    // These requests predate explicit ownership. Remove entries when their actual commit policy is classified.
-    private static readonly string[] Unclassified = [
-        "BootstrapInitialAdminCommand",
-        "CancelSubscriptionCommand",
-        "CleanupAdminMcpDraftsCommand",
-        "CleanupExpiredNotificationsCommand",
-        "CleanupFastingTelemetryCommand",
-        "CleanupLoginEventsCommand",
-        "CleanupMarketingAttributionCommand",
-        "CleanupOrphanImagesCommand",
-        "CleanupSessionsCommand",
-        "CreateAchievementDefinitionCommand",
-        "CreateCheckoutSessionCommand",
-        "CreateLessonCommand",
-        "CreateUserByAdministratorCommand",
-        "DeleteDailyAdviceGroupCommand",
-        "DeleteFoodRecognitionCommand",
-        "DeleteLessonCommand",
-        "DismissContentReportCommand",
-        "EnsureUserPremiumRoleCommand",
-        "ImportCatalogProductCommand",
-        "ImportCatalogRecipeCommand",
-        "ImportDailyAdvicePairsCommand",
-        "ImportDailyAdvicesCommand",
-        "ImportLessonsCommand",
-        "ProcessBillingWebhookInboxCommand",
-        "ProcessNextFoodRecognitionCommand",
-        "ProcessOwnedImageDeletionsCommand",
-        "ProcessQueuedBillingWebhookCommand",
-        "ProcessTelegramStarsUpdateCommand",
-        "PurgeOwnedFixtureUsersCommand",
-        "QueueSubscriptionCancellationEmailCommand",
-        "ReconcileAchievementsCommand",
-        "RecordPremiumConversionCommand",
-        "RecoverStarsRefundCancellationCommand",
-        "RemoveUserPremiumRoleCommand",
-        "RenewDueSubscriptionsCommand",
-        "ReplayFailedPaddleNotificationsCommand",
-        "ReviewContentReportCommand",
-        "SendAdminMailReplyCommand",
-        "SendBugAcknowledgementsCommand",
-        "SendCancellationConfirmationsCommand",
-        "SendFastingNotificationsCommand",
-        "SendTelegramCancellationConfirmationsCommand",
-        "SendWeeklyGoalRemindersCommand",
-        "SetUserManualPremiumGrantCommand",
-        "SetUserPasswordByAdministratorCommand",
-        "SubmitCancellationFeedbackCommand",
-        "TestAdminAiPromptCommand",
-        "TestAiPromptCommand",
-        "UpdateAchievementDefinitionCommand",
-        "UpdateDailyAdviceGroupCommand",
-        "UpdateLessonCommand",
-        "UpdateUserByAdministratorCommand",
-        "UpsertAiPromptCommand",
-        "UpsertEmailTemplateCommand",
-    ];
-
     private static readonly Lazy<Type[]> Handlers = new(() => [.. ModuleSourceCatalog.ApplicationRoots.Values
         .Select(root => Directory.GetFiles(root, "*.csproj").Single())
         .Select(project => Assembly.Load(XDocument.Load(project).Descendants("AssemblyName").SingleOrDefault()?.Value
@@ -80,21 +22,19 @@ public sealed class WriteBoundaryTests {
         .Where(type => !type.IsAbstract && !type.ContainsGenericParameters && Requests(type).Any())]);
 
     [Fact]
-    public void EveryNewCommand_DeclaresOneCommitOwner() {
+    public void EveryCommand_DeclaresOneCommitOwner() {
         Type[] commands = [.. Handlers.Value.SelectMany(Requests).Distinct()
             .Where(request => request.Name.EndsWith("Command", StringComparison.Ordinal))];
         Assert.NotEmpty(commands);
-        Assert.All(commands, request => Assert.True(OwnerCount(request) <= 1,
-            $"{request.FullName} declares conflicting transaction owners."));
-        string[] missing = [.. commands.Where(request => OwnerCount(request) == 0)
-            .Select(request => request.Name).Order(StringComparer.Ordinal)];
-        Assert.Equal(Unclassified, missing);
+        Assert.All(commands, request => Assert.True(OwnerCount(request) == 1,
+            $"{request.FullName} must declare exactly one commit policy."));
     }
 
     [Fact]
     public void ImmediateWritePorts_RequireTransactionAndRegressionEvidence() {
         Assert.True(RequiresTransaction(typeof(IMealAchievementEvaluationRequest)));
         Assert.True(RequiresTransaction(typeof(IDietologistRoleGrant)));
+        Assert.True(RequiresTransaction(typeof(IUserRoleMembershipService)));
         Assert.DoesNotContain(Handlers.Value, handler =>
             handler.Namespace?.StartsWith("FoodDiary.Modules.Dietologist.", StringComparison.Ordinal) == true
             && handler.GetConstructors().Any(constructor => constructor.GetParameters()
@@ -106,17 +46,17 @@ public sealed class WriteBoundaryTests {
         Assert.All(immediate, request => Assert.True(HasTransaction(request),
             $"{request.FullName} requires IAtomicCommand or an explicit live caller transaction."));
         Type[] receipts = [.. Handlers.Value.SelectMany(Requests).Distinct()
-            .Where(typeof(IIdempotentAtomicCommand).IsAssignableFrom)];
+            .Where(typeof(IReplayableCommand).IsAssignableFrom)];
         Assert.NotEmpty(receipts);
         HashSet<string> evidence = IntegrationEvidence();
-        Assert.All(immediate.Concat(receipts).Distinct(), request => Assert.Contains(request.Name, evidence));
+        Assert.All(immediate.Concat(receipts).Distinct(), request => Assert.Contains(request.FullName!, evidence));
         Assert.All(evidence, name => Assert.Single(Handlers.Value.SelectMany(Requests).Distinct(), request =>
-            string.Equals(name, request.Name, StringComparison.Ordinal)));
+            string.Equals(name, request.FullName, StringComparison.Ordinal)));
     }
 
     [Fact]
     public void RetriableHandlers_DoNotAcquireExternalTransports() {
-        Type[] retriable = [.. Handlers.Value.Where(handler => Requests(handler).Any(HasTransaction))];
+        Type[] retriable = [.. Handlers.Value.Where(handler => Requests(handler).Any(request => HasTransaction(request) || typeof(IReplayableCommand).IsAssignableFrom(request)))];
         Assert.NotEmpty(retriable);
         foreach (Type handler in retriable) {
             foreach (ParameterInfo parameter in handler.GetConstructors().SelectMany(ctor => ctor.GetParameters())) {
@@ -155,14 +95,15 @@ public sealed class WriteBoundaryTests {
         .Where(contract => contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(IRequestHandler<,>))
         .Select(contract => contract.GetGenericArguments()[0]);
 
-    private static bool RequiresTransaction(Type port) => port.IsInterface && port.GetMethods()
+    private static bool RequiresTransaction(Type port) => port.IsInterface && port.GetInterfaces().Append(port)
+        .SelectMany(contract => contract.GetMethods())
         .Any(method => method.IsDefined(typeof(RequiresTransactionAttribute), inherit: false));
 
     private static bool HasTransaction(Type request) =>
         typeof(IAtomicCommand).IsAssignableFrom(request) || typeof(IRequiresTransaction).IsAssignableFrom(request);
 
     private static int OwnerCount(Type request) =>
-        new[] { typeof(ITransactionalCommand), typeof(IStagedCommand), typeof(IRequiresTransaction), typeof(IIndependentlyCommittedRequest) }
+        new[] { typeof(ITransactionalCommand), typeof(IStagedCommand), typeof(IRequiresTransaction), typeof(IIndependentlyCommittedRequest), typeof(IExternalEffectRequest) }
             .Count(marker => marker.IsAssignableFrom(request));
 
     private static HashSet<string> IntegrationEvidence() {

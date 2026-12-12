@@ -16,10 +16,14 @@ public sealed class RecipeModerationWorkerTests {
         var scenario = new Scenario(firstIterationHasWork: false);
         ILogger<RecipeModerationWorker> logger = Substitute.For<ILogger<RecipeModerationWorker>>();
         await using ServiceProvider services = CreateServices(scenario);
-        using var worker = new RecipeModerationWorker(services.GetRequiredService<IServiceScopeFactory>(), logger);
+        using var health = new JobManagerHealth(TimeProvider.System);
+        using var worker = new RecipeModerationWorker(services.GetRequiredService<IServiceScopeFactory>(), logger, health);
 
         await RunUntilReadyAsync(worker, scenario);
 
+        var metrics = new JobHealthReadings(health);
+        Assert.Equal(scenario.FirstIterationHasWork, metrics.Polls["recipe_moderation"] > 0);
+        Assert.True(metrics.Polls["recipe_observation"] > 0);
         AssertStoppedAndDisposed(worker, scenario);
         ICall log = Assert.Single(logger.ReceivedCalls(), call => string.Equals(call.GetMethodInfo().Name, nameof(ILogger.Log), StringComparison.Ordinal));
         object?[] arguments = log.GetArguments();
@@ -36,10 +40,14 @@ public sealed class RecipeModerationWorkerTests {
         var scenario = new Scenario(firstIterationHasWork: true);
         ILogger<RecipeModerationWorker> logger = Substitute.For<ILogger<RecipeModerationWorker>>();
         await using ServiceProvider services = CreateServices(scenario);
-        using var worker = new RecipeModerationWorker(services.GetRequiredService<IServiceScopeFactory>(), logger);
+        using var health = new JobManagerHealth(TimeProvider.System);
+        using var worker = new RecipeModerationWorker(services.GetRequiredService<IServiceScopeFactory>(), logger, health);
 
         await RunUntilReadyAsync(worker, scenario);
 
+        var metrics = new JobHealthReadings(health);
+        Assert.Equal(scenario.FirstIterationHasWork, metrics.Polls["recipe_moderation"] > 0);
+        Assert.True(metrics.Polls["recipe_observation"] > 0);
         AssertStoppedAndDisposed(worker, scenario);
         Assert.Empty(logger.ReceivedCalls());
     }

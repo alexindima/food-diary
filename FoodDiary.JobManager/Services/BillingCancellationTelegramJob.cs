@@ -8,7 +8,7 @@ namespace FoodDiary.JobManager.Services;
 
 public sealed class BillingCancellationTelegramJob(ISender sender, JobExecutionObserver observer,
     ILogger<BillingCancellationTelegramJob> logger) {
-    private const string JobName = "billing.cancellation-telegram";
+    internal const string JobName = "billing.cancellation-telegram";
 
     [AutomaticRetry(Attempts = RecurringJobExecutionPolicy.CleanupRetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     [DisableConcurrentExecution(RecurringJobExecutionPolicy.CleanupConcurrencyTimeoutSeconds)]
@@ -19,6 +19,10 @@ public sealed class BillingCancellationTelegramJob(ISender sender, JobExecutionO
             if (result.Sent > 0 || result.Failed > 0) {
                 logger.LogInformation("Telegram cancellation confirmations: sent={Sent}, skipped={Skipped}, failed={Failed}.",
                     result.Sent, result.Skipped, result.Failed);
+            }
+            if (result.Failed > 0) {
+                observer.RecordBatchFailure(JobName, result.Sent + result.Skipped, result.Failed);
+                return;
             }
             observer.RecordSuccess(JobName, result.Sent + result.Skipped);
         } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {

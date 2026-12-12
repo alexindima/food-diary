@@ -25,6 +25,7 @@ public sealed class MarketingAttributionCleanupJobTests : IDisposable {
         JobExecutionStateSnapshot? snapshot = _stateTracker.GetSnapshot("marketing.attribution_cleanup");
         Assert.NotNull(snapshot);
         Assert.Equal(0, snapshot.Value.ConsecutiveFailures);
+        Assert.Null(snapshot.Value.LastSucceededAtUtc);
     }
 
     [Fact]

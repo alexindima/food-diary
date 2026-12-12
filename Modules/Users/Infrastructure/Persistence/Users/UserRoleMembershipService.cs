@@ -21,6 +21,7 @@ internal sealed class UserRoleMembershipService(DatabaseFacade database, DbSet<U
             user?.SetPremiumAccessEnd(endsAtUtc);
             return;
         }
+        RequireTransaction();
         await database.ExecuteSqlAsync($"""
             UPDATE "Users"
             SET "PremiumAccessEndsAtUtc" = {endsAtUtc},
@@ -32,12 +33,12 @@ internal sealed class UserRoleMembershipService(DatabaseFacade database, DbSet<U
     }
 
     public Task GrantAsync(UserId userId, CancellationToken cancellationToken) =>
-        EnsureRoleCoreAsync(userId, RoleNames.Dietologist, requireTransaction: true, cancellationToken);
+        EnsureRoleCoreAsync(userId, RoleNames.Dietologist, cancellationToken);
 
     public Task EnsureRoleAsync(UserId userId, string roleName, CancellationToken cancellationToken = default) =>
-        EnsureRoleCoreAsync(userId, roleName, requireTransaction: false, cancellationToken);
+        EnsureRoleCoreAsync(userId, roleName, cancellationToken);
 
-    private async Task EnsureRoleCoreAsync(UserId userId, string roleName, bool requireTransaction, CancellationToken cancellationToken) {
+    private async Task EnsureRoleCoreAsync(UserId userId, string roleName, CancellationToken cancellationToken) {
         EnsureValidInput(userId, roleName);
         if (synchronizeTransactionAsync is not null) {
             await synchronizeTransactionAsync(cancellationToken);
@@ -48,9 +49,7 @@ internal sealed class UserRoleMembershipService(DatabaseFacade database, DbSet<U
             return;
         }
 
-        if (requireTransaction && database.CurrentTransaction is null) {
-            throw new InvalidOperationException("Invitation role grants require the caller's transaction.");
-        }
+        RequireTransaction();
 
         FormattableString sql = $"""
             WITH inserted_role AS (
@@ -81,6 +80,7 @@ internal sealed class UserRoleMembershipService(DatabaseFacade database, DbSet<U
             return;
         }
 
+        RequireTransaction();
         FormattableString sql = $"""
             WITH deleted_role AS (
                 DELETE FROM "UserRoles"
@@ -98,6 +98,12 @@ internal sealed class UserRoleMembershipService(DatabaseFacade database, DbSet<U
               AND EXISTS (SELECT 1 FROM deleted_role)
             """;
         await database.ExecuteSqlAsync(sql, cancellationToken);
+    }
+
+    private void RequireTransaction() {
+        if (database.CurrentTransaction is null) {
+            throw new InvalidOperationException("Role changes require the caller's transaction.");
+        }
     }
 
     private async Task EnsureRoleWithTrackedEntitiesAsync(UserId userId, string roleName, CancellationToken cancellationToken) {

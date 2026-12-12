@@ -1,3 +1,5 @@
+using FoodDiary.Modules.Notifications.Contracts.Common;
+
 namespace FoodDiary.JobManager.Services;
 
 public sealed class NotificationCleanupOptions {
@@ -12,8 +14,8 @@ public sealed class NotificationCleanupOptions {
     public string Cron { get; init; } = "0 4 * * *";
 
     public static bool HasValidConfiguration(NotificationCleanupOptions options) {
-        return options.TransientTypes.Count > 0 &&
-               options.TransientTypes.All(type => !string.IsNullOrWhiteSpace(type)) &&
+        return options.TransientTypes is { Count: > 0 } &&
+               options.TransientTypes.All(NotificationTypes.IsKnown) &&
                options is { TransientReadRetentionDays: > 0, TransientUnreadRetentionDays: > 0, StandardReadRetentionDays: > 0, StandardUnreadRetentionDays: > 0, BatchSize: > 0 } &&
                !string.IsNullOrWhiteSpace(options.Cron);
     }

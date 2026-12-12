@@ -38,8 +38,13 @@ public sealed class AdminMealPlansController(ISender mediator) : BaseApiControll
     [EnableIdempotency]
     [ProducesResponseType<MealPlanHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
-    public Task<IActionResult> Create([FromBody] SaveCatalogMealPlanHttpRequest request) =>
-        HandleCreated(request.ToCatalogCommand(id: null), static plan => plan.ToHttpResponse());
+    public Task<IActionResult> Create([FromCurrentUser] Guid userId, [FromBody] SaveCatalogMealPlanHttpRequest request) =>
+        HandleCreated(
+            request.ToCatalogCommand(id: null) with {
+                UserId = userId,
+                Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId),
+            },
+            static plan => plan.ToHttpResponse());
 
     [HttpPut("{id:guid}")]
     [ProducesResponseType<MealPlanHttpResponse>(StatusCodes.Status200OK)]

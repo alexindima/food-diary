@@ -7,4 +7,4 @@ namespace FoodDiary.Modules.Dietologist.Application.Commands.InviteDietologist;
 public record InviteDietologistCommand(
     Guid? UserId,
     string DietologistEmail,
-    DietologistPermissionsInput Permissions) : ICommand<Result>, IUserRequest;
+    DietologistPermissionsInput Permissions) : ICommand<Result>, IAtomicCommand, IUserRequest;

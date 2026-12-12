@@ -15,7 +15,7 @@ namespace FoodDiary.JobManager.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class ClientTaskReminderJobTests {
     [Fact]
-    public async Task Execute_WhenDisabled_RecordsSuccessWithoutProcessing() {
+    public async Task Execute_WhenDisabled_RecordsDisabledWithoutProcessing() {
         var repository = new StubClientTaskRepository();
         JobExecutionStateTracker tracker = new();
         ClientTaskReminderJob job = CreateJob(repository, tracker, enabled: false);
@@ -23,7 +23,7 @@ public sealed class ClientTaskReminderJobTests {
         await job.Execute();
 
         Assert.False(repository.WasCalled);
-        Assert.NotNull(tracker.GetSnapshot("dietologist.client_task_reminders")?.LastSucceededAtUtc);
+        Assert.Null(tracker.GetSnapshot("dietologist.client_task_reminders")?.LastSucceededAtUtc);
     }
 
     [Fact]

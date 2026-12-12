@@ -24,6 +24,7 @@ public sealed class FastingTelemetryCleanupJobTests : IDisposable {
         JobExecutionStateSnapshot? snapshot = _stateTracker.GetSnapshot("fasting.telemetry_cleanup");
         Assert.NotNull(snapshot);
         Assert.Equal(0, snapshot.Value.ConsecutiveFailures);
+        Assert.Null(snapshot.Value.LastSucceededAtUtc);
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import { replayableCreate } from 'fd-api/replayable-create';
 import { catchError, map, type Observable } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
@@ -42,18 +43,20 @@ export class HydrationService {
         );
     }
 
-    public addEntry(amountMl: number, timestampUtc: Date = new Date()): Observable<HydrationEntry> {
+    public addEntry(amountMl: number, timestampUtc: Date = new Date(), key?: string): Observable<HydrationEntry> {
         const payload: CreateHydrationEntryPayload = {
             amountMl,
             timestampUtc: timestampUtc.toISOString(),
         };
 
-        return this.sdk.client
-            .postHydration({ version: this.sdk.version, idempotencyKey: crypto.randomUUID(), createHydrationEntryHttpRequest: payload })
-            .pipe(
-                map(hydrationEntryFromSdk),
-                catchError((error: unknown) => rethrowApiError('Create hydration entry error', error)),
-            );
+        return replayableCreate(
+            idempotencyKey =>
+                this.sdk.client.postHydration({ version: this.sdk.version, idempotencyKey, createHydrationEntryHttpRequest: payload }),
+            key,
+        ).pipe(
+            map(hydrationEntryFromSdk),
+            catchError((error: unknown) => rethrowApiError('Create hydration entry error', error)),
+        );
     }
 
     private toCalendarDate(date: Date): string {

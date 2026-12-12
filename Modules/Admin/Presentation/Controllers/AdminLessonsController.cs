@@ -28,8 +28,13 @@ public sealed class AdminLessonsController(ISender mediator) : BaseApiController
     [EnableIdempotency]
     [ProducesResponseType<AdminLessonHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
-    public Task<IActionResult> Create([FromBody] AdminLessonCreateHttpRequest request) =>
-        HandleCreated(request.ToCreateCommand(), static value => value.ToLessonHttpResponse());
+    public Task<IActionResult> Create([FromCurrentUser] Guid userId, [FromBody] AdminLessonCreateHttpRequest request) =>
+        HandleCreated(
+            request.ToCreateCommand() with {
+                UserId = userId,
+                Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId),
+            },
+            static value => value.ToLessonHttpResponse());
 
     [HttpPost("import")]
     [EnableIdempotency(requireKey: true)]

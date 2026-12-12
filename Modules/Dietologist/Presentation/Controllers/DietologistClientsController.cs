@@ -60,7 +60,7 @@ public sealed class DietologistClientsController(ISender mediator, TimeProvider 
         [FromCurrentUser] Guid userId,
         [FromBody] CreateRecommendationHttpRequest request) =>
         HandleCreated(
-            request.ToCommand(userId, clientUserId),
+            request.ToCommand(userId, clientUserId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
             static value => value.ToHttpResponse());
 
     [HttpGet("{clientUserId:guid}/recommendations")]

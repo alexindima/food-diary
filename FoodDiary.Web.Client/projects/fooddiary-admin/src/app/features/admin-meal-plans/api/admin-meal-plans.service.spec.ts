@@ -81,6 +81,7 @@ describe('AdminMealPlansService', () => {
         const receive = vi.fn();
         service.save(id, draft).subscribe(receive);
         const request = http.expectOne(candidate => candidate.method === method && candidate.url.endsWith(url));
+        expect(request.request.headers.has('Idempotency-Key')).toBe(method === 'POST');
         expect(request.request.body).toEqual(draft);
         const saved = { ...detail, description: draft.description, targetCaloriesPerDay: draft.targetCaloriesPerDay, isCurated: true };
         request.flush(saved);

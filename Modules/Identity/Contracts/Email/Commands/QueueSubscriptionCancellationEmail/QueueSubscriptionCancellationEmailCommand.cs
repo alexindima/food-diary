@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Mediator;
 using FoodDiary.Results;
 
@@ -9,4 +10,4 @@ public sealed record QueueSubscriptionCancellationEmailCommand(
     string? Language,
     string? TimeZoneId,
     DateTime? AccessUntilUtc,
-    string CorrelationId) : IRequest<Result>;
+    string CorrelationId) : IRequest<Result>, IStagedCommand;
