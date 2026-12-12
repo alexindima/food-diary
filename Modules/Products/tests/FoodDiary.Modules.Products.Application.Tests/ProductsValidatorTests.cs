@@ -483,21 +483,9 @@ public class ProductsValidatorTests {
     }
 
     [Fact]
-    public async Task UpdateProduct_WhenProductIsAlreadyUsed_HasNoValidationErrors() {
-        Product product = CreateProduct();
-
+    public async Task UpdateProduct_WithValidData_HasNoValidationErrors() {
         TestValidationResult<UpdateProductCommand> result = await new UpdateProductCommandValidator().TestValidateAsync(
-            ValidUpdateProduct(product.UserId.Value, product.Id.Value));
-
-        result.ShouldNotHaveAnyValidationErrors();
-    }
-
-    [Fact]
-    public async Task UpdateProduct_WithEditableProduct_HasNoValidationErrors() {
-        Product product = CreateProduct();
-
-        TestValidationResult<UpdateProductCommand> result = await new UpdateProductCommandValidator().TestValidateAsync(
-            ValidUpdateProduct(product.UserId.Value, product.Id.Value));
+            ValidUpdateProduct());
 
         result.ShouldNotHaveAnyValidationErrors();
     }
@@ -521,21 +509,9 @@ public class ProductsValidatorTests {
     }
 
     [Fact]
-    public async Task DeleteProduct_WhenProductIsUsed_HasNoValidationErrors() {
-        Product product = CreateProduct();
-
+    public async Task DeleteProduct_WithValidData_HasNoValidationErrors() {
         TestValidationResult<DeleteProductCommand> result = await new DeleteProductCommandValidator().TestValidateAsync(
-            new DeleteProductCommand(product.UserId.Value, product.Id.Value));
-
-        result.ShouldNotHaveAnyValidationErrors();
-    }
-
-    [Fact]
-    public async Task DeleteProduct_WithUnusedProduct_HasNoValidationErrors() {
-        Product product = CreateProduct();
-
-        TestValidationResult<DeleteProductCommand> result = await new DeleteProductCommandValidator().TestValidateAsync(
-            new DeleteProductCommand(product.UserId.Value, product.Id.Value));
+            new DeleteProductCommand(Guid.NewGuid(), Guid.NewGuid()));
 
         result.ShouldNotHaveAnyValidationErrors();
     }

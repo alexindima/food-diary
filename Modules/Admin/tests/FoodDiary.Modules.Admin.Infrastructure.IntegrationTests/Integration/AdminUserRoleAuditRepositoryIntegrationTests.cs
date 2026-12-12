@@ -20,8 +20,9 @@ public sealed class AdminUserRoleAuditRepositoryIntegrationTests(PostgresDatabas
         context.Users.AddRange(user, actor);
         Role role = await GetPremiumRoleAsync(context);
         var occurredAt = new DateTime(2030, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        var older = UserRoleAuditEvent.Create(user.Id, role, UserRoleAuditAction.Added, actor.Id, "setup", occurredAt.AddMinutes(-1));
         var stored = UserRoleAuditEvent.Create(user.Id, role, UserRoleAuditAction.Removed, actor.Id, "coverage", occurredAt);
-        context.UserRoleAuditEvents.Add(stored);
+        context.UserRoleAuditEvents.AddRange(older, stored);
         await context.SaveChangesAsync();
 
         var repository = new AdminUserRoleAuditRepository(context);
@@ -72,8 +73,10 @@ public sealed class AdminUserRoleAuditRepositoryIntegrationTests(PostgresDatabas
         var user = User.Create($"audit-system-{Guid.NewGuid():N}@example.com", "hash");
         context.Users.Add(user);
         Role role = await GetPremiumRoleAsync(context);
-        var stored = UserRoleAuditEvent.Create(user.Id, role, UserRoleAuditAction.Added, actorUserId: null, "system", DateTime.UtcNow);
-        context.UserRoleAuditEvents.Add(stored);
+        var occurredAt = new DateTime(2030, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        var older = UserRoleAuditEvent.Create(user.Id, role, UserRoleAuditAction.Removed, actorUserId: null, "system", occurredAt.AddMinutes(-1));
+        var stored = UserRoleAuditEvent.Create(user.Id, role, UserRoleAuditAction.Added, actorUserId: null, "system", occurredAt);
+        context.UserRoleAuditEvents.AddRange(older, stored);
         await context.SaveChangesAsync();
 
         var repository = new AdminUserRoleAuditRepository(context);

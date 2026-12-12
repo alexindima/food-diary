@@ -1,39 +1,48 @@
 using FoodDiary.Modules.Dietologist.Domain.Entities;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
-using System.Reflection;
+using FoodDiary.Modules.Dietologist.Domain.Enums;
 
 namespace FoodDiary.Modules.Dietologist.Domain.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class DietologistInvitationPersistenceShapeTests {
-    private static void ReadPublicProperties(object instance) {
-        foreach (PropertyInfo property in instance.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public)) {
-            if (property.GetIndexParameters().Length == 0) {
-                property.GetValue(instance);
-            }
-        }
-    }
-
     [Fact]
-    public void EntityNavigationAndPrivateConstructors_AreCoveredForEfOnlyMembers() {
+    public void Create_StoresPendingInvitationWithOnlyTheRequestedPermissions() {
         var ownerId = UserId.New();
+        DateTime expiresAt = new(2026, 6, 20, 12, 0, 0, DateTimeKind.Utc);
+
         var invitation = DietologistInvitation.Create(
             ownerId,
-            dietologistEmail: "dietologist@example.com",
-            tokenHash: "token",
-            expiresAtUtc: DateTime.UtcNow.AddDays(1),
+            dietologistEmail: " Dietologist@Example.com ",
+            tokenHash: " token ",
+            expiresAt,
             new DietologistPermissions(
                 ShareMeals: true,
-                ShareStatistics: true,
+                ShareStatistics: false,
                 ShareWeight: true,
-                ShareWaist: true,
+                ShareWaist: false,
                 ShareGoals: true,
-                ShareHydration: true,
-                ShareProfile: true,
+                ShareHydration: false,
+                ShareProfile: false,
                 ShareFasting: true));
-        ReadPublicProperties(invitation);
+
         Assert.Multiple(
-            () => Assert.Null(invitation.DietologistUserId));
+            () => Assert.Equal(ownerId, invitation.ClientUserId),
+            () => Assert.Equal("dietologist@example.com", invitation.DietologistEmail),
+            () => Assert.Equal("token", invitation.TokenHash),
+            () => Assert.Equal(expiresAt, invitation.ExpiresAtUtc),
+            () => Assert.Equal(DietologistInvitationStatus.Pending, invitation.Status),
+            () => Assert.Null(invitation.DietologistUserId),
+            () => Assert.Null(invitation.AcceptedAtUtc),
+            () => Assert.Null(invitation.RevokedAtUtc),
+            () => Assert.True(invitation.ShareMeals),
+            () => Assert.False(invitation.ShareStatistics),
+            () => Assert.True(invitation.ShareWeight),
+            () => Assert.False(invitation.ShareWaist),
+            () => Assert.True(invitation.ShareGoals),
+            () => Assert.False(invitation.ShareHydration),
+            () => Assert.False(invitation.ShareProfile),
+            () => Assert.True(invitation.ShareFasting));
     }
 }

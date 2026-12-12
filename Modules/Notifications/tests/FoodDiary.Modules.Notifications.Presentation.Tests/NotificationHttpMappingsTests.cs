@@ -96,32 +96,38 @@ public sealed class NotificationHttpMappingsTests {
         Assert.Equal(userId, query.UserId);
     }
 
-    [Fact]
-    public void UpdateNotificationPreferencesRequest_ToCommand_MapsAllFields() {
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, null)]
+    [InlineData(null, null, false)]
+    public void UpdateNotificationPreferencesRequest_ToCommand_MapsAllFields(bool? push, bool? fasting, bool? social) {
         var userId = Guid.NewGuid();
-        var request = new UpdateNotificationPreferencesHttpRequest(PushNotificationsEnabled: true, FastingPushNotificationsEnabled: false, SocialPushNotificationsEnabled: true, 12, 20);
+        var request = new UpdateNotificationPreferencesHttpRequest(push, fasting, social, 12, 20);
 
         UpdateNotificationPreferencesCommand command = request.ToCommand(userId);
 
         Assert.Multiple(
             () => Assert.Equal(userId, command.UserId),
-            () => Assert.Equal(request.PushNotificationsEnabled, command.PushNotificationsEnabled),
-            () => Assert.Equal(request.FastingPushNotificationsEnabled, command.FastingPushNotificationsEnabled),
-            () => Assert.Equal(request.SocialPushNotificationsEnabled, command.SocialPushNotificationsEnabled),
+            () => Assert.Equal(push, command.PushNotificationsEnabled),
+            () => Assert.Equal(fasting, command.FastingPushNotificationsEnabled),
+            () => Assert.Equal(social, command.SocialPushNotificationsEnabled),
             () => Assert.Equal(request.FastingCheckInReminderHours, command.FastingCheckInReminderHours),
             () => Assert.Equal(request.FastingCheckInFollowUpReminderHours, command.FastingCheckInFollowUpReminderHours));
     }
 
-    [Fact]
-    public void NotificationPreferencesModel_ToHttpResponse_MapsAllFields() {
-        var model = new NotificationPreferencesModel(PushNotificationsEnabled: true, FastingPushNotificationsEnabled: false, SocialPushNotificationsEnabled: true, 12, 20);
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, true, false)]
+    public void NotificationPreferencesModel_ToHttpResponse_MapsAllFields(bool push, bool fasting, bool social) {
+        var model = new NotificationPreferencesModel(push, fasting, social, 12, 20);
 
         NotificationPreferencesHttpResponse response = model.ToHttpResponse();
 
         Assert.Multiple(
-            () => Assert.True(response.PushNotificationsEnabled),
-            () => Assert.False(response.FastingPushNotificationsEnabled),
-            () => Assert.True(response.SocialPushNotificationsEnabled),
+            () => Assert.Equal(push, response.PushNotificationsEnabled),
+            () => Assert.Equal(fasting, response.FastingPushNotificationsEnabled),
+            () => Assert.Equal(social, response.SocialPushNotificationsEnabled),
             () => Assert.Equal(12, response.FastingCheckInReminderHours),
             () => Assert.Equal(20, response.FastingCheckInFollowUpReminderHours));
     }

@@ -12,6 +12,9 @@ sources:
   - .github/workflows/ci-tests.yml
   - Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json
   - Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.cs
+  - Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApi.cs
+  - Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApiSnapshots.cs
+  - Hosts/tests/FoodDiary.Web.Api.IntegrationTests/OpenApiSdkExportTests.cs
   - .llm-wiki/tools/Test-LlmWikiApiCompatibility.ps1
   - .llm-wiki/tools/Test-LlmWikiApiCompatibilityRegression.ps1
   - .llm-wiki/tools/LlmWikiGitPaths.ps1

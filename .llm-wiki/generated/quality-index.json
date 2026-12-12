@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7411,
+    "productionFiles": 7412,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1094,
@@ -2743,6 +2743,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 33.34
+    },
+    {
+      "path": "FoodDiary.Analyzers/TestQualityAnalyzer.cs",
+      "nonBlankLines": 139,
+      "decisionPoints": 33,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 52.28
     },
     {
       "path": "FoodDiary.Analyzers/TheoryDataCollectionExpressionAnalyzer.cs",
@@ -62183,7 +62191,7 @@
       "line": 21,
       "testReferenceCount": 7,
       "testReferences": [
-        "Hosts/tests/FoodDiary.JobManager.Tests/JobsTests.cs",
+        "Hosts/tests/FoodDiary.JobManager.Tests/JobsTests.BillingRenewal.cs",
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.AccessRevocationSecurityTests.cs",
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.OrderingRegressionTests.cs",
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.RenewalAndAccessServiceTests.cs",
@@ -68882,9 +68890,8 @@
       "role": "Validator",
       "path": "Modules/Hydration/Application/Commands/DeleteHydrationEntry/DeleteHydrationEntryCommandValidator.cs",
       "line": 5,
-      "testReferenceCount": 2,
+      "testReferenceCount": 1,
       "testReferences": [
-        "Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/HydrationFeatureTests.cs",
         "Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/HydrationValidatorTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
@@ -69375,9 +69382,8 @@
       "role": "Validator",
       "path": "Modules/Users/Application/Queries/GetDesiredWeight/GetDesiredWeightQueryValidator.cs",
       "line": 5,
-      "testReferenceCount": 2,
+      "testReferenceCount": 1,
       "testReferences": [
-        "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.cs",
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersValidatorTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",

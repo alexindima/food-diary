@@ -46,12 +46,14 @@ public sealed class ImageAssetRepositoryIntegrationTests(PostgresDatabaseFixture
         Assert.Empty(await query.GetUnusedCandidatesOlderThanAsync(created.AddDays(1), 2, last));
     }
 
-    [RequiresDockerFact]
-    public async Task OwnedLookup_HidesForeignAsset_AndPersistsConfirmation() {
+    [RequiresDockerTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OwnedLookup_HidesForeignAsset_AndPersistsConfirmation(bool keepPrivate) {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var owner = User.Create("image-owner@example.com", "hash");
         var otherUser = User.Create("image-other@example.com", "hash");
-        var asset = ImageAsset.Create(owner.Id, "images/pending.webp", "https://cdn.example.com/pending.webp");
+        var asset = ImageAsset.Create(owner.Id, "images/pending.webp", "https://cdn.example.com/pending.webp", keepPrivate);
         context.Users.AddRange(owner, otherUser);
         context.ImageAssets.Add(asset);
         await context.SaveChangesAsync();
@@ -62,7 +64,13 @@ public sealed class ImageAssetRepositoryIntegrationTests(PostgresDatabaseFixture
         ImageAsset? owned = await repository.GetOwnedForUpdateAsync(asset.Id, owner.Id, CancellationToken.None);
         Assert.Null(foreign);
         Assert.NotNull(owned);
-        Assert.False(owned.IsConfirmed);
+        Assert.Multiple(
+            () => Assert.NotSame(asset, owned),
+            () => Assert.Equal(owner.Id, owned.UserId),
+            () => Assert.Equal("images/pending.webp", owned.ObjectKey),
+            () => Assert.Equal("https://cdn.example.com/pending.webp", owned.Url),
+            () => Assert.Equal(keepPrivate, owned.IsPrivate),
+            () => Assert.False(owned.IsConfirmed));
 
         owned.Confirm();
         await context.SaveChangesAsync();
@@ -70,7 +78,9 @@ public sealed class ImageAssetRepositoryIntegrationTests(PostgresDatabaseFixture
 
         ImageAsset? confirmed = await repository.GetOwnedByIdAsync(asset.Id, owner.Id, CancellationToken.None);
         Assert.NotNull(confirmed);
-        Assert.True(confirmed.IsConfirmed);
+        Assert.Multiple(
+            () => Assert.True(confirmed.IsConfirmed),
+            () => Assert.Equal(keepPrivate, confirmed.IsPrivate));
     }
 
     [RequiresDockerFact]

@@ -11,8 +11,6 @@ using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
-using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -96,10 +94,9 @@ public sealed class TelegramRegistrationPostgresTests(PostgresApiWebApplicationF
             }
             db.AddRange(product, recipe, sourceMeal, targetMeal);
             await db.SaveChangesAsync();
-            if (targetIsAdmin) {
-                IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
-                await roles.EnsureRoleAsync(targetId, RoleNames.Admin);
-            }
+        }
+        if (targetIsAdmin) {
+            await ApiRoleSetup.SetAdminAsync(app.Services, targetId);
         }
 
         using HttpResponseMessage request = await source.PostAsJsonAsync("/api/v1/auth/telegram/backup-email",

@@ -2,8 +2,6 @@ using System.Text.Json;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Modules.Meals.Domain.Entities;
-using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Persistence.Runtime.Persistence;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
@@ -21,8 +19,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
         using HttpClient browser = CreateClient(WebOrigin, cookies: true);
         using HttpClient oauth = CreateClient(AdminOrigin, cookies: false);
         await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
-        IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
-        await roles.EnsureRoleAsync(factory.Operator.Id, RoleNames.Admin);
+        await ApiRoleSetup.SetAdminAsync(factory.Services, factory.Operator.Id);
         await CookieAuthenticationScenario.LoginAsync(browser, factory.Operator.Email!);
         JsonElement grant = await ConnectAsync(browser, oauth, AdminMcpAccess.ReadFeedbackScope, browserNavigation: true,
             AdminMcpAccess.ClientId, Callback, Resource);

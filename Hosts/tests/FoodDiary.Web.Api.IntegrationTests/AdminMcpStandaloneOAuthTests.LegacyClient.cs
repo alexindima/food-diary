@@ -3,8 +3,6 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
-using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -70,8 +68,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
 
     private async Task<string> PersistLegacyClientAsync(IServiceProvider services, string originalScopes) {
         await using AsyncServiceScope scope = services.CreateAsyncScope();
-        IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
-        await roles.EnsureRoleAsync(factory.Operator.Id, RoleNames.Admin);
+        await ApiRoleSetup.SetAdminAsync(services, factory.Operator.Id);
         IOpenIddictApplicationManager manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
         object? existing = await manager.FindByClientIdAsync(AdminMcpAccess.ClientId);
         Assert.NotNull(existing);

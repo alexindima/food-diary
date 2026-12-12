@@ -149,23 +149,11 @@ public partial class RecipesFeatureTests {
     }
 
     [Fact]
-    public async Task DeleteRecipeCommandValidator_WhenRecipeIsUsed_HasNoValidationErrors() {
+    public async Task DeleteRecipeCommandValidator_WithValidIds_HasNoErrors() {
         var userId = UserId.New();
-        var recipe = Recipe.Create(userId, "Used soup", servings: 2);
         var validator = new DeleteRecipeCommandValidator();
 
-        ValidationResult result = await validator.ValidateAsync(new DeleteRecipeCommand(userId.Value, recipe.Id.Value));
-
-        Assert.True(result.IsValid);
-    }
-
-    [Fact]
-    public async Task DeleteRecipeCommandValidator_WhenRecipeIsUnused_HasNoErrors() {
-        var userId = UserId.New();
-        var recipe = Recipe.Create(userId, "Unused soup", servings: 2);
-        var validator = new DeleteRecipeCommandValidator();
-
-        ValidationResult result = await validator.ValidateAsync(new DeleteRecipeCommand(userId.Value, recipe.Id.Value));
+        ValidationResult result = await validator.ValidateAsync(new DeleteRecipeCommand(userId.Value, RecipeId.New().Value));
 
         Assert.True(result.IsValid);
     }

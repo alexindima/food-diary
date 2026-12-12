@@ -126,8 +126,13 @@ public partial class FastingFeatureTests {
         Assert.Equal("Fasting.InvalidProtocol", result.Error.Code);
     }
 
-    [Fact]
-    public async Task StartFasting_WithBlankIntermittentProtocol_ReturnsInvalidProtocol() {
+    [Theory]
+    [InlineData("   ", "Intermittent")]
+    [InlineData("not-a-protocol", "Intermittent")]
+    [InlineData("Fast16Eat8", "999")]
+    [InlineData("not-a-protocol", "Extended")]
+    [InlineData("Fast16Eat8", "Extended")]
+    public async Task StartFasting_InvalidProtocolOrPlanType_ReturnsInvalidProtocolWithoutSaving(string protocol, string planType) {
         User user = CreateUser(UserId.New());
         var planRepo = new InMemoryFastingPlanRepository();
         var occurrenceRepo = new InMemoryFastingOccurrenceRepository();
@@ -138,28 +143,7 @@ public partial class FastingFeatureTests {
             new FixedDateTimeProvider());
 
         Result<FastingSessionModel> result = await handler.Handle(
-            new StartFastingCommand(user.Id.Value, "   ", "Intermittent", PlannedDurationHours: null, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null),
-            CancellationToken.None);
-
-        ResultAssert.Failure(result);
-        Assert.Equal("Fasting.InvalidProtocol", result.Error.Code);
-        Assert.Empty(planRepo.StoredPlans);
-        Assert.Empty(occurrenceRepo.StoredOccurrences);
-    }
-
-    [Fact]
-    public async Task StartFasting_WithExplicitIntermittentInvalidProtocol_ReturnsInvalidProtocol() {
-        User user = CreateUser(UserId.New());
-        var planRepo = new InMemoryFastingPlanRepository();
-        var occurrenceRepo = new InMemoryFastingOccurrenceRepository();
-        var handler = new StartFastingCommandHandler(
-            planRepo,
-            occurrenceRepo,
-            CreateCurrentUserAccessService(user),
-            new FixedDateTimeProvider());
-
-        Result<FastingSessionModel> result = await handler.Handle(
-            new StartFastingCommand(user.Id.Value, "not-a-protocol", "Intermittent", PlannedDurationHours: null, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null),
+            new StartFastingCommand(user.Id.Value, protocol, planType, PlannedDurationHours: null, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -184,48 +168,6 @@ public partial class FastingFeatureTests {
             CancellationToken.None);
 
         ResultAssert.Failure(result);
-        Assert.Empty(planRepo.StoredPlans);
-        Assert.Empty(occurrenceRepo.StoredOccurrences);
-    }
-
-    [Fact]
-    public async Task StartFasting_WithUndefinedNumericPlanType_ReturnsFailure() {
-        User user = CreateUser(UserId.New());
-        var planRepo = new InMemoryFastingPlanRepository();
-        var occurrenceRepo = new InMemoryFastingOccurrenceRepository();
-        var handler = new StartFastingCommandHandler(
-            planRepo,
-            occurrenceRepo,
-            CreateCurrentUserAccessService(user),
-            new FixedDateTimeProvider());
-
-        Result<FastingSessionModel> result = await handler.Handle(
-            new StartFastingCommand(user.Id.Value, "Fast16Eat8", "999", PlannedDurationHours: null, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null),
-            CancellationToken.None);
-
-        ResultAssert.Failure(result);
-        Assert.Equal("Fasting.InvalidProtocol", result.Error.Code);
-        Assert.Empty(planRepo.StoredPlans);
-        Assert.Empty(occurrenceRepo.StoredOccurrences);
-    }
-
-    [Fact]
-    public async Task StartFasting_WithExtendedPlanTypeAndInvalidProtocol_ReturnsInvalidProtocol() {
-        User user = CreateUser(UserId.New());
-        var planRepo = new InMemoryFastingPlanRepository();
-        var occurrenceRepo = new InMemoryFastingOccurrenceRepository();
-        var handler = new StartFastingCommandHandler(
-            planRepo,
-            occurrenceRepo,
-            CreateCurrentUserAccessService(user),
-            new FixedDateTimeProvider());
-
-        Result<FastingSessionModel> result = await handler.Handle(
-            new StartFastingCommand(user.Id.Value, "not-a-protocol", "Extended", PlannedDurationHours: null, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null),
-            CancellationToken.None);
-
-        ResultAssert.Failure(result);
-        Assert.Equal("Fasting.InvalidProtocol", result.Error.Code);
         Assert.Empty(planRepo.StoredPlans);
         Assert.Empty(occurrenceRepo.StoredOccurrences);
     }
@@ -293,27 +235,6 @@ public partial class FastingFeatureTests {
 
         Result<FastingSessionModel> result = await handler.Handle(
             new StartFastingCommand(user.Id.Value, Protocol: null, "Cyclic", PlannedDurationHours: null, 0, 3, 16, 8, Notes: null),
-            CancellationToken.None);
-
-        ResultAssert.Failure(result);
-        Assert.Equal("Fasting.InvalidProtocol", result.Error.Code);
-        Assert.Empty(planRepo.StoredPlans);
-        Assert.Empty(occurrenceRepo.StoredOccurrences);
-    }
-
-    [Fact]
-    public async Task StartFasting_WithExtendedPlanTypeAndIntermittentProtocol_ReturnsInvalidProtocol() {
-        User user = CreateUser(UserId.New());
-        var planRepo = new InMemoryFastingPlanRepository();
-        var occurrenceRepo = new InMemoryFastingOccurrenceRepository();
-        var handler = new StartFastingCommandHandler(
-            planRepo,
-            occurrenceRepo,
-            CreateCurrentUserAccessService(user),
-            new FixedDateTimeProvider());
-
-        Result<FastingSessionModel> result = await handler.Handle(
-            new StartFastingCommand(user.Id.Value, "Fast16Eat8", "Extended", PlannedDurationHours: null, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null),
             CancellationToken.None);
 
         ResultAssert.Failure(result);

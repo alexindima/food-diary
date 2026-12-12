@@ -23,7 +23,9 @@ public sealed class GoalsHttpMappingsTests {
     public void UpdateGoalsRequest_ToCommand_MapsAllFields() {
         var userId = Guid.NewGuid();
         var request = new UpdateGoalsHttpRequest(2000, 150, 70, 250, 30, 2500, 75, 80,
-        CalorieCyclingEnabled: true, 1800, 2000, 2200, 2000, 1800, 2200, 2000);
+            CalorieCyclingEnabled: true, MondayCalories: 1800, TuesdayCalories: 1850,
+            WednesdayCalories: 1900, ThursdayCalories: 1950, FridayCalories: 2050,
+            SaturdayCalories: 2100, SundayCalories: 2150);
 
         UpdateGoalsCommand command = request.ToCommand(userId);
 
@@ -39,22 +41,40 @@ public sealed class GoalsHttpMappingsTests {
             () => Assert.Equal(80, command.DesiredWaistCm),
             () => Assert.True(command.CalorieCyclingEnabled),
             () => Assert.Equal(1800, command.MondayCalories),
-            () => Assert.Equal(2000, command.SundayCalories));
+            () => Assert.Equal(1850, command.TuesdayCalories),
+            () => Assert.Equal(1900, command.WednesdayCalories),
+            () => Assert.Equal(1950, command.ThursdayCalories),
+            () => Assert.Equal(2050, command.FridayCalories),
+            () => Assert.Equal(2100, command.SaturdayCalories),
+            () => Assert.Equal(2150, command.SundayCalories));
     }
 
     [Fact]
     public void GoalsModel_ToHttpResponse_MapsAllFields() {
         var model = new GoalsModel(2000, 150, 70, 250, 30, 2500, 75, 80,
-        CalorieCyclingEnabled: true, 1800, 2000, 2200, 2000, 1800, 2200, 2000);
+            CalorieCyclingEnabled: true, MondayCalories: 1800, TuesdayCalories: 1850,
+            WednesdayCalories: 1900, ThursdayCalories: 1950, FridayCalories: 2050,
+            SaturdayCalories: 2100, SundayCalories: 2150);
 
         GoalsHttpResponse response = model.ToHttpResponse();
 
         Assert.Multiple(
             () => Assert.Equal(2000, response.DailyCalorieTarget),
             () => Assert.Equal(150, response.ProteinTarget),
+            () => Assert.Equal(70, response.FatTarget),
+            () => Assert.Equal(250, response.CarbTarget),
+            () => Assert.Equal(30, response.FiberTarget),
+            () => Assert.Equal(2500, response.WaterGoal),
+            () => Assert.Equal(75, response.DesiredWeightKg),
+            () => Assert.Equal(80, response.DesiredWaistCm),
             () => Assert.True(response.CalorieCyclingEnabled),
             () => Assert.Equal(1800, response.MondayCalories),
-            () => Assert.Equal(2000, response.SundayCalories));
+            () => Assert.Equal(1850, response.TuesdayCalories),
+            () => Assert.Equal(1900, response.WednesdayCalories),
+            () => Assert.Equal(1950, response.ThursdayCalories),
+            () => Assert.Equal(2050, response.FridayCalories),
+            () => Assert.Equal(2100, response.SaturdayCalories),
+            () => Assert.Equal(2150, response.SundayCalories));
     }
 
     [Fact]

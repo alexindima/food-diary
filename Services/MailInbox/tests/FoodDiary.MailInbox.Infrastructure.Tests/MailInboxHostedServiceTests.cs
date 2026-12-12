@@ -122,17 +122,20 @@ public sealed class MailInboxHostedServiceTests {
 
     [Fact]
     public async Task SmtpHostedService_WhenDisabled_CompletesWithoutStartingListener() {
-        MailInboxSmtpHostedService service = CreateSmtpHostedService(new MailInboxSmtpOptions { Enabled = false });
+        using MailInboxSmtpHostedService service = CreateSmtpHostedService(new MailInboxSmtpOptions {
+            Enabled = false,
+            CertificatePath = string.Empty,
+            PrivateKeyPath = string.Empty,
+        });
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
 
         await service.StartAsync(CancellationToken.None);
-        await service.StopAsync(CancellationToken.None);
-    }
-
-    [Fact]
-    public async Task SmtpHostedService_ExecuteAsync_WhenDisabled_ReturnsWithoutStartingListener() {
-        MailInboxSmtpHostedService service = CreateSmtpHostedService(new MailInboxSmtpOptions { Enabled = false });
-
-        await InvokeExecuteAsync(service, CancellationToken.None);
+        try {
+            await service.ExecuteTask!.WaitAsync(timeout.Token);
+            Assert.True(service.ExecuteTask.IsCompletedSuccessfully);
+        } finally {
+            await service.StopAsync(timeout.Token);
+        }
     }
 
     [Fact]
@@ -411,13 +414,18 @@ public sealed class MailInboxHostedServiceTests {
     [Fact]
     public async Task RetentionHostedService_WhenCanceledDuringPurge_StopsCleanly() {
         using var cts = new CancellationTokenSource();
-        var service = new MailInboxRetentionHostedService(
-            new CancelingRetentionStore(cts),
+        var store = new CancelingRetentionStore(cts);
+        using var service = new MailInboxRetentionHostedService(
+            store,
             MsOptions.Create(new MailInboxStorageOptions()),
             FixedTime,
             NullLogger<MailInboxRetentionHostedService>.Instance);
 
-        await InvokeExecuteAsync(service, cts.Token);
+        await InvokeExecuteAsync(service, cts.Token)
+            .WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, CancellationToken.None);
+
+        Assert.Equal(cts.Token, Assert.Single(store.PurgeTokens));
+        Assert.True(cts.IsCancellationRequested);
     }
 
     [Fact]
@@ -668,11 +676,14 @@ public sealed class MailInboxHostedServiceTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class CancelingRetentionStore(CancellationTokenSource cancellationSource) : IInboundMailStore {
+        public List<CancellationToken> PurgeTokens { get; } = [];
+
         public async Task<InboundMailRetentionResult> PurgeExpiredAsync(
             DateTimeOffset contentCutoffUtc,
             DateTimeOffset metadataCutoffUtc,
             int batchSize,
             CancellationToken cancellationToken) {
+            PurgeTokens.Add(cancellationToken);
             await cancellationSource.CancelAsync().ConfigureAwait(false);
             return await Task.FromCanceled<InboundMailRetentionResult>(cancellationToken).ConfigureAwait(false);
         }

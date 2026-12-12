@@ -134,7 +134,15 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
 
-        Meal loaded = await context.Meals.SingleAsync(entry => entry.Id == meal.Id);
+        Meal loaded = await context.Meals
+            .AsSplitQuery()
+            .Include(entry => entry.Items)
+            .Include(entry => entry.AiSessions).ThenInclude(value => value.Items)
+            .SingleAsync(entry => entry.Id == meal.Id);
+        Assert.Same(loaded, Assert.Single(loaded.Items).Meal);
+        MealAiSession loadedSession = Assert.Single(loaded.AiSessions);
+        Assert.Same(loaded, loadedSession.Meal);
+        Assert.Same(loadedSession, Assert.Single(loadedSession.Items).Session);
         IForeignKey relationship = context.Model.FindEntityType(typeof(Meal))!.GetForeignKeys().Single(key => key.PrincipalEntityType.ClrType == typeof(User));
         Assert.Multiple(
             () => Assert.Equal(user.Id, loaded.UserId),

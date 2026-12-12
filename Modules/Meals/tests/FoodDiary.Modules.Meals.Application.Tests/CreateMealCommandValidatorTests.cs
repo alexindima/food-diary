@@ -73,7 +73,7 @@ public class CreateMealCommandValidatorTests {
     public async Task Validate_WhenNoItemsAndNoAiSessions_HasError() {
         CreateMealCommand command = CreateCommand(items: [], aiSessions: []);
         TestValidationResult<CreateMealCommand> result = await _validator.TestValidateAsync(command);
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor(string.Empty).WithErrorCode("Validation.Required").Only();
     }
 
     [Fact]
@@ -128,28 +128,34 @@ public class CreateMealCommandValidatorTests {
     public async Task Validate_WhenItemHasNeitherProductNorRecipe_HasError() {
         CreateMealCommand command = CreateCommand(items: [new MealItemInput(ProductId: null, RecipeId: null, 100)]);
         TestValidationResult<CreateMealCommand> result = await _validator.TestValidateAsync(command);
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor("Items[0]")
+            .WithErrorCode("Validation.Invalid")
+            .WithErrorMessage("Each item must contain productId or recipeId.").Only();
     }
 
     [Fact]
     public async Task Validate_WhenItemHasBothProductAndRecipe_HasError() {
         CreateMealCommand command = CreateCommand(items: [new MealItemInput(Guid.NewGuid(), Guid.NewGuid(), 100)]);
         TestValidationResult<CreateMealCommand> result = await _validator.TestValidateAsync(command);
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor("Items[0]")
+            .WithErrorCode("Validation.Invalid")
+            .WithErrorMessage("Item cannot contain both productId and recipeId.").Only();
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1_000_001)]
+    public async Task Validate_WhenItemAmountIsOutOfRange_HasError(double amount) {
+        CreateMealCommand command = CreateCommand(items: [new MealItemInput(Guid.NewGuid(), RecipeId: null, amount)]);
+        TestValidationResult<CreateMealCommand> result = await _validator.TestValidateAsync(command);
+        result.ShouldHaveValidationErrorFor("Items[0].Amount").WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]
-    public async Task Validate_WhenItemAmountIsZero_HasError() {
-        CreateMealCommand command = CreateCommand(items: [new MealItemInput(Guid.NewGuid(), RecipeId: null, 0)]);
+    public async Task Validate_WhenItemAmountEqualsMaximum_IsValid() {
+        CreateMealCommand command = CreateCommand(items: [new MealItemInput(Guid.NewGuid(), RecipeId: null, 1_000_000)]);
         TestValidationResult<CreateMealCommand> result = await _validator.TestValidateAsync(command);
-        Assert.NotEmpty(result.Errors);
-    }
-
-    [Fact]
-    public async Task Validate_WhenItemAmountIsTooLarge_HasError() {
-        CreateMealCommand command = CreateCommand(items: [new MealItemInput(Guid.NewGuid(), RecipeId: null, 1_000_001)]);
-        TestValidationResult<CreateMealCommand> result = await _validator.TestValidateAsync(command);
-        Assert.NotEmpty(result.Errors);
+        result.ShouldNotHaveAnyValidationErrors();
     }
 
     [Fact]
@@ -160,7 +166,7 @@ public class CreateMealCommandValidatorTests {
                 new MealAiItemInput("", NameLocal: null, 100, "g", 100, 10, 5, 20, 3, 0),
             ])]);
         TestValidationResult<CreateMealCommand> result = await _validator.TestValidateAsync(command);
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor("AiSessions[0].Items[0].NameEn").WithErrorCode("Validation.Required").Only();
     }
 
     [Fact]
@@ -171,7 +177,7 @@ public class CreateMealCommandValidatorTests {
                 new MealAiItemInput("Apple", NameLocal: null, 100, "g", -1, 10, 5, 20, 3, 0),
             ])]);
         TestValidationResult<CreateMealCommand> result = await _validator.TestValidateAsync(command);
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor("AiSessions[0].Items[0].Calories").WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]
@@ -182,7 +188,7 @@ public class CreateMealCommandValidatorTests {
                 new MealAiItemInput("Apple", NameLocal: null, 100, "g", 100, 10, 5, 20, 3, 0, Confidence: 1.1),
             ])]);
         TestValidationResult<CreateMealCommand> result = await _validator.TestValidateAsync(command);
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor("AiSessions[0].Items[0].Confidence").WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]
@@ -193,7 +199,7 @@ public class CreateMealCommandValidatorTests {
                 new MealAiItemInput("Apple", NameLocal: null, 100, "g", 100, 10, 5, 20, 3, 0, Resolution: "UnknownResolution"),
             ])]);
         TestValidationResult<CreateMealCommand> result = await _validator.TestValidateAsync(command);
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor("AiSessions[0].Items[0].Resolution").WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]
@@ -204,7 +210,7 @@ public class CreateMealCommandValidatorTests {
                 new MealAiItemInput("Apple", NameLocal: null, 100, "g", 100, 10, 5, 20, 3, 0),
             ])]);
         TestValidationResult<CreateMealCommand> result = await _validator.TestValidateAsync(command);
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor("AiSessions[0].RecognizedAtUtc").WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]

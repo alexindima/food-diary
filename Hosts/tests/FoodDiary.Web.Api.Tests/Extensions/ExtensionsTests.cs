@@ -1,17 +1,9 @@
-using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Authentication.Contracts.Authentication.Abstractions;
-using System.Diagnostics;
 using System.Reflection;
-using System.Security.Claims;
-using FoodDiary.Results;
-using FoodDiary.Presentation.Api.Extensions;
-using FoodDiary.Presentation.Api.Responses;
 using FoodDiary.Presentation.Api.Telemetry;
 using FoodDiary.Web.Api.Extensions;
 using FoodDiary.Web.Api.Services;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
@@ -27,141 +19,6 @@ namespace FoodDiary.Web.Api.Tests.Extensions;
 
 [ExcludeFromCodeCoverage]
 public sealed class ExtensionsTests {
-    [Fact]
-    public void ResultExtensions_Success_ReturnsOkObjectResult() {
-        var result = Result.Success("ok");
-
-        IActionResult actionResult = result.ToActionResult();
-
-        OkObjectResult ok = Assert.IsType<OkObjectResult>(actionResult);
-        Assert.Equal("ok", ok.Value);
-    }
-
-    [Fact]
-    public void ResultExtensions_AuthenticationError_ReturnsUnauthorized() {
-        var result = Result.Failure<string>(CreateError("Authentication.InvalidToken", "Invalid authorization token."));
-
-        IActionResult actionResult = result.ToActionResult();
-
-        ObjectResult unauthorized = Assert.IsType<ObjectResult>(actionResult);
-        Assert.Equal(StatusCodes.Status401Unauthorized, unauthorized.StatusCode);
-    }
-
-    [Fact]
-    public void ResultExtensions_ValidationError_ReturnsBadRequest() {
-        var result = Result.Failure<string>(CreateError("Validation.Invalid", "Invalid field."));
-
-        IActionResult actionResult = result.ToActionResult();
-
-        ObjectResult badRequest = Assert.IsType<ObjectResult>(actionResult);
-        Assert.Equal(StatusCodes.Status400BadRequest, badRequest.StatusCode);
-    }
-
-    [Fact]
-    public void ResultExtensions_ValidationConflict_ReturnsConflict() {
-        var result = Result.Failure<string>(CreateError("Validation.Conflict", "Conflict."));
-
-        IActionResult actionResult = result.ToActionResult();
-
-        ObjectResult conflict = Assert.IsType<ObjectResult>(actionResult);
-        Assert.Equal(StatusCodes.Status409Conflict, conflict.StatusCode);
-    }
-
-    [Fact]
-    public void ResultExtensions_NotFoundError_ReturnsNotFound() {
-        var result = Result.Failure<string>(CreateError("User.NotFound", "Not found."));
-
-        IActionResult actionResult = result.ToActionResult();
-
-        ObjectResult notFound = Assert.IsType<ObjectResult>(actionResult);
-        Assert.Equal(StatusCodes.Status404NotFound, notFound.StatusCode);
-    }
-
-    [Fact]
-    public void ResultExtensions_NotAccessibleError_ReturnsNotFound() {
-        var result = Result.Failure<string>(CreateError("Product.NotAccessible", "Not accessible."));
-
-        IActionResult actionResult = result.ToActionResult();
-
-        ObjectResult notFound = Assert.IsType<ObjectResult>(actionResult);
-        Assert.Equal(StatusCodes.Status404NotFound, notFound.StatusCode);
-    }
-
-    [Fact]
-    public void ResultExtensions_AlreadyExistsError_ReturnsConflict() {
-        var result = Result.Failure<string>(CreateError("Product.AlreadyExists", "Already exists."));
-
-        IActionResult actionResult = result.ToActionResult();
-
-        ObjectResult conflict = Assert.IsType<ObjectResult>(actionResult);
-        Assert.Equal(StatusCodes.Status409Conflict, conflict.StatusCode);
-    }
-
-    [Fact]
-    public void ResultExtensions_AiQuotaExceeded_ReturnsTooManyRequests() {
-        var result = Result.Failure<string>(CreateError("Ai.QuotaExceeded", "Quota exceeded."));
-
-        IActionResult actionResult = result.ToActionResult();
-
-        ObjectResult objectResult = Assert.IsType<ObjectResult>(actionResult);
-        Assert.Equal(StatusCodes.Status429TooManyRequests, objectResult.StatusCode);
-    }
-
-    [Fact]
-    public void ResultExtensions_UnknownError_ReturnsInternalServerError() {
-        var result = Result.Failure<string>(CreateError("Something.Unmapped", "Unexpected."));
-
-        IActionResult actionResult = result.ToActionResult();
-
-        ObjectResult objectResult = Assert.IsType<ObjectResult>(actionResult);
-        Assert.Equal(StatusCodes.Status500InternalServerError, objectResult.StatusCode);
-    }
-
-    [Fact]
-    public void ResultExtensions_ErrorResponse_ContainsCurrentActivityTraceId() {
-        using var activity = new Activity("result-extension-test");
-        activity.Start();
-        var result = Result.Failure<string>(CreateError("Validation.Invalid", "Invalid field."));
-
-        IActionResult actionResult = result.ToActionResult();
-
-        ObjectResult objectResult = Assert.IsType<ObjectResult>(actionResult);
-        ApiErrorHttpResponse response = Assert.IsType<ApiErrorHttpResponse>(objectResult.Value);
-        Assert.Equal(activity.Id, response.TraceId);
-    }
-
-    [Fact]
-    public void UserExtensions_WithValidUserIdClaim_ReturnsUserId() {
-        var expectedGuid = Guid.NewGuid();
-        var user = new ClaimsPrincipal(
-            new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, expectedGuid.ToString())], "test"));
-
-        Guid? userId = user.GetUserGuid();
-
-        Assert.NotNull(userId);
-        Assert.Equal(expectedGuid, userId.Value);
-    }
-
-    [Fact]
-    public void UserExtensions_WithGuidEmptyClaim_ReturnsNull() {
-        var user = new ClaimsPrincipal(
-            new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, Guid.Empty.ToString())], "test"));
-
-        Guid? userId = user.GetUserGuid();
-
-        Assert.Null(userId);
-    }
-
-    [Fact]
-    public void UserExtensions_WithInvalidClaim_ReturnsNull() {
-        var user = new ClaimsPrincipal(
-            new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "not-a-guid")], "test"));
-
-        Guid? userId = user.GetUserGuid();
-
-        Assert.Null(userId);
-    }
-
     [Fact]
     public void ApiPipelineHealthCheckPredicates_SelectExpectedRegistrations() {
         MethodInfo? excludeHealthChecks = typeof(ApiApplicationBuilderExtensions).GetMethod(
@@ -294,9 +151,6 @@ public sealed class ExtensionsTests {
 
     private static string? NormalizeRoute(string? route) =>
         route is null ? null : $"/{route.TrimStart('/')}";
-
-    private static Error CreateError(string errorCode, string message) =>
-        new(errorCode, message, Kind: ErrorKindResolver.Resolve(errorCode));
 
     private static IConfiguration CreateApiConfiguration(Dictionary<string, string?> overrides) {
         var values = new Dictionary<string, string?>(StringComparer.Ordinal) {

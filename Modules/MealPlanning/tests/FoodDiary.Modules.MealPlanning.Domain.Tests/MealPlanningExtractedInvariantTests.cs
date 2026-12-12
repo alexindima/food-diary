@@ -4,7 +4,6 @@ using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.MealPlanning.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.MealPlanning.Domain.Events;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
-using System.Reflection;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.Shopping;
 
@@ -63,9 +62,14 @@ public sealed class MealPlanningExtractedInvariantTests {
     }
 
     [Fact]
-    public void ShoppingItems_CoverSourceAndUpdatePaths() {
+    public void UpdateDetails_UnchecksItemAndAttachesNormalizedMealPlanProvenance() {
+        var listId = ShoppingListId.New();
+        var productId = ProductId.New();
+        var planId = MealPlanId.New();
+        var mealId = MealPlanMealId.New();
+        var recipeId = RecipeId.New();
         var item = ShoppingListItem.Create(
-            ShoppingListId.New(),
+            listId,
             " Apple ",
             ProductId.New(),
             1,
@@ -79,7 +83,7 @@ public sealed class MealPlanningExtractedInvariantTests {
 
         item.UpdateDetails(
             " Pear ",
-            ProductId.New(),
+            productId,
             2,
             MeasurementUnit.Pcs,
             " Fruit ",
@@ -89,30 +93,38 @@ public sealed class MealPlanningExtractedInvariantTests {
             checkedOnUtc: null,
             sortOrder: 2);
         ShoppingListItemSource source = item.AddMealPlanSource(
-            MealPlanId.New(),
-            MealPlanMealId.New(),
-            RecipeId.New(),
+            planId,
+            mealId,
+            recipeId,
             " Dinner ",
             dayNumber: 1,
             " Lunch ",
             amount: 2,
             MeasurementUnit.Pcs);
 
-        ReadPublicProperties(item);
-        ReadPublicProperties(source);
-
+        Assert.Same(source, Assert.Single(item.Sources));
         Assert.Multiple(
+            () => Assert.Equal(listId, item.ShoppingListId),
+            () => Assert.Equal(productId, item.ProductId),
             () => Assert.Equal("Pear", item.Name),
+            () => Assert.Equal(2, item.Amount),
+            () => Assert.Equal(MeasurementUnit.Pcs, item.Unit),
+            () => Assert.Equal("Fruit", item.Category),
+            () => Assert.Equal("A2", item.Aisle),
+            () => Assert.Equal("Green", item.Note),
+            () => Assert.False(item.IsChecked),
             () => Assert.Null(item.CheckedOnUtc),
-            () => Assert.Single(item.Sources),
+            () => Assert.Equal(2, item.SortOrder));
+        Assert.Multiple(
+            () => Assert.Equal(item.Id, source.ShoppingListItemId),
+            () => Assert.Equal(ShoppingListItemSourceType.MealPlan, source.SourceType),
+            () => Assert.Equal(planId, source.MealPlanId),
+            () => Assert.Equal(mealId, source.MealPlanMealId),
+            () => Assert.Equal(recipeId, source.RecipeId),
             () => Assert.Equal("Dinner", source.Label),
-            () => Assert.Equal("Lunch", source.MealType));
-    }
-    private static void ReadPublicProperties(object instance) {
-        foreach (PropertyInfo property in instance.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public)) {
-            if (property.GetIndexParameters().Length == 0) {
-                property.GetValue(instance);
-            }
-        }
+            () => Assert.Equal(1, source.DayNumber),
+            () => Assert.Equal("Lunch", source.MealType),
+            () => Assert.Equal(2, source.Amount),
+            () => Assert.Equal(MeasurementUnit.Pcs, source.Unit));
     }
 }

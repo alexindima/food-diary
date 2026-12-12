@@ -5,6 +5,7 @@ using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace FoodDiary.Modules.Users.Infrastructure.IntegrationTests.Integration;
 
@@ -85,23 +86,29 @@ public sealed class PremiumAccessEndPersistenceTests(PostgresDatabaseFixture dat
         await context.SaveChangesAsync();
         var service = new UserRoleMembershipService(context.Database, context.Users, context.Roles, context.UserRoles);
 
-        await service.SetPremiumAccessEndAsync(user.Id, End);
+        await SetAndCommitAsync(user.Id, End);
         await AssertPersistedAsync(End, 1);
-        await service.SetPremiumAccessEndAsync(user.Id, End);
+        await SetAndCommitAsync(user.Id, End);
         await AssertPersistedAsync(End, 1);
-        await service.SetPremiumAccessEndAsync(user.Id, End.AddDays(1));
+        await SetAndCommitAsync(user.Id, End.AddDays(1));
         await AssertPersistedAsync(End.AddDays(1), 1);
-        await service.SetPremiumAccessEndAsync(user.Id, End);
+        await SetAndCommitAsync(user.Id, End);
         await AssertPersistedAsync(End, 2);
-        await service.SetPremiumAccessEndAsync(user.Id, endsAtUtc: null);
+        await SetAndCommitAsync(user.Id, endsAtUtc: null);
         await AssertPersistedAsync(expiration: null, 2);
-        await service.SetPremiumAccessEndAsync(deleted.Id, End);
-        await service.SetPremiumAccessEndAsync(UserId.New(), End);
+        await SetAndCommitAsync(deleted.Id, End);
+        await SetAndCommitAsync(UserId.New(), End);
         User persistedDeleted = await context.Users.IgnoreQueryFilters().AsNoTracking().SingleAsync(item => item.Id == deleted.Id);
         Assert.Multiple(() => {
             Assert.Null(persistedDeleted.PremiumAccessEndsAtUtc);
             Assert.Equal(deletedVersion, persistedDeleted.SecurityVersion);
         });
+
+        async Task SetAndCommitAsync(UserId id, DateTime? endsAtUtc) {
+            await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync();
+            await service.SetPremiumAccessEndAsync(id, endsAtUtc);
+            await transaction.CommitAsync();
+        }
 
         async Task AssertPersistedAsync(DateTime? expiration, long version) {
             User persisted = await context.Users.AsNoTracking().SingleAsync(item => item.Id == user.Id);

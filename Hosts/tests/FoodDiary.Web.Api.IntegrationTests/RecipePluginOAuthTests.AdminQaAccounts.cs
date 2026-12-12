@@ -3,10 +3,7 @@ using System.Text.Json;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Modules.Identity.Presentation.Features.Auth.Requests;
 using FoodDiary.Modules.Identity.Presentation.Security;
-using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace FoodDiary.Web.Api.IntegrationTests;
 
@@ -19,10 +16,7 @@ public sealed partial class RecipePluginOAuthTests {
         using HttpClient oauth = CreateBrowser(Origin, cookies: false);
         using HttpClient operatorBrowser = CreateBrowser(WebOrigin, cookies: true);
         using HttpClient admin = CreateBrowser(AdminOrigin, cookies: true);
-        await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope()) {
-            IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
-            await roles.EnsureRoleAsync(factory.AdminOperator.Id, RoleNames.Admin);
-        }
+        await ApiRoleSetup.SetAdminAsync(factory.Services, factory.AdminOperator.Id);
         await CookieAuthenticationScenario.LoginAsync(operatorBrowser, factory.AdminOperator.Email!);
         using HttpResponseMessage start = await operatorBrowser.PostAsync("/api/v1/auth/admin-sso/start", content: null);
         JsonElement handoff = await start.Content.ReadFromJsonAsync<JsonElement>();

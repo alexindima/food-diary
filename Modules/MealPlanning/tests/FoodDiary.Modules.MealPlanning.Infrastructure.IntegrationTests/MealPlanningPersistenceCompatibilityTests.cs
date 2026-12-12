@@ -287,6 +287,8 @@ public sealed class MealPlanningPersistenceCompatibilityTests(PostgresDatabaseFi
             .SingleAsync(value => value.Id == item.Id);
         ShoppingListItemSource savedSource = Assert.Single(savedItem.Sources);
         Assert.Multiple(
+            () => Assert.Same(savedList, savedItem.ShoppingList),
+            () => Assert.Same(savedItem, savedSource.ShoppingListItem),
             () => Assert.Equal(sourcePlanId, savedSource.MealPlanId),
             () => Assert.Equal(sourceMealId, savedSource.MealPlanMealId),
             () => Assert.Equal(sourceRecipeId, savedSource.RecipeId),

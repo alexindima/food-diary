@@ -57,11 +57,15 @@ public sealed class OutboxReplayStreamTests {
         var processed = NotificationWebPushOutboxMessage.Create(NotificationId.New(), now.AddMinutes(-3));
         processed.MarkDeadLettered("processed", now.AddMinutes(1));
         processed.MarkProcessed(now.AddMinutes(2));
-        context.AddRange(active, processed);
+        var newer = NotificationWebPushOutboxMessage.Create(NotificationId.New(), now.AddMinutes(-4));
+        newer.MarkDeadLettered("second failure", now.AddSeconds(30));
+        context.AddRange(active, processed, newer);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         owned.ChangeTracker.Clear();
-        Assert.Equal(message.Id, Assert.Single(await stream.ListAsync(1)).MessageId);
+        Assert.Equal(newer.Id, Assert.Single(await stream.ListAsync(1)).MessageId);
+        Assert.Equal(new[] { newer.Id, message.Id }, (await stream.ListAsync(2)).Select(item => item.MessageId));
+        Assert.Equal(new[] { newer.Id, message.Id }, (await stream.ListAsync(10)).Select(item => item.MessageId));
         Assert.Empty(owned.ChangeTracker.Entries());
         OutboxReplayEntry? activeEntry = await stream.FindAsync(active.Id, forUpdate: false);
         Assert.NotNull(activeEntry);

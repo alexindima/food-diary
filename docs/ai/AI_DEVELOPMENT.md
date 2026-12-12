@@ -58,17 +58,49 @@ generated tests do not impose new validation or historical recalculation rules.
 dotnet test Modules/Recipes/tests/FoodDiary.Modules.Recipes.Domain.Tests/FoodDiary.Modules.Recipes.Domain.Tests.csproj --artifacts-path .artifacts/nutrition-tests --filter FullyQualifiedName~RecipeNutrition
 dotnet tool restore
 node scripts/ai/verify-nutrition-mutation.mjs
+node scripts/ai/verify-backend-mutation.mjs exercises
+node scripts/ai/verify-backend-mutation.mjs tdee
 node scripts/ai/verify-user-journeys.mjs
 # Reuse an already ready, current task runtime without stopping it:
 node scripts/ai/verify-user-journeys.mjs --runtime my-change
 ```
 
-The pinned Stryker tool mutates only RecipeNutritionPolicy and
-RecipeNutritionIngredient, fails immediately when baseline tests fail, and uses
-two test sessions. The explicit net11.0 target prevents Windows Buildalyzer from
-selecting an older Visual Studio MSBuild for inherited project settings. Build
-outputs and reports remain under repository `.artifacts/ai-verification`.
-Review surviving mutants rather than suppressing them to increase a score.
+### Backend mutation checks
+
+Run `node scripts/ai/verify-backend-mutation.mjs` for all three profiles in
+sequence or pass one profile. The nutrition command above is an alias for
+`recipes`. The AI behavior workflow runs recipes. Backend mutation testing
+runs the other two profiles for relevant pull requests. Both workflows can
+also run manually.
+
+| Profile | Production targets | Tests run for each mutant |
+| --- | --- | --- |
+| `recipes` | RecipeNutritionPolicy, RecipeNutritionIngredient | RecipeNutrition filter in Recipes.Domain.Tests |
+| `exercises` | ExerciseEntry | Exercises.Domain.Tests |
+| `tdee` | TdeeCalculator | TdeeCalculatorTests |
+
+The pinned Stryker tool temporarily changes a compiled expression, for example
+changing an inclusive limit into an exclusive one. If a test fails, it detected
+the mutation. A passing test suite means the change survived. This measures a
+different property from line and branch coverage. Keep the normal coverage run.
+
+Each invocation builds into its own `.artifacts/ai-verification/mutation-build`
+subdirectory before project analysis. Stryker uses two sessions and runs all
+selected cases for each mutation to avoid relying on per-test coverage attribution.
+Open `.artifacts/ai-verification/mutation/<profile>-*/reports/mutation-report.html`
+to inspect the changes. CI also retains the JSON. A failed baseline, missing or
+empty target, timeout, unexpected status or score below the configured floor
+(at least 80% **per file**) fails verification. Uncovered mutants count as misses.
+Ignored and uncompilable variants earn no credit and are outside the denominator.
+
+For a surviving change, first check whether it alters an observable result on
+valid input or a documented failure. Add the smallest distinguishing example
+to an existing theory where possible. If two variants are equivalent, record
+why in the review. Avoid tests tied to incidental exception wording or new
+exclusions just to raise a score. Run `node --test scripts/ai/verify-backend-mutation.test.mjs`
+after changing the profiles or their report checks.
+
+### Live journeys
 
 Live journeys type-check fixtures against generated SDK requests, then use the
 owned PostgreSQL/API/frontend proxy with no intercepted HTTP. They verify a

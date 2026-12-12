@@ -926,14 +926,6 @@ public partial class UsersFeatureTests {
     }
 
     [Fact]
-    public async Task GetDesiredWeightQueryValidator_WithNullUserId_Fails() {
-        var validator = new GetDesiredWeightQueryValidator();
-        ValidationResult result = await validator.ValidateAsync(new GetDesiredWeightQuery(UserId: null));
-
-        Assert.False(result.IsValid);
-    }
-
-    [Fact]
     public async Task GetDesiredWeightHandler_WithMissingUserId_ReturnsInvalidToken() {
         var handler = new GetDesiredWeightQueryHandler(
             new SingleUserRepository(User.Create("desired-weight-query@example.com", "hash")),

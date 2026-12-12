@@ -5,32 +5,22 @@ namespace FoodDiary.Modules.Identity.Application.Tests.Authentication;
 
 [ExcludeFromCodeCoverage]
 public class RegisterCommandValidatorTests {
-    [Fact]
-    public async Task Register_WithEmptyEmail_HasError() {
+    [Theory]
+    [InlineData("", "Validation.Required")]
+    [InlineData("not-email", "Validation.Invalid")]
+    public async Task Register_WithInvalidEmail_HasError(string email, string expectedCode) {
         var validator = new RegisterCommandValidator();
-        TestValidationResult<RegisterCommand> result = await validator.TestValidateAsync(new RegisterCommand("", "password1", Language: null));
-        result.ShouldHaveValidationErrorFor(c => c.Email);
+        TestValidationResult<RegisterCommand> result = await validator.TestValidateAsync(new RegisterCommand(email, "password1", Language: null));
+        result.ShouldHaveValidationErrorFor(c => c.Email).WithErrorCode(expectedCode);
     }
 
-    [Fact]
-    public async Task Register_WithInvalidEmail_HasError() {
+    [Theory]
+    [InlineData("", "Validation.Required")]
+    [InlineData("12345", "Validation.Invalid")]
+    public async Task Register_WithInvalidPassword_HasError(string password, string expectedCode) {
         var validator = new RegisterCommandValidator();
-        TestValidationResult<RegisterCommand> result = await validator.TestValidateAsync(new RegisterCommand("not-email", "password1", Language: null));
-        result.ShouldHaveValidationErrorFor(c => c.Email);
-    }
-
-    [Fact]
-    public async Task Register_WithEmptyPassword_HasError() {
-        var validator = new RegisterCommandValidator();
-        TestValidationResult<RegisterCommand> result = await validator.TestValidateAsync(new RegisterCommand("user@test.com", "", Language: null));
-        result.ShouldHaveValidationErrorFor(c => c.Password);
-    }
-
-    [Fact]
-    public async Task Register_WithShortPassword_HasError() {
-        var validator = new RegisterCommandValidator();
-        TestValidationResult<RegisterCommand> result = await validator.TestValidateAsync(new RegisterCommand("user@test.com", "12345", Language: null));
-        result.ShouldHaveValidationErrorFor(c => c.Password);
+        TestValidationResult<RegisterCommand> result = await validator.TestValidateAsync(new RegisterCommand("user@test.com", password, Language: null));
+        result.ShouldHaveValidationErrorFor(c => c.Password).WithErrorCode(expectedCode);
     }
 
     [Fact]

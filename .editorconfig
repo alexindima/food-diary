@@ -248,6 +248,12 @@ dotnet_diagnostic.MA0048.severity = error
 # xUnit1030 requires test awaits to preserve its synchronization context.
 dotnet_diagnostic.MA0004.severity = none
 
+# Enforce test quality only in test sources, including services and custom xUnit facts.
+[**/tests/**/*.cs]
+dotnet_diagnostic.FD0024.severity = error
+dotnet_diagnostic.FD0025.severity = error
+dotnet_diagnostic.FD0026.severity = error
+
 [Modules/*/tests/**/*.cs]
 dotnet_diagnostic.MA0048.severity = error
 # xUnit1030 requires test awaits to preserve its synchronization context.

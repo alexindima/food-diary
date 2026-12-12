@@ -2,8 +2,6 @@ using System.Net;
 using System.Text.Json;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
-using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Presentation.Api.Policies;
@@ -11,7 +9,6 @@ using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using static FoodDiary.Web.Api.IntegrationTests.RecipePluginOAuthTests;
 
 namespace FoodDiary.Web.Api.IntegrationTests;
@@ -74,9 +71,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
         using HttpClient operatorBrowser = CreateClient(WebOrigin, cookies: true);
         using HttpClient oauth = CreateClient(AdminOrigin, cookies: false);
         CookieIdentity target = await CookieAuthenticationScenario.RegisterAsync(factory, otherAdmin);
-        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
-        IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
-        await roles.EnsureRoleAsync(new UserId(target.Id), RoleNames.Admin);
+        await ApiRoleSetup.SetAdminAsync(factory.Services, new UserId(target.Id));
         await CookieAuthenticationScenario.LoginAsync(otherAdmin, target.Email);
 
         string scopes = string.Join(' ', AdminMcpAccess.Scopes.Append("offline_access"));
@@ -86,7 +81,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
         Assert.Equal(HttpStatusCode.OK, denied.StatusCode);
         Assert.DoesNotContain("__RequestVerificationToken", await denied.Content.ReadAsStringAsync(), StringComparison.Ordinal);
 
-        await roles.EnsureRoleAsync(factory.Operator.Id, RoleNames.Admin);
+        await ApiRoleSetup.SetAdminAsync(factory.Services, factory.Operator.Id);
         await CookieAuthenticationScenario.LoginAsync(operatorBrowser, factory.Operator.Email!);
         JsonElement grant = await ConnectAsync(operatorBrowser, oauth, scopes, browserNavigation: true, AdminMcpAccess.ClientId, Callback, Resource);
         string access = grant.GetProperty("access_token").GetString()!;
@@ -135,7 +130,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
         using HttpResponseMessage refresh = await RefreshAdminAsync(oauth, grant.GetProperty("refresh_token").GetString()!);
         Assert.Equal(HttpStatusCode.OK, refresh.StatusCode);
         JsonElement refreshed = await refresh.Content.ReadFromJsonAsync<JsonElement>();
-        await roles.RemoveRoleAsync(factory.Operator.Id, RoleNames.Admin);
+        await ApiRoleSetup.SetAdminAsync(factory.Services, factory.Operator.Id, enabled: false);
         using HttpResponseMessage lostAccess = await SendMcpAsync(oauth, refreshed.GetProperty("access_token").GetString()!, LookupTool,
             new { email = target.Email }, AdminMcpAccess.ResourcePath);
         using HttpResponseMessage lostRefresh = await RefreshAdminAsync(oauth, refreshed.GetProperty("refresh_token").GetString()!);

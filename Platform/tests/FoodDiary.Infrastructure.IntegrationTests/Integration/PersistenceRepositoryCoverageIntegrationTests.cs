@@ -10,8 +10,6 @@ using FoodDiary.Modules.Recipes.Infrastructure.Persistence.Recipes;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
-using FoodDiary.Modules.Meals.Infrastructure.Persistence.Meals;
-using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.MealPlanning.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Lessons.Domain.Contracts.Enums;
@@ -21,52 +19,31 @@ using FoodDiary.Modules.Fasting.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Fasting.Domain.Enums;
 using FoodDiary.Modules.Exercises.Domain.Enums;
 using FoodDiary.Modules.Exercises.Domain.Entities.Tracking;
-using FoodDiary.Persistence.Runtime.Persistence.Shared;
-using FoodDiary.Persistence.Runtime.Persistence;
-using FoodDiary.Modules.Dietologist.Domain.ValueObjects;
-using FoodDiary.Modules.Dietologist.Domain.Enums;
 using FoodDiary.Modules.DailyAdvices.Domain.Entities.Content;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence.Users;
 using FoodDiary.Outbox.Infrastructure.Persistence;
 using FoodDiary.Modules.ContentReports.Domain.Entities;
 using FoodDiary.Modules.ContentReports.Domain.Contracts.Enums;
 using FoodDiary.Modules.ContentReports.Contracts.Models;
-using FoodDiary.Modules.RecentItems.Infrastructure.Persistence;
 using FoodDiary.Modules.Recipes.Infrastructure.Persistence;
 using FoodDiary.Modules.Products.Infrastructure.Persistence;
 using FoodDiary.ReadModel.Composition.Identity;
 using FoodDiary.ReadModel.Composition.Recipes;
 using FoodDiary.ReadModel.Composition.Products;
-using FoodDiary.ReadModel.Composition.Meals;
-using FoodDiary.Modules.Dietologist.Infrastructure.Persistence;
-using FoodDiary.ReadModel.Composition.Dietologist;
 using FoodDiary.ReadModel.Composition.Favorites;
-using Microsoft.Extensions.Logging.Abstractions;
-using FoodDiary.Application.Contracts.Common.Abstractions.Events;
-using FoodDiary.ReadModel.Composition.Images;
 using FoodDiary.ReadModel.Composition.ContentReports;
 using FoodDiary.Outbox.Management.Contracts.Common.Abstractions.Outbox;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Exercises.Infrastructure.Persistence;
-using FoodDiary.Modules.Billing.Application.Abstractions.Common;
-using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
 using FoodDiary.Email.Contracts.Email.Common;
 using FoodDiary.Modules.Exercises.Application.Abstractions.Models;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Fasting.Application.Abstractions.Common;
 using FoodDiary.Modules.Lessons.Application.Abstractions.Models;
 using FoodDiary.Modules.Lessons.Contracts.Models;
-using FoodDiary.Modules.Meals.Contracts.Common;
-using FoodDiary.Modules.Products.Contracts.Models;
-using FoodDiary.Modules.RecentItems.Contracts.Common;
 using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.ShoppingLists.Models;
-using FoodDiary.Modules.Images.Domain.Entities.Assets;
-using FoodDiary.Modules.Billing.Domain.Contracts;
-using FoodDiary.Modules.Billing.Domain.Entities;
 using FoodDiary.Modules.Lessons.Domain.Entities.Content;
-using FoodDiary.Modules.Dietologist.Domain.Entities;
-using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteMeals;
 using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteProducts;
 using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteRecipes;
 using FoodDiary.Modules.Meals.Domain.Entities;
@@ -83,30 +60,22 @@ using FoodDiary.Modules.Users.Domain.Enums;
 using FoodDiary.Modules.Users.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Infrastructure.Persistence;
-using FoodDiary.Modules.Billing.Infrastructure.Persistence;
 using FoodDiary.Modules.BodyMetrics.Infrastructure.Persistence;
 using FoodDiary.Modules.Lessons.Infrastructure.Persistence;
 using FoodDiary.Modules.ContentReports.Infrastructure.Persistence;
 using FoodDiary.Email.PersistenceModel;
-using FoodDiary.Modules.Favorites.Infrastructure.Persistence.FavoriteMeals;
 using FoodDiary.Modules.Favorites.Infrastructure.Persistence.FavoriteProducts;
 using FoodDiary.Modules.Favorites.Infrastructure.Persistence.FavoriteRecipes;
-using FoodDiary.Modules.Images.Infrastructure.Persistence.Images;
 using FoodDiary.Modules.Images.PersistenceModel.Images;
-using FoodDiary.Modules.Notifications.Infrastructure.Persistence;
 using FoodDiary.Modules.Notifications.PersistenceModel;
 using FoodDiary.Modules.Products.Infrastructure.Persistence.Products;
-using FoodDiary.Modules.Dietologist.Infrastructure.Persistence.Recommendations;
-using FoodDiary.Modules.RecentItems.Infrastructure.Persistence.RecentItems;
 using FoodDiary.Modules.MealPlanning.Infrastructure.Persistence.ShoppingLists;
 using FoodDiary.Modules.Hydration.Infrastructure.Persistence;
 using FoodDiary.Modules.DailyAdvices.Infrastructure.Persistence;
 using FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 using FoodDiary.Modules.Fasting.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Caching.Memory;
-using Npgsql;
 
 namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
@@ -115,7 +84,7 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
-public sealed class PersistenceRepositoryCoverageIntegrationTests(PostgresDatabaseFixture databaseFixture) {
+public sealed partial class PersistenceRepositoryCoverageIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     private static readonly DateTime FixedNow = new(2026, 5, 21, 0, 0, 0, DateTimeKind.Utc);
     private static readonly TimeProvider FixedTime = new FixedDateTimeProvider(FixedNow);
 
@@ -776,25 +745,6 @@ public sealed class PersistenceRepositoryCoverageIntegrationTests(PostgresDataba
     }
 
     [RequiresDockerFact]
-    public async Task FavoriteRepositories_CoverEmptyLookupsIncludesUpdatesAndDeletes() {
-        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
-        var user = User.Create($"favorite-{Guid.NewGuid():N}@example.com", "hash");
-        Product product = CreateProduct(user.Id, "Rice");
-        var recipe = Recipe.Create(user.Id, "Pilaf", servings: 2, description: "Rice dish");
-        var meal = Meal.Create(user.Id, DateTime.UtcNow, MealType.Dinner);
-        meal.AddProduct(product.Id, ProductUnitQuantity.FromUnits(120));
-        context.Users.Add(user);
-        context.Products.Add(product);
-        context.Recipes.Add(recipe);
-        context.Meals.Add(meal);
-        await context.SaveChangesAsync();
-
-        await CoverFavoriteProductRepositoryAsync(context, user.Id, product.Id);
-        await CoverFavoriteRecipeRepositoryAsync(context, user.Id, recipe.Id);
-        await CoverFavoriteMealRepositoryAsync(context, user.Id, meal.Id);
-    }
-
-    [RequiresDockerFact]
     public async Task TrackingRepositories_CoverDateFiltersTotalsAndFastingQueries() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var user = User.Create($"tracking-{Guid.NewGuid():N}@example.com", "hash");
@@ -917,31 +867,6 @@ public sealed class PersistenceRepositoryCoverageIntegrationTests(PostgresDataba
     }
 
     [RequiresDockerFact]
-    public async Task NotificationRepositories_CoverReadExpiryAndWebPushDeletePaths() {
-        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
-        var user = User.Create($"notifications-{Guid.NewGuid():N}@example.com", "hash");
-        context.Users.Add(user);
-        await context.SaveChangesAsync();
-
-        await CoverNotificationRepositoryAsync(context, user.Id);
-        await CoverWebPushSubscriptionRepositoryAsync(context, user.Id);
-    }
-
-    [RequiresDockerFact]
-    public async Task BillingRecommendationAndDietologistRepositories_CoverFilteredAndDuplicatePaths() {
-        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
-        var client = User.Create($"client-{Guid.NewGuid():N}@example.com", "hash");
-        var dietologist = User.Create($"dietologist-{Guid.NewGuid():N}@example.com", "hash");
-        client.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, DateTime.UtcNow);
-        context.Users.AddRange(client, dietologist);
-        await context.SaveChangesAsync();
-
-        await CoverBillingRepositoriesAsync(context, client.Id);
-        await CoverRecommendationRepositoryAsync(context, dietologist.Id, client.Id);
-        await CoverDietologistInvitationRepositoryAsync(context, dietologist.Id, client.Id);
-    }
-
-    [RequiresDockerFact]
     public async Task RecipeRepository_CoversSearchIncludesUsageNutritionExploreAndDeleteBranches() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var owner = User.Create($"recipe-owner-{Guid.NewGuid():N}@example.com", "hash");
@@ -955,7 +880,8 @@ public sealed class PersistenceRepositoryCoverageIntegrationTests(PostgresDataba
             .UseNpgsql(context.Database.GetDbConnection()).Options);
         var repository = new RecipeRepository(owned, new ProductSnapshotReadService(context.Products), new RecipeUsageQuery(context));
         var publicRecipe = Recipe.Create(owner.Id, "100% Pancake", servings: 2, description: "Breakfast_Recipe", category: "breakfast", prepTime: 15);
-        publicRecipe.AddStep(stepNumber: 1, instruction: "Mix ingredients");
+        publicRecipe.AddStep(stepNumber: 1, instruction: "Mix ingredients")
+            .AddProductIngredient(product.Id, ProductUnitQuantity.FromUnits(150));
         publicRecipe.ApplyComputedNutrition(200, 8, 4, 30, 3, 0);
         var privateRecipe = Recipe.Create(owner.Id, "Private soup", servings: 1, visibility: Visibility.Private);
         var otherPublic = Recipe.Create(other.Id, "Public salad", servings: 1, category: "salads", prepTime: 5);
@@ -1037,246 +963,18 @@ public sealed class PersistenceRepositoryCoverageIntegrationTests(PostgresDataba
         Assert.Equal(4, (await repository.GetAdminDashboardSummaryReadModelsAsync(recentLimit: 2)).TotalUsers);
     }
 
-    [RequiresDockerFact]
-    public async Task ProductMealRecentImageAndBillingRepositories_CoverRemainingPersistenceBranches() {
-        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
-        var user = User.Create($"persistence-user-{Guid.NewGuid():N}@example.com", "hash");
-        var otherUser = User.Create($"persistence-other-{Guid.NewGuid():N}@example.com", "hash");
-        context.Users.AddRange(user, otherUser);
+    private static async Task<UserId> AddUserAsync(FoodDiaryDbContext context) {
+        var user = User.Create($"repository-{Guid.NewGuid():N}@example.com", "hash");
+        context.Users.Add(user);
         await context.SaveChangesAsync();
-
-        await CoverProductAndCachedProductRepositoriesAsync(context, user.Id, otherUser.Id);
-        await CoverMealRepositoryAsync(context, user.Id);
-        await CoverRecentItemRepositoryAsync(context, user.Id);
-        await CoverImageAssetRepositoryAsync(context, user.Id);
-        await CoverBillingTransactionRunnerAsync(context);
+        return user.Id;
     }
 
-#pragma warning disable MA0004
     private static ProductsDbContext CreateProductsContext(FoodDiaryDbContext context) {
         DbContextOptionsBuilder<ProductsDbContext> options = new DbContextOptionsBuilder<ProductsDbContext>()
             .UseNpgsql(context.Database.GetDbConnection());
         return new ProductsDbContext(options.Options);
     }
-
-    private static async Task CoverProductAndCachedProductRepositoriesAsync(
-        FoodDiaryDbContext context,
-        UserId userId,
-        UserId otherUserId) {
-        await using ProductsDbContext owned = CreateProductsContext(context);
-        var repository = new ProductRepository(owned, new ProductUsageQuery(context));
-        var searchable = Product.Create(
-            userId,
-            "100% Milk_One",
-            MeasurementUnit.Ml,
-            100,
-            250,
-            65,
-            3,
-            2,
-            5,
-            0,
-            0,
-            barcode: "milk_100",
-            brand: "Brand%",
-            productType: ProductType.Dairy,
-            category: "Dairy",
-            visibility: Visibility.Public);
-        var privateProduct = Product.Create(userId, "Private oats", MeasurementUnit.G, 100, 50, 380, 10, 7, 60, 8, 0, visibility: Visibility.Private);
-        var otherPublic = Product.Create(otherUserId, "Other public", MeasurementUnit.G, 100, 100, 120, 1, 1, 20, 1, 0);
-
-        await repository.AddAsync(searchable);
-        await repository.AddAsync(privateProduct);
-        await repository.AddAsync(otherPublic);
-        await owned.SaveChangesAsync();
-
-        var meal = Meal.Create(userId, DateTime.UtcNow, MealType.Breakfast);
-        meal.AddProduct(searchable.Id, ProductUnitQuantity.FromUnits(200));
-        context.Meals.Add(meal);
-        await context.SaveChangesAsync();
-
-        var productOverviewReadService = new ProductOverviewReadService(context);
-        (IReadOnlyList<ProductOverviewReadItem> searchedItems, int searchedTotal) =
-            await productOverviewReadService.GetPagedAsync(userId, includePublic: true, page: 0, limit: 0, filters: new ProductQueryFilters("100% Milk_", [ProductType.Dairy]));
-        Product? publicById = await repository.GetByIdAsync(otherPublic.Id, userId);
-        Product? privateByIdWithoutPublic = await repository.GetByIdAsync(privateProduct.Id, userId, includePublic: false);
-        Product? tracked = await repository.GetByIdForUpdateAsync(searchable.Id, userId, includePublic: false);
-        Assert.NotNull(tracked);
-        tracked.UpdateCoreIdentity(name: "Updated milk");
-        await repository.UpdateAsync(tracked);
-        await owned.SaveChangesAsync();
-
-        IReadOnlyDictionary<ProductId, Product> emptyByIds = await repository.GetByIdsAsync([], userId);
-        IReadOnlyDictionary<ProductId, Product> byIds = await repository.GetByIdsAsync([searchable.Id, otherPublic.Id, otherPublic.Id], userId);
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> emptyUsage = await productOverviewReadService.GetByIdsWithUsageAsync([], userId);
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> usage = await productOverviewReadService.GetByIdsWithUsageAsync([searchable.Id], userId);
-
-        await CoverCachedProductRepositoryAsync(repository, searchable.Id, userId);
-        await DeleteExistingProductAsync(owned, repository, privateProduct.Id, userId);
-
-        Assert.Single(searchedItems);
-        Assert.Equal(1, searchedTotal);
-        Assert.NotNull(publicById);
-        Assert.NotNull(privateByIdWithoutPublic);
-        Assert.Empty(emptyByIds);
-        Assert.Equal(2, byIds.Count);
-        Assert.Empty(emptyUsage);
-        Assert.Equal(1, usage[searchable.Id].UsageCount);
-    }
-
-    private static async Task DeleteExistingProductAsync(
-        ProductsDbContext context,
-        ProductRepository repository,
-        ProductId productId,
-        UserId userId) {
-        context.ChangeTracker.Clear();
-        Product? product = await repository.GetByIdForUpdateAsync(productId, userId, includePublic: false);
-        Assert.NotNull(product);
-        await repository.DeleteAsync(product);
-        await context.SaveChangesAsync();
-        await repository.DeleteAsync(product);
-    }
-
-    private static async Task CoverCachedProductRepositoryAsync(
-        ProductRepository repository,
-        ProductId productId,
-        UserId userId) {
-        using var cache = new MemoryCache(new MemoryCacheOptions());
-        var cachedRepository = new CachedProductRepository(repository, cache);
-        Assert.NotNull(await cachedRepository.GetByIdAsync(productId, userId));
-        Assert.NotNull(await cachedRepository.GetByIdAsync(productId, userId));
-        Assert.NotNull(await cachedRepository.GetByIdForUpdateAsync(productId, userId, includePublic: false));
-        Assert.Single(await cachedRepository.GetByIdsAsync([productId], userId));
-
-        var cacheAdded = Product.Create(userId, "Cache add", MeasurementUnit.G, 100, 100, 1, 1, 1, 1, 1, 0);
-        await cachedRepository.AddAsync(cacheAdded);
-        cacheAdded.UpdateCoreIdentity(name: "Cache updated");
-        await cachedRepository.UpdateAsync(cacheAdded);
-        await cachedRepository.DeleteAsync(cacheAdded);
-    }
-
-    private static async Task CoverMealRepositoryAsync(FoodDiaryDbContext context, UserId userId) {
-        var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
-        DateTime now = DateTime.UtcNow;
-        var meal = Meal.Create(userId, DateTime.SpecifyKind(now.Date.AddHours(8), DateTimeKind.Unspecified), MealType.Breakfast, "Start");
-        meal.AddAiSession(
-            imageAssetId: null,
-            AiRecognitionSource.Text,
-            now.Date.AddHours(8).AddMinutes(5),
-            notes: "Recognized",
-            [
-                MealAiItemData.Create("Oats", nameLocal: null, 50, "g", 190, 6, 4, 32, 5, 0),
-            ]);
-        await repository.AddAsync(meal);
-        var secondMeal = Meal.Create(userId, now.Date.AddHours(12), MealType.Lunch, "Second");
-        await repository.AddAsync(secondMeal);
-        await context.SaveChangesAsync();
-
-        meal.UpdateComment("Updated");
-        await repository.UpdateAsync(meal);
-        await context.SaveChangesAsync();
-
-        Assert.NotNull(await repository.GetByIdAsync(meal.Id, userId));
-        Assert.NotNull(await repository.GetByIdAsync(meal.Id, userId, includeItems: true, asTracking: true));
-        Assert.NotEmpty((await repository.GetPagedAsync(userId, page: 0, limit: 0, filters: new MealQueryFilters(now.Date.ToLocalTime(), now.Date))).Items);
-        Assert.NotEmpty((await repository.GetPagedAsync(userId, page: 1, limit: 10, filters: new MealQueryFilters(DateFrom: DateTime.SpecifyKind(now.Date, DateTimeKind.Local), DateTo: null))).Items);
-        Assert.NotEmpty((await repository.GetPagedAsync(userId, page: 1, limit: 10, filters: new MealQueryFilters(DateFrom: null, DateTo: now.Date.AddHours(23)))).Items);
-        Assert.NotEmpty((await repository.GetPagedAsync(userId, page: 1, limit: 10, filters: new MealQueryFilters(DateFrom: DateTime.SpecifyKind(now.Date, DateTimeKind.Unspecified), DateTo: null))).Items);
-        Assert.NotEmpty((await repository.GetPagedMealProjectionsAsync(userId, page: 1, limit: 10, filters: new MealQueryFilters(DateFrom: null, DateTo: null))).Items);
-        Assert.NotNull(await repository.GetByIdMealProjectionAsync(meal.Id, userId));
-        Assert.True(await repository.GetCountAsync(userId, new MealQueryFilters(DateFrom: null, DateTo: null)) >= 1);
-        Assert.NotEmpty(await repository.GetByPeriodAsync(userId, now.Date.AddDays(-1), now.Date.AddDays(1)));
-        Assert.NotEmpty(await repository.GetByPeriodMealProjectionsAsync(userId, now.Date.AddDays(-1), now.Date.AddDays(1)));
-        Assert.Single(await repository.GetByPeriodMealProjectionsAsync(userId, now.Date.AddDays(-1), now.Date.AddDays(1), limit: 1, dateToExclusive: false));
-        Assert.NotEmpty(await repository.GetDistinctMealDatesAsync(userId, now.Date.AddDays(-1), now.Date.AddDays(1)));
-        Assert.True(await repository.GetTotalMealCountAsync(userId) >= 1);
-        Assert.NotNull(await repository.GetWithItemsAndProductsAsync(userId, now.Date));
-
-        await repository.DeleteAsync(meal);
-        await repository.DeleteAsync(secondMeal);
-        await context.SaveChangesAsync();
-        await repository.DeleteAsync(meal);
-    }
-
-    private static async Task CoverRecentItemRepositoryAsync(FoodDiaryDbContext context, UserId userId) {
-        DateTime baseline = new(2026, 6, 14, 12, 0, 0, DateTimeKind.Utc);
-        await using var repositoryContext = new RecentItemsDbContext(new DbContextOptionsBuilder<RecentItemsDbContext>()
-            .UseNpgsql(context.Database.GetDbConnection()).Options);
-        var repository = new RecentItemRepository(repositoryContext, () => context.Database.CurrentTransaction?.GetDbTransaction(), new FixedDateTimeProvider(baseline));
-        var productId = ProductId.New();
-        var recipeId = RecipeId.New();
-
-        await repository.RegisterUsageAsync(userId, [], []);
-        await repository.RegisterUsageAsync(userId, [productId, productId], [recipeId]);
-        await context.SaveChangesAsync();
-        await repository.RegisterUsageAsync(userId, [productId], [recipeId]);
-        await context.SaveChangesAsync();
-
-        IReadOnlyList<RecentProductUsage> products = await repository.GetRecentProductsAsync(userId, limit: 0);
-        IReadOnlyList<RecentRecipeUsage> recipes = await repository.GetRecentRecipesAsync(userId, limit: 500);
-
-        Assert.Equal(2, Assert.Single(products).UsageCount);
-        Assert.Equal(2, Assert.Single(recipes).UsageCount);
-    }
-
-    private static async Task CoverImageAssetRepositoryAsync(FoodDiaryDbContext context, UserId userId) {
-        var repository = new ImageAssetRepository(context.ImageAssets, new ImageAssetUsageQuery(context));
-        ImageAsset asset = await repository.AddAsync(ImageAsset.Create(userId, $"images/{Guid.NewGuid():N}.webp", "https://cdn.example.com/image.webp"));
-        ImageAsset usedAsset = await repository.AddAsync(ImageAsset.Create(userId, $"images/{Guid.NewGuid():N}.webp", "https://cdn.example.com/used.webp"));
-        await context.SaveChangesAsync();
-        var product = Product.Create(userId, "Product with image", MeasurementUnit.G, 100, 100, 10, 1, 1, 1, 1, 0, imageAssetId: usedAsset.Id);
-        context.Products.Add(product);
-        await context.SaveChangesAsync();
-
-        Assert.NotNull(await repository.GetByIdAsync(asset.Id));
-        Assert.True(await repository.IsAssetInUseAsync(usedAsset.Id));
-        Assert.False(await repository.IsAssetInUseAsync(asset.Id));
-        Assert.Contains(await new ImageAssetUsageQuery(context).GetUnusedCandidatesOlderThanAsync(DateTime.UtcNow.AddDays(1), batchSize: 10), item => item.Id == asset.Id);
-
-        await repository.DeleteAsync(asset);
-        await context.SaveChangesAsync();
-        Assert.Null(await repository.GetByIdAsync(asset.Id));
-    }
-
-    private static async Task CoverBillingTransactionRunnerAsync(FoodDiaryDbContext context) {
-        var runner = new EfBillingTransactionRunner(new EfModuleTransactionCoordinator(context, new EfUnitOfWork(context, Substitute.For<IDomainEventPublisher>(), NullLogger<EfUnitOfWork>.Instance)));
-        bool executed = false;
-
-        await runner.ExecuteAsync(token => {
-            executed = !token.IsCancellationRequested;
-            return Task.CompletedTask;
-        });
-        await runner.ExecuteSerializedAsync("billing-webhook:coverage:event", _ => Task.CompletedTask);
-
-        Assert.True(executed);
-        await Assert.ThrowsAsync<DbUpdateException>(() =>
-            runner.ExecuteAsync(_ => throw CreateDuplicateUpdateException("IX_BillingPayments_Provider_ExternalPaymentId")));
-        await Assert.ThrowsAsync<DbUpdateException>(() =>
-            runner.ExecuteAsync(_ => throw CreateDuplicateUpdateException("IX_BillingWebhookEvents_Provider_EventId")));
-    }
-
-    private static DbUpdateException CreateDuplicateUpdateException(string constraintName) =>
-        new(
-            "duplicate",
-            new PostgresException(
-                messageText: "duplicate key value violates unique constraint",
-                severity: "ERROR",
-                invariantSeverity: "ERROR",
-                sqlState: PostgresErrorCodes.UniqueViolation,
-                detail: string.Empty,
-                hint: string.Empty,
-                position: 0,
-                internalPosition: 0,
-                internalQuery: string.Empty,
-                where: string.Empty,
-                schemaName: string.Empty,
-                tableName: string.Empty,
-                columnName: string.Empty,
-                dataTypeName: string.Empty,
-                constraintName,
-                file: string.Empty,
-                line: string.Empty,
-                routine: string.Empty));
 
     private static async Task AssertRecipeRepositoryQueriesAsync(
         FoodDiaryDbContext context,
@@ -1289,8 +987,29 @@ public sealed class PersistenceRepositoryCoverageIntegrationTests(PostgresDataba
         var recipeOverviewReadService = new RecipeOverviewReadService(context);
         (IReadOnlyList<RecipeOverviewReadItem> searchedItems, int searchedTotal) =
             await recipeOverviewReadService.GetPagedAsync(ownerId, includePublic: false, page: 0, limit: 0, filters: new RecipeQueryFilters("100% Pancake"));
+        owned.ChangeTracker.Clear();
+        Recipe? withoutSteps = await repository.GetByIdAsync(privateRecipe.Id, ownerId, includeSteps: true);
+        Assert.NotNull(withoutSteps);
+        Assert.Empty(withoutSteps.Steps);
+
         Recipe? withSteps = await repository.GetByIdAsync(publicRecipe.Id, ownerId, includeSteps: true, asTracking: true);
         Assert.NotNull(withSteps);
+        Assert.NotSame(publicRecipe, withSteps);
+        RecipeStep step = Assert.Single(withSteps.Steps);
+        RecipeIngredient ingredient = Assert.Single(step.Ingredients);
+        Assert.NotNull(ingredient.ProductSnapshot);
+        Assert.Multiple(
+            () => Assert.Equal(ownerId, withSteps.UserId),
+            () => Assert.Equal("100% Pancake", withSteps.Name),
+            () => Assert.Equal(2, withSteps.Servings),
+            () => Assert.Equal(200, withSteps.TotalCalories),
+            () => Assert.Same(withSteps, step.Recipe),
+            () => Assert.Equal("Mix ingredients", step.Instruction),
+            () => Assert.Same(step, ingredient.RecipeStep),
+            () => Assert.Equal(step.Id, ingredient.RecipeStepId),
+            () => Assert.Equal(150, ingredient.Amount),
+            () => Assert.Equal(ingredient.ProductId, ingredient.ProductSnapshot.Id),
+            () => Assert.Equal("Flour", ingredient.ProductSnapshot.Name));
         withSteps.ApplyComputedNutrition(220, 9, 5, 31, 4, 0);
         await repository.UpdateNutritionAsync(withSteps);
         await owned.SaveChangesAsync();
@@ -1314,9 +1033,9 @@ public sealed class PersistenceRepositoryCoverageIntegrationTests(PostgresDataba
 
         Assert.Single(searchedItems);
         Assert.Equal(1, searchedTotal);
-        Assert.Single(withSteps.Steps);
         Assert.Empty(emptyByIds);
         Assert.Equal(2, byIds.Count);
+        Assert.Equal(220, byIds[publicRecipe.Id].TotalCalories);
         Assert.Empty(emptyUsage);
         Assert.Equal(1, usage[publicRecipe.Id].UsageCount);
         Assert.Single(exploreItems);
@@ -1446,393 +1165,6 @@ public sealed class PersistenceRepositoryCoverageIntegrationTests(PostgresDataba
         await repository.RevokeOtherByIdAsync(survivingSession.Id, userId, session.Id, now.AddMinutes(5));
 
         Assert.Equal(survivingSession.Id, Assert.Single(await repository.GetActiveByUserIdAsync(userId)).Id);
-    }
-
-    private static async Task CoverNotificationRepositoryAsync(FoodDiaryDbContext context, UserId userId) {
-        var repository = new NotificationRepository(context.Notifications, FixedTime);
-        Notification transient = await repository.AddAsync(Notification.Create(userId, "transient", "{}", "one"));
-        Notification standard = await repository.AddAsync(Notification.Create(userId, "standard", "{}", "two"));
-        await repository.AddAsync(Notification.Create(userId, "standard", "{}", "three"));
-        await context.SaveChangesAsync();
-
-        Notification? tracked = await repository.GetByIdAsync(standard.Id, asTracking: true);
-        Assert.NotNull(tracked);
-        tracked.MarkAsRead();
-        await repository.UpdateAsync(tracked);
-        await context.SaveChangesAsync();
-
-        Assert.NotNull(await repository.GetByIdAsync(standard.Id));
-        Assert.True(await repository.ExistsAsync(userId, "standard", "two"));
-        Assert.Equal(3, (await repository.GetByUserAsync(userId, limit: 10)).Count);
-        Assert.Equal(2, await repository.GetUnreadCountAsync(userId));
-        Assert.Equal(1, await repository.GetUnreadCountAsync(userId, "standard"));
-
-        int emptyDeleted = await repository.DeleteExpiredBatchAsync(
-            ["transient"],
-            DateTime.UtcNow.AddYears(-1),
-            DateTime.UtcNow.AddYears(-1),
-            DateTime.UtcNow.AddYears(-1),
-            DateTime.UtcNow.AddYears(-1),
-            batchSize: 0);
-        transient.MarkAsRead();
-        await repository.UpdateAsync(transient);
-        await context.SaveChangesAsync();
-        int deleted = await repository.DeleteExpiredBatchAsync(
-            ["transient"],
-            DateTime.UtcNow.AddDays(1),
-            DateTime.UtcNow.AddDays(1),
-            DateTime.UtcNow.AddDays(1),
-            DateTime.UtcNow.AddDays(1),
-            batchSize: 10);
-        await context.SaveChangesAsync();
-
-        await repository.MarkAllReadAsync(userId);
-
-        Assert.Equal(0, emptyDeleted);
-        Assert.Equal(3, deleted);
-        Assert.Equal(0, await repository.GetUnreadCountAsync(userId));
-    }
-
-    private static async Task CoverWebPushSubscriptionRepositoryAsync(FoodDiaryDbContext context, UserId userId) {
-        var repository = new WebPushSubscriptionRepository(context.WebPushSubscriptions);
-        await repository.DeleteRangeAsync([]);
-
-        WebPushSubscription subscription = await repository.AddAsync(WebPushSubscription.Create(
-            userId,
-            $"https://push.example.com/{Guid.NewGuid():N}",
-            "p256",
-            "auth",
-            DateTime.UtcNow.AddDays(1),
-            locale: "en",
-            userAgent: "tests"));
-        await context.SaveChangesAsync();
-        WebPushSubscription? tracked = await repository.GetByEndpointAsync(subscription.Endpoint, asTracking: true);
-        Assert.NotNull(tracked);
-        tracked.Refresh("p256-new", "auth-new", DateTime.UtcNow.AddDays(2), locale: "ru", userAgent: "tests/2");
-        await repository.UpdateAsync(tracked);
-        await context.SaveChangesAsync();
-
-        Assert.NotNull(await repository.GetByEndpointAsync(subscription.Endpoint));
-        Assert.Single(await repository.GetByUserAsync(userId));
-        await repository.DeleteRangeAsync([tracked]);
-        await context.SaveChangesAsync();
-
-        WebPushSubscription second = await repository.AddAsync(WebPushSubscription.Create(
-            userId,
-            $"https://push.example.com/{Guid.NewGuid():N}",
-            "p256",
-            "auth"));
-        await context.SaveChangesAsync();
-        await repository.DeleteAsync(second);
-        await context.SaveChangesAsync();
-
-        Assert.Empty(await repository.GetByUserAsync(userId));
-    }
-
-    private static async Task CoverBillingRepositoriesAsync(FoodDiaryDbContext context, UserId userId) {
-        DateTime now = DateTime.UtcNow;
-        var subscriptionRepository = new BillingSubscriptionRepository(context.BillingSubscriptions, context.BillingPayments);
-        var subscription = BillingSubscription.CreatePending(userId, BillingProviderNames.Stripe, "cus_test", "price_test", "premium");
-        subscription.ApplyProviderSnapshot(
-            BillingProviderNames.Stripe,
-            externalSubscriptionId: "sub_test",
-            externalPaymentMethodId: "pm_test",
-            externalPriceId: "price_test",
-            plan: "premium",
-            status: "active",
-            currentPeriodStartUtc: now.AddDays(-30),
-            currentPeriodEndUtc: now.AddDays(-1),
-            cancelAtPeriodEnd: false,
-            canceledAtUtc: null,
-            trialStartUtc: null,
-            trialEndUtc: null,
-            webhookEventId: "evt_snapshot",
-            syncedAtUtc: now);
-        await subscriptionRepository.AddAsync(subscription);
-        await context.SaveChangesAsync();
-
-        Assert.NotNull(await subscriptionRepository.GetByUserIdAsync(userId));
-        Assert.NotNull(await subscriptionRepository.GetByExternalCustomerIdAsync(BillingProviderNames.Stripe, "cus_test"));
-        Assert.NotNull(await subscriptionRepository.GetByExternalSubscriptionIdAsync(BillingProviderNames.Stripe, "sub_test"));
-        Assert.NotNull(await subscriptionRepository.GetByExternalPaymentMethodIdAsync(BillingProviderNames.Stripe, "pm_test"));
-        Assert.Single(await subscriptionRepository.GetDueForRenewalAsync(BillingProviderNames.Stripe, now, limit: 10));
-
-        subscription.MarkPremiumRoleManagedByBilling(value: true, changedAtUtc: now);
-        await subscriptionRepository.UpdateAsync(subscription);
-        await context.SaveChangesAsync();
-
-        await CoverBillingPaymentRepositoryAsync(context, userId, subscription.Id, now);
-        await CoverBillingWebhookEventRepositoryAsync(context, now);
-    }
-
-    private static async Task CoverBillingPaymentRepositoryAsync(
-        FoodDiaryDbContext context,
-        UserId userId,
-        Guid subscriptionId,
-        DateTime now) {
-        var paymentRepository = new BillingPaymentRepository(context.BillingPayments);
-        BillingPayment payment = CreateBillingPayment(userId, subscriptionId, "pay_test", "evt_pay", now);
-        await paymentRepository.AddAsync(payment);
-        await context.SaveChangesAsync();
-        Assert.NotNull(await paymentRepository.GetByExternalPaymentIdAsync(BillingProviderNames.Stripe, "pay_test"));
-        var webhookRepository = new BillingWebhookEventRepository(context.BillingWebhookEvents);
-        var inboxEvent = BillingWebhookEvent.CreateReceived(
-            BillingProviderNames.Stripe,
-            "evt_pay_duplicate_inbox",
-            "invoice.paid",
-            "invoice_duplicate",
-            now,
-            "{}",
-            "{}");
-        await webhookRepository.AddAsync(inboxEvent);
-        await context.SaveChangesAsync();
-        var billingTransactionRunner = new EfBillingTransactionRunner(new EfModuleTransactionCoordinator(context, new EfUnitOfWork(context, Substitute.For<IDomainEventPublisher>(), NullLogger<EfUnitOfWork>.Instance)));
-
-        await Assert.ThrowsAsync<BillingPaymentAlreadyExistsException>(
-            () => billingTransactionRunner.ExecuteAsync(
-                ct => paymentRepository.AddAsync(
-                    CreateBillingPayment(userId, subscriptionId, "pay_test", "evt_pay_duplicate", now),
-                    ct)));
-
-        Assert.Empty(context.ChangeTracker.Entries());
-
-        inboxEvent.MarkProcessed(now);
-        await billingTransactionRunner.ExecuteAsync(
-            ct => webhookRepository.UpdateAsync(inboxEvent, ct));
-        context.ChangeTracker.Clear();
-
-        BillingWebhookEvent? persistedInboxEvent = await webhookRepository.GetByIdAsync(inboxEvent.TypedId);
-        Assert.NotNull(persistedInboxEvent);
-        Assert.NotNull(persistedInboxEvent.ProcessedAtUtc);
-        Assert.Multiple(
-            () => Assert.Equal(BillingWebhookEvent.ProcessedStatus, persistedInboxEvent.Status),
-            () => Assert.Equal(now, persistedInboxEvent.ProcessedAtUtc.Value, TimeSpan.FromMilliseconds(1)));
-        context.ChangeTracker.Clear();
-    }
-
-    private static async Task CoverBillingWebhookEventRepositoryAsync(FoodDiaryDbContext context, DateTime now) {
-        var webhookRepository = new BillingWebhookEventRepository(context.BillingWebhookEvents);
-        var webhookEvent = BillingWebhookEvent.CreateProcessed(
-            BillingProviderNames.Stripe,
-            "evt_test",
-            "invoice.paid",
-            "invoice_test",
-            now,
-            "{}");
-        await webhookRepository.AddAsync(webhookEvent);
-        await context.SaveChangesAsync();
-        Assert.True(await webhookRepository.ExistsAsync(BillingProviderNames.Stripe, "evt_test"));
-        var billingTransactionRunner = new EfBillingTransactionRunner(new EfModuleTransactionCoordinator(context, new EfUnitOfWork(context, Substitute.For<IDomainEventPublisher>(), NullLogger<EfUnitOfWork>.Instance)));
-
-        await Assert.ThrowsAsync<BillingWebhookEventAlreadyProcessedException>(
-            () => billingTransactionRunner.ExecuteAsync(
-                ct => webhookRepository.AddAsync(
-                    BillingWebhookEvent.CreateProcessed(
-                        BillingProviderNames.Stripe,
-                        "evt_test",
-                        "invoice.paid",
-                        "invoice_test_2",
-                        now,
-                        "{}"),
-                    ct)));
-
-        Assert.Empty(context.ChangeTracker.Entries());
-    }
-
-    private static async Task CoverRecommendationRepositoryAsync(
-        FoodDiaryDbContext context,
-        UserId dietologistUserId,
-        UserId clientUserId) {
-        var repository = new RecommendationRepository(context.Recommendations, new RecommendationReadService(context));
-        Recommendation recommendation = await repository.AddAsync(Recommendation.Create(dietologistUserId, clientUserId, "More protein"));
-        await context.SaveChangesAsync();
-        Recommendation? tracked = await repository.GetByIdAsync(recommendation.Id, asTracking: true);
-        Assert.NotNull(tracked);
-        tracked.MarkAsRead();
-        await repository.UpdateAsync(tracked);
-        await context.SaveChangesAsync();
-
-        Assert.NotNull(await repository.GetByIdAsync(recommendation.Id));
-        Assert.Single(await repository.GetByClientReadModelsAsync(clientUserId, limit: 5));
-        Assert.Single(await repository.GetByClientAsync(clientUserId, limit: 5));
-        Assert.Single(await repository.GetByDietologistAndClientReadModelsAsync(dietologistUserId, clientUserId, limit: 5));
-        Assert.Single(await repository.GetByDietologistAndClientAsync(dietologistUserId, clientUserId, limit: 5));
-        Assert.Equal(0, await repository.GetUnreadCountAsync(clientUserId));
-    }
-
-    private static async Task CoverDietologistInvitationRepositoryAsync(
-        FoodDiaryDbContext context,
-        UserId dietologistUserId,
-        UserId clientUserId) {
-        DbContextOptionsBuilder<DietologistDbContext> options = new DbContextOptionsBuilder<DietologistDbContext>().UseNpgsql(context.Database.GetDbConnection());
-        await using var owned = new DietologistDbContext(options.Options);
-        var repository = new DietologistInvitationRepository(owned, new DietologistInvitationReadService(context));
-        var invitation = DietologistInvitation.Create(
-            clientUserId,
-            "dietologist@example.com",
-            "token_hash",
-            DateTime.UtcNow.AddDays(7),
-            DietologistPermissions.AllEnabled);
-        invitation.Accept(dietologistUserId);
-        await repository.AddAsync(invitation);
-        await owned.SaveChangesAsync();
-
-        context.ChangeTracker.Clear();
-        DietologistInvitation? detached = await repository.GetByIdAsync(invitation.Id);
-        Assert.NotNull(detached);
-        detached.UpdatePermissions(new DietologistPermissions(ShareMeals: false));
-        await repository.UpdateAsync(detached);
-        await owned.SaveChangesAsync();
-
-        var missingInvitation = DietologistInvitation.Create(
-            clientUserId,
-            "missing-dietologist@example.com",
-            "missing_token_hash",
-            DateTime.UtcNow.AddDays(7),
-            DietologistPermissions.AllEnabled);
-        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(
-            () => repository.UpdateAsync(missingInvitation));
-
-        Assert.NotNull(await repository.GetByIdAsync(invitation.Id, asTracking: true));
-        Assert.NotNull(await repository.GetActiveByClientAsync(clientUserId, asTracking: true));
-        Assert.NotNull(await repository.GetActiveByClientAndDietologistReadModelAsync(clientUserId, dietologistUserId));
-        Assert.NotNull(await repository.GetActiveByClientAndDietologistAsync(clientUserId, dietologistUserId));
-        Assert.True(await repository.HasActiveRelationshipAsync(clientUserId, dietologistUserId));
-        Assert.Single(await repository.GetActiveByDietologistReadModelsAsync(dietologistUserId));
-        Assert.Single(await repository.GetActiveByDietologistAsync(dietologistUserId));
-        Assert.NotNull(await repository.GetByClientAndStatusAsync(clientUserId, DietologistInvitationStatus.Accepted));
-
-        var pendingClient = User.Create($"pending-client-{Guid.NewGuid():N}@example.com", "hash");
-        context.Users.Add(pendingClient);
-        await context.SaveChangesAsync();
-        await repository.AddAsync(DietologistInvitation.Create(
-            pendingClient.Id,
-            "pending-dietologist@example.com",
-            "pending_token_hash",
-            DateTime.UtcNow.AddDays(7),
-            DietologistPermissions.AllEnabled));
-        await owned.SaveChangesAsync();
-
-        DietologistInvitationReadModel? pendingReadModel = await repository.GetByClientAndStatusReadModelAsync(
-            pendingClient.Id,
-            DietologistInvitationStatus.Pending);
-        Assert.NotNull(pendingReadModel);
-        Assert.Null(pendingReadModel.DietologistUserId);
-    }
-
-    private static BillingPayment CreateBillingPayment(
-        UserId userId,
-        Guid subscriptionId,
-        string externalPaymentId,
-        string webhookEventId,
-        DateTime now) =>
-        BillingPayment.Create(
-            userId,
-            subscriptionId,
-            BillingProviderNames.Stripe,
-            externalPaymentId,
-            "cus_test",
-            "sub_test",
-            "pm_test",
-            "price_test",
-            "premium",
-            "paid",
-            "renewal",
-            amount: 10,
-            currency: "USD",
-            currentPeriodStartUtc: now.AddDays(-30),
-            currentPeriodEndUtc: now.AddDays(30),
-            webhookEventId,
-            providerMetadataJson: "{}");
-
-    private static async Task CoverFavoriteProductRepositoryAsync(
-        FoodDiaryDbContext context,
-        UserId userId,
-        ProductId productId) {
-        var repository = new FavoriteProductRepository(context.FavoriteProducts, new FavoriteProductQuery(context));
-        Assert.Empty(await repository.GetByProductIdsAsync(userId, []));
-        FavoriteProduct favorite = await repository.AddAsync(FavoriteProduct.Create(userId, productId, "Rice", 120));
-        await context.SaveChangesAsync();
-        context.ChangeTracker.Clear();
-        Assert.NotNull(await repository.GetByIdAsync(favorite.Id, userId));
-        Assert.Empty(context.ChangeTracker.Entries());
-        FavoriteProduct? tracked = await repository.GetByIdAsync(favorite.Id, userId, asTracking: true);
-        Assert.NotNull(tracked);
-        Assert.Same(tracked, await repository.GetByIdAsync(favorite.Id, userId, asTracking: true));
-        Assert.IsType<FavoriteProduct>(Assert.Single(context.ChangeTracker.Entries()).Entity);
-        tracked.UpdateName("Brown rice");
-        tracked.UpdatePreferredPortionAmount(150);
-        await repository.UpdateAsync(tracked);
-        await context.SaveChangesAsync();
-
-        Assert.Equal("Brown rice", (await repository.GetByProductIdAsync(productId, userId))?.Name);
-        Assert.True(await repository.ExistsByProductIdAsync(productId, userId));
-        Assert.Single(await repository.GetAllAsync(userId));
-        Assert.True((await repository.GetByProductIdsAsync(userId, [productId])).ContainsKey(productId));
-
-        await repository.DeleteAsync(tracked);
-        await context.SaveChangesAsync();
-
-        Assert.Null(await repository.GetByProductIdAsync(productId, userId));
-        Assert.False(await repository.ExistsByProductIdAsync(productId, userId));
-    }
-
-    private static async Task CoverFavoriteRecipeRepositoryAsync(
-        FoodDiaryDbContext context,
-        UserId userId,
-        RecipeId recipeId) {
-        var repository = new FavoriteRecipeRepository(context.FavoriteRecipes, new FavoriteRecipeQuery(context));
-        Assert.Empty(await repository.GetByRecipeIdsAsync(userId, []));
-        FavoriteRecipe favorite = await repository.AddAsync(FavoriteRecipe.Create(userId, recipeId, "Dinner recipe"));
-        await context.SaveChangesAsync();
-        context.ChangeTracker.Clear();
-        FavoriteRecipe? tracked = await repository.GetByIdAsync(favorite.Id, userId, asTracking: true);
-        Assert.NotNull(tracked);
-        Assert.Same(tracked, await repository.GetByIdAsync(favorite.Id, userId, asTracking: true));
-        Assert.IsType<FavoriteRecipe>(Assert.Single(context.ChangeTracker.Entries()).Entity);
-        tracked.UpdateName("Weekend recipe");
-        await context.SaveChangesAsync();
-
-        Assert.Equal("Weekend recipe", (await repository.GetByRecipeIdAsync(recipeId, userId))?.Name);
-        Assert.True(await repository.ExistsByRecipeIdAsync(recipeId, userId));
-        Assert.Single(await repository.GetAllAsync(userId));
-        Assert.True((await repository.GetByRecipeIdsAsync(userId, [recipeId])).ContainsKey(recipeId));
-
-        await repository.DeleteAsync(tracked);
-        await context.SaveChangesAsync();
-
-        Assert.Null(await repository.GetByRecipeIdAsync(recipeId, userId));
-        Assert.False(await repository.ExistsByRecipeIdAsync(recipeId, userId));
-    }
-
-    private static async Task CoverFavoriteMealRepositoryAsync(
-        FoodDiaryDbContext context,
-        UserId userId,
-        MealId mealId) {
-        var repository = new FavoriteMealRepository(context.FavoriteMeals, new FavoriteMealQuery(context));
-        Assert.Empty(await repository.GetByMealIdsAsync(userId, []));
-        FavoriteMeal favorite = await repository.AddAsync(FavoriteMeal.Create(userId, mealId, "Dinner meal"));
-        await context.SaveChangesAsync();
-        FavoriteMeal? untracked = await repository.GetByIdAsync(favorite.Id, userId);
-        Assert.NotNull(untracked);
-        FavoriteMeal? tracked = await repository.GetByIdAsync(favorite.Id, userId, asTracking: true);
-        Assert.NotNull(tracked);
-        tracked.UpdateName("Weekend dinner");
-        await context.SaveChangesAsync();
-
-        Assert.NotNull(await repository.GetByMealIdAsync(mealId, userId));
-        Assert.True(await repository.ExistsByMealIdAsync(mealId, userId));
-        Assert.Single(await repository.GetAllAsync(userId));
-        Assert.Single(await repository.GetAllReadModelsAsync(userId));
-        Assert.True((await repository.GetByMealIdsAsync(userId, [mealId])).ContainsKey(mealId));
-        Assert.True((await repository.GetFavoriteIdsByMealIdsAsync(userId, [mealId])).ContainsKey(mealId));
-        Assert.Empty(await repository.GetFavoriteIdsByMealIdsAsync(userId, []));
-
-        await repository.DeleteAsync(tracked);
-        await context.SaveChangesAsync();
-
-        Assert.Null(await repository.GetByMealIdAsync(mealId, userId));
-        Assert.False(await repository.ExistsByMealIdAsync(mealId, userId));
     }
 
     private static async Task CoverFastingOccurrenceAndCheckInsAsync(

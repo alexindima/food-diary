@@ -49,12 +49,7 @@ public sealed class AdminUserPremiumGrantApiTests(CookieExpiryApiWebApplicationF
         Assert.Equal(JsonValueKind.Null, overview.GetProperty("currentPeriodEndUtc").ValueKind);
 
         DateTimeOffset paidEnd = now.AddDays(7);
-        await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope()) {
-            IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
-            var userId = new UserId(target.Id);
-            await roles.EnsureRoleAsync(userId, RoleNames.Premium);
-            await roles.SetPremiumAccessEndAsync(userId, paidEnd.UtcDateTime);
-        }
+        await ApiRoleSetup.GrantPremiumAsync(factory.Services, new UserId(target.Id), paidEnd.UtcDateTime);
 
         using HttpResponseMessage revoked = await administrator.DeleteAsync(path);
         revoked.EnsureSuccessStatusCode();

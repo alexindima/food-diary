@@ -12,6 +12,34 @@ dotnet test Tooling/tests/FoodDiary.ArchitectureTests/FoodDiary.ArchitectureTest
 These tests are also the best executable documentation for backend boundaries.
 They also guard the allowed reference graph between test projects, so shared test helpers should be added through `Tooling/FoodDiary.Testing` instead of ad hoc cross-test-project references.
 
+## Backend test quality
+
+Before adding a case, identify a plausible regression it would catch and check
+the nearest tests of the same contract. Use a theory with legible inputs and
+expectations when only the data changes. Keep independent failure reports for
+distinct rules and for boundaries such as HTTP serialization and SQL persistence.
+
+- Make the wrong result distinguishable. Give mapped fields different values,
+  isolate one invalid input at a time and supply more eligible rows than a limit.
+  For changes of state, check the affected rows and a row that must stay untouched.
+- Assert the promised result, error or side effect. A helper can enforce the
+  contract. For an important regression, confirm the test fails for the intended
+  reason with a small local fault, then remove the fault and run the owning suite.
+- When merging tests, account for each original input and expectation. Compare
+  executed cases and covered lines and branches with the same projects, filters,
+  collector and production sources. An empty coverage profile proves nothing.
+  A case can catch a swapped field or missing filter without hitting a new line.
+
+The build runs the FoodDiary analyzers on consuming test projects. Under
+`**/tests/**/*.cs`, FD0024 rejects copied xUnit methods in one type declaration
+when only the name or trivia changes. It preserves data and traits and skips
+calls that capture the caller's name, line number or argument text. FD0025 rejects empty tests,
+bare returns and `Task.CompletedTask` placeholders. FD0026 rejects unconditional
+success such as `Assert.True(true)`, scalar self-comparisons and reference
+identity checks against the same local or parameter. xUnit1025 checks repeated
+`InlineData` rows. Review similar bodies across types, shared fixtures and
+indirect assertions in context. These checks cannot establish behavioral coverage.
+
 ## Local Git Hooks and CI
 
 `pre-commit` only runs `git diff --cached --check`. `pre-push` uses Git to check

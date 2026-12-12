@@ -45,7 +45,7 @@ public class UpdateMealCommandValidatorTests {
     public async Task Validate_WhenNoItemsAndNoAiSessions_HasError() {
         UpdateMealCommand command = CreateCommand(items: [], aiSessions: []);
         TestValidationResult<UpdateMealCommand> result = await _validator.TestValidateAsync(command);
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor(string.Empty).WithErrorCode("Validation.Required").Only();
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public class UpdateMealCommandValidatorTests {
     public async Task Validate_WhenManualItemAmountIsTooLarge_HasError() {
         UpdateMealCommand command = CreateCommand(items: [new MealItemInput(Guid.NewGuid(), RecipeId: null, 1_000_001)]);
         TestValidationResult<UpdateMealCommand> result = await _validator.TestValidateAsync(command);
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor("Items[0].Amount").WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public class UpdateMealCommandValidatorTests {
                 new MealAiItemInput("Apple", NameLocal: null, 0, "g", 100, 10, 5, 20, 3, 0),
             ])]);
         TestValidationResult<UpdateMealCommand> result = await _validator.TestValidateAsync(command);
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor("AiSessions[0].Items[0].Amount").WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]

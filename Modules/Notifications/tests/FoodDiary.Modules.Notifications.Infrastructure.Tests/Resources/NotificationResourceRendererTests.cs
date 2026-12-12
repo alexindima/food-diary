@@ -15,64 +15,21 @@ public sealed class NotificationResourceRendererTests {
         Assert.Equal("type", ex.ParamName);
     }
 
-    [Fact]
-    public void Render_WhenTemplateHasNoBody_ReturnsNullBody() {
+    [Theory]
+    [InlineData(" ", "New recommendation from your dietologist")]
+    [InlineData(null, "New recommendation from your dietologist")]
+    [InlineData("en", "New recommendation from your dietologist")]
+    [InlineData("ru", "Новая рекомендация от вашего диетолога")]
+    [InlineData("ru-RU", "Новая рекомендация от вашего диетолога")]
+    [InlineData("ka-GE", "New recommendation from your dietologist")]
+    public void Render_NewRecommendationWithoutName_LocalizesTitleAndOmitsBody(string? locale, string expectedTitle) {
         var renderer = new NotificationResourceRenderer();
 
-        NotificationText text = renderer.Render(NotificationTypes.NewRecommendation, " ", string.Empty);
+        NotificationText text = renderer.Render(NotificationTypes.NewRecommendation, locale, string.Empty);
 
-        Assert.Equal("New recommendation from your dietologist", text.Title);
-        Assert.Null(text.Body);
-    }
-
-    [Fact]
-    public void Render_WithNullLocale_UsesEnglishResources() {
-        var renderer = new NotificationResourceRenderer();
-
-        NotificationText text = renderer.Render(NotificationTypes.NewRecommendation, locale: null, string.Empty);
-
-        Assert.Equal("New recommendation from your dietologist", text.Title);
-        Assert.Null(text.Body);
-    }
-
-    [Fact]
-    public void Render_WithEnglishLocale_UsesEnglishResources() {
-        var renderer = new NotificationResourceRenderer();
-
-        NotificationText text = renderer.Render(NotificationTypes.NewRecommendation, "en", string.Empty);
-
-        Assert.Equal("New recommendation from your dietologist", text.Title);
-        Assert.Null(text.Body);
-    }
-
-    [Fact]
-    public void Render_WithRussianLocale_UsesRussianResources() {
-        var renderer = new NotificationResourceRenderer();
-
-        NotificationText text = renderer.Render(NotificationTypes.NewRecommendation, "ru", string.Empty);
-
-        Assert.Equal("\u041d\u043e\u0432\u0430\u044f \u0440\u0435\u043a\u043e\u043c\u0435\u043d\u0434\u0430\u0446\u0438\u044f \u043e\u0442 \u0432\u0430\u0448\u0435\u0433\u043e \u0434\u0438\u0435\u0442\u043e\u043b\u043e\u0433\u0430", text.Title);
-        Assert.Null(text.Body);
-    }
-
-    [Fact]
-    public void Render_WithRussianRegionLocale_UsesRussianResources() {
-        var renderer = new NotificationResourceRenderer();
-
-        NotificationText text = renderer.Render(NotificationTypes.NewRecommendation, "ru-RU", string.Empty);
-
-        Assert.Equal("\u041d\u043e\u0432\u0430\u044f \u0440\u0435\u043a\u043e\u043c\u0435\u043d\u0434\u0430\u0446\u0438\u044f \u043e\u0442 \u0432\u0430\u0448\u0435\u0433\u043e \u0434\u0438\u0435\u0442\u043e\u043b\u043e\u0433\u0430", text.Title);
-        Assert.Null(text.Body);
-    }
-
-    [Fact]
-    public void Render_WithUnknownLocale_FallsBackToEnglishResources() {
-        var renderer = new NotificationResourceRenderer();
-
-        NotificationText text = renderer.Render(NotificationTypes.NewRecommendation, "ka-GE", string.Empty);
-
-        Assert.Equal("New recommendation from your dietologist", text.Title);
-        Assert.Null(text.Body);
+        Assert.Multiple(
+            () => Assert.Equal(expectedTitle, text.Title),
+            () => Assert.Null(text.Body));
     }
 
     [Fact]

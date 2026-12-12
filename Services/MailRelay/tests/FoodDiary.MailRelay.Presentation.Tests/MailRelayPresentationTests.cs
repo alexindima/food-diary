@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using FoodDiary.MailRelay.Application.Telemetry;
 using FoodDiary.MailRelay.Application.Emails.Queries.GetOutgoingEmailJournal;
 using System.Net;
 using ApplicationJournalPage = FoodDiary.MailRelay.Application.Emails.Models.OutgoingEmailJournalPage;
@@ -825,27 +827,41 @@ public sealed partial class MailRelayPresentationTests {
 
     [Fact]
     public async Task TelemetryActionFilter_WhenActionHasException_RecordsFailureOutcome() {
-        var filter = new MailRelayTelemetryActionFilter(NullLogger<MailRelayTelemetryActionFilter>.Instance);
-        ActionExecutingContext context = CreateActionExecutingContext(new TestController());
         var exception = new InvalidOperationException("failed");
-
-        await filter.OnActionExecutionAsync(context, () => Task.FromResult(new ActionExecutedContext(
-            context,
-            context.Filters,
-            context.Controller) {
-            Exception = exception,
-        }));
+        Activity span = await ObservePresentationAsync(new TestController(), exception);
+        Assert.Equal("failure", span.GetTagItem("fooddiary.mailrelay.presentation.outcome"));
+        Assert.Equal(ActivityStatusCode.Error, span.Status);
+        Assert.Equal(nameof(InvalidOperationException), span.GetTagItem("error.type"));
     }
 
     [Fact]
     public async Task TelemetryActionFilter_WhenControllerHasNoFeatureNamespace_UsesUnknownFeature() {
-        var filter = new MailRelayTelemetryActionFilter(NullLogger<MailRelayTelemetryActionFilter>.Instance);
-        ActionExecutingContext context = CreateActionExecutingContext(new ControllerWithoutNamespace());
+        Activity span = await ObservePresentationAsync(new ControllerWithoutNamespace(), exception: null);
+        Assert.Equal("Unknown", span.GetTagItem("fooddiary.mailrelay.presentation.feature"));
+        Assert.Equal("success", span.GetTagItem("fooddiary.mailrelay.presentation.outcome"));
+        Assert.Equal(ActivityStatusCode.Ok, span.Status);
+    }
 
+    private static async Task<Activity> ObservePresentationAsync(ControllerBase controller, Exception? exception) {
+        using var parent = new Activity("test-request");
+        parent.SetIdFormat(ActivityIdFormat.W3C).Start();
+        var observed = new List<Activity>();
+        using var listener = new ActivityListener {
+            ShouldListenTo = source => ReferenceEquals(source, MailRelayTelemetry.ActivitySource),
+            Sample = (ref ActivityCreationOptions<ActivityContext> options) => ActivitySamplingResult.AllData,
+            ActivityStopped = span => {
+                if (span.ParentSpanId == parent.SpanId && span.TraceId == parent.TraceId &&
+                    string.Equals(span.OperationName, "MailRelay.Presentation", StringComparison.Ordinal)) {
+                    observed.Add(span);
+                }
+            },
+        };
+        ActivitySource.AddActivityListener(listener);
+        var filter = new MailRelayTelemetryActionFilter(NullLogger<MailRelayTelemetryActionFilter>.Instance);
+        ActionExecutingContext context = CreateActionExecutingContext(controller);
         await filter.OnActionExecutionAsync(context, () => Task.FromResult(new ActionExecutedContext(
-            context,
-            context.Filters,
-            context.Controller)));
+            context, context.Filters, context.Controller) { Exception = exception })).ConfigureAwait(false);
+        return Assert.Single(observed);
     }
 
     [Fact]

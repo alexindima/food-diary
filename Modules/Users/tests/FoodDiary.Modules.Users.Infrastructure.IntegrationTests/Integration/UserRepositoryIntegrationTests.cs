@@ -6,6 +6,7 @@ using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace FoodDiary.Modules.Users.Infrastructure.IntegrationTests.Integration;
 
@@ -66,6 +67,7 @@ public sealed class UserRepositoryIntegrationTests(PostgresDatabaseFixture datab
             new UserRole(activeUser.Id, premiumRole.Id),
             new UserRole(activeUser.Id, supportRole.Id));
         await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
 
         var repository = new UserRepository(context.Users, context.UserRoleAuditEvents);
 
@@ -73,7 +75,12 @@ public sealed class UserRepositoryIntegrationTests(PostgresDatabaseFixture datab
 
         Assert.NotNull(loaded);
         Assert.Equal(activeUser.Id, loaded.Id);
+        Assert.NotSame(activeUser, loaded);
         Assert.Equal(2, loaded.UserRoles.Count);
+        Assert.All(loaded.UserRoles, membership => Assert.Multiple(
+            () => Assert.Same(loaded, membership.User),
+            () => Assert.Equal(activeUser.Id, membership.UserId),
+            () => Assert.Equal(membership.Role.Id, membership.RoleId)));
         Assert.Contains(loaded.UserRoles, role => string.Equals(role.Role.Name, RoleNames.Premium, StringComparison.Ordinal));
         Assert.Contains(loaded.UserRoles, role => string.Equals(role.Role.Name, RoleNames.Support, StringComparison.Ordinal));
     }
@@ -144,8 +151,15 @@ public sealed class UserRepositoryIntegrationTests(PostgresDatabaseFixture datab
 
         var service = new UserRoleMembershipService(context.Database, context.Users, context.Roles, context.UserRoles);
 
-        await service.EnsureRoleAsync(user.Id, RoleNames.Premium);
-        await service.EnsureRoleAsync(user.Id, RoleNames.Premium);
+        await using (IDbContextTransaction transaction = await context.Database.BeginTransactionAsync()) {
+            await service.EnsureRoleAsync(user.Id, RoleNames.Premium);
+            await service.EnsureRoleAsync(user.Id, RoleNames.Premium);
+            await transaction.CommitAsync();
+        }
+
+        long securityVersion = await context.Users.Where(candidate => candidate.Id == user.Id)
+            .Select(candidate => candidate.SecurityVersion).SingleAsync();
+        Assert.Equal(user.SecurityVersion + 1, securityVersion);
 
         int roleCount = await context.UserRoles.CountAsync(userRole =>
             userRole.UserId == user.Id &&
@@ -179,8 +193,15 @@ public sealed class UserRepositoryIntegrationTests(PostgresDatabaseFixture datab
 
         var service = new UserRoleMembershipService(context.Database, context.Users, context.Roles, context.UserRoles);
 
-        await service.RemoveRoleAsync(user.Id, RoleNames.Premium);
-        await service.RemoveRoleAsync(user.Id, RoleNames.Premium);
+        await using (IDbContextTransaction transaction = await context.Database.BeginTransactionAsync()) {
+            await service.RemoveRoleAsync(user.Id, RoleNames.Premium);
+            await service.RemoveRoleAsync(user.Id, RoleNames.Premium);
+            await transaction.CommitAsync();
+        }
+
+        long securityVersion = await context.Users.Where(candidate => candidate.Id == user.Id)
+            .Select(candidate => candidate.SecurityVersion).SingleAsync();
+        Assert.Equal(user.SecurityVersion + 1, securityVersion);
 
         int roleCount = await context.UserRoles.CountAsync(userRole =>
             userRole.UserId == user.Id &&

@@ -1,11 +1,8 @@
 using System.Net;
 using System.Text.Json;
 using FoodDiary.Modules.Identity.Presentation.Features.Auth.Requests;
-using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace FoodDiary.Web.Api.IntegrationTests;
 
@@ -83,15 +80,8 @@ public sealed class ImpersonationRevocationTests(ApiWebApplicationFactory factor
         await AssertReadAsync(target, HttpStatusCode.OK);
     }
 
-    private async Task SetAdminAsync(Guid actorId, bool enabled) {
-        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
-        IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
-        if (enabled) {
-            await roles.EnsureRoleAsync(new UserId(actorId), RoleNames.Admin);
-        } else {
-            await roles.RemoveRoleAsync(new UserId(actorId), RoleNames.Admin);
-        }
-    }
+    private Task SetAdminAsync(Guid actorId, bool enabled) =>
+        ApiRoleSetup.SetAdminAsync(factory.Services, new UserId(actorId), enabled);
 
     private static async Task<(Guid Id, string Email)> RegisterAsync(HttpClient client) {
         string email = $"impersonation-revocation-{Guid.NewGuid():N}@example.com";

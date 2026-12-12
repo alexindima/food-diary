@@ -18,24 +18,16 @@ public class DietologistValidatorTests {
         result.ShouldHaveValidationErrorFor(c => c.UserId);
     }
 
-    [Fact]
-    public async Task InviteDietologist_WithEmptyEmail_HasError() {
+    [Theory]
+    [InlineData("", "Validation.Required")]
+    [InlineData("not-an-email", "Validation.Invalid")]
+    public async Task InviteDietologist_WithInvalidEmail_HasError(string email, string expectedCode) {
         var validator = new InviteDietologistCommandValidator();
         var command = new InviteDietologistCommand(
-            Guid.NewGuid(), "", new DietologistPermissionsInput(ShareMeals: true, ShareStatistics: true, ShareWeight: true, ShareWaist: true, ShareGoals: true, ShareHydration: true));
+            Guid.NewGuid(), email, new DietologistPermissionsInput(ShareMeals: true, ShareStatistics: true, ShareWeight: true, ShareWaist: true, ShareGoals: true, ShareHydration: true));
         TestValidationResult<InviteDietologistCommand> result = await validator.TestValidateAsync(command);
 
-        result.ShouldHaveValidationErrorFor(c => c.DietologistEmail);
-    }
-
-    [Fact]
-    public async Task InviteDietologist_WithInvalidEmail_HasError() {
-        var validator = new InviteDietologistCommandValidator();
-        var command = new InviteDietologistCommand(
-            Guid.NewGuid(), "not-an-email", new DietologistPermissionsInput(ShareMeals: true, ShareStatistics: true, ShareWeight: true, ShareWaist: true, ShareGoals: true, ShareHydration: true));
-        TestValidationResult<InviteDietologistCommand> result = await validator.TestValidateAsync(command);
-
-        result.ShouldHaveValidationErrorFor(c => c.DietologistEmail);
+        result.ShouldHaveValidationErrorFor(c => c.DietologistEmail).WithErrorCode(expectedCode);
     }
 
     [Fact]

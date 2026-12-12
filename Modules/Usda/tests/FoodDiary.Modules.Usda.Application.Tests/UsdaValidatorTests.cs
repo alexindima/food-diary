@@ -25,18 +25,13 @@ public class UsdaValidatorTests {
         result.ShouldHaveValidationErrorFor(q => q.Search);
     }
 
-    [Fact]
-    public async Task Validate_WithLimitTooLow_HasError() {
-        var query = new SearchUsdaFoodsQuery("chicken", Limit: 0);
+    [Theory]
+    [InlineData(0)]
+    [InlineData(101)]
+    public async Task Validate_WithOutOfRangeLimit_HasError(int limit) {
+        var query = new SearchUsdaFoodsQuery("chicken", Limit: limit);
         TestValidationResult<SearchUsdaFoodsQuery> result = await _validator.TestValidateAsync(query);
-        result.ShouldHaveValidationErrorFor(q => q.Limit);
-    }
-
-    [Fact]
-    public async Task Validate_WithLimitTooHigh_HasError() {
-        var query = new SearchUsdaFoodsQuery("chicken", Limit: 101);
-        TestValidationResult<SearchUsdaFoodsQuery> result = await _validator.TestValidateAsync(query);
-        result.ShouldHaveValidationErrorFor(q => q.Limit);
+        result.ShouldHaveValidationErrorFor(q => q.Limit).WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]

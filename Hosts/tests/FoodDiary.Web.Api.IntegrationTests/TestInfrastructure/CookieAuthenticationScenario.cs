@@ -1,12 +1,8 @@
 using System.Net;
 using System.Text.Json;
-using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Identity.Presentation.Features.Auth.Requests;
-using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
 
@@ -45,14 +41,7 @@ internal static class CookieAuthenticationScenario {
     public static async Task<CookieIdentity> CreateAdministratorAsync(PostgresApiWebApplicationFactory factory, HttpClient browser) {
         CookieIdentity identity = await RegisterAsync(factory, browser);
         // Bootstrap only the persisted role. Authentication and SSO still run through the real HTTP pipeline.
-        await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope()) {
-            IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
-            IAtomicCommandExecutor executor = scope.ServiceProvider.GetRequiredService<IAtomicCommandExecutor>();
-            await executor.ExecuteAsync(async token => {
-                await roles.EnsureRoleAsync(new UserId(identity.Id), RoleNames.Admin, token);
-                return true;
-            });
-        }
+        await ApiRoleSetup.SetAdminAsync(factory.Services, new UserId(identity.Id));
         await LoginAsync(browser, identity.Email);
         using HttpResponseMessage start = await browser.PostAsync("/api/v1/auth/admin-sso/start", content: null);
         Assert.Equal(HttpStatusCode.OK, start.StatusCode);

@@ -16,17 +16,12 @@ public class HydrationValidatorTests {
         result.ShouldHaveValidationErrorFor(c => c.UserId);
     }
 
-    [Fact]
-    public async Task CreateHydration_WithZeroAmount_HasError() {
+    [Theory]
+    [InlineData(0)]
+    [InlineData(10_001)]
+    public async Task CreateHydration_WithOutOfRangeAmount_HasError(int amountMl) {
         TestValidationResult<CreateHydrationEntryCommand> result = await new CreateHydrationEntryCommandValidator().TestValidateAsync(
-            new CreateHydrationEntryCommand(Guid.NewGuid(), DateTime.UtcNow, 0));
-        result.ShouldHaveValidationErrorFor(c => c.AmountMl);
-    }
-
-    [Fact]
-    public async Task CreateHydration_WithOverLimit_HasError() {
-        TestValidationResult<CreateHydrationEntryCommand> result = await new CreateHydrationEntryCommandValidator().TestValidateAsync(
-            new CreateHydrationEntryCommand(Guid.NewGuid(), DateTime.UtcNow, 10001));
+            new CreateHydrationEntryCommand(Guid.NewGuid(), DateTime.UtcNow, amountMl));
         result.ShouldHaveValidationErrorFor(c => c.AmountMl);
     }
 
@@ -41,7 +36,8 @@ public class HydrationValidatorTests {
     public async Task DeleteHydration_WithEmptyEntryId_HasError() {
         TestValidationResult<DeleteHydrationEntryCommand> result = await new DeleteHydrationEntryCommandValidator().TestValidateAsync(
             new DeleteHydrationEntryCommand(Guid.NewGuid(), Guid.Empty));
-        result.ShouldHaveValidationErrorFor(c => c.HydrationEntryId);
+        Assert.False(result.IsValid);
+        result.ShouldHaveValidationErrorFor(c => c.HydrationEntryId).WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]

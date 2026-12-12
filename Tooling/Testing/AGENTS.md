@@ -6,6 +6,7 @@ Shared rules for every backend test project. Import `Tooling/Testing/TestProject
 ## Role
 - Keep tests aligned with the production project they protect.
 - Use tests as living architecture documentation when updating project guides.
+- Follow [Backend test quality](../../docs/TESTING_STRATEGY.md#backend-test-quality) when adding or merging cases. Preserve each distinct failure mode even when the covered lines are identical. The build enforces FD0024–FD0026 in consuming test projects.
 
 ## Test Types
 - `FoodDiary.Analyzers.Tests`: positive, negative, exception, and compatibility coverage for custom build-time Roslyn diagnostics.

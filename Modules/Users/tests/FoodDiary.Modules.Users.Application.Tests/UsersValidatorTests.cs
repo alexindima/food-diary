@@ -43,7 +43,7 @@ public class UsersValidatorTests {
     public async Task ChangePassword_WithSamePasswords_HasError() {
         var v = new ChangePasswordCommandValidator();
         TestValidationResult<ChangePasswordCommand> result = await v.TestValidateAsync(new ChangePasswordCommand(Guid.NewGuid(), "samepass", "samepass"));
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor(string.Empty).WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]
@@ -266,7 +266,8 @@ public class UsersValidatorTests {
     [Fact]
     public async Task GetDesiredWeight_WithNullUserId_HasError() {
         TestValidationResult<GetDesiredWeightQuery> result = await new GetDesiredWeightQueryValidator().TestValidateAsync(new GetDesiredWeightQuery(UserId: null));
-        result.ShouldHaveValidationErrorFor(c => c.UserId);
+        Assert.False(result.IsValid);
+        result.ShouldHaveValidationErrorFor(c => c.UserId).WithErrorCode("Authentication.InvalidToken").Only();
     }
 
     [Fact]

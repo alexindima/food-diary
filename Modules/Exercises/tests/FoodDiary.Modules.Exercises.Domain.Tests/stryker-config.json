@@ -1,0 +1,13 @@
+{
+  "stryker-config": {
+    "project": "FoodDiary.Modules.Exercises.Domain.csproj",
+    "target-framework": "net11.0",
+    "mutate": ["**/Entities/Tracking/ExerciseEntry.cs"],
+    "coverage-analysis": "off",
+    "additional-timeout": 30000,
+    "reporters": ["json", "html", "cleartext"],
+    "concurrency": 2,
+    "break-on-initial-test-failure": true,
+    "thresholds": { "high": 90, "low": 80, "break": 80 }
+  }
+}

@@ -27,3 +27,6 @@ FD0020 | Style | Disabled | Require using directives or aliases instead of names
 FD0021 | Style | Disabled | Require C# 15 collection expressions for explicitly typed string sets constructed from an enumerable with an ordinal comparer
 FD0022 | Style | Disabled | Keep empty dictionary collection expressions with arguments outside conditional branches and argument lists until Rider resolves them
 FD0023 | Reliability | Disabled | Require an atomic or caller-owned transaction in handlers acquiring methods marked RequiresTransaction
+FD0024 | Reliability | Disabled | Reject duplicate xUnit methods with identical attributes, parameters and bodies in one type declaration
+FD0025 | Reliability | Disabled | Reject empty xUnit tests and bare Task.CompletedTask placeholders
+FD0026 | Reliability | Disabled | Reject trivial xUnit assertions that compare only identical literals or the same local value

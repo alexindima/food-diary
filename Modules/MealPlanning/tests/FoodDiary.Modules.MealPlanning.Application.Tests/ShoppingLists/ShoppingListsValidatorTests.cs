@@ -109,7 +109,7 @@ public class ShoppingListsValidatorTests {
     public async Task UpdateShoppingList_WithNothingToUpdate_HasError() {
         TestValidationResult<UpdateShoppingListCommand> result = await new UpdateShoppingListCommandValidator().TestValidateAsync(
             new UpdateShoppingListCommand(Guid.NewGuid(), Guid.NewGuid(), Name: null, Items: null, ExpectedRevision: new string('a', 64)));
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor(string.Empty).WithErrorCode("Validation.Required").Only();
     }
 
     [Fact]

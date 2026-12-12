@@ -395,42 +395,20 @@ public class UserInvariantTests {
     [InlineData(double.NaN)]
     [InlineData(double.PositiveInfinity)]
     [InlineData(double.NegativeInfinity)]
-    public void UpdateProfile_WithNonFiniteWeight_Throws(double weight) {
-        var user = User.Create("test@example.com", "hash");
-
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
-            user.UpdatePersonalInfo(new UserPersonalInfoUpdate(WeightKg: ProfileWeightKg.Create(weight))));
+    [InlineData(0d)]
+    [InlineData(-1d)]
+    public void ProfileWeightKg_Create_RejectsNonFiniteOrNonPositiveValue(double value) {
+        Assert.Throws<ArgumentOutOfRangeException>("value", () => ProfileWeightKg.Create(value));
     }
 
     [Theory]
     [InlineData(double.NaN)]
     [InlineData(double.PositiveInfinity)]
     [InlineData(double.NegativeInfinity)]
-    public void UpdateProfile_WithNonFiniteHeight_Throws(double height) {
-        var user = User.Create("test@example.com", "hash");
-
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
-            user.UpdatePersonalInfo(new UserPersonalInfoUpdate(HeightCm: ProfileHeightCm.Create(height))));
-    }
-
-    [Theory]
     [InlineData(0d)]
     [InlineData(-1d)]
-    public void UpdatePersonalInfo_WithNonPositiveHeight_Throws(double height) {
-        var user = User.Create("test@example.com", "hash");
-
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
-            user.UpdatePersonalInfo(new UserPersonalInfoUpdate(HeightCm: ProfileHeightCm.Create(height))));
-    }
-
-    [Theory]
-    [InlineData(0d)]
-    [InlineData(-1d)]
-    public void UpdatePersonalInfo_WithNonPositiveWeight_Throws(double weight) {
-        var user = User.Create("test@example.com", "hash");
-
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
-            user.UpdatePersonalInfo(new UserPersonalInfoUpdate(WeightKg: ProfileWeightKg.Create(weight))));
+    public void ProfileHeightCm_Create_RejectsNonFiniteOrNonPositiveValue(double value) {
+        Assert.Throws<ArgumentOutOfRangeException>("value", () => ProfileHeightCm.Create(value));
     }
 
     [Fact]
@@ -450,17 +428,6 @@ public class UserInvariantTests {
             () => Assert.Equal(82.5, user.WeightKg),
             () => Assert.Equal(181.2, user.HeightCm));
         Assert.NotNull(user.ModifiedOnUtc);
-    }
-
-    [Fact]
-    public void UpdateProfile_WithPartialActivityGoalUpdate_PreservesOtherValue() {
-        var user = User.Create("test@example.com", "hash");
-        user.UpdateActivity(new UserActivityUpdate(StepGoal: 8000, HydrationGoal: 2.2));
-
-        user.UpdateActivity(new UserActivityUpdate(StepGoal: 10000));
-
-        Assert.Equal(10000, user.StepGoal);
-        Assert.Equal(2.2, user.HydrationGoal);
     }
 
     [Fact]
@@ -743,15 +710,6 @@ public class UserInvariantTests {
 
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             user.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: default, Language: "de")));
-    }
-
-    [Fact]
-    public void UpdateProfile_WithSupportedLanguage_UpdatesValue() {
-        var user = User.Create("test@example.com", "hash");
-
-        user.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: default, Language: "ru"));
-
-        Assert.Equal("ru", user.Language);
     }
 
     [Fact]
@@ -1122,19 +1080,22 @@ public class UserInvariantTests {
     }
 
     [Theory]
-    [InlineData(500.0001d, 180d)]
-    [InlineData(80d, 300.0001d)]
-    [InlineData(double.MaxValue, 180d)]
-    [InlineData(80d, double.MaxValue)]
-    public void UpdatePersonalInfo_WithOutOfRangeBodyMeasurement_ThrowsWithoutChangingProfile(double weightKg, double heightCm) {
+    [InlineData(500.0001d, 180d, "weight")]
+    [InlineData(80d, 300.0001d, "height")]
+    [InlineData(double.MaxValue, 180d, "weight")]
+    [InlineData(80d, double.MaxValue, "height")]
+    public void UpdatePersonalInfo_WithOutOfRangeBodyMeasurement_ThrowsWithoutChangingProfile(
+        double weightKg, double heightCm, string expectedParameter) {
         var user = User.Create("test@example.com", "hash");
 
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
-            user.UpdatePersonalInfo(new UserPersonalInfoUpdate(WeightKg: ProfileWeightKg.Create(weightKg), HeightCm: ProfileHeightCm.Create(heightCm))));
+        Assert.Throws<ArgumentOutOfRangeException>(expectedParameter, () =>
+            user.UpdatePersonalInfo(firstName: "Alex", weight: weightKg, height: heightCm));
 
         Assert.Multiple(
+            () => Assert.Null(user.FirstName),
             () => Assert.Null(user.WeightKg),
             () => Assert.Null(user.HeightCm),
+            () => Assert.Null(user.NutritionProfile.ModifiedOnUtc),
             () => Assert.Null(user.ModifiedOnUtc));
     }
 

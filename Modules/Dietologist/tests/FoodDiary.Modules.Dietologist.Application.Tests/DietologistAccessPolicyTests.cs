@@ -18,7 +18,7 @@ public class DietologistAccessPolicyTests {
             repo, UserId.New(), UserId.New(), CancellationToken.None);
 
         ResultAssert.Failure(result);
-        Assert.Contains("AccessDenied", result.Error.Code, StringComparison.Ordinal);
+        Assert.Equal("Dietologist.AccessDenied", result.Error.Code);
     }
 
     [Fact]
@@ -45,82 +45,50 @@ public class DietologistAccessPolicyTests {
         Assert.True(result.Value.ShareFasting);
     }
 
+    private static readonly DietologistPermissionsModel AllPermissions = new(
+        ShareMeals: true, ShareStatistics: true, ShareWeight: true, ShareWaist: true,
+        ShareGoals: true, ShareHydration: true, ShareProfile: true, ShareFasting: true);
+
+    private static readonly Dictionary<string, DietologistPermissionsModel> PermissionsByDeniedCategory = new(StringComparer.Ordinal) {
+        ["Meals"] = AllPermissions with { ShareMeals = false },
+        ["Statistics"] = AllPermissions with { ShareStatistics = false },
+        ["WeightKg"] = AllPermissions with { ShareWeight = false },
+        ["WaistCm"] = AllPermissions with { ShareWaist = false },
+        ["Goals"] = AllPermissions with { ShareGoals = false },
+        ["Hydration"] = AllPermissions with { ShareHydration = false },
+        ["Profile"] = AllPermissions with { ShareProfile = false },
+        ["Fasting"] = AllPermissions with { ShareFasting = false },
+    };
+
+    public static TheoryData<string> PermissionCategories => [with(PermissionsByDeniedCategory.Keys)];
+
     [Fact]
     public void EnsurePermission_WhenPermissionGranted_ReturnsNull() {
-        var perms = new DietologistPermissionsModel(ShareMeals: true, ShareStatistics: true, ShareWeight: true, ShareWaist: true, ShareGoals: true, ShareHydration: true, ShareProfile: true, ShareFasting: true);
-
-        Assert.Null(DietologistAccessPolicy.EnsurePermission(perms, "Profile"));
-        Assert.Null(DietologistAccessPolicy.EnsurePermission(perms, "Meals"));
-        Assert.Null(DietologistAccessPolicy.EnsurePermission(perms, "Statistics"));
-        Assert.Null(DietologistAccessPolicy.EnsurePermission(perms, "WeightKg"));
-        Assert.Null(DietologistAccessPolicy.EnsurePermission(perms, "WaistCm"));
-        Assert.Null(DietologistAccessPolicy.EnsurePermission(perms, "Goals"));
-        Assert.Null(DietologistAccessPolicy.EnsurePermission(perms, "Hydration"));
-        Assert.Null(DietologistAccessPolicy.EnsurePermission(perms, "Fasting"));
-    }
-
-    [Fact]
-    public void EnsurePermission_WhenMealsDenied_ReturnsError() {
-        var perms = new DietologistPermissionsModel(ShareMeals: false, ShareStatistics: true, ShareWeight: true, ShareWaist: true, ShareGoals: true, ShareHydration: true, ShareProfile: true, ShareFasting: true);
-
-        Error? error = DietologistAccessPolicy.EnsurePermission(perms, "Meals");
-
-        Assert.NotNull(error);
-        Assert.Contains("PermissionDenied", error.Code, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void EnsurePermission_WhenHydrationDenied_ReturnsError() {
-        var perms = new DietologistPermissionsModel(ShareMeals: true, ShareStatistics: true, ShareWeight: true, ShareWaist: true, ShareGoals: true, ShareHydration: false, ShareProfile: true, ShareFasting: true);
-
-        Error? error = DietologistAccessPolicy.EnsurePermission(perms, "Hydration");
-
-        Assert.NotNull(error);
+        Assert.All(PermissionsByDeniedCategory.Keys, category =>
+            Assert.Null(DietologistAccessPolicy.EnsurePermission(AllPermissions, category)));
     }
 
     [Theory]
-    [InlineData("Statistics")]
-    [InlineData("WeightKg")]
-    [InlineData("WaistCm")]
-    [InlineData("Goals")]
-    public void EnsurePermission_WhenSpecificPermissionDenied_ReturnsError(string category) {
-        DietologistPermissionsModel perms = category switch {
-            "Statistics" => new DietologistPermissionsModel(ShareMeals: true, ShareStatistics: false, ShareWeight: true, ShareWaist: true, ShareGoals: true, ShareHydration: true, ShareProfile: true, ShareFasting: true),
-            "WeightKg" => new DietologistPermissionsModel(ShareMeals: true, ShareStatistics: true, ShareWeight: false, ShareWaist: true, ShareGoals: true, ShareHydration: true, ShareProfile: true, ShareFasting: true),
-            "WaistCm" => new DietologistPermissionsModel(ShareMeals: true, ShareStatistics: true, ShareWeight: true, ShareWaist: false, ShareGoals: true, ShareHydration: true, ShareProfile: true, ShareFasting: true),
-            "Goals" => new DietologistPermissionsModel(ShareMeals: true, ShareStatistics: true, ShareWeight: true, ShareWaist: true, ShareGoals: false, ShareHydration: true, ShareProfile: true, ShareFasting: true),
-            _ => throw new ArgumentOutOfRangeException(nameof(category)),
-        };
+    [MemberData(nameof(PermissionCategories))]
+    public void EnsurePermission_WhenOnePermissionIsDisabled_DeniesOnlyThatCategory(string deniedCategory) {
+        DietologistPermissionsModel permissions = PermissionsByDeniedCategory[deniedCategory];
 
-        Error? error = DietologistAccessPolicy.EnsurePermission(perms, category);
+        Error? error = DietologistAccessPolicy.EnsurePermission(permissions, deniedCategory);
 
-        Assert.NotNull(error);
-        Assert.Contains("PermissionDenied", error.Code, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void EnsurePermission_WhenProfileDenied_ReturnsError() {
-        var perms = new DietologistPermissionsModel(ShareMeals: true, ShareStatistics: true, ShareWeight: true, ShareWaist: true, ShareGoals: true, ShareHydration: true, ShareProfile: false, ShareFasting: true);
-
-        Error? error = DietologistAccessPolicy.EnsurePermission(perms, "Profile");
-
-        Assert.NotNull(error);
-    }
-
-    [Fact]
-    public void EnsurePermission_WhenFastingDenied_ReturnsError() {
-        var perms = new DietologistPermissionsModel(ShareMeals: true, ShareStatistics: true, ShareWeight: true, ShareWaist: true, ShareGoals: true, ShareHydration: true, ShareProfile: true, ShareFasting: false);
-
-        Error? error = DietologistAccessPolicy.EnsurePermission(perms, "Fasting");
-
-        Assert.NotNull(error);
+        Assert.Equal("Dietologist.PermissionDenied", error?.Code);
+        Assert.All(
+            PermissionsByDeniedCategory.Keys.Where(category => !string.Equals(category, deniedCategory, StringComparison.Ordinal)),
+            category => Assert.Null(DietologistAccessPolicy.EnsurePermission(permissions, category)));
     }
 
     [Fact]
     public void EnsurePermission_WithUnknownCategory_ReturnsError() {
-        var perms = new DietologistPermissionsModel(ShareMeals: false, ShareStatistics: false, ShareWeight: false, ShareWaist: false, ShareGoals: false, ShareHydration: false, ShareProfile: false, ShareFasting: false);
+        var none = new DietologistPermissionsModel(
+            ShareMeals: false, ShareStatistics: false, ShareWeight: false, ShareWaist: false,
+            ShareGoals: false, ShareHydration: false, ShareProfile: false, ShareFasting: false);
 
-        Assert.NotNull(DietologistAccessPolicy.EnsurePermission(perms, "Unknown"));
+        Assert.Equal("Dietologist.PermissionDenied", DietologistAccessPolicy.EnsurePermission(none, "Unknown")?.Code);
+        Assert.Equal("Dietologist.PermissionDenied", DietologistAccessPolicy.EnsurePermission(AllPermissions, "Unknown")?.Code);
     }
 
     [Fact]

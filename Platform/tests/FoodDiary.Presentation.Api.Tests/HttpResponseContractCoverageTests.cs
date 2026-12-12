@@ -1,14 +1,15 @@
-using System.Reflection;
+using System.Text.Json;
 using FoodDiary.Modules.Admin.Presentation.Responses;
 using FoodDiary.Modules.Ai.Presentation.Responses;
 using FoodDiary.Modules.Meals.Presentation.Contracts.Responses;
 using FoodDiary.Modules.Cycles.Presentation.Contracts.Responses;
 using FoodDiary.Modules.Dietologist.Presentation.Contracts.Responses;
 using FoodDiary.Modules.Dietologist.Presentation.Responses;
-using FoodDiary.Modules.Users.Presentation.Goals.Responses;
 using FoodDiary.Modules.Lessons.Presentation.Responses;
 using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Responses;
 using FoodDiary.Modules.Usda.Presentation.Responses;
+using FoodDiary.Modules.Users.Presentation.Goals.Responses;
+using FoodDiary.Modules.Users.Presentation.Responses;
 using FoodDiary.Modules.WeeklyCheckIn.Presentation.Responses;
 
 namespace FoodDiary.Presentation.Api.Tests;
@@ -16,66 +17,63 @@ namespace FoodDiary.Presentation.Api.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class HttpResponseContractCoverageTests {
     [Fact]
-    public void AllConcreteHttpResponseContracts_CanBeConstructedAndRead() {
-        Type[] responseTypes = [.. typeof(GoalsHttpResponse).Assembly
-            .GetTypes()
-            .Where(static type =>
-                type is { IsAbstract: false, ContainsGenericParameters: false } &&
-                type.Name.EndsWith("HttpResponse", StringComparison.Ordinal))
-            .OrderBy(static type => type.FullName, StringComparer.Ordinal)];
-
-        Assert.NotEmpty(responseTypes);
-        foreach (Type responseType in responseTypes) {
-            ConstructorInfo constructor = responseType.GetConstructors()
-                .OrderByDescending(static candidate => candidate.GetParameters().Length)
-                .First();
-            object?[] arguments = [.. constructor.GetParameters().Select(static parameter => CreateValue(parameter.ParameterType, depth: 0))];
-            object response = constructor.Invoke(arguments);
-
-            foreach (PropertyInfo property in responseType.GetProperties(BindingFlags.Instance | BindingFlags.Public)
-                .Where(static property => property.GetIndexParameters().Length == 0)) {
-                _ = property.GetValue(response);
+    public void ProfileOverview_WebJson_PreservesDeviceLayoutsAndNotificationPreferences() {
+        const string payload = """
+            {
+              "user": {
+                "id": "964db607-6354-4b28-b461-d94498019c88",
+                "activityLevel": "Moderate",
+                "dashboardLayout": { "web": ["meals", "weight"], "mobile": ["water"], "setupHintDismissed": false }
+              },
+              "notificationPreferences": {
+                "pushNotificationsEnabled": true,
+                "fastingPushNotificationsEnabled": false,
+                "socialPushNotificationsEnabled": true,
+                "fastingCheckInReminderHours": 4,
+                "fastingCheckInFollowUpReminderHours": 6
+              },
+              "webPushSubscriptions": [],
+              "dietologistRelationship": null
             }
-        }
+            """;
+
+        ProfileOverviewHttpResponse profile = JsonSerializer.Deserialize<ProfileOverviewHttpResponse>(payload, JsonSerializerOptions.Web)!;
+        JsonElement json = JsonSerializer.SerializeToElement(profile, JsonSerializerOptions.Web);
+        JsonElement user = json.GetProperty("user");
+        JsonElement layout = user.GetProperty("dashboardLayout");
+        JsonElement preferences = json.GetProperty("notificationPreferences");
+
+        Assert.Multiple(
+            () => Assert.Equal("normal", user.GetProperty("surfaceStyle").GetString()),
+            () => Assert.False(user.GetProperty("hasTelegramIdentity").GetBoolean()),
+            () => Assert.Equal(["meals", "weight"], layout.GetProperty("web").EnumerateArray().Select(item => item.GetString()), StringComparer.Ordinal),
+            () => Assert.Equal("water", Assert.Single(layout.GetProperty("mobile").EnumerateArray()).GetString()),
+            () => Assert.False(layout.GetProperty("setupHintDismissed").GetBoolean()),
+            () => Assert.True(preferences.GetProperty("pushNotificationsEnabled").GetBoolean()),
+            () => Assert.False(preferences.GetProperty("fastingPushNotificationsEnabled").GetBoolean()),
+            () => Assert.True(preferences.GetProperty("socialPushNotificationsEnabled").GetBoolean()),
+            () => Assert.Equal(4, preferences.GetProperty("fastingCheckInReminderHours").GetInt32()),
+            () => Assert.Equal(6, preferences.GetProperty("fastingCheckInFollowUpReminderHours").GetInt32()),
+            () => Assert.Empty(json.GetProperty("webPushSubscriptions").EnumerateArray()),
+            () => Assert.Equal(JsonValueKind.Null, json.GetProperty("dietologistRelationship").ValueKind));
     }
 
     [Fact]
-    public void GoalsHttpResponse_ExposesAllGoalFields() {
-        var response = new GoalsHttpResponse(
-            DailyCalorieTarget: 2000,
-            ProteinTarget: 120,
-            FatTarget: 70,
-            CarbTarget: 220,
-            FiberTarget: 30,
-            WaterGoal: 2500,
-            DesiredWeightKg: 75,
-            DesiredWaistCm: 82,
-            CalorieCyclingEnabled: true,
-            MondayCalories: 1900,
-            TuesdayCalories: 1950,
-            WednesdayCalories: 2000,
-            ThursdayCalories: 2050,
-            FridayCalories: 2100,
-            SaturdayCalories: 2150,
-            SundayCalories: 2200);
+    public void Goals_WebJson_DistinguishesAnUnsetDayFromADailyOverride() {
+        var goals = new GoalsHttpResponse(
+            DailyCalorieTarget: 2000, ProteinTarget: 120, FatTarget: 70, CarbTarget: 220,
+            FiberTarget: 30, WaterGoal: 2500, DesiredWeightKg: 75, DesiredWaistCm: 82,
+            CalorieCyclingEnabled: true, MondayCalories: null, TuesdayCalories: 1850,
+            WednesdayCalories: null, ThursdayCalories: 1950, FridayCalories: null, SaturdayCalories: null, SundayCalories: null);
+
+        JsonElement json = JsonSerializer.SerializeToElement(goals, JsonSerializerOptions.Web);
 
         Assert.Multiple(
-            () => Assert.Equal(2000, response.DailyCalorieTarget),
-            () => Assert.Equal(120, response.ProteinTarget),
-            () => Assert.Equal(70, response.FatTarget),
-            () => Assert.Equal(220, response.CarbTarget),
-            () => Assert.Equal(30, response.FiberTarget),
-            () => Assert.Equal(2500, response.WaterGoal),
-            () => Assert.Equal(75, response.DesiredWeightKg),
-            () => Assert.Equal(82, response.DesiredWaistCm),
-            () => Assert.True(response.CalorieCyclingEnabled),
-            () => Assert.Equal(1900, response.MondayCalories),
-            () => Assert.Equal(1950, response.TuesdayCalories),
-            () => Assert.Equal(2000, response.WednesdayCalories),
-            () => Assert.Equal(2050, response.ThursdayCalories),
-            () => Assert.Equal(2100, response.FridayCalories),
-            () => Assert.Equal(2150, response.SaturdayCalories),
-            () => Assert.Equal(2200, response.SundayCalories));
+            () => Assert.Equal(2000, json.GetProperty("dailyCalorieTarget").GetInt32()),
+            () => Assert.True(json.GetProperty("calorieCyclingEnabled").GetBoolean()),
+            () => Assert.Equal(JsonValueKind.Null, json.GetProperty("mondayCalories").ValueKind),
+            () => Assert.Equal(1850, json.GetProperty("tuesdayCalories").GetInt32()),
+            () => Assert.Equal(1950, json.GetProperty("thursdayCalories").GetInt32()));
     }
 
     [Fact]
@@ -384,87 +382,5 @@ public sealed class HttpResponseContractCoverageTests {
             () => Assert.Equal("Easy", lessonDetail.Difficulty),
             () => Assert.Equal(5, lessonDetail.EstimatedReadMinutes),
             () => Assert.True(lessonDetail.IsRead));
-    }
-
-    private static object? CreateValue(Type type, int depth) {
-        Type? nullableType = Nullable.GetUnderlyingType(type);
-        if (nullableType is not null) {
-            return null;
-        }
-
-        if (type == typeof(string)) {
-            return "value";
-        }
-
-        if (type == typeof(Guid)) {
-            return Guid.NewGuid();
-        }
-
-        if (type == typeof(DateTime)) {
-            return DateTime.UtcNow;
-        }
-
-        if (type == typeof(DateTimeOffset)) {
-            return DateTimeOffset.UtcNow;
-        }
-
-        if (type == typeof(DateOnly)) {
-            return DateOnly.FromDateTime(DateTime.UtcNow);
-        }
-
-        if (type == typeof(TimeOnly)) {
-            return TimeOnly.MinValue;
-        }
-
-        if (type.IsEnum || type.IsValueType) {
-            return Activator.CreateInstance(type);
-        }
-
-        if (type.IsArray) {
-            return Array.CreateInstance(type.GetElementType()!, 0);
-        }
-
-        if (type.IsGenericType && TryCreateCollection(type, out object? collection)) {
-            return collection;
-        }
-
-        if (depth >= 8) {
-            return null;
-        }
-
-        ConstructorInfo? constructor = type.GetConstructors()
-            .OrderByDescending(static candidate => candidate.GetParameters().Length)
-            .FirstOrDefault();
-        if (constructor is null) {
-            return null;
-        }
-
-        object?[] arguments = [.. constructor.GetParameters().Select(parameter => CreateValue(parameter.ParameterType, depth + 1))];
-        return constructor.Invoke(arguments);
-    }
-
-    private static bool TryCreateCollection(Type type, out object? collection) {
-        Type definition = type.GetGenericTypeDefinition();
-        if (definition == typeof(Dictionary<,>) || definition == typeof(IReadOnlyDictionary<,>) ||
-            definition == typeof(IDictionary<,>)) {
-            collection = Activator.CreateInstance(typeof(Dictionary<,>).MakeGenericType(type.GetGenericArguments()));
-            return true;
-        }
-
-        Type[] collectionDefinitions = [
-            typeof(IEnumerable<>),
-            typeof(IReadOnlyCollection<>),
-            typeof(IReadOnlyList<>),
-            typeof(ICollection<>),
-            typeof(IList<>),
-            typeof(List<>),
-        ];
-        if (collectionDefinitions.Contains(definition)) {
-            collection = Activator.CreateInstance(typeof(List<>).MakeGenericType(type.GetGenericArguments()[0]));
-            return true;
-        }
-
-        collection = null;
-        return false;
     }
 }

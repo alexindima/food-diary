@@ -5,9 +5,7 @@ using FoodDiary.Modules.Identity.Presentation.Features.Auth.Requests;
 using FoodDiary.Modules.Identity.Presentation.Security;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
-using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.TestHost;
@@ -34,10 +32,7 @@ public sealed class BrowserSessionApiTests(ApiWebApplicationFactory factory) : I
         initial.EnsureSuccessStatusCode();
         JsonElement signedIn = await initial.Content.ReadFromJsonAsync<JsonElement>();
         var userId = new UserId(signedIn["user"]["id"].GetGuid());
-        await using (AsyncServiceScope scope = app.Services.CreateAsyncScope()) {
-            IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
-            await roles.EnsureRoleAsync(userId, RoleNames.Admin);
-        }
+        await ApiRoleSetup.SetAdminAsync(app.Services, userId);
 
         using HttpResponseMessage mismatch = await browser.PostAsJsonAsync("/api/v1/auth/google",
             new GoogleLoginHttpRequest("other-google-proof", ExpectedUserId: userId.Value));
@@ -87,10 +82,7 @@ public sealed class BrowserSessionApiTests(ApiWebApplicationFactory factory) : I
         Assert.Equal(HttpStatusCode.Forbidden, regularUser.StatusCode);
         Assert.False(regularUser.Headers.Contains("Set-Cookie"));
 
-        await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope()) {
-            IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
-            await roles.EnsureRoleAsync(new UserId(userId), RoleNames.Admin);
-        }
+        await ApiRoleSetup.SetAdminAsync(factory.Services, new UserId(userId));
         browser.DefaultRequestHeaders.Remove(BrowserSessionCookieService.ClientHeader);
         using HttpResponseMessage diaryRestored = await browser.PostAsync("/api/v1/auth/session", content: null);
         diaryRestored.EnsureSuccessStatusCode();
@@ -245,10 +237,7 @@ public sealed class BrowserSessionApiTests(ApiWebApplicationFactory factory) : I
         (Guid actorId, string email) = await RegisterIdentityAsync(browser);
         (Guid firstId, _) = await RegisterIdentityAsync(firstTarget);
         (Guid secondId, _) = await RegisterIdentityAsync(secondTarget);
-        await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope()) {
-            IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
-            await roles.EnsureRoleAsync(new UserId(actorId), RoleNames.Admin);
-        }
+        await ApiRoleSetup.SetAdminAsync(factory.Services, new UserId(actorId));
         using HttpResponseMessage login = await browser.PostAsJsonAsync("/api/v1/auth/login", new LoginHttpRequest(email, "Password123!"));
         login.EnsureSuccessStatusCode();
         using HttpResponseMessage start = await browser.PostAsync("/api/v1/auth/admin-sso/start", content: null);

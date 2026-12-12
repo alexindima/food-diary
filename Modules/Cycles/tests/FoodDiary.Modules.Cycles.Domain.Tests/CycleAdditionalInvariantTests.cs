@@ -1,4 +1,3 @@
-using System.Reflection;
 using FoodDiary.Modules.Cycles.Domain.Entities;
 using FoodDiary.Modules.Cycles.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -93,10 +92,11 @@ public sealed class CycleAdditionalInvariantTests {
     }
 
     [Fact]
-    public void CycleProfile_ConfidenceAndClearDay_CoverRemainingPaths() {
+    public void ClearDay_RemovesOnlyTheSelectedDaysEntriesAndRecalculatesConfidence() {
+        var today = DateOnly.FromDateTime(Now);
         var profile = CycleProfile.Create(
             UserId.New(),
-            DateOnly.FromDateTime(DateTime.UtcNow),
+            today,
             mode: CycleTrackingMode.TryingToConceive,
             averageCycleLength: null,
             averagePeriodLength: null,
@@ -116,46 +116,53 @@ public sealed class CycleAdditionalInvariantTests {
             ClearNotes: false));
         for (int day = 0; day < 9; day++) {
             profile.UpsertBleedingEntry(
-                DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-day),
+                today.AddDays(-day),
                 BleedingType.Bleeding,
                 CycleFlowLevel.Medium,
                 painImpact: null,
                 notes: null);
         }
         profile.UpsertSymptomEntry(
-            DateOnly.FromDateTime(DateTime.UtcNow),
+            today,
             CycleSymptomCategory.Mood,
             intensity: 5,
             tags: ["calm"],
             note: null);
-        profile.GrantConsent(CycleConsentPurpose.FertilitySignals, DateTime.UtcNow);
+        profile.GrantConsent(CycleConsentPurpose.FertilitySignals, Now);
         profile.UpsertFertilitySignal(
-            DateOnly.FromDateTime(DateTime.UtcNow),
+            today,
             basalBodyTemperatureCelsius: null,
             ovulationTestResult: null,
             cervicalFluid: null,
             hadSex: null,
             notes: null);
-        bool cleared = profile.ClearDay(DateOnly.FromDateTime(DateTime.UtcNow));
-        ReadPublicProperties(profile);
+
+        bool cleared = profile.ClearDay(today);
 
         Assert.Multiple(
             () => Assert.True(cleared),
+            () => Assert.Equal(Enumerable.Range(1, 8).Select(offset => today.AddDays(-offset)).Order(),
+                profile.BleedingEntries.Select(entry => entry.Date).Order()),
+            () => Assert.Empty(profile.SymptomEntries),
+            () => Assert.Empty(profile.FertilitySignals),
+            () => Assert.Equal(2, profile.Consents.Count),
             () => Assert.Equal(CycleConfidence.Medium, profile.Confidence),
             () => Assert.Equal("updated", profile.Notes));
+        Assert.False(profile.ClearDay(today));
     }
 
     [Fact]
-    public void PersistenceConstructor_InitializesReadableProperties() {
+    public void PersistenceConstructor_StartsWithEmptyHistoryAndDoesNotGrantConsent() {
         CycleProfile profile = Assert.IsType<CycleProfile>(Activator.CreateInstance(typeof(CycleProfile), nonPublic: true));
-        ReadPublicProperties(profile);
-    }
 
-    private static void ReadPublicProperties(object instance) {
-        foreach (PropertyInfo property in instance.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public)) {
-            if (property.GetIndexParameters().Length == 0) {
-                property.GetValue(instance);
-            }
-        }
+        Assert.Multiple(
+            () => Assert.Empty(profile.Consents),
+            () => Assert.Empty(profile.BleedingEntries),
+            () => Assert.Empty(profile.SymptomEntries),
+            () => Assert.Empty(profile.FertilitySignals),
+            () => Assert.Empty(profile.DayNotes),
+            () => Assert.Empty(profile.Factors),
+            () => Assert.Empty(profile.MenstrualEpisodes),
+            () => Assert.Empty(profile.PredictionRevisions));
     }
 }

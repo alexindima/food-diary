@@ -66,25 +66,20 @@ public class WaistEntriesValidatorTests {
         result.ShouldNotHaveAnyValidationErrors();
     }
 
-    [Fact]
-    public async Task GetWaistEntries_WithZeroLimit_HasError() {
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1_001)]
+    public async Task GetWaistEntries_WithOutOfRangeLimit_HasError(int limit) {
         TestValidationResult<GetWaistEntriesQuery> result = await new GetWaistEntriesQueryValidator().TestValidateAsync(
-            new GetWaistEntriesQuery(Guid.NewGuid(), DateFrom: null, DateTo: null, 0, Descending: false));
-        result.ShouldHaveValidationErrorFor(c => c.Limit);
-    }
-
-    [Fact]
-    public async Task GetWaistEntries_WithLimitAboveSupportedBound_HasError() {
-        TestValidationResult<GetWaistEntriesQuery> result = await new GetWaistEntriesQueryValidator().TestValidateAsync(
-            new GetWaistEntriesQuery(Guid.NewGuid(), DateFrom: null, DateTo: null, 1_001, Descending: false));
-        result.ShouldHaveValidationErrorFor(c => c.Limit);
+            new GetWaistEntriesQuery(Guid.NewGuid(), DateFrom: null, DateTo: null, limit, Descending: false));
+        result.ShouldHaveValidationErrorFor(c => c.Limit).WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]
     public async Task GetWaistEntries_WithInvertedDates_HasError() {
         TestValidationResult<GetWaistEntriesQuery> result = await new GetWaistEntriesQueryValidator().TestValidateAsync(
             new GetWaistEntriesQuery(Guid.NewGuid(), DateTime.UtcNow, DateTime.UtcNow.AddDays(-7), Limit: null, Descending: false));
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor(string.Empty).WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]

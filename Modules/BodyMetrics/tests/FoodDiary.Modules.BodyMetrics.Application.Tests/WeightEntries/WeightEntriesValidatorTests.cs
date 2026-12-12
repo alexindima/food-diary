@@ -66,25 +66,20 @@ public class WeightEntriesValidatorTests {
         result.ShouldNotHaveAnyValidationErrors();
     }
 
-    [Fact]
-    public async Task GetWeightEntries_WithZeroLimit_HasError() {
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1_001)]
+    public async Task GetWeightEntries_WithOutOfRangeLimit_HasError(int limit) {
         TestValidationResult<GetWeightEntriesQuery> result = await new GetWeightEntriesQueryValidator().TestValidateAsync(
-            new GetWeightEntriesQuery(Guid.NewGuid(), DateFrom: null, DateTo: null, 0, Descending: false));
-        result.ShouldHaveValidationErrorFor(c => c.Limit);
-    }
-
-    [Fact]
-    public async Task GetWeightEntries_WithLimitAboveSupportedBound_HasError() {
-        TestValidationResult<GetWeightEntriesQuery> result = await new GetWeightEntriesQueryValidator().TestValidateAsync(
-            new GetWeightEntriesQuery(Guid.NewGuid(), DateFrom: null, DateTo: null, 1_001, Descending: false));
-        result.ShouldHaveValidationErrorFor(c => c.Limit);
+            new GetWeightEntriesQuery(Guid.NewGuid(), DateFrom: null, DateTo: null, limit, Descending: false));
+        result.ShouldHaveValidationErrorFor(c => c.Limit).WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]
     public async Task GetWeightEntries_WithInvertedDates_HasError() {
         TestValidationResult<GetWeightEntriesQuery> result = await new GetWeightEntriesQueryValidator().TestValidateAsync(
             new GetWeightEntriesQuery(Guid.NewGuid(), DateTime.UtcNow, DateTime.UtcNow.AddDays(-7), Limit: null, Descending: false));
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor(string.Empty).WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]

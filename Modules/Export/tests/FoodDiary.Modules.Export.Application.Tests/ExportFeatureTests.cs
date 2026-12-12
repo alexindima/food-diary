@@ -591,34 +591,17 @@ public class ExportFeatureTests {
         Assert.Contains("25", content, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void CsvGenerator_WithCommaInComment_EscapesProperly() {
-        Meal meal = CreateMeal(comment: "eggs, bacon");
+    [Theory]
+    [InlineData("eggs, bacon", "\"eggs, bacon\"")]
+    [InlineData("she said \"hello\"", "\"she said \"\"hello\"\"\"")]
+    [InlineData("first line\nsecond line", "\"first line\nsecond line\"")]
+    public void CsvGenerator_EscapesCommentAsSingleField(string comment, string expectedField) {
+        Meal meal = CreateMeal(comment: comment);
 
         byte[] csv = DiaryCsvGenerator.Generate([ToReadModel(meal)]);
         string content = Encoding.UTF8.GetString(csv);
 
-        Assert.Contains("\"eggs, bacon\"", content, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void CsvGenerator_WithQuoteInComment_EscapesProperly() {
-        Meal meal = CreateMeal(comment: "she said \"hello\"");
-
-        byte[] csv = DiaryCsvGenerator.Generate([ToReadModel(meal)]);
-        string content = Encoding.UTF8.GetString(csv);
-
-        Assert.Contains("\"she said \"\"hello\"\"\"", content, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void CsvGenerator_WithNewlineInComment_EscapesProperly() {
-        Meal meal = CreateMeal(comment: "first line\nsecond line");
-
-        byte[] csv = DiaryCsvGenerator.Generate([ToReadModel(meal)]);
-        string content = Encoding.UTF8.GetString(csv);
-
-        Assert.Contains("\"first line\nsecond line\"", content, StringComparison.Ordinal);
+        Assert.Contains(expectedField, content, StringComparison.Ordinal);
     }
 
     [Theory]

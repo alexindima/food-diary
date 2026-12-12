@@ -1,43 +1,34 @@
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
-using System.Reflection;
 
 namespace FoodDiary.Modules.Recipes.Domain.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class RecipePersistenceShapeTests {
-    private static Recipe CreateRecipe() {
-        var recipe = Recipe.Create(
-            UserId.New(),
-            "Recipe",
-            servings: 2,
-            imageUrl: "https://img");
-        SetPrivateProperty(recipe, nameof(Recipe.TotalCalories), 200d);
-        SetPrivateProperty(recipe, nameof(Recipe.TotalProteins), 20d);
-        SetPrivateProperty(recipe, nameof(Recipe.TotalFats), 10d);
-        SetPrivateProperty(recipe, nameof(Recipe.TotalCarbs), 30d);
-        SetPrivateProperty(recipe, nameof(Recipe.TotalFiber), 4d);
-        SetPrivateProperty(recipe, nameof(Recipe.TotalAlcohol), 2d);
-        return recipe;
-    }
-
-    private static void ReadPublicProperties(object instance) {
-        foreach (PropertyInfo property in instance.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public)) {
-            if (property.GetIndexParameters().Length == 0) {
-                property.GetValue(instance);
-            }
-        }
-    }
-
-    private static void SetPrivateProperty<TValue>(object instance, string propertyName, TValue value) {
-        instance.GetType()
-            .GetProperty(propertyName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!
-            .SetValue(instance, value);
-    }
-
     [Fact]
-    public void EntityNavigationAndPrivateConstructors_AreCoveredForEfOnlyMembers() {
-        Recipe recipe = CreateRecipe();
-        ReadPublicProperties(recipe);
+    public void ApplyComputedNutrition_PreservesRecipeDetailsAndKeepsManualOverridesUnset() {
+        var owner = UserId.New();
+        var recipe = Recipe.Create(owner, "Recipe", servings: 2, imageUrl: "https://img");
+
+        recipe.ApplyComputedNutrition(calories: 200, proteins: 20, fats: 10, carbs: 30, fiber: 4, alcohol: 2);
+
+        Assert.Multiple(
+            () => Assert.Equal(owner, recipe.UserId),
+            () => Assert.Equal("Recipe", recipe.Name),
+            () => Assert.Equal("https://img", recipe.ImageUrl),
+            () => Assert.Equal(2, recipe.Servings),
+            () => Assert.True(recipe.IsNutritionAutoCalculated),
+            () => Assert.Equal(200, recipe.TotalCalories),
+            () => Assert.Equal(20, recipe.TotalProteins),
+            () => Assert.Equal(10, recipe.TotalFats),
+            () => Assert.Equal(30, recipe.TotalCarbs),
+            () => Assert.Equal(4, recipe.TotalFiber),
+            () => Assert.Equal(2, recipe.TotalAlcohol),
+            () => Assert.Null(recipe.ManualCalories),
+            () => Assert.Null(recipe.ManualProteins),
+            () => Assert.Null(recipe.ManualFats),
+            () => Assert.Null(recipe.ManualCarbs),
+            () => Assert.Null(recipe.ManualFiber),
+            () => Assert.Null(recipe.ManualAlcohol));
     }
 }

@@ -9,9 +9,11 @@ using FoodDiary.MailRelay.Infrastructure.Options;
 using FoodDiary.MailRelay.Infrastructure.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
+using RabbitMQ.Client.Exceptions;
 using System.Reflection;
 using System.Text;
 
@@ -22,15 +24,16 @@ public sealed class MailRelayHostedServiceTests {
     [Fact]
     public async Task OutboxPublisher_WhenBackendIsNotRabbitMq_ReturnsWithoutPollingStore() {
         var store = new RecordingQueueStore();
-        var service = new MailRelayOutboxPublisherHostedService(
+        using var service = new MailRelayOutboxPublisherHostedService(
             CreateBroker(new MailRelayBrokerOptions { Backend = MailRelayBrokerOptions.PostgresPollingBackend }),
             MsOptions.Create(new MailRelayBrokerOptions { Backend = MailRelayBrokerOptions.PostgresPollingBackend }),
             store,
             NullLogger<MailRelayOutboxPublisherHostedService>.Instance);
 
         await service.StartAsync(CancellationToken.None);
+        await service.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
 
-        Assert.False(store.OutboxClaimed);
+        Assert.Equal(0, store.OutboxClaimCount);
     }
 
     [Fact]
@@ -38,33 +41,36 @@ public sealed class MailRelayHostedServiceTests {
         var store = new RecordingQueueStore {
             ClaimOutboxException = new InvalidOperationException("claim failed"),
         };
-        var service = new MailRelayOutboxPublisherHostedService(
+        var logger = new RecordingLogger<MailRelayOutboxPublisherHostedService>();
+        using var service = new MailRelayOutboxPublisherHostedService(
             CreateBroker(CreateRabbitOptions()),
             MsOptions.Create(CreateRabbitOptions()),
             store,
-            NullLogger<MailRelayOutboxPublisherHostedService>.Instance);
+            logger);
 
-        await service.StartAsync(CancellationToken.None);
-        await store.WaitForOutboxClaimAsync();
-        await service.StopAsync(CancellationToken.None);
+        await RunUntilRetryAsync(service, logger.SecondFailure);
 
-        Assert.True(store.OutboxClaimed);
+        Assert.True(store.OutboxClaimCount >= 2);
+        Assert.Contains(logger.Failures, entry =>
+            entry.Level == LogLevel.Error && ReferenceEquals(entry.Exception, store.ClaimOutboxException));
     }
 
     [Fact]
     public async Task OutboxPublisher_WhenStoppingTokenIsCanceled_BreaksLoop() {
-        var store = new RecordingQueueStore {
-            ThrowCancellationOnOutboxClaim = true,
-        };
-        var service = new MailRelayOutboxPublisherHostedService(
+        using var cancellation = new CancellationTokenSource();
+        var store = new RecordingQueueStore { CancelOnClaim = cancellation };
+        var logger = new RecordingLogger<MailRelayOutboxPublisherHostedService>();
+        using var service = new MailRelayOutboxPublisherHostedService(
             CreateBroker(CreateRabbitOptions()),
             MsOptions.Create(CreateRabbitOptions()),
             store,
-            NullLogger<MailRelayOutboxPublisherHostedService>.Instance);
-        using var cancellationTokenSource = new CancellationTokenSource();
-        await cancellationTokenSource.CancelAsync();
+            logger);
 
-        await InvokeExecuteAsync(service, cancellationTokenSource.Token);
+        await service.StartAsync(cancellation.Token);
+        await service.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+
+        Assert.Equal(1, store.OutboxClaimCount);
+        Assert.Empty(logger.Failures);
     }
 
     [Fact]
@@ -90,7 +96,7 @@ public sealed class MailRelayHostedServiceTests {
     [Fact]
     public async Task QueueProcessor_WhenRabbitMqBackendHasNoPollingFallback_ReturnsWithoutPollingStore() {
         var store = new RecordingQueueStore();
-        var service = new MailRelayQueueProcessorHostedService(
+        using var service = new MailRelayQueueProcessorHostedService(
             store,
             CreateProcessor(store),
             MsOptions.Create(new MailRelayBrokerOptions {
@@ -101,8 +107,9 @@ public sealed class MailRelayHostedServiceTests {
             NullLogger<MailRelayQueueProcessorHostedService>.Instance);
 
         await service.StartAsync(CancellationToken.None);
+        await service.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
 
-        Assert.False(store.QueueClaimed);
+        Assert.Equal(0, store.QueueClaimCount);
     }
 
     [Fact]
@@ -110,71 +117,83 @@ public sealed class MailRelayHostedServiceTests {
         var store = new RecordingQueueStore {
             ClaimQueueException = new InvalidOperationException("claim failed"),
         };
-        var service = new MailRelayQueueProcessorHostedService(
+        var logger = new RecordingLogger<MailRelayQueueProcessorHostedService>();
+        using var service = new MailRelayQueueProcessorHostedService(
             store,
             CreateProcessor(store),
             MsOptions.Create(new MailRelayBrokerOptions {
                 Backend = MailRelayBrokerOptions.PostgresPollingBackend,
             }),
             MsOptions.Create(new MailRelayQueueOptions { PollIntervalSeconds = 1 }),
-            NullLogger<MailRelayQueueProcessorHostedService>.Instance);
+            logger);
 
-        await service.StartAsync(CancellationToken.None);
-        await store.WaitForQueueClaimAsync();
-        await service.StopAsync(CancellationToken.None);
+        await RunUntilRetryAsync(service, logger.SecondFailure);
 
-        Assert.True(store.QueueClaimed);
+        Assert.True(store.QueueClaimCount >= 2);
+        Assert.Contains(logger.Failures, entry =>
+            entry.Level == LogLevel.Error && ReferenceEquals(entry.Exception, store.ClaimQueueException));
     }
 
     [Fact]
     public async Task QueueProcessor_WhenStoppingTokenIsCanceled_BreaksLoop() {
-        var store = new RecordingQueueStore {
-            ThrowCancellationOnQueueClaim = true,
-        };
-        var service = new MailRelayQueueProcessorHostedService(
+        using var cancellation = new CancellationTokenSource();
+        var store = new RecordingQueueStore { CancelOnClaim = cancellation };
+        var logger = new RecordingLogger<MailRelayQueueProcessorHostedService>();
+        using var service = new MailRelayQueueProcessorHostedService(
             store,
             CreateProcessor(store),
             MsOptions.Create(new MailRelayBrokerOptions {
                 Backend = MailRelayBrokerOptions.PostgresPollingBackend,
             }),
             MsOptions.Create(new MailRelayQueueOptions { PollIntervalSeconds = 1 }),
-            NullLogger<MailRelayQueueProcessorHostedService>.Instance);
-        using var cancellationTokenSource = new CancellationTokenSource();
-        await cancellationTokenSource.CancelAsync();
+            logger);
 
-        await InvokeExecuteAsync(service, cancellationTokenSource.Token);
+        await service.StartAsync(cancellation.Token);
+        await service.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+
+        Assert.Equal(1, store.QueueClaimCount);
+        Assert.Empty(logger.Failures);
     }
 
     [Fact]
     public async Task RabbitMqConsumer_WhenBackendIsNotRabbitMq_ReturnsWithoutConnecting() {
         var store = new RecordingQueueStore();
-        var service = new RabbitMqMailRelayConsumerHostedService(
+        int attempts = 0;
+        using var service = new RabbitMqMailRelayConsumerHostedService(
             MsOptions.Create(new MailRelayBrokerOptions { Backend = MailRelayBrokerOptions.PostgresPollingBackend }),
             CreateBroker(new MailRelayBrokerOptions { Backend = MailRelayBrokerOptions.PostgresPollingBackend }),
             store,
             CreateProcessor(store),
-            NullLogger<RabbitMqMailRelayConsumerHostedService>.Instance);
+            NullLogger<RabbitMqMailRelayConsumerHostedService>.Instance,
+            _ => {
+                attempts++;
+                throw new InvalidOperationException("Unexpected RabbitMQ connection attempt.");
+            });
 
         await service.StartAsync(CancellationToken.None);
+        await service.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
 
-        Assert.False(store.QueueClaimed);
+        Assert.Equal(0, attempts);
+        Assert.False(store.MessageClaimed);
     }
 
     [Fact]
     public async Task RabbitMqConsumer_WhenRabbitMqIsUnavailable_RetriesUntilStopped() {
         var store = new RecordingQueueStore();
         MailRelayBrokerOptions options = CreateRabbitOptions(port: 1, connectionRetryDelaySeconds: 1);
-        var service = new RabbitMqMailRelayConsumerHostedService(
+        var logger = new RecordingLogger<RabbitMqMailRelayConsumerHostedService>();
+        using var service = new RabbitMqMailRelayConsumerHostedService(
             MsOptions.Create(options),
             CreateBroker(options),
             store,
             CreateProcessor(store),
-            NullLogger<RabbitMqMailRelayConsumerHostedService>.Instance);
-        using var cancellationTokenSource = new CancellationTokenSource(TimeSpan.FromMilliseconds(250));
+            logger);
 
-        await InvokeExecuteAsync(service, cancellationTokenSource.Token);
+        await RunUntilRetryAsync(service, logger.SecondFailure);
 
-        Assert.False(store.QueueClaimed);
+        logger.AssertBrokerRetried();
+        Assert.True(service.ExecuteTask!.IsCompletedSuccessfully);
+        Assert.False(store.MessageClaimed);
     }
 
     [Fact]
@@ -182,20 +201,27 @@ public sealed class MailRelayHostedServiceTests {
         var store = new RecordingQueueStore();
         MailRelayBrokerOptions options = CreateRabbitOptions(connectionRetryDelaySeconds: 5);
         using var cancellationTokenSource = new CancellationTokenSource();
-        var service = new RabbitMqMailRelayConsumerHostedService(
+        var logger = new RecordingLogger<RabbitMqMailRelayConsumerHostedService>();
+        var failure = new InvalidOperationException("connection failed");
+        int attempts = 0;
+        using var service = new RabbitMqMailRelayConsumerHostedService(
             MsOptions.Create(options),
             CreateBroker(options),
             store,
             CreateProcessor(store),
-            NullLogger<RabbitMqMailRelayConsumerHostedService>.Instance,
+            logger,
             async _ => {
+                attempts++;
                 await cancellationTokenSource.CancelAsync().ConfigureAwait(false);
-                throw new InvalidOperationException("connection failed");
+                throw failure;
             });
 
-        await InvokeExecuteAsync(service, cancellationTokenSource.Token);
+        await service.StartAsync(cancellationTokenSource.Token);
+        await service.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
 
-        Assert.False(store.QueueClaimed);
+        Assert.Equal(1, attempts);
+        logger.AssertSingleWarning(failure);
+        Assert.False(store.MessageClaimed);
     }
 
     [Fact]
@@ -228,14 +254,16 @@ public sealed class MailRelayHostedServiceTests {
     [Fact]
     public async Task RabbitMqBootstrap_WhenRabbitMqIsUnavailable_RetriesUntilStopped() {
         MailRelayBrokerOptions options = CreateRabbitOptions(port: 1, connectionRetryDelaySeconds: 1);
-        var service = new RabbitMqMailRelayBootstrapHostedService(
+        var logger = new RecordingLogger<RabbitMqMailRelayBootstrapHostedService>();
+        using var service = new RabbitMqMailRelayBootstrapHostedService(
             CreateBroker(options),
             MsOptions.Create(options),
-            NullLogger<RabbitMqMailRelayBootstrapHostedService>.Instance);
-        using var cancellationTokenSource = new CancellationTokenSource(TimeSpan.FromMilliseconds(250));
+            logger);
 
-        await service.StartAsync(cancellationTokenSource.Token);
-        await service.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+        await RunUntilRetryAsync(service, logger.SecondFailure);
+
+        logger.AssertBrokerRetried();
+        Assert.True(service.ExecuteTask!.IsCompletedSuccessfully);
     }
 
     [Fact]
@@ -243,31 +271,43 @@ public sealed class MailRelayHostedServiceTests {
         MailRelayBrokerOptions options = CreateRabbitOptions();
         using var cancellationTokenSource = new CancellationTokenSource();
         await cancellationTokenSource.CancelAsync();
-        var service = new RabbitMqMailRelayBootstrapHostedService(
+        int attempts = 0;
+        using var service = new RabbitMqMailRelayBootstrapHostedService(
             CreateBroker(options),
             MsOptions.Create(options),
             NullLogger<RabbitMqMailRelayBootstrapHostedService>.Instance,
-            _ => throw new InvalidOperationException("should not run"));
+            _ => {
+                attempts++;
+                return Task.CompletedTask;
+            });
 
         await service.StartAsync(cancellationTokenSource.Token);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ExecuteTask!);
+        Assert.Equal(0, attempts);
     }
 
     [Fact]
     public async Task RabbitMqBootstrap_WhenDeclareTopologyThrows_LogsAndStopsWhenRetryIsCanceled() {
         MailRelayBrokerOptions options = CreateRabbitOptions(connectionRetryDelaySeconds: 5);
         using var cancellationTokenSource = new CancellationTokenSource();
-        var service = new RabbitMqMailRelayBootstrapHostedService(
+        var logger = new RecordingLogger<RabbitMqMailRelayBootstrapHostedService>();
+        var failure = new InvalidOperationException("bootstrap failed");
+        int attempts = 0;
+        using var service = new RabbitMqMailRelayBootstrapHostedService(
             CreateBroker(options),
             MsOptions.Create(options),
-            NullLogger<RabbitMqMailRelayBootstrapHostedService>.Instance,
+            logger,
             async _ => {
+                attempts++;
                 await cancellationTokenSource.CancelAsync().ConfigureAwait(false);
-                throw new InvalidOperationException("bootstrap failed");
+                throw failure;
             });
 
         await service.StartAsync(cancellationTokenSource.Token);
         await service.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+
+        Assert.Equal(1, attempts);
+        logger.AssertSingleWarning(failure);
     }
 
     [Fact]
@@ -525,6 +565,49 @@ public sealed class MailRelayHostedServiceTests {
         }
     }
 
+    private static async Task RunUntilRetryAsync(BackgroundService service, Task secondFailure) {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        await service.StartAsync(deadline.Token).ConfigureAwait(false);
+        await Task.WhenAny(secondFailure, service.ExecuteTask!).WaitAsync(deadline.Token).ConfigureAwait(false);
+        await service.StopAsync(deadline.Token).ConfigureAwait(false);
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class RecordingLogger<T> : ILogger<T> {
+        private readonly TaskCompletionSource _secondFailure = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public List<(LogLevel Level, Exception? Exception)> Failures { get; } = [];
+        public Task SecondFailure => _secondFailure.Task;
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) {
+            if (logLevel >= LogLevel.Warning) {
+                Failures.Add((logLevel, exception));
+                if (Failures.Count == 2) {
+                    _secondFailure.TrySetResult();
+                }
+            }
+        }
+
+        public void AssertSingleWarning(Exception expected) {
+            (LogLevel Level, Exception? Exception) warning = Assert.Single(Failures);
+            Assert.Equal(LogLevel.Warning, warning.Level);
+            Assert.Same(expected, warning.Exception);
+        }
+
+        public void AssertBrokerRetried() {
+            Assert.True(Failures.Count >= 2);
+            Assert.NotSame(Failures[0].Exception, Failures[1].Exception);
+            Assert.All(Failures, entry => {
+                Assert.Equal(LogLevel.Warning, entry.Level);
+                Assert.IsType<BrokerUnreachableException>(entry.Exception);
+            });
+        }
+    }
+
     private static RabbitMqMailRelayBroker CreateBroker(MailRelayBrokerOptions options) =>
         new(MsOptions.Create(options), NullLogger<RabbitMqMailRelayBroker>.Instance);
 
@@ -597,27 +680,26 @@ public sealed class MailRelayHostedServiceTests {
         return await ((Task<bool>)method.Invoke(service, [cancellationToken])!).ConfigureAwait(false);
     }
 
+    [ExcludeFromCodeCoverage]
     private sealed class NoopRelayDeliveryTransport : IRelayDeliveryTransport {
         public Task SendAsync(RelayEmailMessageRequest request, CancellationToken cancellationToken) =>
             Task.CompletedTask;
     }
 
+    [ExcludeFromCodeCoverage]
     private sealed class RecordingQueueStore : IMailRelayQueueStore {
-        private readonly TaskCompletionSource _queueClaimed = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        private readonly TaskCompletionSource _outboxClaimed = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly TaskCompletionSource _outboxFailed = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public Exception? ClaimQueueException { get; init; }
         public Exception? ClaimOutboxException { get; init; }
         public Exception? MessageClaimException { get; init; }
-        public bool ThrowCancellationOnQueueClaim { get; init; }
-        public bool ThrowCancellationOnOutboxClaim { get; init; }
+        public CancellationTokenSource? CancelOnClaim { get; init; }
         public bool ThrowCancellationOnMessageClaim { get; init; }
         public QueuedEmailMessage? ClaimedMessage { get; init; }
         public IReadOnlyList<string> SuppressedRecipients { get; init; } = [];
         public IReadOnlyList<MailRelayOutboxMessage> OutboxBatch { get; init; } = [];
-        public bool QueueClaimed { get; private set; }
-        public bool OutboxClaimed { get; private set; }
+        public int QueueClaimCount { get; private set; }
+        public int OutboxClaimCount { get; private set; }
         public bool MessageClaimed { get; private set; }
         public Guid? ClaimedMessageId { get; private set; }
         public Guid? SentMessageId { get; private set; }
@@ -625,25 +707,19 @@ public sealed class MailRelayHostedServiceTests {
         public int? FailedOutboxAttemptCount { get; private set; }
         public string FailedOutboxError { get; private set; } = string.Empty;
 
-        public Task WaitForQueueClaimAsync() => _queueClaimed.Task.WaitAsync(TimeSpan.FromSeconds(5));
-
-        public Task WaitForOutboxClaimAsync() => _outboxClaimed.Task.WaitAsync(TimeSpan.FromSeconds(5));
-
-        public Task WaitForOutboxFailureAsync() => _outboxFailed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        public Task WaitForOutboxFailureAsync() => _outboxFailed.Task.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
 
         public Task<QueuedEmailId> EnqueueAsync(RelayEmailMessageRequest request, CancellationToken cancellationToken) =>
             Task.FromResult(new QueuedEmailId(Guid.NewGuid()));
 
-        public Task<IReadOnlyList<QueuedEmailMessage>> ClaimDueBatchAsync(CancellationToken cancellationToken) {
-            QueueClaimed = true;
-            _queueClaimed.TrySetResult();
-            if (ThrowCancellationOnQueueClaim) {
-                return Task.FromException<IReadOnlyList<QueuedEmailMessage>>(new OperationCanceledException(cancellationToken));
+        public async Task<IReadOnlyList<QueuedEmailMessage>> ClaimDueBatchAsync(CancellationToken cancellationToken) {
+            QueueClaimCount++;
+            if (CancelOnClaim is not null) {
+                await CancelOnClaim.CancelAsync().ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
             }
 
-            return ClaimQueueException is null
-                ? Task.FromResult<IReadOnlyList<QueuedEmailMessage>>([])
-                : Task.FromException<IReadOnlyList<QueuedEmailMessage>>(ClaimQueueException);
+            return ClaimQueueException is null ? [] : throw ClaimQueueException;
         }
 
         public Task<QueuedEmailMessage?> TryClaimMessageByIdAsync(QueuedEmailId id, CancellationToken cancellationToken) {
@@ -658,16 +734,14 @@ public sealed class MailRelayHostedServiceTests {
                 : Task.FromException<QueuedEmailMessage?>(MessageClaimException);
         }
 
-        public Task<IReadOnlyList<MailRelayOutboxMessage>> ClaimOutboxBatchAsync(CancellationToken cancellationToken) {
-            OutboxClaimed = true;
-            _outboxClaimed.TrySetResult();
-            if (ThrowCancellationOnOutboxClaim) {
-                return Task.FromException<IReadOnlyList<MailRelayOutboxMessage>>(new OperationCanceledException(cancellationToken));
+        public async Task<IReadOnlyList<MailRelayOutboxMessage>> ClaimOutboxBatchAsync(CancellationToken cancellationToken) {
+            OutboxClaimCount++;
+            if (CancelOnClaim is not null) {
+                await CancelOnClaim.CancelAsync().ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
             }
 
-            return ClaimOutboxException is null
-                ? Task.FromResult(OutboxBatch)
-                : Task.FromException<IReadOnlyList<MailRelayOutboxMessage>>(ClaimOutboxException);
+            return ClaimOutboxException is null ? OutboxBatch : throw ClaimOutboxException;
         }
 
         public Task MarkOutboxPublishedAsync(MailRelayOutboxId id, CancellationToken cancellationToken) => Task.CompletedTask;
@@ -742,6 +816,7 @@ public sealed class MailRelayHostedServiceTests {
             Task.FromResult<DateTimeOffset?>(null);
     }
 
+    [ExcludeFromCodeCoverage]
     private class RabbitMqChannelProxy : DispatchProxy {
         private readonly TaskCompletionSource _consumed = new(TaskCreationOptions.RunContinuationsAsynchronously);
 

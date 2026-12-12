@@ -54,18 +54,13 @@ public class OpenFoodFactsValidatorTests {
         result.ShouldHaveValidationErrorFor(q => q.Search);
     }
 
-    [Fact]
-    public async Task SearchValidator_WithLimitTooLow_HasError() {
-        var query = new SearchOpenFoodFactsQuery("milk", Limit: 0);
+    [Theory]
+    [InlineData(0)]
+    [InlineData(51)]
+    public async Task SearchValidator_WithOutOfRangeLimit_HasError(int limit) {
+        var query = new SearchOpenFoodFactsQuery("milk", Limit: limit);
         TestValidationResult<SearchOpenFoodFactsQuery> result = await _searchValidator.TestValidateAsync(query);
-        result.ShouldHaveValidationErrorFor(q => q.Limit);
-    }
-
-    [Fact]
-    public async Task SearchValidator_WithLimitTooHigh_HasError() {
-        var query = new SearchOpenFoodFactsQuery("milk", Limit: 51);
-        TestValidationResult<SearchOpenFoodFactsQuery> result = await _searchValidator.TestValidateAsync(query);
-        result.ShouldHaveValidationErrorFor(q => q.Limit);
+        result.ShouldHaveValidationErrorFor(q => q.Limit).WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]

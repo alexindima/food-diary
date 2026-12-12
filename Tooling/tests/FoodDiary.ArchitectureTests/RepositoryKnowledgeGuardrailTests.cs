@@ -10,15 +10,13 @@ public sealed class RepositoryKnowledgeGuardrailTests {
         string rootGuide = File.ReadAllText(ArchitectureTestPaths.FromRoot("AGENTS.md"));
         Assert.Contains("`docs/ai/AGENT_GUIDE_CATALOG.md`", rootGuide, StringComparison.Ordinal);
         string guideCatalog = File.ReadAllText(ArchitectureTestPaths.FromRoot("docs", "ai", "AGENT_GUIDE_CATALOG.md"));
-        string[] scopedGuides = [.. Directory
-            .EnumerateFiles(ArchitectureTestPaths.RepositoryRoot, "AGENTS.md", SearchOption.AllDirectories)
-            .Where(static path => !ArchitectureTestPaths.IsGeneratedOrBuildPath(path))
-            .Where(static path => !path.Contains($"{Path.DirectorySeparatorChar}.artifacts{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
-            .Where(static path => !path.Contains($"{Path.DirectorySeparatorChar}node_modules{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
+        string[] scopedGuides = [.. RepositoryFileDiscovery
+            .EnumerateFiles(ArchitectureTestPaths.RepositoryRoot, "AGENTS.md")
             .Select(path => Path.GetRelativePath(ArchitectureTestPaths.RepositoryRoot, path).Replace('\\', '/'))
             .Where(static path => !string.Equals(path, "AGENTS.md", StringComparison.Ordinal))
             .Order(StringComparer.Ordinal)];
 
+        Assert.NotEmpty(scopedGuides);
         string[] missingLinks = [.. scopedGuides.Where(path => !guideCatalog.Contains($"`{path}`", StringComparison.Ordinal))];
 
         Assert.True(missingLinks.Length == 0, $"Agent guide catalog does not link scoped guide(s): {string.Join(", ", missingLinks)}");

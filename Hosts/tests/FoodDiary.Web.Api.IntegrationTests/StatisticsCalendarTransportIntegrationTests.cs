@@ -7,7 +7,7 @@ namespace FoodDiary.Web.Api.IntegrationTests;
 public sealed class StatisticsCalendarTransportIntegrationTests(TransportApiWebApplicationFactory factory)
     : IClassFixture<TransportApiWebApplicationFactory> {
     [Fact]
-    public async Task SwaggerStatistics_ExposesOptionalCalendarZone_AndMatchesContractSnapshots() {
+    public async Task SwaggerStatistics_ExposesOptionalCalendarZone() {
         using HttpClient client = factory.CreateClient();
         using var document = JsonDocument.Parse(await client.GetStringAsync("/swagger/v1/swagger.json"));
         JsonElement paths = document.RootElement.GetProperty("paths");
@@ -19,10 +19,5 @@ public sealed class StatisticsCalendarTransportIntegrationTests(TransportApiWebA
             Assert.Equal("string", zone["schema"]["type"].GetString());
             Assert.Equal(100, zone["schema"]["maxLength"].GetInt32());
         }
-
-        await PresentationBoundaryIntegrationTests.AssertSnapshotAsync("openapi-full-contract.json",
-            PresentationBoundaryIntegrationTests.BuildFullOpenApiSnapshot(document.RootElement));
-        await PresentationBoundaryIntegrationTests.AssertSnapshotAsync("openapi-focused-contract.json",
-            PresentationBoundaryIntegrationTests.BuildFocusedOpenApiSnapshot(document.RootElement));
     }
 }

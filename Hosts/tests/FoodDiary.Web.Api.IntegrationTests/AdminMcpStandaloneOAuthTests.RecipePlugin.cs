@@ -1,8 +1,6 @@
 using System.Net;
 using System.Text.Json;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
-using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Presentation.Api.Policies;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -86,8 +84,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
         Assert.True(await applications.ValidateRedirectUriAsync(current, draftCallback));
         Assert.False(await applications.ValidateRedirectUriAsync(current, draftCallback + "-other"));
 
-        IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
-        await roles.EnsureRoleAsync(factory.Operator.Id, RoleNames.Admin);
+        await ApiRoleSetup.SetAdminAsync(host.Services, factory.Operator.Id);
         try {
             await CookieAuthenticationScenario.LoginAsync(operatorBrowser, factory.Operator.Email!);
             JsonElement adminGrant = await ConnectAsync(operatorBrowser, oauth, AdminMcpAccess.ReadUsersScope,
@@ -103,7 +100,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests {
             Assert.Equal(HttpStatusCode.Unauthorized, crossedRecipe.StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized, crossedAdmin.StatusCode);
         } finally {
-            await roles.RemoveRoleAsync(factory.Operator.Id, RoleNames.Admin);
+            await ApiRoleSetup.SetAdminAsync(host.Services, factory.Operator.Id, enabled: false);
         }
 
         using HttpResponseMessage recipe = await SendMcpAsync(recipeApi, recipeToken, RecipePluginAccess.RecipeTool, RecipeArguments());

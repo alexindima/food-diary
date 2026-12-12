@@ -1,23 +1,19 @@
 using FoodDiary.Modules.Users.Domain.Entities;
-using System.Reflection;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Domain.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Users.Domain.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class UserRolePersistenceShapeTests {
-    private static T CreatePrivate<T>() where T : class =>
-        (T)Activator.CreateInstance(typeof(T), nonPublic: true)!;
-
-    private static void ReadPublicProperties(object instance) {
-        foreach (PropertyInfo property in instance.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public)) {
-            if (property.GetIndexParameters().Length == 0) {
-                property.GetValue(instance);
-            }
-        }
-    }
-
     [Fact]
-    public void EntityNavigationAndPrivateConstructors_AreCoveredForEfOnlyMembers() {
-        ReadPublicProperties(CreatePrivate<UserRole>());
+    public void PersistenceConstructor_LeavesMembershipUnassignedUntilMaterialized() {
+        UserRole membership = Assert.IsType<UserRole>(Activator.CreateInstance(typeof(UserRole), nonPublic: true));
+
+        Assert.Multiple(
+            () => Assert.Equal(UserId.Empty, membership.UserId),
+            () => Assert.Equal(RoleId.Empty, membership.RoleId),
+            () => Assert.Null(membership.User),
+            () => Assert.Null(membership.Role));
     }
 }

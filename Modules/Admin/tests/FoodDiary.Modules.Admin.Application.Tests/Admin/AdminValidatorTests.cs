@@ -83,7 +83,9 @@ public class AdminValidatorTests {
     public async Task UpdateAdminUser_WithUnknownRole_HasError() {
         TestValidationResult<UpdateAdminUserCommand> result = await new UpdateAdminUserCommandValidator().TestValidateAsync(
             new UpdateAdminUserCommand(Guid.NewGuid(), IsActive: null, IsEmailConfirmed: null, new[] { "UnknownRole" }, Language: null, AiInputTokenLimit: null, AiOutputTokenLimit: null));
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor("Roles[0]")
+            .WithErrorCode("PredicateValidator")
+            .WithErrorMessage("Unknown role.").Only();
     }
 
     [Fact]
@@ -136,7 +138,9 @@ public class AdminValidatorTests {
     public async Task GetAdminAiUsage_WithInvertedDates_HasError() {
         TestValidationResult<GetAdminAiUsageSummaryQuery> result = await new GetAdminAiUsageSummaryQueryValidator().TestValidateAsync(
             new GetAdminAiUsageSummaryQuery(DateOnly.FromDateTime(DateTime.UtcNow), DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-7))));
-        Assert.NotEmpty(result.Errors);
+        result.ShouldHaveValidationErrorFor(string.Empty)
+            .WithErrorCode("PredicateValidator")
+            .WithErrorMessage("'From' date must be less than or equal to 'To' date.").Only();
     }
 
     [Fact]

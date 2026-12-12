@@ -4,7 +4,7 @@ using FoodDiary.Modules.Ai.Domain.ValueObjects;
 using System.Diagnostics.Metrics;
 using System.Net;
 using System.Net.Http.Headers;
-using System.Reflection;
+using FoodDiary.Testing.Assertions;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
@@ -24,6 +24,30 @@ public sealed class OpenAiFoodServiceTests {
     private const string VisionPrompt = "Analyze image. {{languageHint}} {{descriptionHint}}";
     private const string TextPrompt = "Parse text '{{userText}}'. {{languageHint}}";
     private const string NutritionPrompt = "Estimate nutrition for {{itemsJson}}.";
+
+    private const string NutritionJson = """
+        {
+          "calories": 52,
+          "protein": 0.3,
+          "fat": 0.2,
+          "carbs": 14,
+          "fiber": 2.4,
+          "alcohol": 0,
+          "items": [
+            {
+              "name": "Apple",
+              "amount": 100,
+              "unit": "g",
+              "calories": 52,
+              "protein": 0.3,
+              "fat": 0.2,
+              "carbs": 14,
+              "fiber": 2.4,
+              "alcohol": 0
+            }
+          ]
+        }
+        """;
 
     [Theory]
     [InlineData(true)]
@@ -960,38 +984,42 @@ public sealed class OpenAiFoodServiceTests {
         Assert.Equal("Ai.InvalidResponse", result.Error.Code);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("""{"input_tokens":12}""")]
+    [InlineData("""{"output_tokens":7}""")]
+    [InlineData("""{"input_tokens":"bad","output_tokens":7,"total_tokens":18}""")]
+    [InlineData("""{"input_tokens":-1,"output_tokens":7}""")]
+    [InlineData("""{"input_tokens":12,"output_tokens":7,"total_tokens":"bad"}""")]
+    [InlineData("""{"input_tokens":12,"output_tokens":7,"total_tokens":-1}""")]
+    [InlineData("""{"input_tokens":12,"output_tokens":7,"total_tokens":1}""")]
+    [InlineData("""{"input_tokens":2147483647,"output_tokens":2147483647}""")]
+    public async Task CalculateNutritionAsync_MissingOrInvalidUsage_PreservesNutritionWithoutTokenCounts(string? usage) {
+        var response = new JsonObject { ["output"] = CreateOutput(NutritionJson) };
+        if (usage is not null) {
+            response["usage"] = JsonNode.Parse(usage);
+        }
+
+        OpenAiFoodClientResponse<FoodNutritionModel> nutrition = ResultAssert.Success(
+            await CalculateFromResponseAsync(response.ToJsonString()));
+
+        Assert.Equal(52m, nutrition.Value.Calories);
+        Assert.Null(nutrition.Usage);
+    }
+
     [Fact]
-    public async Task CalculateNutritionAsync_WhenUsageHasWrongTypes_IgnoresUsageWithoutFailingResponse() {
-        string outputText = JsonSerializer.Serialize("""
-            {
-              "calories": 52,
-              "protein": 0.3,
-              "fat": 0.2,
-              "carbs": 14,
-              "fiber": 2.4,
-              "alcohol": 0,
-              "items": [{"name":"Apple","amount":100,"unit":"g","calories":52,"protein":0.3,"fat":0.2,"carbs":14,"fiber":2.4,"alcohol":0}]
-            }
-            """);
-        using var httpClient = new HttpClient(new SequenceHttpMessageHandler(new Queue<HttpResponseMessage>([
-            new(HttpStatusCode.OK) {
-                Content = new StringContent($$"""
-                    {
-                      "output": [{ "content": [{ "type": "output_text", "text": {{outputText}} }] }],
-                      "usage": { "input_tokens": "bad", "output_tokens": 7, "total_tokens": 18 }
-                    }
-                    """),
-            },
-        ])));
-        OpenAiFoodClient client = CreateClient(httpClient, new OpenAiOptions { ApiKey = "test-key", TextModel = "test-model" });
+    public async Task CalculateNutritionAsync_MissingTotal_ComputesTotalFromInputAndOutput() {
+        var response = new JsonObject {
+            ["output"] = CreateOutput(NutritionJson),
+            ["usage"] = new JsonObject { ["input_tokens"] = 12, ["output_tokens"] = 7 },
+        };
 
-        Result<OpenAiFoodClientResponse<FoodNutritionModel>> result = await client.CalculateNutritionAsync(
-            [new FoodVisionItemModel("Apple", NameLocal: null, 100m, "g", 0.9m)],
-            NutritionPrompt,
-            CancellationToken.None);
+        OpenAiFoodClientResponse<FoodNutritionModel> nutrition = ResultAssert.Success(
+            await CalculateFromResponseAsync(response.ToJsonString()));
 
-        Assert.True(result.IsSuccess, result.Error.Message);
-        Assert.Null(result.Value.Usage);
+        Assert.Equal(AiTokenUsage.FromCounts(12, 7, 19), nutrition.Usage);
     }
 
     [Fact]
@@ -1117,101 +1145,25 @@ public sealed class OpenAiFoodServiceTests {
         Assert.DoesNotContain("provider supplied secret", result.Error.Message, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void ExtractOutputText_WhenOutputIsMissing_ReturnsNull() {
-        using var json = JsonDocument.Parse("""{"usage":{"total_tokens":1}}""");
-
-        Assert.Null(InvokePrivateStatic<string?>("ExtractOutputText", json));
-    }
-
-    [Fact]
-    public void ExtractOutputText_WhenContentIsMissing_ContinuesAndReturnsNextText() {
-        using var json = JsonDocument.Parse("""
-            {
-              "output": [
-                {},
-                {
-                  "content": [
-                    {
-                      "type": "output_text",
-                      "text": "done"
-                    }
-                  ]
-                }
-              ]
-            }
-            """);
-
-        Assert.Equal("done", InvokePrivateStatic<string?>("ExtractOutputText", json));
-    }
-
-    [Fact]
-    public void ExtractOutputText_WhenContentHasNoOutputText_ReturnsNull() {
-        using var json = JsonDocument.Parse("""
-            {
-              "output": [
-                {
-                  "content": [
-                    {
-                      "type": "input_text",
-                      "text": "ignored"
-                    }
-                  ]
-                }
-              ]
-            }
-            """);
-
-        Assert.Null(InvokePrivateStatic<string?>("ExtractOutputText", json));
-    }
-
-    [Fact]
-    public void ExtractUsage_WhenUsageIsMissing_ReturnsNull() {
-        using var json = JsonDocument.Parse("""{"output":[]}""");
-
-        Assert.Null(InvokePrivateStatic<AiTokenUsage?>("ExtractUsage", json));
-    }
-
     [Theory]
-    [InlineData("""{"usage":{}}""")]
-    [InlineData("""{"usage":{"input_tokens":12}}""")]
-    [InlineData("""{"usage":{"output_tokens":7}}""")]
-    public void ExtractUsage_WhenRequiredTokenCountIsMissing_ReturnsNull(string payload) {
-        using var json = JsonDocument.Parse(payload);
+    [InlineData("""{"usage":{"total_tokens":1}}""")]
+    [InlineData("""{"output":[{"content":[{"type":"input_text","text":"ignored"}]}]}""")]
+    public async Task CalculateNutritionAsync_WithoutOutputText_RejectsResponse(string response) {
+        Error error = ResultAssert.Failure(await CalculateFromResponseAsync(response), "Ai.InvalidResponse");
 
-        Assert.Null(InvokePrivateStatic<AiTokenUsage?>("ExtractUsage", json));
-    }
-
-    [Theory]
-    [InlineData("""{"usage":{"input_tokens":12,"output_tokens":7,"total_tokens":"bad"}}""")]
-    [InlineData("""{"usage":{"input_tokens":12,"output_tokens":7,"total_tokens":-1}}""")]
-    public void ExtractUsage_WhenTotalTokenCountIsInvalid_ReturnsNull(string payload) {
-        using var json = JsonDocument.Parse(payload);
-
-        Assert.Null(InvokePrivateStatic<AiTokenUsage?>("ExtractUsage", json));
+        Assert.Contains("Missing output text", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void ExtractUsage_WhenPositiveTotalIsBelowInputAndOutput_ReturnsNull() {
-        using var json = JsonDocument.Parse("""{"usage":{"input_tokens":12,"output_tokens":7,"total_tokens":1}}""");
-        Assert.Null(InvokePrivateStatic<AiTokenUsage?>("ExtractUsage", json));
-    }
+    public async Task CalculateNutritionAsync_WhenFirstOutputHasNoContent_UsesNextText() {
+        JsonArray output = CreateOutput(NutritionJson);
+        output.Insert(0, new JsonObject());
+        var response = new JsonObject { ["output"] = output };
 
-    [Fact]
-    public void ExtractUsage_WhenTotalTokenCountIsMissing_ComputesTotal() {
-        using var json = JsonDocument.Parse("""{"usage":{"input_tokens":12,"output_tokens":7}}""");
+        OpenAiFoodClientResponse<FoodNutritionModel> nutrition = ResultAssert.Success(
+            await CalculateFromResponseAsync(response.ToJsonString()));
 
-        AiTokenUsage? usage = InvokePrivateStatic<AiTokenUsage?>("ExtractUsage", json);
-
-        Assert.Equal(AiTokenUsage.FromCounts(12, 7, 19), usage);
-    }
-
-    [Fact]
-    public void ExtractUsage_WhenComputedTotalOverflows_ReturnsNull() {
-        using var json = JsonDocument.Parse(
-            """{"usage":{"input_tokens":2147483647,"output_tokens":2147483647}}""");
-
-        Assert.Null(InvokePrivateStatic<AiTokenUsage?>("ExtractUsage", json));
+        Assert.Equal(52m, nutrition.Value.Calories);
     }
 
     [Fact]
@@ -1472,60 +1424,31 @@ public sealed class OpenAiFoodServiceTests {
             Content = new StringContent(JsonSerializer.Serialize(new { input_tokens = inputTokens })),
         };
 
-    private static HttpResponseMessage CreateNutritionSuccessResponse() {
-        return CreateOpenAiSuccessResponse("""
-            {
-              "calories": 52,
-              "protein": 0.3,
-              "fat": 0.2,
-              "carbs": 14,
-              "fiber": 2.4,
-              "alcohol": 0,
-              "items": [
-                {
-                  "name": "Apple",
-                  "amount": 100,
-                  "unit": "g",
-                  "calories": 52,
-                  "protein": 0.3,
-                  "fat": 0.2,
-                  "carbs": 14,
-                  "fiber": 2.4,
-                  "alcohol": 0
-                }
-              ]
-            }
-            """);
-    }
+    private static HttpResponseMessage CreateNutritionSuccessResponse() => CreateOpenAiSuccessResponse(NutritionJson);
+
+    private static JsonArray CreateOutput(string text) =>
+        [new JsonObject {
+            ["content"] = new JsonArray(new JsonObject { ["type"] = "output_text", ["text"] = text }),
+        }];
 
     private static HttpResponseMessage CreateOpenAiSuccessResponse(string outputText) {
-        string escapedOutputText = JsonSerializer.Serialize(outputText);
-        return new HttpResponseMessage(HttpStatusCode.OK) {
-            Content = new StringContent($$"""
-                {
-                  "output": [
-                    {
-                      "content": [
-                        {
-                          "type": "output_text",
-                          "text": {{escapedOutputText}}
-                        }
-                      ]
-                    }
-                  ],
-                  "usage": {
-                    "input_tokens": 11,
-                    "output_tokens": 7,
-                    "total_tokens": 18
-                  }
-                }
-                """),
+        var response = new JsonObject {
+            ["output"] = CreateOutput(outputText),
+            ["usage"] = new JsonObject { ["input_tokens"] = 11, ["output_tokens"] = 7, ["total_tokens"] = 18 },
         };
+        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(response.ToJsonString()) };
     }
 
-    private static T? InvokePrivateStatic<T>(string methodName, params object[] args) {
-        MethodInfo method = typeof(OpenAiFoodClient).GetMethod(methodName, BindingFlags.Static | BindingFlags.NonPublic)!;
-        return (T?)method.Invoke(null, args);
+    private static async Task<Result<OpenAiFoodClientResponse<FoodNutritionModel>>> CalculateFromResponseAsync(string response) {
+        using var httpClient = new HttpClient(new SequenceHttpMessageHandler(new Queue<HttpResponseMessage>([
+            new(HttpStatusCode.OK) { Content = new StringContent(response) },
+        ])));
+        OpenAiFoodClient client = CreateClient(httpClient, new OpenAiOptions { ApiKey = "test-key", TextModel = "test-model" });
+
+        return await client.CalculateNutritionAsync(
+            [new FoodVisionItemModel("Apple", NameLocal: null, 100m, "g", 0.9m)],
+            NutritionPrompt,
+            CancellationToken.None);
     }
 
     private static MeterListener CreateIntegrationsListener(

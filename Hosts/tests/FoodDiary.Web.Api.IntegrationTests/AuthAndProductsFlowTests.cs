@@ -117,12 +117,12 @@ public sealed class AuthAndProductsFlowTests(ApiWebApplicationFactory factory, I
 
     [RequiresDockerFact]
     public async Task UsersInfo_RequiresAuth_AndReturnsOkWithBrowserSession() {
-        HttpClient client = factory.CreateClient();
-        HttpResponseMessage anonymousResponse = await client.GetAsync("/api/v1/users/info");
+        using HttpClient client = factory.CreateClient();
+        using HttpResponseMessage anonymousResponse = await client.GetAsync("/api/v1/users/info");
         Assert.Equal(HttpStatusCode.Unauthorized, anonymousResponse.StatusCode);
 
         string email = $"api-tests-{Guid.NewGuid():N}@example.com";
-        HttpResponseMessage registerResponse = await client.PostAsJsonAsync(
+        using HttpResponseMessage registerResponse = await client.PostAsJsonAsync(
             "/api/v1/auth/register",
             new RegisterHttpRequest(email, "Password123!", "en"));
         Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
@@ -130,11 +130,17 @@ public sealed class AuthAndProductsFlowTests(ApiWebApplicationFactory factory, I
         AuthPayload? authPayload = await registerResponse.Content.ReadFromJsonAsync<AuthPayload>(JsonOptions);
         Assert.NotNull(authPayload);
         Assert.False(string.IsNullOrWhiteSpace(authPayload.SessionId));
+        Assert.NotEqual(Guid.Empty, authPayload.User.Id);
 
         AuthenticationResponseCookies.ApplyBrowserSession(client, AuthenticationResponseCookies.ReadBrowserSession(registerResponse));
-        HttpResponseMessage authorizedResponse = await client.GetAsync("/api/v1/users/info");
+        using HttpResponseMessage authorizedResponse = await client.GetAsync("/api/v1/users/info");
 
-        Assert.NotEqual(HttpStatusCode.Unauthorized, authorizedResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, authorizedResponse.StatusCode);
+        AuthUserPayload? profile = await authorizedResponse.Content.ReadFromJsonAsync<AuthUserPayload>(JsonOptions);
+        Assert.NotNull(profile);
+        Assert.Multiple(
+            () => Assert.Equal(authPayload.User.Id, profile.Id),
+            () => Assert.Equal(email, profile.Email));
     }
 
     [RequiresDockerFact]
@@ -373,7 +379,7 @@ public sealed class AuthAndProductsFlowTests(ApiWebApplicationFactory factory, I
     private sealed record AuthPayload(string SessionId, string RefreshToken, AuthUserPayload User);
 
     [ExcludeFromCodeCoverage]
-    private sealed record AuthUserPayload(string Email);
+    private sealed record AuthUserPayload(Guid Id, string Email);
 
     [ExcludeFromCodeCoverage]
     private sealed record ProductPayload(Guid Id);

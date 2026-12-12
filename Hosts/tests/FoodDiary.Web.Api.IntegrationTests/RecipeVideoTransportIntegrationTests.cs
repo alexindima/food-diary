@@ -17,7 +17,7 @@ public sealed class RecipeVideoTransportIntegrationTests(TransportApiWebApplicat
     private const string Endpoint = "/api/v1/ai/food/recipe-import/video";
 
     [Fact]
-    public async Task SwaggerVideoEndpoint_HasMultipartContract_AndMatchesFullSnapshot() {
+    public async Task SwaggerVideoEndpoint_HasMultipartContract() {
         using HttpClient client = factory.CreateClient();
         using HttpResponseMessage response = await client.GetAsync("/swagger/v1/swagger.json");
         response.EnsureSuccessStatusCode();
@@ -32,8 +32,6 @@ public sealed class RecipeVideoTransportIntegrationTests(TransportApiWebApplicat
             () => Assert.True(operation.GetProperty("responses").TryGetProperty("200", out _)),
             () => Assert.True(operation.GetProperty("responses").TryGetProperty("413", out _)),
             () => Assert.True(operation.GetProperty("responses").TryGetProperty("429", out _)));
-        await PresentationBoundaryIntegrationTests.AssertSnapshotAsync("openapi-full-contract.json", PresentationBoundaryIntegrationTests.BuildFullOpenApiSnapshot(document.RootElement));
-        await PresentationBoundaryIntegrationTests.AssertSnapshotAsync("openapi-focused-contract.json", PresentationBoundaryIntegrationTests.BuildFocusedOpenApiSnapshot(document.RootElement));
     }
 
     [Fact]

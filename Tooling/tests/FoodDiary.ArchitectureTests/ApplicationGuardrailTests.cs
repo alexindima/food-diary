@@ -6,7 +6,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace FoodDiary.ArchitectureTests;
 
 [ExcludeFromCodeCoverage]
-public sealed class ApplicationGuardrailTests {
+public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySources sources)
+    : IClassFixture<ApplicationRepositorySources> {
     [Fact]
     public void ApplicationRuntimeProject_StaysDependencyLightweight() {
         const string relativeProjectPath = "Shared/FoodDiary.Application.Runtime/FoodDiary.Application.Runtime.csproj";
@@ -501,32 +502,6 @@ public sealed class ApplicationGuardrailTests {
     }
 
     [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullUserRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IUserRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseBroadUserReadRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IUserReadRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
     public void ApplicationAbstractionsErrorsRoot_StaysAsThinPartialFacade() {
         string root = GetRepositoryRoot();
         string resultsRoot = Path.Combine(root, "Shared", "FoodDiary.Application.Contracts", "Common", "Abstractions", "Results");
@@ -579,19 +554,6 @@ public sealed class ApplicationGuardrailTests {
         Assert.Contains(declarations, type => string.Equals(type.Name, factory, StringComparison.Ordinal));
         Assert.False(File.Exists(ArchitectureTestPaths.FromRoot(
             $"Shared/FoodDiary.Application.Contracts/Common/Abstractions/Results/Errors.{facade}.cs")));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullProductRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IProductRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
     }
 
     [Fact]
@@ -727,19 +689,6 @@ public sealed class ApplicationGuardrailTests {
             root,
             commandRoot,
             "IProductRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullRecipeRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IRecipeRepository",
             []);
 
         Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
@@ -1056,19 +1005,6 @@ public sealed class ApplicationGuardrailTests {
 
         Assert.Empty(directParseViolations);
         Assert.Empty(missingResolverViolations);
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullMealRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IMealRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
     }
 
     [Fact]
@@ -2418,277 +2354,6 @@ public sealed class ApplicationGuardrailTests {
     }
 
     [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullNutritionLessonRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "INutritionLessonRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullNotificationRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "INotificationRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullFastingRepositories() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = [
-            .. FindRepositoryReferenceViolations(root, "IFastingPlanRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IFastingOccurrenceRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IFastingCheckInRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IFastingSessionRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IFastingTelemetryEventRepository", []),
-        ];
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullBillingSubscriptionRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IBillingSubscriptionRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullAuthenticationBillingAndWearableSupportRepositories() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = [
-            .. FindRepositoryReferenceViolations(root, "IUserLoginEventRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IRefreshTokenSessionRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IBillingPaymentRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IBillingWebhookEventRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IWearableConnectionRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IWearableSyncRepository", []),
-        ];
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullExerciseEntryRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IExerciseEntryRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullWeightEntryRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IWeightEntryRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullWaistEntryRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IWaistEntryRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullHydrationEntryRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IHydrationEntryRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullShoppingListRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IShoppingListRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullMealPlanRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IMealPlanRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullRecipeCommentRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IRecipeCommentRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullRecipeLikeRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IRecipeLikeRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullFavoriteProductRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IFavoriteProductRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullFavoriteRecipeRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IFavoriteRecipeRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullFavoriteMealRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IFavoriteMealRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullRecentItemRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IRecentItemRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullDietologistInvitationRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IDietologistInvitationRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullRecommendationRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IRecommendationRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Theory]
-    [InlineData("IClientTaskRepository")]
-    [InlineData("IRecommendationTemplateRepository")]
-    [InlineData("IRecommendationCommentRepository")]
-    [InlineData("IRecommendationBulkDispatchRepository")]
-    public void ApplicationSourceFiles_DoNotUseFullDietologistWorkflowRepositories(string repositoryName) {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            repositoryName,
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
     public void AttentionSignals_UseDedicatedBatchProjectionInsteadOfDashboardComposition() {
         string handlerPath = Path.Combine(
             GetRepositoryRoot(),
@@ -2704,77 +2369,6 @@ public sealed class ApplicationGuardrailTests {
         Assert.DoesNotContain("IDietologistClientReadService", source, StringComparison.Ordinal);
         Assert.DoesNotContain("DashboardSnapshotModel", source, StringComparison.Ordinal);
         Assert.DoesNotContain("GetDashboardAsync", source, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullImageAssetRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IImageAssetRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullWebPushSubscriptionRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "IWebPushSubscriptionRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullAiAndContentSupportRepositories() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = [
-            .. FindRepositoryReferenceViolations(root, "IAiUsageRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IAiPromptTemplateRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IEmailTemplateRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IContentReportRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IDailyAdviceRepository", []),
-        ];
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullAdminUsdaAndOpenFoodFactsSupportRepositories() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = [
-            .. FindRepositoryReferenceViolations(root, "IAdminBillingRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IAdminImpersonationSessionRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IAdminUserRoleAuditRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IUsdaFoodRepository", []),
-            .. FindRepositoryReferenceViolations(root, "IOpenFoodFactsProductCacheRepository", []),
-        ];
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    [Fact]
-    public void ApplicationSourceFiles_DoNotUseFullCycleRepository() {
-        string root = GetRepositoryRoot();
-        string applicationRoot = Path.Combine(root, "FoodDiary.Application");
-
-        string[] violations = FindRepositoryReferenceViolations(
-            root,
-            "ICycleRepository",
-            []);
-
-        Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
     }
 
     [Fact]
@@ -3105,12 +2699,6 @@ public sealed class ApplicationGuardrailTests {
 
     private static string[] GetFilesIfDirectoryExists(string path, string searchPattern, SearchOption searchOption) =>
         Directory.Exists(path) ? Directory.GetFiles(path, searchPattern, searchOption) : [];
-
-    private static string[] FindRepositoryReferenceViolations(
-        string root,
-        string typeName,
-        IReadOnlyCollection<string> allowedDirectories) =>
-        FindRepositoryReferenceViolations(root, ModuleSourceCatalog.ApplicationFiles(), typeName, allowedDirectories);
 
     private static string[] FindRepositoryReferenceViolations(
         string root, string sourceRoot, string typeName, IReadOnlyCollection<string> allowedDirectories) =>

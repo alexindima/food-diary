@@ -1,12 +1,9 @@
 using System.Net;
 using System.Text.Json;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
-using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Presentation.Api.Policies;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace FoodDiary.Web.Api.IntegrationTests;
 
@@ -37,10 +34,8 @@ public sealed partial class RecipePluginOAuthTests {
             () => Assert.DoesNotContain(issuer.GetProperty("scopes_supported").EnumerateArray(), scope => scope.GetString()?.StartsWith("admin:", StringComparison.Ordinal) is true));
 
         CookieIdentity target = await CookieAuthenticationScenario.RegisterAsync(factory, ordinaryBrowser);
-        await using AsyncServiceScope roleScope = factory.Services.CreateAsyncScope();
-        IUserRoleMembershipService roles = roleScope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
         var targetId = new UserId(target.Id);
-        await roles.EnsureRoleAsync(targetId, RoleNames.Admin);
+        await ApiRoleSetup.SetAdminAsync(factory.Services, targetId);
         await CookieAuthenticationScenario.LoginAsync(ordinaryBrowser, target.Email);
         ordinaryBrowser.DefaultRequestHeaders.AcceptLanguage.ParseAdd("ru");
         (Dictionary<string, string> adminRequest, _) = CreateAuthorization(AdminMcpAccess.ReadUsersScope, AdminMcpAccess.ClientId, AdminCallback);
@@ -50,11 +45,11 @@ public sealed partial class RecipePluginOAuthTests {
         Assert.Equal(HttpStatusCode.OK, deniedConsent.StatusCode);
         Assert.DoesNotContain("__RequestVerificationToken", deniedPage, StringComparison.Ordinal);
 
-        await roles.RemoveRoleAsync(targetId, RoleNames.Admin);
+        await ApiRoleSetup.SetAdminAsync(factory.Services, targetId, enabled: false);
         await CookieAuthenticationScenario.LoginAsync(ordinaryBrowser, target.Email);
         JsonElement recipeGrant = await ConnectAsync(ordinaryBrowser, oauth, RecipePluginAccess.RecipeScope);
         string recipeToken = recipeGrant.GetProperty("access_token").GetString()!;
-        await roles.EnsureRoleAsync(factory.AdminOperator.Id, RoleNames.Admin);
+        await ApiRoleSetup.SetAdminAsync(factory.Services, factory.AdminOperator.Id);
         await CookieAuthenticationScenario.LoginAsync(operatorBrowser, factory.AdminOperator.Email!);
         operatorBrowser.DefaultRequestHeaders.AcceptLanguage.ParseAdd(language);
 
@@ -91,7 +86,7 @@ public sealed partial class RecipePluginOAuthTests {
         refresh = renewed.GetProperty("refresh_token").GetString()!;
 
         if (removeRole) {
-            await roles.RemoveRoleAsync(factory.AdminOperator.Id, RoleNames.Admin);
+            await ApiRoleSetup.SetAdminAsync(factory.Services, factory.AdminOperator.Id, enabled: false);
         } else {
             using HttpResponseMessage loggedOut = await operatorBrowser.PostAsync("/api/v1/auth/logout", content: null);
             Assert.Equal(HttpStatusCode.NoContent, loggedOut.StatusCode);

@@ -33,10 +33,5 @@ public sealed class AdminNotificationTransportTests(TransportApiWebApplicationFa
         foreach (string status in new[] { "202", "400", "401", "403", "404", "429" }) {
             Assert.True(operation.GetProperty("responses").TryGetProperty(status, out _), $"Missing response {status}");
         }
-
-        await PresentationBoundaryIntegrationTests.AssertSnapshotAsync("openapi-full-contract.json",
-            PresentationBoundaryIntegrationTests.BuildFullOpenApiSnapshot(document.RootElement));
-        await PresentationBoundaryIntegrationTests.AssertSnapshotAsync("openapi-auth-admin-contract.json",
-            PresentationBoundaryIntegrationTests.BuildAuthAdminOpenApiSnapshot(document.RootElement));
     }
 }

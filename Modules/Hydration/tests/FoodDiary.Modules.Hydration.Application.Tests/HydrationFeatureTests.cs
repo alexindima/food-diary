@@ -44,16 +44,6 @@ public class HydrationFeatureTests {
     }
 
     [Fact]
-    public async Task DeleteHydrationEntryCommandValidator_WithEmptyEntryId_Fails() {
-        var validator = new DeleteHydrationEntryCommandValidator();
-        var command = new DeleteHydrationEntryCommand(Guid.NewGuid(), Guid.Empty);
-
-        ValidationResult result = await validator.ValidateAsync(command);
-
-        Assert.False(result.IsValid);
-    }
-
-    [Fact]
     public async Task UpdateHydrationEntryCommandValidator_WithInvalidAmount_Fails() {
         var validator = new UpdateHydrationEntryCommandValidator();
         var command = new UpdateHydrationEntryCommand(Guid.NewGuid(), Guid.NewGuid(), DateTime.UtcNow, 0);

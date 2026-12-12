@@ -1,4 +1,3 @@
-using System.Reflection;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetMyRecommendations;
 using FoodDiary.Presentation.Api.Tests;
 using FoodDiary.Presentation.Api.Requests;
@@ -39,7 +38,7 @@ public sealed class DietologistNewEndpointsCoverageTests {
     private static readonly DateTime UtcNow = new(2026, 7, 25, 12, 0, 0, DateTimeKind.Utc);
 
     [Fact]
-    public void NewDietologistMappings_MapAllRequestAndResponseFields() {
+    public void DietologistRequests_MapCommandsAndQueries() {
         var userId = Guid.NewGuid();
         var clientId = Guid.NewGuid();
         var taskId = Guid.NewGuid();
@@ -95,40 +94,13 @@ public sealed class DietologistNewEndpointsCoverageTests {
             () => Assert.Equal(templateId, templateId.ToArchiveTemplateCommand(userId).TemplateId),
             () => Assert.Equal("search", userId.ToSearchTemplatesQuery("search", true).Search),
             () => Assert.Equal(recommendationId, recommendationId.ToRecommendationCommentsQuery(userId, 2, 25).RecommendationId));
-
-        object[] responses = [
-            new AttentionSignalModel("signal", clientId, "Client", "Type", "High", "Reason", UtcNow, null)
-                .ToHttpResponse(),
-            CreateTaskModel().ToHttpResponse(),
-            new RecommendationCommentModel(
-                Guid.NewGuid(), recommendationId, userId, "Author", "Name", "author@example.com", "Text", UtcNow)
-                .ToHttpResponse(),
-            CreateTemplateModel().ToHttpResponse(),
-            CreateBulkModel(clientId).ToHttpResponse(),
-        ];
-        foreach (object response in responses) {
-            foreach (PropertyInfo property in response.GetType().GetProperties()) {
-                _ = property.GetValue(response);
-            }
-        }
-
-        BulkRecommendationResultHttpResponse bulkResponse =
-            Assert.IsType<BulkRecommendationResultHttpResponse>(responses[^1]);
-        BulkRecommendationRecipientResultHttpResponse recipient = Assert.Single(bulkResponse.Recipients);
-        Assert.Multiple(
-            () => Assert.Equal("key", bulkResponse.IdempotencyKey),
-            () => Assert.Equal(clientId, recipient.ClientUserId),
-            () => Assert.True(recipient.Succeeded),
-            () => Assert.NotNull(recipient.RecommendationId),
-            () => Assert.False(recipient.WasAlreadyProcessed),
-            () => Assert.Null(recipient.ErrorCode));
     }
 
     [Fact]
     public async Task AttentionController_CoversBothEndpoints() {
         var userId = Guid.NewGuid();
         AttentionSignalModel signal =
-            new("signal", Guid.NewGuid(), "Client", "Type", "High", "Reason", UtcNow, null);
+            new("signal", Guid.NewGuid(), "Client", "Type", "High", "Reason", UtcNow, UtcNow.AddDays(1));
         IRequest<Result<IReadOnlyList<AttentionSignalModel>>>? getRequest = null;
         ISender getSender = SubstituteSender.Create(
             Result.Success<IReadOnlyList<AttentionSignalModel>>([signal]),
@@ -140,7 +112,17 @@ public sealed class DietologistNewEndpointsCoverageTests {
             userId,
             new GetAttentionSignalsHttpQuery());
 
-        Assert.IsType<List<AttentionSignalHttpResponse>>(Assert.IsType<OkObjectResult>(get).Value);
+        AttentionSignalHttpResponse response = Assert.Single(
+            Assert.IsType<List<AttentionSignalHttpResponse>>(Assert.IsType<OkObjectResult>(get).Value));
+        Assert.Multiple(
+            () => Assert.Equal(signal.Id, response.Id),
+            () => Assert.Equal(signal.ClientUserId, response.ClientUserId),
+            () => Assert.Equal(signal.ClientDisplayName, response.ClientDisplayName),
+            () => Assert.Equal(signal.Type, response.Type),
+            () => Assert.Equal(signal.Severity, response.Severity),
+            () => Assert.Equal(signal.Reason, response.Reason),
+            () => Assert.Equal(signal.DetectedAtUtc, response.DetectedAtUtc),
+            () => Assert.Equal(signal.SnoozedUntilUtc, response.SnoozedUntilUtc));
         Assert.IsType<GetAttentionSignalsQuery>(getRequest);
 
         IRequest<Result>? stateRequest = null;
@@ -169,7 +151,19 @@ public sealed class DietologistNewEndpointsCoverageTests {
                 Result.Success<IReadOnlyList<ClientTaskModel>>([model]),
                 request => myRequest = request)));
         IActionResult my = await myController.GetMyTasks(userId);
-        Assert.IsType<List<ClientTaskHttpResponse>>(Assert.IsType<OkObjectResult>(my).Value);
+        ClientTaskHttpResponse task = Assert.Single(
+            Assert.IsType<List<ClientTaskHttpResponse>>(Assert.IsType<OkObjectResult>(my).Value));
+        Assert.Multiple(
+            () => Assert.Equal(model.Id, task.Id),
+            () => Assert.Equal(model.DietologistUserId, task.DietologistUserId),
+            () => Assert.Equal(model.ClientUserId, task.ClientUserId),
+            () => Assert.Equal(model.Title, task.Title),
+            () => Assert.Equal(model.Details, task.Details),
+            () => Assert.Equal(model.DueAtUtc, task.DueAtUtc),
+            () => Assert.Equal("Open", task.Status),
+            () => Assert.Equal(model.IsOverdue, task.IsOverdue),
+            () => Assert.Equal(model.CreatedAtUtc, task.CreatedAtUtc),
+            () => Assert.Equal(model.StatusChangedAtUtc, task.StatusChangedAtUtc));
         Assert.IsType<GetMyClientTasksQuery>(myRequest);
 
         IRequest<Result<ClientTaskModel>>? changeRequest = null;
@@ -224,7 +218,15 @@ public sealed class DietologistNewEndpointsCoverageTests {
                 Result.Success<IReadOnlyList<RecommendationTemplateModel>>([model]),
                 request => searchRequest = request)));
         IActionResult search = await searchController.Search(userId, "name", true);
-        Assert.IsType<List<RecommendationTemplateHttpResponse>>(Assert.IsType<OkObjectResult>(search).Value);
+        RecommendationTemplateHttpResponse template = Assert.Single(
+            Assert.IsType<List<RecommendationTemplateHttpResponse>>(Assert.IsType<OkObjectResult>(search).Value));
+        Assert.Multiple(
+            () => Assert.Equal(model.Id, template.Id),
+            () => Assert.Equal(model.Name, template.Name),
+            () => Assert.Equal(model.Text, template.Text),
+            () => Assert.Equal(model.IsArchived, template.IsArchived),
+            () => Assert.Equal(model.CreatedAtUtc, template.CreatedAtUtc),
+            () => Assert.Equal(model.ModifiedAtUtc, template.ModifiedAtUtc));
         Assert.IsType<SearchRecommendationTemplatesQuery>(searchRequest);
 
         IRequest<Result<RecommendationTemplateModel>>? createRequest = null;
@@ -276,12 +278,20 @@ public sealed class DietologistNewEndpointsCoverageTests {
 
         BulkRecommendationResultHttpResponse response =
             Assert.IsType<BulkRecommendationResultHttpResponse>(Assert.IsType<OkObjectResult>(result).Value);
-        Assert.True(Assert.Single(response.Recipients).Succeeded);
+        BulkRecommendationRecipientResultHttpResponse recipient = Assert.Single(response.Recipients);
+        Assert.Multiple(
+            () => Assert.Equal("key", response.IdempotencyKey),
+            () => Assert.Equal(clientId, recipient.ClientUserId),
+            () => Assert.True(recipient.Succeeded),
+            () => Assert.Equal(model.Recipients[0].RecommendationId, recipient.RecommendationId),
+            () => Assert.NotNull(recipient.RecommendationId),
+            () => Assert.False(recipient.WasAlreadyProcessed),
+            () => Assert.Null(recipient.ErrorCode));
         Assert.IsType<BulkCreateRecommendationsCommand>(sentRequest);
     }
 
     [Fact]
-    public async Task RecommendationsController_CoversCommentEndpoints() {
+    public async Task RecommendationsController_ListsAndCreatesCommentsWithAuthorDetails() {
         var userId = Guid.NewGuid();
         var recommendationId = Guid.NewGuid();
         RecommendationCommentModel comment = new(
@@ -301,8 +311,21 @@ public sealed class DietologistNewEndpointsCoverageTests {
 
         IActionResult get = await getController.GetComments(recommendationId, userId, new OffsetPaginationHttpQuery());
 
-        Assert.IsType<PagedHttpResponse<RecommendationCommentHttpResponse>>(Assert.IsType<OkObjectResult>(get).Value);
-        Assert.IsType<GetRecommendationCommentsQuery>(getRequest);
+        PagedHttpResponse<RecommendationCommentHttpResponse> page =
+            Assert.IsType<PagedHttpResponse<RecommendationCommentHttpResponse>>(Assert.IsType<OkObjectResult>(get).Value);
+        RecommendationCommentHttpResponse listed = Assert.Single(page.Data);
+        GetRecommendationCommentsQuery query = Assert.IsType<GetRecommendationCommentsQuery>(getRequest);
+        Assert.Multiple(
+            () => Assert.Equal(userId, query.UserId),
+            () => Assert.Equal(recommendationId, query.RecommendationId),
+            () => Assert.Equal(comment.Id, listed.Id),
+            () => Assert.Equal(recommendationId, listed.RecommendationId),
+            () => Assert.Equal(userId, listed.AuthorUserId),
+            () => Assert.Equal("Alex", listed.AuthorFirstName),
+            () => Assert.Equal("User", listed.AuthorLastName),
+            () => Assert.Equal("alex@example.com", listed.AuthorEmail),
+            () => Assert.Equal("Comment", listed.Text),
+            () => Assert.Equal(UtcNow, listed.CreatedAtUtc));
 
         IRequest<Result<RecommendationCommentModel>>? createRequest = null;
         RecommendationsController createController = CreateController(
@@ -315,8 +338,14 @@ public sealed class DietologistNewEndpointsCoverageTests {
             userId,
             new CreateRecommendationCommentHttpRequest("Comment"));
 
-        Assert.IsType<RecommendationCommentHttpResponse>(Assert.IsType<CreatedResult>(create).Value);
-        Assert.IsType<CreateRecommendationCommentCommand>(createRequest);
+        RecommendationCommentHttpResponse created =
+            Assert.IsType<RecommendationCommentHttpResponse>(Assert.IsType<CreatedResult>(create).Value);
+        CreateRecommendationCommentCommand command = Assert.IsType<CreateRecommendationCommentCommand>(createRequest);
+        Assert.Multiple(
+            () => Assert.Equal(listed, created),
+            () => Assert.Equal(userId, command.UserId),
+            () => Assert.Equal(recommendationId, command.RecommendationId),
+            () => Assert.Equal("Comment", command.Text));
     }
 
     [Fact]

@@ -16,6 +16,7 @@ using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -60,12 +61,21 @@ public sealed class UserAccessTokenSecurityReaderIntegrationTests(PostgresDataba
         var roles = new UserRoleMembershipService(context.Database, context.Users, context.Roles, context.UserRoles);
         Assert.True(await reader.IsCurrentAdministratorAsync(admin.Id.Value, 0));
 
-        await roles.RemoveRoleAsync(admin.Id, RoleNames.Admin);
+        await using (IDbContextTransaction transaction = await context.Database.BeginTransactionAsync()) {
+            await roles.RemoveRoleAsync(admin.Id, RoleNames.Admin);
+            await transaction.CommitAsync();
+        }
 
         Assert.False(await reader.IsCurrentAdministratorAsync(admin.Id.Value, 0));
         Assert.False(await reader.IsCurrentAdministratorAsync(admin.Id.Value, 1));
-        await roles.EnsureRoleAsync(admin.Id, RoleNames.Admin);
+
+        await using (IDbContextTransaction transaction = await context.Database.BeginTransactionAsync()) {
+            await roles.EnsureRoleAsync(admin.Id, RoleNames.Admin);
+            await transaction.CommitAsync();
+        }
+
         Assert.False(await reader.IsCurrentAdministratorAsync(admin.Id.Value, 0));
+        Assert.False(await reader.IsCurrentAdministratorAsync(admin.Id.Value, 1));
         Assert.True(await reader.IsCurrentAdministratorAsync(admin.Id.Value, 2));
         Assert.Equal(0, admin.SecurityVersion); // The stale tracked aggregate must not authorize a token.
     }

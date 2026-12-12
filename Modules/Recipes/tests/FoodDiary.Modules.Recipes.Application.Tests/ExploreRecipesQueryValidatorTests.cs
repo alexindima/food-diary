@@ -7,32 +7,22 @@ namespace FoodDiary.Modules.Recipes.Application.Tests;
 public class ExploreRecipesQueryValidatorTests {
     private readonly ExploreRecipesQueryValidator _validator = new();
 
-    [Fact]
-    public async Task Validate_WithPageZero_HasError() {
-        var query = new ExploreRecipesQuery(Guid.NewGuid(), 0, 10, Search: null, Category: null, MaxPrepTime: null, "newest");
+    [Theory]
+    [InlineData(0)]
+    [InlineData(10_001)]
+    public async Task Validate_WithOutOfRangePage_HasError(int page) {
+        var query = new ExploreRecipesQuery(Guid.NewGuid(), page, 10, Search: null, Category: null, MaxPrepTime: null, "newest");
         TestValidationResult<ExploreRecipesQuery> result = await _validator.TestValidateAsync(query);
-        result.ShouldHaveValidationErrorFor(q => q.Page);
+        result.ShouldHaveValidationErrorFor(q => q.Page).WithErrorCode("Validation.Invalid").Only();
     }
 
-    [Fact]
-    public async Task Validate_WithLimitZero_HasError() {
-        var query = new ExploreRecipesQuery(Guid.NewGuid(), 1, 0, Search: null, Category: null, MaxPrepTime: null, "newest");
+    [Theory]
+    [InlineData(0)]
+    [InlineData(51)]
+    public async Task Validate_WithOutOfRangeLimit_HasError(int limit) {
+        var query = new ExploreRecipesQuery(Guid.NewGuid(), 1, limit, Search: null, Category: null, MaxPrepTime: null, "newest");
         TestValidationResult<ExploreRecipesQuery> result = await _validator.TestValidateAsync(query);
-        result.ShouldHaveValidationErrorFor(q => q.Limit);
-    }
-
-    [Fact]
-    public async Task Validate_WithLimitOver50_HasError() {
-        var query = new ExploreRecipesQuery(Guid.NewGuid(), 1, 51, Search: null, Category: null, MaxPrepTime: null, "newest");
-        TestValidationResult<ExploreRecipesQuery> result = await _validator.TestValidateAsync(query);
-        result.ShouldHaveValidationErrorFor(q => q.Limit);
-    }
-
-    [Fact]
-    public async Task Validate_WithPageAboveSupportedBound_HasError() {
-        var query = new ExploreRecipesQuery(Guid.NewGuid(), 10_001, 10, Search: null, Category: null, MaxPrepTime: null, "newest");
-        TestValidationResult<ExploreRecipesQuery> result = await _validator.TestValidateAsync(query);
-        result.ShouldHaveValidationErrorFor(q => q.Page);
+        result.ShouldHaveValidationErrorFor(q => q.Limit).WithErrorCode("Validation.Invalid").Only();
     }
 
     [Fact]

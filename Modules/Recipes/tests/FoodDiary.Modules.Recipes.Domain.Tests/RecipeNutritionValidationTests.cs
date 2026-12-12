@@ -39,12 +39,4 @@ public sealed class RecipeNutritionValidationTests {
             () => Assert.Equal(5, nutrition.Fiber),
             () => Assert.Equal(0, nutrition.Alcohol));
     }
-
-    [Theory]
-    [InlineData(double.PositiveInfinity)]
-    [InlineData(double.NegativeInfinity)]
-    public void RecipeNutrition_Create_WithInfiniteValue_Throws(double value) {
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
-            RecipeNutrition.Create(value, proteins: null, fats: null, carbs: null, fiber: null, alcohol: null));
-    }
 }

@@ -29,12 +29,14 @@ public sealed class MailInboxApplicationTests {
         await Assert.ThrowsAsync<NotSupportedException>(() => store.GetMessagePageAsync(1, 10, recipient: null, category: null, unread: null, CancellationToken.None));
     }
 
-    [Fact]
-    public async Task PageHandler_ForwardsAllFiltersAndCancellation() {
+    [Theory]
+    [InlineData(null)]
+    [InlineData("subject-asc")]
+    public async Task PageHandler_ForwardsAllFiltersAndCancellation(string? sort) {
         using var cancellation = new CancellationTokenSource();
         var store = new RecordingPagedStore();
         var query = new GetInboundMailMessagePageQuery(
-            2, 10, "to@example.com", "general", Unread: true, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch.AddDays(1), "subject", "from@example.com", Guid.NewGuid(), ["hidden@example.com"]);
+            2, 10, "to@example.com", "general", Unread: true, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch.AddDays(1), "subject", "from@example.com", Guid.NewGuid(), ["hidden@example.com"], Sort: sort);
         var handler = new GetInboundMailMessagePageQueryHandler(store);
         Result<InboundMailMessagePage> result = await handler.Handle(query, cancellation.Token);
         Assert.True(result.IsSuccess);
@@ -49,7 +51,7 @@ public sealed class MailInboxApplicationTests {
         public GetInboundMailMessagePageQuery? Query { get; private set; }
         public CancellationToken Token { get; private set; }
         public Task<InboundMailMessagePage> GetMessagePageAsync(int page, int limit, string? recipient, string? category, bool? unread, CancellationToken cancellationToken, DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, string? search = null, string? fromAddress = null, Guid? id = null, IReadOnlyCollection<string>? excludeRecipients = null, string? sort = null) {
-            Query = new GetInboundMailMessagePageQuery(page, limit, recipient, category, unread, fromUtc, toUtc, search, fromAddress, id, excludeRecipients);
+            Query = new GetInboundMailMessagePageQuery(page, limit, recipient, category, unread, fromUtc, toUtc, search, fromAddress, id, excludeRecipients, sort);
             Token = cancellationToken;
             return Task.FromResult(Page);
         }

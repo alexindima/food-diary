@@ -8,12 +8,12 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5138,
-    "symbols": 5119,
+    "sourceFiles": 5139,
+    "symbols": 5120,
     "interfaceImplementationLinks": 236,
     "dependencyInjectionRegistrations": 86,
     "kinds": {
-      "class": 2623,
+      "class": 2624,
       "enum": 85,
       "interface": 471,
       "record": 1780,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2199,
+      "Other": 2200,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
@@ -140,6 +140,13 @@
       "role": "Other",
       "path": "FoodDiary.Analyzers/RequiresTransactionAnalyzer.cs",
       "line": 11
+    },
+    {
+      "name": "TestQualityAnalyzer",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Analyzers/TestQualityAnalyzer.cs",
+      "line": 14
     },
     {
       "name": "TheoryDataCollectionExpressionAnalyzer",

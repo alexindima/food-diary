@@ -15,7 +15,7 @@ sources:
   - Modules/Users/Application/Services/UserPremiumActivationService.cs
   - Modules/Billing/Infrastructure/Persistence/BillingWebhookEventRepository.cs
   - FoodDiary.JobManager/Services/RecurringJobsHostedService.cs
-  - Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/PersistenceRepositoryCoverageIntegrationTests.cs
+  - Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/PersistenceRepositoryCoverageIntegrationTests.Billing.cs
 ---
 
 # Runtime Topology

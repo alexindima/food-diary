@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Results;
 using FoodDiary.Modules.Export.Application.Models;
@@ -75,15 +76,42 @@ public sealed class ResultExtensionsTests {
         Assert.Equal("value", okResult.Value);
     }
 
-    [Fact]
-    public void ToActionResult_FailedGenericResult_ReturnsStandardError() {
-        var result = Result.Failure<string>(CreateError("Validation.Invalid", "Failure"));
+    [Theory]
+    [InlineData("Authentication.InvalidToken", StatusCodes.Status401Unauthorized)]
+    [InlineData("Validation.Invalid", StatusCodes.Status400BadRequest)]
+    [InlineData("Validation.Conflict", StatusCodes.Status409Conflict)]
+    [InlineData("User.NotFound", StatusCodes.Status404NotFound)]
+    [InlineData("Product.NotAccessible", StatusCodes.Status404NotFound)]
+    [InlineData("Product.AlreadyExists", StatusCodes.Status409Conflict)]
+    [InlineData("Ai.QuotaExceeded", StatusCodes.Status429TooManyRequests)]
+    [InlineData("Something.Unmapped", StatusCodes.Status500InternalServerError)]
+    public void ToActionResult_FailedGenericResult_ReturnsStandardError(string errorCode, int expectedStatusCode) {
+        var result = Result.Failure<string>(CreateError(errorCode, "Failure"));
 
         IActionResult actionResult = result.ToActionResult();
 
-        Assert.Equal(
-            StatusCodes.Status400BadRequest,
-            Assert.IsType<ObjectResult>(actionResult).StatusCode);
+        ObjectResult errorResult = Assert.IsType<ObjectResult>(actionResult);
+        ApiErrorHttpResponse response = Assert.IsType<ApiErrorHttpResponse>(errorResult.Value);
+        string expectedMessage = expectedStatusCode == StatusCodes.Status500InternalServerError
+            ? "An unexpected error occurred."
+            : "Failure";
+        Assert.Multiple(
+            () => Assert.Equal(expectedStatusCode, errorResult.StatusCode),
+            () => Assert.Equal(errorCode, response.Error),
+            () => Assert.Equal(expectedMessage, response.Message),
+            () => Assert.Null(response.Errors));
+    }
+
+    [Fact]
+    public void ToActionResult_FailedGenericResult_UsesCurrentActivityTraceId() {
+        using var activity = new Activity("result-extension-test");
+        activity.Start();
+        var result = Result.Failure<string>(CreateError("Validation.Invalid", "Invalid field."));
+
+        ObjectResult errorResult = Assert.IsType<ObjectResult>(result.ToActionResult());
+
+        ApiErrorHttpResponse response = Assert.IsType<ApiErrorHttpResponse>(errorResult.Value);
+        Assert.Equal(activity.Id, response.TraceId);
     }
 
     [Fact]

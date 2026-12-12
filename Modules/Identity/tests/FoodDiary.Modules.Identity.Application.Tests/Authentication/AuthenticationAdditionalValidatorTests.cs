@@ -68,18 +68,13 @@ public class AuthenticationAdditionalValidatorTests {
 
     // â”€â”€ Login â”€â”€
 
-    [Fact]
-    public async Task Login_WithEmptyEmail_HasError() {
+    [Theory]
+    [InlineData("", "Validation.Required")]
+    [InlineData("not-email", "Validation.Invalid")]
+    public async Task Login_WithInvalidEmail_HasError(string email, string expectedCode) {
         var validator = new LoginCommandValidator();
-        TestValidationResult<LoginCommand> result = await validator.TestValidateAsync(new LoginCommand("", "pass"));
-        result.ShouldHaveValidationErrorFor(c => c.Email);
-    }
-
-    [Fact]
-    public async Task Login_WithInvalidEmail_HasError() {
-        var validator = new LoginCommandValidator();
-        TestValidationResult<LoginCommand> result = await validator.TestValidateAsync(new LoginCommand("not-email", "pass"));
-        result.ShouldHaveValidationErrorFor(c => c.Email);
+        TestValidationResult<LoginCommand> result = await validator.TestValidateAsync(new LoginCommand(email, "pass"));
+        result.ShouldHaveValidationErrorFor(c => c.Email).WithErrorCode(expectedCode);
     }
 
     [Fact]

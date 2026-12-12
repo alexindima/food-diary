@@ -71,13 +71,13 @@ public sealed partial class MailInboxPresentationTests {
                         2,
                         "none",
                         "pass",
-                        "pass",
+                        "fail",
                         "fooddiary.club",
                         "bounce.fooddiary.club",
-                        "fooddiary.club",
-                        "pass",
-                        "fooddiary.club",
-                        "pass"),
+                        DkimDomain: "signing.fooddiary.club",
+                        DkimResult: "pass",
+                        SpfDomain: "bounce.fooddiary.club",
+                        SpfResult: "fail"),
                 ], IsSourceVerified: isSourceVerified),
             "Received",
             ReadAtUtc: null,
@@ -90,11 +90,21 @@ public sealed partial class MailInboxPresentationTests {
 
         Assert.Equal(id, response.Id);
         Assert.NotNull(response.DmarcReport);
+        DmarcReportRecordHttpResponse record = Assert.Single(response.DmarcReport.Records);
         Assert.Multiple(
             () => Assert.Equal("google.com", response.DmarcReport.OrganizationName),
             () => Assert.Equal(isSourceVerified, response.DmarcReport.IsSourceVerified),
-            () => Assert.Equal("192.0.2.1", response.DmarcReport.Records.Single().SourceIp),
-            () => Assert.Equal("pass", response.DmarcReport.Records.Single().DkimResult),
+            () => Assert.Equal("192.0.2.1", record.SourceIp),
+            () => Assert.Equal(2, record.Count),
+            () => Assert.Equal("none", record.Disposition),
+            () => Assert.Equal("pass", record.Dkim),
+            () => Assert.Equal("fail", record.Spf),
+            () => Assert.Equal("fooddiary.club", record.HeaderFrom),
+            () => Assert.Equal("bounce.fooddiary.club", record.EnvelopeFrom),
+            () => Assert.Equal("signing.fooddiary.club", record.DkimDomain),
+            () => Assert.Equal("pass", record.DkimResult),
+            () => Assert.Equal("bounce.fooddiary.club", record.SpfDomain),
+            () => Assert.Equal("fail", record.SpfResult),
             () => Assert.Equal("bounce@relay.example", response.EnvelopeFromAddress),
             () => Assert.True(response.IsTrustedRelay));
     }

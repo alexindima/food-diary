@@ -1,30 +1,38 @@
 using FoodDiary.Modules.Billing.Domain.Contracts;
 using FoodDiary.Modules.Billing.Domain.Entities;
-using System.Reflection;
+using FoodDiary.Modules.Billing.Domain.Enums;
 
 namespace FoodDiary.Modules.Billing.Domain.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class BillingWebhookPersistenceShapeTests {
-    private static void ReadPublicProperties(object instance) {
-        foreach (PropertyInfo property in instance.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public)) {
-            if (property.GetIndexParameters().Length == 0) {
-                property.GetValue(instance);
-            }
-        }
-    }
-
     [Fact]
-    public void EntityNavigationAndPrivateConstructors_AreCoveredForEfOnlyMembers() {
+    public void CreateProcessed_PreservesProviderIdentityWithoutRetainingPayloadOrSchedulingRetry() {
+        DateTime processedAt = new(2026, 5, 17, 11, 30, 0, DateTimeKind.Utc);
+
         var webhookEvent = BillingWebhookEvent.CreateProcessed(
             BillingProviderNames.YooKassa,
             eventId: "evt",
             eventType: "payment.succeeded",
             externalObjectId: "payment",
-            processedAtUtc: DateTime.UtcNow,
+            processedAtUtc: processedAt,
             payloadJson: "{}");
-        ReadPublicProperties(webhookEvent);
+
         Assert.Multiple(
-            () => Assert.Equal(BillingProviderNames.YooKassa, webhookEvent.Provider));
+            () => Assert.NotEqual(Guid.Empty, webhookEvent.Id),
+            () => Assert.Equal(webhookEvent.Id, webhookEvent.TypedId.Value),
+            () => Assert.Equal(BillingProviderNames.YooKassa, webhookEvent.Provider),
+            () => Assert.Equal("evt", webhookEvent.EventId),
+            () => Assert.Equal("payment.succeeded", webhookEvent.EventType),
+            () => Assert.Equal("payment", webhookEvent.ExternalObjectId),
+            () => Assert.Equal(processedAt, webhookEvent.ReceivedAtUtc),
+            () => Assert.Equal(processedAt, webhookEvent.ProcessedAtUtc),
+            () => Assert.Equal(BillingWebhookProcessingState.Processed, webhookEvent.ProcessingState),
+            () => Assert.Null(webhookEvent.PayloadJson),
+            () => Assert.Null(webhookEvent.ParsedEventJson),
+            () => Assert.Null(webhookEvent.ErrorMessage),
+            () => Assert.Equal(0, webhookEvent.AttemptCount),
+            () => Assert.Null(webhookEvent.NextAttemptAtUtc),
+            () => Assert.False(webhookEvent.CanProcessAt(processedAt.AddDays(1))));
     }
 }

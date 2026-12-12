@@ -1,32 +1,31 @@
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
-using System.Reflection;
 
 namespace FoodDiary.Modules.MealPlanning.Domain.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class MealPlanPersistenceShapeTests {
-    private static void ReadPublicProperties(object instance) {
-        foreach (PropertyInfo property in instance.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public)) {
-            if (property.GetIndexParameters().Length == 0) {
-                property.GetValue(instance);
-            }
-        }
-    }
-
     [Fact]
-    public void EntityNavigationAndPrivateConstructors_AreCoveredForEfOnlyMembers() {
+    public void CreateForUser_StartsAnEmptyPersonalPlanWithoutAnImplicitCalorieTarget() {
         var ownerId = UserId.New();
-        var mealPlan = MealPlan.CreateForUser(
+
+        var plan = MealPlan.CreateForUser(
             ownerId,
-            name: "Plan",
+            name: " Plan ",
             description: null,
             DietType.Balanced,
             durationDays: 1,
             targetCaloriesPerDay: null);
-        ReadPublicProperties(mealPlan);
+
         Assert.Multiple(
-            () => Assert.Equal(ownerId, mealPlan.UserId));
+            () => Assert.Equal(ownerId, plan.UserId),
+            () => Assert.False(plan.IsCurated),
+            () => Assert.Equal("Plan", plan.Name),
+            () => Assert.Null(plan.Description),
+            () => Assert.Equal(DietType.Balanced, plan.DietType),
+            () => Assert.Equal(1, plan.DurationDays),
+            () => Assert.Null(plan.TargetCaloriesPerDay),
+            () => Assert.Empty(plan.Days));
     }
 }

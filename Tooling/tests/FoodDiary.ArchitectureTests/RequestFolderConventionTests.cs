@@ -5,9 +5,8 @@ public sealed class RequestFolderConventionTests {
     [Fact]
     public void ApplicationCommandsAndQueries_LiveInDedicatedFeatureFolders() {
         string repositoryRoot = ArchitectureTestPaths.RepositoryRoot;
-        string[] applicationRoots = [.. Directory
-            .GetFiles(repositoryRoot, "*.csproj", SearchOption.AllDirectories)
-            .Where(static path => !ArchitectureTestPaths.IsGeneratedOrBuildPath(path))
+        string[] applicationRoots = [.. RepositoryFileDiscovery
+            .EnumerateFiles(repositoryRoot, "*.csproj")
             .Where(static path => {
                 string projectName = Path.GetFileNameWithoutExtension(path);
                 return projectName.Contains(".Application", StringComparison.Ordinal) &&
@@ -16,6 +15,7 @@ public sealed class RequestFolderConventionTests {
             .Select(static path => Path.GetDirectoryName(path) ?? throw new InvalidOperationException("Application project has no directory."))
             .Distinct(StringComparer.OrdinalIgnoreCase)];
 
+        Assert.NotEmpty(applicationRoots);
         string[] violations = [.. SourceScanner.SourceFiles(applicationRoots)
             .Where(static path => Path.GetDirectoryName(path) is { } directory &&
                 Path.GetFileName(directory) is "Commands" or "Queries")

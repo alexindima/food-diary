@@ -30,12 +30,6 @@ public sealed class ProductExtractedInvariantTests {
     }
 
     [Fact]
-    public void Product_EfNavigation_DefaultsToNull() {
-        Product product = CreateProduct();
-
-    }
-
-    [Fact]
     public void ProductNutrition_Create_WithNegativeValue_Throws() {
         Assert.Throws<ArgumentOutOfRangeException>(() => ProductNutrition.Create(-1, 0, 0, 0, 0, 0));
     }
