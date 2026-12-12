@@ -7,7 +7,7 @@ $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 . (Join-Path $PSScriptRoot 'LlmWikiGitPaths.ps1')
 . (Join-Path $PSScriptRoot 'LlmWikiSmokeSandbox.ps1')
 $guardAst = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'Invoke-LlmWikiReadOnlyTool.ps1'), [ref]$null, [ref]$null)
-foreach ($name in @('Get-FileHashOrMissing', 'Get-GuardState', 'Compare-GuardState')) {
+foreach ($name in @('Get-FileHashOrMissing', 'Get-GuardState', 'Compare-GuardState', 'Get-PrivateSnapshotGitDirectory')) {
     $definition = $guardAst.FindAll({ param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name }, $true) | Select-Object -First 1
     if ($null -eq $definition) { throw "Missing guard helper: $name" }
     Invoke-Expression $definition.Extent.Text
@@ -74,6 +74,14 @@ try {
 $statusFixture = New-LlmWikiSmokeFixtureDirectory -RepositoryRoot $repositoryRoot -Name 'guard-status-paths'
 try {
     & git -C $statusFixture init --quiet
+    $null = Get-PrivateSnapshotGitDirectory -RepositoryRoot $statusFixture
+    # An incomplete nested clone makes Git walk up to the real repository.
+    $incomplete = Join-Path $statusFixture 'incomplete'
+    $null = New-Item -ItemType Directory -Path (Join-Path $incomplete '.git') -Force
+    $rejectedParent = $false
+    try { $null = Get-PrivateSnapshotGitDirectory -RepositoryRoot $incomplete }
+    catch { $rejectedParent = $_.Exception.Message -like 'Refusing to use a different Git repository*' }
+    if (-not $rejectedParent) { throw 'Snapshot guard accepted a parent Git repository.' }
     $oldName = Join-Path $statusFixture 'старое имя.txt'
     $newName = Join-Path $statusFixture 'новое имя.txt'
     [IO.File]::WriteAllText($oldName, 'baseline')
@@ -95,8 +103,10 @@ try {
     Remove-Item -LiteralPath $statusFixture -Recurse -Force
 }
 if (-not $Isolated) {
-    $cloneParent = Join-Path $repositoryRoot '.artifacts/llm-wiki/read-only-guard-fixtures'
-    $cloneRoot = Join-Path $cloneParent ([guid]::NewGuid().ToString('N'))
+    # The clean fixture inside this clone creates another full Git snapshot.
+    # Keep its nested .git discoverable by Git for Windows in deeper checkouts.
+    $cloneParent = Join-Path $repositoryRoot '.artifacts/guard'
+    $cloneRoot = Join-Path $cloneParent ([guid]::NewGuid().ToString('N').Substring(0, 12))
     $previousSnapshot = $env:LLM_WIKI_READ_ONLY_SNAPSHOT_ROOT
     $previousSource = $env:LLM_WIKI_READ_ONLY_SOURCE_ROOT
     $previousSandbox = $env:LLM_WIKI_SMOKE_SANDBOX

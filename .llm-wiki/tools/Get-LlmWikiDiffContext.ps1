@@ -391,16 +391,18 @@ foreach ($module in $matchedModules) {
 }
 
 $focusedTests = [System.Collections.Generic.List[string]]::new()
-$testRoots = @('tests', 'Hosts/tests', 'Platform/tests', 'Shared/tests', 'Tooling/tests',
-    'Services/MailRelay/tests', 'Services/MailInbox/tests') + @(Get-LlmWikiModuleTestRoots -RepositoryRoot $repositoryRoot)
-$testPathspecs = @($testRoots | ForEach-Object { "$_/**/*.cs" })
-$repositoryTestSources = @(
-    Invoke-LlmWikiGitPathList `
-        -RepositoryRoot $repositoryRoot `
-        -Arguments (@('ls-files', '--cached', '--others', '--exclude-standard', '--') + $testPathspecs) `
-        -FailureMessage 'Unable to enumerate focused test candidates.' |
-        Sort-Object -Unique
-)
+if ($matchedModules.Count -gt 0) {
+    $testRoots = @('tests', 'Hosts/tests', 'Platform/tests', 'Shared/tests', 'Tooling/tests',
+        'Services/MailRelay/tests', 'Services/MailInbox/tests') + @(Get-LlmWikiModuleTestRoots -RepositoryRoot $repositoryRoot)
+    $testPathspecs = @($testRoots | ForEach-Object { "$_/**/*.cs" })
+    $repositoryTestSources = @(
+        Invoke-LlmWikiGitPathList `
+            -RepositoryRoot $repositoryRoot `
+            -Arguments (@('ls-files', '--cached', '--others', '--exclude-standard', '--') + $testPathspecs) `
+            -FailureMessage 'Unable to enumerate focused test candidates.' |
+            Sort-Object -Unique
+    )
+}
 foreach ($module in $matchedModules) {
     $escapedName = [regex]::Escape($module.name)
     $moduleTestPrefix = "Modules/$($module.name)/tests/"

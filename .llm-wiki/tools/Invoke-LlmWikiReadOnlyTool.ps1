@@ -173,14 +173,14 @@ function Get-ReadOnlySnapshotFingerprint {
         [string]$Partition
     )
 
-    $head = (Invoke-LlmWikiGitCommand -RepositoryRoot $RepositoryRoot -Arguments @('rev-parse', 'HEAD') -FailureMessage 'Unable to resolve HEAD for the isolated read-only snapshot.').Lines[0].Trim()
     $material = [Collections.Generic.List[string]]::new()
     $material.Add('schema=8')
     # A slot owns an exclusively locked checkout, not one commit. Content
     # readiness still includes HEAD so a revision change resets that checkout
     # while preserving its ignored compiler and graph caches.
-    if (-not $SlotKey) { $material.Add("head=$head") }
     if (-not $SlotKey) {
+        $head = (Invoke-LlmWikiGitCommand -RepositoryRoot $RepositoryRoot -Arguments @('rev-parse', 'HEAD') -FailureMessage 'Unable to resolve HEAD for the isolated read-only snapshot.').Lines[0].Trim()
+        $material.Add("head=$head")
         $sourceRefs = Invoke-LlmWikiGitCommand -RepositoryRoot $RepositoryRoot -Arguments @(
             'for-each-ref', '--format=%(refname) %(objectname)'
         ) -FailureMessage 'Unable to capture Git history refs for the read-only snapshot.'
@@ -333,15 +333,35 @@ function Compare-GuardState {
     return @($mutated | Sort-Object)
 }
 
+function Get-PrivateSnapshotGitDirectory {
+    param([Parameter(Mandatory)][string]$RepositoryRoot)
+
+    # Git can silently discover the parent instead of a damaged or deeply
+    # nested clone. Never prepare or lock that parent as a private snapshot.
+    $ErrorActionPreference = 'Stop'
+    $identity = Invoke-LlmWikiGitCommand -RepositoryRoot $RepositoryRoot -Arguments @(
+        'rev-parse', '--show-toplevel', '--absolute-git-dir'
+    ) -FailureMessage 'Unable to resolve the private read-only snapshot.'
+    $comparison = if ($IsWindows) { [StringComparison]::OrdinalIgnoreCase } else { [StringComparison]::Ordinal }
+    $root = [IO.Path]::GetFullPath($RepositoryRoot)
+    $expectedGit = Join-Path $root '.git'
+    if ($identity.Lines.Count -ne 2 -or
+        -not [IO.Path]::GetFullPath($identity.Lines[0]).Equals($root, $comparison) -or
+        -not [IO.Path]::GetFullPath($identity.Lines[1]).Equals($expectedGit, $comparison)) {
+        throw "Refusing to use a different Git repository for the read-only snapshot: $root"
+    }
+    return $expectedGit
+}
+
 function Invoke-ToolInsideSnapshot {
     param(
         [Parameter(Mandatory)][string]$RepositoryRoot,
+        [Parameter(Mandatory)][string]$GitDirectory,
         [Parameter(Mandatory)][string]$SnapshotToolPath,
         [Parameter(Mandatory)][hashtable]$Arguments
     )
 
-    $gitDirectory = (Invoke-LlmWikiGitCommand -RepositoryRoot $RepositoryRoot -Arguments @('rev-parse', '--absolute-git-dir') -FailureMessage 'Unable to resolve Git directory for the read-only Wiki guard.').Lines[0].Trim()
-    $lockDirectory = Join-Path $gitDirectory 'llm-wiki/index-transactions'
+    $lockDirectory = Join-Path $GitDirectory 'llm-wiki/index-transactions'
     $null = New-Item -ItemType Directory -Path $lockDirectory -Force
     $lockPath = Join-Path $lockDirectory 'update.lock'
     $readLock = $null
@@ -378,6 +398,7 @@ function Invoke-ToolInsideSnapshot {
 if (-not [string]::IsNullOrWhiteSpace($activeSnapshotRoot)) {
     Write-ReadOnlyTiming -Stage 'inner-start'
     $repositoryRoot = [IO.Path]::GetFullPath($activeSnapshotRoot)
+    $gitDirectory = Get-PrivateSnapshotGitDirectory -RepositoryRoot $repositoryRoot
     $originalRoot = if (-not [string]::IsNullOrWhiteSpace($env:LLM_WIKI_READ_ONLY_SOURCE_ROOT)) {
         [IO.Path]::GetFullPath($env:LLM_WIKI_READ_ONLY_SOURCE_ROOT)
     } else {
@@ -419,7 +440,7 @@ if (-not [string]::IsNullOrWhiteSpace($activeSnapshotRoot)) {
         }
     }
     Write-ReadOnlyTiming -Stage 'inner-before-tool'
-    Invoke-ToolInsideSnapshot -RepositoryRoot $repositoryRoot -SnapshotToolPath $snapshotToolPath -Arguments $ToolArguments
+    Invoke-ToolInsideSnapshot -RepositoryRoot $repositoryRoot -GitDirectory $gitDirectory -SnapshotToolPath $snapshotToolPath -Arguments $ToolArguments
     Write-ReadOnlyTiming -Stage 'inner-complete'
     return
 }
@@ -503,16 +524,20 @@ try {
                 $snapshotRefreshed = $true
                 # Only this verified, exclusively locked private clone is reset.
                 # Keep ignored compiler/graph caches; remove prior untracked overlay.
-                $cloneOutput = & git -C $resolvedSnapshotRoot reset --hard --quiet $head 2>&1 | Out-String
+                $null = Get-PrivateSnapshotGitDirectory -RepositoryRoot $resolvedSnapshotRoot
+                $cloneOutput = & git -C $resolvedSnapshotRoot --git-dir=.git --work-tree=. reset --hard --quiet $head 2>&1 | Out-String
                 $cloneExitCode = $LASTEXITCODE
-                $checkoutOutput = & git -C $resolvedSnapshotRoot clean -fd --quiet -e .artifacts/ 2>&1 | Out-String
-                $checkoutExitCode = $LASTEXITCODE
+                if ($cloneExitCode -eq 0) {
+                    $checkoutOutput = & git -C $resolvedSnapshotRoot --git-dir=.git --work-tree=. clean -fd --quiet -e .artifacts/ 2>&1 | Out-String
+                    $checkoutExitCode = $LASTEXITCODE
+                } else { $checkoutOutput = ''; $checkoutExitCode = -1 }
             } else {
                 if (Test-Path -LiteralPath $resolvedSnapshotRoot) { Remove-Item -LiteralPath $resolvedSnapshotRoot -Recurse -Force }
                 $cloneOutput = & git clone --shared --no-checkout --quiet $sourceRepositoryRoot $snapshotRoot 2>&1 | Out-String
                 $cloneExitCode = $LASTEXITCODE
                 if ($cloneExitCode -eq 0) {
-                    $checkoutOutput = & git -C $snapshotRoot checkout --detach --quiet $head 2>&1 | Out-String
+                    $null = Get-PrivateSnapshotGitDirectory -RepositoryRoot $snapshotRoot
+                    $checkoutOutput = & git -C $snapshotRoot --git-dir=.git --work-tree=. checkout --detach --quiet $head 2>&1 | Out-String
                     $checkoutExitCode = $LASTEXITCODE
                 } else { $checkoutOutput = ''; $checkoutExitCode = -1 }
             }
@@ -526,7 +551,7 @@ try {
         # Mirroring only this detached, private clone keeps --all history current
         # when refs change independently of HEAD, and removes deleted source refs.
         $null = Invoke-LlmWikiGitCommand -RepositoryRoot $snapshotRoot -Arguments @(
-            '-c', 'protocol.file.allow=always', 'fetch', '--quiet', '--prune', '--no-tags', '--no-write-fetch-head',
+            '--git-dir=.git', '--work-tree=.', '-c', 'protocol.file.allow=always', 'fetch', '--quiet', '--prune', '--no-tags', '--no-write-fetch-head',
             '--no-auto-maintenance', $sourceRepositoryRoot, '+refs/*:refs/*'
         ) -FailureMessage 'Unable to synchronize Git history in the private read-only snapshot.'
         Write-ReadOnlyTiming -Stage 'outer-history-refs-ready'

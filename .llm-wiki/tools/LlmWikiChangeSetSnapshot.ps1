@@ -6,7 +6,8 @@ function Get-LlmWikiChangeSetSnapshot {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)][string]$RepositoryRoot,
-        [string[]]$RelevantPath
+        [string[]]$RelevantPath,
+        [ref]$ContentHashesOut
     )
 
     $head = (Invoke-LlmWikiGitCommand -RepositoryRoot $RepositoryRoot -Arguments @('rev-parse', 'HEAD') -FailureMessage 'Unable to resolve HEAD for the Wiki change-set snapshot.').Lines[0].Trim()
@@ -39,6 +40,10 @@ function Get-LlmWikiChangeSetSnapshot {
         })
     }
 
+    # Share content hashes only within this scan. The public snapshot stays unchanged.
+    if ($null -ne $ContentHashesOut) {
+        $contentHashes = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+    }
     $material = [Collections.Generic.List[string]]::new()
     $material.Add("head=$head")
     foreach ($path in $workspacePaths) {
@@ -49,6 +54,7 @@ function Get-LlmWikiChangeSetSnapshot {
             try { ([BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLowerInvariant() }
             finally { $sha.Dispose(); $stream.Dispose() }
         } else { '<missing>' }
+        if ($null -ne $ContentHashesOut) { $contentHashes[$path] = $contentHash }
         $material.Add("$path=$contentHash")
     }
     $sha = [Security.Cryptography.SHA256]::Create()
@@ -56,6 +62,7 @@ function Get-LlmWikiChangeSetSnapshot {
         $fingerprint = ([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($material -join "`n"))) -replace '-', '').ToLowerInvariant()
     } finally { $sha.Dispose() }
 
+    if ($null -ne $ContentHashesOut) { $ContentHashesOut.Value = $contentHashes }
     [pscustomobject]@{
         head = $head
         fingerprint = $fingerprint

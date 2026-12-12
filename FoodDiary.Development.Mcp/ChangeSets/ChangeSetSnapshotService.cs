@@ -113,7 +113,8 @@ public sealed class ChangeSetSnapshotService : IChangeSetSnapshotService, IDispo
     private async Task<ChangeSetSnapshot> CreateAsync(CancellationToken cancellationToken) {
         string head = await ServerStatusService.ReadGitHeadAsync(_repositoryRoot, cancellationToken);
         string status = await RunGitAsync(
-            ["status", "--porcelain=v1", "-z", "--untracked-files=all"],
+            // Read-only status must not compete with commits to refresh Git index metadata.
+            ["--no-optional-locks", "status", "--porcelain=v1", "-z", "--untracked-files=all"],
             cancellationToken);
         string[] changedPaths = ParseChangedPaths(status);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);

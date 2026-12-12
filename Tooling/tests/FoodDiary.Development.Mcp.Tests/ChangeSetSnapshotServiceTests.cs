@@ -312,6 +312,10 @@ public sealed class ChangeSetSnapshotServiceTests {
             await RunGitAsync(repositoryRoot, "add", ".");
             await RunGitAsync(repositoryRoot, "commit", "--quiet", "-m", "baseline");
             await RunGitAsync(repositoryRoot, "mv", "-f", sourcePath, destinationPath);
+            // A clean file with stale stat data normally prompts Git to rewrite the index.
+            File.SetLastWriteTimeUtc(Path.Combine(repositoryRoot, ".gitignore"), DateTime.UtcNow.AddHours(-1));
+            string indexPath = Path.Combine(repositoryRoot, ".git", "index");
+            byte[] originalIndex = await File.ReadAllBytesAsync(indexPath);
             using var service = new ChangeSetSnapshotService(TimeProvider.System, repositoryRoot);
             ChangeSetSnapshot snapshot = await service.GetAsync(CancellationToken.None);
             Assert.Equal(new[] { sourcePath, destinationPath }.Order(StringComparer.Ordinal), snapshot.ChangedPaths, StringComparer.Ordinal);
@@ -342,6 +346,7 @@ public sealed class ChangeSetSnapshotServiceTests {
             using var status = JsonDocument.Parse(await output);
             Assert.Equal(snapshot.Fingerprint, status.RootElement.GetProperty("currentChangeSetFingerprint").GetString());
             Assert.Equal(snapshot.ChangedPaths.Count, status.RootElement["currentWorkspace"]["changedPathCount"].GetInt32());
+            Assert.Equal(originalIndex, await File.ReadAllBytesAsync(indexPath, timeout.Token));
         } finally {
             foreach (string path in Directory.EnumerateFiles(repositoryRoot, "*", SearchOption.AllDirectories)) {
                 File.SetAttributes(path, FileAttributes.Normal);

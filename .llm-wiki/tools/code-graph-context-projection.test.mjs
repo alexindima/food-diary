@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
+import { inspectProjectionOwnership } from './code-graph-maintenance.mjs';
 import { createContextSourceReader, replaceContextSearchRecords, repairMissingContextMirrors } from './code-graph-context-projection.mjs';
 
 test('indexed source reads preserve duplicate symbols, binary ordering, empty files and live file changes', () => {
@@ -74,6 +75,42 @@ const snapshot = database => ({
 
 const repairState = records => ({ fingerprint: hash(['environment', records.map(record => record.fingerprint)]), environmentFingerprint: 'environment' });
 const fixtureFeatures = () => ({layer:'application',module:'Area',role:'handler',isTest:0,extension:'.cs'});
+
+test('healthy dense projections need no second join, even after a one-file edit', () => {
+  const db = fixture();
+  const initial = [descriptor('a'), descriptor('b'), descriptor('c')];
+  const queries = [];
+  const observed = {
+    exec: sql => db.exec(sql),
+    prepare(sql) { queries.push(sql); return db.prepare(sql); },
+  };
+  try {
+    refresh(db, initial);
+    const edited = [initial[0], descriptor('b', 'updated orchard'), initial[2]];
+    assert.deepEqual(refresh(observed, edited), { mode: 'incremental', writtenRecords: 1, deletedRecords: 1 });
+    assert.deepEqual(inspectProjectionOwnership(observed, []), inspectProjectionOwnership(db, []));
+    assert.equal(queries.filter(sql => /JOIN\s+context_search(?:_features)?\b/i.test(sql)).length, 1,
+      'the ownership scan should be the only join between FTS and its feature mirror');
+  } finally { db.close(); }
+});
+
+test('equal row counts cannot conceal gaps, duplicate feature ids, orphans or invalid legacy ids', () => {
+  const initial = [descriptor('a'), descriptor('b'), descriptor('c')];
+  for (const badId of [null, 0, 1, 1.5, 4]) {
+    const db = fixture();
+    try {
+      refresh(db, initial);
+      const expected = snapshot(db);
+      db.exec('CREATE TABLE legacy AS SELECT * FROM context_search_features; DROP TABLE context_search_features; ALTER TABLE legacy RENAME TO context_search_features');
+      db.prepare('UPDATE context_search_features SET context_rowid=? WHERE context_rowid=2').run(badId);
+      const report = inspectProjectionOwnership(db, []);
+      assert.ok(report.findings.some(row => row.kind === 'missing-projection-features' && row.recordId === 2));
+      assert.ok(report.findings.some(row => row.kind === (badId === 1 ? 'duplicate-projection-features' : 'orphan-projection-features')));
+      assert.equal(refresh(db, initial).mode, 'full');
+      assert.deepEqual(snapshot(db), expected);
+    } finally { db.close(); }
+  }
+});
 
 test('missing mirrors of verified unchanged records repair without rewriting any healthy FTS body', () => {
   const db = fixture();

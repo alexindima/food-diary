@@ -924,6 +924,14 @@ independent checks. Cold/warm SQLite telemetry reports p50/p95 without a retired
 provider. Latency measurements must distinguish query time from preparation,
 process startup and serialization, and record machine load caveats.
 
+For an incremental refresh the writer checks that both FTS tables cover the
+same dense range of unique row IDs. The feature table must contain each ID
+exactly once. The ownership scan reuses its existing join to confirm coverage
+and reports detailed gaps or duplicates on inconsistent data. Inserts retain
+the established record order, so adding a source can still shift later IDs.
+Git status probes from the writer and Development MCP disable optional index
+writes to avoid contending with a developer staging files.
+
 An unchanged dense search projection can repair missing identity or feature
 mirrors without rewriting its healthy FTS body. This route requires exact
 source, environment and record-cache fingerprints and computes every feature

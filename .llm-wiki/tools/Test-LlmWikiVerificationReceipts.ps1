@@ -4,6 +4,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 . (Join-Path $PSScriptRoot 'LlmWikiVerificationReceipts.ps1')
+. (Join-Path $PSScriptRoot 'LlmWikiChangeSetSnapshot.ps1')
 $command = 'dotnet test tests/Example.Tests.csproj --no-restore'
 $receiptRoot = Get-LlmWikiVerificationReceiptRoot $repositoryRoot
 $receiptPath = Join-Path $receiptRoot "$(Get-LlmWikiSha256 (Normalize-LlmWikiVerificationCommand $command)).json"
@@ -48,6 +49,39 @@ try {
             throw "Verification fingerprint missed a Unicode content edit: tracked=$tracked"
         }
     }
+    # One worktree probe feeds two identities. Receipt validation must recapture
+    # content, even if the caller leaves a previous result in the output slot.
+    $queryWorkspace = [pscustomobject]@{ fingerprint = 'untrusted' }
+    $none = @(Get-LlmWikiVerificationReceipts $fingerprintFixture -QueryWorkspaceOut ([ref]$queryWorkspace))
+    if ($none.Count -ne 0 -or $null -ne $queryWorkspace) { throw 'Empty receipt inventory retained an old snapshot.' }
+
+    $derived = Join-Path $fingerprintFixture '.llm-wiki/generated'
+    $null = [IO.Directory]::CreateDirectory($derived)
+    $projection = Join-Path $derived 'sample.json'
+    [IO.File]::WriteAllText($projection, '[]')
+    [IO.File]::WriteAllText((Join-Path $fingerprintFixture 'name=part.cs'), 'partial')
+    & (Join-Path $PSScriptRoot 'Manage-LlmWikiVerificationReceipts.ps1') Record -RepositoryRoot $fingerprintFixture -Command $command -Format Json | Out-Null
+    $fresh = @(Get-LlmWikiVerificationReceipts $fingerprintFixture -QueryWorkspaceOut ([ref]$queryWorkspace))
+    if ($fresh.Count -ne 1 -or -not $fresh[0].validForCurrentState) { throw 'Single-pass verification changed the receipt identity.' }
+    $previousCache = $queryWorkspace.fingerprint
+    [IO.File]::WriteAllText($projection, '{}')
+    $afterProjection = @(Get-LlmWikiVerificationReceipts $fingerprintFixture -QueryWorkspaceOut ([ref]$queryWorkspace))
+    if (-not $afterProjection[0].validForCurrentState -or $previousCache -ceq $queryWorkspace.fingerprint) {
+        throw 'Generated changes should invalidate only the query cache.'
+    }
+    $ordinary = Get-LlmWikiChangeSetSnapshot -RepositoryRoot $fingerprintFixture
+    if ($queryWorkspace.fingerprint -cne $ordinary.fingerprint -or $queryWorkspace.changedPathCount -ne @($ordinary.changedPaths).Count) {
+        throw 'Verification changed the full workspace query-cache identity.'
+    }
+    $previousCache = $queryWorkspace.fingerprint
+    $timestamp = [IO.File]::GetLastWriteTimeUtc($unicodePath)
+    [IO.File]::WriteAllText($unicodePath, 'new')
+    [IO.File]::SetLastWriteTimeUtc($unicodePath, $timestamp)
+    $afterSource = @(Get-LlmWikiVerificationReceipts $fingerprintFixture -QueryWorkspaceOut ([ref]$queryWorkspace))
+    if ($afterSource[0].validForCurrentState -or $previousCache -ceq $queryWorkspace.fingerprint) {
+        throw 'A same-size source edit must invalidate both the receipt and the query cache.'
+    }
+
     & (Join-Path $PSScriptRoot 'Manage-LlmWikiVerificationReceipts.ps1') Record `
         -RepositoryRoot $repositoryRoot `
         -Command $command `

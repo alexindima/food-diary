@@ -363,7 +363,22 @@ $frontendPolicy = & (Join-Path $PSScriptRoot 'Test-LlmWikiChangePolicy.ps1') -Ch
 $frontendImpact = & (Join-Path $PSScriptRoot 'Manage-LlmWikiCodeGraph.ps1') -Action task-brief-impact -ChangedPath $frontendPath -SkipRefresh -Format Json | ConvertFrom-Json
 if (-not $frontendImpact.ready) { throw 'Frontend impact fixture is not ready.' }
 $frontendPlanArguments = @{ Intent = 'Update dashboard behavior'; DiffInput = $frontendDiff; PolicyInput = $frontendPolicy; Format = 'Json'; NoBaseline = $true }
-$queriedFrontendPlan = & $tool @frontendPlanArguments | ConvertFrom-Json
+# Capture verbose diagnostics separately from the structured response. Supplying a
+# diff avoids the plan cache, so these assertions exercise the lookup decision.
+$frontendTrace = @(& $tool @frontendPlanArguments -Verbose 4>&1)
+$queriedFrontendPlan = $frontendTrace | Where-Object { $_ -is [string] } | ConvertFrom-Json
+if (-not ($frontendTrace -match 'phase=frontend-contract-impact ')) { throw 'Dashboard must use the frontend consumer graph.' }
+$backendOnly = @{} + $toolingArguments
+$backendOnly.Remove('FrontendContractsInput')
+$backendOnly.DiffInput = [pscustomobject]@{ scopes = @('Backend'); modules = @(); focusedTests = @(); recommendedChecks = @(); changedPaths = @($handlerPath) }
+$backendTrace = @(& $tool @backendOnly -ChangedPath $handlerPath -Format Json -Verbose 4>&1)
+if (($backendTrace -match 'phase=frontend-contract-impact ') -or -not ($backendTrace -match 'phase=scope-frontend-and-symbols ')) {
+    throw 'The backend handler must reach test discovery without querying the frontend contract index.'
+}
+$mixedScope = @{} + $backendOnly
+$mixedScope.DiffInput = [pscustomobject]@{ scopes = @('Backend', 'Frontend'); modules = @(); focusedTests = @(); recommendedChecks = @(); changedPaths = @($handlerPath, $frontendPath) }
+$mixedTrace = @(& $tool @mixedScope -ChangedPath $handlerPath,$frontendPath -Format Json -Verbose 4>&1)
+if (-not ($mixedTrace -match 'phase=frontend-contract-impact ')) { throw 'Mixed plans must keep the frontend consumer lookup.' }
 $reusedFrontendPlan = & $tool @frontendPlanArguments -FrontendContractsInput $frontendImpact.groups.frontendContract | ConvertFrom-Json
 $bugPlanArguments = @{} + $frontendPlanArguments
 $bugPlanArguments.Intent = 'Fix dashboard behavior regression'

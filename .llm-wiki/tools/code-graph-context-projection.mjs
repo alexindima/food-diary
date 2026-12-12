@@ -12,6 +12,19 @@ export function createContextSourceReader(database) {
   };
 }
 
+// FTS rowids are unique integers. Dense, equally sized FTS ranges therefore
+// name exactly the same documents. Prove the same for the feature mirror,
+// even if a legacy table has no primary key, without rescanning either FTS.
+export function hasDenseContextProjection(database, search) {
+  if (!search.count || search.first !== 1 || search.last !== search.count) return false;
+  const identity = database.prepare('SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM context_search_identity').get();
+  if (identity.count !== search.count || identity.first !== 1 || identity.last !== search.count) return false;
+  const features = database.prepare(`SELECT COUNT(*) count, COUNT(DISTINCT context_rowid) ids,
+    SUM(typeof(context_rowid) <> 'integer' OR context_rowid NOT BETWEEN 1 AND ?) invalid
+    FROM context_search_features`).get(search.count);
+  return features.count === search.count && features.ids === search.count && features.invalid === 0;
+}
+
 // Repair only missing mirrors of an unchanged, densely ordered projection.
 // The caller owns the transaction and provides the same complete feature
 // derivation as a full refresh. Any uncertain cache or structural damage falls
@@ -55,14 +68,11 @@ export function replaceContextSearchRecords(database, records, { fingerprint, en
   let previous;
   try { previous = cached ? JSON.parse(cached) : null; } catch { previous = null; }
   const current = database.prepare('SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM context_search').get();
-  const identity = database.prepare('SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM context_search_identity').get();
   const incremental = previous?.schemaVersion === 1 && typeof metadata === 'string' && previous.fingerprint === metadata
     && previous.environmentFingerprint === environmentFingerprint
     && Array.isArray(previous.records) && previous.records.length === current.count
     && previous.records.every(value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value))
-    && current.count > 0 && current.first === 1 && current.last === current.count
-    && identity.count === current.count && identity.first === 1 && identity.last === current.count
-    && inspectProjectionCompleteness(database).length === 0;
+    && hasDenseContextProjection(database, current);
   let writtenRecords = 0;
   let deletedRecords = 0;
   if (!incremental) {

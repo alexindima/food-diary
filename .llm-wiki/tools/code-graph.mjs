@@ -9,11 +9,11 @@ import { contextDocumentCount, searchContextBatch } from './code-graph-batch.mjs
 import { refreshStandaloneIndexes, queryStandaloneIndex, querySecurityEvidence } from './code-graph-index-query.mjs';
 import { englishMorphologicalVariants } from './code-graph-query-terms.mjs';
 import { findIdentityCandidates } from './code-graph-identity.mjs';
-import { createContextSourceReader, replaceContextSearchRecords, repairMissingContextMirrors } from './code-graph-context-projection.mjs';
+import { createContextSourceReader, replaceContextSearchRecords, repairMissingContextMirrors, hasDenseContextProjection } from './code-graph-context-projection.mjs';
 import { runGraphProcess } from './code-graph-process.mjs';
 import { ensureDotnetToolRuntime } from './code-graph-dotnet-runtime.mjs';
 import { buildStableSnapshot, collectGraphInputs, frontendResourceKind, frontendResourceTerms } from './code-graph-inputs.mjs';
-import { discoverProjectOwnership, createProjectOwnershipResolver, inspectProjectionOwnership, inspectProjectionCompleteness } from './code-graph-maintenance.mjs';
+import { discoverProjectOwnership, createProjectOwnershipResolver, inspectProjectionOwnership } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
 import { createFrontendTraceSourceReader } from './code-graph-frontend-trace.mjs';
 import { applicationRoleIdentity, completeFileIdentityMatches, compoundModuleMention, contextPathOwnership, exactFileIdentity, directIdentifierTermMatchesMinimum, hyphenatedIdentifierTerms, implicitImplementationIntent, isModuleEntryPointQuery, rankingModuleIdentity, rankingPathIdentities, testIdentityWeights } from './code-graph-path-layout.mjs';
@@ -213,7 +213,7 @@ function changeSetSnapshot() {
   const head = execFileSync('git', ['-C', repositoryRoot, 'rev-parse', 'HEAD'], { encoding: 'utf8', timeout: 30000 }).trim();
   const status = execFileSync(
     'git',
-    ['-c', 'core.fsmonitor=false', '-C', repositoryRoot, 'status', '--porcelain=v1', '-z', '--untracked-files=all'],
+    ['-c', 'core.fsmonitor=false', '--no-optional-locks', '-C', repositoryRoot, 'status', '--porcelain=v1', '-z', '--untracked-files=all'],
     { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 30000 });
   const records = status.split('\0').filter(Boolean);
   const changedPaths = new Set();
@@ -1055,18 +1055,15 @@ function refreshContextSearch(database) {
   ];
   const fingerprint = sha256(JSON.stringify({ environmentFingerprint, records: records.map(record => record.fingerprint) }));
   const metadata = database.prepare("SELECT value FROM metadata WHERE key='context_search_fingerprint'").get()?.value;
-  const existing = database.prepare('SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM context_search').get();
-  const existingCount = existing.count;
-  const identity = database.prepare('SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM context_search_identity').get();
-  if (metadata === fingerprint && existingCount > 0 && existing.first === 1 && existing.last === existingCount
-      && identity.count === existingCount && identity.first === 1 && identity.last === existingCount
-      && inspectProjectionCompleteness(database).length === 0) {
-    return { refreshed: false, documents: existingCount, fingerprint };
+  if (metadata === fingerprint) {
+    const existing = database.prepare('SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM context_search').get();
+    if (hasDenseContextProjection(database, existing)) {
+      return { refreshed: false, documents: existing.count, fingerprint };
+    }
+    const repair = repairMissingContextMirrors(database, records, { fingerprint, environmentFingerprint },
+      (path, recordType) => contextSearchFeatures(path, recordType, resolveOwner));
+    if (repair) return { refreshed: true, documents: existing.count, fingerprint, ...repair };
   }
-
-  const repair = repairMissingContextMirrors(database, records, { fingerprint, environmentFingerprint },
-    (path, recordType) => contextSearchFeatures(path, recordType, resolveOwner));
-  if (repair) return { refreshed: true, documents: existingCount, fingerprint, ...repair };
 
   const sourceReader = createContextSourceReader(database);
 

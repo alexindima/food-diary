@@ -41,6 +41,11 @@ sources:
 
 # Query Repository Context
 
+Before a private checkout is refreshed or used, the guard verifies that Git
+resolves the expected working tree and its own `.git` directory. If Git for
+Windows discovers a parent repository in a deeply nested checkout, use a
+shorter project path and retry. The guard refuses to refresh the parent.
+
 An explicit `-BackendOnlyRefresh` read-only route retains that mode during nested
 generic context lookup, including backend design/topology preparation. Explicit
 frontend lookup still requires TypeScript. The scoped mode is restored after the
@@ -134,6 +139,18 @@ still checks the current policy, projection metadata and worktree fingerprint.
 The service reads contract links separately and verifies the final snapshot.
 The scoped planner cache includes policy and graph inputs. A response that
 reports a satisfied check goes back through the planner for receipt validation.
+
+For a scoped test plan, the resolved paths determine whether Angular consumer
+lookup is needed. A mixed change keeps that lookup. During a single JSON plan
+request, receipt validation can also provide the fresh file hashes for the
+query cache. Generated indexes and review metadata affect the query cache
+while remaining outside the verification receipt fingerprint.
+
+For a Russian symptom query, start with the observable action and its subject.
+For example, try `Что мешает отправить чужую фотографию на распознавание еды?`
+and check the image access contract in the recognition handler. A mention of
+both the dashboard and cycle calendar adds statistics candidates only when the
+question also refers to nutrition or calories.
 
 The lexical candidate budget is filled to distinct source paths while retaining
 all rows and ordering from the original lexical window. Additional paths contribute

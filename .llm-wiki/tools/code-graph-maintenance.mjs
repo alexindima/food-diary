@@ -107,9 +107,14 @@ export function createProjectOwnershipResolver(projects) {
 
 export function inspectProjectionOwnership(database, projects, repair = false) {
   const resolveOwner = createProjectOwnershipResolver(projects);
-  const rows = database.prepare(`SELECT search.rowid id, search.path, features.module, features.layer
+  const rows = database.prepare(`SELECT search.rowid id, search.path, features.context_rowid featureId, features.module, features.layer
     FROM context_search search LEFT JOIN context_search_features features ON features.context_rowid = search.rowid`).all();
-  const findings = inspectProjectionCompleteness(database);
+  // Reuse the ownership scan. Exactly one joined feature per dense search id
+  // and no extra feature rows prove that there are no gaps, duplicates or orphans.
+  // Unordered or damaged data still receives the full diagnostic scan.
+  const complete = rows.every((row, index) => row.id === index + 1 && row.featureId === row.id)
+    && database.prepare('SELECT COUNT(*) count FROM context_search_features').get().count === rows.length;
+  const findings = complete ? [] : inspectProjectionCompleteness(database);
   for (const project of projects.filter(project => project.layer === 'unknown')) {
     findings.push({ kind: 'unknown-project-role', path: project.project, role: project.role,
       repairable: false, action: 'Define the architectural role from the owning project guide; add its classification and regression before rebuilding.' });

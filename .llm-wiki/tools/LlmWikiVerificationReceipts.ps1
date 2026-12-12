@@ -53,16 +53,35 @@ function Get-LlmWikiDotNetTestSelection([string]$Command) {
     }
 }
 
-function Get-LlmWikiVerificationFingerprint([string]$RepositoryRoot) {
-    $head = (Invoke-LlmWikiGitCommand -RepositoryRoot $RepositoryRoot -Arguments @('rev-parse', 'HEAD') -FailureMessage 'Unable to resolve HEAD for verification receipts.').Lines[0]
-    $paths = @(
-        Invoke-LlmWikiGitPathList -RepositoryRoot $RepositoryRoot -Arguments @('diff', '--no-renames', '--name-only', '--diff-filter=ACMRD', 'HEAD', '--') -FailureMessage 'Unable to enumerate changed paths for verification receipts.'
-        Invoke-LlmWikiGitPathList -RepositoryRoot $RepositoryRoot -Arguments @('ls-files', '--others', '--exclude-standard') -FailureMessage 'Unable to enumerate untracked paths for verification receipts.'
-    ) | Where-Object {
+function Get-LlmWikiVerificationFingerprint([string]$RepositoryRoot, [ref]$QueryWorkspaceOut) {
+    # The receipt check always owns the probe. Callers can only receive its full
+    # cache snapshot, never supply a previous fingerprint to validate evidence.
+    $contentHashes = $null
+    if ($null -ne $QueryWorkspaceOut) {
+        . (Join-Path $PSScriptRoot 'LlmWikiChangeSetSnapshot.ps1')
+        $snapshot = Get-LlmWikiChangeSetSnapshot -RepositoryRoot $RepositoryRoot -ContentHashesOut ([ref]$contentHashes)
+        $head = $snapshot.head
+        $inventory = $snapshot.changedPaths
+        $QueryWorkspaceOut.Value = [pscustomobject]@{
+            repositoryRoot = [IO.Path]::GetFullPath($RepositoryRoot)
+            head = $head
+            fingerprint = $snapshot.fingerprint
+            changedPathCount = @($snapshot.changedPaths).Count
+            fresh = $true
+        }
+    } else {
+        $head = (Invoke-LlmWikiGitCommand -RepositoryRoot $RepositoryRoot -Arguments @('rev-parse', 'HEAD') -FailureMessage 'Unable to resolve HEAD for verification receipts.').Lines[0]
+        $inventory = @(
+            Invoke-LlmWikiGitPathList -RepositoryRoot $RepositoryRoot -Arguments @('diff', '--no-renames', '--name-only', '--diff-filter=ACMRD', 'HEAD', '--') -FailureMessage 'Unable to enumerate changed paths for verification receipts.'
+            Invoke-LlmWikiGitPathList -RepositoryRoot $RepositoryRoot -Arguments @('ls-files', '--others', '--exclude-standard') -FailureMessage 'Unable to enumerate untracked paths for verification receipts.'
+        )
+    }
+    $paths = $inventory | Where-Object {
         $_ -and $_ -notmatch '^(?:\.artifacts/|\.llm-wiki/reviews/|\.llm-wiki/generated/)'
     } | ForEach-Object { $_.Replace('\', '/') } | Sort-Object -Unique
     $entries = @($paths | ForEach-Object {
-        "$($_):$(Get-LlmWikiFileSha256 (Join-Path $RepositoryRoot $_))"
+        $digest = if ($null -ne $contentHashes) { $contentHashes[$_] } else { Get-LlmWikiFileSha256 (Join-Path $RepositoryRoot $_) }
+        "$($_):$digest"
     })
     [pscustomobject]@{
         head = $head
@@ -113,12 +132,17 @@ function Test-LlmWikiVerificationExecutionProof([object]$Receipt, [string]$Repos
     } catch { return $false }
 }
 
-function Get-LlmWikiVerificationReceipts([string]$RepositoryRoot) {
+function Get-LlmWikiVerificationReceipts([string]$RepositoryRoot, [ref]$QueryWorkspaceOut) {
+    if ($null -ne $QueryWorkspaceOut) { $QueryWorkspaceOut.Value = $null }
     $root = Get-LlmWikiVerificationReceiptRoot $RepositoryRoot
     if (-not (Test-Path -LiteralPath $root -PathType Container)) { return @() }
     $receiptFiles = @(Get-ChildItem -LiteralPath $root -Filter '*.json' -File -ErrorAction SilentlyContinue)
     if ($receiptFiles.Count -eq 0) { return @() }
-    $state = Get-LlmWikiVerificationFingerprint $RepositoryRoot
+    $state = if ($null -ne $QueryWorkspaceOut) {
+        Get-LlmWikiVerificationFingerprint $RepositoryRoot -QueryWorkspaceOut $QueryWorkspaceOut
+    } else {
+        Get-LlmWikiVerificationFingerprint $RepositoryRoot
+    }
     return @($receiptFiles | ForEach-Object {
         try {
             $receipt = Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json

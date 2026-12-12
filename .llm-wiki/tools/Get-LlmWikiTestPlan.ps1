@@ -49,7 +49,12 @@ $useWorktreeEvidence = Test-LlmWikiWorkspaceHeadRef -HeadRef $HeadRef
 $historicalHead = if (-not $useWorktreeEvidence) {
     Resolve-LlmWikiCommitRef -RepositoryRoot $repositoryRoot -Ref $HeadRef
 }
-$verificationReceipts = @(if ($useWorktreeEvidence) { Get-LlmWikiVerificationReceipts $repositoryRoot })
+$cacheEligible = $Format -eq 'Json' -and $null -eq $DiffInput -and $null -eq $PolicyInput -and $null -eq $FrontendContractsInput
+$queryWorkspace = $null
+$verificationReceipts = @(if ($useWorktreeEvidence) {
+    if ($cacheEligible) { Get-LlmWikiVerificationReceipts $repositoryRoot -QueryWorkspaceOut ([ref]$queryWorkspace) }
+    else { Get-LlmWikiVerificationReceipts $repositoryRoot }
+})
 $worktreeExecutedChecks = @(if ($useWorktreeEvidence) { $ExecutedCheck })
 Write-TestPlanTiming 'initialization-and-receipts'
 $validReceiptFingerprint = Get-LlmWikiSha256 (@(
@@ -58,9 +63,8 @@ $validReceiptFingerprint = Get-LlmWikiSha256 (@(
         ForEach-Object { "$($_.normalizedCommand):$($_.recordedAtUtc)" }
 ) -join '|')
 $queryCacheEntry = $null
-$cacheEligible = $Format -eq 'Json' -and $null -eq $DiffInput -and $null -eq $PolicyInput -and $null -eq $FrontendContractsInput
 if ($cacheEligible) {
-    $queryCacheEntry = Get-LlmWikiQueryCacheEntry -RepositoryRoot $repositoryRoot -Namespace 'test-plan' -Arguments @{
+    $queryCacheEntry = Get-LlmWikiQueryCacheEntry -RepositoryRoot $repositoryRoot -Namespace 'test-plan' -VerifiedWorkspace $queryWorkspace -Arguments @{
         BaseRef = $BaseRef; HeadRef = $(if ($historicalHead) { $historicalHead } else { $HeadRef }); ChangedPath = @($ChangedPath)
         ProposedPath = @($ProposedPath); Intent = $Intent; Compact = [bool]$Compact; Limit = $Limit
         VerificationReceipts = $validReceiptFingerprint; ExecutedCheck = $worktreeExecutedChecks; NoBaseline = [bool]$NoBaseline
@@ -166,6 +170,7 @@ $diffArguments.CompiledIndexSource = $CompiledIndexSource
 $diff = if ($null -ne $DiffInput) { $DiffInput } else {
     & (Join-Path $toolsRoot 'Get-LlmWikiDiffContext.ps1') @diffArguments | ConvertFrom-Json
 }
+Write-TestPlanTiming 'cache-and-diff'
 $policy = if ($null -ne $PolicyInput) { $PolicyInput } else {
     & (Join-Path $toolsRoot 'Test-LlmWikiChangePolicy.ps1') @common | ConvertFrom-Json
 }
@@ -367,11 +372,16 @@ foreach ($changedPath in @($effectivePaths | Where-Object {
     }
 }
 
+Write-TestPlanTiming 'policy-and-selectors'
 $frontendContractPath = Join-Path $wikiRoot 'generated/frontend-contract-index.json'
-if (Test-Path -LiteralPath $frontendContractPath) {
+# Component declarations and external templates are the only inputs to this lookup.
+# Filter on the resolved diff so a mixed plan still finds frontend consumers.
+$needsFrontendContracts = $null -ne $FrontendContractsInput -or @(@($diff.changedPaths) -match '^FoodDiary\.Web\.Client/|\.(?:ts|html)$').Count -gt 0
+if ($needsFrontendContracts -and (Test-Path -LiteralPath $frontendContractPath)) {
     $frontendContracts = if ($null -ne $FrontendContractsInput) { $FrontendContractsInput } else {
         . (Join-Path $PSScriptRoot 'Ensure-LlmWikiSqliteProjection.ps1')
         $frontendImpact = Invoke-LlmWikiSqliteQuery -Arguments @{ Action = 'task-brief-impact'; ChangedPath = @($diff.changedPaths) }
+        Write-TestPlanTiming 'frontend-contract-impact'
         $frontendImpact.groups.frontendContract
     }
     $changedComponents = @(
