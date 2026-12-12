@@ -43,19 +43,24 @@ public sealed class WeeklyGoalRepository(WeeklyGoalsDbContext context, Func<DbTr
     public async Task<IReadOnlyList<WeeklyGoal>> GetReminderCandidatesAsync(
         DateTime earliestWeekStartUtc,
         DateTime latestWeekStartUtc,
-        int offset,
+        WeeklyGoalReminderCursor? after,
         int limit,
         CancellationToken cancellationToken = default) {
         await SynchronizeTransactionAsync(cancellationToken);
-        return await context.WeeklyGoals
+        IQueryable<WeeklyGoal> candidates = context.WeeklyGoals
             .AsNoTracking()
             .Where(goal =>
                 goal.ReminderEnabled &&
                 goal.WeekStartUtc >= earliestWeekStartUtc &&
-                goal.WeekStartUtc <= latestWeekStartUtc)
+                goal.WeekStartUtc <= latestWeekStartUtc);
+        if (after is not null) {
+            candidates = candidates.Where(goal => EF.Functions.GreaterThan(
+                ValueTuple.Create(goal.WeekStartUtc, goal.Id), ValueTuple.Create(after.WeekStartUtc, after.Id)));
+        }
+
+        return await candidates
             .OrderBy(goal => goal.WeekStartUtc)
             .ThenBy(goal => goal.Id)
-            .Skip(offset)
             .Take(limit)
             .ToListAsync(cancellationToken);
     }

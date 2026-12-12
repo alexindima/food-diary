@@ -83,6 +83,50 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         Assert.Null(await service.GetBillingProfileIncludingDeletedAsync(UserId.New(), CancellationToken.None));
     }
 
+    [RequiresDockerTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PremiumExpiry_SessionBillingAndAiRespectOnlyTheRemainingSourcesAsync(bool overlappingGrants) {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create("timed-premium@example.com", "hash");
+        Role premium = await context.Roles.FirstOrDefaultAsync(role => role.Name == RoleNames.Premium)
+            ?? Role.Create(RoleNames.Premium);
+        var start = new DateTime(2026, 7, 1, 12, 0, 0, DateTimeKind.Utc);
+        DateTime paidEnd = start.AddDays(1);
+        DateTime manualEnd = start.AddDays(2);
+        DateTime trialEnd = start.AddDays(3);
+        user.ReplaceRoles([premium]);
+        user.SetPremiumAccessEnd(paidEnd);
+        if (overlappingGrants) {
+            user.SetManualPremiumGrant(manualEnd, "Independent grant");
+            user.StartPremiumTrial(start, trialEnd - start);
+        }
+        context.Users.Add(user);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var sessions = new UserSessionPrincipalReader(context.Users);
+        foreach (DateTime instant in new[] { start, paidEnd, manualEnd, trialEnd }) {
+            var profiles = new UserProfileProjectionService(context.Users, timeProvider: new ProfileClock(instant));
+            UserBillingProfileModel? billing = await profiles.GetBillingProfileIncludingDeletedAsync(user.Id);
+            UserSessionPrincipalModel session = Success(await sessions.GetCurrentAsync(user.Id, instant));
+            UserAiProfileModel ai = Success(await profiles.GetAiProfileAsync(user.Id));
+            Assert.NotNull(billing);
+            Assert.Equal(instant < paidEnd, billing.HasPaidPremium);
+            Assert.Equal(instant < paidEnd || (overlappingGrants && instant < manualEnd), ai.HasAssignedPremium);
+            bool hasTrial = ai.PremiumTrialStartedAtUtc <= instant && ai.PremiumTrialEndsAtUtc > instant;
+            Assert.Equal(overlappingGrants && instant < trialEnd, hasTrial);
+            Assert.Equal(ai.HasAssignedPremium || hasTrial, session.Roles.Contains(RoleNames.Premium, StringComparer.Ordinal));
+            DateTime latest = overlappingGrants ? trialEnd : paidEnd;
+            Assert.Equal(instant < latest ? latest : null, session.AccessTokenCapUtc);
+        }
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class ProfileClock(DateTime instant) : TimeProvider {
+        public override DateTimeOffset GetUtcNow() => new(instant);
+    }
+
     [RequiresDockerFact]
     public async Task ConsumerProfiles_ProjectOnlyRequiredValues() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();

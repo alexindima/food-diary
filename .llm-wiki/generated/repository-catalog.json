@@ -920,6 +920,8 @@
           "Modules/Cycles/Presentation/FoodDiary.Modules.Cycles.Presentation.csproj",
           "Modules/Dashboard/Presentation/FoodDiary.Modules.Dashboard.Presentation.csproj",
           "Modules/Dietologist/Application.Abstractions/FoodDiary.Modules.Dietologist.Application.Abstractions.csproj",
+          "Modules/Dietologist/Contracts/FoodDiary.Modules.Dietologist.Contracts.csproj",
+          "Modules/Dietologist/Domain/FoodDiary.Modules.Dietologist.Domain.csproj",
           "Modules/Dietologist/Presentation/FoodDiary.Modules.Dietologist.Presentation.csproj",
           "Modules/Exercises/Presentation/FoodDiary.Modules.Exercises.Presentation.csproj",
           "Modules/Export/Presentation/FoodDiary.Modules.Export.Presentation.csproj",
@@ -17199,7 +17201,7 @@
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/meals/{id:guid}",
-            "line": 73
+            "line": 74
           }
         ]
       },

@@ -21,7 +21,7 @@ public sealed class ClientTaskReminderTransactionTests {
     public async Task Send_CommitsNotificationAndReminderMarkThroughRuntimePipeline() {
         DateTime now = DateTime.UtcNow;
         var task = ClientTask.Create(UserId.New(), UserId.New(), "Reminder", details: null, dueAtUtc: now.AddHours(1));
-        IClientTaskWriteRepository tasks = Substitute.For<IClientTaskWriteRepository>();
+        IClientTaskReminderRepository tasks = Substitute.For<IClientTaskReminderRepository>();
         tasks.GetDueForReminderAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), limit: 100, Arg.Any<CancellationToken>())
             .Returns([task]);
         INotificationWriter notifications = Substitute.For<INotificationWriter>();
@@ -39,6 +39,7 @@ public sealed class ClientTaskReminderTransactionTests {
         services.AddLogging();
         services.AddApplicationRuntime();
         services.AddDietologistApplication();
+        AddAtomicExecutor(services);
         services.AddScoped(_ => tasks);
         services.AddScoped(_ => notifications);
         services.AddScoped(_ => unitOfWork);
@@ -65,9 +66,10 @@ public sealed class ClientTaskReminderTransactionTests {
         services.AddLogging();
         services.AddApplicationRuntime();
         services.AddDietologistApplication();
+        AddAtomicExecutor(services);
         services.AddSingleton<TimeProvider>(clock);
         services.AddScoped(_ => {
-            IClientTaskWriteRepository tasks = Substitute.For<IClientTaskWriteRepository>();
+            IClientTaskReminderRepository tasks = Substitute.For<IClientTaskReminderRepository>();
             tasks.GetDueForReminderAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
                 .Returns(call => {
                     DateTime cutoff = call.ArgAt<DateTime>(0);
@@ -105,6 +107,23 @@ public sealed class ClientTaskReminderTransactionTests {
         Assert.Equal([100, 100, 1], commits);
         Assert.Equal(3, writers.Count);
         Assert.All(pending, task => Assert.Equal(started, task.DueReminderSentAtUtc));
+    }
+
+    private static void AddAtomicExecutor(IServiceCollection services) {
+        services.AddScoped(provider => {
+            IAtomicCommandExecutor executor = Substitute.For<IAtomicCommandExecutor>();
+            executor.ExecuteAsync(Arg.Any<Func<CancellationToken, Task<int>>>(), Arg.Any<CancellationToken>())
+                .Returns(async call => {
+                    CancellationToken token = call.Arg<CancellationToken>();
+                    int count = await call.Arg<Func<CancellationToken, Task<int>>>()(token);
+                    IUnitOfWork unit = provider.GetRequiredService<IUnitOfWork>();
+                    if (unit.HasPendingChanges) {
+                        await unit.SaveChangesAsync(token);
+                    }
+                    return count;
+                });
+            return executor;
+        });
     }
 
     [ExcludeFromCodeCoverage]

@@ -662,7 +662,7 @@
         "tracked:ClientTask",
         "write:ClientTask"
       ],
-      "reason": "Dietologist-owned adapter persists/projects its declared owner entities or outbox records. Existing caller/shared engine retains SaveChanges and commit unless separately listed."
+      "reason": "Stages owner tasks. The reminder selector locks open, unsent rows in deadline and id order until the atomic command commits notifications and marks."
     },
     "Modules/Dietologist/Infrastructure/Persistence/Recommendations/RecommendationBulkDispatchRepository.cs": {
       "module": "Dietologist",
@@ -999,8 +999,8 @@
         "tracked:ImageAsset",
         "write:ImageAsset"
       ],
-      "reason": "Owner-context purge binds the live coordinated transaction, projects the storage state of the target user's assets and stages deletion through the Images outbox. Private assets enqueue their raw and confirmed staging keys and any public copy created by an earlier promotion attempt. Users owns saving and completion. Images runs after Ai to preserve restrictive image foreign keys. Diary transfer reassigns source-owned confirmed rows to the authorized target within the shared transaction.",
-      "technicalSourceSha256": "926d46c7dbbb41b4dc25fc359f2b2179e840eb0159f2fad148bf5389d3280c1b"
+      "reason": "Diary transfer locks pending source uploads before moving confirmed rows. Pending row deletions and storage cleanup messages are staged together. Account purge queues raw, private and published copies as appropriate. Users owns the shared transaction and save after the Ai participant.",
+      "technicalSourceSha256": "94214d8839db551f6c4f9306213ec83edde2ad02510b92779f176dfd4dd01618"
     },
     "Modules/Lessons/Infrastructure/Persistence/NutritionLessonRepository.cs": {
       "module": "Lessons",
@@ -1513,7 +1513,7 @@
         "write:WeeklyGoal"
       ],
       "reason": "Reads and stages only WeeklyGoal records through the owner context; joins the current shared transaction before reads without committing.",
-      "technicalSourceSha256": "b0f3d69b85c3a8e7c7a3276190d804cc4b9b050008d78043465cc87d101c43bf"
+      "technicalSourceSha256": "79d184d1046f54d1a4717e4a529df791d57465dcceadfd2c820e4d079b43ccbc"
     },
     "Modules/Admin/Infrastructure/Integrations/MailInbox/BugAcknowledgementReceipts.cs": {
       "module": "Admin",
@@ -1799,7 +1799,7 @@
         "tracked:RecommendationTemplate"
       ],
       "reason": "Creates the owner runtime context and supplies only Dietologist sets to repositories.",
-      "technicalSourceSha256": "51a789960a1f68e5d464faea81defb78e7a7ff6f5c153015c334c89671fc695c"
+      "technicalSourceSha256": "3d7ec063a423d7e5451c4ada251001e6b7df95f39ffc6cdf096b0ba65251dc9c"
     },
     "FoodDiary.ReadModel.Composition/Meals/MealSourceSnapshotQuery.cs": {
       "module": "ReadModelComposition",

@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Images.Domain.Entities.Assets;
 using FoodDiary.Modules.Images.Domain.ValueObjects;
 using FoodDiary.Persistence.Abstractions;
 using FoodDiary.Modules.Images.Application.Abstractions.Common;
@@ -14,7 +15,22 @@ internal sealed class ImagesUserDataPurgeParticipant(
     public int Order => 135;
 
     public async Task TransferAsync(UserId sourceId, UserId targetId, CancellationToken cancellationToken) {
-        await context.Database.UseTransactionAsync(coordinator.CurrentTransaction, cancellationToken);
+        await context.Database.UseTransactionAsync(
+            coordinator.CurrentTransaction ?? throw new InvalidOperationException("Image transfer requires a caller transaction."),
+            cancellationToken);
+        // A confirmation holds the asset row through its storage write and commit. Wait for it
+        // before taking the confirmed set, or retire the pending upload before it can publish.
+        List<ImageAsset> pending = await context.ImageAssets.FromSql($"""
+            SELECT * FROM "ImageAssets"
+            WHERE "UserId" = {sourceId.Value} AND NOT "IsConfirmed"
+            ORDER BY "Id" FOR UPDATE
+            """).ToListAsync(cancellationToken);
+        foreach (ImageAsset asset in pending) {
+            await imageObjectDeletionOutbox.EnqueueAssetObjectsAsync(
+                ObjectStorageKey.FromStoredValue(asset.ObjectKey), asset.IsConfirmed, asset.IsPrivate, cancellationToken);
+        }
+        context.ImageAssets.RemoveRange(pending);
+
         await context.ImageAssets.Where(item => item.UserId == sourceId && item.IsConfirmed)
             .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.UserId, targetId), cancellationToken);
     }

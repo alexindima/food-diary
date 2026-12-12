@@ -9,6 +9,7 @@ using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FoodDiary.Web.Api.IntegrationTests;
@@ -69,6 +70,68 @@ public sealed class DiaryTransferOwnershipTests(TestAuthApiWebApplicationFactory
             ? await db.WeightEntries.Where(entry => entry.UserId == diary.Source.Id).Select(entry => entry.Date).SingleAsync()
             : await db.WaistEntries.Where(entry => entry.UserId == diary.Source.Id).Select(entry => entry.Date).SingleAsync();
         Assert.Equal(corrected, saved);
+    }
+
+    [RequiresDockerTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task DiaryTransfer_ReclaimsPendingUploadButKeepsCompletedPhotoAsync(bool keepPrivate) {
+        await using AsyncServiceScope observer = factory.Services.CreateAsyncScope();
+        FoodDiaryDbContext db = observer.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        DiaryTransferRace diary = await DiaryTransferRace.SeedAsync(db);
+        string key = $"images/{Guid.NewGuid():N}.webp";
+        string completedKey = $"images/{Guid.NewGuid():N}.webp";
+        var pending = ImageAsset.Create(diary.Source.Id, key, $"https://example.test/{key}", keepPrivate);
+        var completed = ImageAsset.Create(diary.Source.Id, completedKey, $"https://example.test/{completedKey}");
+        db.ImageAssets.AddRange(pending, completed);
+        await db.SaveChangesAsync();
+        using HttpClient source = Client(factory, diary.Source);
+
+        using HttpResponseMessage confirmed = await source.PostAsync($"/api/v1/images/{completed.Id.Value}/confirm", content: null);
+        Assert.Equal(HttpStatusCode.OK, confirmed.StatusCode);
+        await diary.TransferAsync(factory.Services, CancellationToken.None);
+
+        Assert.True(await db.ImageAssets.AnyAsync(row =>
+            row.Id == completed.Id && row.UserId == diary.Target.Id && row.IsConfirmed));
+        Assert.False(await db.ImageObjectDeletionOutbox.AnyAsync(row => row.ObjectKey == completedKey && row.IsConfirmed));
+        Assert.False(await db.ImageAssets.AnyAsync(row => row.Id == pending.Id));
+        Assert.True(await db.ImageObjectDeletionOutbox.AnyAsync(row => row.ObjectKey == key && !row.IsConfirmed));
+        Assert.True(await db.ImageObjectDeletionOutbox.AnyAsync(row => row.ObjectKey == key && row.IsConfirmed));
+        Assert.Equal(keepPrivate, await db.ImageObjectDeletionOutbox.AnyAsync(row =>
+            row.ObjectKey == $"private-confirmed/{key}" && !row.IsConfirmed));
+
+        using HttpResponseMessage late = await source.PostAsync($"/api/v1/images/{pending.Id.Value}/confirm", content: null);
+        Assert.Equal(HttpStatusCode.NotFound, late.StatusCode);
+    }
+
+    [RequiresDockerFact]
+    public async Task DiaryTransfer_WaitsForConfirmationAndMovesTheNewlyConfirmedPhotoAsync() {
+        await using AsyncServiceScope observer = factory.Services.CreateAsyncScope();
+        await using FoodDiaryDbContext db = TransactionWait.CreateWriter(observer.ServiceProvider.GetRequiredService<FoodDiaryDbContext>());
+        DiaryTransferRace diary = await DiaryTransferRace.SeedAsync(db);
+        string key = $"images/{Guid.NewGuid():N}.webp";
+        var pending = ImageAsset.Create(diary.Source.Id, key, $"https://example.test/{key}");
+        db.ImageAssets.Add(pending);
+        await db.SaveChangesAsync();
+
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        CancellationToken token = timeout.Token;
+        await using IDbContextTransaction confirmation = await db.Database.BeginTransactionAsync(token);
+        pending.Confirm();
+        await db.SaveChangesAsync(token);
+        Task transfer = diary.TransferAsync(factory.Services, token);
+        bool blocked;
+        try {
+            blocked = await TransactionWait.ObserveAsync(db, transfer, token);
+        } finally {
+            await confirmation.CommitAsync(token);
+        }
+        await transfer;
+
+        Assert.True(blocked);
+        Assert.True(await db.ImageAssets.AnyAsync(row =>
+            row.Id == pending.Id && row.UserId == diary.Target.Id && row.IsConfirmed, token));
+        Assert.False(await db.ImageObjectDeletionOutbox.AnyAsync(row => row.ObjectKey == key, token));
     }
 
     [RequiresDockerFact]

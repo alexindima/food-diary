@@ -10,8 +10,11 @@ internal sealed class UserPremiumActivationService(
     IUserSubscriptionActivation subscriptions,
     IUserRoleCatalogService roles) : IUserPremiumActivationService {
     public async Task<bool> ApplyAsync(User user, IReadOnlyList<Role>? requestedRoles, CancellationToken cancellationToken) {
+        // A paid subscription takes over if the editor removes a separately assigned role.
+        bool retainsPremium = user.HasRole(RoleNames.Premium) &&
+            requestedRoles?.Any(role => string.Equals(role.Name, RoleNames.Premium, StringComparison.Ordinal)) != false;
         UserSubscriptionAccess? access = await subscriptions.ReconcileAsync(
-            user.Id, user.HasRole(RoleNames.Premium), user.PremiumAccessEndsAtUtc, cancellationToken);
+            user.Id, retainsPremium, user.PremiumAccessEndsAtUtc, cancellationToken);
         if (access is null) {
             return false;
         }

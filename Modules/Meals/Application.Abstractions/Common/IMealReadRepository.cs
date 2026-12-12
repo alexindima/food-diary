@@ -6,6 +6,9 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Meals.Application.Abstractions.Common;
 
 public interface IMealReadRepository {
+    /// <summary>Reads the complete source for a repeat, rejecting changes during the split read.</summary>
+    Task<Meal?> GetRepeatSourceAsync(MealId id, UserId userId, CancellationToken cancellationToken = default);
+
     Task<Meal?> GetByIdAsync(
         MealId id,
         UserId userId,

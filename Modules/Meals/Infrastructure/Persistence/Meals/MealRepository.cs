@@ -96,6 +96,27 @@ public sealed class MealRepository(DbSet<Meal> records, IMealProductNutritionQue
         }
     }
 
+    public async Task<Meal?> GetRepeatSourceAsync(MealId id, UserId userId, CancellationToken cancellationToken = default) {
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+
+        IQueryable<Meal> owned = records.AsNoTracking().Where(meal => meal.Id == id && meal.UserId == userId);
+        var source = await IncludeMealGraph(owned)
+            .Select(meal => new { Meal = meal, Version = EF.Property<uint>(meal, "xmin") })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (source is null) {
+            return null;
+        }
+
+        // Only the copy is saved, so EF would never check the source's xmin after loading its children.
+        if (!await owned.AnyAsync(meal => EF.Property<uint>(meal, "xmin") == source.Version, cancellationToken)) {
+            throw new DbUpdateConcurrencyException("The source meal changed while it was being copied.");
+        }
+
+        return source.Meal;
+    }
+
     public async Task<Meal?> GetByIdAsync(
         MealId id,
         UserId userId,

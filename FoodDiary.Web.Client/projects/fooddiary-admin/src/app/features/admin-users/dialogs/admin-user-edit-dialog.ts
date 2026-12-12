@@ -65,14 +65,24 @@ export class AdminUserEditDialogComponent {
         }
 
         const value = this.formModel();
-        const payload: AdminUserUpdate = {
-            isActive: value.isActive,
-            isEmailConfirmed: value.isEmailConfirmed,
-            roles: value.roles,
-        };
+        const payload: AdminUserUpdate = {};
+        if (value.isActive !== this.user.isActive) {
+            payload.isActive = value.isActive;
+        }
+        if (value.isEmailConfirmed !== this.user.isEmailConfirmed) {
+            payload.isEmailConfirmed = value.isEmailConfirmed;
+        }
+        if (value.roles.length !== this.user.roles.length || value.roles.some(role => !this.user.roles.includes(role))) {
+            payload.roles = value.roles;
+        }
         const currentLanguage = this.normalizeLanguage(this.user.language) ?? 'en';
         if (value.language !== currentLanguage) {
             payload.language = value.language;
+        }
+
+        if (Object.keys(payload).length === 0) {
+            this.dialogRef.close(false);
+            return;
         }
 
         this.isSaving.set(true);

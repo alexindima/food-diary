@@ -10,10 +10,4 @@ public interface IClientTaskWriteRepository {
         ClientTaskId id,
         bool asTracking = false,
         CancellationToken cancellationToken = default);
-
-    Task<IReadOnlyList<ClientTask>> GetDueForReminderAsync(
-        DateTime utcNow,
-        DateTime dueBeforeUtc,
-        int limit,
-        CancellationToken cancellationToken = default);
 }

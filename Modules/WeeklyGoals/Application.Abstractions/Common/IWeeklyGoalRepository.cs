@@ -21,7 +21,7 @@ public interface IWeeklyGoalRepository {
     Task<IReadOnlyList<WeeklyGoal>> GetReminderCandidatesAsync(
         DateTime earliestWeekStartUtc,
         DateTime latestWeekStartUtc,
-        int offset,
+        WeeklyGoalReminderCursor? after,
         int limit,
         CancellationToken cancellationToken = default);
 }

@@ -2,6 +2,9 @@ using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Testing;
 using FoodDiary.Modules.Users.Application.Queries.CheckUserAccess;
 using FoodDiary.Modules.Users.Application.Commands.RemoveUserPremiumRole;
+using FoodDiary.Modules.Users.Application.Commands.UpdateUserByAdministrator;
+using FoodDiary.Modules.Users.Application.Services;
+using FoodDiary.Modules.Users.Contracts.Commands.UpdateUserByAdministrator;
 using FoodDiary.Modules.Users.Application.Commands.EnsureUserPremiumRole;
 using FoodDiary.Modules.Users.Application.Commands.StartUserPremiumTrial;
 using FoodDiary.Modules.Users.Application.Queries.GetUserBillingProfileIncludingDeleted;
@@ -181,6 +184,48 @@ public sealed class UserBillingServiceTests {
         Assert.Multiple(
             () => Assert.Null(accessible),
             () => Assert.Equal("Authentication.InvalidToken", missing?.Code));
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task AdminRoleEdit_DoesNotRemoveOrConvertAPaidRoleAsync(bool submittedPremium, bool hasManualGrant) {
+        User user = CreateUser();
+        DateTime paidEnd = Now.AddDays(10);
+        DateTime? manualEnd = hasManualGrant ? Now.AddDays(20) : null;
+        if (hasManualGrant) {
+            user.SetManualPremiumGrant(manualEnd, "Support");
+        }
+        var premium = Role.Create(RoleNames.Premium);
+        var support = Role.Create(RoleNames.Support);
+        user.ReplaceRoles([premium]);
+        user.SetPremiumAccessEnd(paidEnd);
+        IUserLookupRepository lookup = Substitute.For<IUserLookupRepository>();
+        lookup.GetByIdIncludingDeletedAsync(user.Id, CancellationToken.None).Returns(user);
+        IUserWriteRepository writer = Substitute.For<IUserWriteRepository>();
+        IUserRoleCatalogService roles = Substitute.For<IUserRoleCatalogService>();
+        roles.GetRolesByNamesAsync(Arg.Any<IReadOnlyList<string>>(), CancellationToken.None)
+            .Returns(call => new[] { premium, support }.Where(role =>
+                call.Arg<IReadOnlyList<string>>().Contains(role.Name, StringComparer.Ordinal)).ToArray());
+        IUserSubscriptionActivation subscriptions = Substitute.For<IUserSubscriptionActivation>();
+        subscriptions.ReconcileAsync(user.Id, submittedPremium, paidEnd, CancellationToken.None)
+            .Returns(new UserSubscriptionAccess(Granted: true, paidEnd));
+        var handler = new UpdateUserByAdministratorCommandHandler(lookup, writer, roles, Substitute.For<IUserSessionRevocationService>(),
+            new UserPremiumActivationService(subscriptions, roles));
+        var update = new UserAdminUpdateModel(user.Id, IsActive: true, IsEmailConfirmed: null,
+            Roles: submittedPremium ? [RoleNames.Premium, RoleNames.Support] : [RoleNames.Support],
+            Language: "en", AiInputTokenLimit: null, AiOutputTokenLimit: null, ActorUserId: UserId.New(), UpdatedAtUtc: Now);
+
+        UserAdminReadModel result = ResultAssert.Success(
+            await handler.Handle(new UpdateUserByAdministratorCommand(update), CancellationToken.None));
+
+        Assert.Contains(RoleNames.Premium, result.Roles, StringComparer.Ordinal);
+        Assert.Contains(RoleNames.Support, result.Roles, StringComparer.Ordinal);
+        Assert.Equal(paidEnd, user.PremiumAccessEndsAtUtc);
+        Assert.Equal(manualEnd, user.ManualPremiumEndsAtUtc);
+        await writer.Received(1).UpdateAsync(user, Arg.Is<IReadOnlyCollection<UserRoleAuditEvent>>(items =>
+            items.Count == 1 && items.Single().RoleName == RoleNames.Support), CancellationToken.None);
     }
 
     [Fact]

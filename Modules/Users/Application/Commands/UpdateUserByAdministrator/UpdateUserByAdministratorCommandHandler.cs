@@ -58,7 +58,8 @@ public sealed class UpdateUserByAdministratorCommandHandler(IUserLookupRepositor
         user.UpdateAdminPreferences(new UserAdminPreferenceUpdate(languageResult.Value));
         user.UpdateAdminAiQuota(new UserAdminAiQuotaUpdate(input.AiInputTokenLimit, input.AiOutputTokenLimit));
         RoleUpdate? roleUpdate = roleUpdateResult.Value;
-        bool subscriptionApplied = !wasActive && user.IsActive &&
+        // The editor submits the entire role list, which can predate the latest payment.
+        bool subscriptionApplied = user.IsActive && (!wasActive || roleUpdate is not null) &&
             await premiumActivation.ApplyAsync(user, roleUpdate?.Roles, cancellationToken);
         if (roleUpdate is not null && !subscriptionApplied) {
             user.ReplaceRoles(roleUpdate.Roles);

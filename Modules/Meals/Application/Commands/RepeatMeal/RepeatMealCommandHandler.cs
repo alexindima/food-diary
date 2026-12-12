@@ -85,11 +85,7 @@ public sealed class RepeatMealCommandHandler(
 
         UserId userId = userIdResult.Value;
         MealId sourceMealId = sourceMealIdResult.Value;
-        Meal? sourceMeal = await mealReadRepository.GetByIdAsync(
-            sourceMealId,
-            userId,
-            includeItems: true,
-            cancellationToken: cancellationToken);
+        Meal? sourceMeal = await mealReadRepository.GetRepeatSourceAsync(sourceMealId, userId, cancellationToken);
         if (sourceMeal is null) {
             return Result.Failure<RepeatMealValues>(MealErrors.NotFound(command.MealId));
         }

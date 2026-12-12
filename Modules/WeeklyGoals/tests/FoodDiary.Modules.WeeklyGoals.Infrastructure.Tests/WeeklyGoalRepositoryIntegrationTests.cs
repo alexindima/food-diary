@@ -66,7 +66,7 @@ public sealed class WeeklyGoalRepositoryIntegrationTests(PostgresDatabaseFixture
         IReadOnlyList<WeeklyGoal> reminders = await repository.GetReminderCandidatesAsync(
             weekStartUtc.AddDays(-7),
             weekStartUtc.AddDays(7),
-            offset: 0,
+            after: null,
             limit: 10,
             CancellationToken.None);
 
@@ -75,6 +75,35 @@ public sealed class WeeklyGoalRepositoryIntegrationTests(PostgresDatabaseFixture
             () => Assert.Equal(EntityState.Unchanged, owned.Entry(tracked).State),
             () => Assert.Equal(goal.Id, tracked.Id),
             () => Assert.Equal(goal.Id, Assert.Single(reminders).Id));
+    }
+
+    [RequiresDockerFact]
+    public async Task ReminderCandidates_DisablingLastRowOfPageDoesNotSkipNextGoal() {
+        await using FoodDiaryDbContext editor = await databaseFixture.CreateDbContextAsync();
+        await using FoodDiaryDbContext worker = databaseFixture.CreateDbContext(editor.Database.GetConnectionString()!);
+        var week = new DateTime(2026, 8, 17, 0, 0, 0, DateTimeKind.Utc);
+        DateTime nextWeek = week.AddDays(7);
+        for (int index = 0; index < 4; index++) {
+            var user = User.Create($"weekly-page-{Guid.NewGuid():N}@example.com", "hash");
+            editor.AddRange(user, WeeklyGoal.Create(user.Id, index == 3 ? nextWeek : week, WeeklyGoalType.DiaryLogging, 5,
+                reminderEnabled: true, reminderTimeMinutes: 540, timeZoneOffsetMinutes: 0));
+        }
+        await editor.SaveChangesAsync();
+        editor.ChangeTracker.Clear();
+        await using ServiceProvider provider = CreateProvider(worker);
+        IWeeklyGoalRepository repository = provider.GetRequiredService<IWeeklyGoalRepository>();
+        IReadOnlyList<WeeklyGoal> first = await repository.GetReminderCandidatesAsync(week, nextWeek, after: null, limit: 2);
+        Assert.Equal(2, first.Count);
+
+        WeeklyGoal selected = first[^1];
+        WeeklyGoal changed = await editor.WeeklyGoals.SingleAsync(goal => goal.Id == selected.Id);
+        changed.Update(5, reminderEnabled: false, reminderTimeMinutes: null, timeZoneOffsetMinutes: null, week.AddDays(1));
+        await editor.SaveChangesAsync();
+
+        var cursor = new WeeklyGoalReminderCursor(selected.WeekStartUtc, selected.Id);
+        IReadOnlyList<WeeklyGoal> next = await repository.GetReminderCandidatesAsync(week, nextWeek, cursor, limit: 2);
+        Assert.Equal([week, nextWeek], next.Select(goal => goal.WeekStartUtc));
+        Assert.DoesNotContain(next, goal => first.Any(seen => seen.Id == goal.Id));
     }
 
     [RequiresDockerTheory]
@@ -103,7 +132,7 @@ public sealed class WeeklyGoalRepositoryIntegrationTests(PostgresDatabaseFixture
         IWeeklyGoalRepository read = jobServices.GetRequiredService<IWeeklyGoalRepository>();
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         CancellationToken token = timeout.Token;
-        IReadOnlyList<WeeklyGoal> snapshots = await read.GetReminderCandidatesAsync(week, week, 0, 500, token);
+        IReadOnlyList<WeeklyGoal> snapshots = await read.GetReminderCandidatesAsync(week, week, after: null, 500, token);
         Assert.Equal(2, snapshots.Count);
         Assert.Empty(jobServices.GetRequiredService<WeeklyGoalsDbContext>().ChangeTracker.Entries());
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

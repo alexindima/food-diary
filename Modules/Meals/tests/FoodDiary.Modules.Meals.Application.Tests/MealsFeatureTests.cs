@@ -316,6 +316,9 @@ public partial class MealsFeatureTests {
             return Task.CompletedTask;
         }
 
+        public Task<Meal?> GetRepeatSourceAsync(MealId id, UserId userId, CancellationToken cancellationToken = default) =>
+            GetByIdAsync(id, userId, includeItems: true, cancellationToken: cancellationToken);
+
         public Task<Meal?> GetByIdAsync(
             MealId id,
             UserId userId,
@@ -418,6 +421,9 @@ public partial class MealsFeatureTests {
 
         public Task DeleteAsync(Meal deletedMeal, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
+        public Task<Meal?> GetRepeatSourceAsync(MealId id, UserId userId, CancellationToken cancellationToken = default) =>
+            GetByIdAsync(id, userId, includeItems: true, cancellationToken: cancellationToken);
+
         public Task<Meal?> GetByIdAsync(
             MealId id,
             UserId userId,
@@ -507,6 +513,9 @@ public partial class MealsFeatureTests {
         public Task UpdateAsync(Meal meal, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task DeleteAsync(Meal meal, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<Meal?> GetRepeatSourceAsync(MealId id, UserId userId, CancellationToken cancellationToken = default) =>
+            GetByIdAsync(id, userId, includeItems: true, cancellationToken: cancellationToken);
 
         public Task<Meal?> GetByIdAsync(
             MealId id,
@@ -601,6 +610,9 @@ public partial class MealsFeatureTests {
         public Task UpdateAsync(Meal meal, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task DeleteAsync(Meal meal, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<Meal?> GetRepeatSourceAsync(MealId id, UserId userId, CancellationToken cancellationToken = default) =>
+            GetByIdAsync(id, userId, includeItems: true, cancellationToken: cancellationToken);
 
         public Task<Meal?> GetByIdAsync(
             MealId id,

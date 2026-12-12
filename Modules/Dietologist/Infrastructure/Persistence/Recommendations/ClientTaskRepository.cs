@@ -54,15 +54,17 @@ internal sealed class ClientTaskRepository(DbSet<ClientTask> records) : IClientT
         DateTime dueBeforeUtc,
         int limit,
         CancellationToken cancellationToken = default) =>
-        await records
-            .Where(task =>
-                task.Status == ClientTaskStatus.Open &&
-                task.DueAtUtc >= utcNow &&
-                task.DueAtUtc <= dueBeforeUtc &&
-                task.DueReminderSentAtUtc == null)
-            .OrderBy(task => task.DueAtUtc)
-            .Take(limit)
-            .ToListAsync(cancellationToken);
+        // Wait for any in-flight status change. Under READ COMMITTED PostgreSQL rechecks the
+        // predicate after waiting and holds selected rows through the notification/mark commit.
+        await records.FromSql($"""
+            SELECT * FROM "ClientTasks"
+            WHERE "Status" = {nameof(ClientTaskStatus.Open)}
+              AND "DueAtUtc" >= {utcNow} AND "DueAtUtc" <= {dueBeforeUtc}
+              AND "DueReminderSentAtUtc" IS NULL
+            ORDER BY "DueAtUtc", "Id"
+            LIMIT {limit}
+            FOR UPDATE
+            """).ToListAsync(cancellationToken);
 
     private static IQueryable<ClientTaskReadModel> Project(IQueryable<ClientTask> query) =>
         query

@@ -10,7 +10,7 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 35,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 120,
+    "selectorUnreferencedComponents": 121,
     "routedStandaloneComponents": 76,
     "componentsWithoutDirectSpecs": 132,
     "criticalSymbolsWithoutTestReferences": 55,
@@ -1350,6 +1350,14 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.ts",
       "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.html",
       "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table.spec.ts"
+    },
+    {
+      "class": "AdminDataTableRowComponent",
+      "selector": "tr[fdAdminTableRow]",
+      "feature": "fooddiary-admin",
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table-row.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table-row.html",
+      "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table-row.spec.ts"
     },
     {
       "class": "GamificationAchievementsDialogComponent",

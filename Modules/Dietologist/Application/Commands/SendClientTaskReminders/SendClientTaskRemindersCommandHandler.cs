@@ -8,7 +8,7 @@ using FoodDiary.Modules.Dietologist.Domain.Entities;
 namespace FoodDiary.Modules.Dietologist.Application.Commands.SendClientTaskReminders;
 
 public sealed class SendClientTaskRemindersCommandHandler(
-    IClientTaskWriteRepository taskRepository,
+    IClientTaskReminderRepository taskRepository,
     INotificationWriter notificationWriter,
     TimeProvider timeProvider) : ICommandHandler<SendClientTaskRemindersCommand, int> {
     private static readonly TimeSpan ReminderWindow = TimeSpan.FromHours(24);

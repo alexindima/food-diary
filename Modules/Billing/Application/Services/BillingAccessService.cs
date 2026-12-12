@@ -57,7 +57,7 @@ public sealed class BillingAccessService(
 
     private Task<Unit> EnsureRoleAsync(UserBillingProfileModel user, BillingSubscription subscription, CancellationToken cancellationToken) =>
         billingUserContextService.Send(new EnsureUserPremiumRoleCommand(user.UserId,
-            subscription.Provider is BillingProviderNames.TelegramStars ? subscription.CurrentPeriodEndUtc : null), cancellationToken);
+            BillingPremiumAccessPolicy.GetRoleEndUtc(subscription.Status, subscription.CurrentPeriodEndUtc, subscription.Provider)), cancellationToken);
 
     public bool ShouldHavePremiumAccess(string status, DateTime? currentPeriodEndUtc, string? provider = null) =>
         BillingPremiumAccessPolicy.GrantsPremiumAccess(status, currentPeriodEndUtc, dateTimeProvider.GetUtcNow().UtcDateTime, provider);

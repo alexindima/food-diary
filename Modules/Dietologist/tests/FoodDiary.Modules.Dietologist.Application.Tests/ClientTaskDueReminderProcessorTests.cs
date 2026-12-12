@@ -18,7 +18,7 @@ public sealed class ClientTaskDueReminderProcessorTests {
             "Due soon",
             details: null,
             dueAtUtc: utcNow.AddHours(12));
-        IClientTaskRepository repository = Substitute.For<IClientTaskRepository>();
+        IClientTaskReminderRepository repository = Substitute.For<IClientTaskReminderRepository>();
         repository.GetDueForReminderAsync(
                 Arg.Any<DateTime>(),
                 Arg.Any<DateTime>(),

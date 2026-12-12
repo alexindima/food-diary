@@ -127,18 +127,19 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: ClientTask, DietologistInvitation, Recommendation, RecommendationBulkDispatch, RecommendationComment, RecommendationTemplate
-- Public contract files: 35
+- Public contract files: 36
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 35
-- Interfaces: 23
+- Public contract types: 36
+- Interfaces: 24
 - DTO/read-model/projection types: 10
 - Enums: 0
-- Exported repository-shaped contracts: 21
-- Contracts referencing domain entities: 9
+- Exported repository-shaped contracts: 22
+- Contracts referencing domain entities: 10
+- `IClientTaskReminderRepository` references `ClientTask` in `Modules/Dietologist/Application.Abstractions/Common/IClientTaskReminderRepository.cs`
 - `IClientTaskWriteRepository` references `ClientTask` in `Modules/Dietologist/Application.Abstractions/Common/IClientTaskWriteRepository.cs`
 - `IDietologistInvitationCreationRepository` references `DietologistInvitation` in `Modules/Dietologist/Application.Abstractions/Common/IDietologistInvitationCreationRepository.cs`
 - `IDietologistInvitationReadRepository` references `DietologistInvitation` in `Modules/Dietologist/Application.Abstractions/Common/IDietologistInvitationReadRepository.cs`
@@ -151,6 +152,7 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - `class DietologistErrors`
 - `interface IAttentionSignalMetricsReadService`
 - `interface IClientTaskReadModelRepository`
+- `interface IClientTaskReminderRepository`
 - `interface IClientTaskRepository`
 - `interface IClientTaskWriteRepository`
 - `interface IDietologistEmailSender`
@@ -177,8 +179,7 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - `record AttentionSignalWeightPointReadModel`
 - `record ClientTaskReadModel`
 - `record DietologistInvitationMessage`
-- `record DietologistInvitationReadModel`
-- ... 5 more type(s)
+- ... 6 more type(s)
 
 ## Focused Tests
 

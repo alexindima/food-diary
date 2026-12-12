@@ -33,6 +33,6 @@ internal sealed class BillingSubscriptionActivation(
             await subscriptions.UpdateAsync(subscription, cancellationToken);
         }
         return new UserSubscriptionAccess(granted,
-            granted && subscription.Provider is BillingProviderNames.TelegramStars ? subscription.CurrentPeriodEndUtc : null);
+            granted ? BillingPremiumAccessPolicy.GetRoleEndUtc(subscription.Status, subscription.CurrentPeriodEndUtc, subscription.Provider) : null);
     }
 }

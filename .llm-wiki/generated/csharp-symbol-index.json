@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5132,
-    "symbols": 5113,
+    "sourceFiles": 5134,
+    "symbols": 5115,
     "interfaceImplementationLinks": 235,
     "dependencyInjectionRegistrations": 85,
     "kinds": {
       "class": 2622,
       "enum": 85,
-      "interface": 468,
-      "record": 1779,
+      "interface": 469,
+      "record": 1780,
       "record class": 5,
       "record struct": 144,
       "struct": 1,
@@ -35,12 +35,12 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2194,
+      "Other": 2195,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
-      "Repository": 111,
+      "Repository": 112,
       "Request": 194,
       "Response": 293,
       "Service": 188,
@@ -11993,6 +11993,13 @@
       "line": 6
     },
     {
+      "name": "IClientTaskReminderRepository",
+      "kind": "interface",
+      "role": "Repository",
+      "path": "Modules/Dietologist/Application.Abstractions/Common/IClientTaskReminderRepository.cs",
+      "line": 6
+    },
+    {
       "name": "IClientTaskRepository",
       "kind": "interface",
       "role": "Repository",
@@ -20159,7 +20166,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Images/Infrastructure/Persistence/ImagesUserDataPurgeParticipant.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "S3Options",
@@ -31852,11 +31859,18 @@
       "line": 6
     },
     {
+      "name": "WeeklyGoalReminderCursor",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyGoals/Application.Abstractions/Models/WeeklyGoalReminderCursor.cs",
+      "line": 5
+    },
+    {
       "name": "SendWeeklyGoalRemindersCommandHandler",
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/WeeklyGoals/Application/Commands/SendWeeklyGoalReminders/SendWeeklyGoalRemindersCommandHandler.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "UpsertWeeklyGoalCommand",

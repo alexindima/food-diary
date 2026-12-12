@@ -63,6 +63,7 @@ public sealed class MealsController(ISender mediator) : AuthorizedController(med
     [EnableIdempotency(ReplayCommitted = true)]
     [ProducesResponseType<MealHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Repeat(Guid id, [FromCurrentUser] Guid userId, [FromBody] RepeatMealHttpRequest request) =>
         HandleCreated(
             request.ToRepeatCommand(userId, id) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },

@@ -43,6 +43,24 @@ async function setupDialogAsync(account: Omit<typeof user, 'language'> & { langu
     fixture.detectChanges();
 }
 
+function clickSave(): void {
+    const element = fixture.nativeElement as HTMLElement;
+    const save = [...element.querySelectorAll('button')].find(button => button.textContent.trim() === 'Save');
+    if (save === undefined) {
+        throw new Error('Expected the Save button.');
+    }
+    save.click();
+}
+
+function toggleCheckbox(name: string): void {
+    const control = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(`#admin-user-edit-${name}`);
+    if (control === null) {
+        throw new Error(`Expected the ${name} checkbox.`);
+    }
+    control.click();
+    fixture.detectChanges();
+}
+
 describe('AdminUserEditDialogComponent', () => {
     beforeEach(async () => {
         await setupDialogAsync();
@@ -72,12 +90,35 @@ describe('AdminUserEditDialogComponent', () => {
         component['save']();
 
         expect(usersService.updateUser).toHaveBeenCalledWith('u1', {
-            isActive: true,
             isEmailConfirmed: true,
-            roles: ['Admin'],
             language: 'ru',
         });
         expect(dialogRef.close).toHaveBeenCalledWith(true);
+    });
+
+    it('sends an empty list when clearing the last role and explicitly disabling the account', () => {
+        toggleCheckbox('role-Admin');
+        toggleCheckbox('is-active');
+        clickSave();
+
+        expect(usersService.updateUser).toHaveBeenCalledExactlyOnceWith('u1', { roles: [], isActive: false });
+    });
+
+    it('sends a replacement even when the number of roles stays the same', () => {
+        toggleCheckbox('role-Admin');
+        toggleCheckbox('role-Support');
+        clickSave();
+
+        expect(usersService.updateUser).toHaveBeenCalledExactlyOnceWith('u1', { roles: ['Support'] });
+    });
+
+    it('closes without writing when every change was reverted', () => {
+        toggleCheckbox('role-Support');
+        toggleCheckbox('role-Support');
+        clickSave();
+
+        expect(usersService.updateUser).not.toHaveBeenCalled();
+        expect(dialogRef.close).toHaveBeenCalledWith(false);
     });
 });
 
@@ -88,6 +129,7 @@ describe('Admin edit dialog pending saves and retries', () => {
 
     it('should not submit twice while save is running', () => {
         usersService.updateUser.mockReturnValueOnce(NEVER);
+        component['toggleRole']('Support');
 
         component['save']();
         component['save']();
@@ -99,6 +141,7 @@ describe('Admin edit dialog pending saves and retries', () => {
     it('locks account fields, role changes and dismissal until a pending save fails', () => {
         const pending = new Subject<typeof user>();
         usersService.updateUser.mockReturnValueOnce(pending);
+        component['form'].language().value.set('ru');
         component['save']();
         fixture.detectChanges();
         const element = fixture.nativeElement as HTMLElement;
@@ -140,6 +183,31 @@ describe('Admin edit dialog pending saves and retries', () => {
     });
 });
 
+describe('Admin edit dialog account changes', () => {
+    it('changes only language after restoring the original flags and role set in a different order', async () => {
+        await setupDialogAsync({ ...user, roles: ['Premium', 'Support'] });
+        toggleCheckbox('role-Premium');
+        toggleCheckbox('role-Premium');
+        toggleCheckbox('is-active');
+        toggleCheckbox('is-active');
+        toggleCheckbox('is-email-confirmed');
+        toggleCheckbox('is-email-confirmed');
+        component['form'].language().value.set('ru');
+        clickSave();
+
+        expect(usersService.updateUser).toHaveBeenCalledExactlyOnceWith('u1', { language: 'ru' });
+    });
+
+    it('sends reactivation and removing email confirmation without replacing roles', async () => {
+        await setupDialogAsync({ ...user, isActive: false, isEmailConfirmed: true });
+        toggleCheckbox('is-active');
+        toggleCheckbox('is-email-confirmed');
+        clickSave();
+
+        expect(usersService.updateUser).toHaveBeenCalledExactlyOnceWith('u1', { isActive: true, isEmailConfirmed: false });
+    });
+});
+
 describe('Admin edit dialog language', () => {
     it.each([
         { language: undefined, label: 'English' },
@@ -154,17 +222,9 @@ describe('Admin edit dialog language', () => {
         const element = fixture.nativeElement as HTMLElement;
         expect(element.querySelector('fd-ui-select button')?.textContent).toContain(label);
         element.querySelector<HTMLInputElement>('#admin-user-edit-is-email-confirmed')?.click();
-        const save = [...element.querySelectorAll('button')].find(button => button.textContent.trim() === 'Save');
-        if (save === undefined) {
-            throw new Error('Expected the Save button.');
-        }
-        save.click();
+        clickSave();
 
-        expect(usersService.updateUser).toHaveBeenCalledExactlyOnceWith('u1', {
-            isActive: true,
-            isEmailConfirmed: true,
-            roles: ['Admin'],
-        });
+        expect(usersService.updateUser).toHaveBeenCalledExactlyOnceWith('u1', { isEmailConfirmed: true });
         expect(dialogRef.close).toHaveBeenCalledWith(true);
     });
 });

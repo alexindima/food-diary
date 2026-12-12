@@ -107,7 +107,7 @@ export type AdminUserStatusFilter = 'active' | 'inactive' | 'deleted';
 export type AdminUserUpdate = {
     isActive?: boolean | null;
     isEmailConfirmed?: boolean | null;
-    roles: string[];
+    roles?: string[];
     language?: string | null;
 };
 

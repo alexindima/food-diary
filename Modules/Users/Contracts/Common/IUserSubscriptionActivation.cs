@@ -4,7 +4,7 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Users.Contracts.Common;
 
-/// <summary>Reconciles subscription ownership inside the account activation transaction.
+/// <summary>Reconciles subscription ownership inside the account activation or role update transaction.
 /// A null decision leaves the account's independently managed Premium role alone.</summary>
 public interface IUserSubscriptionActivation {
     [RequiresTransaction]

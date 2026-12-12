@@ -325,9 +325,10 @@ public partial class BillingFeatureTests {
             return Task.FromResult(Result.Success(ToBillingProfile(user)));
         }
 
-        public Task EnsurePremiumRoleAsync(UserId userId, CancellationToken cancellationToken = default) {
+        public Task EnsurePremiumRoleAsync(UserId userId, DateTime? accessEndsAtUtc, CancellationToken cancellationToken = default) {
             RoleMembershipWriteCount++;
             User user = _users.Single(candidate => candidate.Id == userId);
+            user.SetPremiumAccessEnd(accessEndsAtUtc);
             if (!user.HasRole(RoleNames.Premium)) {
                 user.ReplaceRoles([.. user.UserRoles.Select(userRole => userRole.Role), _premiumRole]);
             }
@@ -412,7 +413,7 @@ public partial class BillingFeatureTests {
             GetUserBillingProfileQuery r => (Task<TResponse>)(object)GetAccessibleProfileAsync(r.UserId, cancellationToken),
             GetUserBillingProfileIncludingDeletedQuery r => (Task<TResponse>)(object)GetProfileIncludingDeletedAsync(r.UserId, cancellationToken),
             StartUserPremiumTrialCommand r => (Task<TResponse>)(object)StartPremiumTrialAsync(r.UserId, r.StartedAtUtc, r.Duration, cancellationToken),
-            EnsureUserPremiumRoleCommand r => (Task<TResponse>)(object)AsUnitAsync(EnsurePremiumRoleAsync(r.UserId, cancellationToken)),
+            EnsureUserPremiumRoleCommand r => (Task<TResponse>)(object)AsUnitAsync(EnsurePremiumRoleAsync(r.UserId, r.AccessEndsAtUtc, cancellationToken)),
             RemoveUserPremiumRoleCommand r => (Task<TResponse>)(object)AsUnitAsync(RemovePremiumRoleAsync(r.UserId, cancellationToken)),
             CheckUserAccessQuery r => (Task<TResponse>)(object)EnsureCanAccessAsync(r.UserId, cancellationToken),
             _ => throw new InvalidOperationException(request.GetType().Name),
