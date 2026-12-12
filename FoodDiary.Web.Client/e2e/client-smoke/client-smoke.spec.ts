@@ -2,6 +2,10 @@ const PRODUCT_NUTRIENT_FIELD_COUNT = 6;
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page, type Request, test } from '@playwright/test';
 
+import type { AddFavoriteRecipeHttpRequest } from '../../src/app/shared/api/sdk/generated/model/add-favorite-recipe-http-request';
+import type { CreateProductHttpRequest } from '../../src/app/shared/api/sdk/generated/model/create-product-http-request';
+import type { FavoriteRecipeHttpResponse } from '../../src/app/shared/api/sdk/generated/model/favorite-recipe-http-response';
+import type { ProductHttpResponse } from '../../src/app/shared/api/sdk/generated/model/product-http-response';
 import type { UserHttpResponse } from '../../src/app/shared/api/sdk/generated/model/user-http-response';
 import { hydrationEntryFixture } from '../../src/testing/api-fixtures';
 import { installNotificationHubAsync } from '../support/auth-flow-fixtures';
@@ -28,6 +32,7 @@ const API_RETRY_EXHAUSTION_TIMEOUT_MS = 15_000;
 const NETWORK_AUDIT_TEST_TIMEOUT_MS = 180_000;
 const API_ERROR_STATUS_MIN = 400;
 const HTTP_CREATED_STATUS = 201;
+const HTTP_SERVER_ERROR_STATUS = 500;
 const HTTP_NO_CONTENT_STATUS = 204;
 const NETWORK_AUDIT_DEFAULT_MAX_REQUESTS = 8;
 const NETWORK_AUDIT_QUIET_MS = 500;
@@ -3064,7 +3069,10 @@ test.describe('meal detail and gallery regression', () => {
     }
 });
 
-function createRecipeRedesignFixtures(): { recipe: Record<string, unknown>; favorite: Record<string, unknown> } {
+function createRecipeRedesignFixtures(): {
+    recipe: Record<string, unknown>;
+    favorite: RecipeFavorite;
+} {
     const recipe = {
         ...createOwnedRecipe(),
         imageUrl: TEST_IMAGE_URLS[0],
@@ -3125,6 +3133,53 @@ async function verifyRecipeSummaryAsync(page: Page, detail: Locator): Promise<vo
     await expect(detail).toContainText('Ingredient 7');
 }
 
+type RecipeFavorite = FavoriteRecipeHttpResponse & { id: string; recipeId: string };
+type RecipeFavoriteState = {
+    writes: Array<{ method: string; path: string; recipeId?: string }>;
+    removed: boolean;
+    pageRequests: number;
+};
+const RECIPE_FAVORITES_PATH = '/api/v1/favorite-recipes';
+const RESTORED_FAVORITE_ID = fixtureUuid('restored-recipe-favorite');
+
+async function mockRecipeFavoritesAsync(page: Page, initial: RecipeFavorite): Promise<RecipeFavoriteState> {
+    let favorite = initial;
+    const state: RecipeFavoriteState = { removed: false, pageRequests: 0, writes: [] };
+    await page.route('**/api/v1/favorite-recipes**', async route => {
+        const request = route.request();
+        const method = request.method();
+        const path = new URL(request.url()).pathname;
+        if (method === 'GET' && path === `${RECIPE_FAVORITES_PATH}/page`) {
+            state.pageRequests++;
+            const data = state.removed ? [] : [favorite];
+            const result = { data, page: 1, limit: 10, totalPages: 1, totalItems: data.length };
+            await route.fulfill(jsonFixture(fixtureContract, method, path, result));
+        } else if (method === 'DELETE') {
+            state.writes.push({ method, path });
+            fixtureContract.assertResponse(method, path, HTTP_NO_CONTENT_STATUS, undefined);
+            state.removed = true;
+            await route.fulfill({ status: HTTP_NO_CONTENT_STATUS });
+        } else if (method === 'POST') {
+            const body = fixtureContract.assertSchema(
+                'AddFavoriteRecipeHttpRequest',
+                request.postDataJSON() as AddFavoriteRecipeHttpRequest,
+            );
+            state.writes.push({ method, path, recipeId: body.recipeId });
+            state.removed = false;
+            favorite = {
+                ...favorite,
+                id: favorite.id === initial.id ? RESTORED_FAVORITE_ID : fixtureUuid('twice-restored-recipe-favorite'),
+            };
+            await route.fulfill(jsonFixture(fixtureContract, method, path, favorite));
+        } else if (method === 'GET' && path === `${RECIPE_FAVORITES_PATH}/check/${favorite.recipeId}`) {
+            await route.fulfill(jsonFixture(fixtureContract, method, path, !state.removed));
+        } else {
+            throw new Error(`Unexpected favorite recipe request: ${method} ${path}`);
+        }
+    });
+    return state;
+}
+
 test.describe('recipe redesign regression', () => {
     for (const width of MEAL_DIALOG_VIEWPORTS) {
         test(`recipe summary, cooking, photos and favorite undo at ${width}px`, async ({ page }, testInfo) => {
@@ -3133,38 +3188,18 @@ test.describe('recipe redesign regression', () => {
             await mockAuthenticatedClientApiAsync(page);
             const fixtures = createRecipeRedesignFixtures();
             const recipe = fixtures.recipe;
-            let favorite = fixtures.favorite;
-            let removed = false;
-            let pageRequests = 0;
+            const state = await mockRecipeFavoritesAsync(page, fixtures.favorite);
             await page.route('**/api/v1/recipes/overview**', async route =>
                 route.fulfill({
                     json: {
                         recentItems: [],
                         allRecipes: { data: [recipe], page: 1, limit: 10, totalPages: 1, totalItems: 1 },
                         favoriteItems: [],
-                        favoriteTotalCount: removed ? 0 : 1,
+                        favoriteTotalCount: state.removed ? 0 : 1,
                     },
                 }),
             );
             await mockRecipeDetailAsync(page, recipe);
-            await page.route('**/api/v1/favorite-recipes**', async route => {
-                const url = new URL(route.request().url());
-                if (url.pathname.endsWith('/page')) {
-                    pageRequests++;
-                    await route.fulfill({
-                        json: { data: removed ? [] : [favorite], page: 1, limit: 10, totalPages: 1, totalItems: removed ? 0 : 1 },
-                    });
-                } else if (route.request().method() === 'DELETE') {
-                    removed = true;
-                    await route.fulfill({ status: 204 });
-                } else if (route.request().method() === 'POST') {
-                    removed = false;
-                    favorite = { ...favorite, id: 'favorite-restored' };
-                    await route.fulfill({ json: favorite });
-                } else {
-                    await route.fulfill({ json: true });
-                }
-            });
             await page.goto('/recipes');
             const card = page.locator('fd-recipe-card').first();
             await expect(card).toContainText('Roasted vegetable bowl');
@@ -3172,7 +3207,7 @@ test.describe('recipe redesign regression', () => {
             await expect(card.locator('.entity-card__calories-value')).toHaveText('320');
             await expect(card).not.toContainText('Ingredient 1');
             await expect(card.getByRole('button', { name: 'Add to meal', exact: true })).toBeVisible();
-            expect(pageRequests).toBe(0);
+            expect(state.pageRequests).toBe(0);
             await card.locator('.entity-card__thumb').press('Enter');
             const gallery = page.locator('fd-ui-image-preview-dialog');
             await expect(gallery).toContainText('1 / 2');
@@ -3191,14 +3226,19 @@ test.describe('recipe redesign regression', () => {
             await expect(picker).toContainText('Rice, Carrots');
             const row = picker.locator('fd-favorite-recipe-row');
             await expect(row.locator('img')).toHaveAttribute('src', TEST_IMAGE_URLS[0]);
-            await row.getByRole('button', { name: 'Remove from favorites', exact: true }).click();
-            await expect(row.getByRole('button', { name: /Undo/ })).toBeVisible();
-            await row.getByRole('button', { name: /Undo/ }).click();
-            await expect(row.getByRole('button', { name: 'Remove from favorites', exact: true })).toBeVisible();
-            await row.getByRole('button', { name: 'Remove from favorites', exact: true }).click();
-            await expect(row.getByRole('button', { name: /Undo/ })).toBeVisible();
-            await row.getByRole('button', { name: /Undo/ }).click();
-            expect(pageRequests).toBe(1);
+            const remove = row.getByRole('button', { name: 'Remove from favorites', exact: true });
+            const undo = row.getByRole('button', { name: /Undo/ });
+            for (const id of [fixtures.favorite.id, RESTORED_FAVORITE_ID]) {
+                await remove.click();
+                await expect(undo).toBeVisible();
+                expect(state.writes.at(-1)).toEqual({ method: 'DELETE', path: `${RECIPE_FAVORITES_PATH}/${id}` });
+                await undo.click();
+                await expect(remove).toBeVisible();
+                await expect(remove).toBeEnabled();
+                expect(state.writes.at(-1)).toEqual({ method: 'POST', path: RECIPE_FAVORITES_PATH, recipeId: recipe['id'] });
+            }
+            expect(state.writes.map(write => write.method)).toEqual(['DELETE', 'POST', 'DELETE', 'POST']);
+            expect(state.pageRequests).toBe(1);
             expect(await picker.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
             await page.screenshot({ path: testInfo.outputPath(`recipe-favorites-${width}.png`) });
             await page.keyboard.press('Escape');
@@ -3332,6 +3372,36 @@ test.describe('product form visual regression', () => {
     }
 });
 
+async function mockProductCreationAsync(page: Page, options: { failFirst?: boolean } = {}): Promise<CreateProductHttpRequest[]> {
+    const payloads: CreateProductHttpRequest[] = [];
+    await page.route(/\/api\/v1\/products\/?(?:\?|$)/u, async route => {
+        const request = route.request();
+        if (request.method() !== 'POST') {
+            await route.fallback();
+            return;
+        }
+        const payload = fixtureContract.assertSchema('CreateProductHttpRequest', request.postDataJSON() as CreateProductHttpRequest);
+        payloads.push(payload);
+        if (options.failFirst === true && payloads.length === 1) {
+            await route.fulfill(jsonFixture(fixtureContract, 'POST', request.url(), { message: 'Test failure' }, HTTP_SERVER_ERROR_STATUS));
+            return;
+        }
+        const { imageAssetIds: _imageAssetIds, ...fields } = payload;
+        const created: ProductHttpResponse = {
+            ...fields,
+            id: fixtureUuid('created-product'),
+            qualityGrade: 'green',
+            qualityScore: 80,
+            createdAt: '2026-04-19T00:00:00Z',
+            images: [],
+            isOwnedByCurrentUser: true,
+            usageCount: 0,
+        };
+        await route.fulfill(jsonFixture(fixtureContract, 'POST', request.url(), created, HTTP_CREATED_STATUS));
+    });
+    return payloads;
+}
+
 test.describe('product creation behavior', () => {
     test('the nested product tour stays above the meal picker and accepts navigation', async ({ page }) => {
         await authenticateUserAsync(page);
@@ -3354,16 +3424,7 @@ test.describe('product creation behavior', () => {
     test('saves comma decimals in portion mode as normalized base values', async ({ page }) => {
         await authenticateUserAsync(page);
         await mockAuthenticatedClientApiAsync(page);
-        const payloads: Array<Record<string, unknown>> = [];
-        await page.route(/\/api\/v1\/products\/?(?:\?|$)/u, async route => {
-            if (route.request().method() !== 'POST') {
-                await route.fallback();
-                return;
-            }
-            const payload = route.request().postDataJSON() as Record<string, unknown>;
-            payloads.push(payload);
-            await route.fulfill({ json: { ...createOwnedProduct(), ...payload } });
-        });
+        const payloads = await mockProductCreationAsync(page);
         await page.goto('/products/add');
         await page.getByRole('combobox', { name: 'Name *', exact: true }).fill('QA decimal product');
         await page.keyboard.press('Escape');
@@ -3389,6 +3450,7 @@ test.describe('product creation behavior', () => {
             comment: 'Keep this comment',
             visibility: 'Private',
         });
+        expect(new Set(payloads[0].unknownNutrients)).toEqual(new Set(['alcoholPerBase', 'carbsPerBase', 'fatsPerBase', 'fiberPerBase']));
     });
 });
 
@@ -3396,26 +3458,14 @@ test.describe('product creation behavior on validation and server errors', () =>
     test('blocks invalid values, saves zero nutrition and retries after a server error', async ({ page }) => {
         await authenticateUserAsync(page);
         await mockAuthenticatedClientApiAsync(page);
-        let attempts = 0;
-        await page.route(/\/api\/v1\/products\/?(?:\?|$)/u, async route => {
-            if (route.request().method() !== 'POST') {
-                await route.fallback();
-                return;
-            }
-            attempts += 1;
-            if (attempts === 1) {
-                await route.fulfill({ status: 500, json: { message: 'Test failure' } });
-                return;
-            }
-            await route.fulfill({ json: { ...createOwnedProduct(), ...(route.request().postDataJSON() as Record<string, unknown>) } });
-        });
+        const payloads = await mockProductCreationAsync(page, { failFirst: true });
         await page.goto('/products/add');
         const submit = page.getByRole('button', { name: 'Create product', exact: true });
         const name = page.getByRole('combobox', { name: 'Name *', exact: true });
         await expect(submit).toBeEnabled();
         await submit.click();
         await expect(name).toHaveAttribute('aria-invalid', 'true');
-        expect(attempts).toBe(0);
+        expect(payloads).toHaveLength(0);
         await name.fill('QA water');
         await page.keyboard.press('Escape');
         const calories = page.locator('.nutrition-editor__input--calories input');
@@ -3425,29 +3475,43 @@ test.describe('product creation behavior on validation and server errors', () =>
         await protein.blur();
         await submit.click();
         await expect(protein).toHaveAttribute('aria-invalid', 'true');
-        expect(attempts).toBe(0);
+        expect(payloads).toHaveLength(0);
         await protein.fill('-1');
         await submit.click();
         await expect(protein).toHaveAttribute('aria-invalid', 'true');
-        expect(attempts).toBe(0);
+        expect(payloads).toHaveLength(0);
         await protein.fill('101');
         await submit.click();
         await expect(protein).toHaveAttribute('aria-invalid', 'true');
-        expect(attempts).toBe(0);
+        expect(payloads).toHaveLength(0);
         await protein.fill('');
         await calories.fill('-1');
         await submit.click();
         await expect(calories).toHaveAttribute('aria-invalid', 'true');
-        expect(attempts).toBe(0);
+        expect(payloads).toHaveLength(0);
         await calories.fill('0');
         await expect(submit).toBeEnabled();
         await submit.click();
         await expect(page.locator('.product-manage__footer-error')).toBeVisible();
         await expect(page.getByRole('combobox', { name: 'Name *', exact: true })).toHaveValue('QA water');
         await expect(calories).toHaveValue('0');
+        expect(payloads).toHaveLength(1);
+        expect(payloads[0]).toMatchObject({
+            name: 'QA water',
+            caloriesPerBase: 0,
+            proteinsPerBase: 0,
+            fatsPerBase: 0,
+            carbsPerBase: 0,
+            fiberPerBase: 0,
+            alcoholPerBase: 0,
+        });
+        expect(new Set(payloads[0].unknownNutrients)).toEqual(
+            new Set(['alcoholPerBase', 'carbsPerBase', 'fatsPerBase', 'fiberPerBase', 'proteinsPerBase']),
+        );
         await submit.click();
         await expect(page).toHaveURL(/\/products$/u);
-        expect(attempts).toBe(2);
+        expect(payloads).toHaveLength(2);
+        expect(payloads[1]).toEqual(payloads[0]);
     });
 });
 

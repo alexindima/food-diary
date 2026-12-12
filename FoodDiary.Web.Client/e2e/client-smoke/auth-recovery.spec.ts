@@ -7,6 +7,7 @@ import { jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 const contract = new OpenApiFixtures();
 const MAX_RESTORATION_REQUESTS = 3;
 const HTTP_NO_CONTENT = 204;
+const HTTP_SERVICE_UNAVAILABLE = 503;
 
 test.beforeEach(async ({ page, baseURL }) => {
     await page.route('**/*', async route => {
@@ -94,37 +95,65 @@ test('failed sign-out remains visibly pending across reload and retries the orig
     await installClientAuthApiAsync(page, user);
     await page.route('**/api/v1/logs', async route => route.fulfill({ status: 204 }));
     await seedClientSessionAsync(page, user);
+    const originalSession = '00000000-0000-4000-8000-000000000002';
+    const logoutPath = '/api/v1/auth/logout';
+    const notice = page.locator('fd-auth-recovery-notice');
+    const accessDialog = page.getByRole('dialog', { name: 'Account access' });
+    const retry = notice.getByRole('button', { name: 'Try again', exact: true });
     let unavailable = true;
     const selectors: Array<string | undefined> = [];
-    await page.route('**/api/v1/auth/logout', async route => {
+    await page.route(`**${logoutPath}`, async route => {
         selectors.push(route.request().headers()['x-fooddiary-session']);
         if (unavailable) {
-            await route.fulfill({ status: 503, json: {} });
+            await route.fulfill({ status: HTTP_SERVICE_UNAVAILABLE, json: {} });
         } else {
             await route.fallback();
         }
     });
+    const waitForLogoutAsync = async (expectedStatus: number): Promise<void> => {
+        const request = await page.waitForRequest(
+            candidate => candidate.method() === 'POST' && new URL(candidate.url()).pathname === logoutPath,
+        );
+        expect(request.headers()['x-fooddiary-session']).toBe(originalSession);
+        const response = await request.response();
+        if (response === null) {
+            throw new Error('The logout request failed before receiving a response.');
+        }
+        expect(response.status()).toBe(expectedStatus);
+        await response.finished();
+    };
+
     await page.goto('/verify-pending');
     await expect(page.getByRole('heading', { name: 'Check your email', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Sign out and use another email', exact: true }).click();
-    await expect(page.locator('fd-auth-recovery-notice')).toContainText('server has not confirmed sign-out');
-    await page.reload();
-    await expect(page.locator('fd-auth-recovery-notice')).toContainText('server has not confirmed sign-out');
+    await Promise.all([
+        waitForLogoutAsync(HTTP_SERVICE_UNAVAILABLE),
+        page.getByRole('button', { name: 'Sign out and use another email', exact: true }).click(),
+    ]);
+    await expect(notice).toContainText('server has not confirmed sign-out');
+    await expect(accessDialog).toBeVisible();
+
+    await Promise.all([waitForLogoutAsync(HTTP_SERVICE_UNAVAILABLE), page.reload()]);
+    await expect(notice).toContainText('server has not confirmed sign-out');
     await expect(page.locator('fd-email-verification-pending')).toHaveCount(0);
-    await page.getByRole('dialog', { name: 'Account access' }).getByRole('button', { name: 'Close', exact: true }).click();
+    await accessDialog.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(accessDialog).toBeHidden();
+    await expect(retry).toBeEnabled();
     const pending: unknown = JSON.parse((await page.evaluate(() => localStorage.getItem('pendingBrowserLogout'))) ?? 'null');
     expect(pending).toMatchObject({
-        sessionId: '00000000-0000-4000-8000-000000000002',
+        sessionId: originalSession,
         contextId: null,
         telegram: false,
     });
     await page.screenshot({ path: test.info().outputPath('pending-logout-reload.png'), fullPage: true });
+
+    const attemptsBeforeRetry = selectors.length;
     unavailable = false;
-    await page.locator('fd-auth-recovery-notice').getByRole('button', { name: 'Try again', exact: true }).click();
-    await expect(page.locator('fd-auth-recovery-notice')).toBeEmpty();
+    await Promise.all([waitForLogoutAsync(HTTP_NO_CONTENT), retry.click()]);
+    await expect(notice).toBeEmpty();
+    await expect(accessDialog.getByLabel('Email', { exact: true })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('pendingBrowserLogout'))).toBeNull();
-    expect(selectors.length).toBeGreaterThanOrEqual(2);
-    expect(selectors.every(value => value === '00000000-0000-4000-8000-000000000002')).toBe(true);
+    expect(selectors).toHaveLength(attemptsBeforeRetry + 1);
+    expect(selectors.every(value => value === originalSession)).toBe(true);
 });
 
 test('signing in to a replacement account in another tab clears the old pending logout without revoking the replacement', async ({

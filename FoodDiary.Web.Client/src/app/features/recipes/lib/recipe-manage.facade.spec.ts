@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
-import { firstValueFrom, of, throwError } from 'rxjs';
+import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
@@ -132,44 +132,6 @@ describe('RecipeManageFacade submit', () => {
         );
         expect(navigationService.navigateToRecipeListAsync).toHaveBeenCalledTimes(1);
     });
-
-    it('sets non-translated backend error on submit failure', () => {
-        recipeService.create.mockReturnValue(
-            throwError(() => ({
-                error: {
-                    message: 'Backend failed',
-                },
-            })),
-        );
-
-        facade.addRecipe({
-            name: 'Recipe',
-            steps: [],
-            servings: 1,
-            cookTime: 1,
-            prepTime: 0,
-            visibility: RecipeVisibility.Public,
-            calculateNutritionAutomatically: true,
-        });
-
-        expect(facade.globalError()).toBe('Backend failed');
-    });
-
-    it('ignores create submit while another recipe submit is in progress', () => {
-        facade.isSubmitting.set(true);
-
-        facade.addRecipe({
-            name: 'Recipe',
-            steps: [],
-            servings: 1,
-            cookTime: 1,
-            prepTime: 0,
-            visibility: RecipeVisibility.Public,
-            calculateNutritionAutomatically: true,
-        });
-
-        expect(recipeService.create).not.toHaveBeenCalled();
-    });
 });
 
 describe('RecipeManageFacade selection', () => {
@@ -282,6 +244,30 @@ describe('RecipeManageFacade nutrition summary', () => {
             carbs: 20,
             fiber: 3,
             alcohol: 0,
+        });
+    });
+
+    it('adds product and nested recipe nutrients across steps before rounding the totals', () => {
+        const food = { ...createNutritionProduct(), alcoholPerBase: 1.02 };
+        const nestedRecipe = createRecipe({
+            servings: 5,
+            totalCalories: 300,
+            totalProteins: 30,
+            totalFats: 12,
+            totalCarbs: 40,
+            totalFiber: 6,
+            totalAlcohol: 3.01,
+        });
+        const steps = createStepsNutritionState([[{ food, amount: 20, nestedRecipe: null }], [{ food: null, amount: 2, nestedRecipe }]]);
+
+        // The steps contribute 0.204 and 1.204 grams of alcohol. Rounding each step would lose 0.01 g.
+        expect(facade.calculateAutoSummary(steps)).toEqual({
+            calories: 160,
+            proteins: 14,
+            fats: 5.8,
+            carbs: 20,
+            fiber: 3,
+            alcohol: 1.41,
         });
     });
 });
@@ -473,6 +459,35 @@ const recoveryRecipe = {
     visibility: RecipeVisibility.Public,
     calculateNutritionAutomatically: true,
 };
+
+describe('RecipeManageFacade create retry', () => {
+    it('blocks a duplicate create, shows the backend error and commits only the successful retry', () => {
+        const pending = new Subject<Recipe>();
+        recipeService.create.mockReturnValueOnce(pending);
+        const committed = vi.fn();
+        const subscription = facade.committed$.subscribe(committed);
+
+        facade.addRecipe(recoveryRecipe);
+        facade.addRecipe(recoveryRecipe);
+        expect(recipeService.create).toHaveBeenCalledExactlyOnceWith(recoveryRecipe);
+        expect(facade.isSubmitting()).toBe(true);
+
+        pending.error({ error: { message: 'Backend failed' } });
+        expect(facade.isSubmitting()).toBe(false);
+        expect(facade.globalError()).toBe('Backend failed');
+        expect(committed).not.toHaveBeenCalled();
+        expect(navigationService.navigateToRecipeListAsync).not.toHaveBeenCalled();
+
+        facade.addRecipe(recoveryRecipe);
+        expect(recipeService.create).toHaveBeenCalledTimes(2);
+        expect(recipeService.create).toHaveBeenLastCalledWith(recoveryRecipe);
+        expect(facade.isSubmitting()).toBe(false);
+        expect(facade.globalError()).toBeNull();
+        expect(committed).toHaveBeenCalledOnce();
+        expect(navigationService.navigateToRecipeListAsync).toHaveBeenCalledOnce();
+        subscription.unsubscribe();
+    });
+});
 
 describe('RecipeManageFacade submission recovery', () => {
     it.each([

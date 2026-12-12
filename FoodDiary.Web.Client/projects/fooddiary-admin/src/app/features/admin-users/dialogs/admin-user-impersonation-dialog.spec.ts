@@ -49,6 +49,22 @@ beforeEach(async () => {
     fixture.detectChanges();
 });
 
+function enterReason(reason: string): HTMLButtonElement {
+    const element = fixture.nativeElement as HTMLElement;
+    const textarea = element.querySelector('textarea');
+    if (textarea === null) {
+        throw new Error('Expected the impersonation reason.');
+    }
+    textarea.value = reason;
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    const submit = element.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit === null) {
+        throw new Error('Expected the impersonation submit button.');
+    }
+    return submit;
+}
+
 describe('Admin impersonation reason validation through the form', () => {
     const REASON_MINIMUM = 10;
     const REASON_MAXIMUM = 500;
@@ -58,14 +74,7 @@ describe('Admin impersonation reason validation through the form', () => {
         { reason: 'r'.repeat(REASON_MAXIMUM + 1), message: 'Reason must be 500 characters or fewer.' },
     ])('blocks the request and displays $message', async ({ reason, message }) => {
         const element = fixture.nativeElement as HTMLElement;
-        const textarea = element.querySelector('textarea');
-        if (textarea === null) {
-            throw new Error('Expected the impersonation reason.');
-        }
-        textarea.value = reason;
-        textarea.dispatchEvent(new Event('input', { bubbles: true }));
-        fixture.detectChanges();
-        element.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
+        enterReason(reason).click();
         await fixture.whenStable();
         fixture.detectChanges();
 
@@ -91,14 +100,14 @@ describe('AdminUserImpersonationDialogComponent', () => {
         expect(component['reasonError']()).toBe('ADMIN_USER.IMPERSONATION.TOO_SHORT');
     });
 
-    it('should start impersonation and close with response', async () => {
-        component['form'].reason().value.set(' Support case investigation ');
-        component['submit']();
+    it('starts impersonation from the submit button with a trimmed reason and closes with the response', async () => {
+        const submit = enterReason(' Support case investigation ');
+        expect(submit.disabled).toBe(false);
+        submit.click();
+        await fixture.whenStable();
 
-        expect(usersService.startImpersonation).toHaveBeenCalledWith('u1', 'Support case investigation');
-        await vi.waitFor(() => {
-            expect(dialogRef.close).toHaveBeenCalledWith(response);
-        });
+        expect(usersService.startImpersonation).toHaveBeenCalledExactlyOnceWith('u1', 'Support case investigation');
+        expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(response);
     });
 
     it('should prevent native form submit when starting impersonation', async () => {

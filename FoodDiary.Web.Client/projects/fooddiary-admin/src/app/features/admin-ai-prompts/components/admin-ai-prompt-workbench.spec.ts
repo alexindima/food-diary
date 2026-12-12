@@ -87,10 +87,16 @@ describe('AdminAiPromptWorkbenchComponent rendered interactions', () => {
         fixture.detectChanges();
 
         expect(root.textContent).not.toContain(photo.name);
-        workbenchButton(root, 'ADMIN_PROMPTS.PREVIEW').click();
+        const preview = workbenchButton(root, 'ADMIN_PROMPTS.PREVIEW');
+        expect(preview.disabled).toBe(false);
+        visionApi.preview.mockReturnValueOnce(of({ text: 'Preview without a photo' }));
+        preview.click();
         await fixture.whenStable();
         fixture.detectChanges();
-        expect(visionApi.preview.mock.lastCall?.[0].imageAssetId).toBeUndefined();
+        expect(visionApi.preview).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ key: 'vision', locale: 'en', imageAssetId: undefined }),
+        );
+        expect(root.querySelector('pre')?.textContent).toBe('Preview without a photo');
         expect(workbenchButton(root, 'ADMIN_PROMPTS.TEST').disabled).toBe(true);
     });
 });

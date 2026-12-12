@@ -1,10 +1,17 @@
 import { DOCUMENT } from '@angular/common';
-import { HttpClient, type HttpInterceptorFn, HttpStatusCode, provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+    HttpClient,
+    HttpErrorResponse,
+    type HttpInterceptorFn,
+    HttpStatusCode,
+    provideHttpClient,
+    withInterceptors,
+} from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { throwError } from 'rxjs';
+import { firstValueFrom, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
@@ -109,11 +116,14 @@ describe('administrative cookie transport', () => {
         expect(router.navigate).not.toHaveBeenCalled();
     });
 
-    it('retains feature-specific handling for AI consent failures', () => {
-        http.post(`${root}/admin/ai-prompts/test`, {}).subscribe({ error: () => {} });
-        requests
-            .expectOne(`${root}/admin/ai-prompts/test`)
-            .flush({ error: 'Ai.ConsentRequired' }, { status: HttpStatusCode.Forbidden, statusText: 'Forbidden' });
+    it('forwards AI consent failures to the feature without ending the session or redirecting', async () => {
+        const url = `${root}/admin/ai-prompts/test`;
+        const response = firstValueFrom(http.post(url, {}));
+        requests.expectOne(url).flush({ error: 'Ai.ConsentRequired' }, { status: HttpStatusCode.Forbidden, statusText: 'Forbidden' });
+
+        await expect(response).rejects.toBeInstanceOf(HttpErrorResponse);
+        await expect(response).rejects.toMatchObject({ status: HttpStatusCode.Forbidden, error: { error: 'Ai.ConsentRequired' } });
+        expect(auth.invalidateSession).not.toHaveBeenCalled();
         expect(router.navigate).not.toHaveBeenCalled();
     });
 });

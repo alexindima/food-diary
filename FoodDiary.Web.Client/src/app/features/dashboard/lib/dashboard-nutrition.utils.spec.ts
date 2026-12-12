@@ -138,12 +138,12 @@ function registerNutrientSignalTests(): void {
             const result = bars();
 
             expect(result).toHaveLength(BAR_COUNT);
-            expect(result[0].id).toBe('protein');
-            expect(result[0].current).toBe(PROTEIN);
-            expect(result[0].target).toBe(PROTEIN_GOAL);
-            expect(result[1].id).toBe('fats');
-            expect(result[2].id).toBe('carbs');
-            expect(result[3].id).toBe('fiber');
+            expect(result).toMatchObject([
+                { id: 'protein', current: PROTEIN, target: PROTEIN_GOAL },
+                { id: 'fats', current: FATS, target: FAT_GOAL },
+                { id: 'carbs', current: CARBS, target: CARB_GOAL },
+                { id: 'fiber', current: FIBER, target: FIBER_GOAL },
+            ]);
         });
     });
 }

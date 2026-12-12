@@ -27,12 +27,17 @@ describe('dietologist clients mapper', () => {
         expect(formatDietologistDate(utcInstant('not-a-date'), 'en')).toBe('not-a-date');
     });
 
-    it('builds client card view models', () => {
-        const result = buildClientCardViewModels([createClient()], 'en');
+    it.each([
+        { language: 'en', locale: 'en-US' },
+        { language: 'ru', locale: 'ru-RU' },
+    ])('formats the connection date for $language on the client card', ({ language, locale }) => {
+        const result = buildClientCardViewModels([createClient()], language);
 
         expect(result).toHaveLength(1);
         expect(result[0].title).toBe('Alex Ivanov');
         expect(result[0].initials).toBe('AI');
-        expect(result[0].connectedDateLabel).not.toBe(VALID_CLIENT_ACCEPTED_AT_UTC);
+        const connected = new Date(VALID_CLIENT_ACCEPTED_AT_UTC);
+        const label = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(connected);
+        expect(result[0].connectedDateLabel).toBe(label);
     });
 });

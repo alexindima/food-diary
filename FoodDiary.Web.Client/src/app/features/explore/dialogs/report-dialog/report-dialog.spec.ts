@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { of, throwError } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -72,13 +72,44 @@ describe('ReportDialogComponent', () => {
         expect(reportService.createReport).not.toHaveBeenCalled();
     });
 
-    it('resets submitting state on failure', () => {
-        reportService.createReport.mockReturnValueOnce(throwError(() => new Error('failed')));
-        component['form'].reason().value.set('Spam');
+    it('blocks duplicate reports and keeps the reason for retry after a failed request', () => {
+        const pending = new Subject<ContentReport>();
+        const dto = { target: dialogData.target, reason: 'Spam' };
+        reportService.createReport.mockReturnValueOnce(pending);
+        component['form'].reason().value.set(dto.reason);
 
         component['onSubmit']();
+        component['onSubmit']();
+        expect(reportService.createReport).toHaveBeenCalledExactlyOnceWith(dto);
+        expect(component['isSubmitting']()).toBe(true);
 
+        pending.error(new Error('failed'));
         expect(component['isSubmitting']()).toBe(false);
+        expect(component['form'].reason().value()).toBe(dto.reason);
+        expect(toastService.success).not.toHaveBeenCalled();
+        expect(dialogRef.close).not.toHaveBeenCalled();
+
+        component['onSubmit']();
+        expect(reportService.createReport).toHaveBeenCalledTimes(2);
+        expect(reportService.createReport).toHaveBeenLastCalledWith(dto);
+        expect(toastService.success).toHaveBeenCalledExactlyOnceWith('REPORT.SUCCESS');
+        expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(true);
+    });
+
+    it('stops listening for a pending report when the dialog is destroyed', () => {
+        const pending = new Subject<ContentReport>();
+        const dto = { target: dialogData.target, reason: 'Spam' };
+        reportService.createReport.mockReturnValueOnce(pending);
+        component['form'].reason().value.set(dto.reason);
+        component['onSubmit']();
+        expect(reportService.createReport).toHaveBeenCalledExactlyOnceWith(dto);
+        expect(pending.observed).toBe(true);
+
+        fixture.destroy();
+        expect(pending.observed).toBe(false);
+        pending.next(createReport(dto));
+        pending.complete();
+        expect(toastService.success).not.toHaveBeenCalled();
         expect(dialogRef.close).not.toHaveBeenCalled();
     });
 
