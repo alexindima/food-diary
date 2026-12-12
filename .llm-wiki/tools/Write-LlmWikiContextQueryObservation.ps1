@@ -20,10 +20,15 @@ $path = if ([IO.Path]::IsPathRooted($OutputPath)) {
     [IO.Path]::GetFullPath((Join-Path $repositoryRoot $OutputPath))
 }
 $null = New-Item -ItemType Directory -Path (Split-Path -Parent $path) -Force
+# Round the reported milliseconds, so binary floating-point residue cannot
+# turn a decimal midpoint such as 12.345 into a value above the midpoint.
+$milliseconds = [decimal]::Parse(
+    $DurationMs.ToString('R', [Globalization.CultureInfo]::InvariantCulture),
+    [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture)
 $entry = [pscustomobject][ordered]@{
     schemaVersion = 1
     observedAtUtc = [DateTimeOffset]::UtcNow.ToString('O')
-    durationMs = [Math]::Round($DurationMs, 2)
+    durationMs = [decimal]::Round($milliseconds, 2, [MidpointRounding]::ToEven)
     queryTermCount = $QueryTermCount
     candidateCount = $CandidateCount
     topLayer = $(if ([string]::IsNullOrWhiteSpace($TopLayer)) { 'unknown' } else { $TopLayer })
