@@ -26,6 +26,30 @@ public sealed class BillingInvariantTests {
         Assert.Equal(expected, BillingPremiumAccessPolicy.GrantsPremiumAccess(status, end, Now));
     }
 
+    [Theory]
+    [InlineData("active", BillingProviderNames.TelegramStars, null, false)]
+    [InlineData("active", "telegramstars", 0, false)]
+    [InlineData("active", BillingProviderNames.TelegramStars, 1, true)]
+    [InlineData("refunded", BillingProviderNames.TelegramStars, 1, false)]
+    [InlineData("active", BillingProviderNames.Paddle, -1, true)]
+    public void PremiumAccess_RespectsProviderAndStatus(string status, string provider, int? endOffsetTicks, bool expected) {
+        DateTime? end = endOffsetTicks.HasValue ? Now.AddTicks(endOffsetTicks.Value) : null;
+
+        Assert.Equal(expected, BillingPremiumAccessPolicy.GrantsPremiumAccess(status, end, Now, provider));
+    }
+
+    [Theory]
+    [InlineData("active", "telegramstars", true)]
+    [InlineData("active", BillingProviderNames.Paddle, false)]
+    [InlineData(" PAST_DUE ", BillingProviderNames.Stripe, true)]
+    [InlineData("trialing", BillingProviderNames.Stripe, true)]
+    [InlineData(null, BillingProviderNames.TelegramStars, false)]
+    public void PremiumAccess_RoleEndReflectsOnlyTimeBoundStatuses(string? status, string provider, bool timeBound) {
+        DateTime end = Now.AddDays(1);
+
+        Assert.Equal(timeBound ? end : null, BillingPremiumAccessPolicy.GetRoleEndUtc(status, end, provider));
+    }
+
     private static BillingSubscription CreatePendingSubscription() {
         return BillingSubscription.CreatePending(
             UserId,

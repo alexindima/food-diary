@@ -3,7 +3,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { repositoryRoot } from "./generate-feature.mjs";
-import { checkReport, profiles, run } from "./verify-backend-mutation.mjs";
+import {
+    checkReport,
+    ciProfiles,
+    profiles,
+    run,
+} from "./verify-backend-mutation.mjs";
 
 const config = {
     mutate: ["**/Rules/Policy.cs"],
@@ -28,6 +33,14 @@ test("every profile produces reports and exercises its intended sources", () => 
         ],
         exercises: ["**/Entities/Tracking/ExerciseEntry.cs"],
         tdee: ["**/Services/TdeeCalculator.cs"],
+        billing: ["**/BillingPremiumAccessPolicy.cs"],
+        identity: ["**/Security/AdminSessionAuthorizationHandler.cs"],
+    };
+    const filters = {
+        recipes: "FullyQualifiedName~RecipeNutrition",
+        tdee: "FullyQualifiedName~TdeeCalculatorTests",
+        billing: "FullyQualifiedName~PremiumAccess_",
+        identity: "FullyQualifiedName~AdminSessionAuthorizationTests",
     };
     assert.deepEqual(Object.keys(profiles).sort(), Object.keys(targets).sort());
     for (const [name, dir] of Object.entries(profiles)) {
@@ -36,6 +49,7 @@ test("every profile produces reports and exercises its intended sources", () => 
             "stryker-config"
         ];
         assert.deepEqual(settings.mutate, targets[name]);
+        assert.equal(settings["test-case-filter"], filters[name]);
         assert.equal(settings["break-on-initial-test-failure"], true);
         assert.equal(settings["coverage-analysis"], "off");
         assert.ok(
@@ -50,6 +64,33 @@ test("every profile produces reports and exercises its intended sources", () => 
             targets[name].length,
         );
     }
+});
+
+test("CI selects each affected module once and leaves recipes to AI behavior", () => {
+    assert.deepEqual(ciProfiles(["Modules/Identity/Presentation/Policy.cs"]), [
+        "identity",
+    ]);
+    assert.deepEqual(
+        ciProfiles([
+            "Modules/Billing/Domain.Contracts/BillingPremiumAccessPolicy.cs",
+            "Modules/Billing/tests/BillingInvariantTests.cs",
+            "docs/README.md",
+            "FoodDiary.Web.Client/src/app/app.ts",
+            "Modules/Recipes/Domain/Recipe.cs",
+            "Modules/Tdee/Application/Services/TdeeCalculator.cs",
+        ]),
+        ["exercises", "tdee", "billing"],
+    );
+});
+
+test("shared changes, manual runs and unrecognized diffs select the full backend matrix", () => {
+    const all = ["exercises", "tdee", "billing", "identity"];
+    assert.deepEqual(ciProfiles([]), all);
+    assert.deepEqual(ciProfiles(["Modules/Other/File.cs"]), all);
+    assert.deepEqual(
+        ciProfiles(["Modules/Billing/Rule.cs", "Directory.Build.props"]),
+        all,
+    );
 });
 
 test("a score exactly at the floor passes, ignoring skipped and uncompilable mutations", () => {

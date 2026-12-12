@@ -60,6 +60,8 @@ dotnet tool restore
 node scripts/ai/verify-nutrition-mutation.mjs
 node scripts/ai/verify-backend-mutation.mjs exercises
 node scripts/ai/verify-backend-mutation.mjs tdee
+node scripts/ai/verify-backend-mutation.mjs billing
+node scripts/ai/verify-backend-mutation.mjs identity
 node scripts/ai/verify-user-journeys.mjs
 # Reuse an already ready, current task runtime without stopping it:
 node scripts/ai/verify-user-journeys.mjs --runtime my-change
@@ -67,17 +69,26 @@ node scripts/ai/verify-user-journeys.mjs --runtime my-change
 
 ### Backend mutation checks
 
-Run `node scripts/ai/verify-backend-mutation.mjs` for all three profiles in
+Run `node scripts/ai/verify-backend-mutation.mjs` for all five profiles in
 sequence or pass one profile. The nutrition command above is an alias for
-`recipes`. The AI behavior workflow runs recipes. Backend mutation testing
-runs the other two profiles for relevant pull requests. Both workflows can
-also run manually.
+`recipes`. The AI behavior workflow runs recipes. The backend workflow selects
+profiles for affected modules on pull requests, keeping exercises and TDEE
+together. Companion changes under `docs/` or `FoodDiary.Web.Client/` do not
+expand the selection. Manual dispatch, shared tooling and build changes, or
+an unrecognized diff run all four backend profiles. At most two profiles run
+in parallel.
 
 | Profile | Production targets | Tests run for each mutant |
 | --- | --- | --- |
 | `recipes` | RecipeNutritionPolicy, RecipeNutritionIngredient | RecipeNutrition filter in Recipes.Domain.Tests |
 | `exercises` | ExerciseEntry | Exercises.Domain.Tests |
 | `tdee` | TdeeCalculator | TdeeCalculatorTests |
+| `billing` | BillingPremiumAccessPolicy | PremiumAccess_ cases in Billing.Domain.Tests |
+| `identity` | AdminSessionAuthorizationHandler | AdminSessionAuthorizationTests |
+
+The billing profile checks the Premium decision and role expiry with fixed UTC
+instants. The identity profile exercises the registered handler through
+`IAuthorizationService`. Both run offline with no provider or database setup.
 
 The pinned Stryker tool temporarily changes a compiled expression, for example
 changing an inclusive limit into an exclusive one. If a test fails, it detected

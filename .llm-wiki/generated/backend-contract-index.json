@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1794,
     "ambiguousContracts": 35,
-    "consumerEdges": 18545,
+    "consumerEdges": 18546,
     "productionConsumerEdges": 10594,
-    "testConsumerEdges": 7951,
+    "testConsumerEdges": 7952,
     "consumedContracts": 1794,
     "unconsumedContracts": 0
   },
@@ -42947,7 +42947,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Domain.Tests/Domain/BillingInvariantTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 3
     },
     {
       "contract": "BillingProviderNames",
@@ -43766,7 +43766,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Billing/tests/FoodDiary.Modules.Billing.Domain.Tests/Domain/BillingInvariantTests.cs",
       "isTest": true,
-      "referenceCount": 31
+      "referenceCount": 39
     },
     {
       "contract": "BillingProviderNames",
@@ -110297,6 +110297,19 @@
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.DisconnectTelegram.cs",
       "isTest": true,
       "referenceCount": 3
+    },
+    {
+      "contract": "IdentityErrors",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Identity/Contracts/Errors/IdentityErrors.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminSessionAuthorizationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "IdentityErrors",
@@ -186325,7 +186338,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminSessionAuthorizationTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 4
     },
     {
       "contract": "JwtSecurityClaimNames",
@@ -225212,7 +225225,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminSessionAuthorizationTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 6
     },
     {
       "contract": "RoleNames",
@@ -260059,7 +260072,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminSessionAuthorizationTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "UserId",

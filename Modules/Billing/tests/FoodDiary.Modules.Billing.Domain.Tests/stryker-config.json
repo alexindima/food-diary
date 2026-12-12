@@ -1,0 +1,14 @@
+{
+  "stryker-config": {
+    "project": "FoodDiary.Modules.Billing.Domain.Contracts.csproj",
+    "target-framework": "net11.0",
+    "mutate": ["**/BillingPremiumAccessPolicy.cs"],
+    "test-case-filter": "FullyQualifiedName~PremiumAccess_",
+    "coverage-analysis": "off",
+    "additional-timeout": 30000,
+    "reporters": ["json", "html", "cleartext"],
+    "concurrency": 2,
+    "break-on-initial-test-failure": true,
+    "thresholds": { "high": 90, "low": 80, "break": 80 }
+  }
+}

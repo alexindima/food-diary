@@ -435,8 +435,8 @@
         },
         {
           "path": "docs/ai/AI_DEVELOPMENT.md",
-          "sha256": "7314465c77433459c00cabfcf0c2ff08957185d58bc236741dfe3a5f4158d087",
-          "reviewReason": "The recipe maintenance route on lines 316 to 318 still runs verify-nutrition-mutation.mjs after restoring the local tool. That alias ran the recipe profile alone and detected all 74 nutrition changes. The new commands in AI_DEVELOPMENT.md extend the available checks to exercises and TDEE without changing task classification."
+          "sha256": "4c21a322bb7d707eff47358cbfc30824242421e71f8eb87dd88def6534521603",
+          "reviewReason": "The recipe-only maintenance rule in workflows/adaptive-development.md lines 316-318 still restores Stryker and runs verify-nutrition-mutation.mjs. The wrapper still requests recipes. The two new commands and backend CI matrix in docs/ai/AI_DEVELOPMENT.md cover premium access and the administrator policy independently of that route."
         },
         {
           "path": "scripts/ai/verify-nutrition-mutation.mjs",
@@ -444,10 +444,10 @@
           "reviewReason": "The recipe maintenance route on lines 316 to 318 still runs verify-nutrition-mutation.mjs after restoring the local tool. That alias ran the recipe profile alone and detected all 74 nutrition changes. The new commands in AI_DEVELOPMENT.md extend the available checks to exercises and TDEE without changing task classification."
         }
       ],
-      "reason": "The recipe maintenance route on lines 316 to 318 still runs verify-nutrition-mutation.mjs after restoring the local tool. That alias ran the recipe profile alone and detected all 74 nutrition changes. The new commands in AI_DEVELOPMENT.md extend the available checks to exercises and TDEE without changing task classification.",
+      "reason": "The recipe-only maintenance rule in workflows/adaptive-development.md lines 316-318 still restores Stryker and runs verify-nutrition-mutation.mjs. The wrapper still requests recipes. The two new commands and backend CI matrix in docs/ai/AI_DEVELOPMENT.md cover premium access and the administrator policy independently of that route.",
       "baseRef": "HEAD",
-      "gitHead": "bcef0f17b18bf27d4dea49685fa7cef70217ed68",
-      "reviewedAtUtc": "2026-12-12T20:55:29.2281762Z"
+      "gitHead": "5b8bedbe11fa0aef62c3468c1ea711e4f5ff4ec3",
+      "reviewedAtUtc": "2026-12-12T21:55:08.7134784Z"
     },
     {
       "pageId": "workflow-api-compatibility",

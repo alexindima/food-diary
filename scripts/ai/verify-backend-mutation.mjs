@@ -9,7 +9,31 @@ export const profiles = {
     exercises:
         "Modules/Exercises/tests/FoodDiary.Modules.Exercises.Domain.Tests",
     tdee: "Modules/Tdee/tests/FoodDiary.Modules.Tdee.Application.Tests",
+    billing: "Modules/Billing/tests/FoodDiary.Modules.Billing.Domain.Tests",
+    identity:
+        "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests",
 };
+
+// Recipes has a separate job in the AI behavior workflow.
+export function ciProfiles(paths) {
+    const all = Object.keys(profiles).filter((name) => name !== "recipes");
+    const modules = new Set();
+    for (const path of paths) {
+        if (path.startsWith("docs/") || path.startsWith("FoodDiary.Web.Client/"))
+            continue;
+        if (!path.startsWith("Modules/")) return all;
+        modules.add(path.split("/")[1]);
+    }
+    // Tdee.Application references Exercises.Contracts. Keep their existing joint CI run.
+    if (modules.has("Exercises") || modules.has("Tdee")) {
+        modules.add("Exercises");
+        modules.add("Tdee");
+    }
+    const selected = all.filter((name) =>
+        modules.has(profiles[name].split("/")[1]),
+    );
+    return selected.length ? selected : all;
+}
 
 function readJson(path) {
     return JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/u, ""));
@@ -112,6 +136,11 @@ function verifyProfile(name) {
 }
 
 export function run(args) {
+    if (args.length === 1 && args[0] === "--ci-profiles") {
+        const paths = readFileSync(0, "utf8").split("\0").filter(Boolean);
+        console.log(JSON.stringify(ciProfiles(paths)));
+        return;
+    }
     if (args.length > 1 || (args.length && !Object.hasOwn(profiles, args[0]))) {
         throw new Error(
             `Expected one of ${Object.keys(profiles).join(", ")} or no argument`,
