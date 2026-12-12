@@ -249,7 +249,7 @@ test.describe('admin localization', () => {
         await page.getByRole('link', { name: 'Аккаунты', exact: true }).click();
         await expect(page.getByRole('textbox', { name: 'Поиск пользователей' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Создать пользователя' })).toBeVisible();
-        await expect(page.getByText('Активные', { exact: true })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Статус аккаунта: Активные', exact: true })).toBeVisible();
         await expect(page.getByRole('columnheader', { name: 'Регистрация' })).toBeVisible();
         const row = page.getByRole('row').filter({ hasText: 'admin@example.com' });
         await expect(row.getByRole('cell', { name: /^2 дек\./u })).toHaveCount(2);
@@ -484,7 +484,7 @@ test.describe('admin smoke', () => {
             await expect(page.getByRole('heading', { name: 'Access denied' })).toHaveCount(0);
             expect(exchanges).toBe(1);
             await page.getByRole('link', { name: 'Accounts', exact: true }).click();
-            await expect(page.getByText('Total users: 1')).toBeVisible();
+            await expect(page.getByText('Accounts found: 1')).toBeVisible();
             expect(exchanges).toBe(1);
         });
     }
@@ -516,7 +516,7 @@ test.describe('admin smoke', () => {
         await page.getByRole('link', { name: 'Accounts', exact: true }).click();
         await expect(page).toHaveURL(/\/users\?period=month$/);
         await expect(page.getByRole('textbox', { name: 'Search users' })).toBeVisible();
-        await expect(page.getByText('Total users: 1')).toBeVisible();
+        await expect(page.getByText('Accounts found: 1')).toBeVisible();
 
         await page.getByRole('link', { name: 'AI usage', exact: true }).click();
         await expect(page).toHaveURL(/\/ai-usage\?period=month$/);
@@ -690,10 +690,14 @@ test('aligns account status markers and applies advanced filters on desktop and 
     const confirmation = dialog.getByRole('button', { name: 'Email подтверждён', exact: true });
     await expect(confirmation).toHaveCount(0);
     await openFilters.click();
-    const activityDates = await dialog.locator('fd-ui-date-input').all();
-    const [fromPosition, toPosition] = await Promise.all(activityDates.map(async input => input.boundingBox()));
-    expect(fromPosition?.y).toEqual(toPosition?.y);
-    expect(fromPosition?.x).toBeLessThan(toPosition?.x ?? 0);
+    const [fromPosition, toPosition] = await dialog.locator('fd-ui-date-input').evaluateAll(inputs =>
+        inputs.map(input => {
+            const { x, y } = input.getBoundingClientRect();
+            return { x, y };
+        }),
+    );
+    expect(fromPosition.y).toEqual(toPosition.y);
+    expect(fromPosition.x).toBeLessThan(toPosition.x);
     await confirmation.click();
     await page.getByRole('option', { name: 'Нет', exact: true }).click();
     await dialog.getByRole('button', { name: 'Отмена', exact: true }).click();

@@ -23,7 +23,7 @@ export class AdminUsersTableComponent {
     public readonly totalPages = input.required<number>();
     public readonly columns = input.required<readonly AdminUsersColumnSetting[]>();
     public readonly sort = input.required<AdminUsersSort>();
-    public readonly statusLabel = input<string | null>(null);
+    public readonly pending = input.required<boolean>();
 
     public readonly details = output<AdminUser>();
     public readonly sortSelected = output<AdminUsersSort>();

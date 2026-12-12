@@ -7,7 +7,7 @@
     "outputs": 581,
     "apiCalls": 339,
     "templatesWithTranslations": 396,
-    "translationKeys": 2540,
+    "translationKeys": 2541,
     "consumerEdges": 1404,
     "consumedComponents": 335,
     "unconsumedComponents": 196
@@ -2292,9 +2292,9 @@
           "required": true
         },
         {
-          "name": "statusLabel",
-          "type": "string | null",
-          "required": false
+          "name": "pending",
+          "type": "boolean",
+          "required": true
         }
       ],
       "outputs": [
@@ -24657,6 +24657,7 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table.html",
       "keys": [
         "ADMIN_USER.LIST.EMPTY",
+        "ADMIN_USER.LIST.LOADING",
         "ADMIN_USER.LIST.TABLE",
         "ADMIN_USER.LIST.TIME_ZONE",
         "ADMIN_USER.LIST.TOTAL"
@@ -24668,6 +24669,7 @@
       "keys": [
         "ADMIN_NAV.ACCOUNTS",
         "ADMIN_SUBTITLE.ACCOUNTS",
+        "ADMIN_USER.FILTERS.ACCOUNT_STATUS",
         "ADMIN_USER.FILTERS.RESET",
         "ADMIN_USER.FILTERS.TITLE",
         "ADMIN_USER.LIST.CREATE",
@@ -29973,8 +29975,8 @@
         "columns",
         "page",
         "pageSize",
+        "pending",
         "sort",
-        "statusLabel",
         "totalItems",
         "totalPages",
         "users"
@@ -33113,9 +33115,10 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "admin-users",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users.html",
-      "occurrences": 5,
+      "occurrences": 6,
       "inputsUsed": [
         "appearance",
+        "ariaHasPopup",
         "ariaLabel",
         "fill",
         "icon",

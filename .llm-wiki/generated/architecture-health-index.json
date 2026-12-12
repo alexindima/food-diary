@@ -2524,9 +2524,9 @@
           "required": true
         },
         {
-          "name": "statusLabel",
-          "type": "string | null",
-          "required": false
+          "name": "pending",
+          "type": "boolean",
+          "required": true
         }
       ],
       "outputs": [

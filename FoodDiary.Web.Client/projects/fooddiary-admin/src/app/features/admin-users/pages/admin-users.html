@@ -42,30 +42,46 @@
                 </span>
             </fd-ui-button>
         </div>
-        @if (activeChips().length > 0) {
-            <div class="admin-users__chips fd-row fd-wrap fd-gap-xs fd-align-center">
-                @for (chip of activeChips(); track chip.field) {
-                    @let label = chip.label | translate;
-                    @let title = chip.value ? `${label} · ${chip.value}` : label;
-                    <fd-ui-button
-                        type="button"
-                        appearance="filter-chip"
-                        variant="secondary"
-                        fill="outline"
-                        size="xs"
-                        [ariaLabel]="'COMMON.REMOVE_FILTER' | translate: { filter: title }"
-                        (click)="removeFilter(chip.field)"
-                    >
-                        <span class="admin-users__chip-label">{{ title }} <fd-ui-icon name="close" size="sm" /></span>
-                    </fd-ui-button>
-                }
-                @if (activeChips().length > 1) {
-                    <fd-ui-button type="button" variant="secondary" fill="text" size="sm" (click)="clearAdvancedFilters()">
-                        {{ 'ADMIN_USER.FILTERS.RESET' | translate }}
-                    </fd-ui-button>
-                }
-            </div>
-        }
+        <div class="admin-users__chips fd-row fd-wrap fd-gap-xs fd-align-center">
+            @if (defaultStatusLabel(); as label) {
+                <fd-ui-button
+                    type="button"
+                    appearance="filter-chip"
+                    variant="secondary"
+                    fill="outline"
+                    size="xs"
+                    ariaHasPopup="dialog"
+                    (click)="openFilters()"
+                >
+                    {{ 'ADMIN_USER.FILTERS.ACCOUNT_STATUS' | translate: { status: (label | translate) } }}
+                </fd-ui-button>
+            }
+            @for (chip of activeChips(); track chip.field) {
+                @let label = chip.label | translate;
+                @let title =
+                    chip.field === 'status'
+                        ? ('ADMIN_USER.FILTERS.ACCOUNT_STATUS' | translate: { status: label })
+                        : chip.value
+                          ? `${label} · ${chip.value}`
+                          : label;
+                <fd-ui-button
+                    type="button"
+                    appearance="filter-chip"
+                    variant="secondary"
+                    fill="outline"
+                    size="xs"
+                    [ariaLabel]="'COMMON.REMOVE_FILTER' | translate: { filter: title }"
+                    (click)="removeFilter(chip.field)"
+                >
+                    <span class="admin-users__chip-label">{{ title }} <fd-ui-icon name="close" size="sm" /></span>
+                </fd-ui-button>
+            }
+            @if (activeChips().length > 1) {
+                <fd-ui-button type="button" variant="secondary" fill="text" size="sm" (click)="clearAdvancedFilters()">
+                    {{ 'ADMIN_USER.FILTERS.RESET' | translate }}
+                </fd-ui-button>
+            }
+        </div>
     </fd-ui-card>
 
     @if (loadFailed()) {
@@ -74,8 +90,7 @@
         <p role="status">{{ 'ADMIN_USER.LIST.LOADING' | translate }}</p>
     } @else {
         <fd-admin-users-table
-            [attr.aria-busy]="isLoading()"
-            [attr.inert]="isLoading() ? '' : null"
+            [pending]="isLoading()"
             [users]="users()"
             [totalItems]="totalItems()"
             [page]="filters().page"
@@ -83,7 +98,6 @@
             [totalPages]="totalPages()"
             [columns]="tablePreferences.columns()"
             [sort]="selectedSort()"
-            [statusLabel]="statusLabel()"
             (sortSelected)="selectSortAsync($event)"
             (details)="openDetails($event)"
             (pageChange)="goToPage($event)"

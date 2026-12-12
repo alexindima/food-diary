@@ -149,7 +149,7 @@ export class AdminUsersComponent {
     protected readonly hasResults = computed(() => this.retainedPage() !== null);
     protected readonly draftSearch = linkedSignal(() => this.search() ?? '');
     protected readonly activeChips = computed(() => adminUsersFilterChips(this.filters()));
-    protected readonly statusLabel = computed(() =>
+    protected readonly defaultStatusLabel = computed(() =>
         this.filters().status === DEFAULT_ADMIN_USERS_FILTERS.status ? ADMIN_USERS_STATUS_LABELS.active : null,
     );
     protected readonly limit = ADMIN_USERS_PAGE_SIZE;

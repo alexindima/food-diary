@@ -272,7 +272,7 @@ it('renders a list load error and retries the same account filters with native c
     const pending = new Subject<PagedResponse<never>>();
     getUsers.mockReturnValueOnce(pending);
     const harness = await RouterTestingHarness.create('/users?status=inactive&search=support');
-    expect(harness.routeNativeElement?.textContent).toContain('Loading users...');
+    expect(harness.routeNativeElement?.textContent).toContain('Loading accounts…');
     pending.error(new Error('Accounts request failed'));
     await harness.fixture.whenStable();
     harness.detectChanges();

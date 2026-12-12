@@ -601,15 +601,41 @@ describe('Admin users filters and pagination', () => {
         });
     });
 
+    it('replaces the previous count and pagination while a filtered result is pending', async () => {
+        const router = TestBed.inject(Router);
+        const root = fixture.nativeElement as HTMLElement;
+        const pending = new Subject<PagedResponse<AdminUser>>();
+        usersService.getUsers.mockReturnValueOnce(pending);
+
+        expect(root.querySelector('.summary')?.textContent).toContain('Accounts found: 21');
+        expect(root.querySelector('fd-ui-pagination nav')).not.toBeNull();
+
+        await router.navigateByUrl('/?period=7d');
+        fixture.detectChanges();
+
+        expect(root.querySelector('.summary[role="status"]')?.textContent).toContain('Loading accounts…');
+        expect(root.querySelector('.admin-users__chips')?.textContent).toContain('Account status: Active');
+        expect(root.querySelector('.users-table-scroll[inert] tbody')?.textContent).toContain(pagedUsers.items[0].email);
+        expect(root.querySelector('fd-ui-pagination')).toBeNull();
+
+        pending.next({ ...pagedUsers, totalItems: 1, totalPages: 1 });
+        pending.complete();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(root.querySelector('.summary')?.textContent).toContain('Accounts found: 1');
+        expect(root.querySelector('.users-table-scroll[inert]')).toBeNull();
+    });
+
     it('clears the table for an invalid period and reloads when the period is restored', async () => {
         const router = TestBed.inject(Router);
         const root = fixture.nativeElement as HTMLElement;
-        expect(root.querySelector('.summary')?.textContent).toContain('Total users: 21');
+        expect(root.querySelector('.summary')?.textContent).toContain('Accounts found: 21');
 
         await router.navigate([], { queryParams: { period: 'custom', from: '2026-01-03', to: '2026-01-02' } });
         fixture.detectChanges();
         expect(usersService.getUsers).toHaveBeenCalledOnce();
-        expect(root.querySelector('.summary')?.textContent).toContain('Total users: 0');
+        expect(root.querySelector('.summary')?.textContent).toContain('Accounts found: 0');
         expect(root.querySelector('tbody')?.textContent).toContain('No users found.');
         expect(root.querySelector('fd-ui-pagination nav')).toBeNull();
         expect(root.querySelector('fd-admin-load-error')).toBeNull();

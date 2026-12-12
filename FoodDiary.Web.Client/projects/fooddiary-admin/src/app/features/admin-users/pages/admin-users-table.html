@@ -1,14 +1,22 @@
 <div class="users-table__summary fd-row fd-wrap fd-gap-xs fd-align-center fd-justify-between">
-    <div class="fd-row fd-wrap fd-align-center fd-gap-sm">
-        <span class="summary fd-ui-action-text">{{ 'ADMIN_USER.LIST.TOTAL' | translate: { count: totalItems() } }}</span>
-        @if (statusLabel(); as label) {
-            <span class="fd-ui-body-xs fd-ui-text-muted">{{ label | translate }}</span>
+    <span class="summary fd-ui-action-text" role="status">
+        @if (pending()) {
+            {{ 'ADMIN_USER.LIST.LOADING' | translate }}
+        } @else {
+            {{ 'ADMIN_USER.LIST.TOTAL' | translate: { count: totalItems() } }}
         }
-    </div>
+    </span>
     <span class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_USER.LIST.TIME_ZONE' | translate }}</span>
 </div>
 
-<div class="users-table-scroll" role="region" tabindex="0" [attr.aria-label]="'ADMIN_USER.LIST.TABLE' | translate">
+<div
+    class="users-table-scroll"
+    role="region"
+    tabindex="0"
+    [attr.aria-label]="'ADMIN_USER.LIST.TABLE' | translate"
+    [attr.aria-busy]="pending()"
+    [attr.inert]="pending() ? '' : null"
+>
     <table class="users-table" [attr.aria-label]="'ADMIN_USER.LIST.TABLE' | translate">
         <thead>
             <tr>
@@ -37,4 +45,6 @@
     </table>
 </div>
 
-<fd-ui-pagination [length]="totalItems()" [pageSize]="pageSize()" [pageIndex]="page() - 1" (pageIndexChange)="page.set($event + 1)" />
+@if (!pending()) {
+    <fd-ui-pagination [length]="totalItems()" [pageSize]="pageSize()" [pageIndex]="page() - 1" (pageIndexChange)="page.set($event + 1)" />
+}
