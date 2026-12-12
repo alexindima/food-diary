@@ -9,6 +9,7 @@
  */
 
 export interface AdminAiPromptUpsertHttpRequest {
+    expectedRevision?: string | null;
     isActive?: boolean;
     promptText?: string;
 }

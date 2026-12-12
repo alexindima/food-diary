@@ -48,7 +48,7 @@ sources:
 | MealPlanning | `Meals.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandHandler.cs:12` |
 | Statistics | `Meals.Contracts` | `Modules/Statistics/Application/Mappings/StatisticsMappings.cs:1` |
 | Tdee | `Meals.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:13` |
-| WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:2` |
+| WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:4` |
 | WeeklyGoals | `Meals.Contracts` | `Modules/WeeklyGoals/Application/Common/WeeklyGoalProgressReader.cs:3` |
 
 ## Source Areas
@@ -141,26 +141,27 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 39 matching test files across 5 layers.
+Showing 30 of 40 matching test files across 5 layers.
+- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/MealSnapshotConcurrencyTests.cs`
 - [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/CreateMealCommandValidatorTests.cs`
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/CopiedMealNutritionTests.cs`
-- [integration] `Modules/Meals/tests/FoodDiary.Modules.Meals.Infrastructure.IntegrationTests/Integration/MealDaySummaryIntegrationTests.cs`
 - [presentation] `Modules/Meals/tests/FoodDiary.Modules.Meals.Presentation.Tests/MealHttpMappingsTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/MealsModuleExtractionTests.cs`
 - [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/CreateMealFromRecognitionTests.cs`
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/IdentifierCopyContractTests.cs`
-- [integration] `Modules/Meals/tests/FoodDiary.Modules.Meals.Infrastructure.IntegrationTests/Integration/MealItemDisplayReadServiceIntegrationTests.cs`
+- [integration] `Modules/Meals/tests/FoodDiary.Modules.Meals.Infrastructure.IntegrationTests/Integration/MealDaySummaryIntegrationTests.cs`
 - [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/FeatureErrorContractTests.cs`
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/MealAiInvariantTests.cs`
-- [integration] `Modules/Meals/tests/FoodDiary.Modules.Meals.Infrastructure.IntegrationTests/Integration/MealRecognitionReceiptIntegrationTests.cs`
+- [integration] `Modules/Meals/tests/FoodDiary.Modules.Meals.Infrastructure.IntegrationTests/Integration/MealItemDisplayReadServiceIntegrationTests.cs`
 - [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealNutritionServiceTests.cs`
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/MealDomainEventLifecycleTests.cs`
-- [integration] `Modules/Meals/tests/FoodDiary.Modules.Meals.Infrastructure.IntegrationTests/Integration/MealRecognitionTransactionIntegrationTests.cs`
+- [integration] `Modules/Meals/tests/FoodDiary.Modules.Meals.Infrastructure.IntegrationTests/Integration/MealRecognitionReceiptIntegrationTests.cs`
 - [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsAdditionalValidatorTests.cs`
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/MealEnumContractTests.cs`
-- [integration] `Modules/Meals/tests/FoodDiary.Modules.Meals.Infrastructure.IntegrationTests/Integration/MealRepositoryIntegrationTests.cs`
+- [integration] `Modules/Meals/tests/FoodDiary.Modules.Meals.Infrastructure.IntegrationTests/Integration/MealRecognitionTransactionIntegrationTests.cs`
 - [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.CreateCommandTests.cs`
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/MealExtractedInvariantTests.cs`
+- [integration] `Modules/Meals/tests/FoodDiary.Modules.Meals.Infrastructure.IntegrationTests/Integration/MealRepositoryIntegrationTests.cs`
 - [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.DaySummaryTests.cs`
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/MealIdInvariantTests.cs`
 - [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.MappingTests.cs`
@@ -171,7 +172,6 @@ Showing 30 of 39 matching test files across 5 layers.
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/RecipeSnapshotCompatibilityTests.cs`
 - [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.UpdateCommandTests.cs`
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/TypedMealQuantityTests.cs`
-- [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.ValidatorAndCalculatorTests.cs`
 
 ## Working Rule
 

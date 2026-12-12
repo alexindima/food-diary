@@ -5,4 +5,6 @@ public sealed record WebPushDeliverySubscription(
     string Endpoint,
     string P256Dh,
     string Auth,
-    string? Locale);
+    string? Locale,
+    DateTime? ModifiedOnUtc = null,
+    DateTime? ExpirationTimeUtc = null);

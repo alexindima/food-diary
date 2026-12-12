@@ -13,5 +13,6 @@ public static class AdminAiPromptMappings {
             template.Version,
             template.IsActive,
             template.CreatedOnUtc,
-            template.ModifiedOnUtc);
+            template.ModifiedOnUtc,
+            template.Revision);
 }

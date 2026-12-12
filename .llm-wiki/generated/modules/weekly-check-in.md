@@ -28,9 +28,9 @@ sources:
 | --- | --- | --- |
 | WeeklyCheckIn | `BodyMetrics.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:6` |
 | WeeklyCheckIn | `Hydration.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:3` |
-| WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:2` |
-| WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:15` |
-| WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:14` |
+| WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:4` |
+| WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:14` |
+| WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:13` |
 
 ## Source Areas
 

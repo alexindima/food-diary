@@ -395,13 +395,15 @@ public partial class AdminFeatureTests {
         var repository = new InMemoryAiPromptTemplateRepository(template);
         var handler = new UpsertAdminAiPromptCommandHandler(RequestTestSender.Create(new UpsertAiPromptCommandHandler(repository)));
 
+        AiPromptTemplateReadModel original = Assert.Single(await repository.GetAllReadModelsAsync());
         Result<AdminAiPromptModel> result = await handler.Handle(
-            new UpsertAdminAiPromptCommand("MEAL_SUMMARY", "EN", "New prompt", IsActive: false),
+            new UpsertAdminAiPromptCommand("MEAL_SUMMARY", "EN", "New prompt", IsActive: false, ExpectedRevision: original.Revision),
             CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal(template.Id.Value, result.Value.Id);
         Assert.Equal("New prompt", result.Value.PromptText);
+        Assert.NotEqual(original.Revision, result.Value.Revision, StringComparer.Ordinal);
         Assert.False(result.Value.IsActive);
         Assert.Equal(2, result.Value.Version);
         Assert.Equal(1, repository.UpdateCallCount);

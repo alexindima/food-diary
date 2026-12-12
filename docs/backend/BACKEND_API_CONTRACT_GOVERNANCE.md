@@ -55,20 +55,73 @@ Snapshot files:
 
 ## Idempotent Write Policy
 
-The repository also treats repeated-write behavior as part of the HTTP contract for selected POST endpoints.
+The table lists every action using `EnableIdempotency`. The key column applies to the `Idempotency-Key` header. A receipt also permits recovery from the committed operation while an authenticated retry still sees a busy cache lease. Cache entries alone cannot guarantee that a provider effect will never be repeated.
 
-Current critical idempotent POST paths:
+`POST /api/v1/auth/refresh` uses session rotation. Do not rely on a cached response or reuse an old refresh token after an ambiguous result.
 
-- `POST /api/v1/products`
-- `POST /api/v1/recipes`
-- `POST /api/v1/meals`
-- `POST /api/v1/images/upload-url`
-- `POST /api/v1/auth/refresh`
+<!-- BEGIN HTTP REPLAY -->
+| Method | Route | Key | Replay |
+| --- | --- | --- | --- |
+| POST | `/api/v1/admin/achievement-definitions` | optional | cache |
+| POST | `/api/v1/admin/ai-prompts/test` | required | cache |
+| POST | `/api/v1/admin/catalog/products/import` | required | cache |
+| POST | `/api/v1/admin/catalog/recipes/import` | required | cache |
+| POST | `/api/v1/admin/daily-advices/groups/import` | required | cache |
+| POST | `/api/v1/admin/daily-advices/import` | required | cache |
+| POST | `/api/v1/admin/email-templates/test` | optional | cache |
+| POST | `/api/v1/admin/lessons/import` | required | cache |
+| POST | `/api/v1/admin/lessons` | optional | receipt |
+| POST | `/api/v1/admin/meal-plans` | optional | receipt |
+| POST | `/api/v1/admin/users/{id:guid}/notifications/test` | optional | cache |
+| POST | `/api/v1/ai/food/nutrition` | required | cache |
+| POST | `/api/v1/ai/food/recipe-import/video` | required | cache |
+| POST | `/api/v1/ai/food/recipe-import` | required | cache |
+| POST | `/api/v1/ai/food/text` | required | cache |
+| POST | `/api/v1/ai/food/vision` | required | cache |
+| POST | `/api/v1/billing/cancel` | optional | cache |
+| POST | `/api/v1/billing/cancellations/{cancellationId:guid}/feedback` | optional | cache |
+| POST | `/api/v1/billing/checkout-session` | required | cache |
+| POST | `/api/v1/billing/portal-session` | optional | cache |
+| POST | `/api/v1/billing/trial` | optional | cache |
+| POST | `/api/v1/dashboard/test-email` | optional | cache |
+| POST | `/api/v1/dietologist/clients/{clientUserId:guid}/recommendations` | optional | receipt |
+| POST | `/api/v1/dietologist/clients/{clientUserId:guid}/tasks` | optional | receipt |
+| POST | `/api/v1/dietologist/invite` | optional | cache |
+| POST | `/api/v1/dietologist/recommendation-templates` | optional | receipt |
+| POST | `/api/v1/dietologist/recommendations/bulk` | optional | cache |
+| POST | `/api/v1/exercises` | optional | receipt |
+| POST | `/api/v1/hydrations` | required | receipt |
+| POST | `/api/v1/images/upload-url` | optional | cache |
+| POST | `/api/v1/images/{assetId:guid}/confirm` | optional | cache |
+| POST | `/api/v1/marketing/attribution-events/signup` | required | cache |
+| POST | `/api/v1/marketing/attribution-events` | required | cache |
+| POST | `/api/v1/meal-plans/{id:guid}/adopt` | optional | receipt |
+| POST | `/api/v1/meal-plans/{id:guid}/shopping-list` | optional | receipt |
+| POST | `/api/v1/meals/{id:guid}/repeat` | optional | receipt |
+| POST | `/api/v1/meals` | optional | receipt |
+| POST | `/api/v1/notifications/test/schedule` | optional | cache |
+| POST | `/api/v1/products/{id:guid}/duplicate` | optional | receipt |
+| POST | `/api/v1/products` | optional | receipt |
+| POST | `/api/v1/recipes/{id:guid}/duplicate` | optional | receipt |
+| POST | `/api/v1/recipes/{recipeId:guid}/comments` | optional | receipt |
+| POST | `/api/v1/recipes/{recipeId:guid}/likes/toggle` | required | cache |
+| POST | `/api/v1/recipes` | optional | receipt |
+| POST | `/api/v1/recommendations/{recommendationId:guid}/comments` | optional | receipt |
+| POST | `/api/v1/reports` | optional | cache |
+| POST | `/api/v1/shopping-lists` | optional | receipt |
+| POST | `/api/v1/waist-entries` | required | cache |
+| POST | `/api/v1/wearables/{provider}/connect` | required | cache |
+| POST | `/api/v1/wearables/{provider}/sync` | required | cache |
+| POST | `/api/v1/weight-entries` | optional | cache |
+<!-- END HTTP REPLAY -->
 
-Expectations:
+The matched route determines the path for both the cache key and the request hash. Literal casing, the trailing slash, equivalent numeric API versions and GUID spellings share one identity. Opaque parameters retain their casing. A changed payload or query with the same scoped key conflicts.
 
-- clients may send `Idempotency-Key` for these paths
-- the backend must keep returning the cached successful response for the same `(user, path, key)` tuple
+During rollout keep clients on the published canonical URLs and avoid mixed server versions for keyed traffic. Existing canonical hashes are unchanged. Older keys issued only on alternative URL spellings cannot be reconstructed from their hashes. Drain such retries through the configured retention window before switching versions.
+
+For protected requests with a key, the following rules apply.
+
+- return the cached successful response for the same user, canonical path, key and request hash
 - replay must preserve the original status code, JSON body, and `Location` header for created or accepted resources; adding another replayed header requires an explicit allow-list review
 - only completed `2xx` responses are finalized and cached; validation failures, server/provider failures, action exceptions, and unsupported result shapes release the current reservation so a legitimate retry can run immediately
 - releasing or completing a reservation must atomically match its request hash and owner token, so a stale request cannot modify a newer reservation

@@ -18,11 +18,15 @@ namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.Generate
 public sealed class GenerateShoppingListCommandHandler(
     IMealPlanReadRepository mealPlanRepository,
     IShoppingListCreationService shoppingListCreationService,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    IMealPlanCatalogTransactionRunner transactionRunner)
     : ICommandHandler<GenerateShoppingListCommand, Result<ShoppingListModel>> {
-    public async Task<Result<ShoppingListModel>> Handle(
-        GenerateShoppingListCommand command,
-        CancellationToken cancellationToken) {
+    public Task<Result<ShoppingListModel>> Handle(GenerateShoppingListCommand command, CancellationToken cancellationToken) =>
+        command.Operation is null
+            ? transactionRunner.ExecuteAsync(token => HandleCoreAsync(command, token), cancellationToken)
+            : HandleCoreAsync(command, cancellationToken);
+
+    private async Task<Result<ShoppingListModel>> HandleCoreAsync(GenerateShoppingListCommand command, CancellationToken cancellationToken) {
         Result<UserId> userIdResult = await CurrentUserAccessResolver.ResolveAsync(
             command.UserId,
             currentUserAccessService,

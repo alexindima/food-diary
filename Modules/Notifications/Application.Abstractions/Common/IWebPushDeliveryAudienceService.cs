@@ -4,6 +4,8 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 
 public interface IWebPushDeliveryAudienceService {
+    Task<bool> HasActiveAudienceAsync(UserId userId, string notificationType, DateTime utcNow, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<WebPushDeliverySubscription>> GetActiveAudienceAsync(
         UserId userId,
         string notificationType,
@@ -12,6 +14,6 @@ public interface IWebPushDeliveryAudienceService {
 
     Task RemoveInvalidSubscriptionsAsync(
         UserId userId,
-        IReadOnlyCollection<Guid> subscriptionIds,
+        IReadOnlyCollection<WebPushDeliverySubscription> subscriptions,
         CancellationToken cancellationToken);
 }

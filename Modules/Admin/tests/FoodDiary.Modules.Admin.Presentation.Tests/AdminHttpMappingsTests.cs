@@ -144,7 +144,7 @@ public sealed class AdminHttpMappingsTests {
 
     [Fact]
     public void AdminAiPromptUpsertHttpRequest_ToCommand_MapsAllFields() {
-        var request = new AdminAiPromptUpsertHttpRequest("Prompt text", IsActive: true);
+        var request = new AdminAiPromptUpsertHttpRequest("Prompt text", IsActive: true, ExpectedRevision: "revision");
 
         UpsertAdminAiPromptCommand command = request.ToCommand("meal-analysis", "ru");
 
@@ -152,6 +152,7 @@ public sealed class AdminHttpMappingsTests {
             () => Assert.Equal("meal-analysis", command.Key),
             () => Assert.Equal("ru", command.Locale),
             () => Assert.Equal("Prompt text", command.PromptText),
+            () => Assert.Equal("revision", command.ExpectedRevision),
             () => Assert.True(command.IsActive));
     }
 
@@ -504,7 +505,7 @@ public sealed class AdminHttpMappingsTests {
     public void AdminSingleModels_ToHttpResponse_MapAllFields() {
         DateTime now = DateTime.UtcNow;
         DateTimeOffset offsetNow = DateTimeOffset.UtcNow;
-        var prompt = new AdminAiPromptModel(Guid.NewGuid(), "key", "en", "Prompt", 2, IsActive: true, now, now.AddMinutes(1));
+        var prompt = new AdminAiPromptModel(Guid.NewGuid(), "key", "en", "Prompt", 2, IsActive: true, now, now.AddMinutes(1), Revision: "revision");
         var lesson = new AdminLessonModel(Guid.NewGuid(), "Title", "Content", "Summary", "en", "nutrition", "beginner", 4, 10, now, now.AddMinutes(2));
         var template = new AdminEmailTemplateModel(Guid.NewGuid(), "welcome", "en", "Subject", "<p>Body</p>", "Body", IsActive: true, now, UpdatedOnUtc: null);
         var impersonationStart = new AdminImpersonationStartModel("token", Guid.NewGuid(), "target@example.com", Guid.NewGuid(), "Support");
@@ -536,6 +537,7 @@ public sealed class AdminHttpMappingsTests {
 
         Assert.Multiple(
             () => Assert.Equal("key", prompt.ToAiPromptHttpResponse().Key),
+            () => Assert.Equal("revision", prompt.ToAiPromptHttpResponse().Revision),
             () => Assert.Equal("Title", lesson.ToLessonHttpResponse().Title),
             () => Assert.Equal(1, new AdminLessonsImportModel(1, [lesson]).ToLessonsImportHttpResponse().ImportedCount),
             () => Assert.Equal("welcome", template.ToHttpResponse().Key),

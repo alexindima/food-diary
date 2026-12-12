@@ -15,7 +15,8 @@ public static class AdminAiHttpResponseMappings {
                 model.Version,
                 model.IsActive,
                 model.CreatedOnUtc,
-                model.UpdatedOnUtc);
+                model.UpdatedOnUtc,
+                model.Revision);
         }
     }
 

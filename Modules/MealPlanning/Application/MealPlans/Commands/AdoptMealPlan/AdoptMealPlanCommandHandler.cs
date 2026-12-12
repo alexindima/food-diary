@@ -14,11 +14,15 @@ namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.AdoptMea
 
 public sealed class AdoptMealPlanCommandHandler(
     IMealPlanWriteRepository mealPlanRepository,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    IMealPlanCatalogTransactionRunner transactionRunner)
     : ICommandHandler<AdoptMealPlanCommand, Result<MealPlanModel>> {
-    public async Task<Result<MealPlanModel>> Handle(
-        AdoptMealPlanCommand command,
-        CancellationToken cancellationToken) {
+    public Task<Result<MealPlanModel>> Handle(AdoptMealPlanCommand command, CancellationToken cancellationToken) =>
+        command.Operation is null
+            ? transactionRunner.ExecuteAsync(token => HandleCoreAsync(command, token), cancellationToken)
+            : HandleCoreAsync(command, cancellationToken);
+
+    private async Task<Result<MealPlanModel>> HandleCoreAsync(AdoptMealPlanCommand command, CancellationToken cancellationToken) {
         Result<UserId> userIdResult = await CurrentUserAccessResolver.ResolveAsync(
             command.UserId,
             currentUserAccessService,

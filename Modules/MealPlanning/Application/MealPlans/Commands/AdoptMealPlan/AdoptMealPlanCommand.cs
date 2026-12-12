@@ -7,6 +7,6 @@ namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.AdoptMea
 
 public record AdoptMealPlanCommand(
     Guid? UserId,
-    Guid PlanId) : ICommand<Result<MealPlanModel>>, IUserRequest, IIdempotentAtomicCommand {
+    Guid PlanId) : ICommand<Result<MealPlanModel>>, IUserRequest, ISerializableReplayableCommand {
     public AtomicOperation? Operation { get; init; }
 }

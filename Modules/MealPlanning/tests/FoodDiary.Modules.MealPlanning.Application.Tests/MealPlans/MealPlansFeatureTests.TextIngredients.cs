@@ -31,7 +31,7 @@ public partial class MealPlansFeatureTests {
         plan.AddDay(1).AddMeal(MealType.Lunch, recipeId, 2).SetRecipeSnapshot(snapshot);
         plan.AddDay(2).AddMeal(MealType.Dinner, recipeId, 1).SetRecipeSnapshot(snapshot);
         var handler = new GenerateShoppingListCommandHandler(new StubMealPlanRepository(plan),
-            new RecordingShoppingListRepository(), CreateCurrentUserAccessService());
+            new RecordingShoppingListRepository(), CreateCurrentUserAccessService(), new InlineCatalogTransaction());
 
         Result<ShoppingListModel> result = await handler.Handle(new GenerateShoppingListCommand(userId.Value, plan.Id.Value), CancellationToken.None);
 

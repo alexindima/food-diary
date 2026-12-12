@@ -9,7 +9,6 @@ using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.ReadModel.Composition.MealPlanning;
 using FoodDiary.Application.Contracts.Common.Abstractions.Events;
-using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Audit.Infrastructure;
 using FoodDiary.Email.Infrastructure;
 using FoodDiary.Modules.Images.Service.Contracts.Common;
@@ -121,7 +120,8 @@ public sealed class MealPlanRecipePrivacyIntegrationTests(PostgresDatabaseFixtur
             Assert.Empty(context.ChangeTracker.Entries());
 
             var shopping = new GenerateShoppingListCommandHandler(provider.GetRequiredService<IMealPlanReadRepository>(),
-                provider.GetRequiredService<IShoppingListCreationService>(), access);
+                provider.GetRequiredService<IShoppingListCreationService>(), access,
+                provider.GetRequiredService<IMealPlanCatalogTransactionRunner>());
             Result<ShoppingListModel> generated = await shopping.Handle(
                 new GenerateShoppingListCommand(viewer.Id.Value, plan.Id.Value), CancellationToken.None);
             ResultAssert.Success(generated);
@@ -131,7 +131,6 @@ public sealed class MealPlanRecipePrivacyIntegrationTests(PostgresDatabaseFixtur
                 () => Assert.Equal(product.Id.Value, item.ProductId),
                 () => Assert.Equal(new[] { published.Id.Value, owned.Id.Value }.Order(), item.Sources.Select(source => source.RecipeId!.Value).Order()),
                 () => Assert.DoesNotContain(item.Sources, source => source.RecipeId == hidden.Id.Value || string.Equals(source.Label, hidden.Name, StringComparison.Ordinal)));
-            await provider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
             context.ChangeTracker.Clear();
         }
     }
@@ -171,7 +170,8 @@ public sealed class MealPlanRecipePrivacyIntegrationTests(PostgresDatabaseFixtur
         Assert.Equal(4, snapshot.Ingredients.Count);
         Assert.Empty(context.ChangeTracker.Entries());
         var handler = new GenerateShoppingListCommandHandler(provider.GetRequiredService<IMealPlanReadRepository>(),
-            provider.GetRequiredService<IShoppingListCreationService>(), new OwnedUserAccess(viewer.Id));
+            provider.GetRequiredService<IShoppingListCreationService>(), new OwnedUserAccess(viewer.Id),
+            provider.GetRequiredService<IMealPlanCatalogTransactionRunner>());
         Result<ShoppingListModel> generated = await handler.Handle(
             new GenerateShoppingListCommand(viewer.Id.Value, plan.Id.Value), CancellationToken.None);
 
@@ -193,7 +193,6 @@ public sealed class MealPlanRecipePrivacyIntegrationTests(PostgresDatabaseFixtur
                 () => Assert.Empty(item.Sources)));
         }
         Assert.DoesNotContain(generated.Value.Items, item => string.Equals(item.Name, "Secret ingredient", StringComparison.Ordinal));
-        await provider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
         context.ChangeTracker.Clear();
         var listId = new ShoppingListId(generated.Value.Id);
         var persisted = await context.ShoppingListItems.AsNoTracking()

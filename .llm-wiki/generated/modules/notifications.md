@@ -79,14 +79,14 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Notification, WebPushSubscription, NotificationWebPushOutboxMessage
-- Public contract files: 30
+- Public contract files: 32
 - Observed external consumer groups: 8
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 30
-- Interfaces: 19
+- Public contract types: 32
+- Interfaces: 21
 - DTO/read-model/projection types: 2
 - Enums: 0
 - Exported repository-shaped contracts: 10
@@ -114,6 +114,8 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 - `interface IWebPushConfigurationProvider`
 - `interface IWebPushDeliveryAudienceService`
 - `interface IWebPushNotificationSender`
+- `interface IWebPushSubscriptionCleanup`
+- `interface IWebPushSubscriptionLock`
 - `interface IWebPushSubscriptionReadModelRepository`
 - `interface IWebPushSubscriptionReadRepository`
 - `interface IWebPushSubscriptionRepository`
@@ -124,8 +126,7 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 - `record WebPushClientConfiguration`
 - `record WebPushDeliveryOutcome`
 - `record WebPushDeliverySubscription`
-- `record WebPushSubscriptionData`
-- `record WebPushSubscriptionReadModel`
+- ... 2 more type(s)
 
 ## Focused Tests
 

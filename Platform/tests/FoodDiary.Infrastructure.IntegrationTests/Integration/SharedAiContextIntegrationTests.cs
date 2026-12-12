@@ -58,9 +58,10 @@ public sealed class SharedAiContextIntegrationTests(PostgresDatabaseFixture data
             AiPromptTemplate? tracked = await provider.GetRequiredService<IAiPromptTemplateWriteRepository>().GetByKeyAsync("vision", "en");
             Assert.NotNull(tracked);
             Assert.Same(transaction.GetDbTransaction(), owned.Database.CurrentTransaction!.GetDbTransaction());
-            Assert.Contains(await templateReads.GetAllReadModelsAsync(CancellationToken.None), template => string.Equals(template.Key, "vision", StringComparison.Ordinal));
+            AiPromptTemplateReadModel original = Assert.Single(await templateReads.GetAllReadModelsAsync(CancellationToken.None),
+                template => string.Equals(template.Key, "vision", StringComparison.Ordinal));
             Result<AiPromptTemplateReadModel> changed = await provider.GetRequiredService<ISender>()
-                .Send(new UpsertAiPromptCommand("vision", "en", "Changed", IsActive: true));
+                .Send(new UpsertAiPromptCommand("vision", "en", "Changed", IsActive: true, ExpectedRevision: original.Revision));
             Assert.True(changed.IsSuccess);
             Assert.Equal(EntityState.Modified, owned.Entry(tracked).State);
             await unitOfWork.SaveChangesAsync();

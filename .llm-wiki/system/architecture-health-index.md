@@ -12,6 +12,11 @@ sources:
 
 # Architecture Health Index
 
+When checking a new project edge, inspect the actual use in the consumer.
+For example, Notifications.Application.Abstractions uses the shared transaction
+attribute on its owner lock. The matrix records the dependency and
+WriteBoundaryTests verifies that the command supplies a transaction.
+
 This generated index compares actual project references with the executable dependency matrix and detects ungoverned production projects and module-cycle nodes.
 
 It also aggregates review candidates from other graphs: ambiguous or unconsumed backend contracts, selectors without a static template consumer, direct-spec gaps, critical symbols without direct test references, and explicit debt markers.

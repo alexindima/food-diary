@@ -19,7 +19,7 @@ public partial class MealPlansFeatureTests {
             new MealPlanRecipeIngredientSnapshot(ProductId: null, 1, "Rice", BaseUnit: null, Category: null, PublishedUnit: "cup"),
             new MealPlanRecipeIngredientSnapshot(ProductId: null, 2, "Rice", BaseUnit: null, Category: null, PublishedUnit: "tbsp"),
         ]));
-        var handler = new GenerateShoppingListCommandHandler(new StubMealPlanRepository(plan), new RecordingShoppingListRepository(), CreateCurrentUserAccessService());
+        var handler = new GenerateShoppingListCommandHandler(new StubMealPlanRepository(plan), new RecordingShoppingListRepository(), CreateCurrentUserAccessService(), new InlineCatalogTransaction());
         Result<ShoppingListModel> result = await handler.Handle(new GenerateShoppingListCommand(viewer.Value, plan.Id.Value), CancellationToken.None);
         Assert.True(result.IsSuccess);
         Assert.Equal(2, result.Value.Items.Count);

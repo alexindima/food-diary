@@ -1,4 +1,5 @@
 using FoodDiary.Domain.Primitives;
+using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Infrastructure.Persistence.MealPlans;
 using FoodDiary.Modules.Recipes.Domain.Entities;
@@ -85,7 +86,7 @@ public sealed class MealPlanningPersistenceCompatibilityTests(PostgresDatabaseFi
         services.AddSingleton<IShoppingListWriteRepository>(new ShoppingListRepository(context.ShoppingLists));
         await using ServiceProvider provider = services.BuildServiceProvider();
         var handler = new GenerateShoppingListCommandHandler(repository,
-            provider.GetRequiredService<IShoppingListCreationService>(), new OwnedUserAccess(viewer.Id));
+            provider.GetRequiredService<IShoppingListCreationService>(), new OwnedUserAccess(viewer.Id), new InlineCatalogTransaction());
         Result<ShoppingListModel> generated = await handler.Handle(
             new GenerateShoppingListCommand(viewer.Id.Value, plan.Id.Value), CancellationToken.None);
         Assert.True(generated.IsSuccess, generated.Error.Message);
@@ -101,6 +102,12 @@ public sealed class MealPlanningPersistenceCompatibilityTests(PostgresDatabaseFi
         Assert.DoesNotContain(saved.Items, item => item.ProductId == privateProduct.Id || string.Equals(item.Name, privateProduct.Name, StringComparison.Ordinal));
         Assert.Contains(saved.Items, item => item.ProductId == viewerProduct.Id);
         Assert.Equal(150, Assert.Single(saved.Items, item => item.ProductId == beans.Id).Amount);
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class InlineCatalogTransaction : IMealPlanCatalogTransactionRunner {
+        public Task<T> ExecuteAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken = default) =>
+            operation(cancellationToken);
     }
 
     [ExcludeFromCodeCoverage]

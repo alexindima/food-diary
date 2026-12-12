@@ -8,4 +8,5 @@ public record UpsertAdminAiPromptCommand(
     string Key,
     string Locale,
     string PromptText,
-    bool IsActive) : ICommand<Result<AdminAiPromptModel>>;
+    bool IsActive,
+    string? ExpectedRevision = null) : ICommand<Result<AdminAiPromptModel>>;

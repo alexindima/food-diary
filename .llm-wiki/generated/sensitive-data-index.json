@@ -2766,14 +2766,14 @@
       "name": "DeliveredSubscriptions",
       "type": "List<Guid>",
       "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "line": 84
+      "line": 87
     },
     {
       "category": "financial",
       "name": "InvalidSubscriptions",
       "type": "List<WebPushDeliverySubscription>",
       "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "line": 84
+      "line": 87
     },
     {
       "category": "financial",
@@ -10956,7 +10956,7 @@
       "name": "PromptText",
       "type": "string",
       "path": "Modules/Admin/Presentation/Responses/AdminAiPromptHttpResponse.cs",
-      "line": 7
+      "line": 10
     },
     {
       "category": "privateContent",
@@ -11075,7 +11075,7 @@
       "name": "PromptText",
       "type": "string",
       "path": "Modules/Ai/Contracts/Models/AiPromptTemplateReadModel.cs",
-      "line": 10
+      "line": 13
     },
     {
       "category": "privateContent",
@@ -15505,7 +15505,7 @@
   "potentialLogging": [
     {
       "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "line": 62,
+      "line": 65,
       "fieldNames": [
         "DeliveredSubscriptions",
         "InvalidSubscriptions"

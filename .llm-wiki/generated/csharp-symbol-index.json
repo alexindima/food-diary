@@ -8,14 +8,14 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5117,
-    "symbols": 5098,
-    "interfaceImplementationLinks": 232,
+    "sourceFiles": 5122,
+    "symbols": 5103,
+    "interfaceImplementationLinks": 234,
     "dependencyInjectionRegistrations": 83,
     "kinds": {
-      "class": 2616,
+      "class": 2619,
       "enum": 85,
-      "interface": 460,
+      "interface": 462,
       "record": 1778,
       "record class": 5,
       "record struct": 144,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2182,
+      "Other": 2187,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
@@ -1526,6 +1526,13 @@
       "role": "Other",
       "path": "FoodDiary.Presentation.Api/Filters/IdempotencyReservationStatus.cs",
       "line": 3
+    },
+    {
+      "name": "IdempotencyRoute",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Presentation.Api/Filters/IdempotencyRoute.cs",
+      "line": 9
     },
     {
       "name": "IIdempotencyStore",
@@ -6159,7 +6166,7 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/Admin/Presentation/Responses/AdminAiPromptHttpResponse.cs",
-      "line": 3
+      "line": 6
     },
     {
       "name": "AdminAiPromptInspectionHttpResponse",
@@ -7216,7 +7223,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Ai/Contracts/Models/AiPromptTemplateReadModel.cs",
-      "line": 6
+      "line": 9
     },
     {
       "name": "AiUsageBreakdown",
@@ -23592,6 +23599,20 @@
       "line": 6
     },
     {
+      "name": "IWebPushSubscriptionCleanup",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Notifications/Application.Abstractions/Common/IWebPushSubscriptionCleanup.cs",
+      "line": 6
+    },
+    {
+      "name": "IWebPushSubscriptionLock",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Notifications/Application.Abstractions/Common/IWebPushSubscriptionLock.cs",
+      "line": 6
+    },
+    {
       "name": "IWebPushSubscriptionReadModelRepository",
       "kind": "interface",
       "role": "ReadModelRepository",
@@ -24072,7 +24093,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Notifications/Application/Services/NotificationWriter.cs",
-      "line": 8
+      "line": 7
     },
     {
       "name": "ProfileNotificationReadService",
@@ -24299,6 +24320,20 @@
       "line": 8
     },
     {
+      "name": "WebPushSubscriptionCleanup",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Notifications/Infrastructure/Persistence/WebPushSubscriptionCleanup.cs",
+      "line": 8
+    },
+    {
+      "name": "WebPushSubscriptionLock",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Notifications/Infrastructure/Persistence/WebPushSubscriptionLock.cs",
+      "line": 7
+    },
+    {
       "name": "WebPushSubscriptionRepository",
       "kind": "class",
       "role": "Repository",
@@ -24338,7 +24373,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "WebPushSocketsHttpHandlerFactory",
@@ -31674,7 +31709,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs",
-      "line": 23
+      "line": 22
     },
     {
       "name": "WeeklyCheckInCalculator",
@@ -37346,6 +37381,20 @@
       "interfacePath": "Modules/Notifications/Application.Abstractions/Common/IWebPushNotificationSender.cs",
       "implementation": "WebPushNotificationSender",
       "implementationPath": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IWebPushSubscriptionCleanup",
+      "interfacePath": "Modules/Notifications/Application.Abstractions/Common/IWebPushSubscriptionCleanup.cs",
+      "implementation": "WebPushSubscriptionCleanup",
+      "implementationPath": "Modules/Notifications/Infrastructure/Persistence/WebPushSubscriptionCleanup.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IWebPushSubscriptionLock",
+      "interfacePath": "Modules/Notifications/Application.Abstractions/Common/IWebPushSubscriptionLock.cs",
+      "implementation": "WebPushSubscriptionLock",
+      "implementationPath": "Modules/Notifications/Infrastructure/Persistence/WebPushSubscriptionLock.cs",
       "confidence": "naming-convention"
     },
     {

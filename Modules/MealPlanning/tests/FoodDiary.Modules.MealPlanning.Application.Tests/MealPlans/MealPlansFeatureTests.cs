@@ -75,7 +75,7 @@ public partial class MealPlansFeatureTests {
     [Fact]
     public async Task AdoptMealPlan_WhenPlanNotFound_ReturnsFailure() {
         var repo = new StubMealPlanRepository(plan: null);
-        var handler = new AdoptMealPlanCommandHandler(repo, CreateCurrentUserAccessService());
+        var handler = new AdoptMealPlanCommandHandler(repo, CreateCurrentUserAccessService(), new InlineCatalogTransaction());
 
         Result<MealPlanModel> result = await handler.Handle(
             new AdoptMealPlanCommand(Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None);
@@ -89,7 +89,7 @@ public partial class MealPlansFeatureTests {
         var userId = UserId.New();
         var plan = MealPlan.CreateForUser(userId, "My Plan", description: null, DietType.Balanced, 7, targetCaloriesPerDay: null);
         var repo = new StubMealPlanRepository(plan);
-        var handler = new AdoptMealPlanCommandHandler(repo, CreateCurrentUserAccessService());
+        var handler = new AdoptMealPlanCommandHandler(repo, CreateCurrentUserAccessService(), new InlineCatalogTransaction());
 
         Result<MealPlanModel> result = await handler.Handle(
             new AdoptMealPlanCommand(Guid.NewGuid(), plan.Id.Value), CancellationToken.None);
@@ -100,7 +100,7 @@ public partial class MealPlansFeatureTests {
 
     [Fact]
     public async Task AdoptMealPlan_WithNullUserId_ReturnsFailure() {
-        var handler = new AdoptMealPlanCommandHandler(new StubMealPlanRepository(plan: null), CreateCurrentUserAccessService());
+        var handler = new AdoptMealPlanCommandHandler(new StubMealPlanRepository(plan: null), CreateCurrentUserAccessService(), new InlineCatalogTransaction());
 
         Result<MealPlanModel> result = await handler.Handle(
             new AdoptMealPlanCommand(UserId: null, Guid.NewGuid()), CancellationToken.None);
@@ -112,7 +112,7 @@ public partial class MealPlansFeatureTests {
     public async Task AdoptMealPlan_WhenUserCannotAccess_ReturnsInvalidToken() {
         var handler = new AdoptMealPlanCommandHandler(
             new StubMealPlanRepository(plan: null),
-            CreateCurrentUserAccessService(AuthenticationErrors.InvalidToken));
+            CreateCurrentUserAccessService(AuthenticationErrors.InvalidToken), new InlineCatalogTransaction());
 
         Result<MealPlanModel> result = await handler.Handle(
             new AdoptMealPlanCommand(Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None);
@@ -124,7 +124,7 @@ public partial class MealPlansFeatureTests {
     public async Task AdoptMealPlan_WithEmptyPlanId_ReturnsValidationFailure() {
         var handler = new AdoptMealPlanCommandHandler(
             new StubMealPlanRepository(plan: null),
-            CreateCurrentUserAccessService());
+            CreateCurrentUserAccessService(), new InlineCatalogTransaction());
 
         Result<MealPlanModel> result = await handler.Handle(
             new AdoptMealPlanCommand(Guid.NewGuid(), Guid.Empty),
@@ -168,7 +168,7 @@ public partial class MealPlansFeatureTests {
         var handler = new GenerateShoppingListCommandHandler(
             new StubMealPlanRepository(plan),
             shoppingLists,
-            CreateCurrentUserAccessService());
+            CreateCurrentUserAccessService(), new InlineCatalogTransaction());
 
         Result<ShoppingListModel> result = await handler.Handle(new GenerateShoppingListCommand(userId.Value, plan.Id.Value), CancellationToken.None);
 
@@ -188,7 +188,7 @@ public partial class MealPlansFeatureTests {
         var handler = new GenerateShoppingListCommandHandler(
             new StubMealPlanRepository(plan: null),
             new RecordingShoppingListRepository(),
-            CreateCurrentUserAccessService());
+            CreateCurrentUserAccessService(), new InlineCatalogTransaction());
 
         Result<ShoppingListModel> result = await handler.Handle(
             new GenerateShoppingListCommand(Guid.Empty, Guid.NewGuid()),
@@ -204,7 +204,7 @@ public partial class MealPlansFeatureTests {
         var handler = new GenerateShoppingListCommandHandler(
             new StubMealPlanRepository(plan: null),
             shoppingLists,
-            CreateCurrentUserAccessService());
+            CreateCurrentUserAccessService(), new InlineCatalogTransaction());
 
         Result<ShoppingListModel> result = await handler.Handle(
             new GenerateShoppingListCommand(Guid.NewGuid(), Guid.Empty),
@@ -220,7 +220,7 @@ public partial class MealPlansFeatureTests {
         var handler = new GenerateShoppingListCommandHandler(
             new StubMealPlanRepository(plan: null),
             new RecordingShoppingListRepository(),
-            CreateCurrentUserAccessService());
+            CreateCurrentUserAccessService(), new InlineCatalogTransaction());
         var planId = Guid.NewGuid();
 
         Result<ShoppingListModel> result = await handler.Handle(new GenerateShoppingListCommand(Guid.NewGuid(), planId), CancellationToken.None);
@@ -237,7 +237,7 @@ public partial class MealPlansFeatureTests {
         var handler = new GenerateShoppingListCommandHandler(
             new StubMealPlanRepository(plan),
             shoppingLists,
-            CreateCurrentUserAccessService());
+            CreateCurrentUserAccessService(), new InlineCatalogTransaction());
 
         Result<ShoppingListModel> result = await handler.Handle(new GenerateShoppingListCommand(Guid.NewGuid(), plan.Id.Value), CancellationToken.None);
 
@@ -251,7 +251,7 @@ public partial class MealPlansFeatureTests {
         var handler = new GenerateShoppingListCommandHandler(
             new StubMealPlanRepository(plan: null),
             new RecordingShoppingListRepository(),
-            CreateCurrentUserAccessService(AuthenticationErrors.InvalidToken));
+            CreateCurrentUserAccessService(AuthenticationErrors.InvalidToken), new InlineCatalogTransaction());
 
         Result<ShoppingListModel> result = await handler.Handle(
             new GenerateShoppingListCommand(Guid.NewGuid(), Guid.NewGuid()),
@@ -278,9 +278,10 @@ public partial class MealPlansFeatureTests {
     public async Task AdoptMealPlan_WithCuratedPlan_AddsAdoptedPlanAndReturnsModel() {
         var userId = UserId.New();
         var curated = MealPlan.CreateCurated("Starter plan", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
-        curated.AddDay(1).AddMeal(MealType.Breakfast, RecipeId.New(), servings: 1);
+        var recipe = new MealPlanRecipeSnapshot(RecipeId.New(), "Oats", 2, [], TotalCalories: 600);
+        curated.AddDay(1).AddMeal(MealType.Breakfast, recipe.Id, servings: 1).SetRecipeSnapshot(recipe);
         var repository = new StubMealPlanRepository(curated);
-        var handler = new AdoptMealPlanCommandHandler(repository, CreateCurrentUserAccessService());
+        var handler = new AdoptMealPlanCommandHandler(repository, CreateCurrentUserAccessService(), new InlineCatalogTransaction());
 
         Result<MealPlanModel> result = await handler.Handle(new AdoptMealPlanCommand(userId.Value, curated.Id.Value), CancellationToken.None);
 
@@ -289,6 +290,9 @@ public partial class MealPlansFeatureTests {
         Assert.Equal(userId, repository.AddedPlan.UserId);
         Assert.Equal("Starter plan", result.Value.Name);
         Assert.False(result.Value.IsCurated);
+        MealPlanMealModel meal = Assert.Single(Assert.Single(result.Value.Days).Meals);
+        Assert.Equal("Oats", meal.RecipeName);
+        Assert.Equal(300, meal.Calories);
     }
 
     [Fact]
@@ -445,6 +449,12 @@ public partial class MealPlansFeatureTests {
         Assert.Equal(200, day.Meals[0].Calories);
         Assert.Equal(20, day.Meals[1].Proteins);
         Assert.Equal(50, day.Meals[1].Carbs);
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class InlineCatalogTransaction : IMealPlanCatalogTransactionRunner {
+        public Task<T> ExecuteAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken = default) =>
+            operation(cancellationToken);
     }
 
     [ExcludeFromCodeCoverage]

@@ -25,6 +25,11 @@ public sealed class UpsertAiPromptCommandHandler(IAiPromptTemplateWriteRepositor
         string promptText = request.PromptText;
         bool isActive = request.IsActive;
         AiPromptTemplate? existing = await repository.GetByKeyAsync(key, locale, cancellationToken);
+        string? currentRevision = existing is null ? null : ToReadModel(existing).Revision;
+        if (!string.Equals(request.ExpectedRevision, currentRevision, StringComparison.Ordinal)) {
+            return Result.Failure<AiPromptTemplateReadModel>(new Error("Ai.PromptRevisionConflict",
+                "This prompt has changed. Reload the current template before applying your changes.", ErrorKind.Conflict));
+        }
         if (existing is null) {
             var created = AiPromptTemplate.Create(key, locale, promptText, isActive);
             await repository.AddAsync(created, cancellationToken);

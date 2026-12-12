@@ -15,6 +15,7 @@ export interface AdminAiPromptHttpResponse {
     key?: string;
     locale?: string;
     promptText?: string;
+    revision: string;
     updatedOnUtc?: string | null;
     version?: number;
 }

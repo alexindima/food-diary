@@ -1,3 +1,4 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, maxLength, readonly, required } from '@angular/forms/signals';
@@ -72,6 +73,7 @@ export class AdminAiPromptsPageComponent {
     protected readonly failed = computed(() => this.scenariosResource.error() !== undefined);
     protected readonly saving = signal(false);
     protected readonly saveFailed = signal(false);
+    protected readonly revisionConflict = signal(false);
     protected readonly saved = signal(false);
     protected readonly verifiedText = signal<string | null>(null);
     protected readonly formModel = signal({ promptText: '', isActive: false });
@@ -86,7 +88,12 @@ export class AdminAiPromptsPageComponent {
         return { item, promptText: isActive ? promptText : item.inheritedPromptText };
     });
     protected readonly canApply = computed(
-        () => this.dirty() && this.verifiedText() === this.editor()?.promptText && !this.form().invalid(),
+        () =>
+            !this.loading() &&
+            !this.revisionConflict() &&
+            this.dirty() &&
+            this.verifiedText() === this.editor()?.promptText &&
+            !this.form().invalid(),
     );
     private readonly submitFormAsync = async (): Promise<void> => {
         await this.saveAsync();
@@ -107,6 +114,15 @@ export class AdminAiPromptsPageComponent {
 
     protected load(): void {
         this.loadVersion.update(version => version + 1);
+    }
+    protected reloadAfterConflict(): void {
+        this.canLeave()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(allowed => {
+                if (allowed) {
+                    this.load();
+                }
+            });
     }
     protected selectScenario(key: AdminAiPromptKey, locale: string, localeSelect?: FdUiSelectComponent<string>): void {
         if (key === this.key() && locale === this.locale()) {
@@ -132,6 +148,7 @@ export class AdminAiPromptsPageComponent {
         this.saved.set(false);
     }
     private resetEditor(): void {
+        this.revisionConflict.set(false);
         const item = this.selected();
         this.formModel.set({
             promptText: item?.template?.promptText ?? item?.promptText ?? '',
@@ -167,7 +184,8 @@ export class AdminAiPromptsPageComponent {
         this.saved.set(false);
     }
     protected async saveAsync(): Promise<void> {
-        if (!this.canApply() || this.saving()) {
+        const scenario = this.selected();
+        if (scenario === undefined || !this.canApply() || this.saving()) {
             return;
         }
         this.saving.set(true);
@@ -176,15 +194,24 @@ export class AdminAiPromptsPageComponent {
         try {
             await firstValueFrom(
                 this.api
-                    .save(this.key(), this.locale(), this.formModel().promptText, this.formModel().isActive)
+                    .save({
+                        key: scenario.key,
+                        locale: scenario.locale,
+                        ...this.formModel(),
+                        expectedRevision: scenario.template?.revision ?? null,
+                    })
                     .pipe(takeUntilDestroyed(this.destroyRef)),
             );
             this.baseline.set(JSON.stringify(this.formModel()));
             this.verifiedText.set(null);
             this.saved.set(true);
             this.load();
-        } catch {
-            this.saveFailed.set(true);
+        } catch (error) {
+            if (error instanceof HttpErrorResponse && error.status === Number(HttpStatusCode.Conflict)) {
+                this.revisionConflict.set(true);
+            } else {
+                this.saveFailed.set(true);
+            }
         } finally {
             this.saving.set(false);
         }

@@ -3,7 +3,6 @@ using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Notifications.Application.Services;
 using FoodDiary.Modules.Notifications.Domain.Entities;
-using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Notifications.Application.Tests;
@@ -75,10 +74,8 @@ public sealed class NotificationWriterTests {
     }
     internal static IWebPushDeliveryAudienceService CreateActiveAudience() {
         IWebPushDeliveryAudienceService audience = Substitute.For<IWebPushDeliveryAudienceService>();
-        audience.GetActiveAudienceAsync(Arg.Any<UserId>(), Arg.Any<string>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyList<WebPushDeliverySubscription>>([
-                new(Guid.NewGuid(), "https://push.example.com/active", "key", "auth", "en"),
-            ]));
+        audience.HasActiveAudienceAsync(Arg.Any<UserId>(), Arg.Any<string>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(true));
         return audience;
     }
 }

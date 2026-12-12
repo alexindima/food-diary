@@ -80,14 +80,52 @@ public sealed class HttpWritePolicyTests {
         ["WearablesController"] = ["Connect", "Sync"],
     };
 
-    [Fact]
-    public void CreatedActions_ForwardAuthenticatedOperationOrHaveAnExplicitOwnerPolicy() {
+    private static MethodDeclarationSyntax[] ReadPublicActions() {
         string[] roots = [
             ArchitectureTestPaths.FromRoot("FoodDiary.Presentation.Api"),
             .. Directory.GetDirectories(ArchitectureTestPaths.FromRoot("Modules"))
                 .Select(module => Path.Combine(module, "Presentation")).Where(Directory.Exists),
         ];
-        MethodDeclarationSyntax[] actions = [.. SourceScanner.SourceFiles(roots).SelectMany(path => PublicActions(File.ReadAllText(path)))];
+        return [.. SourceScanner.SourceFiles(roots).SelectMany(path => PublicActions(File.ReadAllText(path)))];
+    }
+
+    [Fact]
+    public void DocumentedReplayPolicies_MatchControllerOptInsAndExcludeSessionRotation() {
+        MethodDeclarationSyntax[] actions = ReadPublicActions();
+        MethodDeclarationSyntax refresh = Assert.Single(actions, action => ActionName(action) is "AuthSessionController.Refresh");
+        Assert.False(HasAttribute(refresh.AttributeLists, "EnableIdempotency"));
+
+        string[] expected = [.. actions.Where(action => HasAttribute(action.AttributeLists, "EnableIdempotency"))
+            .Select(ReplayPolicyRow).Order(StringComparer.Ordinal)];
+        string[] document = File.ReadAllLines(ArchitectureTestPaths.FromRoot("docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md"));
+        int start = Array.IndexOf(document, "<!-- BEGIN HTTP REPLAY -->");
+        int end = Array.IndexOf(document, "<!-- END HTTP REPLAY -->");
+        Assert.True(start >= 0 && end > start + 3);
+        Assert.NotEmpty(expected);
+        Assert.Equal(expected, document[(start + 3)..end]);
+    }
+
+    private static string ReplayPolicyRow(MethodDeclarationSyntax action) {
+        var controller = (ClassDeclarationSyntax)action.Parent!;
+        AttributeSyntax route = Assert.Single(controller.AttributeLists.SelectMany(list => list.Attributes),
+            attribute => NameOf(attribute.Name) is "Route" or "RouteAttribute");
+        AttributeSyntax post = Assert.Single(action.AttributeLists.SelectMany(list => list.Attributes),
+            attribute => NameOf(attribute.Name) is "HttpPost" or "HttpPostAttribute");
+        string path = (Template(route) + "/" + Template(post)).TrimEnd('/')
+            .Replace("v{version:apiVersion}", "v1", StringComparison.Ordinal);
+        string key = RequiresKey(action) ? "required" : "optional";
+        string replay = ReplaysCommitted(action) ? "receipt" : "cache";
+        return $"| POST | `/{path}` | {key} | {replay} |";
+
+        static string Template(AttributeSyntax attribute) =>
+            attribute.ArgumentList is null || attribute.ArgumentList.Arguments.Count == 0
+                ? string.Empty
+                : Assert.IsType<LiteralExpressionSyntax>(attribute.ArgumentList.Arguments[0].Expression).Token.ValueText;
+    }
+
+    [Fact]
+    public void CreatedActions_ForwardAuthenticatedOperationOrHaveAnExplicitOwnerPolicy() {
+        MethodDeclarationSyntax[] actions = ReadPublicActions();
         var reviewed = actions.Where(IsCreation).ToDictionary(ActionName, StringComparer.Ordinal);
         string[] remaining = [.. actions.Where(method => HasAttribute(method.AttributeLists, "HttpPost") && !IsCreation(method))
             .Select(ActionName).Order(StringComparer.Ordinal)];

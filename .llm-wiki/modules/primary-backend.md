@@ -111,6 +111,11 @@ Prefer the narrowest repository contract suitable for a use case:
 
 ## Common Change Path
 
+For a keyed write, check the route policy in the API governance table.
+The presentation filter shares one canonical matched path between its cache
+key and request hash. Keep the owner and payload checks on receipt replay.
+Session refresh uses its own rotation rules.
+
 For a backend feature, inspect in order:
 
 1. Domain invariant and ownership.

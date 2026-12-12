@@ -8,4 +8,5 @@ public sealed record AdminAiPromptModel(
     int Version,
     bool IsActive,
     DateTime CreatedOnUtc,
-    DateTime? UpdatedOnUtc);
+    DateTime? UpdatedOnUtc,
+    string Revision);

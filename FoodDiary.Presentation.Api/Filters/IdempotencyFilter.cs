@@ -63,8 +63,9 @@ public sealed class IdempotencyFilter(
             return;
         }
 
-        string cacheKey = ComputeCacheKey(context, idempotencyKey);
-        string requestHash = await ComputeRequestHashAsync(context, context.HttpContext.RequestAborted);
+        string path = IdempotencyRoute.GetCanonicalPath(context.HttpContext);
+        string cacheKey = ComputeCacheKey(context, path, idempotencyKey);
+        string requestHash = await ComputeRequestHashAsync(context, path, context.HttpContext.RequestAborted);
         IdempotencyRequestContext.SetRequest(context.HttpContext, cacheKey, requestHash);
         IdempotencyRequestContext.SetRetention(context.HttpContext, _options.ResponseTtl);
         IdempotencyReservation reservation = await idempotencyStore
@@ -497,9 +498,8 @@ public sealed class IdempotencyFilter(
         return true;
     }
 
-    private static string ComputeCacheKey(ActionExecutingContext context, string idempotencyKey) {
+    private static string ComputeCacheKey(ActionExecutingContext context, string path, string idempotencyKey) {
         string userId = ResolveIdempotencyScope(context.HttpContext);
-        string path = context.HttpContext.Request.Path.Value ?? "";
         byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes($"{userId}\n{path}\n{idempotencyKey}"));
         return Convert.ToHexString(hash);
     }
@@ -513,7 +513,7 @@ public sealed class IdempotencyFilter(
         return userId.ToString("D");
     }
 
-    private static async Task<string> ComputeRequestHashAsync(ActionExecutingContext context, CancellationToken cancellationToken) {
+    private static async Task<string> ComputeRequestHashAsync(ActionExecutingContext context, string path, CancellationToken cancellationToken) {
         var payload = new SortedDictionary<string, object?>(context.ActionArguments, StringComparer.Ordinal);
         foreach ((string key, object? value) in context.ActionArguments) {
             if (value is IFormFile file) {
@@ -526,7 +526,7 @@ public sealed class IdempotencyFilter(
         }
         string serialized = JsonSerializer.Serialize(new {
             context.HttpContext.Request.Method,
-            Path = context.HttpContext.Request.Path.Value ?? string.Empty,
+            Path = path,
             Query = context.HttpContext.Request.QueryString.Value ?? string.Empty,
             Arguments = payload,
         }, RequestHashJsonOptions);

@@ -47,6 +47,8 @@ public static class ModuleRegistration {
                 provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<ILogger<NotificationWebPushOutboxProcessor>>(),
                 scopeGuard.EnsureCleanEntry);
         });
+        services.AddScoped<IWebPushSubscriptionLock, WebPushSubscriptionLock>();
+        services.AddScoped<IWebPushSubscriptionCleanup, WebPushSubscriptionCleanup>();
         services.AddScoped<IWebPushSubscriptionRepository>(static provider =>
             new WebPushSubscriptionRepository(provider.GetRequiredService<NotificationsDbContext>().WebPushSubscriptions));
         services.AddScoped<IWebPushSubscriptionReadRepository>(static provider => provider.GetRequiredService<IWebPushSubscriptionRepository>());

@@ -21,6 +21,7 @@ public sealed class WebPushSubscriptionRepository(DbSet<WebPushSubscription> sub
 
     public async Task<IReadOnlyList<WebPushSubscription>> GetByUserAsync(UserId userId, CancellationToken cancellationToken = default) {
         return await subscriptions
+            .AsNoTracking()
             .Where(x => x.UserId == userId)
             .OrderByDescending(x => x.ModifiedOnUtc ?? x.CreatedOnUtc)
             .ToListAsync(cancellationToken);

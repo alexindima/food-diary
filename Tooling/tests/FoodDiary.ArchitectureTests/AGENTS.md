@@ -1,5 +1,12 @@
 # Architecture Test Guidelines
 
+Keep the replay matrix in docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md
+synchronized with controller opt-ins. HttpWritePolicyTests checks the route,
+key requirement and receipt policy. WriteBoundaryTests also checks that
+subscription writers hold the owner lock in an atomic request and that
+catalog transaction handlers preserve serializable reads with a key.
+Use real PostgreSQL interleavings for the lock lifetime and snapshot behavior.
+
 ADR 0058 adds the direct Users.Contracts principal projection to Identity
 Presentation. Its focused presentation tests consume own Application/Contracts
 models and Users.Contracts explicitly; record those references in the exact

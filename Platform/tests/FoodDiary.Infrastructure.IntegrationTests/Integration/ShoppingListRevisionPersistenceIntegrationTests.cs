@@ -105,10 +105,10 @@ public sealed class ShoppingListRevisionPersistenceIntegrationTests(PostgresData
         await central.SaveChangesAsync();
         await using ServiceProvider provider = CreateProvider(central);
         var handler = new GenerateShoppingListCommandHandler(provider.GetRequiredService<IMealPlanReadRepository>(),
-            provider.GetRequiredService<IShoppingListCreationService>(), new OwnerAccess(owner.Id));
+            provider.GetRequiredService<IShoppingListCreationService>(), new OwnerAccess(owner.Id),
+            provider.GetRequiredService<IMealPlanCatalogTransactionRunner>());
         Result<ShoppingListModel> generated = await handler.Handle(new GenerateShoppingListCommand(owner.Id.Value, plan.Id.Value), CancellationToken.None);
         ResultAssert.Success(generated);
-        await provider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
         await using FoodDiaryDbContext observer = databaseFixture.CreateDbContext(central.Database.GetConnectionString()!);
         ShoppingListReadModel? persisted = await new ShoppingListRepository(observer.ShoppingLists)
             .GetReadModelByIdAsync(new ShoppingListId(generated.Value.Id), owner.Id);

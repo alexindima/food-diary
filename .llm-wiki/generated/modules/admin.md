@@ -299,37 +299,37 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 76 matching test files across 7 layers.
+Showing 30 of 77 matching test files across 7 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/AdminMcpDraftCleanupJobTests.cs`
-- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminAiPromptWorkbenchIntegrationTests.cs`
+- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminAiPromptRevisionIntegrationTests.cs`
 - [application] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminAchievementDefinitionHandlerTests.cs`
 - [domain] `Modules/Admin/tests/FoodDiary.Modules.Admin.Domain.Tests/Domain/AdminInvariantTests.cs`
 - [infrastructure] `Modules/Admin/tests/FoodDiary.Modules.Admin.Infrastructure.Tests/AdminPersistenceRegistrationTests.cs`
 - [presentation] `Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminAchievementDefinitionsControllerTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/AdminModuleExtractionTests.cs`
-- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminDiaryFeedbackApiTests.cs`
+- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminAiPromptWorkbenchIntegrationTests.cs`
 - [other] `Hosts/tests/FoodDiary.Web.Api.Tests/Extensions/AdminMcpOAuthRegistrationTests.cs`
 - [application] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminDashboardOverviewTests.cs`
 - [infrastructure] `Modules/Admin/tests/FoodDiary.Modules.Admin.Infrastructure.Tests/Authentication/AdminImpersonationHandoffServiceTests.cs`
 - [presentation] `Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminAiPromptTestControllerTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/AdminNamespaceTests.cs`
-- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMailTransportTests.cs`
+- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminDiaryFeedbackApiTests.cs`
 - [other] `Hosts/tests/FoodDiary.Web.Api.Tests/Extensions/AdminProxyOriginTests.cs`
 - [application] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminDashboardSmokeTests.cs`
 - [infrastructure] `Modules/Admin/tests/FoodDiary.Modules.Admin.Infrastructure.Tests/Integrations/AdminBugReportReaderTests.cs`
 - [presentation] `Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminBillingCancellationControllerTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/AdminScalarBoundaryTests.cs`
-- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMcpConfirmationTransportTests.cs`
+- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMailTransportTests.cs`
 - [other] `Hosts/tests/FoodDiary.Web.Api.Tests/Options/AdminDashboardSmokeOptionsTests.cs`
 - [application] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.DefaultMailReaderTests.cs`
 - [infrastructure] `Modules/Admin/tests/FoodDiary.Modules.Admin.Infrastructure.Tests/Integrations/AdminMailInboxRegistrationTests.cs`
 - [presentation] `Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminControllersCoverageTests.cs`
-- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMcpStandaloneOAuthTests.cs`
+- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMcpConfirmationTransportTests.cs`
 - [other] `Hosts/tests/FoodDiary.Web.Api.Tests/Options/AdminMcpOptionsTests.cs`
 - [application] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.LessonCommandTests.cs`
 - [infrastructure] `Modules/Admin/tests/FoodDiary.Modules.Admin.Infrastructure.Tests/Integrations/BugAcknowledgementPagingTests.cs`
 - [presentation] `Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminDashboardOverviewTests.cs`
-- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminNotificationTransportTests.cs`
+- [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMcpStandaloneOAuthTests.cs`
 
 ## Working Rule
 

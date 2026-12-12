@@ -112,7 +112,7 @@ public sealed class WebPushNotificationSenderTests {
     }
 
     [Fact]
-    public async Task SendAsync_WhenAudienceExceedsLimit_SendsOnlyMaximumAllowedSubscriptions() {
+    public async Task SendBatchAsync_WhenAudienceExceedsLimit_ResumesWithRemainingSubscriptions() {
         var user = User.Create("bounded-push@example.com", "hash");
         user.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: default, PushNotificationsEnabled: true, FastingPushNotificationsEnabled: true));
         WebPushSubscription[] subscriptions = [.. Enumerable
@@ -142,11 +142,15 @@ public sealed class WebPushNotificationSenderTests {
             FixedTime,
             NullLogger<WebPushNotificationSender>.Instance);
 
-        await sender.SendAsync(
-            Notification.Create(user.Id, NotificationTypes.FastingCompleted, "{}"),
-            CancellationToken.None);
-
+        var notification = Notification.Create(user.Id, NotificationTypes.FastingCompleted, "{}");
+        WebPushDeliveryOutcome first = await sender.SendBatchAsync(notification, new HashSet<Guid>(), CancellationToken.None);
+        Assert.True(first.RequiresRetry);
         Assert.Equal(WebPushDeliveryLimits.MaximumSubscriptionsPerUser, webPushClient.SendCalls);
+
+        WebPushDeliveryOutcome next = await sender.SendBatchAsync(notification, first.CompletedSubscriptionIds.ToHashSet(), CancellationToken.None);
+        Assert.False(next.RequiresRetry);
+        Assert.Equal(subscriptions.Length, webPushClient.SendCalls);
+        Assert.Equal(subscriptions.Length, first.CompletedSubscriptionIds.Union(next.CompletedSubscriptionIds).Count());
     }
 
     [Fact]
@@ -420,6 +424,20 @@ public sealed class WebPushNotificationSenderTests {
     }
 
     [Fact]
+    public async Task HasActiveAudienceAsync_DoesNotCleanExpiredSubscriptionsWhileEnqueuing() {
+        var user = User.Create("author@example.com", "hash");
+        user.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: default, PushNotificationsEnabled: true, FastingPushNotificationsEnabled: true));
+        var expired = WebPushSubscription.Create(user.Id, "https://push.example.com/expired", "key", "auth", FixedNow);
+        var repository = new RecordingSubscriptionRepository([expired]);
+        WebPushDeliveryAudienceService service = CreateAudienceService(repository, new SingleUserRepository(user));
+
+        Assert.False(await service.HasActiveAudienceAsync(user.Id, "test", FixedNow, CancellationToken.None));
+        Assert.Empty(repository.DeletedSubscriptions);
+        Assert.Empty(await service.GetActiveAudienceAsync(user.Id, "test", FixedNow, CancellationToken.None));
+        Assert.Same(expired, Assert.Single(repository.DeletedSubscriptions));
+    }
+
+    [Fact]
     public async Task SendAsync_WhenPushClientReportsExpiredSubscription_DeletesInvalidSubscriptions() {
         var user = User.Create("expired@example.com", "hash");
         user.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: default, PushNotificationsEnabled: true, FastingPushNotificationsEnabled: true));
@@ -456,6 +474,25 @@ public sealed class WebPushNotificationSenderTests {
         Assert.Equal(1, webPushClient.SendCalls);
         WebPushSubscription deleted = Assert.Single(subscriptionRepository.DeletedSubscriptions);
         Assert.Equal(activeSubscription.Id, deleted.Id);
+    }
+
+    [Fact]
+    public async Task SendBatchAsync_WhenInvalidDeviceCleanupTimesOut_AcknowledgesProviderRejection() {
+        var user = User.Create("stale@example.com", "hash");
+        user.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: default, PushNotificationsEnabled: true, FastingPushNotificationsEnabled: true));
+        var subscription = WebPushSubscription.Create(user.Id, "https://push.example.com/stale", "key", "auth");
+        var repository = new RecordingSubscriptionRepository([subscription]) { FailCleanup = true };
+        var rejected = new WebPushException("gone", new PushSubscription(subscription.Endpoint, subscription.P256Dh, subscription.Auth),
+            new HttpResponseMessage(HttpStatusCode.Gone));
+        WebPushNotificationSender sender = CreateSender(FixedTime, repository, new SingleUserRepository(user),
+            webPushClient: new StubWebPushClientAdapter(rejected));
+        var notification = Notification.Create(user.Id, NotificationTypes.FastingCompleted, "{}");
+
+        WebPushDeliveryOutcome outcome = await sender.SendBatchAsync(notification, new HashSet<Guid>(), CancellationToken.None);
+
+        Assert.False(outcome.RequiresRetry);
+        Assert.Equal(subscription.Id.Value, Assert.Single(outcome.CompletedSubscriptionIds));
+        Assert.Empty(repository.DeletedSubscriptions);
     }
 
     [Fact]
@@ -617,7 +654,7 @@ public sealed class WebPushNotificationSenderTests {
     }
 
     private static WebPushDeliveryAudienceService CreateAudienceService(
-        IWebPushSubscriptionRepository subscriptionRepository,
+        RecordingSubscriptionRepository subscriptionRepository,
         IUserRepository userRepository) =>
         new(subscriptionRepository, subscriptionRepository, new UserNotificationProfileAdapter(userRepository));
 
@@ -653,7 +690,22 @@ public sealed class WebPushNotificationSenderTests {
             user.FastingCheckInFollowUpReminderHours);
 
     [ExcludeFromCodeCoverage]
-    private sealed class RecordingSubscriptionRepository(IEnumerable<WebPushSubscription>? subscriptions = null) : IWebPushSubscriptionRepository {
+    private sealed class RecordingSubscriptionRepository(IEnumerable<WebPushSubscription>? subscriptions = null) : IWebPushSubscriptionRepository, IWebPushSubscriptionCleanup {
+        public Task DeleteExpiredAsync(UserId userId, DateTime utcNow, CancellationToken cancellationToken) {
+            DeletedSubscriptions.AddRange((subscriptions ?? []).Where(x => x.UserId == userId && x.ExpirationTimeUtc <= utcNow));
+            return Task.CompletedTask;
+        }
+
+        public bool FailCleanup { get; init; }
+
+        public Task DeleteInvalidAsync(UserId userId, WebPushDeliverySubscription subscription, CancellationToken cancellationToken) {
+            if (FailCleanup) {
+                throw new TimeoutException();
+            }
+            DeletedSubscriptions.AddRange((subscriptions ?? []).Where(x => x.UserId == userId && x.Id.Value == subscription.Id));
+            return Task.CompletedTask;
+        }
+
         public int GetByUserCalls { get; private set; }
         public List<WebPushSubscription> DeletedSubscriptions { get; } = [];
 

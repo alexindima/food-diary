@@ -7,6 +7,6 @@ namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.Generate
 
 public record GenerateShoppingListCommand(
     Guid? UserId,
-    Guid PlanId) : ICommand<Result<ShoppingListModel>>, IUserRequest, IIdempotentAtomicCommand {
+    Guid PlanId) : ICommand<Result<ShoppingListModel>>, IUserRequest, ISerializableReplayableCommand {
     public AtomicOperation? Operation { get; init; }
 }

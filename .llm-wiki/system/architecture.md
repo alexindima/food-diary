@@ -55,6 +55,11 @@ service or HTTP wire shape is added by renewal.
 
 ## Boundary Model
 
+Notifications owns subscription mutation and the per-user database lock.
+Its application port declares the transaction requirement through
+FoodDiary.Application.Contracts. The outbox sender reads eligible devices
+without holding this lock across the provider call.
+
 Primary backend dependency direction is inward:
 
 ```text

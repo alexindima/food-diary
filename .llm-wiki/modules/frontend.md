@@ -50,6 +50,10 @@ The complete dependency model is in
 
 ## Implementation Defaults
 
+The admin AI prompt editor keeps the revision returned by the admin SDK
+with the selected template. After a save conflict it preserves the draft,
+blocks another save and requires an explicit reload and review.
+
 New application code uses strict TypeScript, signals, `OnPush`, native template
 control flow, lazy feature routes, and SSR-safe browser access. New UI copy must
 be updated in both English and Russian locale files.

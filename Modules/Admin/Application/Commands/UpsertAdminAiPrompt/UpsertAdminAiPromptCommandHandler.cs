@@ -13,7 +13,9 @@ public sealed class UpsertAdminAiPromptCommandHandler(ISender administrationServ
     public async Task<Result<AdminAiPromptModel>> Handle(
         UpsertAdminAiPromptCommand command,
         CancellationToken cancellationToken) {
-        Result<AiPromptTemplateReadModel> templateResult = await administrationService.Send(new UpsertAiPromptCommand(Key: command.Key, Locale: command.Locale, PromptText: command.PromptText, IsActive: command.IsActive), cancellationToken);
+        Result<AiPromptTemplateReadModel> templateResult = await administrationService.Send(
+            new UpsertAiPromptCommand(command.Key, command.Locale, command.PromptText, command.IsActive, command.ExpectedRevision),
+            cancellationToken);
 
         return templateResult.IsSuccess
             ? Result.Success(templateResult.Value.ToAdminModel())

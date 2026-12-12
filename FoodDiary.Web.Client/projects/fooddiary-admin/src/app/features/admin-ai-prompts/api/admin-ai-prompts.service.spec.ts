@@ -80,6 +80,7 @@ it('loads stored prompt versions across SDK pages through the existing facade', 
         locale: 'en',
         promptText: 'Estimate nutrition',
         version: 2,
+        revision: 'r2',
         isActive: true,
         createdOnUtc: '2026-10-01T00:00:00Z',
     };
@@ -92,6 +93,25 @@ it('loads stored prompt versions across SDK pages through the existing facade', 
     const translated = { ...storedPrompt, id: 'nutrition-ru', locale: 'ru', promptText: 'Оцени пищевую ценность' };
     second.flush([translated]);
     expect(await saved).toEqual([...firstPage, translated].map(item => ({ ...item, updatedOnUtc: null })));
+});
+
+it.each([undefined, null, '  '])('rejects a stored template without a usable revision (%s)', async revision => {
+    const api = TestBed.inject(AdminAiPromptsFacade);
+    const http = TestBed.inject(HttpTestingController);
+    const result = firstValueFrom(api.getAll());
+    http.expectOne(request => request.method === 'GET' && request.url === promptsUrl).flush([
+        {
+            id: 'vision-en',
+            key: 'vision',
+            locale: 'en',
+            promptText: 'Recognize the meal.',
+            isActive: true,
+            version: 1,
+            createdOnUtc: '2026-10-01T00:00:00Z',
+            revision,
+        },
+    ]);
+    await expect(result).rejects.toThrow();
 });
 
 describe('AdminAiPromptsService editor API', () => {
@@ -115,7 +135,8 @@ describe('AdminAiPromptsService editor API', () => {
         expect(await scenarios).toEqual([{ ...inherited, template: null }]);
 
         const promptText = 'Оцени пищевую ценность';
-        const saved = firstValueFrom(service.save('nutrition', 'ru', promptText, true));
+        const draft = { key: 'nutrition', locale: 'ru', promptText };
+        const saved = firstValueFrom(service.save({ ...draft, isActive: true, expectedRevision: null }));
         const request = http.expectOne({ method: 'PUT', url: `${promptsUrl}/nutrition/ru` });
         expect(request.request.body).toEqual({ promptText, isActive: true });
         const response = {
@@ -124,11 +145,19 @@ describe('AdminAiPromptsService editor API', () => {
             locale: 'ru',
             promptText,
             isActive: true,
-            version: 2,
+            version: 1,
+            revision: 'r1',
             createdOnUtc: '2026-10-01T00:00:00Z',
         };
         request.flush(response);
-        expect(await saved).toEqual({ ...response, updatedOnUtc: null });
+        const created = await saved;
+        expect(created).toEqual({ ...response, updatedOnUtc: null });
+
+        const disabled = firstValueFrom(service.save({ ...draft, isActive: false, expectedRevision: created.revision }));
+        const update = http.expectOne({ method: 'PUT', url: `${promptsUrl}/nutrition/ru` });
+        expect(update.request.body).toEqual({ promptText, isActive: false, expectedRevision: 'r1' });
+        update.flush({ ...response, isActive: false, revision: 'r2' });
+        expect(await disabled).toEqual({ ...created, isActive: false, revision: 'r2' });
     });
 
     it('uses a separate idempotency key for every explicit test and keeps preview side effect free', async () => {

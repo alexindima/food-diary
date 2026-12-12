@@ -11,6 +11,7 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Notifications.Application.Commands.RemoveWebPushSubscription;
 
 public sealed class RemoveWebPushSubscriptionCommandHandler(
+    IWebPushSubscriptionLock subscriptionLock,
     IWebPushSubscriptionWriteRepository webPushSubscriptionRepository,
     ICurrentUserAccessService currentUserAccessService,
     IAuditLogger auditLogger)
@@ -29,6 +30,7 @@ public sealed class RemoveWebPushSubscriptionCommandHandler(
             return Result.Success();
         }
 
+        await subscriptionLock.LockUserAsync(userId, cancellationToken);
         WebPushSubscription? existing = await webPushSubscriptionRepository.GetByEndpointAsync(
             command.Endpoint,
             asTracking: true,

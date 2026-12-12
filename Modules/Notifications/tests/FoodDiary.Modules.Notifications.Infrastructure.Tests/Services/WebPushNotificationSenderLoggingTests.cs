@@ -98,6 +98,6 @@ public sealed class WebPushNotificationSenderLoggingTests {
             () => Assert.True(outcome.RequiresRetry),
             () => Assert.Empty(outcome.CompletedSubscriptionIds));
         await audience.DidNotReceive().RemoveInvalidSubscriptionsAsync(
-            Arg.Any<UserId>(), Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>());
+            Arg.Any<UserId>(), Arg.Any<IReadOnlyCollection<WebPushDeliverySubscription>>(), Arg.Any<CancellationToken>());
     }
 }

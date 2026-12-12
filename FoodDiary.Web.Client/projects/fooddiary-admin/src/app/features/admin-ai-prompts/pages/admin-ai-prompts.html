@@ -68,10 +68,14 @@
                 <fd-ui-button
                     type="submit"
                     [disabled]="!canApply()"
-                    [disabledReason]="'ADMIN_PROMPTS.APPLY_HINT' | translate"
+                    [disabledReason]="(revisionConflict() ? 'ADMIN_PROMPTS.REVISION_CONFLICT' : 'ADMIN_PROMPTS.APPLY_HINT') | translate"
                     [loading]="saving()"
                     >{{ 'ADMIN_PROMPTS.APPLY' | translate }}</fd-ui-button
                 >
+                @if (revisionConflict()) {
+                    <p role="alert">{{ 'ADMIN_PROMPTS.REVISION_CONFLICT' | translate }}</p>
+                    <fd-ui-button type="button" (click)="reloadAfterConflict()">{{ 'ADMIN_PROMPTS.RELOAD' | translate }}</fd-ui-button>
+                }
                 <p role="alert" [hidden]="!saveFailed()">{{ 'ADMIN_PROMPTS.SAVE_ERROR' | translate }}</p>
                 <p role="status" [hidden]="!saved()">{{ 'ADMIN_PROMPTS.SAVED' | translate }}</p>
             </form>

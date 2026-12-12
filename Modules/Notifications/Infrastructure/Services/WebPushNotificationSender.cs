@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Net;
 using FoodDiary.Modules.Notifications.Infrastructure.Options;
 using System.Collections.Concurrent;
@@ -44,8 +45,9 @@ public sealed class WebPushNotificationSender(
 
         IReadOnlyList<WebPushDeliverySubscription> subscriptions = await deliveryAudienceService
             .GetActiveAudienceAsync(notification.UserId, notification.Type, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
-        subscriptions = [.. subscriptions.Take(WebPushDeliveryLimits.MaximumSubscriptionsPerUser)
-            .Where(subscription => !completedSubscriptionIds.Contains(subscription.Id))];
+        // Filter receipts before applying the dispatch limit. Older installations may have more
+        // than one batch of active devices. Leave the excess unfinished until the next attempt.
+        subscriptions = [.. subscriptions.Where(subscription => !completedSubscriptionIds.Contains(subscription.Id))];
         if (subscriptions.Count == 0) {
             return WebPushDeliveryOutcome.Skipped;
         }
@@ -53,10 +55,11 @@ public sealed class WebPushNotificationSender(
         (List<Guid> deliveredSubscriptions, List<WebPushDeliverySubscription> invalidSubscriptions) =
             await SendToSubscriptionsAsync(notification, subscriptions, cancellationToken);
         if (invalidSubscriptions.Count > 0) {
-            await deliveryAudienceService.RemoveInvalidSubscriptionsAsync(
-                notification.UserId,
-                [.. invalidSubscriptions.Select(static subscription => subscription.Id)],
-                cancellationToken);
+            try {
+                await deliveryAudienceService.RemoveInvalidSubscriptionsAsync(notification.UserId, invalidSubscriptions, cancellationToken);
+            } catch (Exception ex) when (ex is DbException or TimeoutException) {
+                logger.LogWarning("Invalid push subscription cleanup failed ({ErrorType}).", ex.GetType().Name);
+            }
         }
 
         logger.LogDebug(
@@ -65,7 +68,7 @@ public sealed class WebPushNotificationSender(
             notification.UserId.Value,
             deliveredSubscriptions.Count,
             invalidSubscriptions.Count,
-            subscriptions.Count);
+            Math.Min(subscriptions.Count, WebPushDeliveryLimits.MaximumSubscriptionsPerUser));
         Guid[] completed = [.. deliveredSubscriptions.Concat(invalidSubscriptions.Select(subscription => subscription.Id))];
         return new WebPushDeliveryOutcome(completed, subscriptions.Count - completed.Length);
     }

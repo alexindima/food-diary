@@ -1116,7 +1116,7 @@
         "tracked:WebPushSubscription"
       ],
       "reason": "Creates the owned runtime context and supplies owner sets. Worker entry checks the shared scope; replay and purge retain shared transactional coordination.",
-      "technicalSourceSha256": "fd0ed8d178004a30f959e771b6431f2eb39c50ba8c894190cbe43259910b70e6"
+      "technicalSourceSha256": "58972859bb37e92c45ebd526ea8c1647fc44ecf69af2cf562146c815f532cbbc"
     },
     "Modules/Notifications/Infrastructure/Persistence/NotificationReadStatusRepository.cs": {
       "module": "Notifications",
@@ -1163,6 +1163,22 @@
         "tracked:NotificationWebPushOutboxMessage"
       ],
       "reason": "Notifications-owned adapter persists/projects its declared owner entities or outbox records. Existing caller/shared engine retains SaveChanges and commit unless separately listed."
+    },
+    "Modules/Notifications/Infrastructure/Persistence/WebPushSubscriptionCleanup.cs": {
+      "module": "Notifications",
+      "capabilities": [
+        "context:Database"
+      ],
+      "reason": "Best-effort, conditional deletion of expired or unchanged invalid subscriptions only. Skips busy owners without holding a lock across push delivery.",
+      "technicalSourceSha256": "38275d2c46b4f5a678cff9316f3015b2fa417831d2e7d7bad32f0db8bac93135"
+    },
+    "Modules/Notifications/Infrastructure/Persistence/WebPushSubscriptionLock.cs": {
+      "module": "Notifications",
+      "capabilities": [
+        "context:Database"
+      ],
+      "reason": "Serializes subscription updates and removals per owner until the surrounding command transaction completes.",
+      "technicalSourceSha256": "ea49aca4dfb258e3a863fb811e8a0935cf2ae7ccbf0dc7e38f5244d41346213b"
     },
     "Modules/Notifications/Infrastructure/Persistence/WebPushSubscriptionRepository.cs": {
       "module": "Notifications",

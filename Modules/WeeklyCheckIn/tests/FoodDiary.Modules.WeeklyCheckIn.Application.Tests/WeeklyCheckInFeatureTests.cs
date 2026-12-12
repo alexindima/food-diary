@@ -1,5 +1,4 @@
 using System.Globalization;
-using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealCount;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationInterval;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionStatistics;
@@ -154,7 +153,7 @@ public sealed partial class WeeklyCheckInFeatureTests {
     }
 
     [Fact]
-    public async Task GetWeeklyCheckIn_UsesStatisticsBucketsAndMealCountForCurrentSummary() {
+    public async Task GetWeeklyCheckIn_UsesOnlyStatisticsBucketsForCaloriesAndMealCount() {
         var userId = UserId.New();
         var user = User.Create("user@example.com", "hashed");
         typeof(User).GetProperty(nameof(User.Id))!.SetValue(user, userId);
@@ -162,13 +161,9 @@ public sealed partial class WeeklyCheckInFeatureTests {
         DateTime lastWeekStart = thisWeekStart.AddDays(-7);
         DateTime lastWeekEnd = thisWeekStart.AddDays(-1);
         MealNutritionStatisticsBucket[] thisWeekBuckets = [
-            new(thisWeekStart, thisWeekStart, TotalCalories: 700, AverageProteins: 0, AverageFats: 0, AverageCarbs: 0, AverageFiber: 0, TotalProteins: 35, TotalFats: 20, TotalCarbs: 90),
-            new(Today, Today, TotalCalories: 900, AverageProteins: 0, AverageFats: 0, AverageCarbs: 0, AverageFiber: 0, TotalProteins: 45, TotalFats: 30, TotalCarbs: 110),
+            new(thisWeekStart, thisWeekStart, TotalCalories: 700, AverageProteins: 0, AverageFats: 0, AverageCarbs: 0, AverageFiber: 0, TotalProteins: 35, TotalFats: 20, TotalCarbs: 90, MealCount: 2),
+            new(Today, Today, TotalCalories: 900, AverageProteins: 0, AverageFats: 0, AverageCarbs: 0, AverageFiber: 0, TotalProteins: 45, TotalFats: 30, TotalCarbs: 110, MealCount: 1),
         ];
-        ISender mealActivityReadService = CreateMealActivityReadService();
-        mealActivityReadService
-            .Send(Arg.Is<ReadMealCountQuery>(q => q.UserId == userId && (q.Filters!.DateFrom == thisWeekStart && q.Filters.DateTo == Today.AddDays(1).AddTicks(-10))), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(3));
         ISender statisticsReadService = Substitute.For<ISender>();
         statisticsReadService
             .Send(Arg.Is<ReadMealNutritionStatisticsQuery>(query => query.UserId == userId && query.DateFrom == thisWeekStart && query.DateTo == Today.Date.AddDays(1).AddTicks(-10) && query.QuantizationDays == 1), Arg.Any<CancellationToken>())
@@ -178,7 +173,6 @@ public sealed partial class WeeklyCheckInFeatureTests {
             .Returns(Task.FromResult(Result.Success<IReadOnlyList<MealNutritionStatisticsBucket>>([])));
 
         GetWeeklyCheckInQueryHandler handler = CreateHandler(
-            mealActivityReadService: mealActivityReadService,
             statisticsReadService: statisticsReadService,
             profileService: CreateProfileService(user));
 
@@ -278,7 +272,7 @@ public sealed partial class WeeklyCheckInFeatureTests {
         ICurrentUserAccessService access = Substitute.For<ICurrentUserAccessService>();
         access.EnsureCanAccessAsync(userId, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Error?>(UserAuthenticationErrors.AccountDeleted));
         IUserWeeklyCheckInProfileReadService profile = Substitute.For<IUserWeeklyCheckInProfileReadService>();
-        var handler = new GetWeeklyCheckInQueryHandler(CreateStatisticsReadService(), access, profile, new StubDateTimeProvider());
+        var handler = new GetWeeklyCheckInQueryHandler(CreateStatisticsReadService(), access, profile, new StubDateTimeProvider(), new TestReadSnapshot());
 
         Result<WeeklyCheckInModel> result = await handler.Handle(new GetWeeklyCheckInQuery(userId.Value), CancellationToken.None);
 
@@ -309,7 +303,6 @@ public sealed partial class WeeklyCheckInFeatureTests {
     }
 
     private static GetWeeklyCheckInQueryHandler CreateHandler(
-        ISender? mealActivityReadService = null,
         ISender? statisticsReadService = null,
         ISender? weightEntryReadService = null,
         ISender? waistEntryReadService = null,
@@ -318,22 +311,13 @@ public sealed partial class WeeklyCheckInFeatureTests {
         DateTime? today = null) =>
         new(
             RequestTestSender.Route(
-                (mealActivityReadService ?? CreateMealActivityReadService(), [typeof(ReadMealCountQuery)]),
                 (statisticsReadService ?? CreateStatisticsReadService(), [typeof(ReadMealNutritionStatisticsQuery)]),
                 (weightEntryReadService ?? CreateWeightEntryReadService(), [typeof(ReadWeightEntriesQuery)]),
                 (waistEntryReadService ?? CreateWaistEntryReadService(), [typeof(ReadWaistEntriesQuery)]),
                 (hydrationEntryReadService ?? CreateHydrationEntryReadService(), [typeof(ReadHydrationIntervalQuery)])),
             Substitute.For<ICurrentUserAccessService>(),
             profileService ?? CreateProfileService(user: null),
-            new StubDateTimeProvider(today));
-
-    private static ISender CreateMealActivityReadService() {
-        ISender service = Substitute.For<ISender>();
-        service
-            .Send(Arg.Any<ReadMealCountQuery>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(0));
-        return service;
-    }
+            new StubDateTimeProvider(today), new TestReadSnapshot());
 
     private static ISender CreateStatisticsReadService(
         IReadOnlyList<MealNutritionStatisticsBucket>? buckets = null) {

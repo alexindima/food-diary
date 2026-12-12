@@ -141,7 +141,7 @@ public sealed class HttpResponseContractCoverageTests {
             Guid.NewGuid(), Guid.NewGuid(), "user@example.com", "password", "127.0.0.1", "agent", "Chrome", "1", "Windows", "Desktop", now);
         var report = new AdminContentReportHttpResponse(Guid.NewGuid(), Guid.NewGuid(), "Recipe", Guid.NewGuid(), "Spam", "Pending", AdminNote: "note", now, ReviewedAtUtc: now);
         var template = new AdminEmailTemplateHttpResponse(Guid.NewGuid(), "welcome", "en", "Subject", "<p>Body</p>", "Body", IsActive: true, now, UpdatedOnUtc: now);
-        var prompt = new AdminAiPromptHttpResponse(Guid.NewGuid(), "key", "en", "Prompt", 2, IsActive: true, now, UpdatedOnUtc: now);
+        var prompt = new AdminAiPromptHttpResponse(Guid.NewGuid(), "key", "en", "Prompt", 2, IsActive: true, now, UpdatedOnUtc: now, Revision: "revision");
         var audit = new AdminUserRoleAuditEventHttpResponse(Guid.NewGuid(), Guid.NewGuid(), "Admin", "Added", Guid.NewGuid(), "actor@example.com", "manual", now);
         var session = new AdminImpersonationSessionHttpResponse(Guid.NewGuid(), Guid.NewGuid(), "actor@example.com", Guid.NewGuid(), "target@example.com", "support", "ip", "agent", now);
         var mailSummary = new AdminMailInboxMessageSummaryHttpResponse(Guid.NewGuid(), "from@example.com", ["to@example.com"], "Subject", "general", "received", receivedAt, receivedAt);
@@ -195,6 +195,7 @@ public sealed class HttpResponseContractCoverageTests {
             () => Assert.Equal("en", prompt.Locale),
             () => Assert.Equal("Prompt", prompt.PromptText),
             () => Assert.Equal(2, prompt.Version),
+            () => Assert.Equal("revision", prompt.Revision),
             () => Assert.True(prompt.IsActive),
             () => Assert.Equal(now, prompt.CreatedOnUtc),
             () => Assert.Equal(now, prompt.UpdatedOnUtc),

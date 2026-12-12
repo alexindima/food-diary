@@ -24,6 +24,11 @@ sources:
 
 # Review API compatibility
 
+For admin AI prompt edits, verify both OpenAPI views and the generated admin
+client. Existing templates require their current revision. Omitting it is
+valid for creation. Check that an outdated editor receives a conflict even
+when only the activation flag has changed.
+
 JSON property lookups use direct named-property access instead of enumerating
 every property through a pipeline. Compatibility rules and missing-property
 handling remain unchanged.

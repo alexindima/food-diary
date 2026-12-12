@@ -1,5 +1,5 @@
 using FoodDiary.Application.Contracts.Common.Validation;
-using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealCount;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationInterval;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionStatistics;
 using FoodDiary.Mediator;
@@ -7,7 +7,6 @@ using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Queries.ReadWaistEntr
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadWeightEntries;
 using FoodDiary.Results;
 using FoodDiary.Modules.Meals.Contracts.Models;
-using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Models;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Models;
@@ -24,11 +23,17 @@ public sealed class GetWeeklyCheckInQueryHandler(
     ISender sender,
     ICurrentUserAccessService currentUserAccessService,
     IUserWeeklyCheckInProfileReadService userProfileReadService,
-    TimeProvider dateTimeProvider)
+    TimeProvider dateTimeProvider,
+    IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetWeeklyCheckInQuery, Result<WeeklyCheckInModel>> {
     private static readonly DateOnly EarliestSupportedWeekStart = DateOnly.MinValue.AddDays(7);
 
-    public async Task<Result<WeeklyCheckInModel>> Handle(
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 24);
+
+    public Task<Result<WeeklyCheckInModel>> Handle(GetWeeklyCheckInQuery query, CancellationToken cancellationToken) =>
+        snapshots.ExecuteAsync(SnapshotBudget, token => ReadSnapshotAsync(query, token), cancellationToken);
+
+    private async Task<Result<WeeklyCheckInModel>> ReadSnapshotAsync(
         GetWeeklyCheckInQuery query,
         CancellationToken cancellationToken) {
         Result<UserId> userIdResult = await CurrentUserAccessResolver.ResolveAsync(
@@ -40,11 +45,6 @@ public sealed class GetWeeklyCheckInQueryHandler(
         }
 
         UserId userId = userIdResult.Value;
-        Result<UserWeeklyCheckInProfileModel> profileResult = await userProfileReadService.GetWeeklyCheckInProfileAsync(userId, cancellationToken);
-        if (profileResult.IsFailure) {
-            return Result.Failure<WeeklyCheckInModel>(profileResult.Error);
-        }
-
         if (!LocalCalendar.TryResolve(query.TimeZoneId, offsetMinutes: null, out TimeZoneInfo timeZone)) {
             return Result.Failure<WeeklyCheckInModel>(Errors.Validation.Invalid(nameof(query.TimeZoneId), "Provide a valid calendar time zone."));
         }
@@ -82,7 +82,7 @@ public sealed class GetWeeklyCheckInQueryHandler(
                 "The previous week is outside the supported date range."));
         }
 
-        profileResult = await userProfileReadService.GetWeeklyCheckInProfileAsync(userId, cancellationToken,
+        Result<UserWeeklyCheckInProfileModel> profileResult = await userProfileReadService.GetWeeklyCheckInProfileAsync(userId, cancellationToken,
             DateOnly.FromDateTime(thisWeekStart), DateOnly.FromDateTime(thisWeekEnd));
         if (profileResult.IsFailure) {
             return Result.Failure<WeeklyCheckInModel>(profileResult.Error);
@@ -131,18 +131,13 @@ public sealed class GetWeeklyCheckInQueryHandler(
             return Result.Failure<WeekSummaryModel>(nutritionResult.Error);
         }
 
-        int mealCount = await sender.Send(new ReadMealCountQuery(
-            userId,
-            new MealQueryFilters(DateFrom: mealFrom, DateTo: mealTo)),
-            cancellationToken);
-
         IReadOnlyList<WeightEntryModel> weights = await sender.Send(new ReadWeightEntriesQuery(UserId: userId, DateFrom: dateFrom, DateTo: dateTo, Limit: null, Descending: false), cancellationToken);
         IReadOnlyList<WaistEntryModel> waists = await sender.Send(new ReadWaistEntriesQuery(UserId: userId, DateFrom: dateFrom, DateTo: dateTo, Limit: null, Descending: false), cancellationToken);
         long hydration = await sender.Send(new ReadHydrationIntervalQuery(userId, mealFrom, endExclusive), cancellationToken);
 
         return Result.Success(WeeklyCheckInCalculator.BuildSummary(
             nutritionResult.Value,
-            mealCount,
+            nutritionResult.Value.Sum(static bucket => bucket.MealCount),
             weights,
             waists,
             checked((int)hydration),

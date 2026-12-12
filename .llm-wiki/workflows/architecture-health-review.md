@@ -20,6 +20,11 @@ sources:
 
 # Review Architecture Drift and Removal Candidates
 
+After changing a transitive API dependency, compare the generic NuGet lock
+graph with the linux-musl-x64 graph. The container guardrail checks both.
+For a port requiring a transaction, also check the caller and its PostgreSQL
+regression in WriteBoundaryTests.
+
 Published index presence, complete generation, and full verification have separate evidence. Use `catalog -CheckFreshness -Format Json` for publication receipts; a graph's current snapshot fingerprint alone does not certify this architecture projection.
 
 Dependency violations, ungoverned production projects, and module cycles are enforced failures. Update the matrix only when the dependency is intentional and architecturally justified.

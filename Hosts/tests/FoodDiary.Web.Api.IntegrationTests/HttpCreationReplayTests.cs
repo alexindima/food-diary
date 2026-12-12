@@ -37,8 +37,8 @@ public sealed class HttpCreationReplayTests(TestAuthApiWebApplicationFactory fac
 
         using HttpResponseMessage lost = await PostAsync(client, path, body, key);
         await AssertConflictAsync(lost, "Idempotency.LeaseLost");
-        using HttpResponseMessage replay = await PostAsync(client, path, body, key);
-        using HttpResponseMessage again = await PostAsync(client, path, body, key);
+        using HttpResponseMessage replay = await PostAsync(client, "/api/v1/Hydrations/", body, key);
+        using HttpResponseMessage again = await PostAsync(client, "/api/v1.0/hydrations", body, key);
         Assert.Equal(HttpStatusCode.Created, replay.StatusCode);
         Assert.Equal(HttpStatusCode.Created, again.StatusCode);
         Assert.NotNull(cache.OriginalResponse);
@@ -51,7 +51,7 @@ public sealed class HttpCreationReplayTests(TestAuthApiWebApplicationFactory fac
 
         // Even if the cache cannot check the hash, the database must never return a mismatched result.
         cache.ForceBusy = true;
-        using HttpResponseMessage changed = await PostAsync(client, path, body with { AmountMl = 500 }, key);
+        using HttpResponseMessage changed = await PostAsync(client, "/API/v1/hydrations/", body with { AmountMl = 500 }, key);
         await AssertConflictAsync(changed, "Idempotency.Conflict");
         using HttpResponseMessage unknown = await PostAsync(client, path, body, Guid.NewGuid().ToString("D"));
         await AssertConflictAsync(unknown, "Idempotency.InProgress");

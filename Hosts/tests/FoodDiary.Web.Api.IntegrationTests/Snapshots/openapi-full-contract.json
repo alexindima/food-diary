@@ -22458,6 +22458,13 @@
           "Nullable": true
         },
         {
+          "Name": "revision",
+          "Required": true,
+          "Type": "string",
+          "Nullable": false,
+          "MinLength": 1
+        },
+        {
           "Name": "updatedOnUtc",
           "Required": false,
           "Type": "string",
@@ -22553,6 +22560,12 @@
     {
       "Name": "AdminAiPromptUpsertHttpRequest",
       "Properties": [
+        {
+          "Name": "expectedRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
         {
           "Name": "isActive",
           "Required": false,

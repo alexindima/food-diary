@@ -71,6 +71,7 @@ Target shape:
   - `Hosts/tests/FoodDiary.Web.Api.IntegrationTests`
 - Preserve OpenAPI and error-contract expectations unless the contract change is intentional.
 - If the public HTTP contract changes intentionally, update the matching snapshots in `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/`.
+- Keep the HTTP replay table in docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md aligned with every EnableIdempotency action. For a new route shape, test equivalent spellings and distinct resources in IdempotencyFilterTests. Derive the cache and receipt identities from the same matched route. Keep session refresh outside this filter.
 - For Swagger/OpenAPI changes, refresh at least `openapi-full-contract.json`, and update the narrower OpenAPI snapshots too when their selected endpoints changed.
 - Architecture tests enforce that only base controllers remain in `Controllers/`; new endpoint controllers belong in feature folders.
 

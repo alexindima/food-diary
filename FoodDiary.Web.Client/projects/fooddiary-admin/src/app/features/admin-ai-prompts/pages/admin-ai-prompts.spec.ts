@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormRoot } from '@angular/forms/signals';
@@ -49,6 +49,7 @@ async function setupPromptPageAsync(): Promise<void> {
             provideHttpClientTesting(),
             ...provideTranslateTesting(),
             { provide: AdminAiPromptsService, useValue: promptPageApi },
+            { provide: AdminTemplateHistoryService, useValue: { getRevisions: vi.fn().mockReturnValue(of([])) } },
             {
                 provide: FdUiDialogService,
                 useValue: {
@@ -232,6 +233,7 @@ function savedPrompt(promptText: string): AdminAiPrompt {
         locale: 'en',
         promptText,
         version: 1,
+        revision: 'r1',
         isActive: true,
         createdOnUtc: adminUtcInstant('2026-10-01T00:00:00Z'),
         updatedOnUtc: null,
@@ -289,7 +291,8 @@ describe('AdminAiPromptsPageComponent saves through the prompt editor', () => {
 
         button(root, 'ADMIN_PROMPTS.APPLY').click();
         fixture.detectChanges();
-        expect(api.save).toHaveBeenCalledExactlyOnceWith('vision', 'en', promptText, true);
+        const request = { key: 'vision', locale: 'en', promptText, isActive: true, expectedRevision: null };
+        expect(api.save).toHaveBeenCalledExactlyOnceWith(request);
         expect(draft.readOnly).toBe(true);
         button(root, 'ADMIN_PROMPTS.SCENARIOS_nutrition').click();
         fixture.detectChanges();
@@ -314,11 +317,89 @@ describe('AdminAiPromptsPageComponent saves through the prompt editor', () => {
         await fixture.whenStable();
         fixture.detectChanges();
 
-        expect(api.save).toHaveBeenLastCalledWith('vision', 'en', promptText, true);
+        expect(api.save).toHaveBeenLastCalledWith(request);
         expect(api.save).toHaveBeenCalledTimes(2);
         expect(root.querySelector('form [role="alert"]:not([hidden])')).toBeNull();
         expect(root.querySelector('form [role="status"]:not([hidden])')?.textContent).toContain('ADMIN_PROMPTS.SAVED');
         expect(root.querySelector('.prompt-current pre')?.textContent).toBe(promptText);
         expect(button(root, 'ADMIN_PROMPTS.APPLY').disabled).toBe(true);
+    });
+});
+
+it('preserves a conflicting draft until explicit reload and retries with the latest template revision', async () => {
+    await setupPromptPageAsync();
+    const fixture = TestBed.createComponent(AdminAiPromptsPageComponent);
+    const page = fixture.componentInstance;
+    const root = fixture.nativeElement as HTMLElement;
+    const initial = savedPrompt('Initial');
+    const latest = { ...initial, revision: 'r2', isActive: false };
+    promptPageApi.getScenarios.mockReturnValueOnce(of([{ ...scenarios[0], template: initial }]));
+    fixture.detectChanges();
+    page['formModel'].set({ promptText: 'My draft', isActive: true });
+    page['verifiedText'].set('My draft');
+    promptPageApi.save.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict })));
+    await page['saveAsync']();
+    fixture.detectChanges();
+    expect(promptPageApi.save).toHaveBeenCalledExactlyOnceWith({
+        key: 'vision',
+        locale: 'en',
+        promptText: 'My draft',
+        isActive: true,
+        expectedRevision: 'r1',
+    });
+    expect(root.querySelector('form [role="alert"]:not([hidden])')?.textContent).toContain('ADMIN_PROMPTS.REVISION_CONFLICT');
+    expect(button(root, 'ADMIN_PROMPTS.APPLY').disabled).toBe(true);
+    await page['saveAsync']();
+    expect(promptPageApi.save).toHaveBeenCalledTimes(1);
+
+    confirmDiscard.mockReturnValueOnce(of(false)).mockReturnValueOnce(of(true));
+    button(root, 'ADMIN_PROMPTS.RELOAD').click();
+    fixture.detectChanges();
+    expect(page['formModel']().promptText).toBe('My draft');
+    promptPageApi.getScenarios.mockReturnValueOnce(of([{ ...scenarios[0], template: latest }]));
+    button(root, 'ADMIN_PROMPTS.RELOAD').click();
+    fixture.detectChanges();
+    expect(page['formModel']()).toEqual({ promptText: 'Initial', isActive: false });
+    expect(page['verifiedText']()).toBeNull();
+    expect(root.querySelector('form [role="alert"]:not([hidden])')).toBeNull();
+    page['setCustom'](true);
+    page['verifiedText'].set('Initial');
+    promptPageApi.save.mockReturnValueOnce(of({ ...initial, revision: 'r3' }));
+    await page['saveAsync']();
+    expect(promptPageApi.save).toHaveBeenLastCalledWith({
+        key: 'vision',
+        locale: 'en',
+        promptText: 'Initial',
+        isActive: true,
+        expectedRevision: 'r2',
+    });
+});
+
+it('drops the previous template revision when switching to a new key and locale after a conflict', async () => {
+    await setupPromptPageAsync();
+    const fixture = TestBed.createComponent(AdminAiPromptsPageComponent);
+    const page = fixture.componentInstance;
+    const items = scenarios.map(item =>
+        item.key === 'vision' && item.locale === 'en' ? { ...item, template: savedPrompt('Saved') } : item,
+    );
+    promptPageApi.getScenarios.mockReturnValueOnce(of(items));
+    fixture.detectChanges();
+    page['formModel'].set({ promptText: 'My draft', isActive: true });
+    page['verifiedText'].set('My draft');
+    promptPageApi.save.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict })));
+    await page['saveAsync']();
+    confirmDiscard.mockReturnValueOnce(of(true));
+    page['selectScenario']('nutrition', 'ru');
+    expect(page['verifiedText']()).toBeNull();
+    page['setCustom'](true);
+    page['verifiedText'].set(page['formModel']().promptText);
+    promptPageApi.save.mockReturnValueOnce(of(savedPrompt('Created')));
+    await page['saveAsync']();
+    expect(promptPageApi.save).toHaveBeenLastCalledWith({
+        key: 'nutrition',
+        locale: 'ru',
+        promptText: 'Built-in {{languageHint}}',
+        isActive: true,
+        expectedRevision: null,
     });
 });

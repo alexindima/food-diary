@@ -60,6 +60,30 @@ public sealed class OpenApiSdkExportTests(TransportApiWebApplicationFactory fact
             PresentationBoundaryIntegrationTests.BuildAuthAdminOpenApiSnapshot(root));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AdminPromptRevisionsAreRequiredOnReadAndOptionalForCreateAsync(bool forSdk) {
+        await using WebApplicationFactory<Program> sdkFactory = CreateSdkFactory();
+        using HttpClient client = forSdk ? sdkFactory.CreateClient() : factory.CreateClient();
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/swagger/v1/swagger.json", CancellationToken.None));
+        JsonElement schemas = document.RootElement["components"]["schemas"];
+        JsonElement response = schemas.GetProperty("AdminAiPromptHttpResponse");
+        Assert.Contains(response.GetProperty("required").EnumerateArray(),
+            value => string.Equals(value.GetString(), "revision", StringComparison.Ordinal));
+        JsonElement revision = response["properties"]["revision"];
+        Assert.Equal("string", revision.GetProperty("type").GetString());
+        Assert.False(revision.TryGetProperty("nullable", out JsonElement nullable) && nullable.GetBoolean());
+        JsonElement request = schemas.GetProperty("AdminAiPromptUpsertHttpRequest");
+        if (request.TryGetProperty("required", out JsonElement required)) {
+            Assert.DoesNotContain(required.EnumerateArray(),
+                value => string.Equals(value.GetString(), "expectedRevision", StringComparison.Ordinal));
+        }
+        Assert.True(request["properties"]["expectedRevision"]["nullable"].GetBoolean());
+        JsonElement responses = document.RootElement["paths"]["/api/v{version}/admin/ai-prompts/{key}/{locale}"]["put"]["responses"];
+        Assert.True(responses.TryGetProperty("409", out _));
+    }
+
     [Fact]
     public async Task ShoppingListRevisionsAreRequiredNonNullableAndConflictIsDocumentedAsync() {
         await using WebApplicationFactory<Program> sdkFactory = CreateSdkFactory();

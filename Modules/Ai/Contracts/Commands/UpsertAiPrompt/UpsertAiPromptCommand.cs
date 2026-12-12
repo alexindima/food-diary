@@ -9,4 +9,5 @@ public sealed record UpsertAiPromptCommand(
     string Key,
     string Locale,
     string PromptText,
-    bool IsActive) : IRequest<Result<AiPromptTemplateReadModel>>, IStagedCommand;
+    bool IsActive,
+    string? ExpectedRevision = null) : IRequest<Result<AiPromptTemplateReadModel>>, IStagedCommand;

@@ -161,7 +161,8 @@ public sealed class MealPlan : AggregateRoot<MealPlanId> {
         foreach (MealPlanDay sourceDay in _days.OrderBy(d => d.DayNumber)) {
             MealPlanDay newDay = adopted.AddDay(sourceDay.DayNumber, markModified: false);
             foreach (MealPlanMeal sourceMeal in sourceDay.Meals) {
-                newDay.AddMealOnCreation(sourceMeal.MealType, sourceMeal.RecipeId, sourceMeal.Servings);
+                newDay.AddMealOnCreation(sourceMeal.MealType, sourceMeal.RecipeId, sourceMeal.Servings)
+                    .SetRecipeSnapshot(sourceMeal.RecipeSnapshot);
             }
         }
 

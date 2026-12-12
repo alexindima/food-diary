@@ -52,7 +52,44 @@ correctly on every control-flow path.
   failure during notification persistence rolls back the role, security version,
   collaboration audit and invitation. Only the UI hint runs after commit.
 
+## Concurrent reads and edits
+
+The isolation level must cover the data used to build a result. For
+adopting a plan or producing its shopping list, read visibility, days,
+meals and allowed recipe snapshots inside the same transaction. Use
+`IMealPlanCatalogTransactionRunner` for an unkeyed operation and
+`ISerializableReplayableCommand` for the receipt path. A serialization
+retry can see a newer version or a withdrawn plan. A successful result must
+correspond to one complete, visible version. See
+[MealSnapshotConcurrencyTests](../../Hosts/tests/FoodDiary.Web.Api.IntegrationTests/MealSnapshotConcurrencyTests.cs).
+
+Read both weekly intervals, goals and measurements inside one bounded
+`IReadSnapshotExecutor` call. Derive meal counts from the same nutrition
+buckets. Keep the query and elapsed time limits explicit and test changes
+at the local calendar boundary.
+
+For a long-lived edit, also carry the revision the editor actually saw.
+AI prompt creation omits the expected revision. Editing compares it to
+the current text and activation state before applying changes. PostgreSQL
+row versioning protects the remaining read-to-commit window. On a conflict
+reload the current version and review the draft before saving again.
+
+## Push subscription ownership
+
+Take the user lock before reading subscriptions for registration, renewal
+or removal. Hold it through the atomic commit, including when the user has
+no subscriptions. Quota eviction runs under that lock. Never hold the lock
+across a delivery attempt. A provider rejection concerns the exact device
+registration used for that attempt. Delete conditionally and skip renewed
+or busy registrations. Keep automatic cleanup out of the tracked changes
+used to acknowledge an outbox batch. Delivery remains at least once.
+See [WebPushRegistrationConcurrencyTests](../../Hosts/tests/FoodDiary.Web.Api.IntegrationTests/WebPushRegistrationConcurrencyTests.cs).
+
 ## Replay after an uncertain response
+
+[The HTTP replay table](../backend/BACKEND_API_CONTRACT_GOVERNANCE.md#idempotent-write-policy)
+lists key and recovery behavior per route. Use the matched route for both
+reservation and request digest. Keep opaque resource identifiers distinct.
 
 Atomicity concerns one execution. A second HTTP request may arrive after the
 first has committed. A client reuses the same key only for the same user action.

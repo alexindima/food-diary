@@ -11,51 +11,51 @@ namespace FoodDiary.Modules.Notifications.Application.Services;
 
 public sealed class WebPushDeliveryAudienceService(
     IWebPushSubscriptionReadRepository subscriptionReadRepository,
-    IWebPushSubscriptionWriteRepository subscriptionWriteRepository,
+    IWebPushSubscriptionCleanup cleanup,
     IUserNotificationProfileService userProfileService) : IWebPushDeliveryAudienceService {
+    public async Task<bool> HasActiveAudienceAsync(UserId userId, string notificationType, DateTime utcNow, CancellationToken cancellationToken) {
+        IReadOnlyList<WebPushSubscription> subscriptions = await GetEligibleSubscriptionsAsync(userId, notificationType, cancellationToken);
+        return subscriptions.Any(subscription => subscription.ExpirationTimeUtc is null || subscription.ExpirationTimeUtc > utcNow);
+    }
+
+    private async Task<IReadOnlyList<WebPushSubscription>> GetEligibleSubscriptionsAsync(
+        UserId userId, string notificationType, CancellationToken cancellationToken) {
+        Result<UserNotificationProfileModel> profileResult = await userProfileService.GetAsync(userId, cancellationToken);
+        if (profileResult.IsFailure || !profileResult.Value.PushNotificationsEnabled || !IsCategoryEnabled(profileResult.Value, notificationType)) {
+            return [];
+        }
+
+        return await subscriptionReadRepository.GetByUserAsync(userId, cancellationToken);
+    }
+
     public async Task<IReadOnlyList<WebPushDeliverySubscription>> GetActiveAudienceAsync(
         UserId userId,
         string notificationType,
         DateTime utcNow,
         CancellationToken cancellationToken) {
-        Result<UserNotificationProfileModel> profileResult = await userProfileService
-            .GetAsync(userId, cancellationToken);
-        if (profileResult.IsFailure || !profileResult.Value.PushNotificationsEnabled || !IsCategoryEnabled(profileResult.Value, notificationType)) {
-            return [];
-        }
-
-        IReadOnlyList<WebPushSubscription> subscriptions = await subscriptionReadRepository
-            .GetByUserAsync(userId, cancellationToken);
-        WebPushSubscription[] expired = [.. subscriptions.Where(subscription => subscription.ExpirationTimeUtc <= utcNow)];
-        if (expired.Length > 0) {
-            await subscriptionWriteRepository.DeleteRangeAsync(expired, cancellationToken);
+        IReadOnlyList<WebPushSubscription> subscriptions = await GetEligibleSubscriptionsAsync(userId, notificationType, cancellationToken);
+        if (subscriptions.Any(subscription => subscription.ExpirationTimeUtc <= utcNow)) {
+            await cleanup.DeleteExpiredAsync(userId, utcNow, cancellationToken);
         }
 
         return [.. subscriptions
-            .Except(expired)
-            .Take(WebPushDeliveryLimits.MaximumSubscriptionsPerUser)
+            .Where(subscription => subscription.ExpirationTimeUtc is null || subscription.ExpirationTimeUtc > utcNow)
             .Select(static subscription => new WebPushDeliverySubscription(
                 subscription.Id.Value,
                 subscription.Endpoint,
                 subscription.P256Dh,
                 subscription.Auth,
-                subscription.Locale))];
+                subscription.Locale,
+                subscription.ModifiedOnUtc,
+                subscription.ExpirationTimeUtc))];
     }
 
     public async Task RemoveInvalidSubscriptionsAsync(
         UserId userId,
-        IReadOnlyCollection<Guid> subscriptionIds,
+        IReadOnlyCollection<WebPushDeliverySubscription> subscriptions,
         CancellationToken cancellationToken) {
-        if (subscriptionIds.Count == 0) {
-            return;
-        }
-
-        IReadOnlyList<WebPushSubscription> subscriptions = await subscriptionReadRepository
-            .GetByUserAsync(userId, cancellationToken);
-        HashSet<Guid> ids = [.. subscriptionIds];
-        WebPushSubscription[] invalid = [.. subscriptions.Where(subscription => ids.Contains(subscription.Id.Value))];
-        if (invalid.Length > 0) {
-            await subscriptionWriteRepository.DeleteRangeAsync(invalid, cancellationToken);
+        foreach (WebPushDeliverySubscription subscription in subscriptions) {
+            await cleanup.DeleteInvalidAsync(userId, subscription, cancellationToken);
         }
     }
 

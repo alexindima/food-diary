@@ -13,11 +13,41 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Routing.Patterns;
 
 namespace FoodDiary.Presentation.Api.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class IdempotencyFilterTests {
+    [Fact]
+    public async Task RoutedAliasesPreservePublishedKeyAndHashWithoutMergingDistinctResourcesAsync() {
+        const string path = "/api/v1/items/d53268ef-7193-49d8-b690-477c6c96afb0/Alpha";
+        (string key, string hash) = await IdentityAsync(path);
+        string userId = CreateStableUserId("actor").ToString("D");
+        Assert.Equal(Digest($"{userId}\n{path}\nretry"), key);
+        Assert.Equal(Digest($$$"""{"method":"POST","path":"{{{path}}}","query":"","arguments":{}}"""), hash);
+
+        Assert.Equal((key, hash), await IdentityAsync("/API/V1.0/Items/D53268EF719349D8B690477C6C96AFB0/Alpha/"));
+        Assert.NotEqual(key, (await IdentityAsync(path.Replace("Alpha", "alpha", StringComparison.Ordinal))).Key, StringComparer.Ordinal);
+        Assert.NotEqual(key, (await IdentityAsync(path.Replace("v1", "v1.1", StringComparison.Ordinal))).Key, StringComparer.Ordinal);
+        Assert.NotEqual(key, (await IdentityAsync(path.Replace("afb0", "afb1", StringComparison.Ordinal))).Key, StringComparer.Ordinal);
+        Assert.NotEqual(hash, (await IdentityAsync(path, "?unit=ml")).Hash, StringComparer.Ordinal);
+
+        static string Digest(string input) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(input)));
+
+        static async Task<(string Key, string Hash)> IdentityAsync(string rawPath, string query = "") {
+            var store = new RecordingIdempotencyStore();
+            DefaultHttpContext http = CreateHttpContext("POST", rawPath, "retry", "actor");
+            http.Request.QueryString = new QueryString(query);
+            http.SetEndpoint(new RouteEndpoint(static _ => Task.CompletedTask, RoutePatternFactory.Parse("api/v{version:apiVersion}/items/{id:guid}/{provider}"),
+                0, EndpointMetadataCollection.Empty, "create"));
+            ActionExecutingContext context = CreateActionExecutingContext(http, new EnableIdempotencyAttribute());
+            await new IdempotencyFilter(store).OnActionExecutionAsync(context,
+                () => Task.FromResult(new ActionExecutedContext(context, [], new object()) { Result = new BadRequestResult() }));
+            return (store.LastReservedKey!, store.LastReservedHash!);
+        }
+    }
+
     [Fact]
     public async Task MissingStoreOutcomeStopsTheRequestBeforeItsActionRuns() {
         var store = new RecordingIdempotencyStore(returnMissingOutcome: true);
@@ -1137,6 +1167,7 @@ public sealed class IdempotencyFilterTests {
         public int CompleteCalls { get; private set; }
         public int ReleaseCalls { get; private set; }
         public string? LastReservedKey { get; private set; }
+        public string? LastReservedHash { get; private set; }
         public string? LastBody { get; private set; }
         public string? LastLocation { get; private set; }
         public bool CompletionTokenWasCanceled { get; private set; }
@@ -1153,6 +1184,7 @@ public sealed class IdempotencyFilterTests {
             CancellationToken cancellationToken = default) {
             ReserveCalls++;
             LastReservedKey = key;
+            LastReservedHash = requestHash;
             return Task.FromResult<IdempotencyReservation>(returnMissingOutcome ? default(IdempotencyReservation) : new IdempotencyReservation.Acquired("owner-token"));
         }
 

@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import type { Observable } from 'rxjs';
 
 import { AdminAiPromptsService } from '../api/admin-ai-prompts.service';
-import type { AdminAiPrompt } from '../models/admin-ai-prompt';
+import type { AdminAiPrompt, AdminAiPromptSave } from '../models/admin-ai-prompt';
 import type { AdminAiPromptDraft, AdminAiPromptScenario } from '../models/admin-ai-prompt-scenario';
 
 @Service()
@@ -23,7 +23,7 @@ export class AdminAiPromptsFacade {
     public getAll(): Observable<AdminAiPrompt[]> {
         return this.api.getAll();
     }
-    public save(key: string, locale: string, promptText: string, isActive: boolean): Observable<AdminAiPrompt> {
-        return this.api.save(key, locale, promptText, isActive);
+    public save(request: AdminAiPromptSave): Observable<AdminAiPrompt> {
+        return this.api.save(request);
     }
 }

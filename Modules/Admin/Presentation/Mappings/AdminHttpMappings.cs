@@ -90,7 +90,8 @@ public static class AdminHttpMappings {
                 Key: key,
                 Locale: locale,
                 PromptText: request.PromptText,
-                IsActive: request.IsActive);
+                IsActive: request.IsActive,
+                ExpectedRevision: request.ExpectedRevision);
         }
     }
 

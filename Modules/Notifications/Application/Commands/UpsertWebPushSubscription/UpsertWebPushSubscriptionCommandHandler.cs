@@ -12,6 +12,7 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Notifications.Application.Commands.UpsertWebPushSubscription;
 
 public sealed class UpsertWebPushSubscriptionCommandHandler(
+    IWebPushSubscriptionLock subscriptionLock,
     IWebPushSubscriptionWriteRepository webPushSubscriptionRepository,
     ICurrentUserAccessService currentUserAccessService,
     IAuditLogger auditLogger)
@@ -39,6 +40,7 @@ public sealed class UpsertWebPushSubscriptionCommandHandler(
         }
 
         UserId userId = userIdResult.Value;
+        await subscriptionLock.LockUserAsync(userId, cancellationToken);
         WebPushSubscription? existing = await webPushSubscriptionRepository.GetByEndpointAsync(
             command.Endpoint,
             asTracking: true,
@@ -50,9 +52,7 @@ public sealed class UpsertWebPushSubscriptionCommandHandler(
                 "Endpoint cannot be registered."));
         }
 
-        if (existing is null) {
-            await EvictOldestSubscriptionsAsync(userId, cancellationToken);
-        }
+        await EvictOldestSubscriptionsAsync(userId, existing, cancellationToken);
 
         if (existing is null) {
             var subscription = WebPushSubscription.Create(
@@ -91,16 +91,18 @@ public sealed class UpsertWebPushSubscriptionCommandHandler(
         return Result.Success();
     }
 
-    private async Task EvictOldestSubscriptionsAsync(UserId userId, CancellationToken cancellationToken) {
+    private async Task EvictOldestSubscriptionsAsync(UserId userId, WebPushSubscription? refreshing, CancellationToken cancellationToken) {
         IReadOnlyList<WebPushSubscription> subscriptions = await webPushSubscriptionRepository
             .GetByUserAsync(userId, cancellationToken);
-        int countToDelete = subscriptions.Count - WebPushDeliveryLimits.MaximumSubscriptionsPerUser + 1;
+        int countToDelete = subscriptions.Count - WebPushDeliveryLimits.MaximumSubscriptionsPerUser + (refreshing is null ? 1 : 0);
         if (countToDelete <= 0) {
             return;
         }
 
         WebPushSubscription[] oldest = [.. subscriptions
+            .Where(subscription => subscription.Id != refreshing?.Id)
             .OrderBy(subscription => subscription.ModifiedOnUtc ?? subscription.CreatedOnUtc)
+            .ThenBy(subscription => subscription.Id.Value)
             .Take(countToDelete)];
         await webPushSubscriptionRepository.DeleteRangeAsync(oldest, cancellationToken);
     }

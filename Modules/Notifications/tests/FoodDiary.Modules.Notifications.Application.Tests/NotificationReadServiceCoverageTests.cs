@@ -70,7 +70,7 @@ public sealed class NotificationReadServiceCoverageTests {
     [Fact]
     public async Task WebPushDeliveryAudienceService_RemoveInvalidSubscriptionsAsync_WithEmptyIds_DoesNotReadOrDelete() {
         IWebPushSubscriptionReadRepository reader = Substitute.For<IWebPushSubscriptionReadRepository>();
-        IWebPushSubscriptionWriteRepository writer = Substitute.For<IWebPushSubscriptionWriteRepository>();
+        IWebPushSubscriptionCleanup writer = Substitute.For<IWebPushSubscriptionCleanup>();
         var service = new WebPushDeliveryAudienceService(
             reader,
             writer,
@@ -79,9 +79,7 @@ public sealed class NotificationReadServiceCoverageTests {
         await service.RemoveInvalidSubscriptionsAsync(UserId.New(), [], CancellationToken.None);
 
         await reader.DidNotReceive().GetByUserAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>());
-        await writer.DidNotReceive().DeleteRangeAsync(
-            Arg.Any<IReadOnlyCollection<WebPushSubscription>>(),
-            Arg.Any<CancellationToken>());
+        Assert.Empty(writer.ReceivedCalls());
     }
 
     [Fact]
@@ -94,7 +92,7 @@ public sealed class NotificationReadServiceCoverageTests {
         var expired = WebPushSubscription.Create(
             user.Id, "https://push.example.com/expired", "old", "old-auth", utcNow, "ru");
         IWebPushSubscriptionReadRepository reader = Substitute.For<IWebPushSubscriptionReadRepository>();
-        IWebPushSubscriptionWriteRepository writer = Substitute.For<IWebPushSubscriptionWriteRepository>();
+        IWebPushSubscriptionCleanup writer = Substitute.For<IWebPushSubscriptionCleanup>();
         IUserNotificationProfileService users = CreateUserProfileService(user);
         reader.GetByUserAsync(user.Id, Arg.Any<CancellationToken>()).Returns([active, expired]);
         var service = new WebPushDeliveryAudienceService(reader, writer, users);
@@ -107,9 +105,7 @@ public sealed class NotificationReadServiceCoverageTests {
 
         WebPushDeliverySubscription subscription = Assert.Single(result);
         Assert.Equal(active.Id.Value, subscription.Id);
-        await writer.Received(1).DeleteRangeAsync(
-            Arg.Is<IReadOnlyCollection<WebPushSubscription>>(items => items!.Count == 1 && items.Contains(expired)),
-            CancellationToken.None);
+        await writer.Received(1).DeleteExpiredAsync(user.Id, utcNow, CancellationToken.None);
     }
 
     [Fact]
@@ -120,7 +116,7 @@ public sealed class NotificationReadServiceCoverageTests {
         var active = WebPushSubscription.Create(
             user.Id, "https://push.example.com/active-only", "p256", "auth", utcNow.AddHours(1), "en");
         IWebPushSubscriptionReadRepository reader = Substitute.For<IWebPushSubscriptionReadRepository>();
-        IWebPushSubscriptionWriteRepository writer = Substitute.For<IWebPushSubscriptionWriteRepository>();
+        IWebPushSubscriptionCleanup writer = Substitute.For<IWebPushSubscriptionCleanup>();
         IUserNotificationProfileService users = CreateUserProfileService(user);
         reader.GetByUserAsync(user.Id, Arg.Any<CancellationToken>()).Returns([active]);
         var service = new WebPushDeliveryAudienceService(reader, writer, users);
@@ -132,9 +128,7 @@ public sealed class NotificationReadServiceCoverageTests {
             CancellationToken.None);
 
         Assert.Single(result);
-        await writer.DidNotReceive().DeleteRangeAsync(
-            Arg.Any<IReadOnlyCollection<WebPushSubscription>>(),
-            Arg.Any<CancellationToken>());
+        Assert.Empty(writer.ReceivedCalls());
     }
 
     [Fact]
@@ -145,7 +139,7 @@ public sealed class NotificationReadServiceCoverageTests {
             .Returns(Task.FromResult(Result.Failure<UserNotificationProfileModel>(AuthenticationErrors.InvalidToken)));
         var service = new WebPushDeliveryAudienceService(
             reader,
-            Substitute.For<IWebPushSubscriptionWriteRepository>(),
+            Substitute.For<IWebPushSubscriptionCleanup>(),
             users);
 
         IReadOnlyList<WebPushDeliverySubscription> result = await service.GetActiveAudienceAsync(
@@ -166,7 +160,7 @@ public sealed class NotificationReadServiceCoverageTests {
         IUserNotificationProfileService users = CreateUserProfileService(user);
         var service = new WebPushDeliveryAudienceService(
             reader,
-            Substitute.For<IWebPushSubscriptionWriteRepository>(),
+            Substitute.For<IWebPushSubscriptionCleanup>(),
             users);
 
         IReadOnlyList<WebPushDeliverySubscription> result = await service.GetActiveAudienceAsync(
@@ -180,23 +174,17 @@ public sealed class NotificationReadServiceCoverageTests {
     }
 
     [Fact]
-    public async Task WebPushDeliveryAudienceService_RemoveInvalidSubscriptionsAsync_DeletesOnlyMatchingIds() {
+    public async Task WebPushDeliveryAudienceService_RemoveInvalidSubscriptionsAsync_UsesSentVersionWithoutRereading() {
         var userId = UserId.New();
-        var matching = WebPushSubscription.Create(userId, "https://push.example.com/matching", "p", "a");
-        var other = WebPushSubscription.Create(userId, "https://push.example.com/other", "p", "a");
+        var matching = new WebPushDeliverySubscription(Guid.NewGuid(), "https://push.example.com/matching", "p", "a", "en");
         IWebPushSubscriptionReadRepository reader = Substitute.For<IWebPushSubscriptionReadRepository>();
-        IWebPushSubscriptionWriteRepository writer = Substitute.For<IWebPushSubscriptionWriteRepository>();
-        reader.GetByUserAsync(userId, Arg.Any<CancellationToken>()).Returns([matching, other]);
-        var service = new WebPushDeliveryAudienceService(
-            reader,
-            writer,
-            Substitute.For<IUserNotificationProfileService>());
+        IWebPushSubscriptionCleanup cleanup = Substitute.For<IWebPushSubscriptionCleanup>();
+        var service = new WebPushDeliveryAudienceService(reader, cleanup, Substitute.For<IUserNotificationProfileService>());
 
-        await service.RemoveInvalidSubscriptionsAsync(userId, [matching.Id.Value, Guid.NewGuid()], CancellationToken.None);
+        await service.RemoveInvalidSubscriptionsAsync(userId, [matching], CancellationToken.None);
 
-        await writer.Received(1).DeleteRangeAsync(
-            Arg.Is<IReadOnlyCollection<WebPushSubscription>>(items => items!.Count == 1 && items.Contains(matching)),
-            CancellationToken.None);
+        Assert.Empty(reader.ReceivedCalls());
+        await cleanup.Received(1).DeleteInvalidAsync(userId, matching, CancellationToken.None);
     }
 
     [Theory]

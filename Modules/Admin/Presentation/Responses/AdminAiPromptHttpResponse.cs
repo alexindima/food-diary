@@ -1,3 +1,6 @@
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
+
 namespace FoodDiary.Modules.Admin.Presentation.Responses;
 
 public sealed record AdminAiPromptHttpResponse(
@@ -8,4 +11,5 @@ public sealed record AdminAiPromptHttpResponse(
     int Version,
     bool IsActive,
     DateTime CreatedOnUtc,
-    DateTime? UpdatedOnUtc);
+    DateTime? UpdatedOnUtc,
+    [property: JsonRequired, Required] string Revision);

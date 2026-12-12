@@ -2474,7 +2474,7 @@
       "role": "Component",
       "selector": "fd-admin-ai-prompts",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-ai-prompts/pages/admin-ai-prompts.ts",
-      "line": 48
+      "line": 49
     },
     {
       "name": "AdminAiUsageService",
@@ -8691,8 +8691,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2029,
-      "russianProperties": 2029,
+      "englishProperties": 2031,
+      "russianProperties": 2031,
       "countsMatch": true
     },
     {

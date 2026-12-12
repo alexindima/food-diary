@@ -6,7 +6,10 @@ import type { AdminAiPrompt } from '../models/admin-ai-prompt';
 import type { AdminAiPromptScenario } from '../models/admin-ai-prompt-scenario';
 
 export function adminAiPromptFromSdk(response: AdminAiPromptHttpResponse): AdminAiPrompt {
-    const value = requireSdkFields(response, ['id', 'key', 'locale', 'promptText', 'version', 'isActive', 'createdOnUtc']);
+    const value = requireSdkFields(response, ['id', 'key', 'locale', 'promptText', 'version', 'isActive', 'createdOnUtc', 'revision']);
+    if (value.revision.trim() === '') {
+        throw new Error('Missing AI prompt revision.');
+    }
     return {
         ...value,
         updatedOnUtc: optionalAdminUtcInstant(value.updatedOnUtc ?? null),

@@ -220,3 +220,23 @@ users with an older open tab need the normal application update/reload; manual
 cache clearing is unnecessary and does not solve concurrent writes. Release the
 server and updated web bundle together. This exception does not relax the
 compatibility policy for any other endpoint.
+
+## Admin AI prompt updates
+
+Admin clients read `template.revision` from `GET /api/v1/admin/ai-prompts/scenarios`
+or `revision` from a stored prompt in the paged list. Keep this opaque token with
+the original editor snapshot. The numeric `version` tracks text history only.
+Enabling or disabling a prompt changes its revision even when its version stays
+the same.
+
+`PUT /api/v1/admin/ai-prompts/{key}/{locale}` accepts `promptText`, `isActive`
+and `expectedRevision`. Include the original revision for every existing template,
+including inactive ones. Omit it or send null only to create a template for a key
+and locale that has none. An inherited English value does not identify a stored
+template in the selected locale. A successful PUT returns the saved revision.
+
+An edit with a missing or stale revision, an attempted create over an existing
+template, or an edit of a removed template returns HTTP 409. The editor retains
+the draft and requires an explicit reload before another save. Never fetch a
+new token just to resubmit stale text. Older admin clients that omit the token
+must refresh to the updated admin bundle before editing existing prompts.

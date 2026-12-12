@@ -6,7 +6,10 @@ using FoodDiary.Email.Contracts.Email.Common;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 using FoodDiary.Modules.Billing.Application.Abstractions.Common;
+using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 using FoodDiary.Modules.Meals.Contracts.Common;
+using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyCheckIn;
 using FoodDiary.Modules.Users.Contracts.Common;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -56,6 +59,31 @@ public sealed class WriteBoundaryTests {
         Assert.All(evidence, name => Assert.Single(Handlers.Value.SelectMany(Requests).Distinct(), request =>
             string.Equals(name, request.FullName, StringComparison.Ordinal)));
     }
+
+    [Fact]
+    public void SubscriptionWriters_RequireAnOwnerLockAndAnAtomicCommand() {
+        Assert.True(RequiresTransaction(typeof(IWebPushSubscriptionLock)));
+        Type[] writers = [.. Handlers.Value.Where(DependsOn<IWebPushSubscriptionWriteRepository>)];
+        Assert.NotEmpty(writers);
+        Assert.All(writers, handler => {
+            Assert.True(DependsOn<IWebPushSubscriptionLock>(handler), $"{handler.Name} must serialize changes per owner.");
+            Assert.All(Requests(handler), request => Assert.True(typeof(IAtomicCommand).IsAssignableFrom(request),
+                $"{request.Name} must hold the subscription lock through commit."));
+        });
+    }
+
+    [Fact]
+    public void SnapshotConsumers_KeepConsistentReadsAcrossExecutionModes() {
+        Assert.True(DependsOn<IReadSnapshotExecutor>(typeof(GetWeeklyCheckInQueryHandler)));
+        Type[] catalog = [.. Handlers.Value.Where(DependsOn<IMealPlanCatalogTransactionRunner>)];
+        Assert.NotEmpty(catalog);
+        Assert.All(catalog.SelectMany(Requests).Where(typeof(IReplayableCommand).IsAssignableFrom), command =>
+            Assert.True(typeof(ISerializableReplayableCommand).IsAssignableFrom(command),
+                $"{command.Name} must preserve serializable catalog reads when a key bypasses the local transaction runner."));
+    }
+
+    private static bool DependsOn<T>(Type handler) => handler.GetConstructors()
+        .Any(ctor => ctor.GetParameters().Any(parameter => typeof(T).IsAssignableFrom(parameter.ParameterType)));
 
     [Fact]
     public void RetriableHandlers_DoNotAcquireExternalTransports() {

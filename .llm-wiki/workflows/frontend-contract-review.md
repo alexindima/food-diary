@@ -13,6 +13,11 @@ sources:
 
 # Frontend contract review
 
+For an edit token, check both generated models and trace the token back to
+the selected form. The admin prompt adapter requires a revision on reads
+and allows an absent expected revision on creation. A conflict must leave
+the draft accessible until the editor chooses to reload.
+
 Component records include existing resources declared through `styleUrl` and
 `styleUrls`. Runtime ownership recommends these actual paths, including shared
 stylesheets, rather than assuming a same-name SCSS file. Exact directory inputs

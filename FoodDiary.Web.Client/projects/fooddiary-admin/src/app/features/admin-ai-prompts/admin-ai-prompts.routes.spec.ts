@@ -26,6 +26,7 @@ const saved: AdminAiPrompt = {
     locale: 'en',
     promptText: 'Current custom prompt',
     version: 1,
+    revision: 'r1',
     isActive: true,
     createdOnUtc: savedOnUtc,
     updatedOnUtc: null,

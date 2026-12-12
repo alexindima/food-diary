@@ -222,7 +222,7 @@ public sealed class AdminControllersCoverageTests {
 
     [Fact]
     public async Task AdminAiPromptsAndUsageControllers_CoverEndpoints() {
-        AdminAiPromptModel prompt = new(Guid.NewGuid(), "key", "en", "Prompt", 1, IsActive: true, DateTime.UtcNow, UpdatedOnUtc: null);
+        AdminAiPromptModel prompt = new(Guid.NewGuid(), "key", "en", "Prompt", 1, IsActive: true, DateTime.UtcNow, UpdatedOnUtc: null, Revision: "revision");
         CapturedSender promptsSender = SubstituteSender.Capture(Result.Success<IReadOnlyList<AdminAiPromptModel>>([prompt]));
         AdminAiPromptsController promptsController = CreateController(new AdminAiPromptsController(promptsSender));
 

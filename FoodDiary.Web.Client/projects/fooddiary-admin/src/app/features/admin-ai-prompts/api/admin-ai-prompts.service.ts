@@ -9,7 +9,7 @@ import { AdminAiPromptsSdk } from '../../../shared/api/sdk/generated/api/admin-a
 import { AdminImagesSdk } from '../../../shared/api/sdk/generated/api/admin-images.service';
 import { createSdkConnection } from '../../../shared/api/sdk/sdk-connection';
 import { requireSdkFields } from '../../../shared/api/sdk/sdk-response';
-import type { AdminAiPrompt } from '../models/admin-ai-prompt';
+import type { AdminAiPrompt, AdminAiPromptSave } from '../models/admin-ai-prompt';
 import type { AdminAiPromptDraft, AdminAiPromptScenario } from '../models/admin-ai-prompt-scenario';
 import { adminAiPromptFromSdk, adminAiPromptScenarioFromSdk } from './admin-ai-prompts-sdk.mapper';
 
@@ -76,7 +76,8 @@ export class AdminAiPromptsService {
                 .pipe(map(items => items.map(adminAiPromptFromSdk))),
         );
     }
-    public save(key: string, locale: string, promptText: string, isActive: boolean): Observable<AdminAiPrompt> {
+    public save(request: AdminAiPromptSave): Observable<AdminAiPrompt> {
+        const { key, locale, promptText, isActive, expectedRevision } = request;
         return this.sdk.client
             .putAdminAiPromptsByKeyByLocale({
                 version: this.sdk.version,
@@ -85,6 +86,7 @@ export class AdminAiPromptsService {
                 adminAiPromptUpsertHttpRequest: {
                     promptText,
                     isActive,
+                    ...(expectedRevision === null ? {} : { expectedRevision }),
                 },
             })
             .pipe(map(adminAiPromptFromSdk));

@@ -114,6 +114,10 @@
                     "promptText": {
                         "type": "string"
                     },
+                    "revision": {
+                        "minLength": 1,
+                        "type": "string"
+                    },
                     "updatedOnUtc": {
                         "format": "date-time",
                         "nullable": true,
@@ -124,6 +128,7 @@
                         "type": "integer"
                     }
                 },
+                "required": ["revision"],
                 "type": "object"
             },
             "AdminAiPromptInspectionHttpResponse": {
@@ -182,6 +187,10 @@
             "AdminAiPromptUpsertHttpRequest": {
                 "additionalProperties": false,
                 "properties": {
+                    "expectedRevision": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "isActive": {
                         "type": "boolean"
                     },

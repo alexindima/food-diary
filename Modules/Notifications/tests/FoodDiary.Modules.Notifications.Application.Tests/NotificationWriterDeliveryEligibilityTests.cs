@@ -32,7 +32,7 @@ public sealed class NotificationWriterDeliveryEligibilityTests {
         });
         INotificationWebPushOutbox outbox = Substitute.For<INotificationWebPushOutbox>();
         IWebPushSubscriptionReadRepository reader = Substitute.For<IWebPushSubscriptionReadRepository>();
-        IWebPushSubscriptionWriteRepository writer = Substitute.For<IWebPushSubscriptionWriteRepository>();
+        IWebPushSubscriptionCleanup writer = Substitute.For<IWebPushSubscriptionCleanup>();
         IUserNotificationProfileService profiles = Substitute.For<IUserNotificationProfileService>();
         profiles.GetAsync(userId, cancellation.Token).Returns(Result.Success(new UserNotificationProfileModel(
             userId, HasPassword: true, Language: "en", PushNotificationsEnabled: accountEnabled,
@@ -56,6 +56,7 @@ public sealed class NotificationWriterDeliveryEligibilityTests {
         await notificationWriter.AddAsync(new NotificationRequest(userId, NotificationTypes.FastingCompleted, "{}"),
             sendWebPush: true, cancellation.Token);
 
+        Assert.Empty(writer.ReceivedCalls());
         Assert.NotNull(feedNotification);
         Assert.Equal(userId, feedNotification.UserId);
         await repository.Received(1).AddAsync(feedNotification, cancellation.Token);

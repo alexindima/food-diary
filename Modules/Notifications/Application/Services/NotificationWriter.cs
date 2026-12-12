@@ -1,7 +1,6 @@
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Notifications.Domain.Entities;
-using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
 
 namespace FoodDiary.Modules.Notifications.Application.Services;
 
@@ -22,9 +21,8 @@ public sealed class NotificationWriter(
             return;
         }
 
-        IReadOnlyList<WebPushDeliverySubscription> audience = await deliveryAudienceService.GetActiveAudienceAsync(
-            notification.UserId, notification.Type, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
-        if (audience.Count > 0) {
+        if (await deliveryAudienceService.HasActiveAudienceAsync(
+                notification.UserId, notification.Type, timeProvider.GetUtcNow().UtcDateTime, cancellationToken)) {
             await webPushOutbox.EnqueueAsync(notification.Id, cancellationToken);
         }
     }
