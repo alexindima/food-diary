@@ -26,9 +26,9 @@ sources:
 
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
-| Gamification | `Meals.Contracts` | `Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs:1` |
-| Gamification | `Users.Contracts` | `Modules/Gamification/Application/Queries/GetGamification/GetGamificationQueryHandler.cs:14` |
-| Gamification | `Users.Domain.Contracts` | `Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs:9` |
+| Gamification | `Meals.Contracts` | `Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs:5` |
+| Gamification | `Users.Contracts` | `Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs:2` |
+| Gamification | `Users.Domain.Contracts` | `Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs:13` |
 | Admin | `Gamification.Contracts` | `Modules/Admin/Application/Commands/CreateAdminAchievementDefinition/CreateAdminAchievementDefinitionCommand.cs:2` |
 | Admin | `Gamification.Domain.Contracts` | `Modules/Admin/Application/Commands/CreateAdminAchievementDefinition/CreateAdminAchievementDefinitionCommandValidator.cs:1` |
 | Lessons | `Gamification.Contracts` | `Modules/Lessons/Application/Commands/MarkLessonRead/MarkLessonReadCommandHandler.cs:3` |

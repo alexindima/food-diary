@@ -87,10 +87,10 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
         return (jobs.Select(ToModel).ToArray(), totalItems);
     }
 
-    public Task<FoodRecognitionJobModel?> ClaimAsync(CancellationToken cancellationToken) =>
+    public Task<FoodRecognitionClaim?> ClaimAsync(CancellationToken cancellationToken) =>
         InTransactionAsync(ClaimCoreAsync, cancellationToken);
 
-    private async Task<FoodRecognitionJobModel?> ClaimCoreAsync(AiDbContext context, CancellationToken cancellationToken) {
+    private async Task<FoodRecognitionClaim?> ClaimCoreAsync(AiDbContext context, CancellationToken cancellationToken) {
         // Persist Running before any provider call. SKIP LOCKED permits independent worker replicas.
         List<FoodRecognitionJob> jobs = await context.Set<FoodRecognitionJob>().FromSqlRaw(
             """SELECT * FROM "FoodRecognitionJobs" WHERE "Status" = 'Queued' ORDER BY "CreatedOnUtc" LIMIT 1 FOR UPDATE SKIP LOCKED""")
@@ -104,31 +104,35 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
             FoodRecognitionLifecycle.Decode(job.Status), FoodRecognitionAction.Claim)
             ?? throw new InvalidOperationException("Only a queued recognition can be claimed."));
         job.UpdatedOnUtc = timeProvider.GetUtcNow().UtcDateTime;
+        var claim = new FoodRecognitionClaim(ToModel(job));
+        job.ClaimId = claim.ClaimId;
         await context.SaveChangesAsync(cancellationToken);
-        return ToModel(job);
+        return claim;
     }
 
-    public async Task<bool> SaveVisionAsync(FoodRecognitionJobId jobId, FoodVisionModel vision, CancellationToken cancellationToken) {
+    private static IQueryable<FoodRecognitionJob> RunningClaim(AiDbContext context, FoodRecognitionClaim claim) =>
+        context.FoodRecognitionJobs.Where(job => job.Id == claim.JobId.Value &&
+            job.ClaimId == claim.ClaimId && job.Status == FoodRecognitionLifecycle.Running);
+
+    public async Task<bool> SaveVisionAsync(FoodRecognitionClaim claim, FoodVisionModel vision, CancellationToken cancellationToken) {
         var context = new AiDbContext(options);
         await using IAsyncDisposable contextDisposal = context;
         string json = JsonSerializer.Serialize(vision, JsonOptions);
         DateTime now = timeProvider.GetUtcNow().UtcDateTime;
-        const string source = FoodRecognitionLifecycle.Running;
         string target = FoodRecognitionLifecycle.Encode(FoodRecognitionLifecycle.Next(
             FoodRecognitionStatus.Running, FoodRecognitionAction.CheckpointVision)!.Value);
-        return await context.Set<FoodRecognitionJob>().Where(x => x.Id == jobId.Value && x.Status == source)
+        return await RunningClaim(context, claim)
             .ExecuteUpdateAsync(set => set.SetProperty(x => x.Status, target).SetProperty(x => x.VisionJson, json).SetProperty(x => x.UpdatedOnUtc, now),
                 cancellationToken) == 1;
     }
 
-    public async Task CompleteAsync(FoodRecognitionJobId jobId, FoodRecognitionCompletion completion, CancellationToken cancellationToken) {
+    public async Task CompleteAsync(FoodRecognitionClaim claim, FoodRecognitionCompletion completion, CancellationToken cancellationToken) {
         var context = new AiDbContext(options);
         await using IAsyncDisposable contextDisposal = context;
         string? json = completion.Nutrition is null ? null : JsonSerializer.Serialize(completion.Nutrition, JsonOptions);
         DateTime now = timeProvider.GetUtcNow().UtcDateTime;
         string status = completion.Status;
-        // Terminal/expired tasks cannot be overwritten by late workers.
-        await context.Set<FoodRecognitionJob>().Where(x => x.Id == jobId.Value && x.Status == FoodRecognitionLifecycle.Running)
+        await RunningClaim(context, claim)
             .ExecuteUpdateAsync(set => set.SetProperty(x => x.Status, status)
                 .SetProperty(x => x.NutritionJson, json).SetProperty(x => x.ErrorCode, completion.ErrorCode)
                 .SetProperty(x => x.NutritionErrorCode, completion.NutritionErrorCode).SetProperty(x => x.UpdatedOnUtc, now),

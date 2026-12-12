@@ -13,7 +13,7 @@ public sealed class ShoppingListItem : Entity<ShoppingListItemId> {
     private const int NameMaxLength = 256;
     private const int CategoryMaxLength = 128;
     private const int NoteMaxLength = 512;
-    private const double MaxAmount = 1_000_000d;
+    private const double MaxAmount = ShoppingQuantity.MaximumAmount;
     private readonly List<ShoppingListItemSource> _sources = [];
 
     public ShoppingListId ShoppingListId { get; private set; }

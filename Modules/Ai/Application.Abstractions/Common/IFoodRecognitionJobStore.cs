@@ -7,9 +7,9 @@ namespace FoodDiary.Modules.Ai.Application.Abstractions.Common;
 
 public interface IFoodRecognitionJobStore {
     Task<Result<FoodRecognitionJobModel>> CreateAsync(FoodRecognitionJobModel job, CancellationToken cancellationToken);
-    Task<FoodRecognitionJobModel?> ClaimAsync(CancellationToken cancellationToken);
-    Task<bool> SaveVisionAsync(FoodRecognitionJobId jobId, FoodVisionModel vision, CancellationToken cancellationToken);
-    Task CompleteAsync(FoodRecognitionJobId jobId, FoodRecognitionCompletion completion, CancellationToken cancellationToken);
+    Task<FoodRecognitionClaim?> ClaimAsync(CancellationToken cancellationToken);
+    Task<bool> SaveVisionAsync(FoodRecognitionClaim claim, FoodVisionModel vision, CancellationToken cancellationToken);
+    Task CompleteAsync(FoodRecognitionClaim claim, FoodRecognitionCompletion completion, CancellationToken cancellationToken);
     Task<Result> DeleteCompletedAsync(UserId userId, FoodRecognitionJobId jobId, CancellationToken cancellationToken);
     Task MaintainAsync(CancellationToken cancellationToken);
 }

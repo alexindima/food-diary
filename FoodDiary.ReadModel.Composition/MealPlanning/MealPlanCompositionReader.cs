@@ -97,6 +97,7 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
                 NestedRecipeId = row.Ingredient.ProductId.HasValue ? null : row.Ingredient.NestedRecipeId,
                 ProductId = product == null ? null : (ProductId?)product.Id,
                 row.Ingredient.Amount,
+                row.Ingredient.PublicName,
                 Name = product == null ? row.Ingredient.PublicName ?? row.Ingredient.TextName : product.Name,
                 BaseUnit = product == null ? null : (MeasurementUnit?)product.BaseUnit,
                 PublicUnit = product == null ? row.Ingredient.PublicUnit : null,
@@ -114,7 +115,8 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
             });
         ILookup<RecipeId, NestedRecipeServing> nestedByRecipe = ingredients
             .Where(item => item.NestedRecipeId.HasValue)
-            .ToLookup(item => item.RecipeId, item => new NestedRecipeServing(item.NestedRecipeId!.Value, item.Amount));
+            .ToLookup(item => item.RecipeId, item => new NestedRecipeServing(
+                item.NestedRecipeId!.Value, item.Amount, item.PublicName, item.PublicUnit));
         return [.. recipes.Select(recipe => new RecipeShoppingData(
             recipe.Id, recipe.Name, recipe.Servings, recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs,
             [.. byRecipe[recipe.Id]],
@@ -136,6 +138,10 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
             if (recipes.TryGetValue(nested.Id, out RecipeShoppingData? child)) {
                 double childServings = Math.Max(1, child.Servings);
                 AppendIngredients(nested.Id, factor * nested.Servings / childServings, recipes, path, ingredients, cancellationToken);
+            } else if (!string.IsNullOrWhiteSpace(nested.PublicName)) {
+                // An inaccessible child may only contribute its explicitly published description.
+                ingredients.Add(new MealPlanRecipeIngredientSnapshot(ProductId: null, factor * nested.Servings,
+                    nested.PublicName, ParsePublicUnit(nested.PublicUnit), Category: null, nested.PublicUnit));
             }
         }
         path.Remove(id);
@@ -145,7 +151,7 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
         RecipeId Id, string Name, int Servings, double? TotalCalories, double? TotalProteins, double? TotalFats, double? TotalCarbs,
         MealPlanRecipeIngredientSnapshot[] Ingredients, NestedRecipeServing[] NestedRecipes);
 
-    private sealed record NestedRecipeServing(RecipeId Id, double Servings);
+    private sealed record NestedRecipeServing(RecipeId Id, double Servings, string? PublicName, string? PublicUnit);
 
     private static MeasurementUnit? ParsePublicUnit(string? unit) =>
         Enum.TryParse(unit, ignoreCase: true, out MeasurementUnit parsed) &&

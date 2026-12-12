@@ -1,4 +1,3 @@
-using FoodDiary.Modules.Ai.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Ai.Application.Commands.AnalyzeFoodImage;
@@ -20,13 +19,14 @@ public sealed class ProcessNextFoodRecognitionCommandHandlerTests {
         FoodRecognitionJobModel job = Job() with { IsProductLabel = true, AdditionalImages = [extra] };
         var label = new ProductLabelModel("Yogurt", Brand: null, 100, "g", 63, 5, 2, 6, Fiber: null, Alcohol: null, Notes: null);
         var vision = new FoodVisionModel([], ProductLabel: label);
-        store.ClaimAsync(Arg.Any<CancellationToken>()).Returns(job);
-        store.SaveVisionAsync(new FoodRecognitionJobId(job.Id), vision, Arg.Any<CancellationToken>()).Returns(returnThis: true);
+        var claim = new FoodRecognitionClaim(job);
+        store.ClaimAsync(Arg.Any<CancellationToken>()).Returns(claim);
+        store.SaveVisionAsync(claim, vision, Arg.Any<CancellationToken>()).Returns(returnThis: true);
         sender.Send(Arg.Any<AnalyzeFoodImageCommand>(), Arg.Any<CancellationToken>()).Returns(Result.Success(vision));
         Assert.True(await new ProcessNextFoodRecognitionCommandHandler(store, sender).Handle(new ProcessNextFoodRecognitionCommand(), CancellationToken.None));
         await sender.Received(1).Send(Arg.Is<AnalyzeFoodImageCommand>(command => command.IsProductLabel && command.AdditionalImageAssetIds!.Single() == extra.ImageAssetId), Arg.Any<CancellationToken>());
         await sender.DidNotReceive().Send(Arg.Any<CalculateFoodNutritionCommand>(), Arg.Any<CancellationToken>());
-        await store.Received(1).CompleteAsync(new FoodRecognitionJobId(job.Id), FoodRecognitionCompletion.WithoutNutrition, Arg.Any<CancellationToken>());
+        await store.Received(1).CompleteAsync(claim, FoodRecognitionCompletion.WithoutNutrition, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -35,13 +35,14 @@ public sealed class ProcessNextFoodRecognitionCommandHandlerTests {
         ISender sender = Substitute.For<ISender>();
         FoodRecognitionJobModel job = Job();
         var vision = new FoodVisionModel([]);
-        store.ClaimAsync(Arg.Any<CancellationToken>()).Returns(job);
-        store.SaveVisionAsync(new FoodRecognitionJobId(job.Id), vision, Arg.Any<CancellationToken>()).Returns(returnThis: true);
+        var claim = new FoodRecognitionClaim(job);
+        store.ClaimAsync(Arg.Any<CancellationToken>()).Returns(claim);
+        store.SaveVisionAsync(claim, vision, Arg.Any<CancellationToken>()).Returns(returnThis: true);
         sender.Send(Arg.Any<AnalyzeFoodImageCommand>(), Arg.Any<CancellationToken>()).Returns(Result.Success(vision));
 
         Assert.True(await new ProcessNextFoodRecognitionCommandHandler(store, sender).Handle(new ProcessNextFoodRecognitionCommand(), CancellationToken.None));
 
-        await store.Received(1).CompleteAsync(new FoodRecognitionJobId(job.Id), FoodRecognitionCompletion.WithoutNutrition, Arg.Any<CancellationToken>());
+        await store.Received(1).CompleteAsync(claim, FoodRecognitionCompletion.WithoutNutrition, Arg.Any<CancellationToken>());
         await sender.DidNotReceive().Send(Arg.Any<CalculateFoodNutritionCommand>(), Arg.Any<CancellationToken>());
     }
 
@@ -52,8 +53,9 @@ public sealed class ProcessNextFoodRecognitionCommandHandlerTests {
         FoodRecognitionJobModel job = Job();
         var vision = new FoodVisionModel([new FoodVisionItemModel("Apple", NameLocal: null, 100, "g", 1)]);
         var nutrition = new FoodNutritionModel(52, 0, 0, 14, 2, 0, []);
-        store.ClaimAsync(Arg.Any<CancellationToken>()).Returns(job);
-        store.SaveVisionAsync(new FoodRecognitionJobId(job.Id), vision, Arg.Any<CancellationToken>()).Returns(returnThis: true);
+        var claim = new FoodRecognitionClaim(job);
+        store.ClaimAsync(Arg.Any<CancellationToken>()).Returns(claim);
+        store.SaveVisionAsync(claim, vision, Arg.Any<CancellationToken>()).Returns(returnThis: true);
         sender.Send(Arg.Any<AnalyzeFoodImageCommand>(), Arg.Any<CancellationToken>()).Returns(Result.Success(vision));
         sender.Send(Arg.Any<CalculateFoodNutritionCommand>(), Arg.Any<CancellationToken>()).Returns(Result.Success(nutrition));
         var processor = new ProcessNextFoodRecognitionCommandHandler(store, sender);
@@ -63,9 +65,9 @@ public sealed class ProcessNextFoodRecognitionCommandHandlerTests {
         Received.InOrder(() => {
             _ = store.ClaimAsync(Arg.Any<CancellationToken>());
             _ = sender.Send(Arg.Any<AnalyzeFoodImageCommand>(), Arg.Any<CancellationToken>());
-            _ = store.SaveVisionAsync(new FoodRecognitionJobId(job.Id), vision, Arg.Any<CancellationToken>());
+            _ = store.SaveVisionAsync(claim, vision, Arg.Any<CancellationToken>());
             _ = sender.Send(Arg.Any<CalculateFoodNutritionCommand>(), Arg.Any<CancellationToken>());
-            _ = store.CompleteAsync(new FoodRecognitionJobId(job.Id), FoodRecognitionCompletion.WithNutrition(nutrition), Arg.Any<CancellationToken>());
+            _ = store.CompleteAsync(claim, FoodRecognitionCompletion.WithNutrition(nutrition), Arg.Any<CancellationToken>());
         });
         var first = (AnalyzeFoodImageCommand)sender.ReceivedCalls().First().GetArguments()[0]!;
         var second = (CalculateFoodNutritionCommand)sender.ReceivedCalls().Last().GetArguments()[0]!;
@@ -78,7 +80,8 @@ public sealed class ProcessNextFoodRecognitionCommandHandlerTests {
         IFoodRecognitionJobStore store = Substitute.For<IFoodRecognitionJobStore>();
         ISender sender = Substitute.For<ISender>();
         FoodRecognitionJobModel job = Job();
-        store.ClaimAsync(Arg.Any<CancellationToken>()).Returns(job, (FoodRecognitionJobModel?)null);
+        var claim = new FoodRecognitionClaim(job);
+        store.ClaimAsync(Arg.Any<CancellationToken>()).Returns(claim, (FoodRecognitionClaim?)null);
         sender.Send(Arg.Any<AnalyzeFoodImageCommand>(), Arg.Any<CancellationToken>())
             .Returns(Result.Failure<FoodVisionModel>(AiErrors.OpenAiFailed("timeout")));
         var processor = new ProcessNextFoodRecognitionCommandHandler(store, sender);
@@ -86,7 +89,7 @@ public sealed class ProcessNextFoodRecognitionCommandHandlerTests {
         Assert.True(await processor.Handle(new ProcessNextFoodRecognitionCommand(), CancellationToken.None));
         Assert.False(await processor.Handle(new ProcessNextFoodRecognitionCommand(), CancellationToken.None));
 
-        await store.Received(1).CompleteAsync(new FoodRecognitionJobId(job.Id), FoodRecognitionCompletion.VisionFailed("Ai.OpenAiFailed"), Arg.Any<CancellationToken>());
+        await store.Received(1).CompleteAsync(claim, FoodRecognitionCompletion.VisionFailed("Ai.OpenAiFailed"), Arg.Any<CancellationToken>());
         await sender.Received(1).Send(Arg.Any<AnalyzeFoodImageCommand>(), Arg.Any<CancellationToken>());
         await sender.DidNotReceive().Send(Arg.Any<CalculateFoodNutritionCommand>(), Arg.Any<CancellationToken>());
     }
@@ -96,15 +99,16 @@ public sealed class ProcessNextFoodRecognitionCommandHandlerTests {
         IFoodRecognitionJobStore store = Substitute.For<IFoodRecognitionJobStore>();
         ISender sender = Substitute.For<ISender>();
         FoodRecognitionJobModel job = Job();
-        store.ClaimAsync(Arg.Any<CancellationToken>()).Returns(job);
+        var claim = new FoodRecognitionClaim(job);
+        store.ClaimAsync(Arg.Any<CancellationToken>()).Returns(claim);
         sender.Send(Arg.Any<AnalyzeFoodImageCommand>(), Arg.Any<CancellationToken>())
             .Returns(Result.Success(new FoodVisionModel([])));
-        store.SaveVisionAsync(new FoodRecognitionJobId(job.Id), Arg.Any<FoodVisionModel>(), Arg.Any<CancellationToken>()).Returns(returnThis: false);
+        store.SaveVisionAsync(claim, Arg.Any<FoodVisionModel>(), Arg.Any<CancellationToken>()).Returns(returnThis: false);
 
         await new ProcessNextFoodRecognitionCommandHandler(store, sender).Handle(new ProcessNextFoodRecognitionCommand(), CancellationToken.None);
 
         await sender.DidNotReceive().Send(Arg.Any<CalculateFoodNutritionCommand>(), Arg.Any<CancellationToken>());
-        await store.DidNotReceive().CompleteAsync(Arg.Any<FoodRecognitionJobId>(), Arg.Any<FoodRecognitionCompletion>(), Arg.Any<CancellationToken>());
+        await store.DidNotReceive().CompleteAsync(Arg.Any<FoodRecognitionClaim>(), Arg.Any<FoodRecognitionCompletion>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -113,15 +117,42 @@ public sealed class ProcessNextFoodRecognitionCommandHandlerTests {
         ISender sender = Substitute.For<ISender>();
         FoodRecognitionJobModel job = Job();
         var vision = new FoodVisionModel([new FoodVisionItemModel("Apple", NameLocal: null, 100, "g", 1)]);
-        store.ClaimAsync(Arg.Any<CancellationToken>()).Returns(job);
-        store.SaveVisionAsync(new FoodRecognitionJobId(job.Id), vision, Arg.Any<CancellationToken>()).Returns(returnThis: true);
+        var claim = new FoodRecognitionClaim(job);
+        store.ClaimAsync(Arg.Any<CancellationToken>()).Returns(claim);
+        store.SaveVisionAsync(claim, vision, Arg.Any<CancellationToken>()).Returns(returnThis: true);
         sender.Send(Arg.Any<AnalyzeFoodImageCommand>(), Arg.Any<CancellationToken>()).Returns(Result.Success(vision));
         sender.Send(Arg.Any<CalculateFoodNutritionCommand>(), Arg.Any<CancellationToken>())
             .Returns(Result.Failure<FoodNutritionModel>(AiErrors.QuotaExceeded()));
 
         await new ProcessNextFoodRecognitionCommandHandler(store, sender).Handle(new ProcessNextFoodRecognitionCommand(), CancellationToken.None);
 
-        await store.Received(1).CompleteAsync(new FoodRecognitionJobId(job.Id), FoodRecognitionCompletion.NutritionFailed("Ai.QuotaExceeded"), Arg.Any<CancellationToken>());
+        await store.Received(1).CompleteAsync(claim, FoodRecognitionCompletion.NutritionFailed("Ai.QuotaExceeded"), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ReusedPublicId_UsesNewQuotaKeysForBothStages() {
+        IFoodRecognitionJobStore store = Substitute.For<IFoodRecognitionJobStore>();
+        ISender sender = Substitute.For<ISender>();
+        FoodRecognitionJobModel job = Job();
+        var first = new FoodRecognitionClaim(job);
+        var second = new FoodRecognitionClaim(job);
+        var vision = new FoodVisionModel([new FoodVisionItemModel("Apple", NameLocal: null, 100, "g", 1)]);
+        store.ClaimAsync(Arg.Any<CancellationToken>()).Returns(first, second);
+        store.SaveVisionAsync(Arg.Any<FoodRecognitionClaim>(), vision, Arg.Any<CancellationToken>()).Returns(returnThis: true);
+        sender.Send(Arg.Any<AnalyzeFoodImageCommand>(), Arg.Any<CancellationToken>()).Returns(Result.Success(vision));
+        sender.Send(Arg.Any<CalculateFoodNutritionCommand>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Success(new FoodNutritionModel(52, 0, 0, 14, 2, 0, [])));
+        var processor = new ProcessNextFoodRecognitionCommandHandler(store, sender);
+
+        Assert.True(await processor.Handle(new ProcessNextFoodRecognitionCommand(), CancellationToken.None));
+        Assert.True(await processor.Handle(new ProcessNextFoodRecognitionCommand(), CancellationToken.None));
+
+        string[] keys = [.. sender.ReceivedCalls().Select(call => call.GetArguments()[0] switch {
+            AnalyzeFoodImageCommand image => image.RequestId,
+            CalculateFoodNutritionCommand nutrition => nutrition.RequestId,
+            _ => throw new InvalidOperationException("Unexpected provider operation."),
+        })];
+        Assert.Equal(4, keys.Distinct(StringComparer.Ordinal).Count());
     }
 
     private static FoodRecognitionJobModel Job() => new(

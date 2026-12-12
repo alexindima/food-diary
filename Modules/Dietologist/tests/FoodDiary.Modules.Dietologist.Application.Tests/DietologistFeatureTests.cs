@@ -363,14 +363,20 @@ public partial class DietologistFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class InMemoryInvitationRepository : IDietologistInvitationRepository {
-        public Task<DietologistInvitation?> GetForAcceptanceAsync(DietologistInvitationId id, CancellationToken cancellationToken) =>
+        public Task<DietologistInvitation?> GetForResponseAsync(DietologistInvitationId id, CancellationToken cancellationToken) =>
             GetByIdAsync(id, asTracking: true, cancellationToken);
 
-        public async Task<DietologistInvitationStatus?> GetOpenStatusAsync(UserId clientUserId, CancellationToken cancellationToken) {
-            DietologistInvitation? open = await GetActiveByClientAsync(clientUserId, asTracking: false, cancellationToken).ConfigureAwait(false)
-                ?? await GetByClientAndStatusAsync(clientUserId, DietologistInvitationStatus.Pending, asTracking: false, cancellationToken).ConfigureAwait(false);
-            return open?.Status;
+        public async Task<DietologistInvitationStatus?> PrepareForInvitationAsync(
+            UserId clientUserId, DateTime nowUtc, CancellationToken cancellationToken) {
+            IReadOnlyList<DietologistInvitation> rows = await GetOpenForUpdateAsync(clientUserId, cancellationToken).ConfigureAwait(false);
+            return rows.FirstOrDefault(i => i.Status == DietologistInvitationStatus.Accepted || i.ExpiresAtUtc > nowUtc)?.Status;
         }
+
+        public Task<IReadOnlyList<DietologistInvitation>> GetOpenForUpdateAsync(UserId clientUserId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<DietologistInvitation>>(_invitations
+                .Where(i => i.ClientUserId == clientUserId && i.Status is DietologistInvitationStatus.Pending or DietologistInvitationStatus.Accepted)
+                .OrderByDescending(i => i.Status == DietologistInvitationStatus.Accepted)
+                .ToList());
 
         public Task LockClientAsync(UserId clientUserId, CancellationToken cancellationToken) => Task.CompletedTask;
 

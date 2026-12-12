@@ -141,11 +141,13 @@ public class MealPlanInvariantTests {
     }
 
     [Fact]
-    public void Adopt_CopiesPlanWithDaysAndMeals() {
+    public void Adopt_CopiesDaysAndOnlyMealsWithVisibleRecipes() {
         var plan = MealPlan.CreateCurated("Plan", "Desc", DietType.LowCarb, 3, 1800);
         MealPlanDay day1 = plan.AddDay(1);
-        day1.AddMeal(MealType.Breakfast, RecipeId.New(), 1);
-        day1.AddMeal(MealType.Lunch, RecipeId.New(), 2);
+        var breakfast = new MealPlanRecipeSnapshot(RecipeId.New(), "Breakfast", 1, []);
+        var lunch = new MealPlanRecipeSnapshot(RecipeId.New(), "Lunch", 1, []);
+        day1.AddMeal(MealType.Breakfast, breakfast.Id, 1).SetRecipeSnapshot(breakfast);
+        day1.AddMeal(MealType.Lunch, lunch.Id, 2).SetRecipeSnapshot(lunch);
         MealPlanDay day2 = plan.AddDay(2);
         day2.AddMeal(MealType.Dinner, RecipeId.New(), 1);
         var userId = UserId.New();
@@ -166,6 +168,8 @@ public class MealPlanInvariantTests {
         MealPlanDay adoptedDay1 = adopted.Days.First(d => d.DayNumber == 1);
         Assert.Multiple(
             () => Assert.Equal(2, adoptedDay1.Meals.Count),
+            () => Assert.Empty(adopted.Days.Single(day => day.DayNumber == 2).Meals),
+            () => Assert.Single(day2.Meals),
             () => Assert.Null(adopted.ModifiedOnUtc),
             () => Assert.All(adopted.Days, day => Assert.Null(day.ModifiedOnUtc)));
     }

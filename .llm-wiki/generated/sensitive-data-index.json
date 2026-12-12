@@ -2990,7 +2990,7 @@
       "name": "TotalCalories",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/MealPlanning/MealPlanCompositionReader.cs",
-      "line": 145
+      "line": 151
     },
     {
       "category": "health",
@@ -3620,14 +3620,14 @@
       "name": "NutritionJson",
       "type": "string?",
       "path": "Modules/Ai/PersistenceModel/FoodRecognitionJob.cs",
-      "line": 18
+      "line": 19
     },
     {
       "category": "health",
       "name": "NutritionErrorCode",
       "type": "string?",
       "path": "Modules/Ai/PersistenceModel/FoodRecognitionJob.cs",
-      "line": 20
+      "line": 21
     },
     {
       "category": "health",
@@ -11145,14 +11145,14 @@
       "name": "ImageAssetId",
       "type": "ImageAssetId",
       "path": "Modules/Ai/PersistenceModel/FoodRecognitionJob.cs",
-      "line": 11
+      "line": 12
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string",
       "path": "Modules/Ai/PersistenceModel/FoodRecognitionJob.cs",
-      "line": 12
+      "line": 13
     },
     {
       "category": "privateContent",
@@ -15530,7 +15530,7 @@
     },
     {
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",
-      "line": 383,
+      "line": 386,
       "providerHost": "api.openai.com",
       "dataNames": [
         "description",

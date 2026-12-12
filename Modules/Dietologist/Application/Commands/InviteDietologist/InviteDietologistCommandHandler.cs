@@ -47,7 +47,8 @@ public sealed class InviteDietologistCommandHandler(
             return Result.Failure(DietologistErrors.CannotInviteSelf);
         }
 
-        DietologistInvitationStatus? openStatus = await invitationRepository.GetOpenStatusAsync(userId, cancellationToken);
+        DateTime nowUtc = dateTimeProvider.GetUtcNow().UtcDateTime;
+        DietologistInvitationStatus? openStatus = await invitationRepository.PrepareForInvitationAsync(userId, nowUtc, cancellationToken);
         if (openStatus == DietologistInvitationStatus.Accepted) {
             return Result.Failure(DietologistErrors.AlreadyHasDietologist);
         }
@@ -58,7 +59,7 @@ public sealed class InviteDietologistCommandHandler(
 
         string rawToken = DietologistInvitationTokenGenerator.GenerateUrlSafeToken();
         string tokenHash = passwordHasher.Hash(rawToken);
-        DateTime expiresAt = dateTimeProvider.GetUtcNow().UtcDateTime.AddDays(7);
+        DateTime expiresAt = nowUtc.AddDays(7);
         DietologistPermissions permissions = command.Permissions.ToPermissions();
 
         var invitation = DietologistInvitation.Create(userId, normalizedEmail, tokenHash, expiresAt, permissions);

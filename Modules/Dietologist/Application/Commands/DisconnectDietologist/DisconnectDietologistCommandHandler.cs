@@ -6,11 +6,12 @@ using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
+using FoodDiary.Modules.Dietologist.Domain.Enums;
 
 namespace FoodDiary.Modules.Dietologist.Application.Commands.DisconnectDietologist;
 
 public sealed class DisconnectDietologistCommandHandler(
-    IDietologistInvitationWriteRepository invitationRepository,
+    IDietologistInvitationCreationRepository invitationRepository,
     ICurrentUserAccessService currentUserAccessService)
     : ICommandHandler<DisconnectDietologistCommand, Result> {
     public async Task<Result> Handle(DisconnectDietologistCommand command, CancellationToken cancellationToken) {
@@ -29,8 +30,9 @@ public sealed class DisconnectDietologistCommandHandler(
         }
 
         UserId clientUserId = clientUserIdResult.Value;
-        DietologistInvitation? invitation = await invitationRepository.GetActiveByClientAndDietologistAsync(
-            clientUserId, dietologistUserId, cancellationToken);
+        IReadOnlyList<DietologistInvitation> open = await invitationRepository.GetOpenForUpdateAsync(clientUserId, cancellationToken);
+        DietologistInvitation? invitation = open.FirstOrDefault(i =>
+            i.Status == DietologistInvitationStatus.Accepted && i.DietologistUserId == dietologistUserId);
 
         if (invitation is null) {
             return Result.Failure(DietologistErrors.NoActiveRelationship);

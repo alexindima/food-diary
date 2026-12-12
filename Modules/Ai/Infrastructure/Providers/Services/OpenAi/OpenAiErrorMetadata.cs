@@ -1,61 +1,56 @@
-using System.Diagnostics.CodeAnalysis;
+using System.Net;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using FoodDiary.Integrations.Http.Http;
 
 namespace FoodDiary.Modules.Ai.Infrastructure.Providers.Services.OpenAi;
 
-internal static class OpenAiErrorMetadata {
+internal readonly record struct OpenAiErrorMetadata(string Summary, string? Code) {
     private const int MaximumDiagnosticTokenLength = 64;
 
-    [ExcludeFromCodeCoverage]
-    public static string Summarize(string responseBody) {
+    // A fallback is another paid POST. Only definitive model refusals can authorize one.
+    public bool IsModelRejection(HttpStatusCode status) => (status, Code) is
+        (HttpStatusCode.BadRequest, "model_not_found" or "unsupported_model") or
+        (HttpStatusCode.NotFound, "model_not_found");
+
+    public static OpenAiErrorMetadata Read(string responseBody) {
         if (string.IsNullOrWhiteSpace(responseBody)) {
-            return "empty";
+            return new("empty", Code: null);
         }
 
         try {
-            var root = JsonNode.Parse(
-                responseBody,
-                documentOptions: new JsonDocumentOptions {
-                    MaxDepth = BoundedHttpContentReader.DefaultJsonMaxDepth,
-                });
-            if (root is not JsonObject rootObject ||
-                rootObject["error"] is not JsonNode error) {
-                return "response_metadata_unavailable";
+            using var document = JsonDocument.Parse(responseBody, new JsonDocumentOptions {
+                MaxDepth = BoundedHttpContentReader.DefaultJsonMaxDepth,
+                AllowDuplicateProperties = false,
+            });
+            JsonElement root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("error", out JsonElement error) ||
+                error.ValueKind == JsonValueKind.Null) {
+                return new("response_metadata_unavailable", Code: null);
+            }
+            if (error.ValueKind != JsonValueKind.Object) {
+                return new("provider_error", Code: null);
             }
 
-            if (error is not JsonObject errorObject) {
-                return "provider_error";
-            }
-
-            string? type = NormalizeDiagnosticToken(errorObject["type"]);
-            string? code = NormalizeDiagnosticToken(errorObject["code"]);
-            return (type, code) switch {
+            string? type = ReadDiagnosticToken(error, "type");
+            string? code = ReadDiagnosticToken(error, "code");
+            string summary = (type, code) switch {
                 (not null, not null) => $"type={type}, code={code}",
                 (not null, null) => $"type={type}",
                 (null, not null) => $"code={code}",
                 _ => "provider_error",
             };
+            return new(summary, code);
         } catch (JsonException) {
-            return "response_metadata_unavailable";
+            return new("response_metadata_unavailable", Code: null);
         }
     }
 
-    [ExcludeFromCodeCoverage]
-    private static string? NormalizeDiagnosticToken(JsonNode? node) {
-        if (node is not JsonValue value ||
-            !value.TryGetValue(out string? text) ||
-            string.IsNullOrWhiteSpace(text)) {
+    private static string? ReadDiagnosticToken(JsonElement error, string field) {
+        if (!error.TryGetProperty(field, out JsonElement value) || value.ValueKind != JsonValueKind.String ||
+            value.GetString() is not { Length: > 0 and <= MaximumDiagnosticTokenLength } token ||
+            token.Any(static character => !char.IsLetterOrDigit(character) && character is not ('_' or '-' or '.'))) {
             return null;
         }
-
-        string token = text.Trim();
-        if (token.Length > MaximumDiagnosticTokenLength || token.Any(static character =>
-                !char.IsLetterOrDigit(character) && character is not ('_' or '-' or '.'))) {
-            return null;
-        }
-
         return token;
     }
 }

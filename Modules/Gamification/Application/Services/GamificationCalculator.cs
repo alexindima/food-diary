@@ -49,17 +49,21 @@ public static class GamificationCalculator {
     public static IReadOnlyList<BadgeModel> CalculateBadges(
         IReadOnlyList<AchievementDefinition> definitions,
         AchievementMetricSnapshot metrics) {
-        return definitions.Select(definition => new BadgeModel(
+        return definitions.Select(definition =>
+            ToBadge(definition, IsTargetReached(definition.GetTarget(), metrics))).ToList();
+    }
+
+    internal static BadgeModel ToBadge(AchievementDefinition definition, bool isEarned) =>
+        new(
             definition.Key,
             definition.Category,
             definition.Threshold,
-            IsTargetReached(definition.GetTarget(), metrics),
+            isEarned,
             definition.TitleRu,
             definition.TitleEn,
             definition.DescriptionRu,
             definition.DescriptionEn,
-            definition.Icon)).ToList();
-    }
+            definition.Icon);
 
     public static int GetMetricValue(AchievementMetric metric, AchievementMetricSnapshot metrics) => metric switch {
         AchievementMetric.LongestStreak => metrics.LongestStreak,

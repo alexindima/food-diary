@@ -79,6 +79,7 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
     }
 
     [RequiresDockerFact]
+    [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.Commands.DeclineInvitationForCurrentUser.DeclineInvitationForCurrentUserCommand")]
     public async Task Invite_ThenDeclineCurrentUser_ThenGetCurrentUserInvitation_ReturnsDeclinedStatus() {
         AuthenticatedUser clientUser = await CreateAuthenticatedClientAsync();
         AuthenticatedUser dietologistUser = await CreateAuthenticatedClientAsync("dietologist");
@@ -109,8 +110,13 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
         Assert.Equal("Declined", invitation.Status);
     }
 
-    [RequiresDockerFact]
-    public async Task PermissionsAndDisconnect_TakeEffectOnNextDietologistApiRequest() {
+    [RequiresDockerTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.Commands.RevokeInvitation.RevokeInvitationCommand")]
+    [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.Commands.UpdateDietologistPermissions.UpdateDietologistPermissionsCommand")]
+    [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.Commands.DisconnectDietologist.DisconnectDietologistCommand")]
+    public async Task PermissionsAndDisconnect_TakeEffectOnNextDietologistApiRequest(bool bySpecialist) {
         await EnsureDietologistRoleAsync();
         AuthenticatedUser clientUser = await CreateAuthenticatedClientAsync();
         AuthenticatedUser dietologistUser = await CreateAuthenticatedClientAsync("dietologist");
@@ -155,9 +161,17 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
         await RefreshAccessTokenAsync(dietologistUser);
         await AssertStatusCodeAsync(HttpStatusCode.OK, await dietologistUser.Client.GetAsync(dashboardUrl));
 
-        HttpResponseMessage disconnectResponse = await clientUser.Client.DeleteAsync("/api/v1/dietologist/relationship");
+        Assert.Equal("Accepted", (await GetRelationshipAsync(clientUser.Client)).Status);
+        using HttpResponseMessage disconnectResponse = bySpecialist
+            ? await dietologistUser.Client.DeleteAsync($"/api/v1/dietologist/clients/{clientUser.UserId}")
+            : await clientUser.Client.DeleteAsync("/api/v1/dietologist/relationship");
         await AssertStatusCodeAsync(HttpStatusCode.NoContent, disconnectResponse);
+        using HttpResponseMessage after = await clientUser.Client.GetAsync("/api/v1/dietologist/relationship");
+        await AssertStatusCodeAsync(HttpStatusCode.NoContent, after);
         await RefreshAccessTokenAsync(dietologistUser);
+        using HttpResponseMessage stale = await dietologistUser.Client.PostAsJsonAsync(
+            $"/api/v1/dietologist/invitations/{relationship.InvitationId}/accept-current-user", new { });
+        await AssertStatusCodeAsync(HttpStatusCode.NotFound, stale);
         HttpResponseMessage disconnectedResponse = await dietologistUser.Client.GetAsync(dashboardUrl);
         Assert.Equal(HttpStatusCode.Forbidden, disconnectedResponse.StatusCode);
     }

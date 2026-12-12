@@ -1,3 +1,4 @@
+using System.Globalization;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.MealPlanning.Domain.ValueObjects.Ids;
@@ -18,6 +19,24 @@ public sealed class ShoppingList : AggregateRoot<ShoppingListId> {
     public IReadOnlyCollection<ShoppingListItem> Items => _items.AsReadOnly();
 
     private ShoppingList() {
+    }
+
+    public static ShoppingList CreateForPlan(UserId userId, string planName) {
+        ArgumentNullException.ThrowIfNull(planName);
+        if (planName.Length <= NameMaxLength) {
+            return Create(userId, planName);
+        }
+
+        // Leave the source plan unchanged and avoid cutting a Unicode text element.
+        int length = 0;
+        while (length < NameMaxLength - 1) {
+            int next = length + StringInfo.GetNextTextElementLength(planName.AsSpan(length));
+            if (next >= NameMaxLength) {
+                break;
+            }
+            length = next;
+        }
+        return Create(userId, string.Concat(planName.AsSpan(0, length).TrimEnd(), "…"));
     }
 
     public static ShoppingList Create(UserId userId, string name) {

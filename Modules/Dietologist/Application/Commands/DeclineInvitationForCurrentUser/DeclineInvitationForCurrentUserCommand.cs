@@ -3,4 +3,4 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Dietologist.Application.Commands.DeclineInvitationForCurrentUser;
 
-public sealed record DeclineInvitationForCurrentUserCommand(Guid? UserId, Guid InvitationId) : ICommand<Result>, IUserRequest;
+public sealed record DeclineInvitationForCurrentUserCommand(Guid? UserId, Guid InvitationId) : ICommand<Result>, IAtomicCommand, IUserRequest;

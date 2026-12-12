@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 namespace FoodDiary.Modules.Dietologist.Infrastructure.Persistence;
 
 public sealed class DietologistInvitationRepository(DietologistDbContext context, IDietologistInvitationReadModelRepository readModels) : IDietologistInvitationRepository {
-    public async Task<DietologistInvitation?> GetForAcceptanceAsync(DietologistInvitationId id, CancellationToken cancellationToken) {
+    public async Task<DietologistInvitation?> GetForResponseAsync(DietologistInvitationId id, CancellationToken cancellationToken) {
         // The client is immutable. Do not track the invitation until after any concurrent transition has committed.
         UserId? client = await context.DietologistInvitations.AsNoTracking()
             .Where(i => i.Id == id)
@@ -23,16 +23,28 @@ public sealed class DietologistInvitationRepository(DietologistDbContext context
         return await GetByIdAsync(id, asTracking: true, cancellationToken);
     }
 
-    public async Task<DietologistInvitationStatus?> GetOpenStatusAsync(UserId clientUserId, CancellationToken cancellationToken) {
+    public async Task<DietologistInvitationStatus?> PrepareForInvitationAsync(
+        UserId clientUserId, DateTime nowUtc, CancellationToken cancellationToken) {
         await LockClientAsync(clientUserId, cancellationToken);
-        // Read both statuses in one snapshot, giving existing relationships priority over legacy pending rows.
-        return await context.DietologistInvitations.AsNoTracking()
-            .Where(i => i.ClientUserId == clientUserId &&
-                (i.Status == DietologistInvitationStatus.Pending || i.Status == DietologistInvitationStatus.Accepted))
-            .OrderByDescending(i => i.Status == DietologistInvitationStatus.Accepted)
+        // Release the unique slot before inserting a replacement, inside the creation transaction.
+        await context.DietologistInvitations
+            .Where(i => i.ClientUserId == clientUserId && i.Status == DietologistInvitationStatus.Pending && i.ExpiresAtUtc <= nowUtc)
+            .ExecuteUpdateAsync(set => set.SetProperty(i => i.Status, DietologistInvitationStatus.Expired)
+                .SetProperty(i => i.ModifiedOnUtc, nowUtc), cancellationToken);
+        return await OpenForClient(clientUserId).AsNoTracking()
             .Select(i => (DietologistInvitationStatus?)i.Status)
             .FirstOrDefaultAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<DietologistInvitation>> GetOpenForUpdateAsync(UserId clientUserId, CancellationToken cancellationToken) {
+        await LockClientAsync(clientUserId, cancellationToken);
+        return await OpenForClient(clientUserId).AsTracking().ToListAsync(cancellationToken);
+    }
+
+    private IOrderedQueryable<DietologistInvitation> OpenForClient(UserId clientUserId) =>
+        context.DietologistInvitations.Where(i => i.ClientUserId == clientUserId &&
+            (i.Status == DietologistInvitationStatus.Pending || i.Status == DietologistInvitationStatus.Accepted))
+            .OrderByDescending(i => i.Status == DietologistInvitationStatus.Accepted);
 
     public async Task LockClientAsync(UserId clientUserId, CancellationToken cancellationToken) {
         if (context.Database.CurrentTransaction is null) {

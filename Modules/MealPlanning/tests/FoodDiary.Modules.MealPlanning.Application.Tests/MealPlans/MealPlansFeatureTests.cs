@@ -3,7 +3,7 @@ using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
-using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Mappings;
+using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Services;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Mappings;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.MealPlanning.Domain.ValueObjects.Ids;
@@ -471,7 +471,7 @@ public partial class MealPlansFeatureTests {
         public Task<MealPlan?> GetByIdAsync(MealPlanId id, bool includeDays = false, CancellationToken ct = default) =>
             Task.FromResult(FindById(id));
 
-        public Task<MealPlan?> GetCuratedByIdAsync(MealPlanId id, bool includeDays = false, CancellationToken ct = default) {
+        public Task<MealPlan?> GetCuratedForAdoptionAsync(MealPlanId id, UserId viewerId, CancellationToken ct = default) {
             MealPlan? found = FindById(id);
             return Task.FromResult(found?.IsCurated == true ? found : null);
         }
@@ -576,36 +576,10 @@ public partial class MealPlansFeatureTests {
             return Task.FromResult(list);
         }
 
-        public async Task<Result<ShoppingListModel>> CreateAsync(
+        public Task<Result<ShoppingListModel>> CreateAsync(
             ShoppingListCreationRequest request,
-            CancellationToken cancellationToken) {
-            var list = ShoppingList.Create(request.UserId, request.Name);
-            foreach (ShoppingListCreationItem item in request.Items) {
-                ShoppingListItem listItem = list.AddItem(
-                    item.Name,
-                    item.ProductId,
-                    item.Amount,
-                    item.Unit,
-                    item.Category,
-                    isChecked: false,
-                    item.SortOrder,
-                    note: item.Note);
-                foreach (ShoppingListCreationSource source in item.Sources) {
-                    listItem.AddMealPlanSource(
-                        source.MealPlanId,
-                        source.MealPlanMealId,
-                        source.RecipeId,
-                        source.Label,
-                        source.DayNumber,
-                        source.MealType,
-                        source.Amount,
-                        source.Unit);
-                }
-            }
-
-            await AddAsync(list, cancellationToken).ConfigureAwait(false);
-            return Result.Success(list.ToModel());
-        }
+            CancellationToken cancellationToken) =>
+            new ShoppingListCreationService(this).CreateAsync(request, cancellationToken);
 
         public Task<ShoppingList?> GetByIdAsync(
             ShoppingListId id,

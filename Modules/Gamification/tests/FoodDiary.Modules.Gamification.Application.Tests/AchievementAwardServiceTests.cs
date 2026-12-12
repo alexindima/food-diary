@@ -14,6 +14,22 @@ public sealed class AchievementAwardServiceTests {
     private static readonly DateTime NowUtc = new(2026, 8, 9, 19, 0, 0, DateTimeKind.Utc);
 
     [Fact]
+    public async Task ReadBadges_OnlyReturnsPersistedGrantsForThisUser() {
+        var store = new InMemoryUserAchievementStore();
+        var reader = new AchievementBadgeReader(store, new InMemoryAchievementDefinitionStore());
+        var userId = UserId.New();
+        await CreateService(store).EvaluateAndGrantAsync(userId, new AchievementMetricSnapshot(3, 0, 0), CancellationToken.None);
+
+        IReadOnlyList<BadgeModel> earned = await reader.GetBadgesAsync(userId, CancellationToken.None);
+        IReadOnlyList<BadgeModel> other = await reader.GetBadgesAsync(UserId.New(), CancellationToken.None);
+
+        BadgeModel badge = Assert.Single(earned, item => item.IsEarned);
+        Assert.Equal("streak_3", badge.Key);
+        Assert.Equal(Assert.Single(store.Achievements).EarnedAtUtc, badge.EarnedAtUtc);
+        Assert.All(other, item => Assert.False(item.IsEarned));
+    }
+
+    [Fact]
     public async Task EvaluateAndGrantAsync_GrantsEligibleAwardsWithEarnedMetadata() {
         var store = new InMemoryUserAchievementStore();
         AchievementAwardService service = CreateService(store);

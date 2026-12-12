@@ -71,6 +71,9 @@ public sealed class ConnectWearableCommandHandler(
             return Result.Failure<WearableConnectionModel>(WearableErrors.AuthFailed(command.Provider));
         }
 
+        // The authorization code has already been consumed. Stage the replay identity and
+        // credentials together. The session coordinator also bounds the final commit.
+        using var checkpoint = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         ProtectedWearableToken protectedAccessToken = tokenProtector.Protect(tokenResult.AccessToken);
         ProtectedWearableToken? protectedRefreshToken = tokenResult.RefreshToken is null ? null : tokenProtector.Protect(tokenResult.RefreshToken);
         if (existing is not null) {
@@ -80,7 +83,7 @@ public sealed class ConnectWearableCommandHandler(
                 protectedRefreshToken,
                 tokenResult.ExpiresAtUtc);
             existing.RecordConnectRequest(command.RequestId, command.RequestHash);
-            await connectionRepository.UpdateAsync(existing, cancellationToken);
+            await connectionRepository.UpdateAsync(existing, checkpoint.Token);
             return Result.Success(ToModel(existing));
         }
 
@@ -93,7 +96,7 @@ public sealed class ConnectWearableCommandHandler(
             tokenResult.ExpiresAtUtc);
         connection.RecordConnectRequest(command.RequestId, command.RequestHash);
 
-        await connectionRepository.AddAsync(connection, cancellationToken);
+        await connectionRepository.AddAsync(connection, checkpoint.Token);
         return Result.Success(ToModel(connection));
     }
 

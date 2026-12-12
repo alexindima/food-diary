@@ -75,11 +75,11 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
         return result;
     }
 
-    public Task<MealPlan?> GetCuratedByIdAsync(
+    public Task<MealPlan?> GetCuratedForAdoptionAsync(
         MealPlanId id,
-        bool includeDays = false,
+        UserId viewerId,
         CancellationToken cancellationToken = default) =>
-        GetFilteredByIdAsync(id, static plan => plan.IsCurated, includeDays, cancellationToken);
+        GetFilteredByIdAsync(id, static plan => plan.IsCurated, viewerId, includeDays: true, cancellationToken);
 
     public Task<MealPlan?> GetAccessibleByIdAsync(
         MealPlanId id,
@@ -89,9 +89,9 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
         GetFilteredByIdAsync(
             id,
             plan => plan.IsCurated || plan.UserId == userId,
+            userId,
             includeDays,
-            cancellationToken,
-            userId);
+            cancellationToken);
 
     public Task<MealPlanReadModel?> GetReadModelByIdAsync(
         MealPlanId id, UserId? viewerId, CancellationToken cancellationToken = default) =>
@@ -172,9 +172,9 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
     private async Task<MealPlan?> GetFilteredByIdAsync(
         MealPlanId id,
         Expression<Func<MealPlan, bool>> accessPredicate,
+        UserId viewerId,
         bool includeDays,
-        CancellationToken cancellationToken,
-        UserId? viewerId = null) {
+        CancellationToken cancellationToken) {
         IQueryable<MealPlan> query = plans
             .AsNoTracking()
             .Where(accessPredicate);

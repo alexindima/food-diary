@@ -68,7 +68,7 @@ public sealed class GenerateShoppingListCommandHandler(
                 .Select(item => new ShoppingListCreationItem(
                     item.ProductId,
                     item.Name,
-                    item.Unit.HasValue ? Math.Round(item.TotalAmount, 1, MidpointRounding.ToEven) : null,
+                    item.Unit.HasValue ? RoundQuantity(item.TotalAmount) : null,
                     item.Unit,
                     item.Category,
                     item.SortOrder,
@@ -79,10 +79,16 @@ public sealed class GenerateShoppingListCommandHandler(
                         source.Label,
                         source.DayNumber,
                         source.MealType,
-                        Math.Round(source.Amount, 1, MidpointRounding.ToEven),
+                        RoundQuantity(source.Amount),
                         source.Unit))],
                     item.Note ?? (item.Unit.HasValue || string.IsNullOrWhiteSpace(item.PublishedUnit) ? null :
-                        string.Create(CultureInfo.InvariantCulture, $"{Math.Round(item.TotalAmount, 1, MidpointRounding.ToEven)} {item.PublishedUnit}"))))]);
+                        string.Create(CultureInfo.InvariantCulture, $"{RoundQuantity(item.TotalAmount)} {item.PublishedUnit}"))))]);
+
+    private static double RoundQuantity(double amount) {
+        // Preserve positive fractions too small to represent at the normal shopping precision.
+        double rounded = Math.Round(amount, 1, MidpointRounding.ToEven);
+        return rounded == 0 ? amount : rounded;
+    }
 
     private static IReadOnlyList<AggregatedIngredient> AggregateIngredients(MealPlan plan) {
         var aggregated = new Dictionary<(ProductId?, string?, string?), AggregatedIngredient>();

@@ -47,7 +47,7 @@ public sealed class AcceptInvitationForCurrentUserCommandHandler(
             return DietologistRequiredIdParser.ToFailure(invitationIdResult);
         }
 
-        DietologistInvitation? invitation = await invitationRepository.GetForAcceptanceAsync(invitationIdResult.Value, cancellationToken);
+        DietologistInvitation? invitation = await invitationRepository.GetForResponseAsync(invitationIdResult.Value, cancellationToken);
         if (invitation is null || invitation.Status != DietologistInvitationStatus.Pending) {
             return Result.Failure(DietologistErrors.InvitationNotFound);
         }

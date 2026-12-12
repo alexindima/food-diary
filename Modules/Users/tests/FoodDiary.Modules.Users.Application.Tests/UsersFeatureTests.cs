@@ -1,7 +1,5 @@
 using FoodDiary.Modules.Users.Application.Mappings;
-using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects;
-using FoodDiary.Modules.Dietologist.Domain.Enums;
 using System.Text.Json;
 using FoodDiary.Modules.Notifications.Application.Services;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
@@ -11,7 +9,6 @@ using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
 using FoodDiary.Modules.Dietologist.Contracts.Models;
-using FoodDiary.Modules.Dietologist.Application.Common;
 using FoodDiary.Modules.Dietologist.Application.Mappings;
 using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
@@ -812,7 +809,7 @@ public partial class UsersFeatureTests {
 
                 new SingleUserRepository(user),
                 new ProfileNotificationReadService(new FixedWebPushSubscriptionRepository([subscription]), TimeProvider.System),
-                new FixedDietologistInvitationRepository(invitation),
+                new FixedDietologistRelationship(invitation),
             new SingleUserRepository(user));
 
         Result<ProfileOverviewModel> result = await handler.Handle(new GetProfileOverviewQuery(user.Id.Value), CancellationToken.None);
@@ -836,7 +833,7 @@ public partial class UsersFeatureTests {
 
                 new SingleUserRepository(user),
                 new ProfileNotificationReadService(new FixedWebPushSubscriptionRepository([]), TimeProvider.System),
-                new FixedDietologistInvitationRepository(invitation: null),
+                new FixedDietologistRelationship(invitation: null),
             new SingleUserRepository(user));
 
         Result<ProfileOverviewModel> result = await handler.Handle(new GetProfileOverviewQuery(UserId: null), CancellationToken.None);
@@ -853,7 +850,7 @@ public partial class UsersFeatureTests {
 
                 new SingleUserRepository(user),
                 new ProfileNotificationReadService(new FixedWebPushSubscriptionRepository([]), TimeProvider.System),
-                new FixedDietologistInvitationRepository(invitation: null),
+                new FixedDietologistRelationship(invitation: null),
             new SingleUserRepository(user));
 
         Result<ProfileOverviewModel> result = await handler.Handle(new GetProfileOverviewQuery(user.Id.Value), CancellationToken.None);
@@ -872,7 +869,7 @@ public partial class UsersFeatureTests {
         var service = new GetProfileOverviewQueryHandler(
             userProfileReadService,
             new ProfileNotificationReadService(new FixedWebPushSubscriptionRepository([]), TimeProvider.System),
-            new FixedDietologistInvitationRepository(invitation: null), Substitute.For<ICurrentUserAccessService>());
+            new FixedDietologistRelationship(invitation: null), Substitute.For<ICurrentUserAccessService>());
 
         Result<ProfileOverviewModel> result = await service.Handle(new GetProfileOverviewQuery(userId.Value), CancellationToken.None);
 
@@ -893,7 +890,7 @@ public partial class UsersFeatureTests {
         var service = new GetProfileOverviewQueryHandler(
             userProfileReadService,
             new ProfileNotificationReadService(new FixedWebPushSubscriptionRepository([]), TimeProvider.System),
-            new FixedDietologistInvitationRepository(invitation: null), Substitute.For<ICurrentUserAccessService>());
+            new FixedDietologistRelationship(invitation: null), Substitute.For<ICurrentUserAccessService>());
 
         Result<ProfileOverviewModel> result = await service.Handle(new GetProfileOverviewQuery(user.Id.Value), CancellationToken.None);
 
@@ -1277,25 +1274,15 @@ public partial class UsersFeatureTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class FixedDietologistInvitationRepository(DietologistInvitation? invitation)
-        : IDietologistInvitationRepository, IDietologistInvitationReadService, IProfileDietologistReadService {
-        public Task<DietologistInvitation?> GetForAcceptanceAsync(DietologistInvitationId id, CancellationToken cancellationToken) =>
-            GetByIdAsync(id, asTracking: true, cancellationToken);
-
-        public async Task<DietologistInvitationStatus?> GetOpenStatusAsync(UserId clientUserId, CancellationToken cancellationToken) {
-            DietologistInvitation? open = await GetActiveByClientAsync(clientUserId, asTracking: false, cancellationToken).ConfigureAwait(false)
-                ?? await GetByClientAndStatusAsync(clientUserId, DietologistInvitationStatus.Pending, asTracking: false, cancellationToken).ConfigureAwait(false);
-            return open?.Status;
-        }
-
-        public Task LockClientAsync(UserId clientUserId, CancellationToken cancellationToken) => Task.CompletedTask;
-
-        public async Task<Result<ProfileDietologistRelationshipModel?>> GetRelationshipAsync(
+    private sealed class FixedDietologistRelationship(DietologistInvitation? invitation)
+        : IProfileDietologistReadService {
+        public Task<Result<ProfileDietologistRelationshipModel?>> GetRelationshipAsync(
             UserId userId,
             CancellationToken cancellationToken) {
-            Result<DietologistRelationshipModel?> result = await GetMyRelationshipAsync(userId, cancellationToken).ConfigureAwait(false);
-            DietologistRelationshipModel? relationship = result.Value;
-            return Result.Success(relationship is null
+            DietologistRelationshipModel? relationship = invitation is null
+                ? null
+                : ToReadModel(invitation).ToRelationshipModel();
+            ProfileDietologistRelationshipModel? profile = relationship is null
                 ? null
                 : new ProfileDietologistRelationshipModel(
                     relationship.InvitationId,
@@ -1315,118 +1302,9 @@ public partial class UsersFeatureTests {
                         relationship.Permissions.ShareFasting),
                     relationship.CreatedAtUtc,
                     relationship.ExpiresAtUtc,
-                    relationship.AcceptedAtUtc));
+                    relationship.AcceptedAtUtc);
+            return Task.FromResult(Result.Success<ProfileDietologistRelationshipModel?>(profile));
         }
-
-        public Task<Result<DietologistRelationshipModel?>> GetMyRelationshipAsync(
-            UserId userId,
-            CancellationToken cancellationToken) {
-            DietologistRelationshipModel? relationship = invitation is null
-                ? null
-                : ToReadModel(invitation).ToRelationshipModel();
-            return Task.FromResult(Result.Success<DietologistRelationshipModel?>(relationship));
-        }
-
-        public Task<Result<DietologistInvitationForCurrentUserModel>> GetForCurrentUserAsync(
-            UserId userId,
-            Guid invitationId,
-            CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<Result<InvitationModel>> GetByTokenAsync(
-            UserId userId,
-            Guid invitationId,
-            CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<Result<DietologistInfoModel?>> GetMyDietologistAsync(
-            UserId userId,
-            CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<Result<IReadOnlyList<ClientSummaryModel>>> GetMyClientsAsync(
-            UserId userId,
-            CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<Result<IReadOnlyList<ClientSummaryModel>>> GetMyClientsPageAsync(
-            UserId userId,
-            int page,
-            int limit,
-            CancellationToken cancellationToken) => throw new NotSupportedException();
-        public Task<DietologistInvitationReadModel?> GetByIdReadModelAsync(
-            DietologistInvitationId id,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult(invitation is not null && invitation.Id == id ? ToReadModel(invitation) : null);
-
-        public Task<DietologistInvitation?> GetByIdAsync(DietologistInvitationId id, bool asTracking = false, CancellationToken cancellationToken = default) =>
-            Task.FromResult(invitation?.Id == id ? invitation : null);
-
-        public Task<DietologistInvitationReadModel?> GetByClientAndStatusReadModelAsync(
-            UserId clientUserId,
-            DietologistInvitationStatus status,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult(
-                invitation is not null && invitation.ClientUserId == clientUserId && invitation.Status == status
-                    ? ToReadModel(invitation)
-                    : null);
-
-        public Task<DietologistInvitation?> GetByClientAndStatusAsync(
-            UserId clientUserId,
-            DietologistInvitationStatus status,
-            bool asTracking = false,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult(
-                invitation is not null && invitation.ClientUserId == clientUserId && invitation.Status == status
-                    ? invitation
-                    : null);
-
-        public Task<DietologistInvitationReadModel?> GetActiveByClientReadModelAsync(
-            UserId clientUserId,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult(
-                invitation is not null && invitation.ClientUserId == clientUserId && invitation.Status == DietologistInvitationStatus.Accepted
-                    ? ToReadModel(invitation)
-                    : null);
-
-        public Task<DietologistInvitation?> GetActiveByClientAsync(
-            UserId clientUserId,
-            bool asTracking = false,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult(
-                invitation is not null && invitation.ClientUserId == clientUserId && invitation.Status == DietologistInvitationStatus.Accepted
-                    ? invitation
-                    : null);
-
-        public Task<DietologistInvitationReadModel?> GetActiveByClientAndDietologistReadModelAsync(
-            UserId clientUserId,
-            UserId dietologistUserId,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public Task<DietologistInvitation?> GetActiveByClientAndDietologistAsync(
-            UserId clientUserId,
-            UserId dietologistUserId,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public Task<IReadOnlyList<DietologistInvitationReadModel>> GetActiveByDietologistReadModelsAsync(
-            UserId dietologistUserId,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public Task<IReadOnlyList<DietologistInvitationReadModel>> GetActiveByDietologistPageReadModelsAsync(
-            UserId dietologistUserId,
-            int page,
-            int limit,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public Task<IReadOnlyList<DietologistInvitation>> GetActiveByDietologistAsync(
-            UserId dietologistUserId,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public Task<bool> HasActiveRelationshipAsync(
-            UserId clientUserId,
-            UserId dietologistUserId,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public Task<DietologistInvitation> AddAsync(DietologistInvitation invitationToAdd, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-
-        public Task UpdateAsync(DietologistInvitation invitationToUpdate, CancellationToken cancellationToken = default) => Task.CompletedTask;
 
         private static DietologistInvitationReadModel ToReadModel(DietologistInvitation invitation) =>
             new(

@@ -14,8 +14,12 @@ internal sealed class ShoppingListCreationService(IShoppingListWriteRepository s
     public async Task<Result<ShoppingListModel>> CreateAsync(
         ShoppingListCreationRequest request,
         CancellationToken cancellationToken) {
-        var shoppingList = ShoppingList.Create(request.UserId, request.Name);
+        var shoppingList = ShoppingList.CreateForPlan(request.UserId, request.Name);
         foreach (ShoppingListCreationItem item in request.Items.OrderBy(static item => item.SortOrder)) {
+            if (item.Amount is double amount && (!double.IsFinite(amount) || amount is <= 0 or > ShoppingQuantity.MaximumAmount)) {
+                return Result.Failure<ShoppingListModel>(ShoppingListErrors.InvalidGeneratedQuantity);
+            }
+
             ShoppingListItem shoppingListItem = shoppingList.AddItemWithQuantity(
                 item.Name,
                 item.ProductId,
@@ -26,6 +30,10 @@ internal sealed class ShoppingListCreationService(IShoppingListWriteRepository s
                 note: item.Note);
 
             foreach (ShoppingListCreationSource source in item.Sources) {
+                if (!double.IsFinite(source.Amount) || source.Amount <= 0) {
+                    return Result.Failure<ShoppingListModel>(ShoppingListErrors.InvalidGeneratedQuantity);
+                }
+
                 shoppingListItem.AddMealPlanSourceWithQuantity(
                     source.MealPlanId,
                     source.MealPlanMealId,

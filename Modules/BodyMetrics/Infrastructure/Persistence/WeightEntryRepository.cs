@@ -29,7 +29,7 @@ public sealed class WeightEntryRepository(DbSet<WeightEntry> entries) : IWeightE
         bool asTracking = false,
         CancellationToken cancellationToken = default) {
         IQueryable<WeightEntry> query = asTracking
-            ? entries.AsQueryable()
+            ? entries.AsTracking()
             : entries.AsNoTracking();
 
         return await query.FirstOrDefaultAsync(
@@ -42,8 +42,9 @@ public sealed class WeightEntryRepository(DbSet<WeightEntry> entries) : IWeightE
         DateTime date,
         CancellationToken cancellationToken = default) {
         DateTime normalizedDate = date.Date;
+        // This write port can return the aggregate for an update. EF keeps its original xmin in the tracker.
         return await entries
-            .AsNoTracking()
+            .AsTracking()
             .FirstOrDefaultAsync(
                 entry => entry.UserId == userId && entry.Date == normalizedDate,
                 cancellationToken);

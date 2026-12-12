@@ -14,43 +14,18 @@
     {
       "pageId": "index",
       "pagePath": ".llm-wiki/index.md",
-      "pageSha256": "ac438aaaad818deaa15b0fd448a206e8368be2799344b5461d15327be74da8f1",
+      "pageSha256": "de38d4e5603184c462a395559ec5baa26636ae9af8b4a7fa2124c34ce98bd8f0",
       "sources": [
         {
-          "path": "AGENTS.md",
-          "sha256": "e1fbe3addf1f9d82b773f58620adfc5fa7727a2c10c02c526d2a201b1ce54479",
-          "reviewReason": "MCP navigation adds a way to locate declarations and consumers. Scoped guides, authoritative source checks and the required change reviews still apply."
-        },
-        {
-          "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "ae906e398791f446dacee973a09164ae9074c2ea03c60f6529cbea5ea0c6af42",
-          "reviewReason": "The backend module map now includes the MCP transport module in the main API. The index already directs readers to the owning map and its application boundaries remain accurate."
-        },
-        {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
-          "sha256": "4c88657f30d20a3b98c73d9d8d81ff59694d7fca304edd6a555922913f9fe9be",
-          "reviewReason": "Read navigation and updated baseline: bounded numeric Telegram loop summaries reuse Loki, with a dedicated dashboard and intake/failure alerts; original monitoring, tracing-off decision and safe logging constraints remain accurate."
-        },
-        {
-          "path": "docs/backend/PRODUCTION_RUNTIME_DIAGNOSTICS.md",
-          "sha256": "f737a601e899c95a6a10319a6982fa637cb115e70b40d6a0f556bed0fe020dbf",
-          "reviewReason": "Reviewed deployment docs and current controller, workflow, middleware and reconnect tests: exact-baseline migration-free overlap, selective reconnectable hub drain, unchanged auxiliary deferral and post-primary frontend activation preserve existing rollback, privacy and long HTTP protections."
-        },
-        {
-          "path": "docs/frontend/FRONTEND_OBSERVABILITY_BASELINE.md",
-          "sha256": "237282689f12f8aacd68690871d47fedf5bdac98f2d5672136f8850ecc614c06",
-          "reviewReason": "Reviewed index navigation against the current observability baselines: linked documents now describe bounded host probes, current rules, frontend parsing and disabled traces; no navigation or architecture claim changed."
-        },
-        {
-          "path": "docs/README.md",
-          "sha256": "f6df1ef4a2fd36aa6ba151e6f7526f69991203b05083f1339ab11b8285731e97",
-          "reviewReason": "Reviewed docs/README.md addition and index routing: the new deployment runbook is canonical operational documentation; modular monolith, hosts and discovery entrypoints remain accurate."
+          "sha256": "7d00b56be28f528d9f5aef976fdb8fd0f2eb273dccf60702c90169cd8453db64",
+          "reviewReason": "Reviewed the backend observability reference. It now describes when vision requests can use a second model. It remains the referenced baseline, with no new navigation category or endpoint."
         }
       ],
-      "reason": "MCP navigation adds a way to locate declarations and consumers. Scoped guides, authoritative source checks and the required change reviews still apply.",
+      "reason": "Reviewed the backend observability reference. It now describes when vision requests can use a second model. It remains the referenced baseline, with no new navigation category or endpoint.",
       "baseRef": "HEAD",
-      "gitHead": "81dc3b2304e329c7a8c941a80d90b3cc2fecc1d7",
-      "reviewedAtUtc": "2026-12-12T00:12:15.4854539Z"
+      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
+      "reviewedAtUtc": "2026-12-12T20:43:24.4537089Z"
     },
     {
       "pageId": "module.frontend",
@@ -184,19 +159,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "b3ee175e473fc0dc1f19ca5c2f0c1036541f0a9befcacd8ff5d6b188fba90338",
-          "reviewReason": "The contract graph now includes the version-checked meal source, reminder cursor and transaction-bound reminder port. The handler resolution and caller-to-test navigation described here remain the same."
+          "sha256": "141c1850b5ddc2ee5b0c493cdd12858c9b21e562b94bdc400f4732e7b2bbabef",
+          "reviewReason": "Checked the separate achievement reader, invitation owner lock, viewer-aware plan read and FoodRecognitionClaim against their handlers. The index includes the new symbols and request paths, and the existing navigation guidance still applies."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "4c67c06760acfec9257110680ac464a4ed219cce5807a2d1b9156d8d39294e39",
-          "reviewReason": "The contract graph now includes the version-checked meal source, reminder cursor and transaction-bound reminder port. The handler resolution and caller-to-test navigation described here remain the same."
+          "sha256": "f1e613516c6268d3be79d5ec644360abe8e12b37eaea9a33f1c4ea05940f96b4",
+          "reviewReason": "Checked the separate achievement reader, invitation owner lock, viewer-aware plan read and FoodRecognitionClaim against their handlers. The index includes the new symbols and request paths, and the existing navigation guidance still applies."
         }
       ],
-      "reason": "The contract graph now includes the version-checked meal source, reminder cursor and transaction-bound reminder port. The handler resolution and caller-to-test navigation described here remain the same.",
+      "reason": "Checked the separate achievement reader, invitation owner lock, viewer-aware plan read and FoodRecognitionClaim against their handlers. The index includes the new symbols and request paths, and the existing navigation guidance still applies.",
       "baseRef": "HEAD",
-      "gitHead": "b8d6d60024424c725d22b4ae2ba5c738793f8384",
-      "reviewedAtUtc": "2026-12-12T17:31:32.96496Z"
+      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
+      "reviewedAtUtc": "2026-12-12T20:43:26.3558738Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -226,14 +201,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "25aa1ae24b9b14817dfd8cbb889b49fdfecff140860a86f9b8f1523e8b6548d1",
-          "reviewReason": "The diary migration adds insert triggers and maps existing PostgreSQL xmin columns. The index still describes model discovery, with PostgreSQL behavior covered at the migration and HTTP boundaries."
+          "sha256": "1312af195b74d151c24e1af5fb267bb39470518bf7676b55d3573d18a3e36758",
+          "reviewReason": "One open invitation per client and the accepted identity check are owned by the Dietologist mapping. Ai adds a nullable per-attempt claim. Insert guards are migration SQL, so the guidance to inspect migrations alongside mapped invariants remains necessary."
         }
       ],
-      "reason": "The diary migration adds insert triggers and maps existing PostgreSQL xmin columns. The index still describes model discovery, with PostgreSQL behavior covered at the migration and HTTP boundaries.",
+      "reason": "One open invitation per client and the accepted identity check are owned by the Dietologist mapping. Ai adds a nullable per-attempt claim. Insert guards are migration SQL, so the guidance to inspect migrations alongside mapped invariants remains necessary.",
       "baseRef": "HEAD",
-      "gitHead": "5c2b3972eacefd5ded6ae39aaa82767d450990bf",
-      "reviewedAtUtc": "2026-12-12T13:43:16.3547445Z"
+      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
+      "reviewedAtUtc": "2026-12-12T20:43:27.6359673Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -325,19 +300,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "4c67c06760acfec9257110680ac464a4ed219cce5807a2d1b9156d8d39294e39",
-          "reviewReason": "Checked the added direct tests for Premium periods, transfer ownership, meal versions and reminder selection. The changes alter reference counts. The index still indicates review candidates and does not attest to test execution."
+          "sha256": "f1e613516c6268d3be79d5ec644360abe8e12b37eaea9a33f1c4ea05940f96b4",
+          "reviewReason": "Verified the new query boundary fixtures, server claim examples, transfer concurrency and privacy regressions. The changed references affect review prioritization only. Test results are tracked separately."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "655eecbc121d2c59ac33327893958e30958d0bbeb709e7008e52952cd5231292",
-          "reviewReason": "The regenerated metrics reflect the SQLite flow statement and ranking cache, without changing how critical symbols or test references are counted."
+          "sha256": "3170991e3adc9886967ac2836b55472c498137322e2415fb6107eb1424be6db7",
+          "reviewReason": "Verified the new query boundary fixtures, server claim examples, transfer concurrency and privacy regressions. The changed references affect review prioritization only. Test results are tracked separately."
         }
       ],
-      "reason": "The regenerated metrics reflect the SQLite flow statement and ranking cache, without changing how critical symbols or test references are counted.",
+      "reason": "Verified the new query boundary fixtures, server claim examples, transfer concurrency and privacy regressions. The changed references affect review prioritization only. Test results are tracked separately.",
       "baseRef": "HEAD",
-      "gitHead": "beaf168a735e570133d501bcd77b40ade6dcc48f",
-      "reviewedAtUtc": "2026-12-12T17:36:55.0859875Z"
+      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
+      "reviewedAtUtc": "2026-12-12T20:43:28.5355858Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -392,8 +367,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "d6fffaf079d80b762b31b6d6a74f4ebb414430fd1c24aa55e44616f0511f95cb",
-          "reviewReason": "The changed C# fingerprint is from the development MCP SQLite readers. No hosts, workers or runtime connections changed."
+          "sha256": "a7e30da58bd8b204174033134b4deb747b3cadd1a7f1b682b3ab15b5ba5b7d9a",
+          "reviewReason": "The runtime fingerprint and source count changed. Existing consumers process reconciliation and recognition with scoped services. No job schedule, queue registration or deployable unit changed."
         },
         {
           "path": "Modules/Billing/Application/Services/BillingSubscriptionActivation.cs",
@@ -406,10 +381,10 @@
           "reviewReason": "The same user payment lock protects reconciliation on restoration and on administrative changes to active account roles. I checked the subscription expiry calculation and independent role handling. The documented restoration and webhook paths, deployment units and job registration stay current."
         }
       ],
-      "reason": "The changed C# fingerprint is from the development MCP SQLite readers. No hosts, workers or runtime connections changed.",
+      "reason": "The runtime fingerprint and source count changed. Existing consumers process reconciliation and recognition with scoped services. No job schedule, queue registration or deployable unit changed.",
       "baseRef": "HEAD",
-      "gitHead": "beaf168a735e570133d501bcd77b40ade6dcc48f",
-      "reviewedAtUtc": "2026-12-12T17:36:56.792191Z"
+      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
+      "reviewedAtUtc": "2026-12-12T20:43:32.6157242Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -418,14 +393,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "2e5775741cb71b943694052e830e076348b41b0a8a3aa79f5c5a5b62a2954ff0",
-          "reviewReason": "The refreshed candidates moved with existing fields. Conditional cleanup compares device keys in parameterized SQL and logs only the cleanup failure type. No new data export, provider or storage location."
+          "sha256": "75c7ed15e109ef57f56b5ade97006b0dc7c1b2a55e7ac3bf8e96ad43f670eb79",
+          "reviewReason": "Checked recognition claim identity, personal diary inserts, specialist purge, closed recipe visibility and credential persistence. No secret values, private recipe contents or provider response bodies were added to a public contract or log."
         }
       ],
-      "reason": "The refreshed candidates moved with existing fields. Conditional cleanup compares device keys in parameterized SQL and logs only the cleanup failure type. No new data export, provider or storage location.",
-      "baseRef": "bc9c32b8cd53e141095f973971cec5e875609fa5",
-      "gitHead": "bc9c32b8cd53e141095f973971cec5e875609fa5",
-      "reviewedAtUtc": "2026-12-12T12:35:30.4155338Z"
+      "reason": "Checked recognition claim identity, personal diary inserts, specialist purge, closed recipe visibility and credential persistence. No secret values, private recipe contents or provider response bodies were added to a public contract or log.",
+      "baseRef": "HEAD",
+      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
+      "reviewedAtUtc": "2026-12-12T20:43:32.9066539Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -1015,8 +990,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "25aa1ae24b9b14817dfd8cbb889b49fdfecff140860a86f9b8f1523e8b6548d1",
-          "reviewReason": "Checked the generated EF mappings for row versions and image ownership. The existing review still requires reading the migration SQL and running upgrade and concurrency tests."
+          "sha256": "1312af195b74d151c24e1af5fb267bb39470518bf7676b55d3573d18a3e36758",
+          "reviewReason": "Verified migration ownership for the partial unique index, accepted specialist constraint, nullable recognition claim and row locking triggers. Downgrade preserves revocations. Existing review steps still require checking both EF metadata and SQL."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -1024,10 +999,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "Checked the generated EF mappings for row versions and image ownership. The existing review still requires reading the migration SQL and running upgrade and concurrency tests.",
+      "reason": "Verified migration ownership for the partial unique index, accepted specialist constraint, nullable recognition claim and row locking triggers. Downgrade preserves revocations. Existing review steps still require checking both EF metadata and SQL.",
       "baseRef": "HEAD",
-      "gitHead": "5c2b3972eacefd5ded6ae39aaa82767d450990bf",
-      "reviewedAtUtc": "2026-12-12T13:43:23.0278726Z"
+      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
+      "reviewedAtUtc": "2026-12-12T20:43:33.7702288Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1400,14 +1375,14 @@
         },
         {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
-          "sha256": "4c88657f30d20a3b98c73d9d8d81ff59694d7fca304edd6a555922913f9fe9be",
-          "reviewReason": "Read the observability workflow and baseline. Reviewed fixed loop names, monotonic one-minute reporting, success after persistence, failure semantics, no payload fields, meaningful poll-duration limits, and reduced HTTP information noise. Existing workflow guardrails remain accurate."
+          "sha256": "7d00b56be28f528d9f5aef976fdb8fd0f2eb273dccf60702c90169cd8453db64",
+          "reviewReason": "Reviewed the changed provider fallback rule against the baseline. Tests count physical calls on ambiguous responses and definitive model rejections. Metrics retain the existing dimensions with no high cardinality identifiers."
         }
       ],
-      "reason": "Reviewed localized PowerShell synopses, the bounded normalization changes, and focused test guidance.",
+      "reason": "Reviewed the changed provider fallback rule against the baseline. Tests count physical calls on ambiguous responses and definitive model rejections. Metrics retain the existing dimensions with no high cardinality identifiers.",
       "baseRef": "HEAD",
-      "gitHead": "90f5defae20fbccfb8ef7bf3f9eaa63ea2da8e4d",
-      "reviewedAtUtc": "2026-12-02T02:21:04.8339994Z"
+      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
+      "reviewedAtUtc": "2026-12-12T20:43:35.4979966Z"
     },
     {
       "pageId": "workflow-plan-diff-conformance",
@@ -1478,8 +1453,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "2e5775741cb71b943694052e830e076348b41b0a8a3aa79f5c5a5b62a2954ff0",
-          "reviewReason": "Reviewed the moved identity and notification candidates. Admin prompt revisions use an opaque digest. The change creates no additional personal-data store and does not alter the privacy review process."
+          "sha256": "75c7ed15e109ef57f56b5ade97006b0dc7c1b2a55e7ac3bf8e96ad43f670eb79",
+          "reviewReason": "Reviewed rejected adoption references, published descriptions, cancellation after wearable exchange and specialist cleanup. The same lifecycle review applies. The migration keeps revoked history while breaking invalid grants."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1492,10 +1467,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "The projection check uses the existing IDs and ownership data. No new stored query, path, payload or source fields are introduced.",
+      "reason": "Reviewed rejected adoption references, published descriptions, cancellation after wearable exchange and specialist cleanup. The same lifecycle review applies. The migration keeps revoked history while breaking invalid grants.",
       "baseRef": "HEAD",
-      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
-      "reviewedAtUtc": "2026-12-12T15:33:19.5659506Z"
+      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
+      "reviewedAtUtc": "2026-12-12T20:43:36.0516469Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1696,8 +1671,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "d6fffaf079d80b762b31b6d6a74f4ebb414430fd1c24aa55e44616f0511f95cb",
-          "reviewReason": "The topology source fingerprint includes development query code. There is no change to hosted workers, production services or runtime impact selection."
+          "sha256": "a7e30da58bd8b204174033134b4deb747b3cadd1a7f1b682b3ab15b5ba5b7d9a",
+          "reviewReason": "Reviewed queued work and the provider lease. The claim identity travels with each worker checkpoint and a completed exchange has a bounded local save under the same lease. Startup, scheduling and dispatch boundaries are unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1705,10 +1680,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "The topology source fingerprint includes development query code. There is no change to hosted workers, production services or runtime impact selection.",
+      "reason": "Reviewed queued work and the provider lease. The claim identity travels with each worker checkpoint and a completed exchange has a bounded local save under the same lease. Startup, scheduling and dispatch boundaries are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "beaf168a735e570133d501bcd77b40ade6dcc48f",
-      "reviewedAtUtc": "2026-12-12T17:36:59.3929669Z"
+      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
+      "reviewedAtUtc": "2026-12-12T20:43:36.4866847Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1984,14 +1959,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "2e5775741cb71b943694052e830e076348b41b0a8a3aa79f5c5a5b62a2954ff0",
-          "reviewReason": "Only location offsets for existing candidates moved in the sensitive data index. Reviewed the updated push sender and AI prompt request and response. There is no new class of stored personal data or change to the deterministic policy checks."
+          "sha256": "75c7ed15e109ef57f56b5ade97006b0dc7c1b2a55e7ac3bf8e96ad43f670eb79",
+          "reviewReason": "Checked the database upgrades and protected connection lifecycle against the change categories. The existing migration, privacy and integration reviews remain applicable without a workflow change."
         }
       ],
-      "reason": "Only location offsets for existing candidates moved in the sensitive data index. Reviewed the updated push sender and AI prompt request and response. There is no new class of stored personal data or change to the deterministic policy checks.",
-      "baseRef": "bc9c32b8cd53e141095f973971cec5e875609fa5",
-      "gitHead": "bc9c32b8cd53e141095f973971cec5e875609fa5",
-      "reviewedAtUtc": "2026-12-12T12:35:30.9563565Z"
+      "reason": "Checked the database upgrades and protected connection lifecycle against the change categories. The existing migration, privacy and integration reviews remain applicable without a workflow change.",
+      "baseRef": "HEAD",
+      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
+      "reviewedAtUtc": "2026-12-12T20:43:33.3282019Z"
     },
     {
       "pageId": "workflow.evals",

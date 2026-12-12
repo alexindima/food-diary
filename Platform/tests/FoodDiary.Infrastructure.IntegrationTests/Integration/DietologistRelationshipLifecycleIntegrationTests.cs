@@ -26,7 +26,6 @@ public sealed class DietologistRelationshipLifecycleIntegrationTests(PostgresDat
         var comment = RecommendationComment.Create(recommendation.Id, client.Id, "Persisted reply");
         context.Users.AddRange(dietologist, client);
         context.Set<DietologistInvitation>().Add(invitation);
-        context.Set<ClientTask>().Add(task);
         context.Set<Recommendation>().Add(recommendation);
         context.Set<RecommendationComment>().Add(comment);
         await context.SaveChangesAsync();
@@ -36,6 +35,16 @@ public sealed class DietologistRelationshipLifecycleIntegrationTests(PostgresDat
         Assert.Equal(recommendation.Id, persistedComment.RecommendationId);
         Assert.Equal(recommendation.Id, persistedComment.Recommendation.Id);
         Assert.Equal(client.Id, persistedComment.AuthorUserId);
+
+        // A direct delete cannot leave an accepted invitation without a specialist.
+        PostgresException invalid = await Assert.ThrowsAsync<PostgresException>(() =>
+            context.Users.Where(user => user.Id == dietologist.Id).ExecuteDeleteAsync());
+        Assert.Equal("CK_DietologistInvitations_AcceptedIdentity", invalid.ConstraintName);
+        DietologistInvitation closing = await context.DietologistInvitations.SingleAsync(item => item.Id == invitation.Id);
+        closing.Revoke();
+        context.Set<ClientTask>().Add(task);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
 
         foreach (UserId userId in new[] { dietologist.Id, client.Id }) {
             PostgresException exception = await Assert.ThrowsAsync<PostgresException>(() =>

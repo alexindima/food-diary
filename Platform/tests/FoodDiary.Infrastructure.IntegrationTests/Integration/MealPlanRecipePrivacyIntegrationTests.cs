@@ -15,6 +15,7 @@ using FoodDiary.Modules.Images.Service.Contracts.Common;
 using FoodDiary.Modules.Images.Service.Contracts.Models;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.AdoptMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.GenerateShoppingList;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.SaveCatalogMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
@@ -97,8 +98,13 @@ public sealed class MealPlanRecipePrivacyIntegrationTests(PostgresDatabaseFixtur
         day.AddMeal(MealType.Breakfast, hidden.Id, 1);
         day.AddMeal(MealType.Lunch, published.Id, 1);
         day.AddMeal(MealType.Dinner, owned.Id, 1);
-        MealPlan adopted = catalog.Adopt(viewer.Id);
-        context.AddRange(author, viewer, product, hidden, published, owned, catalog, adopted);
+        // A copy made by an older version still contains the now-hidden recipe.
+        var legacy = MealPlan.CreateForUser(viewer.Id, "Old copy", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
+        MealPlanDay legacyDay = legacy.AddDay(1);
+        foreach (MealPlanMeal meal in day.Meals) {
+            legacyDay.AddMeal(meal.MealType, meal.RecipeId, meal.Servings);
+        }
+        context.AddRange(author, viewer, product, hidden, published, owned, catalog, legacy);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         await using ServiceProvider provider = CreateProvider(context);
@@ -113,10 +119,23 @@ public sealed class MealPlanRecipePrivacyIntegrationTests(PostgresDatabaseFixtur
             .Handle(new GetCatalogMealPlanQuery(catalog.Id.Value), CancellationToken.None);
         ResultAssert.Success(admin);
         Assert.Equal(published.Id.Value, Assert.Single(Assert.Single(admin.Value.Days).Meals).RecipeId);
-        foreach (MealPlan plan in new[] { catalog, adopted }) {
+        var adoption = new AdoptMealPlanCommandHandler(provider.GetRequiredService<IMealPlanWriteRepository>(),
+            access, provider.GetRequiredService<IMealPlanCatalogTransactionRunner>());
+        Result<MealPlanModel> created = await adoption.Handle(new AdoptMealPlanCommand(viewer.Id.Value, catalog.Id.Value), CancellationToken.None);
+        ResultAssert.Success(created);
+        Guid[] expected = [published.Id.Value, owned.Id.Value];
+        Array.Sort(expected);
+        Assert.Equal(expected, Assert.Single(created.Value.Days).Meals.Select(meal => meal.RecipeId).Order());
+        context.ChangeTracker.Clear();
+        var adoptedId = new MealPlanId(created.Value.Id);
+        MealPlan adopted = await context.MealPlans.AsNoTracking().Include(plan => plan.Days).ThenInclude(d => d.Meals)
+            .SingleAsync(plan => plan.Id == adoptedId);
+        Assert.Equal(expected, Assert.Single(adopted.Days).Meals.Select(meal => meal.RecipeId.Value).Order());
+
+        foreach (MealPlan plan in new[] { catalog, legacy, adopted }) {
             Result<MealPlanModel> result = await detail.Handle(new GetMealPlanByIdQuery(viewer.Id.Value, plan.Id.Value), CancellationToken.None);
             ResultAssert.Success(result);
-            Assert.Equal(new[] { published.Id.Value, owned.Id.Value }.Order(), Assert.Single(result.Value.Days).Meals.Select(meal => meal.RecipeId).Order());
+            Assert.Equal(expected, Assert.Single(result.Value.Days).Meals.Select(meal => meal.RecipeId).Order());
             Assert.Empty(context.ChangeTracker.Entries());
 
             var shopping = new GenerateShoppingListCommandHandler(provider.GetRequiredService<IMealPlanReadRepository>(),

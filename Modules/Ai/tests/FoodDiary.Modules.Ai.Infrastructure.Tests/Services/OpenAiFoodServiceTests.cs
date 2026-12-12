@@ -624,16 +624,50 @@ public sealed class OpenAiFoodServiceTests {
         Assert.Equal("http_503", outcome);
     }
 
-    [Fact]
-    public async Task AnalyzeFoodImageAsync_WhenPrimaryFails_UsesFallbackAndRecordsMetric() {
+    [Theory]
+    [InlineData(HttpStatusCode.GatewayTimeout, "{}")]
+    [InlineData(HttpStatusCode.BadGateway, """{"error":{"code":"model_not_found"}}""")]
+    [InlineData(HttpStatusCode.ServiceUnavailable, "unavailable")]
+    [InlineData(HttpStatusCode.RequestTimeout, "{}")]
+    [InlineData(HttpStatusCode.InternalServerError, "")]
+    [InlineData(HttpStatusCode.OK, "incomplete-json")]
+    [InlineData(HttpStatusCode.BadRequest, """{"error":"bad request"}""")]
+    [InlineData(HttpStatusCode.BadRequest, """{"error":{"code":"invalid_image"}}""")]
+    [InlineData(HttpStatusCode.BadRequest, """{"error":{"code":"invalid_image","code":"unsupported_model"}}""")]
+    [InlineData(HttpStatusCode.NotFound, """{"error":{"message":"model_not_found"}}""")]
+    [InlineData(HttpStatusCode.Unauthorized, """{"error":{"code":"model_not_found"}}""")]
+    public async Task AnalyzeFoodImageAsync_WithoutDefinitiveModelRejection_DoesNotRepeatPaidPost(
+        HttpStatusCode status, string body) {
+        var handler = new DelegateHttpMessageHandler((_, request) => {
+            Assert.Equal(HttpMethod.Post, request.Method);
+            return new HttpResponseMessage(status) { Content = new StringContent(body) };
+        });
+        using var http = new HttpClient(handler);
+        OpenAiFoodClient client = CreateClient(http, new OpenAiOptions {
+            ApiKey = "test-key", VisionModel = "primary", VisionFallbackModel = "fallback",
+        });
+
+        Result<OpenAiFoodClientResponse<FoodVisionModel>> result = await client.AnalyzeFoodImageAsync(
+            "https://cdn.example.com/meal.webp", "en", description: null, VisionPrompt, CancellationToken.None);
+
+        Assert.Multiple(
+            () => Assert.True(result.IsFailure),
+            () => Assert.Equal(1, handler.CallCount));
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.BadRequest, "unsupported_model")]
+    [InlineData(HttpStatusCode.NotFound, "model_not_found")]
+    [InlineData(HttpStatusCode.BadRequest, "model_not_found")]
+    public async Task AnalyzeFoodImageAsync_WhenModelIsRejected_UsesFallbackAndRecordsMetric(HttpStatusCode status, string code) {
         long? fallbackCount = null;
         using MeterListener listener = CreateIntegrationsListener(
             onRequest: null,
             onFallback: (value, _) => fallbackCount = value);
 
         var responses = new Queue<HttpResponseMessage>([
-            new(HttpStatusCode.BadRequest) {
-                Content = new StringContent("{\"error\":\"bad request\"}"),
+            new(status) {
+                Content = new StringContent(JsonSerializer.Serialize(new { error = new { code } })),
             },
             CreateVisionSuccessResponse(),
         ]);
@@ -660,7 +694,7 @@ public sealed class OpenAiFoodServiceTests {
     [Fact]
     public async Task AnalyzeFoodImageAsync_WhenFallbackMatchesPrimary_DoesNotRepeatRequest() {
         var handler = new DelegateHttpMessageHandler((_, _) => new HttpResponseMessage(HttpStatusCode.BadRequest) {
-            Content = new StringContent("{\"error\":\"request rejected\"}"),
+            Content = new StringContent("""{"error":{"code":"unsupported_model"}}"""),
         });
         using var httpClient = new HttpClient(handler);
         OpenAiFoodClient client = CreateClient(httpClient, new OpenAiOptions {
@@ -684,7 +718,7 @@ public sealed class OpenAiFoodServiceTests {
     public async Task AnalyzeFoodImageAsync_WhenPrimaryAndFallbackFail_ReturnsFallbackError() {
         var responses = new Queue<HttpResponseMessage>([
             new(HttpStatusCode.BadRequest) {
-                Content = new StringContent("{\"error\":\"primary rejected\"}"),
+                Content = new StringContent("""{"error":{"code":"unsupported_model"}}"""),
             },
             new(HttpStatusCode.BadRequest) {
                 Content = new StringContent("{\"error\":\"fallback rejected\"}"),
@@ -707,6 +741,7 @@ public sealed class OpenAiFoodServiceTests {
 
         Assert.True(result.IsFailure);
         Assert.Equal("Ai.OpenAiFailed", result.Error.Code);
+        Assert.Empty(responses);
         Assert.Contains("provider_error", result.Error.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("fallback rejected", result.Error.Message, StringComparison.Ordinal);
     }

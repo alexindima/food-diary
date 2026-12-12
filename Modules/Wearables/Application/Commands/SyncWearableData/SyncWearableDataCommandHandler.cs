@@ -87,7 +87,11 @@ public sealed class SyncWearableDataCommandHandler(
             ProtectedWearableToken protectedAccessToken = tokenProtector.Protect(refreshResult.AccessToken);
             ProtectedWearableToken? protectedRefreshToken = refreshResult.RefreshToken is null ? null : tokenProtector.Protect(refreshResult.RefreshToken);
             connection.UpdateTokens(protectedAccessToken, protectedRefreshToken, refreshResult.ExpiresAtUtc);
-            await PersistConnectionAsync(connection, cancellationToken);
+            // Rotation can invalidate the old token immediately. Finish this checkpoint
+            // under the session lock before observing cancellation of the optional import.
+            using var checkpoint = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            await PersistConnectionAsync(connection, checkpoint.Token);
+            cancellationToken.ThrowIfCancellationRequested();
         }
 
         string accessToken = tokenProtector.Unprotect(connection.AccessToken);

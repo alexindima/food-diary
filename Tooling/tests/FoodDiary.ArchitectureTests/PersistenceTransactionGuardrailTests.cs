@@ -104,6 +104,7 @@ public sealed class PersistenceTransactionGuardrailTests {
         string infrastructureRoot = ArchitectureTestPaths.FromRoot("FoodDiary.Infrastructure");
         string identityLoginEvents = ArchitectureTestPaths.FromRoot("Modules", "Identity", "Infrastructure", "Persistence", "Users", "UserLoginEventRepository.cs");
         string recipePublicationStore = ArchitectureTestPaths.FromRoot("Modules", "Recipes", "Infrastructure", "Moderation", "RecipePublicationStore.cs");
+        string invitationRepository = ArchitectureTestPaths.FromRoot("Modules", "Dietologist", "Infrastructure", "Persistence", "DietologistInvitationRepository.cs");
         string adminMcpOperationStore = ArchitectureTestPaths.FromRoot("Modules", "Admin", "Infrastructure", "Persistence", "AdminMcpOperationRepository.cs");
         string[] allowedFiles = [
             // ADR 0052: only shared receipts are deleted for expired-key replacement, bounded retention and owner purge.
@@ -127,6 +128,8 @@ public sealed class PersistenceTransactionGuardrailTests {
             ArchitectureTestPaths.FromRoot("Modules", "Ai", "Infrastructure", "Persistence", "AiUserDataPurgeParticipant.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "BodyMetrics", "Infrastructure", "Persistence", "BodyMetricsUserDataPurgeParticipant.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Cycles", "Infrastructure", "Persistence", "CyclesUserDataPurgeParticipant.cs"),
+            // Expire a stale offer under the client lock before inserting the next one into the unique slot.
+            invitationRepository,
             ArchitectureTestPaths.FromRoot("Modules", "Dietologist", "Infrastructure", "Persistence", "DietologistUserDataPurgeParticipant.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Hydration", "Infrastructure", "Persistence", "HydrationUserDataPurgeParticipant.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Images", "Infrastructure", "Persistence", "Images", "ImageAssetOwnershipService.cs"),
@@ -161,6 +164,7 @@ public sealed class PersistenceTransactionGuardrailTests {
             .Order(StringComparer.Ordinal)];
 
         Assert.Empty(violations);
+        Assert.Equal(["PrepareForInvitationAsync.ExecuteUpdateAsync"], ReadBulkMutationMethods(invitationRepository));
         Assert.Equal(["DeleteExpiredDraftBatchAsync.ExecuteDeleteAsync"], ReadBulkMutationMethods(adminMcpOperationStore));
         // The persistence capability manifest also pins the reviewed source fingerprint.
         Assert.Equal(

@@ -42,7 +42,7 @@ public sealed class AcceptInvitationCommandHandler(
         }
 
         DietologistInvitationId invitationId = invitationIdResult.Value;
-        DietologistInvitation? invitation = await invitationRepository.GetForAcceptanceAsync(invitationId, cancellationToken);
+        DietologistInvitation? invitation = await invitationRepository.GetForResponseAsync(invitationId, cancellationToken);
 
         if (invitation is null) {
             return Result.Failure(DietologistErrors.InvitationNotFound);

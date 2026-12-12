@@ -13,7 +13,7 @@ using FoodDiary.Modules.Dietologist.Domain.Entities;
 namespace FoodDiary.Modules.Dietologist.Application.Commands.DeclineInvitation;
 
 public sealed class DeclineInvitationCommandHandler(
-    IDietologistInvitationWriteRepository invitationRepository,
+    IDietologistInvitationCreationRepository invitationRepository,
     IPasswordHasher passwordHasher,
     INotificationWriter notificationWriter,
     INotificationClientRefreshService notificationClientRefreshService,
@@ -30,7 +30,7 @@ public sealed class DeclineInvitationCommandHandler(
         }
 
         DietologistInvitationId invitationId = invitationIdResult.Value;
-        DietologistInvitation? invitation = await invitationRepository.GetByIdAsync(invitationId, asTracking: true, cancellationToken);
+        DietologistInvitation? invitation = await invitationRepository.GetForResponseAsync(invitationId, cancellationToken);
 
         if (invitation is null || invitation.Status != DietologistInvitationStatus.Pending) {
             return Result.Failure(DietologistErrors.InvitationNotFound);
@@ -38,6 +38,10 @@ public sealed class DeclineInvitationCommandHandler(
 
         if (!passwordHasher.Verify(command.Token, invitation.TokenHash)) {
             return Result.Failure(DietologistErrors.InvitationInvalidToken);
+        }
+
+        if (invitation.IsExpired()) {
+            return Result.Failure(DietologistErrors.InvitationExpired);
         }
 
         invitation.Decline();

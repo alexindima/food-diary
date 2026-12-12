@@ -100,7 +100,7 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
         Result<UserGamificationProfileModel> result = await ReadAsync(userId, user => new UserGamificationProfileModel(new UserCalorieSchedule(
             user.NutritionProfile.DailyCalorieTarget, user.NutritionProfile.CalorieCyclingEnabled, user.NutritionProfile.MondayCalories, user.NutritionProfile.TuesdayCalories,
             user.NutritionProfile.WednesdayCalories, user.NutritionProfile.ThursdayCalories, user.NutritionProfile.FridayCalories, user.NutritionProfile.SaturdayCalories,
-            user.NutritionProfile.SundayCalories), GoalHistory: null), cancellationToken);
+            user.NutritionProfile.SundayCalories), GoalHistory: null, TimeZoneId: user.Preferences.TimeZoneId), cancellationToken);
         if (result.IsFailure || goalsFrom is null) {
             return result;
         }

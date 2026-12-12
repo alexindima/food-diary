@@ -7,6 +7,7 @@ internal sealed class FoodRecognitionJob {
     public bool IsProductLabel { get; set; }
     public ICollection<FoodRecognitionJobImage> AdditionalImages { get; set; } = [];
     public Guid Id { get; set; }
+    public Guid? ClaimId { get; set; }
     public UserId UserId { get; set; }
     public ImageAssetId ImageAssetId { get; set; }
     public string ImageUrl { get; set; } = string.Empty;

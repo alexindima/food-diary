@@ -83,7 +83,7 @@ public sealed partial class OpenAiFoodClient(
         string requestModel = _options.VisionModel;
         object request = BuildVisionRequest(requestModel, imageUrl, userLanguage, description, promptTemplate, _options.MaxOutputTokens, product);
         RequestOutcome response = await SendRequestAsync(request, operation, requestModel, cancellationToken);
-        if (response is RequestOutcome.FallbackAllowed &&
+        if (response is RequestOutcome.ModelRejected &&
             !string.Equals(_options.VisionFallbackModel, requestModel, StringComparison.Ordinal)) {
             IntegrationsTelemetry.AiFallbackCounter.Add(
                 1,
@@ -243,7 +243,7 @@ public sealed partial class OpenAiFoodClient(
             logger.LogWarning(
                 "OpenAI input token count request failed. Status={Status} Summary={Summary}",
                 (int)response.StatusCode,
-                OpenAiErrorMetadata.Summarize(responseBody));
+                OpenAiErrorMetadata.Read(responseBody).Summary);
             return Result.Failure<long>(AiErrors.OpenAiFailed("OpenAI input token count request was rejected."));
         }
 
@@ -337,11 +337,12 @@ public sealed partial class OpenAiFoodClient(
             }
 
             if (!response.IsSuccessStatusCode) {
+                var metadata = OpenAiErrorMetadata.Read(responseBody.Body!);
                 (bool ShouldRetry, Error Error) failedResponse;
                 try {
                     failedResponse = await HandleFailedResponseAsync(
                         response,
-                        responseBody.Body!,
+                        metadata.Summary,
                         attempt,
                         operation,
                         model,
@@ -354,14 +355,16 @@ public sealed partial class OpenAiFoodClient(
                     continue;
                 }
 
-                return new RequestOutcome.FallbackAllowed(failedResponse.Error);
+                return metadata.IsModelRejection(response.StatusCode)
+                    ? new RequestOutcome.ModelRejected(failedResponse.Error)
+                    : new RequestOutcome.Failure(failedResponse.Error);
             }
 
             return ParseSuccessfulResponse(responseBody.Body!, operation, model);
         }
 
         RecordAiRequest(operation, model, "retry_exhausted");
-        return new RequestOutcome.FallbackAllowed(AiErrors.OpenAiFailed("OpenAI request failed after retries."));
+        return new RequestOutcome.Failure(AiErrors.OpenAiFailed("OpenAI request failed after retries."));
     }
 
     private RequestOutcome HandleResponseTransportFailure(
@@ -444,24 +447,24 @@ public sealed partial class OpenAiFoodClient(
             return new RequestOutcome.Success(json);
         } catch (JsonException) {
             RecordAiRequest(operation, model, "invalid_json");
-            return new RequestOutcome.FallbackAllowed(AiErrors.InvalidResponse("OpenAI returned an invalid JSON response."));
+            return new RequestOutcome.Failure(AiErrors.InvalidResponse("OpenAI returned an invalid JSON response."));
         }
     }
 
     // Callers have already handled Success; the private request pipeline returns only these failure cases.
     private static Error GetRequestError(RequestOutcome response) => response is RequestOutcome.Failure failure
         ? failure.Error
-        : ((RequestOutcome.FallbackAllowed)response.Value!).Error;
+        : ((RequestOutcome.ModelRejected)response.Value!).Error;
 
-    private union RequestOutcome(RequestOutcome.Success, RequestOutcome.Failure, RequestOutcome.FallbackAllowed) {
+    private union RequestOutcome(RequestOutcome.Success, RequestOutcome.Failure, RequestOutcome.ModelRejected) {
         public sealed record Success(JsonDocument Document);
         public sealed record Failure(Error Error);
-        public sealed record FallbackAllowed(Error Error);
+        public sealed record ModelRejected(Error Error);
     }
 
     private async Task<(bool ShouldRetry, Error Error)> HandleFailedResponseAsync(
         HttpResponseMessage response,
-        string responseBody,
+        string summary,
         int attempt,
         string operation,
         string model,
@@ -470,7 +473,6 @@ public sealed partial class OpenAiFoodClient(
         string? requestId = response.Headers.TryGetValues("x-request-id", out IEnumerable<string>? values)
             ? string.Join(',', values)
             : null;
-        string summary = OpenAiErrorMetadata.Summarize(responseBody);
 
         if (response.StatusCode == HttpStatusCode.TooManyRequests) {
             if (attempt < MaxTransientRetries) {

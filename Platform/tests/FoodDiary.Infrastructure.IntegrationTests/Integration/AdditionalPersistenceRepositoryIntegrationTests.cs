@@ -458,8 +458,8 @@ public sealed class AdditionalPersistenceRepositoryIntegrationTests(PostgresData
         await context.SaveChangesAsync();
 
         MealPlan? withDays = await repository.GetByIdAsync(curated.Id, includeDays: true);
-        MealPlan? curatedForAdoption = await repository.GetCuratedByIdAsync(curated.Id, includeDays: true);
-        MealPlan? privateForAdoption = await repository.GetCuratedByIdAsync(userPlan.Id, includeDays: true);
+        MealPlan? curatedForAdoption = await repository.GetCuratedForAdoptionAsync(curated.Id, user.Id);
+        MealPlan? privateForAdoption = await repository.GetCuratedForAdoptionAsync(userPlan.Id, user.Id);
         MealPlan? curatedForOutsider = await repository.GetAccessibleByIdAsync(curated.Id, outsider.Id, includeDays: true);
         MealPlan? privateForOwner = await repository.GetAccessibleByIdAsync(userPlan.Id, user.Id, includeDays: true);
         MealPlan? privateForOutsider = await repository.GetAccessibleByIdAsync(userPlan.Id, outsider.Id, includeDays: true);

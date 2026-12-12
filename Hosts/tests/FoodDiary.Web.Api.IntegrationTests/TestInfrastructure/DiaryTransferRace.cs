@@ -24,13 +24,23 @@ internal sealed record DiaryTransferRace(User Source, User Target) {
     }
 
     public async Task TransferAsync(IServiceProvider rootProvider, CancellationToken cancellationToken) {
+        Result<TelegramDiaryPreview> result = await TryTransferAsync(rootProvider, cancellationToken);
+        Assert.True(result.IsSuccess, result.Error.Message);
+    }
+
+    public async Task AssertBlockedAsync(IServiceProvider rootProvider, CancellationToken cancellationToken) {
+        Result<TelegramDiaryPreview> result = await TryTransferAsync(rootProvider, cancellationToken);
+        Assert.True(result.IsFailure);
+        Assert.Equal("User.TelegramDiaryTransferUnavailable", result.Error.Code);
+    }
+
+    private async Task<Result<TelegramDiaryPreview>> TryTransferAsync(IServiceProvider rootProvider, CancellationToken cancellationToken) {
         await using AsyncServiceScope scope = rootProvider.CreateAsyncScope();
         IAtomicCommandExecutor executor = scope.ServiceProvider.GetRequiredService<IAtomicCommandExecutor>();
         IUserTelegramDiaryTransfer transfer = scope.ServiceProvider.GetRequiredService<IUserTelegramDiaryTransfer>();
         var proof = new TelegramDiaryProof(Source.Id, Source.SecurityVersion, Target.Id,
             Target.SecurityVersion, Target.Email!, AdminTargetConfirmed: false);
-        Result<TelegramDiaryPreview> result = await executor.ExecuteAsync(
+        return await executor.ExecuteAsync(
             token => transfer.TransferAsync(proof, useTelegramGoals: false, token), cancellationToken);
-        Assert.True(result.IsSuccess, result.Error.Message);
     }
 }

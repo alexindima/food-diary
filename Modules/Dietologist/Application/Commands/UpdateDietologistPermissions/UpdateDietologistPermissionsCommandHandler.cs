@@ -1,5 +1,4 @@
 using FoodDiary.Modules.Users.Contracts.Common.Validation;
-using FoodDiary.Modules.Dietologist.Domain.Enums;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
@@ -11,7 +10,7 @@ using FoodDiary.Modules.Dietologist.Domain.Entities;
 namespace FoodDiary.Modules.Dietologist.Application.Commands.UpdateDietologistPermissions;
 
 public sealed class UpdateDietologistPermissionsCommandHandler(
-    IDietologistInvitationWriteRepository invitationRepository,
+    IDietologistInvitationCreationRepository invitationRepository,
     ICurrentUserAccessService currentUserAccessService)
     : ICommandHandler<UpdateDietologistPermissionsCommand, Result> {
     public async Task<Result> Handle(UpdateDietologistPermissionsCommand command, CancellationToken cancellationToken) {
@@ -21,22 +20,12 @@ public sealed class UpdateDietologistPermissionsCommandHandler(
             return UserIdParser.ToFailure(userIdResult);
         }
 
-        UserId userId = userIdResult.Value;
-        DietologistInvitation? invitation = await invitationRepository.GetByClientAndStatusAsync(
-            userId,
-            DietologistInvitationStatus.Pending,
-            asTracking: true,
-            cancellationToken: cancellationToken);
-
-        invitation ??= await invitationRepository.GetActiveByClientAsync(
-            userId,
-            asTracking: true,
-            cancellationToken: cancellationToken);
-
-        if (invitation is null) {
+        IReadOnlyList<DietologistInvitation> open = await invitationRepository.GetOpenForUpdateAsync(userIdResult.Value, cancellationToken);
+        if (open.Count == 0) {
             return Result.Failure(DietologistErrors.NoActiveRelationship);
         }
 
+        DietologistInvitation invitation = open[0];
         invitation.UpdatePermissions(command.Permissions.ToPermissions());
         await invitationRepository.UpdateAsync(invitation, cancellationToken);
         return Result.Success();

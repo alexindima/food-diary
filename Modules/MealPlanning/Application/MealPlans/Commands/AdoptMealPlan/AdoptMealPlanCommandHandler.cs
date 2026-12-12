@@ -41,9 +41,9 @@ public sealed class AdoptMealPlanCommandHandler(
         }
 
         MealPlanId planId = planIdResult.Value;
-        MealPlan? sourcePlan = await mealPlanRepository.GetCuratedByIdAsync(
+        MealPlan? sourcePlan = await mealPlanRepository.GetCuratedForAdoptionAsync(
             planId,
-            includeDays: true,
+            userIdResult.Value,
             cancellationToken);
         if (sourcePlan is null) {
             return Result.Failure<MealPlanModel>(MealPlanErrors.NotFound(command.PlanId));

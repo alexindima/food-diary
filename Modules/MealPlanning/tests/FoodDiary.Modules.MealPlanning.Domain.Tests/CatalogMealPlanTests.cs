@@ -12,7 +12,8 @@ public sealed class CatalogMealPlanTests {
     public void EditingAndHidingTemplate_PreservesAdoptedCopy() {
         var plan = MealPlan.CreateCurated("Original", description: null, DietType.Balanced, 1, 1800);
         var recipeId = RecipeId.New();
-        plan.AddDay(1).AddMeal(MealType.Lunch, recipeId, servings: 2);
+        plan.AddDay(1).AddMeal(MealType.Lunch, recipeId, servings: 2)
+            .SetRecipeSnapshot(new MealPlanRecipeSnapshot(recipeId, "Lunch", 2, []));
         MealPlan adopted = plan.Adopt(UserId.New());
 
         plan.UpdateCatalogDetails("Changed", "Draft", DietType.Vegan, 2, 2100, isPublished: false);

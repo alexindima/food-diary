@@ -292,6 +292,41 @@ public sealed class OpenAiFoodServiceTests {
     }
 
     [Fact]
+    public async Task AnalyzeFoodImageAsync_AmbiguousFailureLeavesOnePendingReservation() {
+        var quotaRepository = new RecordingAiQuotaRepository();
+        var client = new RecordingOpenAiFoodClient {
+            AnalyzeFoodImageResult = Result.Failure<OpenAiFoodClientResponse<FoodVisionModel>>(AiErrors.OpenAiFailed("GatewayTimeout")),
+        };
+        OpenAiFoodService service = CreateService(client, quotaRepository);
+
+        Result<FoodVisionModel> result = await service.AnalyzeFoodImageAsync(
+            "https://cdn.example.com/meal.webp", UserId.New(), description: null, RequestId, CancellationToken.None);
+
+        ResultAssert.Failure(result);
+        Assert.Equal(RequestId, Assert.Single(quotaRepository.Reservations).RequestId);
+        Assert.Equal(1, client.ProviderCalls);
+        Assert.Empty(quotaRepository.Reconciliations);
+    }
+
+    [Fact]
+    public async Task AnalyzeFoodImageAsync_ModelFallbackReconcilesOnlyReportedUsageAgainstOneReservation() {
+        var quotaRepository = new RecordingAiQuotaRepository();
+        var usage = AiTokenUsage.FromCounts(10, 5, 15);
+        var client = new RecordingOpenAiFoodClient {
+            AnalyzeFoodImageResult = Result.Success(new OpenAiFoodClientResponse<FoodVisionModel>(
+                CreateVisionModel(), "vision", "fallback", usage)),
+        };
+        OpenAiFoodService service = CreateService(client, quotaRepository);
+
+        Result<FoodVisionModel> result = await service.AnalyzeFoodImageAsync(
+            "https://cdn.example.com/meal.webp", UserId.New(), description: null, RequestId, CancellationToken.None);
+
+        ResultAssert.Success(result);
+        Assert.Equal(RequestId, Assert.Single(quotaRepository.Reservations).RequestId);
+        Assert.Equal(new AiQuotaUsage("vision", "fallback", usage), Assert.Single(quotaRepository.Reconciliations));
+    }
+
+    [Fact]
     public async Task AnalyzeFoodImageAsync_WhenResponseHasNoUsage_ChargesReservedBudgetConservatively() {
         var quotaRepository = new RecordingAiQuotaRepository();
         var client = new RecordingOpenAiFoodClient {

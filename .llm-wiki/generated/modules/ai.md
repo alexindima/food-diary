@@ -82,13 +82,13 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - Physical isolation: module-root
 - Architecture guardrails: assembly-isolated
 - Declared owned entities: AiUsage, AiPromptTemplate, AiQuotaPeriod, AiQuotaReservation
-- Public contract files: 30
+- Public contract files: 31
 - Observed external consumer groups: 5
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 33
+- Public contract types: 34
 - Interfaces: 12
 - DTO/read-model/projection types: 3
 - Enums: 1
@@ -98,6 +98,7 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - `class AiErrors`
 - `class AiPromptCatalog`
 - `class AiPromptDraftValidation`
+- `class FoodRecognitionClaim`
 - `class FoodRecognitionPolicy`
 - `class FoodRecognitionResult`
 - `class Pending`
@@ -124,8 +125,7 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - `record FoodRecognitionJobUpdate`
 - `record OpenAiFoodClientResponse`
 - `record ProductImageAnalysis`
-- `record RecipeAudio`
-- ... 3 more type(s)
+- ... 4 more type(s)
 
 ## Focused Tests
 

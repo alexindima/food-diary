@@ -627,8 +627,8 @@
         "tracked:DietologistInvitation",
         "write:DietologistInvitation"
       ],
-      "reason": "The repository takes a transaction-scoped PostgreSQL advisory lock before checking pending invitations. Joined DTO reads stay in composition.",
-      "technicalSourceSha256": "6c4ae389f1194ca44081e7fc2a87f0f3f4aca7b7821002b39bfbef41dda3a936"
+      "reason": "A transaction-scoped PostgreSQL advisory lock serializes invitation responses, revocations and permission updates per client. Creation expires stale offers before replacing them in the same transaction.",
+      "technicalSourceSha256": "24881a85d35c8c03f01ab68839cb75428e11f59124da6fb3661b5f9905763b8b"
     },
     "Modules/Dietologist/Infrastructure/Persistence/DietologistUserDataPurgeParticipant.cs": {
       "module": "Dietologist",
@@ -636,11 +636,14 @@
         "context:CurrentTransaction",
         "context:Database",
         "entity:ClientTask",
+        "entity:DietologistInvitation",
         "tracked:ClientTask",
-        "write:ClientTask"
+        "tracked:DietologistInvitation",
+        "write:ClientTask",
+        "write:DietologistInvitation"
       ],
-      "reason": "Dietologist purge uses only owner tables and binds the live shared transaction on every invocation. Users retains save, rollback and commit ownership; preserve bulk predicates, child-first ordering and cancellation, verified with PostgreSQL scope-reuse and failed-user continuation tests.",
-      "technicalSourceSha256": "bacbbbf179109b81ca50adb08def7a1395e71db838f79860914b52074b38a148"
+      "reason": "Dietologist purge closes accepted grants before the specialist FK is cleared and deletes client tasks in the live shared transaction. Users owns commit and rollback.",
+      "technicalSourceSha256": "11716e979fab989742137f23745a6fa5590b384f7685350664fcd91b04cf4b21"
     },
     "Modules/Dietologist/Infrastructure/Persistence/Interceptors/CollaborationAuditInterceptor.cs": {
       "module": "Dietologist",
@@ -1544,8 +1547,8 @@
         "tracked:FoodRecognitionJob",
         "write:FoodRecognitionJob"
       ],
-      "reason": "Ai-owned durable recognition queue. Fresh contexts and retry strategy wrap short admission and SKIP LOCKED claim transactions; user-scoped admission lock bounds outstanding tasks. Provider-only verified COMMIT preserves the original claimed job on confirmed commit and forbids replay on unknown outcome. External AI calls occur after committed claim. Running-state fences protect checkpoints and completion; maintenance expires ambiguous work without replay and removes retained results after seven days. Explicit collection loading reads only Ai-owned job images after the row lock, avoiding nullable joins in FOR UPDATE. History pagination counts and reads the same owner-scoped, seven-day no-tracking query with optional label filtering and deterministic CreatedOnUtc/Id ordering. No foreign aggregate writes.",
-      "technicalSourceSha256": "ff26db02d3af7956808dbe2e707b1465fbe5533019226f6123ecc0222b51dad1"
+      "reason": "Ai-owned durable recognition queue. Fresh contexts and retry strategy wrap short admission and SKIP LOCKED claim transactions; user-scoped admission lock bounds outstanding tasks. Provider-only verified COMMIT preserves the original claimed job on confirmed commit and forbids replay on unknown outcome. External AI calls occur after committed claim. A fresh server-generated ClaimId is committed with Running. Both values fence checkpoints and completion against old workers even when a deleted job ID is reused. Maintenance expires ambiguous work without replay and removes retained results after seven days. Explicit collection loading reads only Ai-owned job images after the row lock, avoiding nullable joins in FOR UPDATE. History pagination counts and reads the same owner-scoped, seven-day no-tracking query with optional label filtering and deterministic CreatedOnUtc/Id ordering. No foreign aggregate writes.",
+      "technicalSourceSha256": "73bb31d762f722e93e7c6de568a083ee0ed5821f1d21e62652df61e932142917"
     },
     "FoodDiary.ReadModel.Composition/Admin/AdminBillingRepository.cs": {
       "module": "ReadModelComposition",

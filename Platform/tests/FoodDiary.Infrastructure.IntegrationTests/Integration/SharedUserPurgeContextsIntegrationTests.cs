@@ -36,6 +36,9 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Images.Domain.Entities.Assets;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
+using FoodDiary.Modules.Dietologist.Domain.Enums;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects;
+using FoodDiary.ReadModel.Composition.Dietologist;
 using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.RecentItems.Domain.Entities.Recents;
 using FoodDiary.Modules.Recipes.Domain.Entities;
@@ -129,6 +132,39 @@ public sealed class SharedUserPurgeContextsIntegrationTests(PostgresDatabaseFixt
         Assert.False(await verification.Set<HydrationOperationReceipt>().AnyAsync(item => item.UserId == removed.User.Id));
         Assert.True(await verification.Set<MealRecognitionReceipt>().AnyAsync(item => item.UserId == failed.User.Id));
         Assert.False(await verification.Set<MealRecognitionReceipt>().AnyAsync(item => item.UserId == removed.User.Id));
+    }
+
+    [RequiresDockerFact]
+    public async Task Cleanup_ClosesAcceptedGrantBeforeDeletingSpecialistAndAllowsNewInvitationAsync() {
+        await using FoodDiaryDbContext central = await databaseFixture.CreateDbContextAsync();
+        var specialist = User.Create("purged-specialist@example.test", "hash");
+        var client = User.Create("remaining-client@example.test", "hash");
+        DateTime now = DateTime.UtcNow;
+        var grant = DietologistInvitation.Create(client.Id, specialist.Email!, "hash", now.AddDays(1), DietologistPermissions.AllEnabled);
+        grant.Accept(specialist.Id);
+        central.AddRange(client, specialist, grant);
+        await central.SaveChangesAsync();
+        specialist.MarkDeleted(now.AddDays(-10));
+        await central.SaveChangesAsync();
+        await using ServiceProvider provider = CreateProvider(central);
+        var service = new UserCleanupService(provider.GetRequiredService<UsersDbContext>(), Participants(provider), NullLogger<UserCleanupService>.Instance,
+            provider.GetRequiredService<IModuleTransactionCoordinator>(), provider.GetRequiredService<IModuleScopeGuard>());
+
+        Assert.Equal(1, (await service.CleanupDeletedUsersAsync(now.AddDays(-1), 10, reassignUserId: null)).RemovedCount);
+        await using FoodDiaryDbContext verification = databaseFixture.CreateDbContext(central.Database.GetConnectionString()!);
+        DietologistInvitation closed = await verification.DietologistInvitations.AsNoTracking().SingleAsync(i => i.Id == grant.Id);
+        Assert.Multiple(
+            () => Assert.Equal(DietologistInvitationStatus.Revoked, closed.Status),
+            () => Assert.NotNull(closed.AcceptedAtUtc),
+            () => Assert.NotNull(closed.RevokedAtUtc),
+            () => Assert.Null(closed.DietologistUserId));
+        var reader = new DietologistInvitationReadService(verification);
+        Assert.Null(await reader.GetActiveByClientReadModelAsync(client.Id, CancellationToken.None));
+        var replacement = DietologistInvitation.Create(client.Id, "replacement@example.test", "hash", now.AddDays(1), DietologistPermissions.AllEnabled);
+        verification.DietologistInvitations.Add(replacement);
+        await verification.SaveChangesAsync();
+        Assert.True(await verification.DietologistInvitations.AnyAsync(i =>
+            i.Id == replacement.Id && i.Status == DietologistInvitationStatus.Pending));
     }
 
     [RequiresDockerFact]

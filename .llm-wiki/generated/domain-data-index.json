@@ -4,7 +4,7 @@
     "domainTypes": 313,
     "entities": 103,
     "valueObjects": 143,
-    "invariants": 836,
+    "invariants": 837,
     "persistenceMappings": 108,
     "indexes": 199,
     "relationships": 44
@@ -708,7 +708,7 @@
       "name": "ShoppingList",
       "role": "entity",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 11
+      "line": 12
     },
     {
       "area": "FoodDiary",
@@ -4910,28 +4910,28 @@
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Name is required.\", nameof(value))",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 174
+      "line": 177
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Name must be at most {NameMaxLength} characters.\")",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 179
+      "line": 182
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Description must be at most {DescriptionMaxLength} characters.\")",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 190
+      "line": 193
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Duration must be between 1 and {MaxDurationDays} days.\")",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 196
+      "line": 199
     },
     {
       "area": "FoodDiary",
@@ -4992,37 +4992,44 @@
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
+      "message": "ArgumentNullException.ThrowIfNull(planName)",
+      "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
+      "line": 25
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(itemIdsToKeep)",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 74
+      "line": 93
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(quantity)",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 130
+      "line": 149
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Shopping list name is required.\", nameof(value))",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 136
+      "line": 155
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Shopping list name must be at most {NameMaxLength} characters.\")",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 141
+      "line": 160
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", nameof(userId))",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 147
+      "line": 166
     },
     {
       "area": "FoodDiary",
@@ -8416,9 +8423,9 @@
     {
       "area": "FoodDiary",
       "entity": "DietologistInvitation",
-      "table": null,
+      "table": "DietologistInvitations",
       "indexes": [
-        "e => e.ClientUserId, \"IX_DietologistInvitations_OneAcceptedPerClient\")",
+        "e => e.ClientUserId, \"IX_DietologistInvitations_OneOpenPerClient\")",
         "e => e.ClientUserId)",
         "e => e.DietologistUserId)",
         "e => new { e.ClientUserId, e.Status })",

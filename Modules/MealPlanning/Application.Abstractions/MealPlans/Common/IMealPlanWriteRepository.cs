@@ -14,8 +14,8 @@ public interface IMealPlanWriteRepository {
         bool includeDays = false,
         CancellationToken cancellationToken = default);
 
-    Task<MealPlan?> GetCuratedByIdAsync(
+    Task<MealPlan?> GetCuratedForAdoptionAsync(
         MealPlanId id,
-        bool includeDays = false,
+        UserId viewerId,
         CancellationToken cancellationToken = default);
 }

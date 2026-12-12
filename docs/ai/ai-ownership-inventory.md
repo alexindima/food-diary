@@ -28,6 +28,10 @@ Scoped template writes join the central connection and synchronize its live tran
 
 Provider I/O follows reservation. Success reconciles with an independent five-second persistence token. Failure/cancellation can leave pending state because the provider may have processed the request; do not blindly release it. Preserve orphan charging, idempotency, consent, image access and cancellation semantics.
 
+A vision fallback sends a second paid POST. Only a structured model rejection permits this switch (`model_not_found` on HTTP 400 or 404, or `unsupported_model` on HTTP 400). An ambiguous response, a malformed success body and exhausted rate-limit retries all stop the operation. The existing bounded HTTP 429 retries stay on the same model.
+
+The public recognition ID identifies one job until deletion. A new job with that ID gets a fresh server-generated `ClaimId` when it enters `Running`. The worker must use that exact claim for both checkpoints and completion. Both quota keys include the claim and operation, so a previously completed or interrupted job cannot consume a later attempt's result or collide with its reservations. The claim stays internal to the worker and store.
+
 AiPromptProvider retains five-minute caching, active-version selection and existing fallbacks. Shared migrations remain central. Historical migration metadata is immutable; current model snapshot CLR names follow current owners without a schema change.
 
 Focused application/domain/infrastructure/presentation tests live under Modules/Ai/tests. Central PostgreSQL suites cover quota concurrency, usage projections, prompt persistence and shared transaction composition; central HTTP suites cover routes and snapshots. No live provider calls are required. Test discovery is not execution evidence.

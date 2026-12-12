@@ -23,7 +23,7 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
-public sealed class MigrationSafetyIntegrationTests(PostgresDatabaseFixture databaseFixture) {
+public sealed partial class MigrationSafetyIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     private const string Baseline = "20261017130323_InitialBaseline";
 
     [RequiresDockerFact]

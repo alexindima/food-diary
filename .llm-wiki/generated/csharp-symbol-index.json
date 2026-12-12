@@ -8,17 +8,17 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5134,
-    "symbols": 5115,
-    "interfaceImplementationLinks": 235,
-    "dependencyInjectionRegistrations": 85,
+    "sourceFiles": 5138,
+    "symbols": 5119,
+    "interfaceImplementationLinks": 236,
+    "dependencyInjectionRegistrations": 86,
     "kinds": {
-      "class": 2622,
+      "class": 2623,
       "enum": 85,
-      "interface": 469,
+      "interface": 471,
       "record": 1780,
       "record class": 5,
-      "record struct": 144,
+      "record struct": 145,
       "struct": 1,
       "union": 9
     },
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2195,
+      "Other": 2199,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
@@ -6687,6 +6687,13 @@
       "line": 3
     },
     {
+      "name": "FoodRecognitionClaim",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application.Abstractions/Common/FoodRecognitionClaim.cs",
+      "line": 7
+    },
+    {
       "name": "FoodRecognitionCompletion",
       "kind": "record class",
       "role": "Other",
@@ -6992,7 +6999,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Ai/Application/Commands/ProcessNextFoodRecognition/ProcessNextFoodRecognitionCommandHandler.cs",
-      "line": 14
+      "line": 13
     },
     {
       "name": "StartFoodRecognitionCommand",
@@ -7542,10 +7549,10 @@
     },
     {
       "name": "OpenAiErrorMetadata",
-      "kind": "class",
+      "kind": "record struct",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiErrorMetadata.cs",
-      "line": 8
+      "line": 7
     },
     {
       "name": "OpenAiFoodClient",
@@ -7559,21 +7566,21 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",
-      "line": 457
+      "line": 460
     },
     {
       "name": "Failure",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",
-      "line": 458
+      "line": 461
     },
     {
-      "name": "FallbackAllowed",
+      "name": "ModelRejected",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",
-      "line": 459
+      "line": 462
     },
     {
       "name": "OpenAiFoodClient",
@@ -12452,7 +12459,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/DisconnectDietologist/DisconnectDietologistCommandHandler.cs",
-      "line": 12
+      "line": 13
     },
     {
       "name": "InviteDietologistCommand",
@@ -12501,7 +12508,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/RevokeInvitation/RevokeInvitationCommandHandler.cs",
-      "line": 12
+      "line": 11
     },
     {
       "name": "SendClientTaskRemindersCommandHandler",
@@ -12543,7 +12550,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/UpdateDietologistPermissions/UpdateDietologistPermissionsCommandHandler.cs",
-      "line": 13
+      "line": 12
     },
     {
       "name": "UpdateRecommendationTemplateCommand",
@@ -13201,7 +13208,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Dietologist/Infrastructure/Persistence/DietologistUserDataPurgeParticipant.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "CollaborationAuditInterceptor",
@@ -16414,7 +16421,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs",
-      "line": 13
+      "line": 17
     },
     {
       "name": "UpdateAchievementDefinitionCommandHandler",
@@ -16428,6 +16435,13 @@
       "kind": "interface",
       "role": "Service",
       "path": "Modules/Gamification/Application/Common/IAchievementAwardService.cs",
+      "line": 7
+    },
+    {
+      "name": "IAchievementBadgeReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Gamification/Application/Common/IAchievementBadgeReader.cs",
       "line": 6
     },
     {
@@ -16484,13 +16498,20 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Gamification/Application/Queries/GetGamification/GetGamificationQueryHandler.cs",
-      "line": 20
+      "line": 19
     },
     {
       "name": "AchievementAwardService",
       "kind": "class",
       "role": "Service",
       "path": "Modules/Gamification/Application/Services/AchievementAwardService.cs",
+      "line": 10
+    },
+    {
+      "name": "AchievementBadgeReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Gamification/Application/Services/AchievementBadgeReader.cs",
       "line": 10
     },
     {
@@ -21951,7 +21972,7 @@
       "kind": "class",
       "role": "Entity",
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "ShoppingListItem",
@@ -34729,6 +34750,13 @@
       "line": 3
     },
     {
+      "name": "IWriteCapability",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IWriteCapability.cs",
+      "line": 4
+    },
+    {
       "name": "ReadSnapshotBudget",
       "kind": "record",
       "role": "Other",
@@ -35862,6 +35890,13 @@
       "interfacePath": "Modules/Gamification/Application/Common/IAchievementAwardService.cs",
       "implementation": "AchievementAwardService",
       "implementationPath": "Modules/Gamification/Application/Services/AchievementAwardService.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IAchievementBadgeReader",
+      "interfacePath": "Modules/Gamification/Application/Common/IAchievementBadgeReader.cs",
+      "implementation": "AchievementBadgeReader",
+      "implementationPath": "Modules/Gamification/Application/Services/AchievementBadgeReader.cs",
       "confidence": "naming-convention"
     },
     {
@@ -37743,11 +37778,18 @@
       "line": 14
     },
     {
+      "service": "IAchievementBadgeReader",
+      "implementation": "AchievementBadgeReader",
+      "lifetime": "Scoped",
+      "path": "Modules/Gamification/Application/DependencyInjection.cs",
+      "line": 14
+    },
+    {
       "service": "IAchievementAwardService",
       "implementation": "AchievementAwardService",
       "lifetime": "Scoped",
       "path": "Modules/Gamification/Application/DependencyInjection.cs",
-      "line": 14
+      "line": 15
     },
     {
       "service": "IAuthenticationTokenService",

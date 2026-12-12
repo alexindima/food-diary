@@ -71,10 +71,11 @@ public sealed class IndependentCommitOutcomeIntegrationTests(PostgresDatabaseFix
         var fault = new LostCommitAcknowledgement();
         var store = new FoodRecognitionJobStore(CreateOptions<AiDbContext>(database, fault), TimeProvider.System);
 
-        FoodRecognitionJobModel claimed = Assert.IsType<FoodRecognitionJobModel>(await store.ClaimAsync(CancellationToken.None));
+        FoodRecognitionClaim claimed = Assert.IsType<FoodRecognitionClaim>(await store.ClaimAsync(CancellationToken.None));
 
-        Assert.Equal(jobs[0].Id, claimed.Id);
-        Assert.Equal("Running", claimed.Status);
+        Assert.Equal(jobs[0].Id, claimed.Job.Id);
+        Assert.Equal("Running", claimed.Job.Status);
+        Assert.True(await seed.SaveVisionAsync(claimed, new FoodVisionModel([]), CancellationToken.None));
         Assert.True(fault.WasLost);
         foreach (FoodRecognitionJobModel job in jobs.Skip(1)) {
             FoodRecognitionJobModel queued = Assert.IsType<FoodRecognitionJobModel>(await seed.GetAsync(

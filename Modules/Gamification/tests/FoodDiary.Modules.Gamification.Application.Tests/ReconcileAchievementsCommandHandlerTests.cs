@@ -1,3 +1,6 @@
+using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Models;
+using FoodDiary.Results;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadTotalMealCount;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadDistinctMealDates;
@@ -13,8 +16,13 @@ namespace FoodDiary.Modules.Gamification.Application.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class ReconcileAchievementsCommandHandlerTests {
-    [Fact]
-    public async Task ReconcileAsync_UsesCompleteHistoryAndEvaluatesAwards() {
+    [Theory]
+    [InlineData("Asia/Tbilisi", "Asia/Tbilisi", 20, 0)]
+    [InlineData("Asia/Kathmandu", "Asia/Kathmandu", 18, 15)]
+    [InlineData(null, "UTC", 24, 0)]
+    [InlineData("obsolete/zone", "UTC", 24, 0)]
+    public async Task ReconcileAsync_UsesCompleteHistoryAndEvaluatesAwards(
+        string? configured, string expectedZone, int hour, int minute) {
         var userId = UserId.New();
         ISender activity = Substitute.For<ISender>();
         activity.Send(Arg.Is<ReadDistinctMealDatesQuery>(q => q.UserId == userId && q.DateFrom == DateTime.UnixEpoch), Arg.Any<CancellationToken>())
@@ -25,11 +33,18 @@ public sealed class ReconcileAchievementsCommandHandlerTests {
         IAchievementAwardService awards = Substitute.For<IAchievementAwardService>();
         awards.EvaluateAndGrantAsync(userId, Arg.Any<AchievementMetricSnapshot>(), Arg.Any<CancellationToken>(), Arg.Any<DateTime?>())
             .Returns(Task.FromResult<IReadOnlyList<BadgeModel>>([]));
-        ISender handler = RequestTestSender.Create(new ReconcileAchievementsCommandHandler(activity, metricReader, awards, new StubTimeProvider()));
+        IUserGamificationProfileReadService profiles = Substitute.For<IUserGamificationProfileReadService>();
+        profiles.GetGamificationProfileAsync(userId, Arg.Any<CancellationToken>())
+            .Returns(Result.Success(new UserGamificationProfileModel(default, TimeZoneId: configured)));
+        ISender handler = RequestTestSender.Create(new ReconcileAchievementsCommandHandler(
+            activity, metricReader, awards, profiles, new StubTimeProvider()));
 
         DateTime occurredAtUtc = new(2026, 8, 10, 11, 30, 0, DateTimeKind.Utc);
         await handler.Send(new ReconcileAchievementsCommand(userId, occurredAtUtc));
 
+        DateTime end = occurredAtUtc.Date.AddHours(hour).AddMinutes(minute).AddTicks(-1);
+        await activity.Received(1).Send(Arg.Is<ReadDistinctMealDatesQuery>(query =>
+            query.TimeZone != null && query.TimeZone.Id == expectedZone && query.DateTo == end), Arg.Any<CancellationToken>());
         await awards.Received(1).EvaluateAndGrantAsync(
             userId,
             new AchievementMetricSnapshot(3, 10, 4),

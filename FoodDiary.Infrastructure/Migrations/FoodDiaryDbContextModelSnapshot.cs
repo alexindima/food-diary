@@ -516,6 +516,9 @@ namespace FoodDiary.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ClaimId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -1697,11 +1700,14 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("DietologistEmail", "Status");
 
-                    b.HasIndex(new[] { "ClientUserId" }, "IX_DietologistInvitations_OneAcceptedPerClient")
+                    b.HasIndex(new[] { "ClientUserId" }, "IX_DietologistInvitations_OneOpenPerClient")
                         .IsUnique()
-                        .HasFilter("\"Status\" = 'Accepted'");
+                        .HasFilter("\"Status\" IN ('Accepted', 'Pending')");
 
-                    b.ToTable("DietologistInvitations");
+                    b.ToTable("DietologistInvitations", t =>
+                        {
+                            t.HasCheckConstraint("CK_DietologistInvitations_AcceptedIdentity", "\"Status\" <> 'Accepted' OR (\"DietologistUserId\" IS NOT NULL AND \"AcceptedAtUtc\" IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Dietologist.Domain.Entities.Recommendation", b =>

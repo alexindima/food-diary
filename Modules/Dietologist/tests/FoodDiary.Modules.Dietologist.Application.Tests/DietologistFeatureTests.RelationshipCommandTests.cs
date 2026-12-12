@@ -95,6 +95,27 @@ public partial class DietologistFeatureTests {
     }
 
     [Fact]
+    public async Task RevokeInvitation_ClosesEveryLegacyOfferAndTheDisplayedRelationship() {
+        var clientId = UserId.New();
+        var users = new InMemoryUserRepository();
+        users.Seed(CreateUser(clientId));
+        var invitations = new InMemoryInvitationRepository();
+        DietologistInvitation accepted = CreateAcceptedInvitation(clientId, UserId.New());
+        DietologistInvitation pending = CreatePendingInvitation(clientId);
+        DietologistInvitation competing = CreatePendingInvitation(clientId);
+        DietologistInvitation unrelated = CreatePendingInvitation(UserId.New());
+        foreach (DietologistInvitation item in new[] { pending, unrelated, accepted, competing }) {
+            invitations.Seed(item);
+        }
+        var handler = new RevokeInvitationCommandHandler(invitations, users);
+        Result result = await handler.Handle(new RevokeInvitationCommand(clientId.Value), CancellationToken.None);
+
+        ResultAssert.Success(result);
+        Assert.All(new[] { pending, accepted, competing }, item => Assert.Equal(DietologistInvitationStatus.Revoked, item.Status));
+        Assert.Equal(DietologistInvitationStatus.Pending, unrelated.Status);
+    }
+
+    [Fact]
     public async Task DisconnectDietologist_WithNullUserId_ReturnsFailure() {
         var handler = new DisconnectDietologistCommandHandler(
             new InMemoryInvitationRepository(), new InMemoryUserRepository());

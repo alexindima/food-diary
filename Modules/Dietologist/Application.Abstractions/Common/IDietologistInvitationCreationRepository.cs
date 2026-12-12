@@ -8,10 +8,14 @@ namespace FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 
 public interface IDietologistInvitationCreationRepository : IDietologistInvitationWriteRepository {
     [RequiresTransaction]
-    Task<DietologistInvitation?> GetForAcceptanceAsync(DietologistInvitationId id, CancellationToken cancellationToken);
+    Task<DietologistInvitation?> GetForResponseAsync(DietologistInvitationId id, CancellationToken cancellationToken);
 
     [RequiresTransaction]
-    Task<DietologistInvitationStatus?> GetOpenStatusAsync(UserId clientUserId, CancellationToken cancellationToken);
+    Task<DietologistInvitationStatus?> PrepareForInvitationAsync(
+        UserId clientUserId, DateTime nowUtc, CancellationToken cancellationToken);
+
+    [RequiresTransaction]
+    Task<IReadOnlyList<DietologistInvitation>> GetOpenForUpdateAsync(UserId clientUserId, CancellationToken cancellationToken);
 
     [RequiresTransaction]
     Task LockClientAsync(UserId clientUserId, CancellationToken cancellationToken);

@@ -36,6 +36,34 @@ public sealed class WearableTransactionRunnerIntegrationTests(PostgresDatabaseFi
     }
 
     [RequiresDockerFact]
+    public async Task ExecuteSerializedAsync_WhenCallerCancelsAfterExchange_CommitsConnectionAndReplayIdentity() {
+        var user = User.Create($"wearable-commit-{Guid.NewGuid():N}@example.com", "hash");
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        context.Users.Add(user);
+        await context.SaveChangesAsync();
+        await using ServiceProvider provider = WearableTestComposition.CreateProvider(context);
+        IWearableTransactionRunner runner = provider.GetRequiredService<IWearableTransactionRunner>();
+        using var caller = new CancellationTokenSource();
+        string requestId = Guid.NewGuid().ToString("N");
+
+        await runner.ExecuteSerializedAsync($"wearable-connect:{user.Id.Value:N}:{WearableProvider.Fitbit}", async token => {
+            token.ThrowIfCancellationRequested();
+            var connection = WearableConnection.Create(user.Id, WearableProvider.Fitbit, "external",
+                ProtectedWearableToken.FromProtectedValue("fdp1:access-token"),
+                ProtectedWearableToken.FromProtectedValue("fdp1:refresh-token"), tokenExpiresAtUtc: null);
+            connection.RecordConnectRequest(requestId, new string('A', 64));
+            provider.GetRequiredService<WearablesDbContext>().WearableConnections.Add(connection);
+            await caller.CancelAsync();
+            return true;
+        }, caller.Token);
+
+        await using FoodDiaryDbContext verify = CreateContext(context);
+        WearableConnection saved = await verify.WearableConnections.SingleAsync(row => row.UserId == user.Id, CancellationToken.None);
+        Assert.Equal(requestId, saved.LastConnectRequestId);
+        Assert.True(saved.RefreshToken?.IsProtected);
+    }
+
+    [RequiresDockerFact]
     public async Task ExecuteSerializedAsync_WhenConnectionCreationRaces_CreatesSingleConnection() {
         var user = User.Create("wearable-race@example.com", "hash");
         await using FoodDiaryDbContext seedContext = await databaseFixture.CreateDbContextAsync();

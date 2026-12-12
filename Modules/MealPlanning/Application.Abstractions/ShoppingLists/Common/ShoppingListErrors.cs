@@ -3,6 +3,11 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.MealPlanning.Application.Abstractions.ShoppingLists.Common;
 
 public static class ShoppingListErrors {
+    public static Error InvalidGeneratedQuantity => new(
+        "ShoppingList.InvalidGeneratedQuantity",
+        "A calculated quantity is outside the supported shopping list range.",
+        Kind: ErrorKind.Validation);
+
     public static Error RevisionConflict() => new(
         "ShoppingList.RevisionConflict",
         "The shopping list has changed. Reload it before applying your changes.",

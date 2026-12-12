@@ -1,5 +1,4 @@
 using FoodDiary.Modules.Users.Contracts.Common.Validation;
-using FoodDiary.Modules.Dietologist.Domain.Enums;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
@@ -10,7 +9,7 @@ using FoodDiary.Modules.Dietologist.Domain.Entities;
 namespace FoodDiary.Modules.Dietologist.Application.Commands.RevokeInvitation;
 
 public sealed class RevokeInvitationCommandHandler(
-    IDietologistInvitationWriteRepository invitationRepository,
+    IDietologistInvitationCreationRepository invitationRepository,
     ICurrentUserAccessService currentUserAccessService)
     : ICommandHandler<RevokeInvitationCommand, Result> {
     public async Task<Result> Handle(RevokeInvitationCommand command, CancellationToken cancellationToken) {
@@ -20,24 +19,15 @@ public sealed class RevokeInvitationCommandHandler(
             return UserIdParser.ToFailure(userIdResult);
         }
 
-        UserId userId = userIdResult.Value;
-        DietologistInvitation? pending = await invitationRepository.GetByClientAndStatusAsync(
-            userId, DietologistInvitationStatus.Pending, asTracking: true, cancellationToken: cancellationToken);
-
-        if (pending is not null) {
-            pending.Revoke();
-            await invitationRepository.UpdateAsync(pending, cancellationToken);
-            return Result.Success();
-        }
-
-        DietologistInvitation? active = await invitationRepository.GetActiveByClientAsync(userId, asTracking: true, cancellationToken: cancellationToken);
-        if (active is null) {
+        IReadOnlyList<DietologistInvitation> open = await invitationRepository.GetOpenForUpdateAsync(userIdResult.Value, cancellationToken);
+        if (open.Count == 0) {
             return Result.Failure(DietologistErrors.NoActiveRelationship);
         }
 
-        active.Revoke();
-        await invitationRepository.UpdateAsync(active, cancellationToken);
+        foreach (DietologistInvitation invitation in open) {
+            invitation.Revoke();
+            await invitationRepository.UpdateAsync(invitation, cancellationToken);
+        }
         return Result.Success();
-
     }
 }

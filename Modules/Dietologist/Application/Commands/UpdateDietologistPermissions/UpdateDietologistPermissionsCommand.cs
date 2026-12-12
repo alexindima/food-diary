@@ -6,4 +6,4 @@ namespace FoodDiary.Modules.Dietologist.Application.Commands.UpdateDietologistPe
 
 public record UpdateDietologistPermissionsCommand(
     Guid? UserId,
-    DietologistPermissionsInput Permissions) : ICommand<Result>, IUserRequest;
+    DietologistPermissionsInput Permissions) : ICommand<Result>, IAtomicCommand, IUserRequest;

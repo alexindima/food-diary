@@ -95,6 +95,49 @@ public sealed class BodyMetricsMeasurementDayIntegrationTests(PostgresDatabaseFi
         }
     }
 
+    [RequiresDockerTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task WriteLookupByDate_RejectsAnInterveningMeasurementChangeAsync(bool weight) {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var owner = User.Create($"measurement-race-{Guid.NewGuid():N}@example.com", "hash");
+        var day = new MeasurementDay(new DateOnly(2024, 2, 29));
+        context.Users.Add(owner);
+        if (weight) {
+            context.WeightEntries.Add(WeightEntry.CreateForDay(owner.Id, day, 72));
+        } else {
+            context.WaistEntries.Add(WaistEntry.CreateForDay(owner.Id, day, 85));
+        }
+        await context.SaveChangesAsync();
+        string connection = context.Database.GetConnectionString()!;
+        await using ServiceProvider provider = CreateProvider(context);
+        await using FoodDiaryDbContext competing = databaseFixture.CreateDbContext(connection);
+        if (weight) {
+            IWeightEntryWriteRepository repository = provider.GetRequiredService<IWeightEntryWriteRepository>();
+            WeightEntry? stale = await repository.GetByDateAsync(owner.Id, day.ToUtcDateTime());
+            Assert.NotNull(stale);
+            (await competing.WeightEntries.SingleAsync()).UpdateDetails(weight: 73, day: day);
+            await competing.SaveChangesAsync();
+            stale.UpdateDetails(weight: 74, day: day);
+            await repository.UpdateAsync(stale);
+        } else {
+            IWaistEntryWriteRepository repository = provider.GetRequiredService<IWaistEntryWriteRepository>();
+            WaistEntry? stale = await repository.GetByDateAsync(owner.Id, day.ToUtcDateTime());
+            Assert.NotNull(stale);
+            (await competing.WaistEntries.SingleAsync()).UpdateDetails(circumference: 86, day: day);
+            await competing.SaveChangesAsync();
+            stale.UpdateDetails(circumference: 87, day: day);
+            await repository.UpdateAsync(stale);
+        }
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => provider.GetRequiredService<IUnitOfWork>().SaveChangesAsync());
+        await using FoodDiaryDbContext read = databaseFixture.CreateDbContext(connection);
+        if (weight) {
+            Assert.Equal(73, (await read.WeightEntries.SingleAsync()).WeightKg);
+        } else {
+            Assert.Equal(86, (await read.WaistEntries.SingleAsync()).CircumferenceCm);
+        }
+    }
+
     private static ServiceProvider CreateProvider(FoodDiaryDbContext context) {
         var services = new ServiceCollection();
         services.AddInfrastructure(new ConfigurationBuilder().Build()).AddOutboxProcessing(new ConfigurationBuilder().Build())

@@ -6,7 +6,6 @@ using FoodDiary.Modules.Meals.Contracts.Queries.ReadTotalMealCount;
 using FoodDiary.Modules.Gamification.Application.Services;
 using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Results;
-using FoodDiary.Modules.Gamification.Application.Abstractions.Achievements.Common;
 using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Modules.Gamification.Application.Common;
 using FoodDiary.Modules.Gamification.Application.Models;
@@ -21,8 +20,7 @@ public sealed class GetGamificationQueryHandler(
     ISender mealActivityReadService,
     IMealNutritionStatisticsReadService statisticsReadService,
     IUserGamificationProfileReadService userProfileReadService,
-    IAchievementMetricReader achievementMetricReader,
-    IAchievementAwardService achievementAwardService,
+    IAchievementBadgeReader badgeReader,
     TimeProvider dateTimeProvider,
     ICurrentUserAccessService currentUserAccessService)
     : IQueryHandler<GetGamificationQuery, Result<GamificationModel>> {
@@ -55,9 +53,6 @@ public sealed class GetGamificationQueryHandler(
         (int currentStreak, int longestStreak) = GamificationCalculator.CalculateStreaks(mealDates, today);
 
         int totalMeals = await mealActivityReadService.Send(new ReadTotalMealCountQuery(userId), cancellationToken);
-        int totalAcademyArticlesRead = await achievementMetricReader
-            .GetCompletedAcademyArticleCountAsync(userId, cancellationToken);
-
         DateTime weekStart = today.AddDays(-6);
         userProfileResult = await userProfileReadService.GetGamificationProfileAsync(userId, cancellationToken,
             DateOnly.FromDateTime(weekStart), DateOnly.FromDateTime(today));
@@ -78,11 +73,7 @@ public sealed class GetGamificationQueryHandler(
         WeeklyCalorieGoalProgress weeklyGoalProgress = GamificationCalculator.CalculateWeeklyAdherence(
             ToDailyCalories(weeklyCaloriesResult.Value, timeZone), userProfile.GetCalorieTargetForDate, today);
 
-        IReadOnlyList<BadgeModel> badges = await achievementAwardService
-            .EvaluateAndGrantAsync(
-                userId,
-                new AchievementMetricSnapshot(longestStreak, totalMeals, totalAcademyArticlesRead),
-                cancellationToken);
+        IReadOnlyList<BadgeModel> badges = await badgeReader.GetBadgesAsync(userId, cancellationToken);
         int healthScore = GamificationCalculator.CalculateHealthScore(currentStreak, weeklyGoalProgress.Adherence, totalMeals);
 
         return Result.Success(new GamificationModel(

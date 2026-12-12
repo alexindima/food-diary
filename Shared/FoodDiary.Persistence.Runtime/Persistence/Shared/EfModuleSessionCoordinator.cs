@@ -24,7 +24,10 @@ internal sealed class EfModuleSessionCoordinator(SharedPersistenceDbContext cont
             return await SharedTransactionBoundary.ExecuteAttemptAsync(context, postCommitActionQueue: null, async () => {
                 T result = await operation(cancellationToken);
                 if (result is not Result { IsFailure: true }) {
-                    await unitOfWork.SaveChangesAsync(cancellationToken);
+                    // A completed callback may have consumed a one-use provider code. Keep the
+                    // session lease through the bounded local commit even if the caller left.
+                    using var commit = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                    await unitOfWork.SaveChangesAsync(commit.Token);
                 }
                 return result;
             }, cancellationToken);

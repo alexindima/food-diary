@@ -202,7 +202,7 @@ Current tagged dimensions:
 Current diagnostic value:
 
 - quota exhaustion becomes visible without inferring it from HTTP 429 responses alone
-- fallback activation becomes measurable when the primary vision model degrades
+- fallback counts identify explicit vision model rejections that triggered a switch to a different model
 - provider-side failure modes become separable from parsing failures
 
 ## Added External Provider Signals

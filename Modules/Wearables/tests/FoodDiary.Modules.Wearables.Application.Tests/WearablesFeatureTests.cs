@@ -24,6 +24,54 @@ public sealed partial class WearablesFeatureTests {
     private const string RequestHash = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
 
     [Fact]
+    public async Task ConnectWearable_WhenCallerLeavesAfterExchange_ReplaysWithoutExchangingAgain() {
+        using var caller = new CancellationTokenSource();
+        var userId = UserId.New();
+        var repo = new InMemoryWearableConnectionRepository();
+        var stateService = new StubWearableOAuthStateService();
+        string state = stateService.CreateState(userId, WearableProvider.Fitbit, "state");
+        var client = new StubWearableClient(WearableProvider.Fitbit,
+            new WearableTokenResult("new-access", "new-refresh", "ext", DateTime.UtcNow.AddHours(1))) {
+            BeforeExchange = _ => caller.CancelAsync(),
+        };
+        var handler = new ConnectWearableCommandHandler([client], repo, new SerializedWearableTransactionRunner(),
+            stateService, CreateCurrentUserAccessService(), CreateTokenProtector());
+        var command = new ConnectWearableCommand(userId.Value, "Fitbit", "code", state, RequestId, RequestHash);
+
+        ResultAssert.Success(await handler.Handle(command, caller.Token));
+        ResultAssert.Success(await handler.Handle(command, CancellationToken.None));
+
+        Assert.Equal(1, client.ExchangeCodeCallCount);
+        Assert.Equal(RequestId, Assert.Single(repo.Connections).LastConnectRequestId);
+    }
+
+    [Fact]
+    public async Task SyncWearableData_WhenCallerLeavesAfterRotation_CheckpointsBeforeCancellingImport() {
+        using var caller = new CancellationTokenSource();
+        var userId = UserId.New();
+        var repo = new InMemoryWearableConnectionRepository();
+        repo.Seed(WearableConnection.Create(userId, WearableProvider.Fitbit, "ext", StoredToken("old-access"),
+            StoredToken("old-refresh"), DateTime.UtcNow.AddMinutes(-1)));
+        var client = new StubWearableClient(WearableProvider.Fitbit, tokenResult: null) {
+            BeforeRefresh = _ => caller.CancelAsync(),
+        };
+        IUnitOfWork unitOfWork = CreateUnitOfWork();
+        var handler = new SyncWearableDataCommandHandler([client], repo, new InMemoryWearableSyncRepository(),
+            new SerializedWearableTransactionRunner(), CreateCurrentUserAccessService(), CreateTokenProtector(),
+            unitOfWork, PrivacyTestReader.Accepted());
+        var command = new SyncWearableDataCommand(userId.Value, "Fitbit", DateTime.UtcNow.Date);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => handler.Handle(command, caller.Token));
+
+        await unitOfWork.Received(1).SaveChangesAsync(Arg.Is<CancellationToken>(token =>
+            token.CanBeCanceled && !token.IsCancellationRequested && token != caller.Token));
+        Assert.Equal("fdp1:new-refresh", Assert.Single(repo.Connections).RefreshToken?.Value);
+        Assert.Equal(0, client.DataCallCount);
+        ResultAssert.Success(await handler.Handle(command, CancellationToken.None));
+        Assert.Equal(1, client.RefreshCallCount);
+    }
+
+    [Fact]
     public async Task ConnectWearable_WithValidCode_CreatesConnection() {
         var userId = UserId.New();
         var client = new StubWearableClient(WearableProvider.Fitbit, new WearableTokenResult(
@@ -916,11 +964,13 @@ public sealed partial class WearablesFeatureTests {
                     connection.CreatedOnUtc))]);
 
         public Task<WearableConnection> AddAsync(WearableConnection connection, CancellationToken ct = default) {
+            ct.ThrowIfCancellationRequested();
             _connections.Add(connection);
             return Task.FromResult(connection);
         }
 
         public Task UpdateAsync(WearableConnection connection, CancellationToken ct = default) {
+            ct.ThrowIfCancellationRequested();
             UpdateCalled = true;
             UpdateCallCount++;
             return Task.CompletedTask;

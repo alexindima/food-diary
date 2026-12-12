@@ -36,10 +36,14 @@ internal sealed class DietologistInvitationConfiguration : IEntityTypeConfigurat
             .HasConversion<string>()
             .HasMaxLength(32);
 
+        builder.ToTable("DietologistInvitations", table => table.HasCheckConstraint(
+            "CK_DietologistInvitations_AcceptedIdentity",
+            "\"Status\" <> 'Accepted' OR (\"DietologistUserId\" IS NOT NULL AND \"AcceptedAtUtc\" IS NOT NULL)"));
+
         builder.HasIndex(e => e.ClientUserId);
-        builder.HasIndex(e => e.ClientUserId, "IX_DietologistInvitations_OneAcceptedPerClient")
+        builder.HasIndex(e => e.ClientUserId, "IX_DietologistInvitations_OneOpenPerClient")
             .IsUnique()
-            .HasFilter("\"Status\" = 'Accepted'");
+            .HasFilter("\"Status\" IN ('Accepted', 'Pending')");
         builder.HasIndex(e => e.DietologistUserId);
         builder.HasIndex(e => new { e.ClientUserId, e.Status });
         builder.HasIndex(e => new { e.DietologistEmail, e.Status });

@@ -15,7 +15,6 @@ using FoodDiary.Results;
 using FoodDiary.Modules.Gamification.Application.Models;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
-using FoodDiary.Modules.Gamification.Application.Abstractions.Achievements.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 
 namespace FoodDiary.Modules.Gamification.Application.Tests;
@@ -203,25 +202,14 @@ public partial class GamificationFeatureTests {
             RequestTestSender.Create(new ReadMealCountQueryHandler(mealRepository), new ReadDistinctMealDatesQueryHandler(mealRepository), new ReadTotalMealCountQueryHandler(mealRepository)),
             statisticsReadService,
             userProfileService,
-            CreateAchievementMetricReader(),
-            CreateAchievementAwardService(),
+            CreateBadgeReader(),
             new StubDateTimeProvider(), access ?? Substitute.For<ICurrentUserAccessService>());
 
-    private static IAchievementAwardService CreateAchievementAwardService() {
-        IAchievementAwardService service = Substitute.For<IAchievementAwardService>();
-        service
-            .EvaluateAndGrantAsync(
-                Arg.Any<UserId>(),
-                Arg.Any<AchievementMetricSnapshot>(),
-                Arg.Any<CancellationToken>())
+    private static IAchievementBadgeReader CreateBadgeReader() {
+        IAchievementBadgeReader service = Substitute.For<IAchievementBadgeReader>();
+        service.GetBadgesAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyList<BadgeModel>>([]));
         return service;
-    }
-
-    private static IAchievementMetricReader CreateAchievementMetricReader() {
-        IAchievementMetricReader reader = Substitute.For<IAchievementMetricReader>();
-        reader.GetCompletedAcademyArticleCountAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>()).Returns(0);
-        return reader;
     }
 
     private static IMealNutritionStatisticsReadService CreateStatisticsReadService(
