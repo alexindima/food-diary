@@ -13,8 +13,10 @@ import type { WearableAuthUrl, WearableConnection, WearableDailySummary } from '
 
 @Service()
 export class WearableService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.wearables;
-    private readonly sdk = createSdkConnection(WearablesSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(WearablesSdk, this.baseUrl, this.http);
 
     public getConnections(): Observable<WearableConnection[]> {
         return this.sdk.client.getWearablesConnections({ version: this.sdk.version }).pipe(

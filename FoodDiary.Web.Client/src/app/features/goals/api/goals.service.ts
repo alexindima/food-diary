@@ -11,9 +11,11 @@ import type { GoalsResponse, UpdateGoalsRequest } from '../../../shared/models/g
 
 @Service()
 export class GoalsService {
-    protected readonly baseUrl = environment.apiUrls.goals;
     private readonly userService = inject(UserService);
-    private readonly sdk = createSdkConnection(GoalsSdk, this.baseUrl, inject(HttpClient));
+    private readonly http = inject(HttpClient);
+
+    protected readonly baseUrl = environment.apiUrls.goals;
+    private readonly sdk = createSdkConnection(GoalsSdk, this.baseUrl, this.http);
 
     public getGoals(): Observable<GoalsResponse | null> {
         return this.sdk.client.getGoals({ version: this.sdk.version }).pipe(

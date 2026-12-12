@@ -65,10 +65,11 @@ export type RecipeStepIngredientState = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeStepCardComponent {
+    private readonly translateService = inject(TranslateService);
+
     protected readonly descriptionMaxLength = RECIPE_STEP_DESCRIPTION_MAX_LENGTH;
     protected readonly titleMaxLength = RECIPE_STEP_TITLE_MAX_LENGTH;
     protected readonly ingredientAmountMaximum = RECIPE_MAX_INGREDIENT_AMOUNT;
-    private readonly translateService = inject(TranslateService);
     private readonly currentLanguage = signal(this.getCurrentLanguage());
 
     public readonly step = input.required<RecipeStepCardState>();

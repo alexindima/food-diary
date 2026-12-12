@@ -14,8 +14,10 @@ import type { ExploreFilters, ExploreRecipe } from '../models/explore.data';
 
 @Service()
 export class ExploreService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = `${environment.apiUrls.recipes}/explore`;
-    private readonly sdk = createSdkConnection(RecipesSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(RecipesSdk, this.baseUrl, this.http);
 
     public query(page: number, limit: number, filters?: ExploreFilters): Observable<PageOf<ExploreRecipe>> {
         return this.sdk.client

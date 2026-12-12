@@ -105,6 +105,11 @@ let nextHintId = 0;
 })
 export class FdUiHintDirective {
     private readonly defaultShowDelayMs = inject(FD_UI_HINT_SHOW_DELAY_MS);
+    private readonly overlay = inject(Overlay);
+    private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly document = inject(DOCUMENT);
+    private readonly button = inject(FdUiButtonComponent, { self: true, optional: true });
 
     public readonly fdUiHint = input<HintContent>(null);
     public readonly fdUiHintToggleOnClick = input(false, { transform: booleanAttribute });
@@ -115,13 +120,7 @@ export class FdUiHintDirective {
     public readonly fdUiHintHideDelay = input(0);
     public readonly fdUiHintPosition = input<HintPosition>('bottom');
     public readonly fdUiHintDisabled = input(false, { transform: booleanAttribute });
-
-    private readonly overlay = inject(Overlay);
-    private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly document = inject(DOCUMENT);
     private readonly tooltipId = `fd-ui-hint-${nextHintId++}`;
-    private readonly button = inject(FdUiButtonComponent, { self: true, optional: true });
     private overlayRef: OverlayRef | null = null;
     private hintRef: ComponentRef<FdUiHintOverlayComponent> | null = null;
     private positionStrategy: FlexibleConnectedPositionStrategy | null = null;

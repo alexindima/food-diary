@@ -38,6 +38,8 @@ let uniqueId = 0;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiTimeInputComponent implements FormValueControl<string | null> {
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
     // eslint-disable-next-line local/prefer-protected-template-members -- Public Signal Forms focus contract.
     public readonly focus = injectFdUiControlFocus();
     public readonly id = input(`fd-ui-time-input-${uniqueId++}`);
@@ -63,8 +65,6 @@ export class FdUiTimeInputComponent implements FormValueControl<string | null> {
     protected readonly minutes = Array.from({ length: (MAX_MINUTES_VALUE + 1) / MINUTES_STEP }, (_, index) => index * MINUTES_STEP);
     protected readonly hourOptionElements = viewChildren<ElementRef<HTMLButtonElement>>('hourOption');
     protected readonly minuteOptionElements = viewChildren<ElementRef<HTMLButtonElement>>('minuteOption');
-
-    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
     public constructor() {
         effect(() => {

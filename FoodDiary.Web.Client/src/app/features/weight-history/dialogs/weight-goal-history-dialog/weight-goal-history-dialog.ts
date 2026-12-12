@@ -33,10 +33,11 @@ const PERCENT_MAX = 100;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeightGoalHistoryDialogComponent {
-    protected readonly locale = injectCurrentLanguage();
     protected readonly measurements = inject(MeasurementSystemService);
     private readonly facade = inject(WeightHistoryFacade);
     private readonly dialogRef = inject(FdUiDialogRef<WeightGoalHistoryDialogComponent, void>);
+
+    protected readonly locale = injectCurrentLanguage();
 
     protected readonly pager = new GoalHistoryPager<WeightGoalHistoryItem>(
         cursor => this.facade.getGoalHistoryPage(cursor),

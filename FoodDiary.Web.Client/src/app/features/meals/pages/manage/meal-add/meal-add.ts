@@ -18,8 +18,9 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealAddComponent implements UnsavedEditor {
-    private readonly editor = viewChild(MealManageFormComponent);
     private readonly navigationMealType = getStringProperty(inject(Router).currentNavigation()?.extras.state, 'mealType');
+
+    private readonly editor = viewChild(MealManageFormComponent);
 
     public readonly manual = input(false, {
         transform: (value: string | string[] | undefined) => firstQueryValue(value) === '1',

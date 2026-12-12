@@ -24,8 +24,10 @@ const SELECTION_PAGE_SIZE = 50;
 
 @Service()
 export class ShoppingListService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.shoppingLists;
-    private readonly sdk = createSdkConnection(ShoppingListsSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(ShoppingListsSdk, this.baseUrl, this.http);
 
     public getOverview(): Observable<ShoppingListOverview> {
         return this.sdk.client.getShoppingListsOverview({ version: this.sdk.version }).pipe(map(shoppingOverviewFromSdk));

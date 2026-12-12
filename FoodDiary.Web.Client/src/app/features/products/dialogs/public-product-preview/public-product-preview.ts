@@ -33,6 +33,8 @@ const MAX_PRODUCT_PHOTOS = 5;
 export class PublicProductPreviewComponent {
     private readonly id = inject<ProductId>(FD_UI_DIALOG_DATA);
     private readonly service = inject(PublicProductDetailsFacade);
+    protected readonly ref = inject(FdUiDialogRef);
+
     protected readonly productResource = rxResource({
         stream: () =>
             this.service
@@ -45,7 +47,6 @@ export class PublicProductPreviewComponent {
                     ),
                 ),
     });
-    protected readonly ref = inject(FdUiDialogRef);
     protected readonly language = injectCurrentLanguage();
     protected readonly product = computed(() => (this.productResource.hasValue() ? this.productResource.value() : null));
     protected readonly images = computed(() => {

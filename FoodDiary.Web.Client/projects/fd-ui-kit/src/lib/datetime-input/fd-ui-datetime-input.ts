@@ -32,6 +32,8 @@ let uniqueId = 0;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiDatetimeInputComponent implements FormValueControl<string | Date | null> {
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
     // eslint-disable-next-line local/prefer-protected-template-members -- Public Signal Forms focus contract.
     public readonly focus = injectFdUiControlFocus();
     public readonly id = input(`fd-ui-datetime-input-${uniqueId++}`);
@@ -83,8 +85,6 @@ export class FdUiDatetimeInputComponent implements FormValueControl<string | Dat
         () =>
             `fd-ui-datetime-input ${this.sizeClass()}${this.hasError() ? ' fd-ui-datetime-input--has-error' : ''}${this.shouldFloatLabel() ? ' fd-ui-datetime-input--floating' : ''}`,
     );
-
-    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
     public reset(): void {
         const parsed = this.parsedValue();

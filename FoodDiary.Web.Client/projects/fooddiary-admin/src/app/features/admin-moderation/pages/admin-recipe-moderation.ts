@@ -58,6 +58,10 @@ const REVISION_CONFLICT_STATUS = 409;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminRecipeModerationComponent {
+    private readonly moderation = inject(AdminRecipeModerationFacade);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly injector = inject(Injector);
+
     protected readonly queueTable = createAdminDataTable(
         'recipe-moderation',
         'ADMIN_MODERATION.RECIPE',
@@ -72,10 +76,6 @@ export class AdminRecipeModerationComponent {
             this.goToPage(1);
         },
     );
-
-    private readonly moderation = inject(AdminRecipeModerationFacade);
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly injector = inject(Injector);
     private readonly detailPanel = viewChild<ElementRef<HTMLElement>>('detailPanel');
     private readonly queueRequest = signal<{ page: number; status: RecipeModerationStatus | undefined; sort: string | undefined }>({
         page: 1,

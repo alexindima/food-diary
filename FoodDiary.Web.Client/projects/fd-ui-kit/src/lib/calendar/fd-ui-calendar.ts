@@ -77,11 +77,12 @@ type FdUiCalendarCell = {
 export class FdUiCalendarComponent {
     private readonly defaultLocale = inject(LOCALE_ID);
     private readonly translateService = inject(TranslateService);
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly injector = inject(Injector);
+
     private readonly language = toSignal(this.translateService.onLangChange.pipe(map(event => event.lang)), {
         initialValue: this.translateService.getCurrentLang() ?? this.defaultLocale,
     });
-    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-    private readonly injector = inject(Injector);
     private readonly today = this.stripTime(new Date());
     private pendingFocusDate: Date | null = null;
 

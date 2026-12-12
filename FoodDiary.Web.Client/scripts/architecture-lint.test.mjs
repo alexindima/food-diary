@@ -18,6 +18,8 @@ const rules = {
     'no-root-stateful-feature-facade': noRootStatefulFeatureFacade,
 };
 const ruleSettings = Object.fromEntries(Object.keys(rules).map(id => [`local/${id}`, 'error']));
+const injectAtTop = '@angular-eslint/inject-at-top';
+const eslint = new ESLint();
 
 function lint(filename, code) {
     const config = {
@@ -36,23 +38,40 @@ function lint(filename, code) {
 }
 
 test('runtime scopes enforce the architecture rules while specs and stories can define test hosts', async () => {
-    const eslint = new ESLint();
+    const runtimeRules = [...Object.keys(ruleSettings), injectAtTop];
     for (const file of [
         'src/app/features/recipes/lib/public-catalog-favorites.facade.ts',
         'projects/fooddiary-admin/src/app/shared/table/admin-data-table-row.ts',
         'projects/fd-ui-kit/src/lib/button/fd-ui-button.ts',
     ]) {
         const config = await eslint.calculateConfigForFile(file);
-        for (const rule of Object.keys(ruleSettings)) {
+        for (const rule of runtimeRules) {
             assert.equal(config.rules[rule]?.[0], 2, `${rule} in ${file}`);
         }
     }
     for (const file of ['src/app/features/meals/lib/meals.spec.ts', 'projects/fd-ui-kit/src/lib/button/fd-ui-button.stories.ts']) {
         const config = await eslint.calculateConfigForFile(file);
-        for (const rule of Object.keys(ruleSettings)) {
+        for (const rule of runtimeRules) {
             assert.ok(!config?.rules[rule]?.[0], `${rule} in ${file}`);
         }
     }
+});
+
+test('inject() precedes component inputs and service fields even inside SDK initializers', async () => {
+    const filename = 'src/app/features/explore/api/report.service.ts';
+    const { plugins, rules, languageOptions } = await eslint.calculateConfigForFile(filename);
+    const config = [
+        { files: ['**/*.ts'], plugins, languageOptions: { parser: languageOptions.parser }, rules: { [injectAtTop]: rules[injectAtTop] } },
+    ];
+    const diagnostics = code => new Linter().verify(code, config, { filename }).map(message => message.ruleId);
+    assert.deepEqual(diagnostics('@Component({}) class Page { id = input(); router = inject(Router); }'), [injectAtTop]);
+    assert.deepEqual(diagnostics('@Component({}) class Page { router = inject(Router); id = input(); }'), []);
+
+    const baseUrl = 'baseUrl = environment.apiUrls.reports;';
+    const late = `@Service() class ReportService { ${baseUrl} sdk = connect(this.baseUrl, inject(HttpClient)); }`;
+    const ordered = `@Service() class ReportService { http = inject(HttpClient); ${baseUrl} sdk = connect(this.baseUrl, this.http); }`;
+    assert.deepEqual(diagnostics(late), [injectAtTop]);
+    assert.deepEqual(diagnostics(ordered), []);
 });
 
 test('class and filename agree for facades, including the reverse check on a renamed class', () => {

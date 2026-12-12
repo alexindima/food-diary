@@ -51,12 +51,13 @@ type NotificationState = {
 
 @Service()
 export class NotificationService {
-    private readonly readStateChanged = new Subject<void>();
-    public readonly readStateChanged$ = this.readStateChanged.asObservable();
     private readonly http = inject(HttpClient);
     private readonly authService = inject(AuthService);
     private readonly sessionEvents = inject(SessionEventsService);
     private readonly destroyRef = inject(DestroyRef);
+
+    private readonly readStateChanged = new Subject<void>();
+    public readonly readStateChanged$ = this.readStateChanged.asObservable();
 
     private readonly baseUrl = environment.apiUrls.auth.replace('/auth', '/notifications');
     private readonly sdk = createSdkConnection(NotificationsSdk, this.baseUrl, this.http);

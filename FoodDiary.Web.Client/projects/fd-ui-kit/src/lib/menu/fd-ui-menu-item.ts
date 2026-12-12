@@ -21,9 +21,10 @@ import { FD_UI_MENU, FD_UI_MENU_ITEM } from './fd-ui-menu.tokens';
     },
 })
 export class FdUiMenuItemComponent {
-    private readonly controlRef = viewChild.required<ElementRef<HTMLButtonElement>>('control');
     private readonly parentMenu = inject(FD_UI_MENU, { optional: true });
     private readonly document = inject(DOCUMENT);
+
+    private readonly controlRef = viewChild.required<ElementRef<HTMLButtonElement>>('control');
 
     public readonly type = input<'button' | 'submit' | 'reset'>('button');
     public readonly routerLink = input<string | unknown[] | null>();

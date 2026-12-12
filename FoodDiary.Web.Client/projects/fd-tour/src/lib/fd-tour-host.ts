@@ -70,6 +70,8 @@ export class FdTourHostComponent {
     private readonly platformId = inject(PLATFORM_ID);
     private readonly destroyRef = inject(DestroyRef);
     private readonly injector = inject(Injector);
+    protected readonly tour = inject(FdTourService);
+
     private readonly popover = viewChild<ElementRef<HTMLElement>>('popover');
     private readonly overlay = viewChild<ElementRef<HTMLElement>>('overlay');
     private presentedStepKey: string | null = null;
@@ -80,7 +82,6 @@ export class FdTourHostComponent {
     public readonly pageKey = input<string>();
     protected readonly useTopLayer =
         isPlatformBrowser(this.platformId) && typeof this.document.createElement('div').showPopover === 'function';
-    protected readonly tour = inject(FdTourService);
     protected readonly targetRect = signal<TourRect | null>(null);
     protected readonly popoverSize = signal<PopoverSize>({
         width: POPOVER_WIDTH_PX,

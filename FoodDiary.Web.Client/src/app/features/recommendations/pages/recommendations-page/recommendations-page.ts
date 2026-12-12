@@ -57,15 +57,16 @@ type RecommendationViewModel = DietologistRecommendation & {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecommendationsPageComponent {
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly recommendationsFacade = inject(RecommendationsFacade);
+    private readonly tourService = inject(FdTourService);
+    private readonly localizedTour = inject(LocalizedTourDefinitionService);
+
     public readonly recommendationId = input<string | null, string | string[] | undefined>(null, {
         transform: value => (Array.isArray(value) ? value[0] : value) ?? null,
     });
 
     protected readonly locale = injectCurrentLanguage();
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly recommendationsFacade = inject(RecommendationsFacade);
-    private readonly tourService = inject(FdTourService);
-    private readonly localizedTour = inject(LocalizedTourDefinitionService);
 
     private readonly recommendationsResource = rxResource({ stream: () => this.recommendationsFacade.getMyRecommendations() });
     private readonly tasksResource = rxResource({ stream: () => this.recommendationsFacade.getMyTasks() });

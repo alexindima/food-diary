@@ -18,8 +18,10 @@ const LOOKUP_PAGE_SIZE = 100;
 
 @Service()
 export class FavoriteMealService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.favoriteMeals;
-    private readonly sdk = createSdkConnection(FavoriteMealsSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(FavoriteMealsSdk, this.baseUrl, this.http);
 
     public getPage(page: number, limit = FAVORITE_PAGE_SIZE, search = ''): Observable<PageOf<FavoriteMeal>> {
         return this.sdk.client.getFavoriteMealsPage({ version: this.sdk.version, page, limit, search: search.trim() }).pipe(

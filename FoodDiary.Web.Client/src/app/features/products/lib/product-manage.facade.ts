@@ -19,16 +19,17 @@ import type { ProductDeleteResult } from './product-manage.types';
 
 @Injectable()
 export class ProductManageFacade {
-    private readonly committed = new Subject<void>();
-    public readonly committed$ = this.committed.asObservable();
     private readonly destroyRef = inject(DestroyRef);
-    private savedProductForRetry: { original: Product | null; saved: Product } | null = null;
     private readonly productService = inject(ProductService);
     private readonly navigationService = inject(NavigationService);
     private readonly fdDialogService = inject(FdUiDialogService);
     private readonly authService = inject(AuthService);
     private readonly translateService = inject(TranslateService);
     private readonly toastService = inject(FdUiToastService);
+
+    private readonly committed = new Subject<void>();
+    public readonly committed$ = this.committed.asObservable();
+    private savedProductForRetry: { original: Product | null; saved: Product } | null = null;
 
     public constructor() {
         this.destroyRef.onDestroy(() => {

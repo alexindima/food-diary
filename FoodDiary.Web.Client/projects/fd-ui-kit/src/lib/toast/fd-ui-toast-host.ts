@@ -21,8 +21,9 @@ type FdUiToastViewport = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiToastHostComponent {
-    public readonly closeLabel = input('Close notification');
     private readonly toastService = inject(FdUiToastService);
+
+    public readonly closeLabel = input('Close notification');
 
     protected readonly viewports = computed<FdUiToastViewport[]>(() => {
         const grouped = new Map<string, FdUiToastViewport>();

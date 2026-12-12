@@ -16,8 +16,10 @@ import { entityId } from '../../../shared/models/semantics/entity-id';
 
 @Service()
 export class HydrationService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.hydration;
-    private readonly sdk = createSdkConnection(HydrationSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(HydrationSdk, this.baseUrl, this.http);
 
     public getDaily(dateUtc: Date): Observable<HydrationDaily> {
         const date = this.toCalendarDate(dateUtc);

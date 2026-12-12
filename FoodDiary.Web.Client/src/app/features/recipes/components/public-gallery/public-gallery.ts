@@ -10,6 +10,8 @@ import { FdUiDialogService, FdUiIconComponent, FdUiImagePreviewDialogComponent }
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicRecipeGalleryComponent {
+    private readonly dialogs = inject(FdUiDialogService);
+
     public readonly images = input.required<string[]>();
     public readonly name = input.required<string>();
     public readonly aspect = input<'square' | 'wide'>('square');
@@ -18,7 +20,6 @@ export class PublicRecipeGalleryComponent {
         const selected = this.selected();
         return selected !== null && this.images().includes(selected) ? selected : this.images()[0];
     });
-    private readonly dialogs = inject(FdUiDialogService);
 
     protected preview(): void {
         this.dialogs.open(FdUiImagePreviewDialogComponent, {

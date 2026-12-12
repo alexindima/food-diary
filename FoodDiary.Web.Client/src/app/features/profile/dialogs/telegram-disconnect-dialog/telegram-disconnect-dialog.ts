@@ -44,10 +44,10 @@ export class TelegramDisconnectDialogComponent {
     private readonly dialogRef = inject(FdUiDialogRef<TelegramDisconnectDialogComponent, User>);
     private readonly destroyRef = inject(DestroyRef);
     private readonly google = inject(GoogleIdentityService);
+    protected readonly data = inject<TelegramDisconnectDialogData>(FD_UI_DIALOG_DATA);
+
     private readonly locale = injectCurrentLanguage();
     private readonly googleButton = viewChild<ElementRef<HTMLElement>>('googleButton');
-
-    protected readonly data = inject<TelegramDisconnectDialogData>(FD_UI_DIALOG_DATA);
     protected readonly isSubmitting = signal(false);
     protected readonly errorKey = signal<string | null>(null);
     protected readonly googleUnavailable = signal(false);

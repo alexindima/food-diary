@@ -14,7 +14,8 @@ import { PwaInstallActionsComponent } from '../pwa-install-actions/pwa-install-a
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PwaInstallBannerComponent {
-    public readonly visible = input.required<boolean>();
     protected readonly promotion = inject(PwaInstallPromotionService);
     protected readonly updates = inject(AppUpdateService);
+
+    public readonly visible = input.required<boolean>();
 }

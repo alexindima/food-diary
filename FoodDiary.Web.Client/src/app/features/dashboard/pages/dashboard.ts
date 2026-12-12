@@ -118,10 +118,6 @@ import { DashboardTrendBlockComponent } from './dashboard-sections/dashboard-tre
     },
 })
 export class DashboardComponent {
-    public readonly date = input<string | null, string | string[] | undefined>(null, {
-        transform: value => (Array.isArray(value) ? value[0] : value) ?? null,
-    });
-
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly navigationService = inject(NavigationService);
@@ -136,6 +132,13 @@ export class DashboardComponent {
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly userFacade = inject(UserFacade);
+    protected readonly facade = inject(DashboardFacade);
+    protected readonly layout = inject(DashboardLayoutService);
+    protected readonly setup = inject(DashboardSetupFacade);
+
+    public readonly date = input<string | null, string | string[] | undefined>(null, {
+        transform: value => (Array.isArray(value) ? value[0] : value) ?? null,
+    });
     protected readonly profileSetupComplete = computed(() => {
         const user = this.userFacade.user();
         const birthDate = user?.birthDate;
@@ -155,9 +158,6 @@ export class DashboardComponent {
             (!this.profileSetupComplete() || !this.weightSetupComplete())
         );
     });
-    protected readonly facade = inject(DashboardFacade);
-    protected readonly layout = inject(DashboardLayoutService);
-    protected readonly setup = inject(DashboardSetupFacade);
     private readonly languageChange = toSignal(this.translateService.onLangChange);
     private readonly fastingPriorityOnOpen = signal<boolean | null>(null);
     private toolbarDialogOpening = false;

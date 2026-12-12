@@ -36,10 +36,11 @@ import type { NutritionMode, NutritionScaleMode, RecipeFormValues } from '../rec
 })
 export class RecipeNutritionEditorComponent {
     private readonly translateService = inject(TranslateService);
+    private readonly validationErrors = inject<FdValidationErrors>(FD_VALIDATION_ERRORS, { optional: true });
+
     private readonly language = toSignal(this.translateService.onLangChange, {
         initialValue: null,
     });
-    private readonly validationErrors = inject<FdValidationErrors>(FD_VALIDATION_ERRORS, { optional: true });
 
     public readonly form = input.required<FieldTree<RecipeFormValues>>();
     public readonly nutritionMode = input.required<NutritionMode>();

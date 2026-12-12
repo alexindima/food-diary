@@ -39,9 +39,10 @@ export type WeightTrendPoint = {
 })
 export class WeightTrendCardComponent {
     private readonly translateService = inject(TranslateService);
-    protected readonly locale = injectCurrentLanguage();
     private readonly measurements = inject(MeasurementSystemService);
     private readonly router = inject(Router);
+
+    protected readonly locale = injectCurrentLanguage();
     public readonly title = input<string>('WEIGHT_CARD.TITLE');
     public readonly currentWeight = input.required<number | null>();
     public readonly currentDate = input<string | null>(null);

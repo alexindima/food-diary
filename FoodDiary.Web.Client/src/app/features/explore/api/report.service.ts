@@ -11,8 +11,10 @@ import { contentReportFromSdk, createReportToSdk } from './community-sdk.mapper'
 
 @Service()
 export class ReportService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.reports;
-    private readonly sdk = createSdkConnection(ReportsSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(ReportsSdk, this.baseUrl, this.http);
 
     public create(dto: CreateReportDto): Observable<ContentReport> {
         return this.sdk.client.postReports({ version: this.sdk.version, createContentReportHttpRequest: createReportToSdk(dto) }).pipe(

@@ -39,16 +39,16 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MainComponent {
-    public readonly auth = input(undefined, { transform: firstQueryValue });
-    public readonly returnUrl = input(undefined, { transform: firstQueryValue });
-    public readonly adminReturnUrl = input(undefined, { transform: firstQueryValue });
-
     private readonly authService = inject(AuthService);
     private readonly authDialogService = inject(PublicAuthDialogService);
     private readonly navigationService = inject(NavigationService);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly destroyRef = inject(DestroyRef);
+
+    public readonly auth = input(undefined, { transform: firstQueryValue });
+    public readonly returnUrl = input(undefined, { transform: firstQueryValue });
+    public readonly adminReturnUrl = input(undefined, { transform: firstQueryValue });
     protected readonly faqItems = LANDING_FAQ_ITEMS;
     protected readonly seoGuides = LANDING_SEO_GUIDES;
     private authDialogOpen = false;

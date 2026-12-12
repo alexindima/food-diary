@@ -16,9 +16,9 @@ import { SeoLandingFooterSectionsComponent } from '../seo-landing-sections/seo-l
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SeoLandingPageComponent {
-    public readonly seoPage = input.required({ transform: resolveSeoLandingPageData });
-
     private readonly router = inject(Router);
+
+    public readonly seoPage = input.required({ transform: resolveSeoLandingPageData });
     protected readonly viewModel = computed(() => buildSeoLandingViewModel(this.seoPage()));
     protected readonly home = localizedPublicPath('/', publicSiteLocale(this.router.url));
 }

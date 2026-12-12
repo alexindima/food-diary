@@ -8,14 +8,14 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3027,
-    "symbols": 905,
+    "typescriptFiles": 3035,
+    "symbols": 906,
     "routes": 117,
     "features": 46,
     "specs": 995,
     "localeFiles": 5,
     "roles": {
-      "Component": 522,
+      "Component": 523,
       "Directive": 22,
       "Facade": 93,
       "Other": 42,
@@ -8089,6 +8089,13 @@
       "selector": "fd-sidebar",
       "path": "FoodDiary.Web.Client/src/app/shell/sidebar/sidebar.ts",
       "line": 44
+    },
+    {
+      "name": "RecipeEditorStubComponent",
+      "role": "Component",
+      "selector": "fd-recipe-manage",
+      "path": "FoodDiary.Web.Client/src/testing/recipe-manage-stub.ts",
+      "line": 12
     }
   ],
   "routes": [

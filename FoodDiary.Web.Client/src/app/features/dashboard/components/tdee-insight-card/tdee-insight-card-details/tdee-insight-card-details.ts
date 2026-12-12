@@ -14,9 +14,9 @@ import type { TdeeInsight } from '../../../../../shared/models/tdee-insight.data
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TdeeInsightCardDetailsComponent {
-    protected readonly locale = injectCurrentLanguage();
-
     protected readonly measurements = inject(MeasurementSystemService);
+
+    protected readonly locale = injectCurrentLanguage();
     public readonly insight = input.required<TdeeInsight>();
     public readonly weightTrendKgPerWeek = input.required<number | null>();
 }

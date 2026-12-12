@@ -11,6 +11,10 @@ import { DestroyRef, Directive, effect, ElementRef, inject, input, Renderer2 } f
     },
 })
 export class FdCardHoverDirective {
+    private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly renderer = inject(Renderer2);
+    private readonly destroyRef = inject(DestroyRef);
+
     public readonly fdCardHoverShadow = input<string | null>(null);
     public readonly fdCardHoverTransform = input<string | null>(null);
     public readonly fdCardHoverDisabled = input(false);
@@ -19,10 +23,6 @@ export class FdCardHoverDirective {
     private readonly originalBoxShadow: string | null = null;
     private readonly originalCursor: string | null = null;
     private readonly originalTransition: string | null = null;
-
-    private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
-    private readonly renderer = inject(Renderer2);
-    private readonly destroyRef = inject(DestroyRef);
 
     public constructor() {
         const element: HTMLElement = this.elementRef.nativeElement;

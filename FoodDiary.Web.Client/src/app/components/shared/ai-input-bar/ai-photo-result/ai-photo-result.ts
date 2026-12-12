@@ -76,8 +76,9 @@ type AiPhotoResultDialogState = {
 })
 export class AiPhotoResultComponent {
     private readonly translateService = inject(TranslateService);
-    protected readonly activeLang = injectCurrentLanguage();
     private readonly dialogState = inject<AiPhotoResultDialogState | null>(FD_UI_DIALOG_DATA, { optional: true });
+
+    protected readonly activeLang = injectCurrentLanguage();
     private readonly unitOptions = ['g', 'ml', 'pcs'] as const;
 
     public readonly titleKey = input<string>('MEAL_MANAGE.PHOTO_AI_DIALOG.RESULTS_TITLE');

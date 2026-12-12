@@ -22,9 +22,10 @@ export type LandingFaqGuide = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LandingFaqComponent {
+    private readonly router = inject(Router);
+
     public readonly questions = input.required<readonly LandingFaqItem[]>();
     public readonly guides = input.required<readonly LandingFaqGuide[]>();
-    private readonly router = inject(Router);
     protected localizedPath(path: string): string {
         return localizedPublicPath(path, publicSiteLocale(this.router.url));
     }

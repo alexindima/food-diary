@@ -49,6 +49,14 @@ const EXPORT_DATE_LENGTH = 10;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminLessonsComponent {
+    private readonly lessonsFacade = inject(AdminLessonsFacade);
+    private readonly dialogService = inject(FdUiDialogService);
+    private readonly translate = inject(TranslateService);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly document = inject(DOCUMENT);
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+
     protected readonly lessonsTable = createAdminLocalTable<AdminLesson>(
         'lessons',
         'ADMIN_NAV.LESSONS',
@@ -79,12 +87,6 @@ export class AdminLessonsComponent {
     public readonly locale = input(undefined, { transform: firstAdminQueryValue });
     public readonly category = input(undefined, { transform: firstAdminQueryValue });
     public readonly state = input(undefined, { transform: firstAdminQueryValue });
-
-    private readonly lessonsFacade = inject(AdminLessonsFacade);
-    private readonly dialogService = inject(FdUiDialogService);
-    private readonly translate = inject(TranslateService);
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly document = inject(DOCUMENT);
     private readonly reloadVersion = signal(0);
     private readonly lessonsResource = rxResource({
         params: this.reloadVersion,
@@ -106,9 +108,6 @@ export class AdminLessonsComponent {
     protected readonly isImporting = signal(false);
     protected readonly importMessage = signal<string | null>(null);
     protected readonly deleteError = signal<string | null>(null);
-
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
     protected readonly appliedFilters = computed(() =>
         convertToParamMap({
             page: this.page() ?? null,

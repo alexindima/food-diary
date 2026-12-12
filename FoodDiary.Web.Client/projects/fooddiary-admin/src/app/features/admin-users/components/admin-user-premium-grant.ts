@@ -32,11 +32,11 @@ const REASON_MAX_LENGTH = 500;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminUserPremiumGrantComponent {
-    public readonly userId = input.required<AdminId<'user'>>();
-    public readonly grantChanged = output();
-
     private readonly users = inject(AdminUsersFacade);
     private readonly destroyRef = inject(DestroyRef);
+
+    public readonly userId = input.required<AdminId<'user'>>();
+    public readonly grantChanged = output();
     private readonly grantOwner = computed(() => ({ userId: this.userId() }));
     private readonly grantResource = rxResource({
         params: this.grantOwner,

@@ -14,10 +14,11 @@ import type { SeoLandingCtaKeys, SeoLandingRelatedPage } from '../lib/seo-landin
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SeoLandingFooterSectionsComponent {
+    private readonly router = inject(Router);
+
     public readonly relatedPages = input.required<readonly SeoLandingRelatedPage[]>();
     public readonly cta = input.required<SeoLandingCtaKeys>();
     public readonly home = input('/');
-    private readonly router = inject(Router);
     protected localizedPath(path: string): string {
         return localizedPublicPath(path, publicSiteLocale(this.router.url));
     }

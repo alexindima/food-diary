@@ -62,7 +62,6 @@ type RecipeOverviewRequest = {
 @Injectable()
 export class RecipeListFacade {
     private readonly destroyRef = inject(DestroyRef);
-    private readonly cancelLoad = new Subject<void>();
     private readonly recipeService = inject(RecipeService);
     private readonly navigationService = inject(NavigationService);
     private readonly translateService = inject(TranslateService);
@@ -71,6 +70,8 @@ export class RecipeListFacade {
     private readonly favoriteRecipeService = inject(FavoriteRecipeService);
     private readonly dialogService = inject(FdUiDialogService);
     private readonly queryState = inject(RECIPE_LIST_QUERY_STATE, { optional: true });
+
+    private readonly cancelLoad = new Subject<void>();
     private activeRouteQuery: RecipeListQuery | null = null;
     private readonly appliedRequest = new RequestStateController<void>();
     private favoriteCountRevision = 0;

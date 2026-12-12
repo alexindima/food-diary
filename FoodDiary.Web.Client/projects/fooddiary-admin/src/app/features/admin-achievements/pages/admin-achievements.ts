@@ -59,15 +59,17 @@ const EMPTY_MODEL: CreateAdminAchievementDefinitionRequest = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminAchievementsComponent {
+    private readonly facade = inject(AdminAchievementsFacade);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly translate = inject(TranslateService);
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly search = input(undefined, { transform: firstAdminQueryValue });
     public readonly locale = input(undefined, { transform: firstAdminQueryValue });
     public readonly category = input(undefined, { transform: firstAdminQueryValue });
     public readonly state = input(undefined, { transform: firstAdminQueryValue });
-
-    private readonly facade = inject(AdminAchievementsFacade);
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly translate = inject(TranslateService);
     private readonly requestVersion = signal(0);
     private readonly definitionsResource = rxResource({
         params: this.requestVersion,
@@ -115,9 +117,6 @@ export class AdminAchievementsComponent {
         max(path.sortOrder, INTEGER_MAX_VALUE);
         validate(path.sortOrder, ({ value }) => (Number.isInteger(value()) ? undefined : { kind: 'integer' }));
     });
-
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
     protected readonly params = computed(() =>
         convertToParamMap({
             page: this.page() ?? null,

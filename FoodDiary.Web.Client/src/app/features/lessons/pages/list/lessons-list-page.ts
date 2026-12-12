@@ -57,22 +57,22 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LessonsListPageComponent {
-    public readonly page = input(undefined, { transform: firstQueryValue });
-    public readonly search = input(undefined, { transform: firstQueryValue });
-    public readonly category = input(undefined, { transform: firstQueryValue });
-    public readonly difficulty = input(undefined, { transform: firstQueryValue });
-    public readonly sort = input(undefined, { transform: firstQueryValue });
-
     private readonly router = inject(Router);
     private readonly routeState = inject(LessonListRouteStateFacade);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly translateService = inject(TranslateService);
+    protected readonly facade = inject(LessonListFacade);
+
+    public readonly page = input(undefined, { transform: firstQueryValue });
+    public readonly search = input(undefined, { transform: firstQueryValue });
+    public readonly category = input(undefined, { transform: firstQueryValue });
+    public readonly difficulty = input(undefined, { transform: firstQueryValue });
+    public readonly sort = input(undefined, { transform: firstQueryValue });
     private readonly translationChange = toSignal(
         merge(this.translateService.onLangChange, this.translateService.onTranslationChange).pipe(startWith(null)),
         { initialValue: null },
     );
-    protected readonly facade = inject(LessonListFacade);
     protected readonly progress = computed(() => {
         const page = this.facade.page();
         return buildLessonProgress(page.readLessonCount, page.totalLessonCount);

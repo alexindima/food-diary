@@ -12,8 +12,10 @@ import { createSdkConnection } from './sdk/sdk-connection';
 
 @Service()
 export class RecipeLookupService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.recipes;
-    private readonly sdk = createSdkConnection(RecipesSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(RecipesSdk, this.baseUrl, this.http);
 
     public getById(id: RecipeId, includePublic = true): Observable<RecipeLookup> {
         return this.sdk.client.getRecipesById({ version: this.sdk.version, id, includePublic }).pipe(

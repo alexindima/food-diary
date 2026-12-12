@@ -28,9 +28,10 @@ export type RecipeOverviewQuery = {
 @Service()
 export class RecipeService {
     private readonly defaultLimits = inject(RECIPE_API_LIMITS);
+    private readonly http = inject(HttpClient);
 
     protected readonly baseUrl = environment.apiUrls.recipes;
-    private readonly sdk = createSdkConnection(RecipesSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(RecipesSdk, this.baseUrl, this.http);
 
     public query(page: number, limit: number, filters?: RecipeFilters, includePublic = true): Observable<PageOf<Recipe>> {
         return this.fetchPage(page, limit, filters, includePublic).pipe(

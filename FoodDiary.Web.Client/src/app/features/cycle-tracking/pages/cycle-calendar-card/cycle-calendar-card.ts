@@ -25,12 +25,11 @@ type MarkerRange = {
 })
 export class CycleCalendarCardComponent {
     private readonly translateService = inject(TranslateService);
+    protected readonly today = inject(CurrentLocalDayService).today;
 
     public readonly cycle = input.required<CycleResponse>();
     public readonly locale = input.required<string>();
     public readonly dateSelected = output<string>();
-
-    protected readonly today = inject(CurrentLocalDayService).today;
     protected readonly markers = computed<readonly FdUiCalendarMarker[]>(() => {
         this.locale();
         return this.buildMarkers();

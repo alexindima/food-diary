@@ -17,9 +17,10 @@ import { TelegramAuthFacade } from '../../lib/telegram-auth.facade';
     },
 })
 export class TelegramEntryButtonComponent {
-    public readonly selected = output();
     private readonly facade = inject(TelegramAuthFacade);
     private readonly telegram = inject(TelegramWebAppService);
+
+    public readonly selected = output();
     protected readonly available = computed(
         () =>
             this.facade.configuration()?.loginEnabled === true &&

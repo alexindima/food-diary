@@ -52,8 +52,9 @@ export class WeeklyCheckInPageComponent {
     private readonly dialogService = inject(FdUiDialogService);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
-    private readonly review = this.facade.review;
     protected readonly measurements = inject(MeasurementSystemService);
+
+    private readonly review = this.facade.review;
 
     protected readonly isLoading = this.facade.isLoading;
     protected readonly isRefreshing = this.facade.isRefreshing;

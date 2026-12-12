@@ -65,14 +65,14 @@ import { STATISTICS_TOUR } from './statistics-tour';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatisticsComponent {
+    protected readonly facade = inject(StatisticsFacade);
+    private readonly tourService = inject(FdTourService);
+    private readonly localizedTour = inject(LocalizedTourDefinitionService);
+
     public readonly range = input(null, { transform: firstStatisticsQueryValue });
     public readonly nutritionTab = input(null, { transform: firstStatisticsQueryValue });
     public readonly dateFrom = input(null, { transform: firstStatisticsQueryValue });
     public readonly dateTo = input(null, { transform: firstStatisticsQueryValue });
-
-    protected readonly facade = inject(StatisticsFacade);
-    private readonly tourService = inject(FdTourService);
-    private readonly localizedTour = inject(LocalizedTourDefinitionService);
 
     public constructor() {
         connectStatisticsDevelopmentScreen(this.facade);

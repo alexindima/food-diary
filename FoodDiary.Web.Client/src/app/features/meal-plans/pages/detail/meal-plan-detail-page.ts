@@ -45,16 +45,16 @@ import { MEAL_PLAN_DETAIL_TOUR } from './meal-plan-detail-tour';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealPlanDetailPageComponent {
-    public readonly id = input<string>();
-
     private readonly router = inject(Router);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly dialogs = inject(FdUiDialogService);
     private readonly translate = inject(TranslateService);
-    private deleteDialog: FdUiDialogRef<ConfirmDeleteDialogComponent, boolean> | null = null;
     protected readonly facade = inject(MealPlanFacade);
+
+    public readonly id = input<string>();
+    private deleteDialog: FdUiDialogRef<ConfirmDeleteDialogComponent, boolean> | null = null;
     protected readonly selectedPlanView = computed(() => buildMealPlanDetailView(this.facade.selectedPlan()));
 
     public constructor() {

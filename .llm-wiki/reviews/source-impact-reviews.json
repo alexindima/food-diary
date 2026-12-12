@@ -217,8 +217,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "73c0a9a30072da3cdf95c464957979ba9396cd41b0028d3bb382ebaa70efe3d3",
-          "reviewReason": "The row template now belongs to a distinct AdminDataTableRowComponent file with its own spec, and the recipe creation selector uses the fd prefix. The generated index retains its selector, input, translation, consumer and spec fields and its existing generation commands."
+          "sha256": "ce921e196f0beea2694f0fe0510d8d5ed5109bc728e0583c13e5d4d5f696b238",
+          "reviewReason": "Verified SDK call sites still use the same methods and URLs after separating client injection. The preceding test changes add two test hosts, including a recipe editor double with a shared selector. Check component paths when interpreting matches. The index schema and query commands are unchanged."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -226,10 +226,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The row template now belongs to a distinct AdminDataTableRowComponent file with its own spec, and the recipe creation selector uses the fd prefix. The generated index retains its selector, input, translation, consumer and spec fields and its existing generation commands.",
+      "reason": "Verified SDK call sites still use the same methods and URLs after separating client injection. The preceding test changes add two test hosts, including a recipe editor double with a shared selector. Check component paths when interpreting matches. The index schema and query commands are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
-      "reviewedAtUtc": "2026-12-12T16:21:37.3912263Z"
+      "gitHead": "81b2e83f7087fa9b914be83ee47ca2865be84192",
+      "reviewedAtUtc": "2026-12-12T20:49:48.8676678Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -253,8 +253,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "f210434e867a015496503b44ceb8d99283f1e5302878e49515e05092061722f4",
-          "reviewReason": "The frontend guide now matches facade and service filenames to class names and keeps one component beside its template. The discovery inputs, class categories, commands and JSON format described here remain accurate."
+          "sha256": "59f787c01daaf634fb7d8f0be7ac2053f515e0866437605f8dfdafbb14f4c13e",
+          "reviewReason": "The Angular guide groups injected dependencies before state. This does not change the feature discovery rules, symbol classification, selector metadata or index generation commands."
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
@@ -262,10 +262,10 @@
           "reviewReason": "Reviewed the production client build budget. The workspace still uses the same frontend projects and entry points. Production now rejects raw initial bundles above 1 MB, which does not alter the index project and routing facts."
         }
       ],
-      "reason": "The frontend guide now matches facade and service filenames to class names and keeps one component beside its template. The discovery inputs, class categories, commands and JSON format described here remain accurate.",
+      "reason": "The Angular guide groups injected dependencies before state. This does not change the feature discovery rules, symbol classification, selector metadata or index generation commands.",
       "baseRef": "HEAD",
-      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
-      "reviewedAtUtc": "2026-12-12T16:21:38.1768454Z"
+      "gitHead": "beaf168a735e570133d501bcd77b40ade6dcc48f",
+      "reviewedAtUtc": "2026-12-12T17:54:59.8509441Z"
     },
     {
       "pageId": "system.knowledge-model",
@@ -305,14 +305,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "3170991e3adc9886967ac2836b55472c498137322e2415fb6107eb1424be6db7",
-          "reviewReason": "Verified the new query boundary fixtures, server claim examples, transfer concurrency and privacy regressions. The changed references affect review prioritization only. Test results are tracked separately."
+          "sha256": "ec930516a026514079824e077353ec7ae25adb995c095e8a40c04f2659ae3f27",
+          "reviewReason": "The updated metrics account for new test support files and the extracted HTTP client fields. Structural risk and test reference semantics still match the quality guide."
         }
       ],
-      "reason": "Verified the new query boundary fixtures, server claim examples, transfer concurrency and privacy regressions. The changed references affect review prioritization only. Test results are tracked separately.",
+      "reason": "The updated metrics account for new test support files and the extracted HTTP client fields. Structural risk and test reference semantics still match the quality guide.",
       "baseRef": "HEAD",
-      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
-      "reviewedAtUtc": "2026-12-12T20:43:28.5355858Z"
+      "gitHead": "81b2e83f7087fa9b914be83ee47ca2865be84192",
+      "reviewedAtUtc": "2026-12-12T20:49:49.8183708Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -1074,19 +1074,14 @@
       "sources": [
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "f210434e867a015496503b44ceb8d99283f1e5302878e49515e05092061722f4",
-          "reviewReason": "The lint command adds architecture and test-suite fixtures. The frontend guide describes file naming and reactive dependencies. Browser entry points, viewport checks and the visual evidence workflow stay unchanged."
-        },
-        {
-          "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "84e458e8230d32e96f6d3e15266ec94dd05b62d32608f39c93ca0c95f1907dba",
-          "reviewReason": "The lint command adds architecture and test-suite fixtures. The frontend guide describes file naming and reactive dependencies. Browser entry points, viewport checks and the visual evidence workflow stay unchanged."
+          "sha256": "59f787c01daaf634fb7d8f0be7ac2053f515e0866437605f8dfdafbb14f4c13e",
+          "reviewReason": "Dependency initialization order is now enforced in TypeScript. The visual verification tools, controls and evidence workflow are unchanged."
         }
       ],
-      "reason": "The lint command adds architecture and test-suite fixtures. The frontend guide describes file naming and reactive dependencies. Browser entry points, viewport checks and the visual evidence workflow stay unchanged.",
+      "reason": "Dependency initialization order is now enforced in TypeScript. The visual verification tools, controls and evidence workflow are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
-      "reviewedAtUtc": "2026-12-12T16:21:41.020566Z"
+      "gitHead": "beaf168a735e570133d501bcd77b40ade6dcc48f",
+      "reviewedAtUtc": "2026-12-12T17:55:15.5641006Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -2027,14 +2022,14 @@
       "sources": [
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "f210434e867a015496503b44ceb8d99283f1e5302878e49515e05092061722f4",
-          "reviewReason": "The guide now prefers styleUrl for a single stylesheet. The review workflow already checks both styleUrl and styleUrls and uses the actual resource paths. The selector and template checks require no API migration."
+          "sha256": "59f787c01daaf634fb7d8f0be7ac2053f515e0866437605f8dfdafbb14f4c13e",
+          "reviewReason": "The guide now puts inject() fields first. SDK constructors still use the original base URL, and component inputs and resource paths are preserved. The contract review procedure applies unchanged."
         }
       ],
-      "reason": "The guide now prefers styleUrl for a single stylesheet. The review workflow already checks both styleUrl and styleUrls and uses the actual resource paths. The selector and template checks require no API migration.",
+      "reason": "The guide now puts inject() fields first. SDK constructors still use the original base URL, and component inputs and resource paths are preserved. The contract review procedure applies unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
-      "reviewedAtUtc": "2026-12-12T16:21:39.4312817Z"
+      "gitHead": "beaf168a735e570133d501bcd77b40ade6dcc48f",
+      "reviewedAtUtc": "2026-12-12T17:55:10.8082119Z"
     },
     {
       "pageId": "workflow.query-context",

@@ -14,9 +14,11 @@ import type { GamificationData } from '../models/gamification.data';
 
 @Service()
 export class GamificationService {
-    protected readonly baseUrl = environment.apiUrls.gamification;
     private readonly translateService = inject(TranslateService);
-    private readonly sdk = createSdkConnection(GamificationSdk, this.baseUrl, inject(HttpClient));
+    private readonly http = inject(HttpClient);
+
+    protected readonly baseUrl = environment.apiUrls.gamification;
+    private readonly sdk = createSdkConnection(GamificationSdk, this.baseUrl, this.http);
 
     public getData(): Observable<GamificationData> {
         const headers = new HttpHeaders({ 'Accept-Language': resolveTranslateLanguage(this.translateService) });

@@ -16,12 +16,13 @@ import type { AdminTemplateRevision } from '../models/admin-template-revision';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminTemplateHistoryComponent {
+    private readonly api = inject(AdminTemplateHistoryFacade);
+
     public readonly kind = input.required<'email-templates' | 'ai-prompts'>();
     public readonly templateKey = input('');
     public readonly locale = input('');
     public readonly refreshToken = input<string | number | null>();
     public readonly restored = output<AdminTemplateRevision>();
-    private readonly api = inject(AdminTemplateHistoryFacade);
     private readonly historyResource = rxResource({
         params: () => {
             const key = this.templateKey();

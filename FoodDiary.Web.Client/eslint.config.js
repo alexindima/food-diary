@@ -2189,6 +2189,7 @@ export default [
             '@angular-eslint/no-output-native': 'error',
             '@angular-eslint/no-output-on-prefix': 'error',
             '@angular-eslint/no-output-rename': 'error',
+            '@angular-eslint/inject-at-top': 'error',
             '@angular-eslint/prefer-inject': 'error',
             '@angular-eslint/prefer-output-emitter-ref': 'error',
             '@angular-eslint/prefer-output-readonly': 'error',

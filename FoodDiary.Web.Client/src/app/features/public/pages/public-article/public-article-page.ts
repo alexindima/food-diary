@@ -14,9 +14,9 @@ import { localizedPublicPath, publicSiteLocale } from '../../../../config/public
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicArticlePageComponent {
-    public readonly publicPageKey = input.required<string>();
-
     private readonly router = inject(Router);
+
+    public readonly publicPageKey = input.required<string>();
     protected readonly home = localizedPublicPath('/', publicSiteLocale(this.router.url));
     protected readonly pricingPath = localizedPublicPath('/pricing', publicSiteLocale(this.router.url));
     protected readonly supportEmail = environment.supportEmail;

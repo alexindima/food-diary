@@ -42,15 +42,15 @@ let uniqueId = 0;
     host: { '(keydown)': 'onOverlayKeydown($event)' },
 })
 export class FdUiDateInputComponent implements FormValueControl<string | Date | null> {
-    // eslint-disable-next-line local/prefer-protected-template-members -- Public Signal Forms focus contract.
-    public readonly focus = injectFdUiControlFocus();
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly locale = inject(LOCALE_ID);
     private readonly document = inject(DOCUMENT);
     private readonly injector = inject(Injector);
-    private pickerTrigger: HTMLButtonElement | null = null;
-
     private readonly translateService = inject(TranslateService, { optional: true });
+
+    // eslint-disable-next-line local/prefer-protected-template-members -- Public Signal Forms focus contract.
+    public readonly focus = injectFdUiControlFocus();
+    private pickerTrigger: HTMLButtonElement | null = null;
     protected readonly language = toSignal(this.translateService?.onLangChange.pipe(map(event => event.lang)) ?? of(this.locale), {
         initialValue: this.translateService?.getCurrentLang() ?? this.locale,
     });

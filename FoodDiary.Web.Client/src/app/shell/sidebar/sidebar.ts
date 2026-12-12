@@ -42,8 +42,6 @@ const MOBILE_USER_TRIGGER = 'fd-sidebar-mobile nav button[data-mobile-sheet="use
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarComponent {
-    public readonly isCollapsed = input(false);
-    public readonly collapsedToggle = output();
     private readonly document = inject(DOCUMENT);
     private readonly browserWindow = inject(BrowserWindowService);
     private readonly destroyRef = inject(DestroyRef);
@@ -57,6 +55,9 @@ export class SidebarComponent {
     private readonly router = inject(Router);
     private readonly outletContexts = inject(ChildrenOutletContexts);
     private readonly mobileViewportQuery = inject(SIDEBAR_MOBILE_VIEWPORT_QUERY);
+
+    public readonly isCollapsed = input(false);
+    public readonly collapsedToggle = output();
 
     protected isAuthenticated = this.authService.isAuthenticated;
     protected isPremium = this.authService.isPremium;

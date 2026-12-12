@@ -25,8 +25,10 @@ import type {
 
 @Service()
 export class WeightEntriesService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.weights;
-    private readonly sdk = createSdkConnection(WeightEntriesSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(WeightEntriesSdk, this.baseUrl, this.http);
 
     public getEntries(filters?: WeightEntryFilters): Observable<WeightEntry[]> {
         return this.sdk.client

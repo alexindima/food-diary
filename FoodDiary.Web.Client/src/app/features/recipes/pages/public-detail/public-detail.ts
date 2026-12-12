@@ -45,16 +45,6 @@ type RecipeAction = { recipe: PublicRecipe; kind: 'save' | 'diary' | 'report' };
 })
 export class PublicRecipeDetailComponent {
     protected readonly shopping = inject(ShoppingListAddFacade);
-    protected readonly addedIngredients = computed(
-        () =>
-            new Set(
-                this.recipe()
-                    ?.steps.flatMap(step => step.ingredients)
-                    .map((_, index) => index)
-                    .filter(index => this.shopping.isAdded(index)),
-            ),
-    );
-    protected readonly recipeCategoryKey = recipeCategoryKey;
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly facade = inject(PublicRecipesFacade);
@@ -65,6 +55,17 @@ export class PublicRecipeDetailComponent {
     private readonly browser = inject(BrowserWindowService);
     private readonly translate = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
+
+    protected readonly addedIngredients = computed(
+        () =>
+            new Set(
+                this.recipe()
+                    ?.steps.flatMap(step => step.ingredients)
+                    .map((_, index) => index)
+                    .filter(index => this.shopping.isAdded(index)),
+            ),
+    );
+    protected readonly recipeCategoryKey = recipeCategoryKey;
     private qrDialogActive = false;
     private closeQrDialog?: () => void;
     private readonly activeAction = signal<RecipeAction | null>(null);

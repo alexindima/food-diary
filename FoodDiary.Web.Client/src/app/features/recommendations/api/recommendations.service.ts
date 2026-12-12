@@ -19,8 +19,10 @@ import type { RecommendationId } from '../../../shared/models/semantics/entity-i
 
 @Service()
 export class RecommendationsService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.recommendations;
-    private readonly sdk = createSdkConnection(RecommendationsSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(RecommendationsSdk, this.baseUrl, this.http);
 
     public getMyRecommendations(): Observable<DietologistRecommendation[]> {
         return loadPagedCollection((page, limit) =>

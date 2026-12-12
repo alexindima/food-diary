@@ -41,9 +41,10 @@ export type FastingSessionDetailsDialogData = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FastingSessionDetailsDialogComponent {
-    protected readonly locale = injectCurrentLanguage();
     protected readonly data = inject<FastingSessionDetailsDialogData>(FD_UI_DIALOG_DATA);
     private readonly dialogRef = inject<FdUiDialogRef<FastingSessionDetailsDialogComponent, void>>(FdUiDialogRef);
+
+    protected readonly locale = injectCurrentLanguage();
 
     protected readonly durationDisplay = computed(() => getFastingDurationDisplay(this.data.session));
     protected readonly periodLabel =

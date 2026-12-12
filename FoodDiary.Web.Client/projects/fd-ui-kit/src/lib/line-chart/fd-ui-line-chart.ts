@@ -155,6 +155,8 @@ const DEFAULT_REFERENCE_LINE_EDGE_PADDING_RATIO = 0.15;
     host: { '[class.fd-ui-chart--large]': 'size() === "large"' },
 })
 export class FdUiLineChartComponent {
+    private readonly defaultLocale = inject(LOCALE_ID);
+
     public readonly title = input<string>();
     public readonly size = input<FdUiChartSize>('default');
     public readonly showLegend = input(true);
@@ -176,7 +178,7 @@ export class FdUiLineChartComponent {
     public readonly valueSuffix = input('');
     public readonly axisValueSuffix = input<string | null>(null);
     public readonly axisUnit = input<string | null>(null);
-    public readonly locale = input(inject(LOCALE_ID));
+    public readonly locale = input(this.defaultLocale);
     protected readonly resolvedAxisUnit = computed(() => this.axisUnit() ?? (this.axisValueSuffix() === null ? this.valueSuffix() : ''));
     public readonly axisDecimalPlaces = input(DEFAULT_AXIS_DECIMAL_PLACES);
     public readonly axisValueFormatter = input<((value: number) => string) | null>(null);

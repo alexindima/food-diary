@@ -23,10 +23,12 @@ const MEASUREMENT_PERIOD_FETCH_LIMIT = 500;
 
 @Service()
 export class StatisticsService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.statistics;
-    private readonly sdk = createSdkConnection(StatisticsSdk, this.baseUrl, inject(HttpClient));
-    private readonly weights = createSdkConnection(WeightEntriesSdk, environment.apiUrls.weights, inject(HttpClient));
-    private readonly waists = createSdkConnection(WaistEntriesSdk, environment.apiUrls.waists, inject(HttpClient));
+    private readonly sdk = createSdkConnection(StatisticsSdk, this.baseUrl, this.http);
+    private readonly weights = createSdkConnection(WeightEntriesSdk, environment.apiUrls.weights, this.http);
+    private readonly waists = createSdkConnection(WaistEntriesSdk, environment.apiUrls.waists, this.http);
 
     public getAggregatedStatistics(params: GetStatisticsDto): Observable<AggregatedStatistics[]> {
         const queryParams = {

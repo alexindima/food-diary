@@ -18,13 +18,13 @@ type UnauthorizedEntry = { reason: string | undefined; returnUrl: string };
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UnauthorizedComponent {
-    public readonly reason = input(undefined, { transform: firstAdminQueryValue });
-    public readonly returnUrl = input(undefined, { transform: firstAdminQueryValue });
-
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly authService = inject(AdminAuthService);
     private readonly document = inject(DOCUMENT);
+
+    public readonly reason = input(undefined, { transform: firstAdminQueryValue });
+    public readonly returnUrl = input(undefined, { transform: firstAdminQueryValue });
     private readonly account = adminSignInAccount(this.route.snapshot.fragment);
 
     private readonly entry = linkedSignal<UnauthorizedEntry, UnauthorizedEntry>({

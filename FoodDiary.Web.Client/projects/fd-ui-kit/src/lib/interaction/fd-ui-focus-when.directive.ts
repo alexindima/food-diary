@@ -9,15 +9,15 @@ import { FdUiTextareaComponent } from '../textarea/fd-ui-textarea';
     selector: '[fdUiFocusWhen]',
 })
 export class FdUiFocusWhenDirective {
-    public readonly fdUiFocusWhen = input(false, { transform: booleanAttribute });
-    public readonly fdUiFocusSelect = input(false, { transform: booleanAttribute });
-    public readonly fdUiFocused = output();
-
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly document = inject(DOCUMENT);
     private readonly button = inject(FdUiButtonComponent, { self: true, optional: true });
     private readonly control = inject(FdUiInputComponent, { self: true, optional: true });
     private readonly textarea = inject(FdUiTextareaComponent, { self: true, optional: true });
+
+    public readonly fdUiFocusWhen = input(false, { transform: booleanAttribute });
+    public readonly fdUiFocusSelect = input(false, { transform: booleanAttribute });
+    public readonly fdUiFocused = output();
     private focused = false;
 
     public constructor() {

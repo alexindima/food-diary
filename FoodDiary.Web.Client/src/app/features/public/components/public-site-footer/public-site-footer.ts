@@ -15,10 +15,11 @@ import { MARKETING_ATTRIBUTION_ENABLED } from '../../../../shared/marketing/mark
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicSiteFooterComponent {
+    protected readonly marketingAttributionEnabled = inject(MARKETING_ATTRIBUTION_ENABLED);
+
     public readonly path = input('/');
     public readonly marketingSettingsRequested = output();
     private readonly marketingSettingsButton = viewChild(FdUiButtonComponent);
-    protected readonly marketingAttributionEnabled = inject(MARKETING_ATTRIBUTION_ENABLED);
     protected readonly supportEmail = environment.supportEmail;
     protected readonly links = computed(() =>
         [

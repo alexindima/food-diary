@@ -45,13 +45,13 @@ const TRANSFER_ERRORS: Readonly<Record<string, string>> = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TelegramDiaryTransferComponent {
-    public readonly ticket = input.required<string>();
-    public readonly keepSeparate = output();
-    public readonly useAnotherEmail = output();
-
     private readonly auth = inject(AuthService);
     private readonly translate = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
+
+    public readonly ticket = input.required<string>();
+    public readonly keepSeparate = output();
+    public readonly useAnotherEmail = output();
     private readonly transfer = signal<TransferState>({ kind: 'conflict', preview: null });
     protected readonly step = computed(() => this.transfer().kind);
     protected readonly busy = signal(false);

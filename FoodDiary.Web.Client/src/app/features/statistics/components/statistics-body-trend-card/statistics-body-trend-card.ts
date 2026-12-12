@@ -43,9 +43,10 @@ const CHART_PADDING_RATIO = 0.2;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatisticsBodyTrendCardComponent {
-    protected readonly locale = injectCurrentLanguage();
     private readonly translateService = inject(TranslateService);
     private readonly measurements = inject(MeasurementSystemService);
+
+    protected readonly locale = injectCurrentLanguage();
     private readonly translationChange = toSignal(
         merge(this.translateService.onLangChange, this.translateService.onTranslationChange).pipe(startWith(null)),
         { initialValue: null },

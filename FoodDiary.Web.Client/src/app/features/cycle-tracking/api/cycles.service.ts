@@ -24,8 +24,10 @@ import type { CycleProfileId, MenstrualEpisodeId } from '../../../shared/models/
 
 @Service()
 export class CyclesService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.cycles;
-    private readonly sdk = createSdkConnection(CyclesSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(CyclesSdk, this.baseUrl, this.http);
 
     public getCurrent(): Observable<CycleResponse | null> {
         return this.sdk.client.getCyclesCurrent({ version: this.sdk.version }).pipe(

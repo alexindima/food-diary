@@ -12,9 +12,10 @@ import { OPEN_FOOD_FACTS_SEARCH_LIMIT } from './product-api.tokens';
 @Service()
 export class OpenFoodFactsService {
     private readonly defaultSearchLimit = inject(OPEN_FOOD_FACTS_SEARCH_LIMIT);
+    private readonly http = inject(HttpClient);
 
     protected readonly baseUrl = environment.apiUrls.openFoodFacts;
-    private readonly sdk = createSdkConnection(OpenFoodFactsSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(OpenFoodFactsSdk, this.baseUrl, this.http);
 
     public searchByBarcode(barcode: string): Observable<OpenFoodFactsProduct | null> {
         return this.sdk.client.getOpenFoodFactsProductsByBarcode({ version: this.sdk.version, barcode }).pipe(

@@ -49,6 +49,10 @@ import { ProductListDialogContentComponent } from './product-list-dialog-content
 export class ProductListDialogComponent extends ProductListBaseComponent {
     private readonly translateService = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly dialogRef = inject(FdUiDialogRef<ProductListDialogComponent, Product | null>, {
+        optional: true,
+    });
+
     private readonly container = viewChild.required<ElementRef<HTMLElement>>('container');
     public readonly searchChanged = output<string>();
     public readonly embedded = input<boolean>(false);
@@ -60,10 +64,6 @@ export class ProductListDialogComponent extends ProductListBaseComponent {
             imageUrl: this.resolveImage(product),
         })),
     );
-
-    private readonly dialogRef = inject(FdUiDialogRef<ProductListDialogComponent, Product | null>, {
-        optional: true,
-    });
 
     public constructor() {
         super();

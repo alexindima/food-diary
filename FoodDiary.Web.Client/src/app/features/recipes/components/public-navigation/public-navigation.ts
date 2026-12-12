@@ -39,17 +39,18 @@ import { PublicAuthDialogService } from '../../../public/contracts/auth-dialog';
 })
 export class PublicRecipeNavigationComponent {
     protected readonly theme = inject(ThemeService);
-    protected readonly language = injectCurrentLanguage();
-    private readonly locale = computed(() => (this.language() === 'ru' ? 'ru' : 'en'));
-    protected readonly homePath = computed(() => localizedPublicPath('/', this.locale()));
-    protected readonly aboutPath = computed(() => localizedPublicPath('/food-diary', this.locale()));
-    protected readonly themeIcon = computed(() => ({ ocean: 'water', leaf: 'eco', dark: 'dark_mode' })[this.theme.theme()]);
     private readonly localization = inject(LocalizationService);
     protected readonly auth = inject(AuthService);
     private readonly dialog = inject(PublicAuthDialogService);
     private readonly dialogService = inject(FdUiDialogService);
     private readonly router = inject(Router);
     private readonly destroyRef = inject(DestroyRef);
+
+    protected readonly language = injectCurrentLanguage();
+    private readonly locale = computed(() => (this.language() === 'ru' ? 'ru' : 'en'));
+    protected readonly homePath = computed(() => localizedPublicPath('/', this.locale()));
+    protected readonly aboutPath = computed(() => localizedPublicPath('/food-diary', this.locale()));
+    protected readonly themeIcon = computed(() => ({ ocean: 'water', leaf: 'eco', dark: 'dark_mode' })[this.theme.theme()]);
     private appearanceDialogActive = false;
 
     protected async changeLanguageAsync(language: string): Promise<void> {

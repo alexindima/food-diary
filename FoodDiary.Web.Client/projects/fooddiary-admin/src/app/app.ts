@@ -72,6 +72,9 @@ export class AppComponent {
     private readonly document = inject(DOCUMENT);
     private readonly injector = inject(Injector);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly translate = inject(TranslateService);
+    private readonly mailUnread = inject(AdminMailUnreadSummary);
+
     protected readonly isUsersSectionExpanded = signal(true);
     private readonly isUsersRoute = isActive('/users', this.router, { paths: 'subset', queryParams: 'ignored' });
     protected readonly currentUrl = computed(() => {
@@ -81,8 +84,6 @@ export class AppComponent {
     protected readonly currentPath = computed(() => this.currentUrl().split(/[?#]/u, 1)[0]);
     protected readonly isSignIn = computed(() => this.currentPath() === '/sign-in');
     protected readonly skipToMainHref = computed(() => `${this.currentUrl().split('#', 1)[0]}#admin-main-content`);
-    private readonly translate = inject(TranslateService);
-    private readonly mailUnread = inject(AdminMailUnreadSummary);
     private readonly language = toSignal(this.translate.onLangChange);
     protected readonly currentSection = computed(
         () =>

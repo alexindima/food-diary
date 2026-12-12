@@ -12,8 +12,10 @@ import type { ClientTaskId } from '../../../shared/models/semantics/entity-id';
 
 @Service()
 export class ClientTasksService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.clientTasks;
-    private readonly sdk = createSdkConnection(ClientTasksSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(ClientTasksSdk, this.baseUrl, this.http);
 
     public getMyTasks(): Observable<ClientTask[]> {
         return loadPagedCollection((page, limit) =>

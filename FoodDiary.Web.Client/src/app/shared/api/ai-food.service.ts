@@ -21,10 +21,11 @@ import { requireSdkFields } from './sdk/sdk-response';
 
 @Service()
 export class AiFoodService {
-    private readonly baseUrl = environment.apiUrls.ai;
     private readonly http = inject(HttpClient);
-    private readonly sdk = createSdkConnection(AiSdk, this.baseUrl, this.http);
     private readonly recognition = inject(FoodRecognitionService);
+
+    private readonly baseUrl = environment.apiUrls.ai;
+    private readonly sdk = createSdkConnection(AiSdk, this.baseUrl, this.http);
 
     public importRecipe(request: RecipeImportRequest): Observable<RecipeImportResult> {
         return this.sdk.client

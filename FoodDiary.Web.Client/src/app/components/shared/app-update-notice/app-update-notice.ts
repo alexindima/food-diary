@@ -12,9 +12,10 @@ import { AppUpdateService } from '../../../shared/service-worker/app-update.serv
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppUpdateNoticeComponent {
+    protected readonly updates = inject(AppUpdateService);
+
     public readonly visible = input.required<boolean>();
     public readonly confirmReload = input.required<() => Promise<boolean>>();
-    protected readonly updates = inject(AppUpdateService);
     protected readonly showNotice = computed(() => (this.visible() || this.updates.recoveryRequired()) && this.updates.updateAvailable());
     protected readonly titleKey = computed(() => (this.updates.recoveryRequired() ? 'PWA.RECOVERY.TITLE' : 'PWA.UPDATE.TITLE'));
     protected readonly buttonKey = computed(() => (this.updates.recoveryRequired() ? 'PWA.RECOVERY.BUTTON' : 'PWA.UPDATE.BUTTON'));

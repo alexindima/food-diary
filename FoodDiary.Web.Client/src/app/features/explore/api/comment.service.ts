@@ -15,8 +15,10 @@ import { commentFromSdk } from './community-sdk.mapper';
 
 @Service()
 export class CommentService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.recipes;
-    private readonly sdk = createSdkConnection(RecipesSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(RecipesSdk, this.baseUrl, this.http);
 
     public getComments(recipeId: RecipeId, page: number, limit: number): Observable<PageOf<RecipeComment>> {
         return this.sdk.client.getRecipesByRecipeIdComments({ version: this.sdk.version, recipeId, page, limit }).pipe(

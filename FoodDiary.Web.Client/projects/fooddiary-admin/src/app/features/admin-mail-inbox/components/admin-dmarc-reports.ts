@@ -25,6 +25,8 @@ import type { AdminMailInboxMessageSummary } from '../models/admin-mail-inbox.da
     host: { class: 'fd-grid fd-gap-sm' },
 })
 export class AdminDmarcReportsComponent {
+    private readonly dialog = inject(FdUiDialogService);
+
     protected readonly reportsTable = createAdminLocalTable<AdminDmarcView['reports'][number]>(
         'dmarc-reports',
         'ADMIN_DMARC.REPORTS_TITLE',
@@ -36,8 +38,6 @@ export class AdminDmarcReportsComponent {
             ['original', 'ADMIN_DMARC.ORIGINAL'],
         ],
     );
-
-    private readonly dialog = inject(FdUiDialogService);
     public readonly data = input.required<AdminDmarcView>();
     public readonly retrying = input(false);
     public readonly retryAttachments = output();

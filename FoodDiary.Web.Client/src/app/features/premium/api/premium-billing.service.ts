@@ -22,8 +22,10 @@ const MAX_STARS_SUBSCRIPTION_PRICE = 10000;
 
 @Service()
 export class PremiumBillingService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.billing;
-    private readonly sdk = createSdkConnection(BillingSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(BillingSdk, this.baseUrl, this.http);
 
     public cancelSubscription(): Observable<CancellationConfirmation> {
         return this.sdk.client.postBillingCancel({ version: this.sdk.version }).pipe(

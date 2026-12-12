@@ -19,9 +19,10 @@ const COMMENT_MAX_LENGTH = 2000;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecommendationThreadComponent {
-    protected readonly locale = injectCurrentLanguage();
     private readonly recommendationsFacade = inject(RecommendationsFacade);
     private readonly destroyRef = inject(DestroyRef);
+
+    protected readonly locale = injectCurrentLanguage();
 
     public readonly recommendationId = input.required<string>();
 

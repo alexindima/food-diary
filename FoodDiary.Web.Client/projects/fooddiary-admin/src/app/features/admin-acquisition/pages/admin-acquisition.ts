@@ -66,6 +66,12 @@ type CampaignUrlBuilderModel = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminAcquisitionComponent {
+    private readonly translate = inject(TranslateService);
+    private readonly localization = inject(AdminLocalizationService);
+    private readonly acquisitionFacade = inject(AdminAcquisitionFacade);
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+
     protected readonly campaignsTable = createAdminLocalTable<MarketingAttributionBreakdown>(
         'acquisition-campaigns',
         'ADMIN_ACQUISITION.CAMPAIGNS.TITLE',
@@ -104,9 +110,6 @@ export class AdminAcquisitionComponent {
         ],
         () => this.sort(),
     );
-
-    private readonly translate = inject(TranslateService);
-    private readonly localization = inject(AdminLocalizationService);
     public readonly sort = input(undefined, { transform: firstAdminQueryValue });
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly search = input(undefined, { transform: firstAdminQueryValue });
@@ -115,10 +118,6 @@ export class AdminAcquisitionComponent {
     public readonly period = input(undefined, { transform: firstAdminQueryValue });
     public readonly from = input(undefined, { transform: firstAdminQueryValue });
     public readonly to = input(undefined, { transform: firstAdminQueryValue });
-
-    private readonly acquisitionFacade = inject(AdminAcquisitionFacade);
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
     private readonly queryInputs = computed(() => ({
         sort: this.sort(),
         page: this.page(),

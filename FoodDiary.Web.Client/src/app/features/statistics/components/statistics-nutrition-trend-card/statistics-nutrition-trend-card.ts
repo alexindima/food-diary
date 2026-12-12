@@ -69,8 +69,9 @@ type StatisticsTrendChartMode = 'bars' | 'line';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatisticsNutritionTrendCardComponent {
-    protected readonly locale = injectCurrentLanguage();
     private readonly translateService = inject(TranslateService);
+
+    protected readonly locale = injectCurrentLanguage();
     private readonly translationChange = toSignal(
         merge(this.translateService.onLangChange, this.translateService.onTranslationChange).pipe(startWith(null)),
         { initialValue: null },

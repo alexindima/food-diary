@@ -19,9 +19,10 @@ let uniqueId = 0;
     },
 })
 export class AiPhotoEditListComponent {
+    private readonly translateService = inject(TranslateService);
+
     public readonly showErrors = input(false);
     protected readonly itemError = aiEditableItemError;
-    private readonly translateService = inject(TranslateService);
 
     protected readonly controlIdPrefix = `ai-photo-edit-${uniqueId++}`;
 

@@ -61,29 +61,29 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicRecipeCatalogComponent {
+    protected readonly favorites = inject(PublicCatalogFavoritesFacade);
+    private readonly translate = inject(TranslateService);
+    private readonly facade = inject(PublicRecipesFacade);
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+
     public readonly search = input(undefined, { transform: firstQueryValue });
     public readonly category = input(undefined, { transform: firstQueryValue });
     public readonly maxTotalTime = input(undefined, { transform: firstQueryValue });
     public readonly sortBy = input(undefined, { transform: firstQueryValue });
     public readonly language = input(undefined, { transform: firstQueryValue });
     public readonly page = input(undefined, { transform: firstQueryValue });
-
-    protected readonly favorites = inject(PublicCatalogFavoritesFacade);
     protected readonly timePresets = ['15', '30', '60'];
     protected readonly customTime = computed(() => {
         const value = this.positiveNumber(this.filters().maxTotalTime);
         return value !== null && !this.timePresets.includes(String(value)) ? value : null;
     });
-    private readonly translate = inject(TranslateService);
     private readonly appLanguage = toSignal(this.translate.onLangChange.pipe(map(event => event.lang)), {
         initialValue: this.translate.getCurrentLang() ?? 'en',
     });
     protected readonly countKey = computed(
         () => `PUBLIC_RECIPES.COUNT_${new Intl.PluralRules(this.appLanguage()).select(this.result()?.totalItems ?? 0).toUpperCase()}`,
     );
-    private readonly facade = inject(PublicRecipesFacade);
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
     private readonly catalogRequest = computed<CatalogRequest>(() => {
         const page = this.page() ?? null;
         const fallbackLanguage = normalizeRecipeLanguage(this.appLanguage());

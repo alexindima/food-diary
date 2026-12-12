@@ -34,15 +34,15 @@ type SignInIntent = { confirm: string | undefined; returnUrl: string };
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminSignInComponent {
-    public readonly confirm = input(undefined, { transform: firstAdminQueryValue });
-    public readonly returnUrl = input(undefined, { transform: firstAdminQueryValue });
-
     private readonly document = inject(DOCUMENT);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly auth = inject(AdminAuthService);
     private readonly google = inject(AdminGoogleSignInService);
     private readonly translate = inject(TranslateService);
+
+    public readonly confirm = input(undefined, { transform: firstAdminQueryValue });
+    public readonly returnUrl = input(undefined, { transform: firstAdminQueryValue });
     private readonly googleButton = viewChild<ElementRef<HTMLDivElement>>('googleButton');
     private readonly expectedUserId = adminSignInAccount(this.route.snapshot.fragment);
     // Keep the confirmation mode and return target from the entry URL.

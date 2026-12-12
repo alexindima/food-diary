@@ -48,9 +48,10 @@ type AutocompleteDraft<T> = { selection: T | null; text: string };
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FdUiAutocompleteComponent<T = unknown> implements FormValueControl<T | string | null> {
+    private readonly injector = inject(Injector);
+
     // eslint-disable-next-line local/prefer-protected-template-members -- Public Signal Forms focus contract.
     public readonly focus = injectFdUiControlFocus();
-    private readonly injector = inject(Injector);
     private readonly controlWrapRef = viewChild.required<ElementRef<HTMLDivElement>>('controlWrap');
     protected readonly listboxRef = viewChild<ElementRef<HTMLDivElement>>('listbox');
     protected readonly isEqual = Object.is;

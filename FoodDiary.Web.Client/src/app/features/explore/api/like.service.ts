@@ -11,8 +11,10 @@ import type { RecipeLikeStatus } from '../models/like.data';
 
 @Service()
 export class LikeService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.recipes;
-    private readonly sdk = createSdkConnection(RecipesSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(RecipesSdk, this.baseUrl, this.http);
 
     public getStatus(recipeId: string): Observable<RecipeLikeStatus> {
         return this.sdk.client.getRecipesByRecipeIdLikes({ version: this.sdk.version, recipeId }).pipe(

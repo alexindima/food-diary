@@ -78,9 +78,6 @@ import { WEIGHT_HISTORY_TOUR } from './weight-history-tour';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeightHistoryPageComponent {
-    public readonly addEntry = input(false, { transform: booleanAttribute });
-
-    protected readonly locale = injectCurrentLanguage();
     protected readonly measurements = inject(MeasurementSystemService);
     private readonly navigationService = inject(NavigationService);
     private readonly facade = inject(WeightHistoryFacade);
@@ -92,6 +89,10 @@ export class WeightHistoryPageComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly router = inject(Router);
     private readonly route = inject(ActivatedRoute);
+
+    public readonly addEntry = input(false, { transform: booleanAttribute });
+
+    protected readonly locale = injectCurrentLanguage();
 
     protected readonly selectedRange = this.facade.selectedRange;
     protected readonly currentRange = this.facade.currentRange;

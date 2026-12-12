@@ -12,8 +12,10 @@ import { weeklyCheckInFromSdk } from './weekly-sdk.mapper';
 
 @Service()
 export class WeeklyCheckInService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.weeklyCheckIn;
-    private readonly sdk = createSdkConnection(WeeklyCheckInSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(WeeklyCheckInSdk, this.baseUrl, this.http);
 
     public getData(weekStart: CalendarDate): Observable<WeeklyCheckInData> {
         return this.sdk.client

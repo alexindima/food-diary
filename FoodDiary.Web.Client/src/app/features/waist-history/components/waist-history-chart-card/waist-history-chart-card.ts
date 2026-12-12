@@ -34,13 +34,14 @@ import type { WaistHistoryChartPoint } from '../../lib/waist-history-chart.mappe
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WaistHistoryChartCardComponent {
+    protected readonly measurements = inject(MeasurementSystemService);
+
     protected readonly locale = injectCurrentLanguage();
     public readonly latestValue = input<number | null>(null);
     public readonly latestDate = input<string | null>(null);
     protected readonly latestCalendarDate = computed(() => optionalCalendarDate(this.latestDate()));
     public readonly addEntry = output();
     public readonly showLatest = output();
-    protected readonly measurements = inject(MeasurementSystemService);
     public readonly isLoading = input.required<boolean>();
     public readonly hasError = input(false);
     public readonly chartPoints = input.required<readonly WaistHistoryChartPoint[]>();

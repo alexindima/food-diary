@@ -14,15 +14,15 @@ import { createSdkConnection } from './sdk/sdk-connection';
 @Service()
 export class ExportService {
     private readonly sessions = inject(SessionEventsService);
-    private sessionVersion = 0;
-
     private readonly document = inject(DOCUMENT);
     private readonly browserWindow = inject(BrowserWindowService);
     private readonly platformId = inject(PLATFORM_ID);
-    private readonly isBrowser = isPlatformBrowser(this.platformId);
+    private readonly http = inject(HttpClient);
 
+    private sessionVersion = 0;
+    private readonly isBrowser = isPlatformBrowser(this.platformId);
     protected readonly baseUrl = environment.apiUrls.export;
-    private readonly sdk = createSdkConnection(ExportSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(ExportSdk, this.baseUrl, this.http);
 
     public constructor() {
         merge(this.sessions.authenticated$, this.sessions.sessionEnded$)

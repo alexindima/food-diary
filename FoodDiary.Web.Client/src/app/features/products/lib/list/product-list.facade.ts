@@ -85,8 +85,9 @@ export class ProductListFacade {
     private readonly searchDebounceMs = inject(APP_SEARCH_DEBOUNCE_MS);
     private readonly toastService = inject(FdUiToastService);
     private readonly translateService = inject(TranslateService);
-    private isDeleteInProgress = false;
     private readonly queryState = inject(PRODUCT_LIST_QUERY_STATE, { optional: true });
+
+    private isDeleteInProgress = false;
     private activeRouteQuery: ProductListQuery | null = null;
     private readonly navigationError = signal<string | null>(null);
     private readonly deletingProduct = signal(false);

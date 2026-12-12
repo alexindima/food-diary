@@ -33,6 +33,8 @@ import { AdminBillingRecordsComponent } from './admin-billing-records';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminBillingComponent {
+    protected readonly billing = inject(AdminBillingFacade);
+
     public readonly search = input(undefined, { transform: firstAdminQueryValue });
     public readonly provider = input(undefined, { transform: firstAdminQueryValue });
     public readonly status = input(undefined, { transform: firstAdminQueryValue });
@@ -42,8 +44,6 @@ export class AdminBillingComponent {
     public readonly period = input(undefined, { transform: firstAdminQueryValue });
     public readonly from = input(undefined, { transform: firstAdminQueryValue });
     public readonly to = input(undefined, { transform: firstAdminQueryValue });
-
-    protected readonly billing = inject(AdminBillingFacade);
     private readonly appliedFilters = computed(() => ({
         search: this.search() ?? '',
         provider: this.provider() ?? '',

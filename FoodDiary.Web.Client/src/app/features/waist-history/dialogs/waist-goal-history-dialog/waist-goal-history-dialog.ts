@@ -32,10 +32,11 @@ const PERCENT_MAX = 100;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WaistGoalHistoryDialogComponent {
-    protected readonly locale = injectCurrentLanguage();
     protected readonly measurements = inject(MeasurementSystemService);
     private readonly facade = inject(WaistHistoryFacade);
     private readonly dialogRef = inject(FdUiDialogRef<WaistGoalHistoryDialogComponent, void>);
+
+    protected readonly locale = injectCurrentLanguage();
     protected readonly pager = new GoalHistoryPager<WaistGoalHistoryItem>(
         cursor => this.facade.getGoalHistoryPage(cursor),
         this.facade.desiredWaistSaveVersion,

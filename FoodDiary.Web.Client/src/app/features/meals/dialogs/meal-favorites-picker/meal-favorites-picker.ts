@@ -42,16 +42,17 @@ export type MealFavoritesPickerData = {
 })
 export class MealFavoritesPickerComponent {
     private readonly translateService = inject(TranslateService);
+    protected readonly facade = inject(MealFavoritesPickerFacade);
+    private readonly data = inject<MealFavoritesPickerData>(FD_UI_DIALOG_DATA);
+    private readonly ref = inject(FdUiDialogRef<MealFavoritesPickerComponent, boolean>);
+    private readonly destroyRef = inject(DestroyRef);
+
     private readonly language = injectCurrentLanguage();
     protected readonly selectedMealType = signal<MealTypeOption>(resolveMealTypeByTime(new Date()));
     protected readonly mealTypeOptions = computed(() => {
         this.language();
         return buildMealTypeSelectOptions(this.translateService);
     });
-    protected readonly facade = inject(MealFavoritesPickerFacade);
-    private readonly data = inject<MealFavoritesPickerData>(FD_UI_DIALOG_DATA);
-    private readonly ref = inject(FdUiDialogRef<MealFavoritesPickerComponent, boolean>);
-    private readonly destroyRef = inject(DestroyRef);
     private readonly actions = new FavoritesPickerActions<FavoriteMeal>({
         page: this.facade,
         remove: (item): Observable<boolean> => this.data.remove(item),

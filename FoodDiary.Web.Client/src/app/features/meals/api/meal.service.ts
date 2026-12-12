@@ -19,8 +19,10 @@ import { MEAL_API_DEFAULT_FAVORITE_LIMIT } from './meal-api.config';
 
 @Service()
 export class MealService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.meals;
-    private readonly sdk = createSdkConnection(MealsSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(MealsSdk, this.baseUrl, this.http);
 
     public query(page: number, limit: number, filters: MealFilters): Observable<PageOf<Meal>> {
         return this.sdk.client.getMeals({ ...this.mealFiltersToSdk(filters), page, limit }).pipe(

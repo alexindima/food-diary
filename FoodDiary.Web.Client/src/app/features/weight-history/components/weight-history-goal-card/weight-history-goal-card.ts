@@ -33,9 +33,10 @@ const MILLISECONDS_PER_DAY = 86_400_000;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeightHistoryGoalCardComponent {
-    protected readonly locale = injectCurrentLanguage();
     protected readonly measurements = inject(MeasurementSystemService);
     private readonly translateService = inject(TranslateService);
+
+    protected readonly locale = injectCurrentLanguage();
     public readonly currentWeight = input.required<number | null>();
     public readonly currentWeightDate = input.required<string | null>();
     public readonly desiredWeightKg = input.required<number | null>();

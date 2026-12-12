@@ -61,12 +61,13 @@ const emptyModel = (): EditorModel => ({
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminMealPlanEditorComponent {
-    public readonly plan = input<CatalogPlan | null>(null);
-    public readonly saved = output();
-    public readonly cancelled = output();
     private readonly api = inject(AdminMealPlansFacade);
     private readonly destroyRef = inject(DestroyRef);
     private readonly translate = inject(TranslateService);
+
+    public readonly plan = input<CatalogPlan | null>(null);
+    public readonly saved = output();
+    public readonly cancelled = output();
     private readonly recipeRequest = signal<{ search: string } | undefined>(undefined);
     private readonly recipeResource = rxResource({
         params: this.recipeRequest,

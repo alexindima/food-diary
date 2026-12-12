@@ -40,6 +40,12 @@ import type { AdminEmailTemplate } from '../models/admin-email-template.data';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminEmailTemplatesComponent {
+    private readonly templatesFacade = inject(AdminEmailTemplatesFacade);
+    private readonly dialogService = inject(FdUiDialogService);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+
     protected readonly templatesTable = createAdminLocalTable<AdminEmailTemplate>(
         'email-templates',
         'ADMIN_NAV.EMAIL_TEMPLATES',
@@ -66,10 +72,6 @@ export class AdminEmailTemplatesComponent {
     public readonly locale = input(undefined, { transform: firstAdminQueryValue });
     public readonly category = input(undefined, { transform: firstAdminQueryValue });
     public readonly state = input(undefined, { transform: firstAdminQueryValue });
-
-    private readonly templatesFacade = inject(AdminEmailTemplatesFacade);
-    private readonly dialogService = inject(FdUiDialogService);
-    private readonly destroyRef = inject(DestroyRef);
     private readonly requestVersion = signal(0);
     private readonly templatesResource = rxResource({
         params: this.requestVersion,
@@ -86,9 +88,6 @@ export class AdminEmailTemplatesComponent {
     protected readonly isLoading = this.templatesResource.isLoading;
     protected readonly loadFailed = computed(() => this.templatesResource.error() !== undefined);
     protected readonly showTemplates = computed(() => this.templates().length > 0 || (!this.isLoading() && !this.loadFailed()));
-
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
     protected readonly appliedFilters = computed(() =>
         convertToParamMap({
             page: this.page() ?? null,

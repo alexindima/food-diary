@@ -35,6 +35,9 @@ const PERCENT_SCALE = 100;
     host: { class: 'fd-grid fd-gap-md' },
 })
 export class AdminRetentionComponent {
+    private readonly api = inject(AdminRetentionFacade);
+    private readonly translate = inject(TranslateService);
+
     protected readonly activityTable = createAdminLocalTable<AdminRetentionReport['activityByDay'][number]>(
         'retention-activity',
         'ADMIN_RETENTION.ACTIVITY_DAYS',
@@ -68,9 +71,6 @@ export class AdminRetentionComponent {
     public readonly activity_period = input(undefined, { transform: firstAdminQueryValue });
     public readonly activity_from = input(undefined, { transform: firstAdminQueryValue });
     public readonly activity_to = input(undefined, { transform: firstAdminQueryValue });
-
-    private readonly api = inject(AdminRetentionFacade);
-    private readonly translate = inject(TranslateService);
     private readonly activityPeriod = computed(() =>
         adminPeriod(
             convertToParamMap({

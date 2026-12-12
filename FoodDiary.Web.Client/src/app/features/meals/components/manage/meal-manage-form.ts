@@ -115,9 +115,6 @@ import { PrivacyConsentFacade } from '../../../../shared/privacy/privacy-consent
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealManageFormComponent implements UnsavedEditor {
-    private confirmedNavigation = false;
-    private leaveDecision: Promise<boolean> | null = null;
-    private createIntent: { fingerprint: string; key: string } | null = null;
     private readonly translateService = inject(TranslateService);
     private readonly navigationService = inject(NavigationService);
     private readonly destroyRef = inject(DestroyRef);
@@ -127,11 +124,15 @@ export class MealManageFormComponent implements UnsavedEditor {
     private readonly fdDialogService = inject(FdUiDialogService);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
-    private readonly calorieMismatchThreshold = DEFAULT_CALORIE_MISMATCH_THRESHOLD;
     private readonly validationErrors = {
         ...inject<FdValidationErrors>(FD_VALIDATION_ERRORS, { optional: true }),
         nonexistentLocalTime: (): string => 'MEAL_MANAGE.NONEXISTENT_TIME',
     };
+
+    private confirmedNavigation = false;
+    private leaveDecision: Promise<boolean> | null = null;
+    private createIntent: { fingerprint: string; key: string } | null = null;
+    private readonly calorieMismatchThreshold = DEFAULT_CALORIE_MISMATCH_THRESHOLD;
     private readonly languageChange = toSignal(this.translateService.onLangChange);
 
     public readonly meal = input<Meal | null>(null);

@@ -39,6 +39,10 @@ type AuditPageQuery = Record<string, string | number> & { page: number };
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminAuditPageComponent {
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+    private readonly api = inject(AdminAuditFacade);
+
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly actorUserId = input(undefined, { transform: firstAdminQueryValue });
     public readonly subjectClientUserId = input(undefined, { transform: firstAdminQueryValue });
@@ -48,10 +52,6 @@ export class AdminAuditPageComponent {
     public readonly period = input(undefined, { transform: firstAdminQueryValue });
     public readonly from = input(undefined, { transform: firstAdminQueryValue });
     public readonly to = input(undefined, { transform: firstAdminQueryValue });
-
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
-    private readonly api = inject(AdminAuditFacade);
     private readonly queryInputs = computed(() => ({
         page: this.page(),
         actorUserId: this.actorUserId(),

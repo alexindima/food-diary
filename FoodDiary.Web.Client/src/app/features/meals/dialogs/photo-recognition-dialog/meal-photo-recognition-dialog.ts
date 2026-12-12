@@ -101,13 +101,14 @@ export class MealPhotoRecognitionDialogComponent {
     private readonly dialogData = inject<PhotoAiDialogData>(FD_UI_DIALOG_DATA, { optional: true }) ?? {};
     private readonly aiFoodFacade = inject(AiFoodFacade);
     private readonly destroyRef = inject(DestroyRef);
-    private recognitionMetadata: Pick<MealAiSessionManageDto, 'source' | 'recognizedAtUtc'> = this.dialogData.initialSession ?? {};
-    private analysisSubscription: Subscription | null = null;
-    private nutritionSubscription: Subscription | null = null;
     private readonly privacy = inject(PrivacyConsentFacade);
     private readonly dialogRef = inject(FdUiDialogRef<MealPhotoRecognitionDialogComponent, MealAiSessionManageDto | null>, {
         optional: true,
     });
+
+    private recognitionMetadata: Pick<MealAiSessionManageDto, 'source' | 'recognizedAtUtc'> = this.dialogData.initialSession ?? {};
+    private analysisSubscription: Subscription | null = null;
+    private nutritionSubscription: Subscription | null = null;
 
     protected readonly canAddToMeal = computed(() => this.sessionNutrition() !== null && !this.isLoading() && !this.isNutritionLoading());
     protected readonly isLoading = signal(false);

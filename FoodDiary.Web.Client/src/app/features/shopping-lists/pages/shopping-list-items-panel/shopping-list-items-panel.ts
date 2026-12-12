@@ -57,14 +57,15 @@ const CHECKED_SETTLE_MS = 300;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShoppingListItemsPanelComponent {
-    protected readonly nameLimit = SHOPPING_ITEM_NAME_LIMIT;
-    protected readonly categoryLimit = SHOPPING_ITEM_CATEGORY_LIMIT;
-    protected readonly noteLimit = SHOPPING_ITEM_NOTE_LIMIT;
     private readonly translateService = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly document = inject(DOCUMENT);
     private readonly injector = inject(Injector);
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+    protected readonly nameLimit = SHOPPING_ITEM_NAME_LIMIT;
+    protected readonly categoryLimit = SHOPPING_ITEM_CATEGORY_LIMIT;
+    protected readonly noteLimit = SHOPPING_ITEM_NOTE_LIMIT;
     private readonly addItemInput = viewChild.required<FdUiInputComponent>('addItemInput');
     private readonly purchasedToggle = viewChild<FdUiButtonComponent>('purchasedToggle');
     private readonly activeLang = signal(this.translateService.getCurrentLang());

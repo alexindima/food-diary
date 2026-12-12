@@ -22,15 +22,16 @@ import type { CancellationFeedback, CancellationId } from '../../models/cancella
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PremiumCancellationActionsComponent {
-    public readonly overview = input.required<BillingOverview | null>();
-    public readonly overviewChanged = output<BillingOverview>();
-    protected readonly loading = signal(false);
     private readonly billing = inject(PremiumBillingFacade);
     private readonly dialog = inject(FdUiDialogService);
     private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
     private readonly auth = inject(AuthService);
     private readonly destroyRef = inject(DestroyRef);
+
+    public readonly overview = input.required<BillingOverview | null>();
+    public readonly overviewChanged = output<BillingOverview>();
+    protected readonly loading = signal(false);
 
     protected async cancelAsync(): Promise<void> {
         if (this.loading() || this.overview()?.cancellationAvailable !== true) {

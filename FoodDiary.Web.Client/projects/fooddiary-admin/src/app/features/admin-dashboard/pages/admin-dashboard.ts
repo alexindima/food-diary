@@ -23,13 +23,13 @@ const dashboardPreset = (value: string | null): Preset => PRESETS.find(item => i
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminDashboardComponent {
-    public readonly period = input(undefined, { transform: firstAdminQueryValue });
-    public readonly from = input(undefined, { transform: firstAdminQueryValue });
-    public readonly to = input(undefined, { transform: firstAdminQueryValue });
-
     private readonly dashboard = inject(AdminDashboardFacade);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
+
+    public readonly period = input(undefined, { transform: firstAdminQueryValue });
+    public readonly from = input(undefined, { transform: firstAdminQueryValue });
+    public readonly to = input(undefined, { transform: firstAdminQueryValue });
     protected readonly today = new Date().toISOString().slice(0, ADMIN_DATE_TEXT_LENGTH);
     private readonly appliedPeriod = computed(() => {
         const preset = dashboardPreset(this.period() ?? null);

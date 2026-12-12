@@ -24,14 +24,14 @@ type InvitationPageState = 'loading' | 'ready' | 'accepted' | 'declined' | 'expi
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DietologistInvitationPageComponent {
-    public readonly invitationId = input<string>();
-
     private readonly route = inject(ActivatedRoute);
     private readonly dietologistFacade = inject(DietologistFacade);
     private readonly navigationService = inject(NavigationService);
     private readonly authService = inject(AuthService);
     private readonly translateService = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
+
+    public readonly invitationId = input<string>();
     private readonly currentLanguage = signal(this.resolveCurrentLanguage());
 
     private readonly invitationResource = rxResource({

@@ -49,8 +49,9 @@ export class FdUiInputComponent implements FormValueControl<string | number | nu
     private readonly destroyRef = inject(DestroyRef);
     private readonly autofillMonitor = inject(AutofillMonitor);
     private readonly autofillSyncDelaysMs = inject(FD_UI_INPUT_AUTOFILL_SYNC_DELAYS_MS);
-    private readonly control = viewChild.required<ElementRef<HTMLInputElement>>('control');
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+    private readonly control = viewChild.required<ElementRef<HTMLInputElement>>('control');
 
     public readonly id = input(`fd-ui-input-${uniqueId++}`);
     public readonly name = input('');

@@ -31,9 +31,10 @@ import { getWeightChangeTone } from '../../lib/weight-history-progress.utils';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeightHistoryEntriesCardComponent {
-    protected readonly locale = injectCurrentLanguage();
     protected readonly measurements = inject(MeasurementSystemService);
     private readonly translateService = inject(TranslateService);
+
+    protected readonly locale = injectCurrentLanguage();
 
     public readonly isLoading = input.required<boolean>();
     public readonly entries = input.required<WeightEntry[]>();

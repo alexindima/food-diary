@@ -19,8 +19,10 @@ import type { TelegramConfiguration, TelegramIntent } from '../models/telegram-a
 
 @Service()
 export class TelegramAuthService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = `${environment.apiUrls.auth}/telegram`;
-    private readonly sdk = createSdkConnection(TelegramAuthSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(TelegramAuthSdk, this.baseUrl, this.http);
 
     public configuration(): Observable<TelegramConfiguration> {
         return this.sdk.client

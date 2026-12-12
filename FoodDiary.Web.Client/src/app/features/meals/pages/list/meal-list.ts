@@ -55,20 +55,8 @@ import { MEAL_LIST_TOUR } from './meal-list-tour';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealListComponent {
-    public readonly page = input<string | string[]>();
-    public readonly dateFrom = input<string | string[]>();
-    public readonly dateTo = input<string | string[]>();
-    public readonly mealTypes = input<string | string[]>();
-    public readonly caloriesFrom = input<string | string[]>();
-    public readonly caloriesTo = input<string | string[]>();
-    public readonly hasImage = input<string | string[]>();
-    public readonly hasAiSession = input<string | string[]>();
-
     private readonly mealListFacade = inject(MealListFacade);
     private readonly routeState = inject(MealListRouteStateFacade);
-    private activeQueryKey = mealListQueryKey(this.routeState.initial);
-    private readonly routeWrites = new Subject<{ query: MealListQuery; replaceUrl: boolean }>();
-    private readonly routeWriteFailed = signal(false);
     private readonly navigationService = inject(NavigationService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly fdDialogService = inject(FdUiDialogService);
@@ -77,6 +65,18 @@ export class MealListComponent {
     private readonly aiMealCreateFacade = inject(AiMealCreateFacade);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
+
+    public readonly page = input<string | string[]>();
+    public readonly dateFrom = input<string | string[]>();
+    public readonly dateTo = input<string | string[]>();
+    public readonly mealTypes = input<string | string[]>();
+    public readonly caloriesFrom = input<string | string[]>();
+    public readonly caloriesTo = input<string | string[]>();
+    public readonly hasImage = input<string | string[]>();
+    public readonly hasAiSession = input<string | string[]>();
+    private activeQueryKey = mealListQueryKey(this.routeState.initial);
+    private readonly routeWrites = new Subject<{ query: MealListQuery; replaceUrl: boolean }>();
+    private readonly routeWriteFailed = signal(false);
     private readonly languageChange = toSignal(this.translateService.onLangChange);
 
     protected readonly searchModel = signal<SearchFormValues>(this.routeState.initial);

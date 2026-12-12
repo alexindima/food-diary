@@ -16,9 +16,10 @@ import type { OpenFoodFactsProduct } from '../../../models/open-food-facts.data'
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductAddComponent implements UnsavedEditor {
-    private readonly editor = viewChild(ProductManageFormComponent);
     private readonly router = inject(Router);
     private readonly location = inject(Location);
+
+    private readonly editor = viewChild(ProductManageFormComponent);
     protected readonly prefill = signal<ProductManagePrefill | null>(this.getNavigationPrefill());
 
     // eslint-disable-next-line local/prefer-protected-template-members -- Public editor departure contract used by the router and parent view queries.

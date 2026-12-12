@@ -20,9 +20,11 @@ const LOOKUP_PAGE_SIZE = 100;
 
 @Service()
 export class FavoriteProductService {
-    protected readonly baseUrl = environment.apiUrls.favoriteProducts;
-    private readonly sdk = createSdkConnection(FavoriteProductsSdk, this.baseUrl, inject(HttpClient));
+    private readonly http = inject(HttpClient);
     private readonly translate = inject(TranslateService);
+
+    protected readonly baseUrl = environment.apiUrls.favoriteProducts;
+    private readonly sdk = createSdkConnection(FavoriteProductsSdk, this.baseUrl, this.http);
 
     public getPage(page: number, limit = FAVORITE_PAGE_SIZE, search = ''): Observable<PageOf<FavoriteProduct>> {
         return this.sdk.client

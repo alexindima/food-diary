@@ -6,15 +6,15 @@ import type { FdUiDialogRef } from './fd-ui-dialog-ref';
 /** Presents an existing sheet template through the same modal lifecycle as service dialogs. */
 @Directive({ selector: 'ng-template[fdUiModal]' })
 export class FdUiModalDirective {
+    private readonly template = inject<TemplateRef<unknown>>(TemplateRef);
+    private readonly viewContainerRef = inject(ViewContainerRef);
+    private readonly dialogs = inject(FdUiDialogService);
+
     public readonly fdUiModal = input.required<boolean>();
     public readonly fdUiModalDisableClose = input(false);
     public readonly fdUiModalLabel = input<string>();
     public readonly fdUiModalLabelledBy = input<string>();
     public readonly fdUiModalClosed = output();
-
-    private readonly template = inject<TemplateRef<unknown>>(TemplateRef);
-    private readonly viewContainerRef = inject(ViewContainerRef);
-    private readonly dialogs = inject(FdUiDialogService);
     private ref: FdUiDialogRef | undefined;
     private destroyed = false;
 

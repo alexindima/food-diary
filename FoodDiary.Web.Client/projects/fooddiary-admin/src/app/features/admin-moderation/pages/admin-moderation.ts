@@ -60,6 +60,13 @@ type ReportRequest = { page: number; status: string | null; filters: Record<stri
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminModerationComponent {
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+    private readonly moderationFacade = inject(AdminModerationFacade);
+    private readonly dialogService = inject(FdUiDialogService);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly localization = inject(AdminLocalizationService);
+
     protected readonly reportsTable = createAdminRoutedTable(
         'moderation',
         'ADMIN_NAV.MODERATION',
@@ -83,13 +90,6 @@ export class AdminModerationComponent {
     public readonly period = input(undefined, { transform: firstAdminQueryValue });
     public readonly from = input(undefined, { transform: firstAdminQueryValue });
     public readonly to = input(undefined, { transform: firstAdminQueryValue });
-
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
-    private readonly moderationFacade = inject(AdminModerationFacade);
-    private readonly dialogService = inject(FdUiDialogService);
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly localization = inject(AdminLocalizationService);
 
     private readonly query = computed(() => ({
         sort: this.sort(),

@@ -30,9 +30,10 @@ import { buildWaistEntryViewModels } from '../../lib/waist-history-chart.mapper'
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WaistHistoryEntriesCardComponent {
-    protected readonly locale = injectCurrentLanguage();
     protected readonly measurements = inject(MeasurementSystemService);
     private readonly translateService = inject(TranslateService);
+
+    protected readonly locale = injectCurrentLanguage();
 
     public readonly isLoading = input.required<boolean>();
     public readonly entries = input.required<WaistEntry[]>();

@@ -15,9 +15,10 @@ import { dailyMicronutrientsFromSdk, usdaDetailFromSdk } from './usda-sdk.mapper
 @Service()
 export class UsdaService {
     private readonly defaultSearchLimit = inject(USDA_SEARCH_LIMIT);
+    private readonly http = inject(HttpClient);
 
     protected readonly baseUrl = environment.apiUrls.usda;
-    private readonly sdk = createSdkConnection(UsdaSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(UsdaSdk, this.baseUrl, this.http);
 
     public searchFoods(search: string, limit?: number): Observable<UsdaFood[]> {
         return this.sdk.client.getUsdaFoods({ version: this.sdk.version, search, limit: limit ?? this.defaultSearchLimit }).pipe(

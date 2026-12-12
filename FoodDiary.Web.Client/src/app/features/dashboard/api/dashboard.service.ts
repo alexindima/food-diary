@@ -23,9 +23,11 @@ export type DashboardSnapshotQuery = {
 
 @Service()
 export class DashboardService {
-    protected readonly baseUrl = environment.apiUrls.dashboard;
-    private readonly sdk = createSdkConnection(DashboardSdk, this.baseUrl, inject(HttpClient));
+    private readonly http = inject(HttpClient);
     private readonly snapshotQueryDefaults = inject(DASHBOARD_SNAPSHOT_QUERY_DEFAULTS);
+
+    protected readonly baseUrl = environment.apiUrls.dashboard;
+    private readonly sdk = createSdkConnection(DashboardSdk, this.baseUrl, this.http);
     private readonly silentLoadingContext = new HttpContext().set(SKIP_GLOBAL_LOADING, true);
 
     public getSnapshot(query: DashboardSnapshotQuery, context?: HttpContext): Observable<DashboardSnapshot | null> {

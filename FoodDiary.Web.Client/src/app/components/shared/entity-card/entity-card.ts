@@ -36,8 +36,9 @@ import { EntityCardThumbComponent } from './entity-card-thumb/entity-card-thumb'
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EntityCardComponent {
-    private readonly config = DEFAULT_ENTITY_CARD_CONFIG;
     private readonly translateService = inject(TranslateService);
+
+    private readonly config = DEFAULT_ENTITY_CARD_CONFIG;
     private readonly languageChange = toSignal(this.translateService.onLangChange);
 
     public readonly backgroundKey = input('');

@@ -138,10 +138,11 @@ export class CycleTrackingPageComponent {
     private readonly localDay = inject(CurrentLocalDayService);
     private readonly translateService = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
-    private readonly episodeHistory = viewChild<ElementRef<HTMLDetailsElement>>('episodeHistory');
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly dialogService = inject(FdUiDialogService);
+
+    private readonly episodeHistory = viewChild<ElementRef<HTMLDetailsElement>>('episodeHistory');
     private readonly languageChange = toSignal(this.translateService.onLangChange);
     private readonly cycleProfileId = computed(() => this.facade.cycle()?.id);
     protected readonly isDayEditorOpen = linkedSignal({

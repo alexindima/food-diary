@@ -34,8 +34,9 @@ export class PublicSiteHeaderComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly dialogs = inject(FdUiDialogService);
     private readonly promotion = inject(PwaInstallPromotionService);
-    private readonly loadingInstructions = signal(false);
     protected readonly pwa = inject(PwaInstallService);
+
+    private readonly loadingInstructions = signal(false);
     protected readonly installBusy = computed(() => this.pwa.isInstalling() || this.loadingInstructions());
     protected readonly manualInstallPlatform = computed(() => {
         const mode = this.pwa.installMode();

@@ -25,8 +25,10 @@ import type {
 
 @Service()
 export class WaistEntriesService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.waists;
-    private readonly sdk = createSdkConnection(WaistEntriesSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(WaistEntriesSdk, this.baseUrl, this.http);
 
     public getEntries(filters?: WaistEntryFilters): Observable<WaistEntry[]> {
         return this.sdk.client

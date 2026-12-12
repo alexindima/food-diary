@@ -85,17 +85,7 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeListComponent {
-    public readonly page = input(undefined, { transform: firstQueryValue });
-    public readonly search = input(undefined, { transform: firstQueryValue });
-    public readonly onlyMine = input(undefined, { transform: firstQueryValue });
-    public readonly category = input(undefined, { transform: firstQueryValue });
-    public readonly maxTotalTime = input(undefined, { transform: firstQueryValue });
-    public readonly caloriesFrom = input(undefined, { transform: firstQueryValue });
-    public readonly caloriesTo = input(undefined, { transform: firstQueryValue });
-    public readonly hasImage = input(undefined, { transform: firstQueryValue });
-
     private readonly translateService = inject(TranslateService);
-    private readonly currentLanguage = injectCurrentLanguage();
     private readonly fdDialogService = inject(FdUiDialogService);
     private readonly viewportService = inject(ViewportService);
     private readonly destroyRef = inject(DestroyRef);
@@ -104,6 +94,16 @@ export class RecipeListComponent {
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly searchDebounceMs = inject(APP_SEARCH_DEBOUNCE_MS);
+
+    public readonly page = input(undefined, { transform: firstQueryValue });
+    public readonly search = input(undefined, { transform: firstQueryValue });
+    public readonly onlyMine = input(undefined, { transform: firstQueryValue });
+    public readonly category = input(undefined, { transform: firstQueryValue });
+    public readonly maxTotalTime = input(undefined, { transform: firstQueryValue });
+    public readonly caloriesFrom = input(undefined, { transform: firstQueryValue });
+    public readonly caloriesTo = input(undefined, { transform: firstQueryValue });
+    public readonly hasImage = input(undefined, { transform: firstQueryValue });
+    private readonly currentLanguage = injectCurrentLanguage();
 
     private readonly container = viewChild.required<ElementRef<HTMLElement>>('container');
     private detailRequest: AbortController | undefined;

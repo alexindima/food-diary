@@ -13,8 +13,10 @@ import { weeklyGoalFromSdk } from './weekly-sdk.mapper';
 
 @Service()
 export class WeeklyGoalService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.weeklyGoals;
-    private readonly sdk = createSdkConnection(WeeklyGoalsSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(WeeklyGoalsSdk, this.baseUrl, this.http);
 
     public getGoal(weekStart: CalendarDate): Observable<WeeklyGoal | null> {
         return this.sdk.client

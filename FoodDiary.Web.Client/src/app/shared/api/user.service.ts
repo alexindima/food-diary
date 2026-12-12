@@ -58,9 +58,11 @@ type PendingUserInfo = { revision: number; response: Observable<User | null> };
 
 @Service()
 export class UserService {
-    protected readonly baseUrl = environment.apiUrls.users;
-    private readonly sdk = createSdkConnection(UsersSdk, this.baseUrl, inject(HttpClient));
+    private readonly http = inject(HttpClient);
     private readonly sessionEvents = inject(SessionEventsService);
+
+    protected readonly baseUrl = environment.apiUrls.users;
+    private readonly sdk = createSdkConnection(UsersSdk, this.baseUrl, this.http);
     private readonly silentLoadingContext = new HttpContext().set(SKIP_GLOBAL_LOADING, true);
     private readonly userSignal = signal<User | null>(null);
     private sessionVersion = 0;

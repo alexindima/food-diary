@@ -49,14 +49,14 @@ type BillingRecords =
 
 @Injectable()
 export class AdminBillingFacade {
-    public readonly tables = createAdminBillingTables(() => {
-        this.applyTableSort();
-    });
-
     private readonly billingService = inject(AdminBillingService);
     private readonly localization = inject(AdminLocalizationService);
     private readonly router = inject(Router);
     private readonly route = inject(ActivatedRoute);
+
+    public readonly tables = createAdminBillingTables(() => {
+        this.applyTableSort();
+    });
     private periodRange = { from: '', to: '' };
     private readonly requestedLoad = signal<BillingRequest | undefined>(undefined);
     private readonly recordsResource = rxResource({

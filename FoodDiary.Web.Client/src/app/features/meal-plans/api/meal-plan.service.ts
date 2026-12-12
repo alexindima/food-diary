@@ -20,8 +20,10 @@ const DEFAULT_PAGE_SIZE = 50;
 
 @Service()
 export class MealPlanService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.mealPlans;
-    private readonly sdk = createSdkConnection(MealPlansSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(MealPlansSdk, this.baseUrl, this.http);
 
     public getPage(dietType?: string, page = 1, limit = DEFAULT_PAGE_SIZE, isCurated?: boolean): Observable<PageOf<MealPlanSummary>> {
         return this.sdk.client.getMealPlans({ version: this.sdk.version, page, limit, dietType: sdkQueryString(dietType), isCurated }).pipe(

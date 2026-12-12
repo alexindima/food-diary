@@ -30,8 +30,9 @@ export class FoodDiaryTranslationLoader extends TranslateLoader {
     private readonly document = inject(DOCUMENT);
     private readonly platformId = inject(PLATFORM_ID);
     private readonly transferState = inject(TransferState);
-    private readonly cache = new Map<string, Observable<TranslationDictionary>>();
     private readonly serverTranslations = inject(SERVER_TRANSLATIONS, { optional: true });
+
+    private readonly cache = new Map<string, Observable<TranslationDictionary>>();
 
     public getTranslation(lang: string): Observable<TranslationDictionary> {
         const path = this.browserWindow.getPathname() ?? this.document.location.pathname;

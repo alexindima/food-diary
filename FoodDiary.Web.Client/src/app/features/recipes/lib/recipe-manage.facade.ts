@@ -46,18 +46,17 @@ export type RecipeStepsNutritionState = readonly StepFormValues[];
 
 @Injectable()
 export class RecipeManageFacade {
-    private readonly committed = new Subject<void>();
-    public readonly committed$ = this.committed.asObservable();
     private readonly publication = inject(RecipePublicationService);
     private readonly destroyRef = inject(DestroyRef);
-
     private readonly recipeService = inject(RecipeService);
     private readonly translateService = inject(TranslateService);
     private readonly navigationService = inject(NavigationService);
     private readonly dialogService = inject(FdUiDialogService);
     private readonly dialogRef = inject(FdUiDialogRef<unknown, Recipe | null>, { optional: true });
-
     private readonly userFacade = inject(UserFacade);
+
+    private readonly committed = new Subject<void>();
+    public readonly committed$ = this.committed.asObservable();
     public readonly preferredLanguage = computed(() => normalizeRecipeLanguage(this.userFacade.user()?.language));
     public async preparePublicationAsync(
         data: RecipeDto,

@@ -41,9 +41,10 @@ import { UserManageTelegramConnectionComponent } from './user-manage-telegram-co
 export class UserManageSecurityCardComponent {
     private readonly googleIdentityService = inject(GoogleIdentityService);
     private readonly translateService = inject(TranslateService);
+    protected readonly activeSessions = inject(ActiveSessionsFacade);
+
     private readonly googleButton = viewChild<ElementRef<HTMLDivElement>>('googleButton');
     private initializationStarted = false;
-    protected readonly activeSessions = inject(ActiveSessionsFacade);
     protected readonly locale = injectCurrentLanguage();
     protected readonly sessionErrorKey = computed(() =>
         this.activeSessions.error() === 'revoke' ? 'USER_MANAGE.ACTIVE_SESSIONS_REVOKE_ERROR' : 'USER_MANAGE.ACTIVE_SESSIONS_ERROR',

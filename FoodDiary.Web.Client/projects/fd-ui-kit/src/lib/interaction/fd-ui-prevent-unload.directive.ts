@@ -5,10 +5,10 @@ import { booleanAttribute, Directive, effect, inject, input, Renderer2 } from '@
     selector: '[fdUiPreventUnload]',
 })
 export class FdUiPreventUnloadDirective {
-    public readonly fdUiPreventUnload = input(false, { transform: booleanAttribute });
-
     private readonly document = inject(DOCUMENT);
     private readonly renderer = inject(Renderer2);
+
+    public readonly fdUiPreventUnload = input(false, { transform: booleanAttribute });
 
     public constructor() {
         effect(onCleanup => {

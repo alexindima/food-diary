@@ -38,6 +38,10 @@ import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminDmarcComponent {
+    private readonly router = inject(Router);
+    private readonly route = inject(ActivatedRoute);
+    private readonly facade = inject(AdminMailInboxFacade);
+
     protected readonly sourcesTable = createAdminLocalTable<AdminDmarcView['summary']['sources'][number]>(
         'dmarc',
         'ADMIN_DMARC.SOURCE_IP',
@@ -51,10 +55,6 @@ export class AdminDmarcComponent {
             ['failureRate', 'ADMIN_DMARC.FAILURE_RATE', 'failureRate', 'desc'],
         ],
     );
-
-    private readonly router = inject(Router);
-    private readonly route = inject(ActivatedRoute);
-    private readonly facade = inject(AdminMailInboxFacade);
 
     public readonly period = input(undefined, { transform: firstAdminQueryValue });
     protected readonly selectedPeriod = computed<AdminDmarcPeriod>(() => (this.period() === '30' ? '30' : '7'));

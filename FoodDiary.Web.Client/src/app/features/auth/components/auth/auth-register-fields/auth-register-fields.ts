@@ -17,6 +17,8 @@ import type { RegisterFieldErrors, RegisterFormValues } from '../auth-lib/auth.t
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthRegisterFieldsComponent {
+    private readonly router = inject(Router);
+
     public readonly form = input.required<FieldTree<RegisterFormValues>>();
     public readonly errors = input.required<RegisterFieldErrors>();
     protected readonly passwordMaximumLength = AUTH_PASSWORD_MAX_LENGTH;
@@ -26,7 +28,6 @@ export class AuthRegisterFieldsComponent {
     protected readonly passwordToggleLabelKey = computed(() =>
         this.isPasswordVisible() ? 'AUTH.LOGIN.HIDE_PASSWORD' : 'AUTH.LOGIN.SHOW_PASSWORD',
     );
-    private readonly router = inject(Router);
     protected readonly privacyUrl = localizedPublicPath('/privacy-policy', publicSiteLocale(this.router.url));
 
     protected togglePasswordVisibility(): void {

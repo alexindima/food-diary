@@ -96,19 +96,19 @@ import { RECIPE_MANAGE_TOUR } from './recipe-manage-tour';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeManageComponent implements UnsavedEditor {
-    private confirmedNavigation = false;
-    private leaveDecision: Promise<boolean> | null = null;
     private readonly translateService = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
+    private readonly recipeManageFacade = inject(RecipeManageFacade);
+
+    private confirmedNavigation = false;
+    private leaveDecision: Promise<boolean> | null = null;
     private readonly stepFormManager: RecipeStepFormManager;
     private readonly nutritionFormManager: RecipeNutritionFormManager;
     private lastRecipe: Recipe | null = null;
     private readonly checkingLanguage = signal(false);
     private readonly checkingPublication = signal(false);
-
-    private readonly recipeManageFacade = inject(RecipeManageFacade);
     private readonly stepsTouched = signal(false);
 
     public readonly recipe = input<Recipe | null>(null);

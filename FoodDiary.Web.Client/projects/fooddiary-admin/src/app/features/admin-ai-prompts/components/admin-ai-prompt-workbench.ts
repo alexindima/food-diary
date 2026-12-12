@@ -19,12 +19,13 @@ const MAX_IMAGE_BYTES = 20_971_520;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminAiPromptWorkbenchComponent {
+    private readonly api = inject(AdminAiPromptsFacade);
+    private readonly destroyRef = inject(DestroyRef);
+
     public readonly scenarioKey = input.required<AdminAiPromptKey>();
     public readonly locale = input.required<string>();
     public readonly promptText = input.required<string>();
     public readonly verified = output<string>();
-    private readonly api = inject(AdminAiPromptsFacade);
-    private readonly destroyRef = inject(DestroyRef);
     private readonly context = computed(() => ({ key: this.scenarioKey(), locale: this.locale() }));
     protected readonly text = linkedSignal({ source: this.context, computation: () => '' });
     protected readonly foodName = linkedSignal({ source: this.context, computation: () => '' });

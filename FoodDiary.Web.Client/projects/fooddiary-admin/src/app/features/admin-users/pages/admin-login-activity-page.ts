@@ -35,6 +35,11 @@ type LoginEventsRequest = { page: number; search: string | null; filters: Record
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminLoginActivityPageComponent {
+    private readonly usersService = inject(AdminUsersFacade);
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+    private readonly auth = inject(AdminAuthService);
+
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly search = input(undefined, { transform: firstAdminQueryValue });
     public readonly provider = input(undefined, { transform: firstAdminQueryValue });
@@ -44,11 +49,6 @@ export class AdminLoginActivityPageComponent {
     public readonly from = input(undefined, { transform: firstAdminQueryValue });
     public readonly to = input(undefined, { transform: firstAdminQueryValue });
     public readonly sort = input(undefined, { transform: firstAdminQueryValue });
-
-    private readonly usersService = inject(AdminUsersFacade);
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
-    private readonly auth = inject(AdminAuthService);
     protected readonly tablePreferences = createAdminTablePreferences(ADMIN_LOGIN_ACTIVITY_TABLE, () => this.auth.getUserId());
     protected readonly openColumns = createAdminTableColumnsDialog(ADMIN_LOGIN_ACTIVITY_TABLE, this.tablePreferences);
     protected readonly selectedSort = computed(() => parseLoginEventSort(this.sort()) ?? this.tablePreferences.sort());

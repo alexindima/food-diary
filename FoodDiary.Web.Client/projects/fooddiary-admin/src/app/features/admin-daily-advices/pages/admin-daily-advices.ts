@@ -19,11 +19,12 @@ import { DAILY_ADVICE_IMPORT_EXAMPLE } from '../lib/daily-advice-import';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminDailyAdvicesComponent {
-    public readonly page = input(undefined, { transform: firstAdminQueryValue });
     private readonly facade = inject(AdminDailyAdvicesFacade);
     private readonly document = inject(DOCUMENT);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
+
+    public readonly page = input(undefined, { transform: firstAdminQueryValue });
     protected readonly advices = this.facade.advices;
     protected readonly loading = this.facade.loading;
     protected readonly loadFailed = this.facade.loadFailed;

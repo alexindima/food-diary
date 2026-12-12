@@ -54,8 +54,10 @@ export type DietologistClientDashboardQuery = {
 
 @Service()
 export class DietologistService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.dietologist;
-    private readonly sdk = createSdkConnection(DietologistSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(DietologistSdk, this.baseUrl, this.http);
 
     public getRelationship(): Observable<DietologistRelationship | null> {
         return this.sdk.client

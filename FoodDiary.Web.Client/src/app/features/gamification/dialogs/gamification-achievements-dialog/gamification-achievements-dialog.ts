@@ -21,8 +21,9 @@ export type GamificationAchievementsDialogData = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GamificationAchievementsDialogComponent {
-    protected readonly locale = injectCurrentLanguage();
     private readonly data = inject<GamificationAchievementsDialogData>(FD_UI_DIALOG_DATA);
+
+    protected readonly locale = injectCurrentLanguage();
 
     protected readonly badges = this.data.badges;
     protected readonly badgeIcon = badgeIcon;

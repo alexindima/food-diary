@@ -32,9 +32,10 @@ const MILLISECONDS_PER_DAY = 86_400_000;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WaistHistoryGoalCardComponent {
-    protected readonly locale = injectCurrentLanguage();
     protected readonly measurements = inject(MeasurementSystemService);
     private readonly translateService = inject(TranslateService);
+
+    protected readonly locale = injectCurrentLanguage();
     public readonly currentWaist = input.required<number | null>();
     public readonly currentWaistDate = input.required<string | null>();
     public readonly desiredWaistCm = input.required<number | null>();

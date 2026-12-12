@@ -33,13 +33,13 @@ import { LESSON_DETAIL_TOUR } from './lesson-detail-tour';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LessonDetailPageComponent {
-    public readonly id = input<string>();
-
     private readonly router = inject(Router);
     private readonly route = inject(ActivatedRoute);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     protected readonly facade = inject(LessonFacade);
+
+    public readonly id = input<string>();
     protected readonly lesson = computed(() => buildLessonDetailView(this.facade.selectedLesson()));
 
     public constructor() {

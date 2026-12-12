@@ -59,6 +59,21 @@ import { AuthRegisterFormComponent } from './auth-register-form/auth-register-fo
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthComponent {
+    private readonly router = inject(Router, { optional: true });
+    private readonly navigationService = inject(NavigationService);
+    private readonly authService = inject(AuthService);
+    private readonly translateService = inject(TranslateService);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly injector = inject(Injector);
+    private readonly document = inject(DOCUMENT);
+    private readonly platformId = inject(PLATFORM_ID);
+    private readonly dialogRef = inject(FdUiDialogRef<AuthComponent>, { optional: true });
+    private readonly passwordResetCooldownSecondsDefault = inject(AUTH_PASSWORD_RESET_COOLDOWN_SECONDS);
+    private readonly googleManager = inject(AuthGoogleManager);
+    private readonly authFlowFacade = inject(AuthFlowFacade);
+    private readonly browserWindow = inject(BrowserWindowService);
+    private readonly pwa = inject(PwaInstallService);
+
     public readonly inlineSignIn = input(false);
     public readonly signedIn = output();
     public readonly hideTelegram = input(false);
@@ -69,18 +84,7 @@ export class AuthComponent {
     public readonly initialAdminReturnUrl = input<string | null>(null);
     private readonly loginFormComponent = viewChild(AuthLoginFormComponent);
     private readonly registerFormComponent = viewChild(AuthRegisterFormComponent);
-
-    private readonly router = inject(Router, { optional: true });
-    private readonly navigationService = inject(NavigationService);
-    private readonly authService = inject(AuthService);
-    private readonly translateService = inject(TranslateService);
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly injector = inject(Injector);
-    private readonly document = inject(DOCUMENT);
-    private readonly platformId = inject(PLATFORM_ID);
     private readonly isBrowser = isPlatformBrowser(this.platformId);
-    private readonly dialogRef = inject(FdUiDialogRef<AuthComponent>, { optional: true });
-    private readonly passwordResetCooldownSecondsDefault = inject(AUTH_PASSWORD_RESET_COOLDOWN_SECONDS);
     private readonly formManager = new AuthFormManager({
         loginAsync: async (): Promise<void> => {
             await this.loginAsync();
@@ -92,10 +96,6 @@ export class AuthComponent {
             await this.registerAsync();
         },
     });
-    private readonly googleManager = inject(AuthGoogleManager);
-    private readonly authFlowFacade = inject(AuthFlowFacade);
-    private readonly browserWindow = inject(BrowserWindowService);
-    private readonly pwa = inject(PwaInstallService);
     protected readonly showRememberMe = computed(() => !this.pwa.shouldRememberSession());
 
     private readonly initialView = computed(() => ({

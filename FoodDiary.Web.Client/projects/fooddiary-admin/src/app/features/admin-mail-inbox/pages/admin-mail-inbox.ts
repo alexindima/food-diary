@@ -66,6 +66,13 @@ const DEFAULT_MAIL_INBOX_LIMIT = 50;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminMailInboxComponent {
+    private readonly dialogService = inject(FdUiDialogService);
+    private readonly mailInboxFacade = inject(AdminMailInboxFacade);
+    private readonly preferences = inject(AdminMailInboxPreferences);
+    private readonly mailUnread = inject(AdminMailUnreadSummary, { optional: true });
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+
     protected readonly messagesTable = createAdminRoutedTable(
         'mail-inbox',
         'ADMIN_NAV.MAIL_INBOX',
@@ -91,14 +98,7 @@ export class AdminMailInboxComponent {
     public readonly from = input(undefined, { transform: firstAdminQueryValue });
     public readonly to = input(undefined, { transform: firstAdminQueryValue });
     public readonly id = input(undefined, { transform: firstAdminQueryValue });
-
-    private readonly dialogService = inject(FdUiDialogService);
-    private readonly mailInboxFacade = inject(AdminMailInboxFacade);
-    private readonly preferences = inject(AdminMailInboxPreferences);
-    private readonly mailUnread = inject(AdminMailUnreadSummary, { optional: true });
     protected readonly unreadSummary = computed(() => this.mailUnread?.value() ?? null);
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
     protected readonly inboxPath = computed(() => (this.feedbackMailbox() ? '/feedback' : '/mail-inbox'));
     private readonly appliedQuery = computed(() => ({
         sort: this.sort(),

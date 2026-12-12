@@ -46,6 +46,8 @@ export class AdminUserPageComponent {
     private readonly dialogs = inject(FdUiDialogService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly document = inject(DOCUMENT);
+    private readonly localization = inject(AdminLocalizationService);
+
     // The account belongs to the path segment. Matrix parameters may contain a separate id.
     private readonly accountId = toSignal(this.route.url.pipe(map(([segment]) => adminId<'user'>(segment.path))), { requireSync: true });
     private readonly loadVersion = signal(0);
@@ -65,7 +67,6 @@ export class AdminUserPageComponent {
         params: this.activityRequest,
         stream: ({ params }) => this.users.getUserRoleAudit(params.id),
     });
-    private readonly localization = inject(AdminLocalizationService);
     protected readonly loginEvents = computed(() => (this.loginEventsResource.hasValue() ? this.loginEventsResource.value().items : []));
     protected readonly roleAuditEvents = computed(() => (this.roleAuditResource.hasValue() ? this.roleAuditResource.value() : []));
     private readonly avatarLoadFailure = linkedSignal({

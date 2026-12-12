@@ -14,8 +14,10 @@ import { lessonDetailFromSdk, lessonPageFromSdk } from './lesson-sdk.mapper';
 
 @Service()
 export class LessonService {
+    private readonly http = inject(HttpClient);
+
     protected readonly baseUrl = environment.apiUrls.lessons;
-    private readonly sdk = createSdkConnection(LessonsSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(LessonsSdk, this.baseUrl, this.http);
 
     public getAll(query: LessonQuery): Observable<LessonPage> {
         return defer(() => {

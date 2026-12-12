@@ -67,6 +67,7 @@ For UI kit specific work, also apply: `projects/fd-ui-kit/AGENTS.md`.
 - Keep transient presentation state in the component, shareable/reloadable state in the URL, and persistent browser state behind an SSR-safe storage service.
 - Prefer `input()` / `output()` helpers instead of decorators.
 - Use `inject()` instead of constructor injection where practical.
+- Group injected dependencies at the start of the class, before inputs, signals and other instance members. If a field initializer also uses earlier state, extract the `inject()` call into a dependency field and keep the initializer after its prerequisites.
 - Use `@Service()` for root singleton services. Keep `@Injectable()` for constructor DI, advanced provider configuration, and non-root scopes.
 - Use `host` metadata instead of `@HostBinding` / `@HostListener`.
 - Avoid legacy Angular lifecycle hooks in app code.

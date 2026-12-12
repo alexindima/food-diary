@@ -93,13 +93,14 @@ export class AppComponent {
     private readonly document = inject(DOCUMENT);
     private readonly browserWindow = inject(BrowserWindowService);
     private readonly viewportScroller = inject(ViewportScroller);
-    private readonly pageViewport = viewChild<ElementRef<HTMLElement>>('pageViewport');
-    private readonly publicFooter = viewChild(PublicSiteFooterComponent);
-    protected readonly marketingSettingsOpen = signal(false);
     private readonly outletContexts = inject(ChildrenOutletContexts);
     private readonly installPromotion = inject(PwaInstallPromotionService);
     private readonly sessionEvents = inject(SessionEventsService);
     private readonly dialogService = inject(FdUiDialogService);
+
+    private readonly pageViewport = viewChild<ElementRef<HTMLElement>>('pageViewport');
+    private readonly publicFooter = viewChild(PublicSiteFooterComponent);
+    protected readonly marketingSettingsOpen = signal(false);
     private readonly completedUrl = signal<string | null>(null);
     private publicScrollNavigationId: number | null = null;
 

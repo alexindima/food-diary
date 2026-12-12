@@ -59,23 +59,24 @@ import { resolveDashboardNutritionInsight } from './nutrition-insight.policy';
 export class DashboardFacade {
     private readonly destroyRef = inject(DestroyRef);
     private readonly localDay = inject(DashboardLocalDayFacade);
-    private followsToday = true;
     private readonly mealService = inject(MEAL_ACTIONS);
     private readonly navigationService = inject(NavigationService);
     private readonly invalidation = inject(NutritionDataInvalidationService);
-    private observedDashboardVersion = this.invalidation.dashboardVersion();
     private readonly favoriteMealService = inject(FAVORITE_MEAL_ACTIONS);
     private readonly toastService = inject(FdUiToastService);
-    public readonly favoriteLoadingIds = signal<ReadonlySet<string>>(new Set());
-    private readonly favoriteStates = signal<Record<string, { isFavorite: boolean; favoriteMealId: FavoriteMealId | null }>>({});
     private readonly dashboardService = inject(DashboardService);
     private readonly hydrationService = inject(HYDRATION_ACTIONS);
     private readonly goalsService = inject(CALORIE_GOAL_ACTIONS);
     private readonly translateService = inject(TranslateService);
     private readonly dialogService = inject(FdUiDialogService);
+    public readonly layout = inject(DashboardLayoutService);
+
+    private followsToday = true;
+    private observedDashboardVersion = this.invalidation.dashboardVersion();
+    public readonly favoriteLoadingIds = signal<ReadonlySet<string>>(new Set());
+    private readonly favoriteStates = signal<Record<string, { isFavorite: boolean; favoriteMealId: FavoriteMealId | null }>>({});
     private tdeeGoalRequest: Promise<boolean> | null = null;
     public readonly isApplyingTdeeGoal = signal(false);
-    public readonly layout = inject(DashboardLayoutService);
     public async openMealDetailsAsync(mealId: string, sourceMeal?: Meal): Promise<void> {
         const meal = sourceMeal ?? this.meals().find(item => item.id === mealId);
         if (meal === undefined) {

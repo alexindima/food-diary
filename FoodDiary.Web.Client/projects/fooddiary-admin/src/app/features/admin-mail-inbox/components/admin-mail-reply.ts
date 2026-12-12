@@ -32,11 +32,12 @@ const MAX_REPLY_LENGTH = 10000;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminMailReplyComponent {
-    public readonly message = input.required<AdminMailInboxMessageDetails>();
-    public readonly isSending = model(false);
     private readonly mailInbox = inject(AdminMailInboxFacade);
     private readonly destroyRef = inject(DestroyRef);
     private readonly injector = inject(Injector);
+
+    public readonly message = input.required<AdminMailInboxMessageDetails>();
+    public readonly isSending = model(false);
     private readonly replyTextarea = viewChild(FdUiTextareaComponent);
     private readonly replyButton = viewChild<FdUiButtonComponent>('replyButton');
     private readonly replyModel = signal({ textBody: '' });

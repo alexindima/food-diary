@@ -56,9 +56,10 @@ type ImperialHeightDraft = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserManageComparisonWidgetsComponent {
+    protected readonly measurements = inject(MeasurementSystemService);
+
     protected readonly locale = injectCurrentLanguage();
     protected readonly latestBirthDate = new Date();
-    protected readonly measurements = inject(MeasurementSystemService);
     protected readonly avatarClearRequest = signal(0);
     private readonly heightFields = viewChildren<FdUiInputComponent>('heightField');
     private readonly invalidHeightDrafts = signal<readonly HeightField[]>([]);

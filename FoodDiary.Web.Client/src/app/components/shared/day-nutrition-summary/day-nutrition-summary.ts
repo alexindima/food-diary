@@ -54,12 +54,13 @@ type DayNutritionSummaryData = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DayNutritionSummaryComponent {
+    private readonly translateService = inject(TranslateService);
+
     private readonly visual = viewChild<ElementRef<HTMLElement>>('visual');
     private readonly visualLayout = viewChild.required<ElementRef<HTMLElement>>('visualLayout');
     private readonly pulseViewport = viewChild<ElementRef<HTMLElement>>('pulseViewport');
     private readonly nutrientLabels = viewChildren<ElementRef<HTMLElement>>('nutrientLabel');
     protected readonly connectorEnds = signal<Record<string, { x: number; y: number }>>({});
-    private readonly translateService = inject(TranslateService);
     private readonly translationChange = toSignal(
         merge(this.translateService.onLangChange, this.translateService.onTranslationChange).pipe(startWith(null)),
         { initialValue: null },

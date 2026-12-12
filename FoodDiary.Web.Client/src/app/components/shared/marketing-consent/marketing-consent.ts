@@ -25,10 +25,11 @@ import { MarketingConsentService } from '../../../shared/marketing/marketing-con
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MarketingConsentComponent {
-    public readonly settingsOpen = input(false);
-    public readonly closed = output();
     protected readonly consent = inject(MarketingConsentService);
     private readonly enabled = inject(MARKETING_ATTRIBUTION_ENABLED);
+
+    public readonly settingsOpen = input(false);
+    public readonly closed = output();
     private readonly ready = signal(false);
     private readonly notice = viewChild<ElementRef<HTMLElement>>('notice');
     protected readonly visible = computed(

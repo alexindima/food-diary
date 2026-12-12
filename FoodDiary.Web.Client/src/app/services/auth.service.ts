@@ -50,7 +50,6 @@ type TelegramSdkConnection = ReturnType<typeof createSdkConnection<TelegramAuthS
 @Service()
 export class AuthService {
     private readonly pwa = inject(PwaInstallService);
-    private persistenceAttemptSessionId: string | null = null;
     private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
     private readonly destroyRef = inject(DestroyRef);
     private readonly document = inject(DOCUMENT);
@@ -66,8 +65,10 @@ export class AuthService {
     private readonly authMetadata = inject(AuthMetadataStorageService);
     private readonly recovery = inject(AuthRecoveryStateService);
     private readonly jwtDecoder = inject(JwtDecoderService);
-    protected readonly baseUrl = environment.apiUrls.auth;
     private readonly http = inject(HttpClient);
+
+    private persistenceAttemptSessionId: string | null = null;
+    protected readonly baseUrl = environment.apiUrls.auth;
     private readonly sdk = createSdkConnection(AuthSdk, this.baseUrl, this.http);
     private telegram: TelegramSdkConnection | undefined;
     private readonly session = signal<AuthResponse | null>(null);

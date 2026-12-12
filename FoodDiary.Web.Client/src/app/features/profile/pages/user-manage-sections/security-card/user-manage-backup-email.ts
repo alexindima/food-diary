@@ -19,8 +19,9 @@ const SECOND_MS = 1000;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserManageBackupEmailComponent {
-    protected readonly attempted = signal(false);
     protected readonly facade = inject(ProfileManageFacade);
+
+    protected readonly attempted = signal(false);
     protected readonly email = signal(this.facade.backupEmailSentTo() ?? '');
     protected readonly visible = computed(() => this.facade.user()?.hasTelegramIdentity === true || this.accountEmail() !== null);
     protected readonly accountEmail = computed(() => this.facade.user()?.email ?? null);

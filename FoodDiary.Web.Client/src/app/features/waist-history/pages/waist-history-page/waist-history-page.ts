@@ -75,9 +75,6 @@ import { WAIST_HISTORY_TOUR } from './waist-history-tour';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WaistHistoryPageComponent {
-    public readonly addEntry = input(false, { transform: booleanAttribute });
-
-    protected readonly locale = injectCurrentLanguage();
     protected readonly measurements = inject(MeasurementSystemService);
     private readonly facade = inject(WaistHistoryFacade);
     private readonly tourService = inject(FdTourService);
@@ -88,6 +85,10 @@ export class WaistHistoryPageComponent {
     private readonly router = inject(Router);
     private readonly route = inject(ActivatedRoute);
     private readonly viewportService = inject(ViewportService);
+
+    public readonly addEntry = input(false, { transform: booleanAttribute });
+
+    protected readonly locale = injectCurrentLanguage();
 
     protected readonly selectedRange = this.facade.selectedRange;
     protected readonly currentRange = this.facade.currentRange;

@@ -34,12 +34,12 @@ export type WaistHistoryEntriesDialogResult = { action: 'edit' | 'remove'; entry
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WaistHistoryEntriesDialogComponent {
-    protected readonly locale = injectCurrentLanguage();
     protected readonly measurements = inject(MeasurementSystemService);
     private readonly dialogRef = inject(FdUiDialogRef<WaistHistoryEntriesDialogComponent, WaistHistoryEntriesDialogResult>);
     private readonly translateService = inject(TranslateService);
-
     private readonly facade = inject(WaistHistoryFacade);
+
+    protected readonly locale = injectCurrentLanguage();
     protected readonly pager = new MeasurementHistoryPager(dateTo => this.facade.getEntryHistoryPage(dateTo));
 
     protected readonly items = computed(() => {

@@ -33,11 +33,12 @@ export class PremiumRequiredDialogComponent {
     private readonly auth = this.trial === null ? null : inject(AuthService);
     private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
+    protected readonly data = inject<PremiumRequiredDialogData>(FD_UI_DIALOG_DATA, { optional: true }) ?? {};
+
     private readonly trialAvailable = toSignal(this.trial?.canStart().pipe(catchError(() => of(false))) ?? of(false), {
         initialValue: false,
     });
     private readonly trialActivated = signal(false);
-    protected readonly data = inject<PremiumRequiredDialogData>(FD_UI_DIALOG_DATA, { optional: true }) ?? {};
     protected readonly showTrial = computed(() => this.trialAvailable() && !this.trialActivated());
     protected readonly trialLoading = signal(false);
     protected readonly trialError = signal<string | null>(null);

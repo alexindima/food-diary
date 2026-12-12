@@ -41,10 +41,11 @@ import type { NutritionMode, ProductFormValues } from '../product-manage-lib/pro
 })
 export class ProductNutritionEditorComponent {
     private readonly translateService = inject(TranslateService);
+    private readonly validationErrors = inject<FdValidationErrors>(FD_VALIDATION_ERRORS, { optional: true });
+
     private readonly language = toSignal(this.translateService.onLangChange, {
         initialValue: null,
     });
-    private readonly validationErrors = inject<FdValidationErrors>(FD_VALIDATION_ERRORS, { optional: true });
 
     public readonly form = input.required<FieldTree<ProductFormValues>>();
     public readonly nutritionMode = model.required<NutritionMode>();

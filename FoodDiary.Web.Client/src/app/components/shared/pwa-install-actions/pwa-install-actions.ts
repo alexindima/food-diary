@@ -12,8 +12,9 @@ import { PwaInstallPromotionService } from '../../../shared/service-worker/pwa-i
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PwaInstallActionsComponent {
-    public readonly instructionsId = input.required<string>();
     protected readonly pwa = inject(PwaInstallService);
     protected readonly promotion = inject(PwaInstallPromotionService);
+
+    public readonly instructionsId = input.required<string>();
     protected readonly showIosInstructions = signal(false);
 }

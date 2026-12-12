@@ -54,9 +54,10 @@ const ACTION_SELECTOR = 'button, a[href], [role="button"]';
     },
 })
 export class HeaderActionsOverflowComponent {
-    private readonly actionsContainer = viewChild.required<ElementRef<HTMLElement>>('actionsContainer');
     private readonly destroyRef = inject(DestroyRef);
     private readonly tourTargets = inject(FdTourTargetRegistry);
+
+    private readonly actionsContainer = viewChild.required<ElementRef<HTMLElement>>('actionsContainer');
     private readonly overflowTrigger = viewChild<ElementRef<HTMLElement>, ElementRef<HTMLElement>>('overflowTrigger', { read: ElementRef });
     private readonly menuTrigger = viewChild<FdUiMenuTriggerDirective, FdUiMenuTriggerDirective>('overflowTrigger', {
         read: FdUiMenuTriggerDirective,

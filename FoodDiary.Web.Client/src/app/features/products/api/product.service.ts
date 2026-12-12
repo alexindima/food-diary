@@ -36,9 +36,10 @@ export type ProductOverviewQuery = {
 export class ProductService {
     private readonly defaultLimits = inject(PRODUCT_API_LIMITS);
     private readonly translate = inject(TranslateService);
+    private readonly http = inject(HttpClient);
 
     protected readonly baseUrl = environment.apiUrls.products;
-    private readonly sdk = createProductsSdk(this.baseUrl, inject(HttpClient));
+    private readonly sdk = createProductsSdk(this.baseUrl, this.http);
 
     public query(
         page: number,

@@ -31,6 +31,8 @@ import type { AdminAiUsageBreakdown, AdminAiUsageUser } from '../models/admin-ai
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminAiUsageComponent {
+    private readonly aiUsageFacade = inject(AdminAiUsageFacade);
+
     protected readonly breakdownTable = createAdminLocalTable<AdminAiUsageBreakdown>('ai-usage-breakdown', 'ADMIN_AI.OPERATIONS', [
         ['key', 'ADMIN_COMMON.NAME', 'key'],
         ['inputTokens', 'ADMIN_AI.INPUT', 'inputTokens', 'desc'],
@@ -52,8 +54,6 @@ export class AdminAiUsageComponent {
     public readonly period = input(undefined, { transform: firstAdminQueryValue });
     public readonly from = input(undefined, { transform: firstAdminQueryValue });
     public readonly to = input(undefined, { transform: firstAdminQueryValue });
-
-    private readonly aiUsageFacade = inject(AdminAiUsageFacade);
     private readonly usageResource = rxResource({
         params: () => {
             const range = adminPeriod(

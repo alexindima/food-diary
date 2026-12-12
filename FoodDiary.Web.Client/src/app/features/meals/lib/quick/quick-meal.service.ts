@@ -39,11 +39,12 @@ export class QuickMealService {
     private readonly destroyRef = inject(DestroyRef);
     private readonly injector = inject(Injector);
     private readonly invalidation = inject(NutritionDataInvalidationService);
-    private readonly resetDraft = new Subject<void>();
     private readonly mealService = inject(MealService);
     private readonly sessionEvents = inject(SessionEventsService);
     private readonly toastService = inject(FdUiToastService);
     private readonly translateService = inject(TranslateService);
+
+    private readonly resetDraft = new Subject<void>();
 
     private readonly itemsSignal = signal<QuickMealItem[]>([]);
     private readonly detailsSignal = signal<QuickMealDetails>(this.createDefaultDetails());

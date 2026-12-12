@@ -48,14 +48,14 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealPlansListPageComponent {
-    public readonly page = input(undefined, { transform: firstQueryValue });
-    public readonly dietType = input(undefined, { transform: firstQueryValue });
-    public readonly source = input(undefined, { transform: firstQueryValue });
-
     private readonly router = inject(Router);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     protected readonly facade = inject(MealPlanListFacade);
+
+    public readonly page = input(undefined, { transform: firstQueryValue });
+    public readonly dietType = input(undefined, { transform: firstQueryValue });
+    public readonly source = input(undefined, { transform: firstQueryValue });
     protected readonly planCards = computed(() => buildMealPlanCards(this.facade.plans()));
 
     public constructor() {

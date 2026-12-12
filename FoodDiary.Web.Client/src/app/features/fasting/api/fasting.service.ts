@@ -23,9 +23,10 @@ import { fastingStartToSdk } from './fasting-start-sdk.mapper';
 @Service()
 export class FastingService {
     private readonly defaultLimits = inject(FASTING_API_LIMITS);
+    private readonly http = inject(HttpClient);
 
     protected readonly baseUrl = environment.apiUrls.fasting;
-    private readonly sdk = createSdkConnection(FastingSdk, this.baseUrl, inject(HttpClient));
+    private readonly sdk = createSdkConnection(FastingSdk, this.baseUrl, this.http);
 
     public start(intent: FastingStartIntent): Observable<FastingSession> {
         const payload = fastingStartToSdk(intent);

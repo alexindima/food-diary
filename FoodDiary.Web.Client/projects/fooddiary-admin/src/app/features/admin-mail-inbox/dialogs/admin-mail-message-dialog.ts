@@ -45,6 +45,10 @@ export type AdminMailMessageDialogData = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminMailMessageDialogComponent {
+    protected readonly data = inject<AdminMailMessageDialogData>(FD_UI_DIALOG_DATA);
+    private readonly mailInboxFacade = inject(AdminMailInboxFacade);
+    private readonly destroyRef = inject(DestroyRef);
+
     protected readonly recordsTable = createAdminLocalTable<AdminMailInboxDmarcRecord>(
         'mail-message-dialog',
         'ADMIN_MAIL_INBOX.DMARC_REPORT',
@@ -57,10 +61,6 @@ export class AdminMailMessageDialogComponent {
             ['headerFrom', 'ADMIN_MAIL_INBOX.HEADER_FROM', 'headerFrom'],
         ],
     );
-
-    protected readonly data = inject<AdminMailMessageDialogData>(FD_UI_DIALOG_DATA);
-    private readonly mailInboxFacade = inject(AdminMailInboxFacade);
-    private readonly destroyRef = inject(DestroyRef);
     private readonly messageResource = rxResource({
         params: () => this.data.id,
         stream: ({ params }) => this.mailInboxFacade.getMessage(params).pipe(take(1)),

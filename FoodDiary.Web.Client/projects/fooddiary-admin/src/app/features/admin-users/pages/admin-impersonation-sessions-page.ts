@@ -36,6 +36,10 @@ type SessionsRequest = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminImpersonationSessionsPageComponent {
+    private readonly usersService = inject(AdminUsersFacade);
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+
     protected readonly sessionsTable = createAdminRoutedTable(
         'sessions-section',
         'ADMIN_NAV.IMPERSONATION_SESSIONS',
@@ -57,10 +61,6 @@ export class AdminImpersonationSessionsPageComponent {
     public readonly period = input(undefined, { transform: firstAdminQueryValue });
     public readonly from = input(undefined, { transform: firstAdminQueryValue });
     public readonly to = input(undefined, { transform: firstAdminQueryValue });
-
-    private readonly usersService = inject(AdminUsersFacade);
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
     private readonly queryInputs = computed(() => ({
         sort: this.sort(),
         page: this.page(),

@@ -166,12 +166,6 @@ type TaskFormModel = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientDashboardComponent {
-    public readonly recommendationId = input<string | null, string | string[] | undefined>(null, {
-        transform: value => (Array.isArray(value) ? value[0] : value) ?? null,
-    });
-
-    protected readonly locale = injectCurrentLanguage();
-    private readonly templateNameInput = viewChild<FdUiInputComponent>('templateNameInput');
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly dietologistFacade = inject(DietologistFacade);
@@ -182,6 +176,13 @@ export class ClientDashboardComponent {
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly measurements = inject(MeasurementSystemService);
+
+    public readonly recommendationId = input<string | null, string | string[] | undefined>(null, {
+        transform: value => (Array.isArray(value) ? value[0] : value) ?? null,
+    });
+
+    protected readonly locale = injectCurrentLanguage();
+    private readonly templateNameInput = viewChild<FdUiInputComponent>('templateNameInput');
     private readonly clientChanged = new Subject<void>();
     private readonly dashboardPeriodChanged = new Subject<void>();
     private clientRevision = 0;

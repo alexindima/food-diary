@@ -41,6 +41,11 @@ type BugReportRequest = Record<string, string | number> & { page: number; id?: s
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminBugsPageComponent {
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+    private readonly api = inject(AdminBugsFacade);
+    private readonly translate = inject(TranslateService);
+
     public readonly id = input(undefined, { transform: firstAdminQueryValue });
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly source = input(undefined, { transform: firstAdminQueryValue });
@@ -49,11 +54,6 @@ export class AdminBugsPageComponent {
     public readonly period = input(undefined, { transform: firstAdminQueryValue });
     public readonly from = input(undefined, { transform: firstAdminQueryValue });
     public readonly to = input(undefined, { transform: firstAdminQueryValue });
-
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
-    private readonly api = inject(AdminBugsFacade);
-    private readonly translate = inject(TranslateService);
     private readonly languageChange = toSignal(this.translate.onLangChange, { initialValue: null });
     private readonly detailRoute = this.route.routeConfig?.path === ':id';
     private readonly queryInputs = computed(() => ({

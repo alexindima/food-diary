@@ -17,13 +17,13 @@ const TREND_DISPLAY_FRACTION_DIGITS = 1;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WaistSummaryCardComponent {
+    private readonly translateService = inject(TranslateService);
+    protected readonly measurements = inject(MeasurementSystemService);
+
     public readonly latest = input<number | null>(null);
     public readonly previous = input<number | null>(null);
     public readonly desired = input<number | null>(null);
     public readonly cardClick = output();
-
-    private readonly translateService = inject(TranslateService);
-    protected readonly measurements = inject(MeasurementSystemService);
     protected readonly displayLatest = computed(() => {
         const latest = this.latest();
         return latest === null ? null : this.measurements.displayLength(latest);

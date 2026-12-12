@@ -52,6 +52,11 @@ type OutgoingListFilters = Pick<OutgoingPageRequest, 'page' | 'purpose' | 'statu
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminOutgoingEmailsComponent {
+    private readonly api = inject(AdminOutgoingEmailsFacade);
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+    private readonly translate = inject(TranslateService);
+
     protected readonly messagesTable = createAdminRoutedTable(
         'outgoing-emails',
         'ADMIN_NAV.OUTGOING_EMAILS',
@@ -64,10 +69,6 @@ export class AdminOutgoingEmailsComponent {
         ],
         () => this.sort(),
     );
-
-    private readonly api = inject(AdminOutgoingEmailsFacade);
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
     public readonly sort = input(undefined, { transform: firstAdminQueryValue });
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     public readonly purpose = input(undefined, { transform: firstAdminQueryValue });
@@ -130,7 +131,6 @@ export class AdminOutgoingEmailsComponent {
         source: () => ({ result: this.pageResult(), loading: this.loading() }),
         computation: ({ result, loading }, previous): OutgoingEmailPage | null => result ?? (loading ? (previous?.value ?? null) : null),
     });
-    private readonly translate = inject(TranslateService);
     private readonly language = toSignal(this.translate.onLangChange);
     protected readonly purposeOptions = computed(() => {
         this.language();

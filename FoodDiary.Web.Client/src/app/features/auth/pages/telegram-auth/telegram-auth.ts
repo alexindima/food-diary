@@ -47,9 +47,6 @@ import { telegramTimeZoneOptions } from '../../lib/telegram-time-zone-options';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TelegramAuthComponent {
-    public readonly returnUrl = input(undefined, {
-        transform: (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value),
-    });
     protected readonly facade = inject(TelegramAuthFacade);
     protected readonly auth = inject(AuthService);
     private readonly destroyRef = inject(DestroyRef);
@@ -63,6 +60,10 @@ export class TelegramAuthComponent {
     private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
     private readonly telegram = inject(TelegramWebAppService);
+
+    public readonly returnUrl = input(undefined, {
+        transform: (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value),
+    });
     protected readonly ready = signal(false);
     protected readonly showExistingLogin = signal(false);
     protected readonly registrationModel = signal({ timeZoneId: 'UTC' });

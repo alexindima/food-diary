@@ -100,9 +100,6 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserManageComponent {
-    public readonly intent = input(undefined, { transform: firstQueryValue });
-    public readonly googleLink = input(undefined, { transform: firstQueryValue });
-
     private readonly dietologist = inject(ProfileDietologistFacade);
     private readonly translateService = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
@@ -114,11 +111,13 @@ export class UserManageComponent {
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     protected readonly notifications = inject(UserManageNotificationsFacade);
-
     private readonly toastService = inject(FdUiToastService);
     private readonly document = inject(DOCUMENT);
     private readonly platformId = inject(PLATFORM_ID);
     private readonly renderer = inject<Renderer2>(Renderer2);
+
+    public readonly intent = input(undefined, { transform: firstQueryValue });
+    public readonly googleLink = input(undefined, { transform: firstQueryValue });
     private readonly isBrowser = isPlatformBrowser(this.platformId);
     private readonly userFormElement = viewChild<ElementRef<HTMLFormElement>>('userFormElement');
     private readonly comparisonWidgets = viewChild(UserManageComparisonWidgetsComponent);

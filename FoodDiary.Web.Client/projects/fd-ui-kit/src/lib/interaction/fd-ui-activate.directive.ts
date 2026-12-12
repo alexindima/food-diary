@@ -15,11 +15,11 @@ const INTERACTIVE_SELECTOR =
     },
 })
 export class FdUiActivateDirective {
+    private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+
     public readonly fdUiActivateRole = input<string | null>('button');
     public readonly fdUiActivateDisabled = input(false, { transform: booleanAttribute });
     public readonly fdUiActivated = output<Event>();
-
-    private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
 
     protected activateFromClick(event: MouseEvent): void {
         if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || this.isNestedControl(event)) {

@@ -18,12 +18,13 @@ import { buildAdminSignInUrl, normalizeAdminReturnUrl } from '../../components/a
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminConfirmationComponent {
-    public readonly adminReturnUrl = input(undefined, {
-        transform: (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value),
-    });
     private readonly auth = inject(AuthService);
     private readonly document = inject(DOCUMENT);
     private readonly destroyRef = inject(DestroyRef);
+
+    public readonly adminReturnUrl = input(undefined, {
+        transform: (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value),
+    });
     protected readonly failed = signal(false);
 
     public constructor() {
