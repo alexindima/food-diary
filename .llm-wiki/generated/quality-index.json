@@ -16,11 +16,11 @@
   "hotspots": [
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 1960,
-      "decisionPoints": 500,
+      "nonBlankLines": 1981,
+      "decisionPoints": 512,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 789.2
+      "structuralRiskScore": 807.62
     },
     {
       "path": ".llm-wiki/wiki.ps1",
@@ -2978,11 +2978,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/WikiContextSearchCandidate.cs",
-      "nonBlankLines": 14,
+      "nonBlankLines": 18,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.28
+      "structuralRiskScore": 0.36
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/WikiContextSearchResult.cs",
@@ -3130,11 +3130,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 1960,
-      "decisionPoints": 500,
+      "nonBlankLines": 1981,
+      "decisionPoints": 512,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 789.2
+      "structuralRiskScore": 807.62
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs",

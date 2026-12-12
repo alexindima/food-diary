@@ -46,18 +46,33 @@ public static class ContextSearchReader {
             for (int index = 0; index < paths.Length; index++) {
                 command.Parameters.AddWithValue(parameters[index], paths[index]);
             }
+            // Older projections store the public key directly. The new index is
+            // needed only for the bounded set of winning catalogue entries.
+            using SqliteCommand catalog = connection.CreateCommand();
+            catalog.CommandTimeout = 2;
+            catalog.CommandText = "SELECT record_key FROM query_documents WHERE search_key = $key";
+            SqliteParameter searchKey = catalog.Parameters.Add("$key", SqliteType.Text);
             using SqliteDataReader rows = command.ExecuteReader();
             while (rows.Read()) {
                 string path = rows.GetString(0);
-                if (features.ContainsKey(path) || !candidates.TryGetValue((path, rows.GetString(1)), out WikiContextSearchCandidate? candidate)) {
+                string recordKey = rows.GetString(2);
+                if (features.ContainsKey(path) || !candidates.TryGetValue((path, rows.GetString(1)), out WikiContextSearchCandidate? candidate)
+                    || !string.Equals(recordKey, candidate.SearchKey, StringComparison.Ordinal)) {
                     continue;
+                }
+                string title = rows.GetString(4);
+                if (string.Equals(candidate.RecordType, "query-document", StringComparison.Ordinal) && recordKey.StartsWith("@catalog:", StringComparison.Ordinal)) {
+                    searchKey.Value = recordKey;
+                    recordKey = catalog.ExecuteScalar() as string
+                        ?? throw new InvalidDataException("Missing search catalogue key. Rebuild the code graph.");
+                    title = SqliteContextSearchReader.ExpandSearchText(recordKey);
                 }
                 features[path] = new {
                     candidate.Rank, candidate.Path, candidate.RecordType, candidate.Category,
                     candidate.Score, candidate.LexicalRank, candidate.Reasons, candidate.ScoreMargin,
                     candidate.Confidence, candidate.Ambiguous, candidate.AmbiguityReason,
                     candidate.SameNameCandidateCount,
-                    recordKey = rows.GetString(2), sourcePath = rows.GetString(3), title = rows.GetString(4),
+                    recordKey, sourcePath = rows.GetString(3), title,
                     layer = rows.GetString(5), module = rows.GetString(6), role = rows.GetString(7),
                     isTest = rows.GetInt32(8) != 0, extension = rows.GetString(9),
                 };

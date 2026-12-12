@@ -23,7 +23,7 @@ const defaultDatabasePath = resolve(repositoryRoot, '.artifacts/llm-wiki/code-gr
 const parserVersion = '15-named-import-function-consumers-v2';
 const contextSearchSchemaVersion = '10';
 const compiledIndexSchemaVersion = '4';
-const queryDocumentSchemaVersion = '10';
+const queryDocumentSchemaVersion = '11';
 const roslynProject = resolve(repositoryRoot, '.llm-wiki/tools/roslyn-extractor/LlmWiki.RoslynExtractor.csproj');
 const roslynDll = resolve(repositoryRoot, '.llm-wiki/tools/roslyn-extractor/bin/Release/net11.0/LlmWiki.RoslynExtractor.dll');
 const typescriptExtractor = resolve(repositoryRoot, '.llm-wiki/tools/typescript-extractor.mjs');
@@ -486,6 +486,8 @@ function openDatabase(databasePath) {
     ensureColumn('typed_edges', 'target_id', 'TEXT');
     ensureColumn('query_documents', 'record_kind', "TEXT NOT NULL DEFAULT ''");
     ensureColumn('query_documents', 'source_ordinal', 'INTEGER NOT NULL DEFAULT 0');
+    ensureColumn('query_documents', 'search_key', 'TEXT');
+    database.exec('CREATE UNIQUE INDEX IF NOT EXISTS ix_query_documents_search_key ON query_documents(search_key) WHERE search_key IS NOT NULL');
     ensureColumn('compiled_index_records', 'source_ordinal', 'INTEGER NOT NULL DEFAULT 0');
     database.exec('CREATE INDEX IF NOT EXISTS ix_symbols_symbol_id ON symbols(symbol_id); CREATE INDEX IF NOT EXISTS ix_edges_target_id ON typed_edges(target_id);');
     return database;
@@ -567,8 +569,8 @@ function refreshQueryLayer(database) {
   ];
   const replaceCategory = database.prepare('DELETE FROM query_documents WHERE category = ?');
   const insert = database.prepare(`
-    INSERT OR REPLACE INTO query_documents(category, record_key, path, source_path, record_kind, source_ordinal, payload_json)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
+    INSERT OR REPLACE INTO query_documents(category, record_key, path, source_path, record_kind, source_ordinal, payload_json, search_key)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const schemaChanged = database.prepare("SELECT value FROM metadata WHERE key = 'query_document_schema_version'").get()?.value !== queryDocumentSchemaVersion;
   let refreshed = 0;
@@ -595,7 +597,7 @@ function refreshQueryLayer(database) {
       for (const value of document.contracts ?? []) records.push({ key: value.id ?? value.name ?? value.symbol ?? JSON.stringify(value), path: value.path ?? value.sourcePath ?? '', kind: 'contract', ordinal: ordinal++, value });
       database.exec('DELETE FROM module_contract_edges');
       for (const value of document.consumerEdges ?? []) {
-        records.push({ key: `consumer:${value.contract ?? ''}:${value.consumerPath ?? ''}:${ordinal}`, path: value.consumerPath ?? '', kind: 'consumer', ordinal: ordinal++, value });
+        records.push({ ordinalPrefix: `consumer:${value.contract ?? ''}:${value.consumerPath ?? ''}`, path: value.consumerPath ?? '', kind: 'consumer', ordinal: ordinal++, value });
       }
       // Handler examples support test navigation only. Publishing them as
       // contract documents would turn private implementation edits into API changes.
@@ -610,41 +612,63 @@ function refreshQueryLayer(database) {
     } else if (category === 'frontend-contracts') {
       let ordinal = 0;
       for (const value of document.components ?? []) records.push({ key: `component:${value.class ?? ''}:${value.path ?? ''}`, path: value.path ?? '', kind: 'component', ordinal: ordinal++, value });
-      for (const value of document.consumerEdges ?? []) records.push({ key: `consumer:${value.component ?? ''}:${value.consumerPath ?? ''}:${ordinal}`, path: value.consumerPath ?? '', kind: 'consumer', ordinal: ordinal++, value });
-      for (const value of document.apiCalls ?? []) records.push({ key: `api-call:${value.path ?? ''}:${value.method ?? ''}:${value.line ?? ordinal}`, path: value.path ?? '', kind: 'api-call', ordinal: ordinal++, value });
-      for (const value of document.translationUsage ?? []) records.push({ key: `translation:${value.path ?? value.templatePath ?? ''}:${ordinal}`, path: value.path ?? value.templatePath ?? '', kind: 'translation', ordinal: ordinal++, value });
+      for (const value of document.consumerEdges ?? []) records.push({ ordinalPrefix: `consumer:${value.component ?? ''}:${value.consumerPath ?? ''}`, path: value.consumerPath ?? '', kind: 'consumer', ordinal: ordinal++, value });
+      // One call site can select several endpoints (for example Telegram start and start-link).
+      const callSites = new Map();
+      for (const value of document.apiCalls ?? []) {
+        const site = `api-call:${value.path ?? ''}:${value.method ?? ''}:${value.line ?? ordinal}`;
+        const occurrence = (callSites.get(site) ?? 0) + 1;
+        callSites.set(site, occurrence);
+        records.push({ key: occurrence === 1 ? site : `${site}:${occurrence}`, path: value.path ?? '', kind: 'api-call', ordinal: ordinal++, value });
+      }
+      for (const value of document.translationUsage ?? []) records.push({ ordinalPrefix: `translation:${value.path ?? value.templatePath ?? ''}`, path: value.path ?? value.templatePath ?? '', kind: 'translation', ordinal: ordinal++, value });
     } else if (category === 'risks') {
       let ordinal = 0;
       for (const [recordKind, values] of Object.entries({ hotspot: document.hotspots ?? [], file: document.files ?? [], criticalSymbol: document.criticalSymbols ?? [], debtMarker: document.debtMarkers ?? [] })) {
-        for (const value of values) records.push({ key: `${recordKind}:${value.path ?? ''}:${value.name ?? value.symbol ?? value.line ?? ''}:${ordinal}`, path: value.path ?? value.sourcePath ?? '', kind: recordKind, ordinal: ordinal++, value: { recordKind, ...value } });
+        for (const value of values) records.push({ ordinalPrefix: `${recordKind}:${value.path ?? ''}:${value.name ?? value.symbol ?? value.line ?? ''}`, path: value.path ?? value.sourcePath ?? '', kind: recordKind, ordinal: ordinal++, value: { recordKind, ...value } });
       }
     } else if (category === 'runtime') {
       let ordinal = 0;
       for (const [recordKind, values] of Object.entries({ composeService: document.composeServices ?? [], hostedService: document.hostedServices ?? [], httpClient: document.httpClients ?? [], webhook: document.webhooks ?? [], recurringJob: document.recurringJobRegistrations ?? [], networkPolicy: document.networkPolicies ?? [] })) {
         for (const value of values) {
           const path = recordKind === 'composeService' ? 'docker-compose.yml' : value.path ?? value.registrationPath ?? '';
-          records.push({ key: `${recordKind}:${path}:${value.name ?? value.contract ?? value.api ?? ''}:${ordinal}`, path, kind: recordKind, ordinal: ordinal++, value });
+          records.push({ ordinalPrefix: `${recordKind}:${path}:${value.name ?? value.contract ?? value.api ?? ''}`, path, kind: recordKind, ordinal: ordinal++, value });
         }
       }
     } else if (category === 'sensitive') {
       let ordinal = 0;
       records.push({ key: 'summary', path: '', kind: 'summary', ordinal: ordinal++, value: document.summary ?? {} });
       for (const [recordKind, values] of Object.entries({ field: document.fields ?? [], boundary: document.boundaryFiles ?? [], potentialLogging: document.potentialLogging ?? [], externalTransfer: document.externalTransfers ?? [] })) {
-        for (const value of values) records.push({ key: `${recordKind}:${value.path ?? ''}:${value.name ?? value.line ?? ''}:${ordinal}`, path: value.path ?? '', kind: recordKind, ordinal: ordinal++, value });
+        for (const value of values) records.push({ ordinalPrefix: `${recordKind}:${value.path ?? ''}:${value.name ?? value.line ?? ''}`, path: value.path ?? '', kind: recordKind, ordinal: ordinal++, value });
       }
     } else if (category === 'domain') {
       let ordinal = 0;
       for (const [recordKind, values] of Object.entries({ domainType: document.domainTypes ?? [], invariant: document.invariants ?? [], persistenceMapping: document.persistenceMappings ?? [] })) {
-        for (const value of values) records.push({ key: `${recordKind}:${value.path ?? ''}:${value.name ?? value.type ?? value.entity ?? value.line ?? ''}:${ordinal}`, path: value.path ?? '', kind: recordKind, ordinal: ordinal++, value });
+        for (const value of values) records.push({ ordinalPrefix: `${recordKind}:${value.path ?? ''}:${value.name ?? value.type ?? value.entity ?? value.line ?? ''}`, path: value.path ?? '', kind: recordKind, ordinal: ordinal++, value });
       }
     } else if (category === 'architecture-health') {
       let ordinal = 0;
       for (const [recordKind, values] of Object.entries({ dependencyViolation: document.projectDependencyViolations ?? [], unusedProjectAllowance: document.unusedProjectAllowances ?? [], untrackedProject: document.untrackedProductionProjects ?? [], moduleCycle: document.moduleCycleNodes ?? [], ambiguousContract: document.ambiguousBackendContracts ?? [], unconsumedBackendContract: document.unconsumedBackendContracts ?? [], selectorUnreferenced: document.selectorUnreferencedComponents ?? [], componentWithoutSpec: document.componentsWithoutDirectSpecs ?? [], criticalSymbolWithoutTest: document.criticalSymbolsWithoutTestReferences ?? [], debtMarker: document.explicitDebtMarkers ?? [] })) {
-        for (const value of values) records.push({ key: `${recordKind}:${value.path ?? ''}:${value.name ?? value.class ?? value.module ?? value.line ?? ''}:${ordinal}`, path: value.path ?? '', kind: recordKind, ordinal: ordinal++, value });
+        for (const value of values) records.push({ ordinalPrefix: `${recordKind}:${value.path ?? ''}:${value.name ?? value.class ?? value.module ?? value.line ?? ''}`, path: value.path ?? '', kind: recordKind, ordinal: ordinal++, value });
       }
     }
     replaceCategory.run(category);
-    for (const record of records) insert.run(category, String(record.key), String(record.path), sourcePath, String(record.kind), Number(record.ordinal), JSON.stringify(record.value));
+    // Keep catalogue order and public keys intact. Only the writer knows which
+    // numbers are generated positions and which are real IDs or source lines.
+    const occurrences = new Map();
+    for (const record of records) {
+      const payload = JSON.stringify(record.value);
+      let key = record.key;
+      let searchKey = null;
+      if (record.ordinalPrefix !== undefined) {
+        key = `${record.ordinalPrefix}:${record.ordinal}`;
+        const digest = sha256(JSON.stringify([category, record.kind, record.ordinalPrefix, record.path, sourcePath, payload]));
+        const occurrence = occurrences.get(digest) ?? 0;
+        occurrences.set(digest, occurrence + 1);
+        searchKey = `@catalog:${digest}:${occurrence}`;
+      }
+      insert.run(category, String(key), String(record.path), sourcePath, record.kind, record.ordinal, payload, searchKey);
+    }
     database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)').run(metadataKey, contentHash);
     refreshed += 1;
   }
@@ -1026,7 +1050,7 @@ function refreshContextSearch(database) {
   const resolveOwner = createProjectOwnershipResolver(ownershipProjects);
   const files = database.prepare('SELECT id, path, language, content_hash contentHash FROM files ORDER BY path').all();
   const queryDocuments = database.prepare(`
-    SELECT category, record_key recordKey, path, source_path sourcePath, record_kind recordKind, payload_json payloadJson
+    SELECT category, record_key recordKey, search_key searchKey, path, source_path sourcePath, record_kind recordKind, payload_json payloadJson
     FROM query_documents ORDER BY category, record_key, path
   `).all();
   const documentation = contextDocumentPaths(paths).flatMap((path) => {
@@ -1048,12 +1072,14 @@ function refreshContextSearch(database) {
     ...files.map(file => ({ kind: 'code', source: file,
       fingerprint: sha256(JSON.stringify(['code', file.path, file.language, file.contentHash])) })),
     ...queryDocuments.map(item => ({ kind: 'query-document', source: item,
-      fingerprint: sha256(JSON.stringify(['query-document', item.category, item.recordKey, item.path,
+      fingerprint: item.searchKey ? sha256(item.searchKey) : sha256(JSON.stringify(['query-document', item.category, item.recordKey, item.path,
         item.sourcePath, item.recordKind, sha256(item.payloadJson)])) })),
     ...documentation.map(item => ({ kind: 'documentation', source: item,
       fingerprint: sha256(JSON.stringify(['documentation', item.path, item.contentHash])) })),
   ];
-  const fingerprint = sha256(JSON.stringify({ environmentFingerprint, records: records.map(record => record.fingerprint) }));
+  // A renumbering changes the public snapshot even when every FTS row is reusable.
+  const fingerprint = sha256(JSON.stringify({ environmentFingerprint, records: records.map(record => record.fingerprint),
+    catalogKeys: queryDocuments.filter(item => item.searchKey).map(item => item.recordKey) }));
   const metadata = database.prepare("SELECT value FROM metadata WHERE key='context_search_fingerprint'").get()?.value;
   if (metadata === fingerprint) {
     const existing = database.prepare('SELECT COUNT(*) count, MIN(rowid) first, MAX(rowid) last FROM context_search').get();
@@ -1107,11 +1133,12 @@ function refreshContextSearch(database) {
       insertContextRecord(
         rowId,
         'query-document',
-        item.recordKey,
+        item.searchKey ?? item.recordKey,
         item.path || item.sourcePath,
         item.sourcePath,
         item.category,
-        expandSearchText(item.recordKey),
+        // Preserve BM25 token counts without matching arbitrary catalogue positions.
+        expandSearchText(item.searchKey ? item.recordKey.replace(/:\d+$/, ':0') : item.recordKey),
         expandSearchText(item.payloadJson));
     } else {
       const item = record.source;
@@ -2893,7 +2920,15 @@ function searchContext(database, query, limit, filters = {}, batchState) {
       sameNameCandidateCount,
     };
   });
-  const visibleRecords = decoratedRecords;
+  // Resolve only the bounded result set. Legacy snapshots contain public keys directly.
+  let catalog;
+  const visibleRecords = decoratedRecords.map(item => {
+    if (item.recordType !== 'query-document' || !item.recordKey.startsWith('@catalog:')) return item;
+    catalog ??= database.prepare('SELECT record_key FROM query_documents WHERE search_key = ?');
+    const row = catalog.get(item.recordKey);
+    if (!row) throw new Error('Missing search catalogue key. Rebuild the code graph.');
+    return { ...item, recordKey: row.record_key, title: expandSearchText(row.record_key) };
+  });
   return {
     query,
     queryTerms: terms,

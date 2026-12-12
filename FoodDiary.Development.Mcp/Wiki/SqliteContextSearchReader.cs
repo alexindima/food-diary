@@ -1309,7 +1309,7 @@ public sealed class SqliteContextSearchReader {
                 candidate.Raw.Category,
                 candidate.Score,
                 Math.Round(candidate.Raw.LexicalRank, 6, MidpointRounding.AwayFromZero),
-                candidate.Reasons));
+                candidate.Reasons) { SearchKey = candidate.Raw.RecordKey });
         }
         bool unmatchedIdentifier = ExplicitIdentifier.Matches(query).Select(match => match.Value)
             .Any(value => (value.Any(char.IsDigit) || CamelBoundary.IsMatch(value)) && !candidates.Any(candidate => candidate.Path.Contains(value, StringComparison.OrdinalIgnoreCase) ||
@@ -1589,13 +1589,36 @@ public sealed class SqliteContextSearchReader {
         }
     }
 
-    private static string ExpandSearchText(string value) {
+    internal static string ExpandSearchText(string value) {
+        // Paths and short titles are expanded for every candidate. Each camel-case
+        // boundary consumes two distinct characters, so at most length / 2 spaces fit.
+        if (value.Length <= 512) {
+            Span<char> buffer = stackalloc char[value.Length + (value.Length / 2)];
+            int length = 0;
+            for (int index = 0; index < value.Length; index++) {
+                char current = value[index];
+                if (IsSeparator(current)) {
+                    buffer[length++] = ' ';
+                    while (index + 1 < value.Length && IsSeparator(value[index + 1])) { index++; }
+                    continue;
+                }
+                if (index > 0 && char.IsUpper(current) && (char.IsLower(value[index - 1]) || char.IsNumber(value[index - 1]))) {
+                    buffer[length++] = ' ';
+                }
+                buffer[length++] = current;
+            }
+            return buffer[..length].SequenceEqual(value) ? value : string.Concat(value, " ", buffer[..length]);
+        }
+
+        // Keep the existing timeouts for long inputs.
         string expanded = Separators.Replace(
             CamelBoundary.Replace(value, "${left} ${right}"),
             " ");
         return string.Equals(expanded, value, StringComparison.Ordinal)
             ? value
             : $"{value} {expanded}";
+
+        static bool IsSeparator(char character) => character is '_' or '/' or '.' or '\\' or '-';
     }
 
     private RankingPolicy ReadPolicy() {

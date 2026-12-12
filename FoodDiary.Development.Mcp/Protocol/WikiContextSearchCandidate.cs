@@ -12,4 +12,8 @@ public sealed record WikiContextSearchCandidate(
     string Confidence = "unknown",
     bool Ambiguous = false,
     string? AmbiguityReason = null,
-    int SameNameCandidateCount = 1);
+    int SameNameCandidateCount = 1) {
+    // The linked CLI reader hydrates exactly the winning row when several
+    // catalogue entries share a path. This is not part of the MCP response.
+    internal string? SearchKey { get; init; }
+}

@@ -961,6 +961,15 @@ path leaves the existing slots available to their current documents.
 Git status probes from the writer and Development MCP disable optional index
 writes to avoid contending with a developer staging files.
 
+Catalogue queries retain their source order and public keys. For keys ending
+in a generated position, the writer indexes a separate identity derived from
+the kind, path, semantic key, payload and occurrence among exact duplicates.
+Both FTS titles use a single zero in the position slot to preserve term counts
+without matching arbitrary positions. Node and the linked .NET reader resolve
+the winning row's current key and title through the indexed catalogue in the
+same snapshot. Real API line numbers and declaration IDs remain searchable.
+Multiple endpoints on the same method and line retain distinct records.
+
 An unchanged dense search projection can repair missing identity or feature
 mirrors without rewriting its healthy FTS body. This route requires exact
 source, environment and record-cache fingerprints and computes every feature

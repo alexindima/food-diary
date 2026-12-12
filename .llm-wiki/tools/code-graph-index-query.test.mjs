@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, readdirSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { resolve, sep } from 'node:path';
@@ -22,7 +23,7 @@ test('removing and restoring generated JSON invalidates all query and compiled r
       root, resolve, existsSync, readFileSync, refreshStandaloneIndexes, hash, hash, 'test', 'test');
     database.exec(`
       CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
-      CREATE TABLE query_documents(category,record_key,path,source_path,record_kind,source_ordinal,payload_json);
+      CREATE TABLE query_documents(category,record_key,path,source_path,record_kind,source_ordinal,payload_json,search_key);
       CREATE TABLE compiled_indexes(index_name TEXT PRIMARY KEY,source_path,content_hash,payload_json);
       CREATE TABLE compiled_index_records(index_name,record_kind,record_key,path,source_ordinal,search_text,payload_json);
     `);
@@ -225,4 +226,90 @@ test('standalone refresh retains unchanged records and handles edits, reorder, e
     assert.ok(resolve(root).startsWith(parent + sep));
     rmSync(root,{recursive:true,force:true});
   }
+});
+
+test('catalogue insertions reuse FTS rows and expose current keys for duplicate, numeric and same-line records', () => {
+  const root = mkdtempSync(resolve(tmpdir(), 'wiki-catalogue-'));
+  const tools = resolve(root, '.llm-wiki/tools');
+  const generated = resolve(root, '.llm-wiki/generated');
+  const contracts = resolve(generated, 'backend-contract-index.json');
+  const dbPath = resolve(root, 'graph.sqlite');
+  try {
+    for (const directory of [tools, generated, resolve(root, '.llm-wiki/policies')]) mkdirSync(directory, { recursive: true });
+    for (const file of readdirSync(import.meta.dirname)) {
+      if (/^(?:code-graph.*|wiki-markdown-links)\.mjs$/.test(file) && !file.endsWith('.test.mjs')) {
+        copyFileSync(resolve(import.meta.dirname, file), resolve(tools, file));
+      }
+    }
+    copyFileSync(resolve(import.meta.dirname, '../policies/context-search-ranking.json'),
+      resolve(root, '.llm-wiki/policies/context-search-ranking.json'));
+    // Run the real CLI against just these catalogues, without requiring Git state or a developer's graph.
+    const script = `
+      import childProcess from 'node:child_process';
+      import { syncBuiltinESMExports } from 'node:module';
+      childProcess.execFileSync = (command, args) => {
+        if (command === 'git' && args.includes('rev-parse')) return 'a'.repeat(40);
+        if (command === 'git' && (args.includes('ls-files') || args.includes('status'))) return '';
+        throw new Error('Unexpected fixture subprocess: ' + command);
+      };
+      syncBuiltinESMExports();
+      await import('./.llm-wiki/tools/code-graph.mjs');
+    `;
+    const run = (action, ...args) => JSON.parse(execFileSync(process.execPath,
+      ['--input-type=module', '-e', script, 'code-graph.mjs', action, '--database=graph.sqlite', ...args],
+      { cwd: root, encoding: 'utf8', timeout: 30000 }));
+    const edge = { contract: 'Орбита', consumerPath: 'Area/Card.cs' };
+    const document = { contracts: [{ id: 'numeric:0', path: 'Area/Id.cs' }], consumerEdges: [edge, edge] };
+    const save = () => writeFileSync(contracts, JSON.stringify(document));
+    save();
+    writeFileSync(resolve(generated, 'frontend-contract-index.json'), JSON.stringify({
+      apiCalls: ['/start-link', '/start', '/begin-link', '/begin'].map((urlExpression, i) =>
+        ({ path: 'Auth.ts', method: 'POST', line: i < 2 ? 0 : 43, urlExpression })),
+    }));
+    assert.equal(run('build').contextSearch.writtenRecords, 7);
+    const read = () => {
+      const db = new DatabaseSync(dbPath, { readOnly: true });
+      try {
+        const plan = db.prepare('EXPLAIN QUERY PLAN SELECT record_key FROM query_documents WHERE search_key=?').all('key');
+        assert.match(plan[0].detail, /ix_query_documents_search_key/);
+        return db.prepare(`SELECT q.record_key, q.search_key, s.rowid, s.title, i.title identity_title
+          FROM query_documents q JOIN context_search s ON s.record_key=coalesce(q.search_key,q.record_key)
+          JOIN context_search_identity i ON s.rowid=i.rowid ORDER BY q.category, q.source_ordinal`).all();
+      } finally { db.close(); }
+    };
+    const initial = read();
+    assert.equal(initial.length, 7);
+    assert.equal(initial[0].search_key, null);
+    assert.equal(initial[0].title, 'numeric:0');
+    assert.notEqual(initial[1].search_key, initial[2].search_key);
+    assert.deepEqual(initial.slice(3).map(row => row.record_key),
+      ['api-call:Auth.ts:POST:0', 'api-call:Auth.ts:POST:0:2', 'api-call:Auth.ts:POST:43', 'api-call:Auth.ts:POST:43:2']);
+    assert.ok(initial.slice(3).every(row => row.search_key === null));
+    document.consumerEdges.unshift({ contract: 'Added', consumerPath: 'Area/New.cs' });
+    save();
+    const changed = run('build').contextSearch;
+    assert.equal(changed.writtenRecords, 1);
+    assert.equal(changed.deletedRecords, 0);
+    const shifted = read();
+    for (const i of [1, 2]) {
+      assert.deepEqual({ ...shifted[i + 1] }, { ...initial[i], record_key: `consumer:Орбита:Area/Card.cs:${i + 1}` });
+      assert.equal(shifted[i + 1].identity_title, shifted[i + 1].title);
+    }
+    const lookup = run('query', '--category=contracts', '--query=Card.cs:3').records;
+    assert.deepEqual(lookup.map(row => row.recordKey), ['consumer:Орбита:Area/Card.cs:3']);
+    const search = () => run('search', '--query=Орбита').records;
+    const results = search();
+    assert.equal(results[0].recordKey, 'consumer:Орбита:Area/Card.cs:2');
+    assert.ok(results[0].title.startsWith(results[0].recordKey));
+    assert.equal(run('build').contextSearch.refreshed, false);
+    run('build', '--database=clean.sqlite');
+    assert.deepEqual(run('search', '--query=Орбита', '--database=clean.sqlite').records, results);
+    document.consumerEdges.shift();
+    save();
+    const removed = run('build').contextSearch;
+    assert.equal(removed.deletedRecords, 1);
+    assert.equal(removed.writtenRecords, 0);
+    assert.deepEqual(read(), initial);
+    assert.equal(search()[0].recordKey, 'consumer:Орбита:Area/Card.cs:1');
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });

@@ -305,14 +305,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "08498e12c5b6ad5aebd13fe2f9833996be5ef95203e75b085ae9c7a5ab92aef7",
-          "reviewReason": "Moving repeated template computations to derived data changes component sizes and structural scores. The ranking method and test-reference interpretation remain unchanged."
+          "sha256": "f4b987d45e91a0e04460a5af61eeead18a6284a47c2aca5dc8d9c6b637b6df4b",
+          "reviewReason": "The new search key on the in-process candidate and short string expansion in the SQLite reader account for the updated measurements. Ownership, critical symbol selection and coverage rules are unchanged."
         }
       ],
-      "reason": "Moving repeated template computations to derived data changes component sizes and structural scores. The ranking method and test-reference interpretation remain unchanged.",
+      "reason": "The new search key on the in-process candidate and short string expansion in the SQLite reader account for the updated measurements. Ownership, critical symbol selection and coverage rules are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "3d9c35aa4ea57b801184e0734523984d7e4ce07e",
-      "reviewedAtUtc": "2026-12-12T22:01:41.2012813Z"
+      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
+      "reviewedAtUtc": "2026-12-12T22:21:02.2588958Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -367,14 +367,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "35961cbccf87a851947d4b586c5bf1e6a6a46e3fb4a0e19f5e2aa46c98596312",
-          "reviewReason": "The changed C# fingerprint is from the development MCP change set fingerprint service. No hosts, workers or runtime connections changed."
+          "sha256": "4268e244906bf80a92d49568c140f06fb6384689b95dcef0ae9d3b81eeb62ec1",
+          "reviewReason": "The C# scan includes the development reader and search candidate. These changes are local to catalogue lookup and ranking and introduce no hosts, services, workers or connections."
         }
       ],
-      "reason": "The changed C# fingerprint is from the development MCP change set fingerprint service. No hosts, workers or runtime connections changed.",
+      "reason": "The C# scan includes the development reader and search candidate. These changes are local to catalogue lookup and ranking and introduce no hosts, services, workers or connections.",
       "baseRef": "HEAD",
-      "gitHead": "e3fa47f80e23336fdaebe5d83b5182e4b82305f9",
-      "reviewedAtUtc": "2026-12-12T21:00:37.1919772Z"
+      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
+      "reviewedAtUtc": "2026-12-12T22:21:03.0581187Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -523,14 +523,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b2f3feb8c5f6cb1b02d1b7b5bb462b6c99ce5afac349cbca9753a8dbb8df62bb",
-          "reviewReason": "The graph writer verifies dense context mirrors and reads Git status without refreshing the index. The separate contract and consumer evidence is unchanged."
+          "sha256": "fd9ae0e4d9bd919aa02f5cddf7b79928ef3a74ae58090956b7641368bbff8875",
+          "reviewReason": "Consumer edges keep their public contract keys and source order. The separate stable search identity does not change declarations, text-only exclusions, definition paths or module links."
         }
       ],
-      "reason": "The graph writer verifies dense context mirrors and reads Git status without refreshing the index. The separate contract and consumer evidence is unchanged.",
+      "reason": "Consumer edges keep their public contract keys and source order. The separate stable search identity does not change declarations, text-only exclusions, definition paths or module links.",
       "baseRef": "HEAD",
-      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
-      "reviewedAtUtc": "2026-12-12T15:32:55.8305434Z"
+      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
+      "reviewedAtUtc": "2026-12-12T22:21:03.8369636Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -969,8 +969,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b2f3feb8c5f6cb1b02d1b7b5bb462b6c99ce5afac349cbca9753a8dbb8df62bb",
-          "reviewReason": "MCP and Node status probes both suppress optional Git writes. They still fingerprint the exact Git state and read modified sources."
+          "sha256": "fd9ae0e4d9bd919aa02f5cddf7b79928ef3a74ae58090956b7641368bbff8875",
+          "reviewReason": "Search now maps each selected catalogue row back to its current public key. The existing SQLite writer, read-only context routes and snapshot checks still apply."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
@@ -978,10 +978,10 @@
           "reviewReason": "Concurrent MCP queries share a graph refresh, with individual snapshot checks. Type and member lookup changes discovery ranking only."
         }
       ],
-      "reason": "MCP and Node status probes both suppress optional Git writes. They still fingerprint the exact Git state and read modified sources.",
+      "reason": "Search now maps each selected catalogue row back to its current public key. The existing SQLite writer, read-only context routes and snapshot checks still apply.",
       "baseRef": "HEAD",
-      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
-      "reviewedAtUtc": "2026-12-12T15:33:03.9732181Z"
+      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
+      "reviewedAtUtc": "2026-12-12T22:21:04.6081656Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1106,8 +1106,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b2f3feb8c5f6cb1b02d1b7b5bb462b6c99ce5afac349cbca9753a8dbb8df62bb",
-          "reviewReason": "Skipping an unused test inventory and reusing the ownership join preserve the existing forecast, module owners and evidence comparison."
+          "sha256": "fd9ae0e4d9bd919aa02f5cddf7b79928ef3a74ae58090956b7641368bbff8875",
+          "reviewReason": "The catalogue retains endpoints even when two calls use the same method on one line. Forecasts still read the same SQLite categories and public fields in source order."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1120,10 +1120,10 @@
           "reviewReason": "A refreshed inventory and current policy inform subsequent brief reads. Forecast comparison and confirmed change paths are unchanged."
         }
       ],
-      "reason": "Skipping an unused test inventory and reusing the ownership join preserve the existing forecast, module owners and evidence comparison.",
+      "reason": "The catalogue retains endpoints even when two calls use the same method on one line. Forecasts still read the same SQLite categories and public fields in source order.",
       "baseRef": "HEAD",
-      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
-      "reviewedAtUtc": "2026-12-12T15:33:12.914525Z"
+      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
+      "reviewedAtUtc": "2026-12-12T22:21:05.4900074Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1453,8 +1453,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b2f3feb8c5f6cb1b02d1b7b5bb462b6c99ce5afac349cbca9753a8dbb8df62bb",
-          "reviewReason": "The projection check uses the existing IDs and ownership data. No new stored query, path, payload or source fields are introduced."
+          "sha256": "fd9ae0e4d9bd919aa02f5cddf7b79928ef3a74ae58090956b7641368bbff8875",
+          "reviewReason": "Sensitive records retain the same payloads, categories and query keys. Internal hashed search identities remain in the derived SQLite file and do not change which evidence is returned."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1462,10 +1462,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "Reviewed rejected adoption references, published descriptions, cancellation after wearable exchange and specialist cleanup. The same lifecycle review applies. The migration keeps revoked history while breaking invalid grants.",
+      "reason": "Sensitive records retain the same payloads, categories and query keys. Internal hashed search identities remain in the derived SQLite file and do not change which evidence is returned.",
       "baseRef": "HEAD",
-      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
-      "reviewedAtUtc": "2026-12-12T20:43:36.0516469Z"
+      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
+      "reviewedAtUtc": "2026-12-12T22:21:06.502055Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1666,8 +1666,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "35961cbccf87a851947d4b586c5bf1e6a6a46e3fb4a0e19f5e2aa46c98596312",
-          "reviewReason": "The topology source fingerprint includes development query code. There is no change to hosted workers, production services or runtime impact selection."
+          "sha256": "4268e244906bf80a92d49568c140f06fb6384689b95dcef0ae9d3b81eeb62ec1",
+          "reviewReason": "The topology fingerprint now includes the updated development search reader. The runtime inventory and impact selection have not changed."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1675,10 +1675,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "The topology source fingerprint includes development query code. There is no change to hosted workers, production services or runtime impact selection.",
+      "reason": "The topology fingerprint now includes the updated development search reader. The runtime inventory and impact selection have not changed.",
       "baseRef": "HEAD",
-      "gitHead": "e3fa47f80e23336fdaebe5d83b5182e4b82305f9",
-      "reviewedAtUtc": "2026-12-12T21:00:38.4926218Z"
+      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
+      "reviewedAtUtc": "2026-12-12T22:21:09.2176651Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2053,8 +2053,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b2f3feb8c5f6cb1b02d1b7b5bb462b6c99ce5afac349cbca9753a8dbb8df62bb",
-          "reviewReason": "The updated page covers the private checkout identity check, dense search projections and Russian ownership, schedule and nutrition terms. Ranking parity still covers scoped lookup and neither compact evidence nor test discovery for matched modules changes."
+          "sha256": "fd9ae0e4d9bd919aa02f5cddf7b79928ef3a74ae58090956b7641368bbff8875",
+          "reviewReason": "The CLI resolves the winning physical row through the current catalogue. Its public keys, title expansion and ordering were exercised after renumbering. The MCP response still omits the internal key and preserves freshness checks."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -2067,14 +2067,19 @@
           "reviewReason": "The updated page covers the private checkout identity check, dense search projections and Russian ownership, schedule and nutrition terms. Ranking parity still covers scoped lookup and neither compact evidence nor test discovery for matched modules changes."
         },
         {
+          "path": ".llm-wiki/tools/LlmWiki.SqliteReader/ContextSearchReader.cs",
+          "sha256": "7dfdc1ab3e44f102305e1bdc1920bd0a569be439f5f6b2e5ac100783450fbb2e",
+          "reviewReason": "The CLI resolves the winning physical row through the current catalogue. Its public keys, title expansion and ordering were exercised after renumbering. The MCP response still omits the internal key and preserves freshness checks."
+        },
+        {
           "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
           "sha256": "247f2ad2433e2014788c56ac3d5c407dee3c5f69bb2624a2e6272b6e6e5c5b9c",
           "reviewReason": "Russian inflections expand food, weekly and achievement terms. Recognition, replay and dashboard statistics require surrounding terms. The normalization cases exercise Node and the SQLite reader together including non-matching contexts."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-          "sha256": "d4c2efcdee9dbfa0f13f944f74f81aafd0ab974121025a6df3f9e9c0c1bcd051",
-          "reviewReason": "Flow lookups reuse one command per read transaction and short anchor searches validate policy, projection and expected snapshot before ranking reuse. Compact search returns distinct paths from the same bounded rows, with unchanged sorting and source evidence."
+          "sha256": "f77d036624c6a25e025066939b159ca4161c253e124624b1cf8d49de7ce0442e",
+          "reviewReason": "The CLI resolves the winning physical row through the current catalogue. Its public keys, title expansion and ordering were exercised after renumbering. The MCP response still omits the internal key and preserves freshness checks."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs",
@@ -2082,10 +2087,10 @@
           "reviewReason": "Flow lookups reuse one command per read transaction and short anchor searches validate policy, projection and expected snapshot before ranking reuse. Compact search returns distinct paths from the same bounded rows, with unchanged sorting and source evidence."
         }
       ],
-      "reason": "Russian inflections expand food, weekly and achievement terms. Recognition, replay and dashboard statistics require surrounding terms. The normalization cases exercise Node and the SQLite reader together including non-matching contexts.",
+      "reason": "The CLI resolves the winning physical row through the current catalogue. Its public keys, title expansion and ordering were exercised after renumbering. The MCP response still omits the internal key and preserves freshness checks.",
       "baseRef": "HEAD",
-      "gitHead": "e3fa47f80e23336fdaebe5d83b5182e4b82305f9",
-      "reviewedAtUtc": "2026-12-12T21:08:23.9535531Z"
+      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
+      "reviewedAtUtc": "2026-12-12T22:21:07.6003574Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2106,43 +2111,18 @@
     {
       "pageId": "workflow.self-maintenance",
       "pagePath": ".llm-wiki/workflows/self-maintenance.md",
-      "pageSha256": "95e3d3f9f3def07e12e906298c425d37920e54c1fd68fba8d9c9171c00711797",
+      "pageSha256": "5b4bbf843c47146dc566e7c83b56e8fa39b33a5967348be91169aeba1813f637",
       "sources": [
         {
-          "path": ".llm-wiki/tools/code-graph-context-projection.mjs",
-          "sha256": "64b98bdcc91e4a3bab9ed2b9a625bdb7752c526c9bf1b0747f821fe970a3b846",
-          "reviewReason": "Dense FTS ranges and unique integer feature IDs are verified before reuse. Inconsistent ownership joins still trigger full diagnostics, repair and rollback checks."
-        },
-        {
-          "path": ".llm-wiki/tools/code-graph-context-projection.test.mjs",
-          "sha256": "2cf49fce0a320466eaf6e69249ac2a64185547191e01abdacb178ededb8bf165",
-          "reviewReason": "Dense FTS ranges and unique integer feature IDs are verified before reuse. Inconsistent ownership joins still trigger full diagnostics, repair and rollback checks."
-        },
-        {
-          "path": ".llm-wiki/tools/code-graph-maintenance.mjs",
-          "sha256": "c46d4cc627ea2c89b65404e66504c5b62d506d8bd585a343e1fde3f8913a1301",
-          "reviewReason": "Dense FTS ranges and unique integer feature IDs are verified before reuse. Inconsistent ownership joins still trigger full diagnostics, repair and rollback checks."
-        },
-        {
-          "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "4b4a539f5874b84db15005020bb942ffaf79b2c0a64879f9ea88e6de5e2e67f1",
-          "reviewReason": "The FTS count and suffix queries use existing SQLite indexes. New frontend resources follow the same graph writer, freshness and recovery protocol."
-        },
-        {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b2f3feb8c5f6cb1b02d1b7b5bb462b6c99ce5afac349cbca9753a8dbb8df62bb",
-          "reviewReason": "Dense FTS ranges and unique integer feature IDs are verified before reuse. Inconsistent ownership joins still trigger full diagnostics, repair and rollback checks."
-        },
-        {
-          "path": ".llm-wiki/wiki.ps1",
-          "sha256": "15eb682a8de43f1b99f27abbedfeb9deb725ed08aca110e8fc68ee9cbbf337be",
-          "reviewReason": "Opt-in local command counters do not change dispatch receipts or health probes. Incremental graph retries still require a matching snapshot before success."
+          "sha256": "fd9ae0e4d9bd919aa02f5cddf7b79928ef3a74ae58090956b7641368bbff8875",
+          "reviewReason": "The query schema version refreshes the changed catalogue format through the existing writer. Removing, rebuilding, and renumbering inputs are covered by the graph tests. The maintenance commands and source ownership have not changed."
         }
       ],
-      "reason": "Dense FTS ranges and unique integer feature IDs are verified before reuse. Inconsistent ownership joins still trigger full diagnostics, repair and rollback checks.",
+      "reason": "The query schema version refreshes the changed catalogue format through the existing writer. Removing, rebuilding, and renumbering inputs are covered by the graph tests. The maintenance commands and source ownership have not changed.",
       "baseRef": "HEAD",
-      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
-      "reviewedAtUtc": "2026-12-12T15:33:29.5525586Z"
+      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
+      "reviewedAtUtc": "2026-12-12T22:21:10.0672958Z"
     }
   ]
 }

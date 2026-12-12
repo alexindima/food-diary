@@ -3,6 +3,25 @@ using System.Text.Json.Nodes;
 namespace FoodDiary.Development.Mcp.Tests;
 
 public sealed partial class SqliteWikiContextSearchTests {
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("HTTP запрос", "HTTP запрос")]
+    [InlineData("обедЁж²М", "обедЁж²М обед Ёж² М")]
+    [InlineData(@"Model\_/.-Meal2DTO.cs", @"Model\_/.-Meal2DTO.cs Model Meal2 DTO cs")]
+    [InlineData(".aB.. cD/", ".aB.. cD/  a B  c D ")]
+    public void ExpandSearchText_KeepsOriginalAndSplitsCaseAndSeparatorRuns(string text, string expected) =>
+        Assert.Equal(expected, SqliteContextSearchReader.ExpandSearchText(text));
+
+    [Theory]
+    [InlineData(256)]
+    [InlineData(257)]
+    public void ExpandSearchText_HandlesMaximumBoundaryDensity(int count) {
+        string text = string.Concat(Enumerable.Repeat("aB", count));
+        string expanded = string.Concat(Enumerable.Repeat("a B", count));
+
+        Assert.Equal($"{text} {expanded}", SqliteContextSearchReader.ExpandSearchText(text));
+    }
+
     [Fact]
     public async Task SearchAsync_ReloadsPolicyByContentAndRecoversAfterInvalidEdit() {
         string policyPath = Path.Combine(_fixtureRoot, ".llm-wiki", "policies", "context-search-ranking.json");
