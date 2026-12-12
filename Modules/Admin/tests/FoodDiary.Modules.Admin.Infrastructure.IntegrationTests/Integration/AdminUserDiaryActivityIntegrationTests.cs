@@ -44,14 +44,15 @@ public sealed class AdminUserDiaryActivityIntegrationTests(PostgresDatabaseFixtu
         AddMeals(unconfirmed, beforeMidnight, afterMidnight);
 
         User inactive = AddAccount(registeredSince);
-        inactive.Deactivate(nowUtc);
         AddMeals(inactive, beforeMidnight, afterMidnight);
 
         User deleted = AddAccount(registeredSince);
-        deleted.MarkDeleted(nowUtc);
         AddMeals(deleted, beforeMidnight, afterMidnight);
 
         User empty = AddAccount(registeredSince);
+        await context.SaveChangesAsync();
+        inactive.Deactivate(nowUtc);
+        deleted.MarkDeleted(nowUtc);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
 

@@ -1,3 +1,6 @@
+using FoodDiary.JobManager.Services;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Application.Runtime;
@@ -48,5 +51,65 @@ public sealed class ClientTaskReminderTransactionTests {
 
         Assert.Equal(1, count);
         await unitOfWork.Received(1).SaveChangesAsync(cancellation.Token);
+    }
+
+    [Fact]
+    public async Task Execute_DrainsMoreThanTwoPagesWithIndependentCommitsAndOneDeadlineCutoff() {
+        var started = new DateTime(2026, 12, 7, 9, 0, 0, DateTimeKind.Utc);
+        var clock = new MutableClock(started);
+        ClientTask[] pending = [.. Enumerable.Range(0, 201).Select(_ =>
+            ClientTask.Create(UserId.New(), UserId.New(), "Due soon", details: null, dueAtUtc: started.AddMinutes(30)))];
+        var commits = new List<int>();
+        var writers = new List<INotificationWriter>();
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddApplicationRuntime();
+        services.AddDietologistApplication();
+        services.AddSingleton<TimeProvider>(clock);
+        services.AddScoped(_ => {
+            IClientTaskWriteRepository tasks = Substitute.For<IClientTaskWriteRepository>();
+            tasks.GetDueForReminderAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+                .Returns(call => {
+                    DateTime cutoff = call.ArgAt<DateTime>(0);
+                    Assert.Equal(started, cutoff);
+                    Assert.Equal(100, call.ArgAt<int>(2));
+                    return Task.FromResult<IReadOnlyList<ClientTask>>([.. pending
+                        .Where(task => task.DueReminderSentAtUtc == null && task.DueAtUtc >= cutoff)
+                        .Take(call.ArgAt<int>(2))]);
+                });
+            return tasks;
+        });
+        services.AddScoped(_ => {
+            INotificationWriter writer = Substitute.For<INotificationWriter>();
+            writers.Add(writer);
+            return writer;
+        });
+        services.AddScoped(provider => {
+            INotificationWriter writer = provider.GetRequiredService<INotificationWriter>();
+            IUnitOfWork unit = Substitute.For<IUnitOfWork>();
+            unit.HasPendingChanges.Returns(_ => writer.ReceivedCalls().Any());
+            unit.SaveChangesAsync(Arg.Any<CancellationToken>()).Returns(_ => {
+                commits.Add(writer.ReceivedCalls().Count());
+                clock.Now = started.AddHours(1);
+                return Task.CompletedTask;
+            });
+            return unit;
+        });
+        await using ServiceProvider provider = services.BuildServiceProvider(validateScopes: true);
+        var job = new ClientTaskReminderJob(provider.GetRequiredService<IServiceScopeFactory>(), clock,
+            Options.Create(new ClientTaskReminderOptions()), new JobExecutionObserver(clock, new JobExecutionStateTracker()),
+            NullLogger<ClientTaskReminderJob>.Instance);
+
+        await job.Execute();
+
+        Assert.Equal([100, 100, 1], commits);
+        Assert.Equal(3, writers.Count);
+        Assert.All(pending, task => Assert.Equal(started, task.DueReminderSentAtUtc));
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class MutableClock(DateTime now) : TimeProvider {
+        public DateTime Now { get; set; } = now;
+        public override DateTimeOffset GetUtcNow() => new(Now);
     }
 }

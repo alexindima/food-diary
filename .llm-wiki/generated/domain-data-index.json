@@ -7773,70 +7773,70 @@
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"A reminder cannot be marked for a goal with reminders disabled.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 105
+      "line": 129
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"A reminder time zone offset is required.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 120
+      "line": 144
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 127
+      "line": 151
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
-      "message": "throw new ArgumentOutOfRangeException(nameof(localDate), \"Reminder date must match the timestamp in the configured time zone.\")",
+      "message": "throw new ArgumentOutOfRangeException(nameof(localDate), \"Reminder date must match the scheduled local day.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 135
+      "line": 162
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(localDate), \"Reminder date must belong to the goal week.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 141
+      "line": 168
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"User id is required.\", nameof(userId))",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 147
+      "line": 174
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), \"Week start must be a Monday.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 156
+      "line": 183
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"UTC timestamp kind must be specified.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 164
+      "line": 191
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(type), \"Unsupported weekly goal type.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 170
+      "line": 197
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(targetDays), \"Target days must be 3, 5, or 7.\")",
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "line": 176
+      "line": 203
     },
     {
       "area": "FoodDiary",

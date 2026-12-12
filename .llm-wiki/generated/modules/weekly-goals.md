@@ -53,19 +53,21 @@ Source: `Modules/WeeklyGoals/Presentation/Controllers/WeeklyGoalsController.cs`
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: WeeklyGoal
-- Public contract files: 3
+- Public contract files: 4
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 3
-- Interfaces: 2
+- Public contract types: 4
+- Interfaces: 3
 - DTO/read-model/projection types: 1
 - Enums: 0
 - Exported repository-shaped contracts: 1
-- Contracts referencing domain entities: 1
+- Contracts referencing domain entities: 2
+- `IWeeklyGoalReminderBatch` references `WeeklyGoal` in `Modules/WeeklyGoals/Application.Abstractions/Common/IWeeklyGoalReminderBatch.cs`
 - `IWeeklyGoalRepository` references `WeeklyGoal` in `Modules/WeeklyGoals/Application.Abstractions/Common/IWeeklyGoalRepository.cs`
+- `interface IWeeklyGoalReminderBatch`
 - `interface IWeeklyGoalRepository`
 - `interface IWeeklyGoalTransactionRunner`
 - `record WeeklyGoalReadModel`

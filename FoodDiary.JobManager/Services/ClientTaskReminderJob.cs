@@ -7,7 +7,8 @@ using Microsoft.Extensions.Options;
 namespace FoodDiary.JobManager.Services;
 
 public sealed class ClientTaskReminderJob(
-    ISender sender,
+    IServiceScopeFactory scopeFactory,
+    TimeProvider timeProvider,
     IOptions<ClientTaskReminderOptions> options,
     JobExecutionObserver observer,
     ILogger<ClientTaskReminderJob> logger) {
@@ -23,7 +24,18 @@ public sealed class ClientTaskReminderJob(
                 return;
             }
 
-            int processed = await sender.Send(new SendClientTaskRemindersCommand(), cancellationToken);
+            var request = new SendClientTaskRemindersCommand(timeProvider.GetUtcNow().UtcDateTime);
+            int processed = 0;
+            int count;
+            do {
+                cancellationToken.ThrowIfCancellationRequested();
+                // Each dispatch commits its own notification/mark pairs. Requery the first unsent
+                // page with the same cutoff, even when the next scope starts after a deadline.
+                await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
+                ISender sender = scope.ServiceProvider.GetRequiredService<ISender>();
+                count = await sender.Send(request, cancellationToken);
+                processed = checked(processed + count);
+            } while (count == SendClientTaskRemindersCommand.BatchSize);
             observer.RecordSuccess(JobName, processed: processed);
         } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
             logger.LogInformation("Client task reminder job was canceled.");

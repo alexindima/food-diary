@@ -15,27 +15,27 @@ public sealed class EfWeeklyGoalTransactionRunner(IModuleTransactionCoordinator 
         CancellationToken cancellationToken = default) {
         ArgumentNullException.ThrowIfNull(operation);
         return await coordinator.ExecuteAsync(async (transaction, token) => {
-            await AcquireLockAsync(userId, weekStartUtc, transaction, token);
+            await AcquireLocksAsync([Key(userId, weekStartUtc)], transaction, token);
             return await operation(token);
         }, cancellationToken);
     }
 
-    private static async Task AcquireLockAsync(
-        UserId userId,
-        DateTime weekStartUtc,
+    internal static string Key(UserId userId, DateTime weekStartUtc) => $"weekly-goal:{userId.Value:N}:{weekStartUtc:O}";
+
+    internal static async Task AcquireLocksAsync(
+        string[] keys,
         DbTransaction transaction,
         CancellationToken cancellationToken) {
         var postgresTransaction = (NpgsqlTransaction)transaction;
-        var command = new NpgsqlCommand(
-            "SELECT pg_advisory_xact_lock(hashtextextended(@serialization_key, 0))",
+        // Lock in the same order across overlapping batches and individual edits, in one round trip.
+        await using var command = new NpgsqlCommand(
+            """
+            SELECT pg_advisory_xact_lock(lock_id)
+            FROM (SELECT DISTINCT hashtextextended(k, 0) AS lock_id FROM unnest(@keys) AS keys(k) ORDER BY lock_id) AS locks
+            """,
             postgresTransaction.Connection,
             postgresTransaction);
-        await using (command) {
-            command.Parameters.AddWithValue(
-                "serialization_key",
-                NpgsqlDbType.Text,
-                $"weekly-goal:{userId.Value:N}:{weekStartUtc:O}");
-            await command.ExecuteNonQueryAsync(cancellationToken);
-        }
+        command.Parameters.AddWithValue("keys", NpgsqlDbType.Array | NpgsqlDbType.Text, keys);
+        await command.ExecuteNonQueryAsync(cancellationToken);
     }
 }

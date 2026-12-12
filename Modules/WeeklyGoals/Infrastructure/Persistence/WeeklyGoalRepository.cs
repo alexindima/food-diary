@@ -48,6 +48,7 @@ public sealed class WeeklyGoalRepository(WeeklyGoalsDbContext context, Func<DbTr
         CancellationToken cancellationToken = default) {
         await SynchronizeTransactionAsync(cancellationToken);
         return await context.WeeklyGoals
+            .AsNoTracking()
             .Where(goal =>
                 goal.ReminderEnabled &&
                 goal.WeekStartUtc >= earliestWeekStartUtc &&

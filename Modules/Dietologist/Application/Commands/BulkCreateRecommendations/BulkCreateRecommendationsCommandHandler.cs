@@ -29,6 +29,10 @@ public sealed class BulkCreateRecommendationsCommandHandler(
         UserId dietologistId = dietologistIdResult.Value;
         UserId[] clientIds = [.. command.ClientUserIds.Select(id => new UserId(id))];
         string idempotencyKey = command.IdempotencyKey.Trim();
+        if (await dispatchLookupRepository.LockAndCheckContentConflictAsync(
+            dietologistId, idempotencyKey, command.Text.Trim(), cancellationToken)) {
+            return Result.Failure<BulkRecommendationResultModel>(DietologistErrors.BulkContentConflict);
+        }
         IReadOnlyList<RecommendationBulkDispatchReadModel> existing = await dispatchLookupRepository.GetExistingAsync(
             dietologistId,
             idempotencyKey,

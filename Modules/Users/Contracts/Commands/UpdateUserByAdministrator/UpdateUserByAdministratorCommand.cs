@@ -6,4 +6,4 @@ using FoodDiary.Mediator;
 namespace FoodDiary.Modules.Users.Contracts.Commands.UpdateUserByAdministrator;
 
 public sealed record UpdateUserByAdministratorCommand(
-    UserAdminUpdateModel Request) : IRequest<Result<UserAdminReadModel>>, IStagedCommand;
+    UserAdminUpdateModel Request) : IRequest<Result<UserAdminReadModel>>, IRequiresTransaction;

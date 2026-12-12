@@ -1,6 +1,5 @@
 using FoodDiary.Modules.WeeklyGoals.Application.Commands.SendWeeklyGoalReminders;
 using FoodDiary.Modules.WeeklyGoals.Contracts.Commands.SendWeeklyGoalReminders;
-using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.WeeklyGoals.Application.Abstractions.Common;
 using FoodDiary.Modules.WeeklyGoals.Domain.Entities;
@@ -32,9 +31,9 @@ public sealed class SendWeeklyGoalRemindersCommandHandlerTests {
                 Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns([goal]);
         INotificationWriter writer = Substitute.For<INotificationWriter>();
-        IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
+        var batch = new RecordingBatch();
         var processor = new SendWeeklyGoalRemindersCommandHandler(
-            repository, writer, unitOfWork, new FixedTimeProvider(WeekStart.AddMinutes(utcMinutesFromWeekStart)));
+            repository, writer, batch, new FixedTimeProvider(WeekStart.AddMinutes(utcMinutesFromWeekStart)));
 
         int first = await processor.Handle(new SendWeeklyGoalRemindersCommand(), CancellationToken.None);
         int repeated = await processor.Handle(new SendWeeklyGoalRemindersCommand(), CancellationToken.None);
@@ -46,7 +45,7 @@ public sealed class SendWeeklyGoalRemindersCommandHandlerTests {
         });
         await writer.Received(1).AddAsync(
             Arg.Is<NotificationRequest>(notification => notification.UserId == goal.UserId), sendWebPush: true, Arg.Any<CancellationToken>());
-        await unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+        Assert.Equal(1, batch.Commits);
     }
 
     [Fact]
@@ -63,11 +62,11 @@ public sealed class SendWeeklyGoalRemindersCommandHandlerTests {
                 Arg.Any<CancellationToken>())
             .Returns([goal]);
         INotificationWriter notificationWriter = Substitute.For<INotificationWriter>();
-        IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
+        var batch = new RecordingBatch();
         var processor = new SendWeeklyGoalRemindersCommandHandler(
             repository,
             notificationWriter,
-            unitOfWork,
+            batch,
             new FixedTimeProvider(ReminderUtcTime));
 
         int firstResult = await processor.Handle(new SendWeeklyGoalRemindersCommand(), CancellationToken.None);
@@ -81,7 +80,7 @@ public sealed class SendWeeklyGoalRemindersCommandHandlerTests {
             Arg.Is<NotificationRequest>(notification => notification.UserId == goal.UserId),
             sendWebPush: true,
             cancellationToken: Arg.Any<CancellationToken>());
-        await unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+        Assert.Equal(1, batch.Commits);
     }
 
     [Fact]
@@ -95,15 +94,15 @@ public sealed class SendWeeklyGoalRemindersCommandHandlerTests {
                 Arg.Any<CancellationToken>())
             .Returns([goal]);
         INotificationWriter writer = Substitute.For<INotificationWriter>();
-        IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
+        var batch = new RecordingBatch();
         var processor = new SendWeeklyGoalRemindersCommandHandler(
-            repository, writer, unitOfWork, new FixedTimeProvider(ReminderUtcTime));
+            repository, writer, batch, new FixedTimeProvider(ReminderUtcTime));
 
         int sent = await processor.Handle(new SendWeeklyGoalRemindersCommand(), CancellationToken.None);
 
         Assert.Equal(0, sent);
         await writer.DidNotReceiveWithAnyArgs().AddAsync(default!, default, default);
-        await unitOfWork.DidNotReceiveWithAnyArgs().SaveChangesAsync(default);
+        Assert.Equal(0, batch.Commits);
     }
 
     [Fact]
@@ -116,9 +115,9 @@ public sealed class SendWeeklyGoalRemindersCommandHandlerTests {
                 Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns([goal]);
         INotificationWriter writer = Substitute.For<INotificationWriter>();
-        IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
+        var batch = new RecordingBatch();
         var processor = new SendWeeklyGoalRemindersCommandHandler(
-            repository, writer, unitOfWork, new FixedTimeProvider(WeekStart.AddHours(18)));
+            repository, writer, batch, new FixedTimeProvider(WeekStart.AddHours(18)));
 
         int sent = await processor.Handle(new SendWeeklyGoalRemindersCommand(), CancellationToken.None);
 
@@ -143,16 +142,71 @@ public sealed class SendWeeklyGoalRemindersCommandHandlerTests {
                 return Task.FromResult<IReadOnlyList<WeeklyGoal>>([.. goals.Skip(offset).Take(limit)]);
             });
         INotificationWriter writer = Substitute.For<INotificationWriter>();
-        IUnitOfWork unitOfWork = Substitute.For<IUnitOfWork>();
+        var batch = new RecordingBatch();
         var processor = new SendWeeklyGoalRemindersCommandHandler(
-            repository, writer, unitOfWork, new FixedTimeProvider(WeekStart.AddHours(18)));
+            repository, writer, batch, new FixedTimeProvider(WeekStart.AddHours(18)));
 
         int sent = await processor.Handle(new SendWeeklyGoalRemindersCommand(), CancellationToken.None);
 
         Assert.Equal(501, sent);
         await repository.Received(1).GetReminderCandidatesAsync(
             Arg.Any<DateTime>(), Arg.Any<DateTime>(), 500, 500, Arg.Any<CancellationToken>());
-        await unitOfWork.Received(2).SaveChangesAsync(Arg.Any<CancellationToken>());
+        Assert.Equal(2, batch.Commits);
+    }
+
+    [Theory]
+    [InlineData(240, 1426, 0)]
+    [InlineData(-210, 1439, 15)]
+    [InlineData(-840, 1439, 15)]
+    [InlineData(840, 1425, 0)]
+    public async Task ReminderBetweenFinalTicks_IsDeliveredOnceForSundayAcrossTheWeekBoundary(
+        int offset, int minutes, int minutesAfterMidnight) {
+        var goal = WeeklyGoal.Create(UserId.New(), WeekStart, WeeklyGoalType.DiaryLogging, 5,
+            reminderEnabled: false, reminderTimeMinutes: null, timeZoneOffsetMinutes: null);
+        goal.Update(5, reminderEnabled: true, minutes, offset, WeekStart);
+        DateTime now = WeekStart.AddDays(7).AddMinutes(minutesAfterMidnight - offset);
+        IWeeklyGoalRepository repository = Substitute.For<IWeeklyGoalRepository>();
+        repository.GetReminderCandidatesAsync(Arg.Is<DateTime>(start => start <= WeekStart),
+            Arg.Is<DateTime>(end => end >= WeekStart), 0, 500, Arg.Any<CancellationToken>()).Returns([goal]);
+        INotificationWriter writer = Substitute.For<INotificationWriter>();
+        var batch = new RecordingBatch();
+        var handler = new SendWeeklyGoalRemindersCommandHandler(repository, writer, batch, new FixedTimeProvider(now));
+
+        Assert.Equal(1, await handler.Handle(new SendWeeklyGoalRemindersCommand(), CancellationToken.None));
+        Assert.Equal(0, await handler.Handle(new SendWeeklyGoalRemindersCommand(), CancellationToken.None));
+        Assert.Equal(DateOnly.FromDateTime(WeekStart.AddDays(6)), goal.LastReminderLocalDate);
+        Assert.Equal(now, goal.ModifiedOnUtc);
+        Assert.Equal(1, batch.Commits);
+    }
+
+    [Fact]
+    public async Task ReminderRescheduledAfterInitialSelection_IsNotSentFromStaleSnapshot() {
+        var goal = WeeklyGoal.Create(UserId.New(), WeekStart, WeeklyGoalType.DiaryLogging, 5,
+            reminderEnabled: true, reminderTimeMinutes: 60, timeZoneOffsetMinutes: 0);
+        IWeeklyGoalRepository repository = Substitute.For<IWeeklyGoalRepository>();
+        repository.GetReminderCandidatesAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), 0, 500, Arg.Any<CancellationToken>()).Returns([goal]);
+        INotificationWriter writer = Substitute.For<INotificationWriter>();
+        var batch = new RecordingBatch(() => goal.Update(5, reminderEnabled: true, reminderTimeMinutes: 1320,
+            timeZoneOffsetMinutes: 0, ReminderUtcTime));
+        var handler = new SendWeeklyGoalRemindersCommandHandler(repository, writer, batch, new FixedTimeProvider(ReminderUtcTime));
+
+        Assert.Equal(0, await handler.Handle(new SendWeeklyGoalRemindersCommand(), CancellationToken.None));
+        Assert.Equal(1, batch.Commits);
+        Assert.Null(goal.LastReminderLocalDate);
+        await writer.DidNotReceiveWithAnyArgs().AddAsync(default!, default, default);
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class RecordingBatch(Action? beforeReload = null) : IWeeklyGoalReminderBatch {
+        public int Commits { get; private set; }
+
+        public async Task<int> ExecuteAsync(IReadOnlyList<WeeklyGoal> candidates,
+            Func<IReadOnlyList<WeeklyGoal>, CancellationToken, Task<int>> send, CancellationToken cancellationToken) {
+            beforeReload?.Invoke();
+            int count = await send(candidates, cancellationToken);
+            Commits++;
+            return count;
+        }
     }
 
     [ExcludeFromCodeCoverage]

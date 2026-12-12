@@ -8,6 +8,7 @@ namespace FoodDiary.Modules.BodyMetrics.PersistenceModel.Configurations;
 
 internal sealed class WeightEntryConfiguration : IEntityTypeConfiguration<WeightEntry> {
     public void Configure(EntityTypeBuilder<WeightEntry> builder) {
+        builder.Property<uint>("xmin").IsRowVersion();
         builder.Property(e => e.Id).HasConversion(
             id => id.Value,
             value => new WeightEntryId(value));

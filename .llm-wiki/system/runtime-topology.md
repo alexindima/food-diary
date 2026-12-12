@@ -11,6 +11,8 @@ sources:
   - Modules/Billing/Application/Commands/ProcessBillingWebhookInbox/ProcessBillingWebhookInboxCommandHandler.cs
   - Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookEventProcessor.cs
   - Modules/Billing/Infrastructure/Persistence/EfBillingTransactionRunner.cs
+  - Modules/Billing/Application/Services/BillingSubscriptionActivation.cs
+  - Modules/Users/Application/Services/UserPremiumActivationService.cs
   - Modules/Billing/Infrastructure/Persistence/BillingWebhookEventRepository.cs
   - FoodDiary.JobManager/Services/RecurringJobsHostedService.cs
   - Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/PersistenceRepositoryCoverageIntegrationTests.cs
@@ -30,6 +32,14 @@ cloud IAM or database grants, DNS answers at connect time, proxy/redirect
 behavior, certificate validation, or webhook replay/idempotency. Deployed
 topology, provider dashboards, runtime probes, and environment-specific
 infrastructure remain authoritative.
+
+## Account activation and subscription access
+
+When investigating paid access after account restoration, follow
+`UserPremiumActivationService` into `BillingSubscriptionActivation`.
+The activation transaction takes the payment lock and reconciles the role and
+its expiry before session issuance. An already processed webhook can return
+success without repeating that work.
 
 ## Billing webhook replay path
 

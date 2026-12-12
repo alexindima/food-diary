@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5122,
-    "symbols": 5103,
-    "interfaceImplementationLinks": 234,
-    "dependencyInjectionRegistrations": 83,
+    "sourceFiles": 5132,
+    "symbols": 5113,
+    "interfaceImplementationLinks": 235,
+    "dependencyInjectionRegistrations": 85,
     "kinds": {
-      "class": 2619,
+      "class": 2622,
       "enum": 85,
-      "interface": 462,
-      "record": 1778,
+      "interface": 468,
+      "record": 1779,
       "record class": 5,
       "record struct": 144,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2187,
+      "Other": 2194,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
@@ -43,7 +43,7 @@
       "Repository": 111,
       "Request": 194,
       "Response": 293,
-      "Service": 185,
+      "Service": 188,
       "Validator": 243,
       "ValueObject": 183,
       "WriteRepository": 47
@@ -2778,7 +2778,7 @@
       "kind": "class",
       "role": "Handler",
       "path": "FoodDiary.Web.Api/Extensions/ApiExceptionHandler.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "ApiHostServiceCollectionExtensions",
@@ -8066,6 +8066,13 @@
       "line": 5
     },
     {
+      "name": "IBillingTransactionLock",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Billing/Application.Abstractions/Common/IBillingTransactionLock.cs",
+      "line": 4
+    },
+    {
       "name": "IBillingTransactionRunner",
       "kind": "interface",
       "role": "Other",
@@ -8518,7 +8525,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Billing/Application/DependencyInjection.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "BillingCancellationModel",
@@ -8568,6 +8575,13 @@
       "role": "Other",
       "path": "Modules/Billing/Application/Services/BillingCancellationRecorder.cs",
       "line": 7
+    },
+    {
+      "name": "BillingSubscriptionActivation",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Billing/Application/Services/BillingSubscriptionActivation.cs",
+      "line": 11
     },
     {
       "name": "ProcessBillingWebhookInboxCommand",
@@ -12039,7 +12053,7 @@
       "kind": "interface",
       "role": "LookupRepository",
       "path": "Modules/Dietologist/Application.Abstractions/Common/IRecommendationBulkDispatchLookupRepository.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "IRecommendationBulkDispatchRepository",
@@ -19889,6 +19903,13 @@
       "line": 11
     },
     {
+      "name": "IOwnedImageAssetCleanupService",
+      "kind": "interface",
+      "role": "Service",
+      "path": "Modules/Images/Application.Abstractions/Common/IOwnedImageAssetCleanupService.cs",
+      "line": 7
+    },
+    {
       "name": "PresignedUpload",
       "kind": "record",
       "role": "Other",
@@ -19942,7 +19963,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Images/Application/Commands/DeleteImageAsset/DeleteImageAssetCommandHandler.cs",
-      "line": 12
+      "line": 11
     },
     {
       "name": "GetImageUploadUrlCommand",
@@ -19977,7 +19998,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Images/Application/DependencyInjection.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "GetOwnedImageContentQuery",
@@ -20005,7 +20026,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Images/Application/Services/ImageAssetCleanupService.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "PrivateImageUploadService",
@@ -28667,6 +28688,13 @@
       "line": 6
     },
     {
+      "name": "IUserPremiumActivationService",
+      "kind": "interface",
+      "role": "Service",
+      "path": "Modules/Users/Application.Abstractions/Common/IUserPremiumActivationService.cs",
+      "line": 5
+    },
+    {
       "name": "IUserPremiumTrialStore",
       "kind": "interface",
       "role": "Other",
@@ -29070,7 +29098,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Users/Application/DependencyInjection.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "UserMappings",
@@ -29353,6 +29381,13 @@
       "line": 12
     },
     {
+      "name": "UserPremiumActivationService",
+      "kind": "class",
+      "role": "Service",
+      "path": "Modules/Users/Application/Services/UserPremiumActivationService.cs",
+      "line": 9
+    },
+    {
       "name": "UserTelegramAccountService",
       "kind": "class",
       "role": "Service",
@@ -29491,6 +29526,13 @@
       "role": "Other",
       "path": "Modules/Users/Contracts/Common/IUserAccessTokenSecurityReader.cs",
       "line": 3
+    },
+    {
+      "name": "IUserAccountRestoration",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/IUserAccountRestoration.cs",
+      "line": 7
     },
     {
       "name": "IUserAiProfileReadService",
@@ -29652,6 +29694,13 @@
       "role": "Service",
       "path": "Modules/Users/Contracts/Common/IUserSessionRevocationService.cs",
       "line": 5
+    },
+    {
+      "name": "IUserSubscriptionActivation",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/IUserSubscriptionActivation.cs",
+      "line": 9
     },
     {
       "name": "IUserTdeeProfileReadService",
@@ -30009,6 +30058,13 @@
       "role": "Other",
       "path": "Modules/Users/Contracts/Models/UserSessionPrincipalModel.cs",
       "line": 5
+    },
+    {
+      "name": "UserSubscriptionAccess",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Models/UserSubscriptionAccess.cs",
+      "line": 3
     },
     {
       "name": "UserTdeeProfileModel",
@@ -31768,6 +31824,13 @@
       "line": 3
     },
     {
+      "name": "IWeeklyGoalReminderBatch",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/WeeklyGoals/Application.Abstractions/Common/IWeeklyGoalReminderBatch.cs",
+      "line": 6
+    },
+    {
       "name": "IWeeklyGoalRepository",
       "kind": "interface",
       "role": "Repository",
@@ -31793,7 +31856,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/WeeklyGoals/Application/Commands/SendWeeklyGoalReminders/SendWeeklyGoalRemindersCommandHandler.cs",
-      "line": 10
+      "line": 9
     },
     {
       "name": "UpsertWeeklyGoalCommand",
@@ -31912,6 +31975,13 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyGoals/Infrastructure/ModuleRegistration.cs",
+      "line": 9
+    },
+    {
+      "name": "EfWeeklyGoalReminderBatch",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyGoals/Infrastructure/Persistence/EfWeeklyGoalReminderBatch.cs",
       "line": 9
     },
     {
@@ -37272,6 +37342,13 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IUserPremiumActivationService",
+      "interfacePath": "Modules/Users/Application.Abstractions/Common/IUserPremiumActivationService.cs",
+      "implementation": "UserPremiumActivationService",
+      "implementationPath": "Modules/Users/Application/Services/UserPremiumActivationService.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IUserPremiumTrialStore",
       "interfacePath": "Modules/Users/Application.Abstractions/Common/IUserPremiumTrialStore.cs",
       "implementation": "UserPremiumTrialStore",
@@ -37547,6 +37624,13 @@
       "line": 14
     },
     {
+      "service": "IUserSubscriptionActivation",
+      "implementation": "BillingSubscriptionActivation",
+      "lifetime": "Scoped",
+      "path": "Modules/Billing/Application/DependencyInjection.cs",
+      "line": 18
+    },
+    {
       "service": "ITelegramStarsBotAuthenticator",
       "implementation": "TelegramStarsBotAuthenticator",
       "lifetime": "Singleton",
@@ -37691,28 +37775,35 @@
       "implementation": "ImageAssetAccessService",
       "lifetime": "Scoped",
       "path": "Modules/Images/Application/DependencyInjection.cs",
-      "line": 12
+      "line": 13
     },
     {
       "service": "IImageAssetCleanupService",
       "implementation": "ImageAssetCleanupService",
       "lifetime": "Scoped",
       "path": "Modules/Images/Application/DependencyInjection.cs",
-      "line": 13
+      "line": 14
+    },
+    {
+      "service": "IOwnedImageAssetCleanupService",
+      "implementation": "ImageAssetCleanupService",
+      "lifetime": "Scoped",
+      "path": "Modules/Images/Application/DependencyInjection.cs",
+      "line": 15
     },
     {
       "service": "IRecipeImagePromotionService",
       "implementation": "RecipeImagePromotionService",
       "lifetime": "Scoped",
       "path": "Modules/Images/Application/DependencyInjection.cs",
-      "line": 14
+      "line": 16
     },
     {
       "service": "IPrivateImageUploadService",
       "implementation": "PrivateImageUploadService",
       "lifetime": "Scoped",
       "path": "Modules/Images/Application/DependencyInjection.cs",
-      "line": 15
+      "line": 17
     },
     {
       "service": "IImageConfirmationTransactionRunner",
@@ -37862,39 +37953,39 @@
       "line": 14
     },
     {
-      "service": "IUserAuthenticationIdentityService",
-      "implementation": "UserAuthenticationIdentityService",
+      "service": "IUserPremiumActivationService",
+      "implementation": "UserPremiumActivationService",
       "lifetime": "Scoped",
       "path": "Modules/Users/Application/DependencyInjection.cs",
-      "line": 15
+      "line": 19
     },
     {
       "service": "IUserAuthenticationRegistrationService",
       "implementation": "UserAuthenticationRegistrationService",
       "lifetime": "Scoped",
       "path": "Modules/Users/Application/DependencyInjection.cs",
-      "line": 16
+      "line": 20
     },
     {
       "service": "IUserTelegramAccountService",
       "implementation": "UserTelegramAccountService",
       "lifetime": "Scoped",
       "path": "Modules/Users/Application/DependencyInjection.cs",
-      "line": 17
+      "line": 21
     },
     {
       "service": "IUserCredentialVerificationService",
       "implementation": "UserCredentialVerificationService",
       "lifetime": "Scoped",
       "path": "Modules/Users/Application/DependencyInjection.cs",
-      "line": 18
+      "line": 22
     },
     {
       "service": "IUserNotificationProfileService",
       "implementation": "UserNotificationProfileService",
       "lifetime": "Scoped",
       "path": "Modules/Users/Application/DependencyInjection.cs",
-      "line": 19
+      "line": 23
     },
     {
       "service": "IInboundMailExportStore",

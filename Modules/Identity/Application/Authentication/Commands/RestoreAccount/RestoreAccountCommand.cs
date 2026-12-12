@@ -10,4 +10,4 @@ public record RestoreAccountCommand(
     string Password,
     bool RememberMe = false,
     AuthenticationClientContext? ClientContext = null
-) : ICommand<Result<AuthenticationModel>>;
+) : ICommand<Result<AuthenticationModel>>, IAtomicCommand;

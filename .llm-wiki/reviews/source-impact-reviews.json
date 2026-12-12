@@ -194,19 +194,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "c78cc2f149280299aa981bf9ad482e80fd2a3b27f84a1d9a883fca8edd16ced9",
-          "reviewReason": "Graph retries now rediscover source paths. Backend contract ownership and consumer evidence still come from their existing projections."
+          "sha256": "88860a35a4f8cf88fd120113a1a97b6990ceb426428c4efaefbb09f0176466e6",
+          "reviewReason": "Reviewed Users restoration and subscription ports, ownership-aware image cleanup and weekly reminder batch consumers. They are new edges in the existing inventory. Contract and handler-to-test lookup semantics stay unchanged."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "f94d1f5fad235895cdd31ec052e549c05a734e7dad33f5bb1e77690b7ef70042",
-          "reviewReason": "Graph retries now rediscover source paths. Backend contract ownership and consumer evidence still come from their existing projections."
+          "sha256": "fc9de1ca0905864d4bd0262fe748cee0849d5851e58f03af410295a9b22a751a",
+          "reviewReason": "Reviewed Users restoration and subscription ports, ownership-aware image cleanup and weekly reminder batch consumers. They are new edges in the existing inventory. Contract and handler-to-test lookup semantics stay unchanged."
         }
       ],
-      "reason": "Graph retries now rediscover source paths. Backend contract ownership and consumer evidence still come from their existing projections.",
+      "reason": "Reviewed Users restoration and subscription ports, ownership-aware image cleanup and weekly reminder batch consumers. They are new edges in the existing inventory. Contract and handler-to-test lookup semantics stay unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "2aa88f683061254e15befabd6cdb92cc7be77ba6",
-      "reviewedAtUtc": "2026-12-12T12:58:45.5829057Z"
+      "gitHead": "5c2b3972eacefd5ded6ae39aaa82767d450990bf",
+      "reviewedAtUtc": "2026-12-12T13:51:42.0056554Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -236,14 +236,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "7d512071c0e0015ef6ccddbb68374fbc420e55bd11ab56be40492da21ba3763c",
-          "reviewReason": "The domain entry locations move after MealPlan.Adopt copies the filtered recipe snapshot. No new entity, migration or persisted column is introduced. Domain data navigation is unchanged."
+          "sha256": "25aa1ae24b9b14817dfd8cbb889b49fdfecff140860a86f9b8f1523e8b6548d1",
+          "reviewReason": "The diary migration adds insert triggers and maps existing PostgreSQL xmin columns. The index still describes model discovery, with PostgreSQL behavior covered at the migration and HTTP boundaries."
         }
       ],
-      "reason": "The domain entry locations move after MealPlan.Adopt copies the filtered recipe snapshot. No new entity, migration or persisted column is introduced. Domain data navigation is unchanged.",
-      "baseRef": "bc9c32b8cd53e141095f973971cec5e875609fa5",
-      "gitHead": "bc9c32b8cd53e141095f973971cec5e875609fa5",
-      "reviewedAtUtc": "2026-12-12T12:35:27.8072119Z"
+      "reason": "The diary migration adds insert triggers and maps existing PostgreSQL xmin columns. The index still describes model discovery, with PostgreSQL behavior covered at the migration and HTTP boundaries.",
+      "baseRef": "HEAD",
+      "gitHead": "5c2b3972eacefd5ded6ae39aaa82767d450990bf",
+      "reviewedAtUtc": "2026-12-12T13:43:16.3547445Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -335,19 +335,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "f94d1f5fad235895cdd31ec052e549c05a734e7dad33f5bb1e77690b7ef70042",
-          "reviewReason": "The index is regenerated for the changed development tools and tests. Its source-reference interpretation remains unchanged."
+          "sha256": "fc9de1ca0905864d4bd0262fe748cee0849d5851e58f03af410295a9b22a751a",
+          "reviewReason": "The new reminder and replay branches and tests change symbol counts. No scanner threshold, suppression or interpretation of direct test references changed."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "38875f39873991dbe310653b24851f7639f0a06ef28381d651dae3beb0bce007",
-          "reviewReason": "The index is regenerated for the changed development tools and tests. Its source-reference interpretation remains unchanged."
+          "sha256": "11760079dcf641f5da5cc56951752e53e0d83a5ca4f3a899fa02a421d316951c",
+          "reviewReason": "The new reminder and replay branches and tests change symbol counts. No scanner threshold, suppression or interpretation of direct test references changed."
         }
       ],
-      "reason": "The index is regenerated for the changed development tools and tests. Its source-reference interpretation remains unchanged.",
+      "reason": "The new reminder and replay branches and tests change symbol counts. No scanner threshold, suppression or interpretation of direct test references changed.",
       "baseRef": "HEAD",
-      "gitHead": "2aa88f683061254e15befabd6cdb92cc7be77ba6",
-      "reviewedAtUtc": "2026-12-12T12:58:46.6255056Z"
+      "gitHead": "5c2b3972eacefd5ded6ae39aaa82767d450990bf",
+      "reviewedAtUtc": "2026-12-12T13:43:17.8417079Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -1020,8 +1020,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "7d512071c0e0015ef6ccddbb68374fbc420e55bd11ab56be40492da21ba3763c",
-          "reviewReason": "The adoption path carries a previously filtered recipe snapshot. Index changes are source line movement with no persistence schema changes. Existing guidance to follow the domain references to authoritative code remains accurate."
+          "sha256": "25aa1ae24b9b14817dfd8cbb889b49fdfecff140860a86f9b8f1523e8b6548d1",
+          "reviewReason": "Checked the generated EF mappings for row versions and image ownership. The existing review still requires reading the migration SQL and running upgrade and concurrency tests."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -1029,10 +1029,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "The adoption path carries a previously filtered recipe snapshot. Index changes are source line movement with no persistence schema changes. Existing guidance to follow the domain references to authoritative code remains accurate.",
-      "baseRef": "bc9c32b8cd53e141095f973971cec5e875609fa5",
-      "gitHead": "bc9c32b8cd53e141095f973971cec5e875609fa5",
-      "reviewedAtUtc": "2026-12-12T12:35:31.6651137Z"
+      "reason": "Checked the generated EF mappings for row versions and image ownership. The existing review still requires reading the migration SQL and running upgrade and concurrency tests.",
+      "baseRef": "HEAD",
+      "gitHead": "5c2b3972eacefd5ded6ae39aaa82767d450990bf",
+      "reviewedAtUtc": "2026-12-12T13:43:23.0278726Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1691,8 +1691,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "61747bd4d575ce6df04b4f50b31fb63c3182adc0878df9aa141c6f7e15457984",
-          "reviewReason": "Development tooling and its new test cases keep the existing executable hosts, deployment declarations and module boundaries."
+          "sha256": "83153361f703fa9588abc4188a2f20efea4e378bef53657ed0803f7b7b69ab74",
+          "reviewReason": "Checked the user-keyed Billing transaction lock and reminder worker changes. Service roots and schedule registration are unchanged. The runtime workflow still checks cancellation, retry, ordering and partial failure."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1700,10 +1700,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "Development tooling and its new test cases keep the existing executable hosts, deployment declarations and module boundaries.",
+      "reason": "Checked the user-keyed Billing transaction lock and reminder worker changes. Service roots and schedule registration are unchanged. The runtime workflow still checks cancellation, retry, ordering and partial failure.",
       "baseRef": "HEAD",
-      "gitHead": "2aa88f683061254e15befabd6cdb92cc7be77ba6",
-      "reviewedAtUtc": "2026-12-12T12:58:49.9121561Z"
+      "gitHead": "5c2b3972eacefd5ded6ae39aaa82767d450990bf",
+      "reviewedAtUtc": "2026-12-12T13:43:15.1073337Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2059,18 +2059,18 @@
     {
       "pageId": "workflow.query-context",
       "pagePath": ".llm-wiki/workflows/query-context.md",
-      "pageSha256": "37f11cf807101ce2821618aa2c5fcc9e34f03f1b7d64346b8fcf1dc1a4816a41",
+      "pageSha256": "2e43d7ed4997a7f308dcecb637538300b7b73d2cf26e01ee32a52d2526d97f01",
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "38437db250dad6dcd4497bc5f8fb032e0e8af043696f157a9fcc68fbc299e5c2",
-          "reviewReason": "The symbol and quality index refresh adds the new boundary tests and handlers. No retrieval command, ranking, scope or SQL lookup policy changed in this patch."
+          "sha256": "53812fc30add8f5e5ba81ed1584fe4c6356398348f1ed5f66f18fa9236b15603",
+          "reviewReason": "Catalog navigation includes the added activation and reminder sources. Current query examples and the requirement to confirm module links against source still apply."
         }
       ],
-      "reason": "The symbol and quality index refresh adds the new boundary tests and handlers. No retrieval command, ranking, scope or SQL lookup policy changed in this patch.",
-      "baseRef": "bc9c32b8cd53e141095f973971cec5e875609fa5",
-      "gitHead": "bc9c32b8cd53e141095f973971cec5e875609fa5",
-      "reviewedAtUtc": "2026-12-12T12:35:33.348017Z"
+      "reason": "Catalog navigation includes the added activation and reminder sources. Current query examples and the requirement to confirm module links against source still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "5c2b3972eacefd5ded6ae39aaa82767d450990bf",
+      "reviewedAtUtc": "2026-12-12T13:43:19.4192779Z"
     },
     {
       "pageId": "workflow.review-diff",

@@ -100,6 +100,30 @@ public sealed class WeeklyGoal : Entity<WeeklyGoalId> {
         SetModified(normalizedModifiedAtUtc);
     }
 
+    // Two normal scheduler intervals cover the final tick of the day and a delayed next run.
+    public static TimeSpan ReminderGracePeriod { get; } = TimeSpan.FromMinutes(30);
+
+    public DateOnly? GetDueReminderDate(DateTime utcNow) {
+        if (!ReminderEnabled || ReminderTimeMinutes is not { } minutes || TimeZoneOffsetMinutes is not { } offset) {
+            return null;
+        }
+        DateTime localNow = RequiredUtc(utcNow, nameof(utcNow)).AddMinutes(offset);
+        DateTime due = localNow.Date.AddMinutes(minutes);
+        if (localNow < due) {
+            due = due.AddDays(-1);
+            if (!CanCatchUpAfterMidnight(localNow, due, offset)) {
+                return null;
+            }
+        }
+        var date = DateOnly.FromDateTime(due);
+        int day = date.DayNumber - DateOnly.FromDateTime(WeekStartUtc).DayNumber;
+        return day is >= 0 and <= 6 && (LastReminderLocalDate is null || LastReminderLocalDate < date) ? date : null;
+    }
+
+    private bool CanCatchUpAfterMidnight(DateTime localNow, DateTime due, int offset) =>
+        localNow - due <= ReminderGracePeriod &&
+        (ModifiedOnUtc ?? CreatedOnUtc) < localNow.Date.AddMinutes(-offset);
+
     public void MarkReminderSent(DateOnly localDate, DateTime modifiedAtUtc) {
         if (!ReminderEnabled) {
             throw new InvalidOperationException("A reminder cannot be marked for a goal with reminders disabled.");
@@ -131,8 +155,11 @@ public sealed class WeeklyGoal : Entity<WeeklyGoalId> {
         }
 
         var expectedLocalDate = DateOnly.FromDateTime(localTimestamp);
-        if (localDate != expectedLocalDate) {
-            throw new ArgumentOutOfRangeException(nameof(localDate), "Reminder date must match the timestamp in the configured time zone.");
+        if (localDate != expectedLocalDate &&
+            (localDate.DayNumber != expectedLocalDate.DayNumber - 1 ||
+             ReminderTimeMinutes is not { } minutes ||
+             !CanCatchUpAfterMidnight(localTimestamp, localTimestamp.Date.AddDays(-1).AddMinutes(minutes), offsetMinutes))) {
+            throw new ArgumentOutOfRangeException(nameof(localDate), "Reminder date must match the scheduled local day.");
         }
 
         var weekStart = DateOnly.FromDateTime(WeekStartUtc);

@@ -101,7 +101,6 @@ public sealed partial class UserCleanupServiceIntegrationTests(PostgresDatabaseF
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var deletedUser = User.Create("deleted@example.com", "hash");
         var survivingUser = User.Create("survivor@example.com", "hash");
-        deletedUser.MarkDeleted(DateTime.UtcNow.AddDays(-10));
 
         var imageAsset = ImageAsset.Create(deletedUser.Id, "users/deleted/image-1.webp", "https://cdn.example.com/image-1.webp");
         var product = Product.Create(
@@ -179,6 +178,8 @@ public sealed partial class UserCleanupServiceIntegrationTests(PostgresDatabaseF
         context.WeightEntries.Add(weight);
         context.WaistEntries.Add(waist);
         await context.SaveChangesAsync();
+        deletedUser.MarkDeleted(DateTime.UtcNow.AddDays(-10));
+        await context.SaveChangesAsync();
 
         await using var identity = new IdentityDbContext(new DbContextOptionsBuilder<IdentityDbContext>()
             .UseNpgsql(context.Database.GetDbConnection()).Options);
@@ -227,7 +228,8 @@ public sealed partial class UserCleanupServiceIntegrationTests(PostgresDatabaseF
     [RequiresDockerFact]
     public async Task CleanupDeletedUsersAsync_WithReassign_DeletesUnreferencedPrivateContentAndAssets() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
-        (User? deletedUser, User? survivorUser) = await SeedReassignScenarioAsync(context).ConfigureAwait(false);
+        (User deletedUser, User survivorUser) = await SeedReassignScenarioAsync(context).ConfigureAwait(false);
+        await MarkReassignSourceDeletedAsync(context, deletedUser).ConfigureAwait(false);
 
         var imageObjectDeletionOutbox = new RecordingImageObjectDeletionOutbox();
         await using ServiceProvider provider = CreateServiceProvider(context, imageObjectDeletionOutbox, out UserCleanupService service);
@@ -251,10 +253,8 @@ public sealed partial class UserCleanupServiceIntegrationTests(PostgresDatabaseF
     public async Task CleanupDeletedUsersAsync_WithDeletedReassignTarget_FallsBackToDeletePath() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var deletedUser = User.Create("deleted@example.com", "hash");
-        deletedUser.MarkDeleted(DateTime.UtcNow.AddDays(-10));
 
         var deletedTarget = User.Create("deleted-target@example.com", "hash");
-        deletedTarget.MarkDeleted(DateTime.UtcNow.AddDays(-2));
 
         var imageAsset = ImageAsset.Create(deletedUser.Id, "users/deleted/fallback.webp", "https://cdn.example.com/fallback.webp");
         var product = Product.Create(
@@ -274,6 +274,9 @@ public sealed partial class UserCleanupServiceIntegrationTests(PostgresDatabaseF
         context.Users.AddRange(deletedUser, deletedTarget);
         context.ImageAssets.Add(imageAsset);
         context.Products.Add(product);
+        await context.SaveChangesAsync();
+        deletedUser.MarkDeleted(DateTime.UtcNow.AddDays(-10));
+        deletedTarget.MarkDeleted(DateTime.UtcNow.AddDays(-2));
         await context.SaveChangesAsync();
 
         var imageObjectDeletionOutbox = new RecordingImageObjectDeletionOutbox();
@@ -321,6 +324,7 @@ public sealed partial class UserCleanupServiceIntegrationTests(PostgresDatabaseF
     public async Task OwnerFailure_RollsBackContentReassignmentAndUserDeletion() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         (User deleted, User survivor) = await SeedReassignScenarioAsync(context);
+        await MarkReassignSourceDeletedAsync(context, deleted);
         await using var identity = new IdentityDbContext(new DbContextOptionsBuilder<IdentityDbContext>()
             .UseNpgsql(context.Database.GetDbConnection()).Options);
         var telegram = new TelegramOperationStore(identity, new EphemeralDataProtectionProvider(), TimeProvider.System);
@@ -454,10 +458,16 @@ public sealed partial class UserCleanupServiceIntegrationTests(PostgresDatabaseF
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         deletedUser.UpdateProfileMedia(profileImageAssetId: profileAsset.Id);
-        deletedUser.MarkDeleted(DateTime.UtcNow.AddDays(-10));
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return (deletedUser, survivorUser);
+    }
+
+    private static async Task MarkReassignSourceDeletedAsync(
+        FoodDiaryDbContext context, User source, CancellationToken cancellationToken = default) {
+        // Finish all optional gallery inserts while the account still owns an active diary.
+        source.MarkDeleted(DateTime.UtcNow.AddDays(-10));
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task AssertReassignedContentAsync(

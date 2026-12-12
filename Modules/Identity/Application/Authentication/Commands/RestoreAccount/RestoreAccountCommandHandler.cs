@@ -13,7 +13,7 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Identity.Application.Authentication.Commands.RestoreAccount;
 
 public sealed class RestoreAccountCommandHandler(
-    IUserAuthenticationIdentityService userIdentityService,
+    IUserAccountRestoration userIdentityService,
     TimeProvider dateTimeProvider,
     IRefreshTokenSessionWriteRepository refreshTokenSessionRepository,
     IAuthenticationTokenService authenticationTokenService,

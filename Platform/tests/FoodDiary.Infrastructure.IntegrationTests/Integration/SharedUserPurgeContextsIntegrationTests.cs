@@ -107,6 +107,7 @@ public sealed class SharedUserPurgeContextsIntegrationTests(PostgresDatabaseFixt
         SeededUser failed = Seed(central, "failed");
         SeededUser removed = Seed(central, "removed");
         SeededUser survivor = Seed(central, "survivor");
+        await central.SaveChangesAsync();
         failed.User.MarkDeleted(DateTime.UtcNow.AddDays(-20));
         removed.User.MarkDeleted(DateTime.UtcNow.AddDays(-10));
         await central.SaveChangesAsync();

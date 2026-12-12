@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261212105622_EnforceSingleActiveDietologist";
+        public override string LastMigrationId => "20261212132432_GuardDiaryOwnership";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -1006,6 +1006,12 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id");
 
                     b.HasIndex("UserId", "Date")
@@ -1033,6 +1039,12 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.Property<double>("WeightKg")
                         .HasColumnType("double precision");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.HasKey("Id");
 
@@ -2918,6 +2930,7 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.Property<Guid>("UserId")
+                        .IsConcurrencyToken()
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");

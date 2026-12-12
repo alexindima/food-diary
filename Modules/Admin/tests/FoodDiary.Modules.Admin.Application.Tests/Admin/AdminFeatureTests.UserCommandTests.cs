@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Users.Application.Abstractions.Common;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Modules.Users.Domain.ValueObjects;
 using FoodDiary.Testing;
@@ -35,7 +36,7 @@ public partial class AdminFeatureTests {
         var userRepository = new InMemoryUserRepository(user, availableRoles: []);
         IUserSessionRevocationService revocation = Substitute.For<IUserSessionRevocationService>();
         var handler = new SetAdminUserPasswordCommandHandler(
-            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
+            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
             revocation,
             TimeProvider.System,
             Substitute.For<IAuditLogger>());
@@ -58,7 +59,7 @@ public partial class AdminFeatureTests {
         var userRepository = new InMemoryUserRepository(user, availableRoles: []);
         IUserSessionRevocationService revocation = Substitute.For<IUserSessionRevocationService>();
         var handler = new SetAdminUserPasswordCommandHandler(
-            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
+            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
             revocation,
             TimeProvider.System,
             Substitute.For<IAuditLogger>());
@@ -82,7 +83,7 @@ public partial class AdminFeatureTests {
         var userRepository = new InMemoryUserRepository(user, availableRoles: [roleName]);
         IUserSessionRevocationService revocation = Substitute.For<IUserSessionRevocationService>();
         var handler = new SetAdminUserPasswordCommandHandler(
-            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
+            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
             revocation,
             TimeProvider.System,
             Substitute.For<IAuditLogger>());
@@ -105,7 +106,7 @@ public partial class AdminFeatureTests {
         var userRepository = new InMemoryUserRepository(user, availableRoles: []);
         IUserSessionRevocationService revocation = Substitute.For<IUserSessionRevocationService>();
         var handler = new SetAdminUserPasswordCommandHandler(
-            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
+            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
             revocation,
             TimeProvider.System,
             Substitute.For<IAuditLogger>());
@@ -126,7 +127,7 @@ public partial class AdminFeatureTests {
         var userRepository = new InMemoryUserRepository(user, availableRoles: []);
         IUserSessionRevocationService revocation = Substitute.For<IUserSessionRevocationService>();
         var handler = new SetAdminUserPasswordCommandHandler(
-            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
+            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
             revocation,
             TimeProvider.System,
             Substitute.For<IAuditLogger>());
@@ -529,7 +530,7 @@ public partial class AdminFeatureTests {
             availableRoles: [RoleNames.Admin, RoleNames.Premium, RoleNames.Support]);
         IAuditLogger auditLogger = Substitute.For<IAuditLogger>();
         var handler = new UpdateAdminUserCommandHandler(
-            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
+            RequestTestSender.Create(new CreateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, new PrefixPasswordHasher()), new UpdateUserByAdministratorCommandHandler(userRepository, userRepository, userRepository, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>()), new SetUserPasswordByAdministratorCommandHandler(userRepository, userRepository, new PrefixPasswordHasher())),
             auditLogger,
             new FixedDateTimeProvider(timestamp));
 

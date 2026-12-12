@@ -171,21 +171,22 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: User, Role, UserRole, UserRoleAuditEvent, WeightGoal, WaistGoal
-- Public contract files: 123
+- Public contract files: 127
 - Observed external consumer groups: 34
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 123
-- Interfaces: 46
+- Public contract types: 127
+- Interfaces: 49
 - DTO/read-model/projection types: 41
 - Enums: 3
 - Exported repository-shaped contracts: 9
-- Contracts referencing domain entities: 5
+- Contracts referencing domain entities: 6
 - `IUserAdminReadRepository` references `User` in `Modules/Users/Application.Abstractions/Common/IUserAdminReadRepository.cs`
 - `IUserGoogleIdentityRepository` references `User` in `Modules/Users/Application.Abstractions/Common/IUserGoogleIdentityRepository.cs`
 - `IUserLookupRepository` references `User` in `Modules/Users/Application.Abstractions/Common/IUserLookupRepository.cs`
+- `IUserPremiumActivationService` references `Role`, `User` in `Modules/Users/Application.Abstractions/Common/IUserPremiumActivationService.cs`
 - `IUserRoleCatalogService` references `Role` in `Modules/Users/Application.Abstractions/Common/IUserRoleCatalogService.cs`
 - `IUserWriteRepository` references `User`, `UserRoleAuditEvent` in `Modules/Users/Application.Abstractions/Common/IUserWriteRepository.cs`
 - `class CurrentUserAccessResolver`
@@ -204,6 +205,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `interface ITelegramDiaryContentTransfer`
 - `interface ITelegramDiaryTransferReader`
 - `interface IUserAccessTokenSecurityReader`
+- `interface IUserAccountRestoration`
 - `interface IUserActivityRepository`
 - `interface IUserAdminReadModelRepository`
 - `interface IUserAdminReadRepository`
@@ -217,8 +219,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `interface IUserContentRetentionParticipant`
 - `interface IUserCredentialVerificationService`
 - `interface IUserCurrentWaistProvider`
-- `interface IUserCurrentWeightProvider`
-- ... 93 more type(s)
+- ... 97 more type(s)
 
 ## Extraction Readiness
 

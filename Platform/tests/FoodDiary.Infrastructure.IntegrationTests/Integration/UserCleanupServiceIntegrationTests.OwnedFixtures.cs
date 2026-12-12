@@ -20,9 +20,10 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var runId = Guid.NewGuid();
         var owned = User.Create($"webmcp-fixture-{runId:D}-client@example.test", "hash");
-        owned.MarkDeleted(DateTime.UtcNow.AddDays(-1));
         var recipe = Recipe.Create(owned.Id, "Retained fixture recipe", servings: 1, visibility: Visibility.Private);
         context.AddRange(owned, recipe);
+        await context.SaveChangesAsync();
+        owned.MarkDeleted(DateTime.UtcNow.AddDays(-1));
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         await using ServiceProvider provider = CreateServiceProvider(context, new RecordingImageObjectDeletionOutbox(), out UserCleanupService service);
@@ -51,13 +52,14 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         var owned = User.Create($"webmcp-fixture-{runId:D}-client@example.test", "hash");
         var unrelated = User.Create("unrelated-deleted@example.test", "hash");
         DateTime deletedAt = DateTime.UtcNow.AddDays(-1);
-        owned.MarkDeleted(deletedAt);
-        unrelated.MarkDeleted(deletedAt);
         context.Users.AddRange(owned, unrelated);
         var child = Recipe.Create(owned.Id, "Owned child", servings: 2, visibility: Visibility.Private);
         var parent = Recipe.Create(owned.Id, "Owned parent", servings: 1, visibility: Visibility.Private);
         parent.AddStep(1, "Use half a serving").AddNestedRecipeIngredient(child.Id, RecipeServingQuantity.FromServings(0.5));
         context.Recipes.AddRange(child, parent);
+        await context.SaveChangesAsync();
+        owned.MarkDeleted(deletedAt);
+        unrelated.MarkDeleted(deletedAt);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         await using ServiceProvider provider = CreateServiceProvider(context, new RecordingImageObjectDeletionOutbox(), out UserCleanupService service);
@@ -79,7 +81,6 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         var runId = Guid.NewGuid();
         var owned = User.Create($"webmcp-fixture-{runId:D}-client@example.test", "hash");
         var foreign = User.Create("foreign-recipe-owner@example.test", "hash");
-        owned.MarkDeleted(DateTime.UtcNow.AddDays(-1));
         var child = Recipe.Create(owned.Id, "Public child", servings: 2);
         var ownParent = Recipe.Create(owned.Id, "Own parent", servings: 1);
         var foreignParent = Recipe.Create(foreign.Id, "Foreign parent", servings: 1);
@@ -87,6 +88,8 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         foreignParent.AddStep(1, "Foreign edge").AddNestedRecipeIngredient(child.Id, RecipeServingQuantity.FromServings(1));
         context.Users.AddRange(owned, foreign);
         context.Recipes.AddRange(child, ownParent, foreignParent);
+        await context.SaveChangesAsync();
+        owned.MarkDeleted(DateTime.UtcNow.AddDays(-1));
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         await using ServiceProvider provider = CreateServiceProvider(context, new RecordingImageObjectDeletionOutbox(), out UserCleanupService service);

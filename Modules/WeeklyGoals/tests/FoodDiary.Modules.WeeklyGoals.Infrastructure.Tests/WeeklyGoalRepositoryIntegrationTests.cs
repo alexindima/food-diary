@@ -77,6 +77,92 @@ public sealed class WeeklyGoalRepositoryIntegrationTests(PostgresDatabaseFixture
             () => Assert.Equal(goal.Id, Assert.Single(reminders).Id));
     }
 
+    [RequiresDockerTheory]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public async Task ReminderBatchAndEditsShareOneLockAndReadCommittedSettings(bool editFirst, bool disable) {
+        await using FoodDiaryDbContext setup = await databaseFixture.CreateDbContextAsync();
+        string connection = setup.Database.GetConnectionString()!;
+        var user = User.Create("weekly-goal-race@example.com", "hash");
+        var other = User.Create("weekly-goal-control@example.com", "hash");
+        var week = new DateTime(2026, 8, 17, 0, 0, 0, DateTimeKind.Utc);
+        DateTime now = week.AddHours(12);
+        setup.AddRange(user, other,
+            WeeklyGoal.Create(user.Id, week, WeeklyGoalType.DiaryLogging, 5, reminderEnabled: true, 540, 0),
+            WeeklyGoal.Create(other.Id, week, WeeklyGoalType.DiaryLogging, 5, reminderEnabled: true, 540, 0));
+        await setup.SaveChangesAsync();
+        setup.ChangeTracker.Clear();
+
+        await using FoodDiaryDbContext worker = databaseFixture.CreateDbContext(connection);
+        await using FoodDiaryDbContext editor = databaseFixture.CreateDbContext(connection);
+        await using ServiceProvider jobServices = CreateProvider(worker);
+        await using ServiceProvider editServices = CreateProvider(editor);
+        IWeeklyGoalReminderBatch batch = jobServices.GetRequiredService<IWeeklyGoalReminderBatch>();
+        IWeeklyGoalTransactionRunner edits = editServices.GetRequiredService<IWeeklyGoalTransactionRunner>();
+        IWeeklyGoalRepository read = jobServices.GetRequiredService<IWeeklyGoalRepository>();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        CancellationToken token = timeout.Token;
+        IReadOnlyList<WeeklyGoal> snapshots = await read.GetReminderCandidatesAsync(week, week, 0, 500, token);
+        Assert.Equal(2, snapshots.Count);
+        Assert.Empty(jobServices.GetRequiredService<WeeklyGoalsDbContext>().ChangeTracker.Entries());
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        Task<int> first = editFirst ? EditAsync() : DispatchAsync();
+        await Task.WhenAny(first, entered.Task);
+        if (first.IsCompleted) {
+            await first;
+        }
+        Task<int> second = editFirst ? DispatchAsync() : EditAsync();
+        bool waiting = false;
+        try {
+            while (!second.IsCompleted) {
+                waiting = await setup.Database.SqlQueryRaw<bool>("""
+                    SELECT EXISTS (
+                        SELECT FROM pg_locks WHERE database = (SELECT oid FROM pg_database WHERE datname = current_database())
+                            AND locktype = 'advisory' AND NOT granted) AS "Value"
+                    """).SingleAsync(token);
+                if (waiting) {
+                    break;
+                }
+                await Task.Delay(20, token);
+            }
+        } finally {
+            release.SetResult();
+        }
+        int[] counts = await Task.WhenAll(first, second);
+        Assert.True(waiting, "An edit and delivery of the same user/week must wait for each other.");
+        Assert.Equal(editFirst ? 1 : 2, counts[editFirst ? 1 : 0]);
+        WeeklyGoal updated = await setup.WeeklyGoals.AsNoTracking().SingleAsync(goal => goal.UserId == user.Id, token);
+        WeeklyGoal control = await setup.WeeklyGoals.AsNoTracking().SingleAsync(goal => goal.UserId == other.Id, token);
+        Assert.Equal(!disable, updated.ReminderEnabled);
+        Assert.Equal(disable ? (DateOnly?)null : DateOnly.FromDateTime(now), updated.LastReminderLocalDate);
+        Assert.Equal(DateOnly.FromDateTime(now), control.LastReminderLocalDate);
+
+        Task<int> EditAsync() => edits.ExecuteSerializedAsync(user.Id, week, async ct => {
+            WeeklyGoal? goal = await editServices.GetRequiredService<IWeeklyGoalRepository>().GetAsync(user.Id, week, asTracking: true, ct);
+            Assert.NotNull(goal);
+            if (editFirst) {
+                entered.SetResult();
+                await release.Task.WaitAsync(ct);
+            }
+            goal.Update(7, !disable, disable ? null : 540, disable ? null : 0, now);
+            return 0;
+        }, token);
+
+        Task<int> DispatchAsync() => batch.ExecuteAsync(snapshots, async (goals, ct) => {
+            if (!editFirst) {
+                entered.SetResult();
+                await release.Task.WaitAsync(ct);
+            }
+            foreach (WeeklyGoal goal in goals) {
+                goal.MarkReminderSent(DateOnly.FromDateTime(now), now);
+            }
+            return goals.Count;
+        }, token);
+    }
+
     [RequiresDockerFact]
     public async Task TransactionRunner_SerializesConcurrentCreationForSameUserAndWeek() {
         await using FoodDiaryDbContext setupContext = await databaseFixture.CreateDbContextAsync();

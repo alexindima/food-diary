@@ -35,6 +35,7 @@ public static class ModuleRegistration {
             new BillingCancellationRepository(provider.GetRequiredService<BillingDbContext>().BillingCancellations, CreateTransactionSynchronizer(provider),
                 provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<IBillingTransactionRunner, EfBillingTransactionRunner>();
+        services.AddScoped<IBillingTransactionLock, EfBillingTransactionRunner>();
         services.AddScoped<IBillingCheckoutLock, PostgresBillingCheckoutLock>();
         return services;
     }

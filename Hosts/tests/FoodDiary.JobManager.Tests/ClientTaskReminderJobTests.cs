@@ -1,4 +1,6 @@
 using FoodDiary.Testing;
+using FoodDiary.Mediator;
+using Microsoft.Extensions.DependencyInjection;
 using FoodDiary.Modules.Dietologist.Application.Commands.SendClientTaskReminders;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
@@ -7,6 +9,7 @@ using FoodDiary.Modules.Dietologist.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
 using FoodDiary.JobManager.Services;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
@@ -18,7 +21,8 @@ public sealed class ClientTaskReminderJobTests {
     public async Task Execute_WhenDisabled_RecordsDisabledWithoutProcessing() {
         var repository = new StubClientTaskRepository();
         JobExecutionStateTracker tracker = new();
-        ClientTaskReminderJob job = CreateJob(repository, tracker, enabled: false);
+        await using ServiceProvider provider = CreateProvider(repository, tracker, enabled: false);
+        ClientTaskReminderJob job = provider.GetRequiredService<ClientTaskReminderJob>();
 
         await job.Execute();
 
@@ -30,7 +34,8 @@ public sealed class ClientTaskReminderJobTests {
     public async Task Execute_WhenEnabled_ProcessesAndRecordsSuccess() {
         var repository = new StubClientTaskRepository();
         JobExecutionStateTracker tracker = new();
-        ClientTaskReminderJob job = CreateJob(repository, tracker, enabled: true);
+        await using ServiceProvider provider = CreateProvider(repository, tracker, enabled: true);
+        ClientTaskReminderJob job = provider.GetRequiredService<ClientTaskReminderJob>();
 
         await job.Execute();
 
@@ -42,7 +47,8 @@ public sealed class ClientTaskReminderJobTests {
         var repository = new StubClientTaskRepository(new OperationCanceledException());
         using var cancellationTokenSource = new CancellationTokenSource();
         await cancellationTokenSource.CancelAsync();
-        ClientTaskReminderJob job = CreateJob(repository, new JobExecutionStateTracker(), enabled: true);
+        await using ServiceProvider provider = CreateProvider(repository, new JobExecutionStateTracker(), enabled: true);
+        ClientTaskReminderJob job = provider.GetRequiredService<ClientTaskReminderJob>();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
             () => job.Execute(cancellationTokenSource.Token));
@@ -52,7 +58,8 @@ public sealed class ClientTaskReminderJobTests {
     public async Task Execute_WhenProcessorFails_RecordsFailureAndRethrows() {
         var repository = new StubClientTaskRepository(new InvalidOperationException("failed"));
         JobExecutionStateTracker tracker = new();
-        ClientTaskReminderJob job = CreateJob(repository, tracker, enabled: true);
+        await using ServiceProvider provider = CreateProvider(repository, tracker, enabled: true);
+        ClientTaskReminderJob job = provider.GetRequiredService<ClientTaskReminderJob>();
 
         InvalidOperationException exception = await Assert.ThrowsAsync<InvalidOperationException>(
             () => job.Execute());
@@ -61,19 +68,19 @@ public sealed class ClientTaskReminderJobTests {
         Assert.NotNull(tracker.GetSnapshot("dietologist.client_task_reminders")?.LastFailedAtUtc);
     }
 
-    private static ClientTaskReminderJob CreateJob(
+    private static ServiceProvider CreateProvider(
         IClientTaskRepository repository,
         JobExecutionStateTracker tracker,
         bool enabled) {
-        var processor = new SendClientTaskRemindersCommandHandler(
-            repository,
-            new NullNotificationWriter(),
-            TimeProvider.System);
-        return new ClientTaskReminderJob(
-            RequestTestSender.Create(processor),
-            Options.Create(new ClientTaskReminderOptions { Enabled = enabled }),
-            new JobExecutionObserver(TimeProvider.System, tracker),
-            NullLogger<ClientTaskReminderJob>.Instance);
+        var services = new ServiceCollection();
+        services.AddScoped<ISender>(_ => RequestTestSender.Create(new SendClientTaskRemindersCommandHandler(
+            repository, new NullNotificationWriter(), TimeProvider.System)));
+        services.AddSingleton<TimeProvider>(TimeProvider.System);
+        services.AddSingleton(Options.Create(new ClientTaskReminderOptions { Enabled = enabled }));
+        services.AddSingleton(new JobExecutionObserver(TimeProvider.System, tracker));
+        services.AddSingleton<ILogger<ClientTaskReminderJob>>(NullLogger<ClientTaskReminderJob>.Instance);
+        services.AddTransient<ClientTaskReminderJob>();
+        return services.BuildServiceProvider(validateScopes: true);
     }
 
     [ExcludeFromCodeCoverage]

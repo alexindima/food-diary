@@ -168,10 +168,14 @@ public sealed class DietologistPersistenceIntegrationTests(PostgresDatabaseFixtu
         var templateRepository = new RecommendationTemplateRepository(context.RecommendationTemplates);
         RecommendationTemplate template = await templateRepository.AddAsync(
             RecommendationTemplate.Create(dietologist.Id, "Template", "Text"));
-        var dispatchRepository = new RecommendationBulkDispatchRepository(context.RecommendationBulkDispatches);
+        await context.SaveChangesAsync();
+
+        await using var dispatchContext = new DietologistDbContext(new DbContextOptionsBuilder<DietologistDbContext>()
+            .UseNpgsql(context.Database.GetDbConnection()).Options);
+        var dispatchRepository = new RecommendationBulkDispatchRepository(dispatchContext);
         RecommendationBulkDispatch dispatch = await dispatchRepository.AddAsync(
             RecommendationBulkDispatch.Create(dietologist.Id, client.Id, recommendation.Id, "key"));
-        await context.SaveChangesAsync();
+        await dispatchContext.SaveChangesAsync();
 
         Assert.NotNull(await taskRepository.GetByIdAsync(task.Id));
         Assert.NotNull(await taskRepository.GetByIdAsync(task.Id, asTracking: true));

@@ -21,8 +21,9 @@ internal sealed class UserAuthenticationIdentityService(
     IUserLookupRepository userLookupRepository,
     IUserWriteRepository userWriteRepository,
     IUserGoogleIdentityRepository googleIdentityUserDirectoryService,
-    IPasswordHasher passwordHasher)
-    : IUserAuthenticationIdentityService {
+    IPasswordHasher passwordHasher,
+    IUserPremiumActivationService premiumActivation)
+    : IUserAuthenticationIdentityService, IUserAccountRestoration {
     public async Task<Result<UserAuthenticationPrincipalModel>> AuthenticatePasswordAsync(
         string email,
         string password,
@@ -334,6 +335,7 @@ internal sealed class UserAuthenticationIdentityService(
         }
 
         user.Restore(restoredAtUtc);
+        await premiumActivation.ApplyAsync(user, requestedRoles: null, cancellationToken);
         UpgradePasswordHashIfNeeded(user, password);
         user.RecordAuthenticationActivity(restoredAtUtc);
         await userWriteRepository.UpdateAsync(user, cancellationToken);

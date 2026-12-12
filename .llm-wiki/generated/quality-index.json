@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7386,
+    "productionFiles": 7396,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1094,
@@ -3762,11 +3762,11 @@
     },
     {
       "path": "FoodDiary.JobManager/Services/ClientTaskReminderJob.cs",
-      "nonBlankLines": 36,
-      "decisionPoints": 3,
+      "nonBlankLines": 48,
+      "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.22
+      "structuralRiskScore": 6.96
     },
     {
       "path": "FoodDiary.JobManager/Services/ClientTaskReminderOptions.cs",
@@ -4274,11 +4274,11 @@
     },
     {
       "path": "FoodDiary.Presentation.Api/Filters/EnableIdempotencyAttribute.cs",
-      "nonBlankLines": 8,
+      "nonBlankLines": 10,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.16
+      "structuralRiskScore": 0.2
     },
     {
       "path": "FoodDiary.Presentation.Api/Filters/IIdempotencyStore.cs",
@@ -4290,11 +4290,11 @@
     },
     {
       "path": "FoodDiary.Presentation.Api/Filters/IdempotencyFilter.cs",
-      "nonBlankLines": 497,
-      "decisionPoints": 56,
+      "nonBlankLines": 520,
+      "decisionPoints": 65,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 93.94
+      "structuralRiskScore": 107.9
     },
     {
       "path": "FoodDiary.Presentation.Api/Filters/IdempotencyFilterOptions.cs",
@@ -5754,11 +5754,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiExceptionHandler.cs",
-      "nonBlankLines": 79,
-      "decisionPoints": 10,
+      "nonBlankLines": 82,
+      "decisionPoints": 12,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 18.58
+      "structuralRiskScore": 21.64
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiHostServiceCollectionExtensions.cs",
@@ -28025,6 +28025,14 @@
       "structuralRiskScore": 0.1
     },
     {
+      "path": "Modules/Billing/Application.Abstractions/Common/IBillingTransactionLock.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
+    },
+    {
       "path": "Modules/Billing/Application.Abstractions/Common/IBillingTransactionRunner.cs",
       "nonBlankLines": 8,
       "decisionPoints": 0,
@@ -28522,11 +28530,11 @@
     },
     {
       "path": "Modules/Billing/Application/DependencyInjection.cs",
-      "nonBlankLines": 23,
+      "nonBlankLines": 25,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.46
+      "structuralRiskScore": 0.5
     },
     {
       "path": "Modules/Billing/Application/Models/BillingCancellationModel.cs",
@@ -28583,6 +28591,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 17.12
+    },
+    {
+      "path": "Modules/Billing/Application/Services/BillingSubscriptionActivation.cs",
+      "nonBlankLines": 35,
+      "decisionPoints": 8,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 12.7
     },
     {
       "path": "Modules/Billing/Contracts/Commands/ProcessBillingWebhookInbox/ProcessBillingWebhookInboxCommand.cs",
@@ -28818,11 +28834,11 @@
     },
     {
       "path": "Modules/Billing/Infrastructure/ModuleRegistration.cs",
-      "nonBlankLines": 48,
+      "nonBlankLines": 49,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.46
+      "structuralRiskScore": 2.48
     },
     {
       "path": "Modules/Billing/Infrastructure/Persistence/BillingCancellationRepository.cs",
@@ -28866,11 +28882,11 @@
     },
     {
       "path": "Modules/Billing/Infrastructure/Persistence/EfBillingTransactionRunner.cs",
-      "nonBlankLines": 77,
-      "decisionPoints": 10,
+      "nonBlankLines": 83,
+      "decisionPoints": 11,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.54
+      "structuralRiskScore": 18.16
     },
     {
       "path": "Modules/Billing/Infrastructure/Persistence/PostgresBillingCheckoutLock.cs",
@@ -29898,19 +29914,19 @@
     },
     {
       "path": "Modules/BodyMetrics/PersistenceModel/Configurations/WaistEntryConfiguration.cs",
-      "nonBlankLines": 19,
+      "nonBlankLines": 20,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.38
+      "structuralRiskScore": 0.4
     },
     {
       "path": "Modules/BodyMetrics/PersistenceModel/Configurations/WeightEntryConfiguration.cs",
-      "nonBlankLines": 19,
+      "nonBlankLines": 20,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.38
+      "structuralRiskScore": 0.4
     },
     {
       "path": "Modules/BodyMetrics/Presentation.Contracts/Features/WaistEntries/Responses/WaistEntryHttpResponse.cs",
@@ -32490,11 +32506,11 @@
     },
     {
       "path": "Modules/Dietologist/Application.Abstractions/Common/DietologistErrors.cs",
-      "nonBlankLines": 40,
+      "nonBlankLines": 44,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.8
+      "structuralRiskScore": 0.88
     },
     {
       "path": "Modules/Dietologist/Application.Abstractions/Common/DietologistInvitationMessage.cs",
@@ -32586,11 +32602,11 @@
     },
     {
       "path": "Modules/Dietologist/Application.Abstractions/Common/IRecommendationBulkDispatchLookupRepository.cs",
-      "nonBlankLines": 10,
+      "nonBlankLines": 14,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
+      "structuralRiskScore": 0.28
     },
     {
       "path": "Modules/Dietologist/Application.Abstractions/Common/IRecommendationBulkDispatchRepository.cs",
@@ -32842,11 +32858,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Commands/BulkCreateRecommendations/BulkCreateRecommendationsCommandHandler.cs",
-      "nonBlankLines": 79,
-      "decisionPoints": 5,
+      "nonBlankLines": 83,
+      "decisionPoints": 6,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.08
+      "structuralRiskScore": 12.66
     },
     {
       "path": "Modules/Dietologist/Application/Commands/BulkCreateRecommendations/BulkCreateRecommendationsCommandValidator.cs",
@@ -33106,11 +33122,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Commands/SendClientTaskReminders/SendClientTaskRemindersCommandHandler.cs",
-      "nonBlankLines": 29,
-      "decisionPoints": 1,
+      "nonBlankLines": 28,
+      "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.08
+      "structuralRiskScore": 5.56
     },
     {
       "path": "Modules/Dietologist/Application/Commands/SetAttentionSignalState/SetAttentionSignalStateCommand.cs",
@@ -33682,11 +33698,11 @@
     },
     {
       "path": "Modules/Dietologist/Contracts/Commands/SendClientTaskReminders/SendClientTaskRemindersCommand.cs",
-      "nonBlankLines": 3,
+      "nonBlankLines": 5,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.06
+      "structuralRiskScore": 0.1
     },
     {
       "path": "Modules/Dietologist/Contracts/Common/IDietologistDashboardAccessService.cs",
@@ -33906,11 +33922,11 @@
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/Recommendations/RecommendationBulkDispatchRepository.cs",
-      "nonBlankLines": 32,
-      "decisionPoints": 2,
+      "nonBlankLines": 47,
+      "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.64
+      "structuralRiskScore": 8.44
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/Recommendations/RecommendationCommentRepository.cs",
@@ -34010,11 +34026,11 @@
     },
     {
       "path": "Modules/Dietologist/Presentation/Controllers/BulkRecommendationsController.cs",
-      "nonBlankLines": 29,
+      "nonBlankLines": 30,
       "decisionPoints": 0,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.58
+      "structuralRiskScore": 2.6
     },
     {
       "path": "Modules/Dietologist/Presentation/Controllers/ClientTasksController.cs",
@@ -41561,6 +41577,14 @@
       "structuralRiskScore": 0.46
     },
     {
+      "path": "Modules/Images/Application.Abstractions/Common/IOwnedImageAssetCleanupService.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
+    },
+    {
       "path": "Modules/Images/Application.Abstractions/Common/ImageErrors.cs",
       "nonBlankLines": 24,
       "decisionPoints": 0,
@@ -41650,11 +41674,11 @@
     },
     {
       "path": "Modules/Images/Application/Commands/DeleteImageAsset/DeleteImageAssetCommandHandler.cs",
-      "nonBlankLines": 44,
-      "decisionPoints": 5,
+      "nonBlankLines": 37,
+      "decisionPoints": 4,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.38
+      "structuralRiskScore": 8.74
     },
     {
       "path": "Modules/Images/Application/Commands/GetUploadUrl/GetImageUploadUrlCommand.cs",
@@ -41690,11 +41714,11 @@
     },
     {
       "path": "Modules/Images/Application/DependencyInjection.cs",
-      "nonBlankLines": 16,
+      "nonBlankLines": 18,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.32
+      "structuralRiskScore": 0.36
     },
     {
       "path": "Modules/Images/Application/Queries/GetOwnedImageContent/GetOwnedImageContentQuery.cs",
@@ -41722,11 +41746,11 @@
     },
     {
       "path": "Modules/Images/Application/Services/ImageAssetCleanupService.cs",
-      "nonBlankLines": 27,
+      "nonBlankLines": 37,
       "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.04
+      "structuralRiskScore": 5.24
     },
     {
       "path": "Modules/Images/Application/Services/PrivateImageUploadService.cs",
@@ -41954,11 +41978,11 @@
     },
     {
       "path": "Modules/Images/PersistenceModel/Configurations/ImageAssetConfiguration.cs",
-      "nonBlankLines": 20,
+      "nonBlankLines": 21,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.4
+      "structuralRiskScore": 0.42
     },
     {
       "path": "Modules/Images/PersistenceModel/Configurations/Images/ImageObjectDeletionOutboxMessageConfiguration.cs",
@@ -41986,11 +42010,11 @@
     },
     {
       "path": "Modules/Images/Presentation/Controllers/ImagesController.cs",
-      "nonBlankLines": 51,
+      "nonBlankLines": 52,
       "decisionPoints": 0,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.02
+      "structuralRiskScore": 3.04
     },
     {
       "path": "Modules/Images/Presentation/Extensions/ImagesPresentationServiceCollectionExtensions.cs",
@@ -51689,6 +51713,14 @@
       "structuralRiskScore": 0.26
     },
     {
+      "path": "Modules/Users/Application.Abstractions/Common/IUserPremiumActivationService.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
       "path": "Modules/Users/Application.Abstractions/Common/IUserPremiumTrialStore.cs",
       "nonBlankLines": 7,
       "decisionPoints": 0,
@@ -52074,11 +52106,11 @@
     },
     {
       "path": "Modules/Users/Application/Commands/UpdateUserByAdministrator/UpdateUserByAdministratorCommandHandler.cs",
-      "nonBlankLines": 144,
-      "decisionPoints": 26,
+      "nonBlankLines": 150,
+      "decisionPoints": 30,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 43.88
+      "structuralRiskScore": 50
     },
     {
       "path": "Modules/Users/Application/Common/CurrentUserAccessPolicy.cs",
@@ -52154,11 +52186,11 @@
     },
     {
       "path": "Modules/Users/Application/DependencyInjection.cs",
-      "nonBlankLines": 24,
+      "nonBlankLines": 28,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.48
+      "structuralRiskScore": 0.56
     },
     {
       "path": "Modules/Users/Application/Mappings/UserMappings.cs",
@@ -52450,11 +52482,11 @@
     },
     {
       "path": "Modules/Users/Application/Services/UserAuthenticationIdentityService.cs",
-      "nonBlankLines": 378,
+      "nonBlankLines": 380,
       "decisionPoints": 61,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 99.06
+      "structuralRiskScore": 99.1
     },
     {
       "path": "Modules/Users/Application/Services/UserAuthenticationRegistrationService.cs",
@@ -52479,6 +52511,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 2.48
+    },
+    {
+      "path": "Modules/Users/Application/Services/UserPremiumActivationService.cs",
+      "nonBlankLines": 27,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 5.04
     },
     {
       "path": "Modules/Users/Application/Services/UserTelegramAccountService.cs",
@@ -52641,6 +52681,14 @@
       "structuralRiskScore": 0.3
     },
     {
+      "path": "Modules/Users/Contracts/Common/IUserAccountRestoration.cs",
+      "nonBlankLines": 12,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.24
+    },
+    {
       "path": "Modules/Users/Contracts/Common/IUserAiProfileReadService.cs",
       "nonBlankLines": 9,
       "decisionPoints": 0,
@@ -52650,11 +52698,11 @@
     },
     {
       "path": "Modules/Users/Contracts/Common/IUserAuthenticationIdentityService.cs",
-      "nonBlankLines": 71,
+      "nonBlankLines": 66,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.42
+      "structuralRiskScore": 1.32
     },
     {
       "path": "Modules/Users/Contracts/Common/IUserAuthenticationRegistrationService.cs",
@@ -52823,6 +52871,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.1
+    },
+    {
+      "path": "Modules/Users/Contracts/Common/IUserSubscriptionActivation.cs",
+      "nonBlankLines": 11,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.22
     },
     {
       "path": "Modules/Users/Contracts/Common/IUserTdeeProfileReadService.cs",
@@ -53231,6 +53287,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.1
+    },
+    {
+      "path": "Modules/Users/Contracts/Models/UserSubscriptionAccess.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
     },
     {
       "path": "Modules/Users/Contracts/Models/UserTdeeProfileModel.cs",
@@ -55289,6 +55353,14 @@
       "structuralRiskScore": 0.12
     },
     {
+      "path": "Modules/WeeklyGoals/Application.Abstractions/Common/IWeeklyGoalReminderBatch.cs",
+      "nonBlankLines": 9,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.18
+    },
+    {
       "path": "Modules/WeeklyGoals/Application.Abstractions/Common/IWeeklyGoalRepository.cs",
       "nonBlankLines": 22,
       "decisionPoints": 0,
@@ -55322,11 +55394,11 @@
     },
     {
       "path": "Modules/WeeklyGoals/Application/Commands/SendWeeklyGoalReminders/SendWeeklyGoalRemindersCommandHandler.cs",
-      "nonBlankLines": 71,
-      "decisionPoints": 11,
+      "nonBlankLines": 59,
+      "decisionPoints": 6,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 19.92
+      "structuralRiskScore": 12.18
     },
     {
       "path": "Modules/WeeklyGoals/Application/Commands/UpsertWeeklyGoal/UpsertWeeklyGoalCommand.cs",
@@ -55426,11 +55498,11 @@
     },
     {
       "path": "Modules/WeeklyGoals/Domain/Entities/WeeklyGoal.cs",
-      "nonBlankLines": 154,
-      "decisionPoints": 16,
+      "nonBlankLines": 178,
+      "decisionPoints": 28,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 27.08
+      "structuralRiskScore": 45.56
     },
     {
       "path": "Modules/WeeklyGoals/Domain/Enums/WeeklyGoalType.cs",
@@ -55458,27 +55530,35 @@
     },
     {
       "path": "Modules/WeeklyGoals/Infrastructure/ModuleRegistration.cs",
-      "nonBlankLines": 20,
+      "nonBlankLines": 21,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.4
+      "structuralRiskScore": 0.42
+    },
+    {
+      "path": "Modules/WeeklyGoals/Infrastructure/Persistence/EfWeeklyGoalReminderBatch.cs",
+      "nonBlankLines": 27,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.04
     },
     {
       "path": "Modules/WeeklyGoals/Infrastructure/Persistence/EfWeeklyGoalTransactionRunner.cs",
-      "nonBlankLines": 38,
+      "nonBlankLines": 37,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.76
+      "structuralRiskScore": 0.74
     },
     {
       "path": "Modules/WeeklyGoals/Infrastructure/Persistence/WeeklyGoalRepository.cs",
-      "nonBlankLines": 60,
+      "nonBlankLines": 61,
       "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.2
+      "structuralRiskScore": 10.22
     },
     {
       "path": "Modules/WeeklyGoals/Infrastructure/Persistence/WeeklyGoalsDbContext.cs",
@@ -60901,7 +60981,7 @@
       "name": "DeleteImageAssetCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Images/Application/Commands/DeleteImageAsset/DeleteImageAssetCommandHandler.cs",
-      "line": 12,
+      "line": 11,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Images/tests/FoodDiary.Modules.Images.Application.Tests/ImagesFeatureTests.cs"
@@ -62328,7 +62408,7 @@
       "name": "SendWeeklyGoalRemindersCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/WeeklyGoals/Application/Commands/SendWeeklyGoalReminders/SendWeeklyGoalRemindersCommandHandler.cs",
-      "line": 10,
+      "line": 9,
       "testReferenceCount": 3,
       "testReferences": [
         "Hosts/tests/FoodDiary.JobManager.Tests/WeeklyGoalReminderJobTests.cs",
@@ -64932,7 +65012,7 @@
       "name": "ApiExceptionHandler",
       "role": "Handler",
       "path": "FoodDiary.Web.Api/Extensions/ApiExceptionHandler.cs",
-      "line": 11,
+      "line": 12,
       "testReferenceCount": 4,
       "testReferences": [
         "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMcpConfirmationTransportTests.cs",

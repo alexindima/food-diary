@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
 using FoodDiary.Modules.Admin.Presentation.Extensions;
 using FoodDiary.Presentation.Api.Controllers;
@@ -39,6 +40,8 @@ public sealed class ApiExceptionHandler(
                     await httpContext.Response.WriteAsJsonAsync(unauthorizedResponse, cancellationToken);
                     return true;
                 }
+            // The diary insert guard rechecks account state under a row lock, including for a first write.
+            case DbUpdateException { InnerException: DbException { SqlState: "FD001" } }:
             case DbUpdateConcurrencyException:
                 return await HandleConcurrencyAsync(httpContext, exception, cancellationToken);
         }

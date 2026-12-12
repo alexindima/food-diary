@@ -22,6 +22,7 @@ public sealed class BulkRecommendationsController(ISender mediator) : Authorized
     [RejectOversizedRequest(PresentationRequestLimits.BulkRecommendationsPayloadBytes)]
     [ProducesResponseType<BulkRecommendationResultHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     [ProducesApiErrorResponse(StatusCodes.Status413PayloadTooLarge)]
     [EnableIdempotency]
     public Task<IActionResult> Create(

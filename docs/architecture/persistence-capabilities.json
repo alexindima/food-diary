@@ -456,7 +456,7 @@
         "tracked:BillingWebhookEvent"
       ],
       "reason": "Billing owns cancellation history writes. The owner repository synchronizes the shared transaction before reads; the caller retains per-user serialization and final commit. Registration supplies only the Billing owner entity set.",
-      "technicalSourceSha256": "1872e1433ca332322fd45f48a746103669881ef86d2b87c985ede97ae7f6ba90"
+      "technicalSourceSha256": "f8a6a1872c0bfe45ebcea09ad2a0f715b3676c8c0e90f671770564267514ee4d"
     },
     "Modules/Billing/Infrastructure/Persistence/BillingPaymentRepository.cs": {
       "module": "Billing",
@@ -490,10 +490,11 @@
     "Modules/Billing/Infrastructure/Persistence/EfBillingTransactionRunner.cs": {
       "module": "Billing",
       "capabilities": [
+        "context:CurrentTransaction",
         "context:ExecuteAsync"
       ],
-      "reason": "Delegates save, retry, commit and reset to the scoped coordinator; owns advisory-lock SQL and duplicate payment/webhook translation before tracker cleanup.",
-      "technicalSourceSha256": "cbb644dba5664bc5fa63e73825cf2ece59f6282b5730a405c02cf3cec38294c4"
+      "reason": "Uses the caller transaction for the activation lock. The coordinator owns save, retry, commit and reset for standalone operations. Billing owns advisory SQL and duplicate payment or webhook translation.",
+      "technicalSourceSha256": "17e0a7033e142a709a2ee995618b60ff7533b19506047c02802dd79fd9d46f45"
     },
     "Modules/BodyMetrics/Infrastructure/ModuleRegistration.cs": {
       "module": "BodyMetrics",
@@ -666,11 +667,15 @@
     "Modules/Dietologist/Infrastructure/Persistence/Recommendations/RecommendationBulkDispatchRepository.cs": {
       "module": "Dietologist",
       "capabilities": [
+        "context:Database",
+        "entity:Recommendation",
         "entity:RecommendationBulkDispatch",
+        "tracked:Recommendation",
         "tracked:RecommendationBulkDispatch",
         "write:RecommendationBulkDispatch"
       ],
-      "reason": "Dietologist-owned adapter persists/projects its declared owner entities or outbox records. Existing caller/shared engine retains SaveChanges and commit unless separately listed."
+      "reason": "Serializes the dietologist and dispatch key inside the command transaction and compares existing recommendation text before staging recipients.",
+      "technicalSourceSha256": "7f70fac1c61990a1f3276911471527e2251d3f96df8522326f6bdc04a3e9ed0d"
     },
     "Modules/Dietologist/Infrastructure/Persistence/Recommendations/RecommendationCommentRepository.cs": {
       "module": "Dietologist",
@@ -1480,13 +1485,24 @@
       ],
       "reason": "Wearables-owned adapter persists/projects its declared owner entities or outbox records. Existing caller/shared engine retains SaveChanges and commit unless separately listed."
     },
+    "Modules/WeeklyGoals/Infrastructure/Persistence/EfWeeklyGoalReminderBatch.cs": {
+      "module": "WeeklyGoals",
+      "capabilities": [
+        "context:Database",
+        "context:ExecuteAsync",
+        "entity:WeeklyGoal",
+        "tracked:WeeklyGoal"
+      ],
+      "reason": "Reload selected WeeklyGoal rows under the same user/week locks as edits and commit reminders with notifications through the shared coordinator.",
+      "technicalSourceSha256": "1b24276bd3efbc9d5db2297824548a904a2f419adef23d379f1692f789d495c0"
+    },
     "Modules/WeeklyGoals/Infrastructure/Persistence/EfWeeklyGoalTransactionRunner.cs": {
       "module": "WeeklyGoals",
       "capabilities": [
         "context:ExecuteAsync"
       ],
       "reason": "WeeklyGoals owns the unchanged user/week advisory lock; the scoped coordinator owns clean entry, retries/reset, shared save and commit.",
-      "technicalSourceSha256": "eafc4b8d549500cf24ac241c868c6c12ad27a95a131576831de3c75ec54e0ca3"
+      "technicalSourceSha256": "e8fb863608b32322c9d3fef2436e97c9d595b1bc845457e8ff3837590cc977dd"
     },
     "Modules/WeeklyGoals/Infrastructure/Persistence/WeeklyGoalRepository.cs": {
       "module": "WeeklyGoals",
@@ -1497,7 +1513,7 @@
         "write:WeeklyGoal"
       ],
       "reason": "Reads and stages only WeeklyGoal records through the owner context; joins the current shared transaction before reads without committing.",
-      "technicalSourceSha256": "8d450f999dea0e4271fc00032181a5b70d000f628dd07e469ef2e8104ff8b999"
+      "technicalSourceSha256": "b0f3d69b85c3a8e7c7a3276190d804cc4b9b050008d78043465cc87d101c43bf"
     },
     "Modules/Admin/Infrastructure/Integrations/MailInbox/BugAcknowledgementReceipts.cs": {
       "module": "Admin",
@@ -1688,7 +1704,7 @@
         "context:CurrentTransaction"
       ],
       "reason": "Creates the owner context and supplies the live coordinated transaction accessor; no concrete central context access.",
-      "technicalSourceSha256": "a9417afe290368a8745d7e3c5a027dd87b7dfff03a91d29c79dfd046e740dc6a"
+      "technicalSourceSha256": "72dc23cfe563cc16681df21ac4b461ac7ef693e95223957edaa2bfe381c60343"
     },
     "Modules/Wearables/Infrastructure/ModuleRegistration.cs": {
       "module": "Wearables",
@@ -1775,17 +1791,15 @@
         "context:CreateModuleContext",
         "entity:ClientTask",
         "entity:Recommendation",
-        "entity:RecommendationBulkDispatch",
         "entity:RecommendationComment",
         "entity:RecommendationTemplate",
         "tracked:ClientTask",
         "tracked:Recommendation",
-        "tracked:RecommendationBulkDispatch",
         "tracked:RecommendationComment",
         "tracked:RecommendationTemplate"
       ],
       "reason": "Creates the owner runtime context and supplies only Dietologist sets to repositories.",
-      "technicalSourceSha256": "b08ea2accc0a8822030f5015563a952168ada8445ef869d31c965867e3d2ec5c"
+      "technicalSourceSha256": "51a789960a1f68e5d464faea81defb78e7a7ff6f5c153015c334c89671fc695c"
     },
     "FoodDiary.ReadModel.Composition/Meals/MealSourceSnapshotQuery.cs": {
       "module": "ReadModelComposition",

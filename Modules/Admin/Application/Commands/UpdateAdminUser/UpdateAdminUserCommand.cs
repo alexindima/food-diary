@@ -13,4 +13,4 @@ public sealed record UpdateAdminUserCommand(
     long? AiInputTokenLimit,
     long? AiOutputTokenLimit,
     Guid? ActorUserId = null)
-    : ICommand<Result<AdminUserModel>>;
+    : ICommand<Result<AdminUserModel>>, IAtomicCommand;

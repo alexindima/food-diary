@@ -3,6 +3,11 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 
 public static class DietologistErrors {
+    public static Error BulkContentConflict => new(
+        "Dietologist.BulkContentConflict",
+        "The idempotency key was already used with different recommendation text.",
+        Kind: ErrorKind.Conflict);
+
     public static Error InvitationNotFound => new(
         "Dietologist.InvitationNotFound",
         "Dietologist invitation was not found.",

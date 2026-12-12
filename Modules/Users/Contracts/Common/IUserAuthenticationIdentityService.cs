@@ -69,12 +69,6 @@ public interface IUserAuthenticationIdentityService {
         DateTime evaluatedAtUtc,
         CancellationToken cancellationToken = default);
 
-    Task<Result<UserAuthenticationPrincipalModel>> RestoreAccountAsync(
-        string email,
-        string password,
-        DateTime restoredAtUtc,
-        CancellationToken cancellationToken = default);
-
     Task<Result<UserEmailVerificationDeliveryModel?>> IssueEmailVerificationAsync(
         UserId userId,
         string tokenHash,

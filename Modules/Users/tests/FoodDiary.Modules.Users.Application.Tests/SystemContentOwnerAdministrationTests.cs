@@ -19,7 +19,7 @@ public sealed class SystemContentOwnerAdministrationTests {
         IUserLookupRepository lookup = Substitute.For<IUserLookupRepository>();
         IUserWriteRepository writer = Substitute.For<IUserWriteRepository>();
         IUserRoleCatalogService roles = Substitute.For<IUserRoleCatalogService>();
-        var handler = new UpdateUserByAdministratorCommandHandler(lookup, writer, roles, Substitute.For<IUserSessionRevocationService>());
+        var handler = new UpdateUserByAdministratorCommandHandler(lookup, writer, roles, Substitute.For<IUserSessionRevocationService>(), Substitute.For<IUserPremiumActivationService>());
         var update = new UserAdminUpdateModel(SystemContentOwner.Id, IsActive: true, IsEmailConfirmed: true,
             Roles: ["Admin"], Language: "en", AiInputTokenLimit: null, AiOutputTokenLimit: null,
             ActorUserId: UserId.New(), UpdatedAtUtc: DateTime.UtcNow);
@@ -39,7 +39,7 @@ public sealed class SystemContentOwnerAdministrationTests {
         IUserWriteRepository writer = Substitute.For<IUserWriteRepository>();
         IUserRoleCatalogService roles = Substitute.For<IUserRoleCatalogService>();
         IUserSessionRevocationService sessions = Substitute.For<IUserSessionRevocationService>();
-        var handler = new UpdateUserByAdministratorCommandHandler(lookup, writer, roles, sessions);
+        var handler = new UpdateUserByAdministratorCommandHandler(lookup, writer, roles, sessions, Substitute.For<IUserPremiumActivationService>());
         var user = User.Create("fixture@example.test", "hash");
         lookup.GetByIdIncludingDeletedAsync(user.Id, CancellationToken.None).Returns(user);
         var update = new UserAdminUpdateModel(user.Id, IsActive: false, IsEmailConfirmed: null,

@@ -4,14 +4,12 @@ using FoodDiary.Results;
 using FoodDiary.Modules.Images.Application.Abstractions.Common;
 using FoodDiary.Modules.Images.Service.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
-using FoodDiary.Modules.Images.Domain.Entities.Assets;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Images.Application.Commands.DeleteImageAsset;
 
 public sealed class DeleteImageAssetCommandHandler(
-    IImageAssetReadRepository imageAssetRepository,
-    IImageAssetCleanupService cleanupService) : ICommandHandler<DeleteImageAssetCommand, Result> {
+    IOwnedImageAssetCleanupService cleanupService) : ICommandHandler<DeleteImageAssetCommand, Result> {
     public async Task<Result> Handle(DeleteImageAssetCommand request, CancellationToken cancellationToken) {
         Result<UserId> userIdResult = UserIdParser.Parse(
             request.UserId,
@@ -27,15 +25,8 @@ public sealed class DeleteImageAssetCommandHandler(
             return Result.Failure(assetIdResult.Error);
         }
 
-        UserId userId = userIdResult.Value;
-        ImageAssetId assetId = assetIdResult.Value;
-
-        ImageAsset? asset = await imageAssetRepository.GetOwnedByIdAsync(assetId, userId, cancellationToken);
-        if (asset is null) {
-            return Result.Failure(ImageErrors.NotFound(request.AssetId));
-        }
-
-        DeleteImageAssetResult cleanupResult = await cleanupService.DeleteIfUnusedAsync(assetId, cancellationToken);
+        DeleteImageAssetResult cleanupResult = await cleanupService.DeleteOwnedIfUnusedAsync(
+            assetIdResult.Value, userIdResult.Value, cancellationToken);
         if (cleanupResult.Deleted) {
             return Result.Success();
         }

@@ -74,6 +74,22 @@ the current text and activation state before applying changes. PostgreSQL
 row versioning protects the remaining read-to-commit window. On a conflict
 reload the current version and review the draft before saving again.
 
+## Diary transfer and concurrent writes
+
+The Telegram transfer locks the two accounts in stable order, moves their diary
+data and retires the source. A foreign key still accepts the source ID. The
+[PostgreSQL insert guard](../../FoodDiary.Infrastructure/Migrations/20261212132432_GuardDiaryOwnership.cs)
+takes a shared lock on the non-deleted owner in the inserting transaction.
+A write that commits first is included in the transfer. A late insert fails with
+SQLSTATE `FD001`, mapped to HTTP 409. The inactive system catalog owner remains
+valid. A new transfer participant needs a migration covering its tables and an
+entry in [the ownership checks](../../Hosts/tests/FoodDiary.Web.Api.IntegrationTests/HttpCreationReplayTests.ConcurrentChanges.cs).
+
+Use `xmin` for existing measurements, meals, products, recipes and water entries.
+User-initiated image deletion carries the authorized owner into the delete
+predicate. On conflict the transaction also rolls back object deletion work.
+Keep ownerless orphan cleanup separate. See [the concurrent HTTP tests](../../Hosts/tests/FoodDiary.Web.Api.IntegrationTests/DiaryTransferOwnershipTests.cs).
+
 ## Push subscription ownership
 
 Take the user lock before reading subscriptions for registration, renewal
@@ -142,6 +158,19 @@ Unknown markers, stale graphs and ambiguous declarations require source review.
 An evidence link identifies a test and does not assert that it passed.
 
 ## Background delivery and recovery
+
+- Restore and administrative reactivation reconcile subscription access before
+  issuing a principal. Billing takes the same user lock as a payment or refund
+  inside the caller's transaction. Users applies the result to the tracked
+  account. Preserve independently granted access and the Stars expiration date.
+  Replaying an already processed payment is insufficient to repair roles.
+- A weekly reminder belongs to the scheduled local date. Allow up to 30 minutes
+  to catch the last scheduled time after midnight, including Sunday night.
+  Lock and reread selected goals in the same transaction that persists their
+  notification and progress. Use the same lock key as the settings editor.
+- Client task reminders keep one UTC cutoff per run and drain the first
+  unsent page in separate transactions. Advancing a page offset after a commit
+  would skip tasks because successful rows leave the result set.
 
 - Creation and both acceptance paths acquire the same transaction-scoped
   client lock before checking mutable state. Creation reads accepted and

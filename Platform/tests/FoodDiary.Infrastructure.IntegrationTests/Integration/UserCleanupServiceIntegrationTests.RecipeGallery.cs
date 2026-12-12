@@ -20,6 +20,7 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         (User deleted, User survivor) = await SeedReassignScenarioAsync(context);
         RecipeGalleryPurgeScenario scenario = await AddRecipeGalleriesAsync(context, deleted);
+        await MarkReassignSourceDeletedAsync(context, deleted);
         context.ChangeTracker.Clear();
         var outbox = new RecordingImageObjectDeletionOutbox();
         await using ServiceProvider provider = CreateServiceProvider(context, outbox, out UserCleanupService service,

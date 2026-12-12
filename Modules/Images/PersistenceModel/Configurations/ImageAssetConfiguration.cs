@@ -14,7 +14,8 @@ internal sealed class ImageAssetConfiguration : IEntityTypeConfiguration<ImageAs
 
         builder.Property(e => e.UserId).HasConversion(
             id => id.Value,
-            value => new UserId(value));
+            value => new UserId(value))
+            .IsConcurrencyToken();
 
         builder.Property(e => e.ObjectKey).IsRequired();
         builder.Property(e => e.Url).IsRequired();

@@ -139,11 +139,12 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         string email = fixtureRunId is { } runId ? $"webmcp-fixture-{runId:D}-client@example.test" : "retention-race-owner@example.test";
         var deleted = User.Create(email, "hash");
         var survivor = User.Create("retention-race-consumer@example.test", "hash");
-        deleted.MarkDeleted(DateTime.UtcNow.AddDays(-10));
         var recipe = Recipe.Create(deleted.Id, "Racing public recipe", servings: 1, visibility: Visibility.Public);
         var product = Product.Create(deleted.Id, "Racing public product", MeasurementUnit.G, 100,
             defaultPortionAmount: null, 100, 1, 1, 1, 0, 0, visibility: Visibility.Public);
         context.AddRange(deleted, survivor, recipe, product);
+        await context.SaveChangesAsync();
+        deleted.MarkDeleted(DateTime.UtcNow.AddDays(-10));
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         return new RetentionRaceScenario(deleted, survivor, recipe, product);

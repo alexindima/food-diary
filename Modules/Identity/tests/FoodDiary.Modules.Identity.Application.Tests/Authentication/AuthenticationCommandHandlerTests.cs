@@ -70,7 +70,7 @@ public sealed partial class AuthenticationCommandHandlerTests : IDisposable {
     private static UserAuthenticationIdentityService CreateUserAuthenticationIdentityService(
         StubUserRepository userRepository,
         IPasswordHasher? passwordHasher = null) =>
-        new(userRepository, userRepository, userRepository, passwordHasher ?? new StubPasswordHasher());
+        new(userRepository, userRepository, userRepository, passwordHasher ?? new StubPasswordHasher(), Substitute.For<IUserPremiumActivationService>());
 
     private static IPasswordLoginThrottle CreatePasswordLoginThrottle() {
         IPasswordLoginThrottle throttle = Substitute.For<IPasswordLoginThrottle>();

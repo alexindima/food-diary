@@ -9,6 +9,8 @@ using FoodDiary.Modules.Dietologist.Domain.ValueObjects;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Fasting.Domain.Entities.Tracking.Fasting;
 using FoodDiary.Modules.Fasting.Domain.Enums;
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
+using FoodDiary.Modules.Products.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +25,41 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 [ExcludeFromCodeCoverage]
 public sealed class MigrationSafetyIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     private const string Baseline = "20261017130323_InitialBaseline";
+
+    [RequiresDockerFact]
+    public async Task DiaryGuardUpgrade_PreservesExistingContentAndAllowsNonLoginCatalogOwnerAsync() {
+        const string previous = "20261212105622_EnforceSingleActiveDietologist";
+        const string migration = "20261212132432_GuardDiaryOwnership";
+        await using FoodDiaryDbContext context = await CreateBaselineDatabaseAsync();
+        IMigrator migrator = context.GetService<IMigrator>();
+        await migrator.MigrateAsync(previous);
+        var source = User.CreateTelegram(987654, "hash");
+        var catalog = User.CreateSystemContentOwner();
+        context.Users.AddRange(source, catalog);
+        await context.SaveChangesAsync();
+        var retained = Product.Create(source.Id, "Before", MeasurementUnit.G, 100, 100, 130, 2, 1, 28, 4, 0);
+        context.Products.Add(retained);
+        await context.SaveChangesAsync();
+        source.RetireTelegramDiary(DateTime.UtcNow);
+        await context.SaveChangesAsync();
+
+        await migrator.MigrateAsync(migration);
+        context.Products.Add(Product.Create(catalog.Id, "Catalog", MeasurementUnit.G, 100, 100, 130, 2, 1, 28, 4, 0));
+        await context.SaveChangesAsync();
+        var late = Product.Create(source.Id, "Late", MeasurementUnit.G, 100, 100, 130, 2, 1, 28, 4, 0);
+        context.Products.Add(late);
+        DbUpdateException conflict = await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
+        Assert.Equal("FD001", Assert.IsType<PostgresException>(conflict.InnerException).SqlState);
+        context.ChangeTracker.Clear();
+        Assert.True(await context.Products.AnyAsync(product => product.Id == retained.Id));
+        Assert.False(await context.Products.AnyAsync(product => product.Id == late.Id));
+
+        await migrator.MigrateAsync(previous);
+        context.Products.Add(late);
+        await context.SaveChangesAsync();
+        await migrator.MigrateAsync(migration);
+        Assert.True(await context.Products.AnyAsync(product => product.Id == late.Id));
+    }
 
     [RequiresDockerFact]
     public async Task SingleDietologistUpgrade_RevokesOnlyAmbiguousAccessAndNeverRestoresItOnRollbackAsync() {

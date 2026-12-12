@@ -9,7 +9,14 @@ using Npgsql;
 
 namespace FoodDiary.Modules.Billing.Infrastructure.Persistence;
 
-public sealed class EfBillingTransactionRunner(IModuleTransactionCoordinator coordinator) : IBillingTransactionRunner {
+public sealed class EfBillingTransactionRunner(IModuleTransactionCoordinator coordinator) : IBillingTransactionRunner, IBillingTransactionLock {
+    public Task AcquireAsync(string serializationKey, CancellationToken cancellationToken) {
+        ArgumentException.ThrowIfNullOrWhiteSpace(serializationKey);
+        DbTransaction transaction = coordinator.CurrentTransaction
+            ?? throw new InvalidOperationException("A billing serialization lock requires the caller's transaction.");
+        return AcquireTransactionLockAsync(serializationKey, transaction, cancellationToken);
+    }
+
     public Task ExecuteAsync(Func<CancellationToken, Task> operation, CancellationToken cancellationToken = default) =>
         ExecuteCoreAsync(serializationKey: null, operation, cancellationToken);
 

@@ -3,6 +3,18 @@
   "description": "Static inventory of consumer-owned ports with foreign implementations. Complements the acyclic Application contract-reference graph; dependency inversion does not remove runtime collaboration. Constructor/method parameter consumers are conservatively discovered. This is not a dynamic call trace or proof that every DI binding is reachable. Transaction modes are reviewed policy, verified by owner/provider integration tests.",
   "consumerOwnedPorts": [
     {
+      "contract": "IUserSubscriptionActivation",
+      "contractOwner": "Users",
+      "provider": "Billing",
+      "implementation": "BillingSubscriptionActivation",
+      "source": "Modules/Billing/Application/Services/BillingSubscriptionActivation.cs",
+      "consumers": [
+        "Users"
+      ],
+      "transaction": "caller-unit-of-work",
+      "reason": "Billing serializes the entitlement decision with payments and refunds. Users applies it before issuing the restored principal in the same transaction."
+    },
+    {
       "contract": "IUserDataPurgeParticipant",
       "contractOwner": "Users",
       "provider": "Identity",

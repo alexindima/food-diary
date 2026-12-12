@@ -315,7 +315,7 @@ public sealed class RefreshTokenCommandHandlerTests {
         InMemoryRefreshTokenSessionRepository refreshSessions,
         FakeAuthenticationTokenService authenticationTokenService) =>
         new(
-            new UserAuthenticationIdentityService(repository, repository, repository, hasher),
+            new UserAuthenticationIdentityService(repository, repository, repository, hasher, Substitute.For<IUserPremiumActivationService>()),
             new FixedDateTimeProvider(),
             jwt,
             hasher,

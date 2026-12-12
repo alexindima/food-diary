@@ -32,7 +32,6 @@ public sealed partial class UserCleanupServiceIntegrationTests {
     public async Task CleanupDeletedUsersAsync_WithJobManagerRegistration_RemovesOwnedMealPlansBeforeRecipes() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var deleted = User.Create("job-manager-purge@example.test", "hash");
-        deleted.MarkDeleted(DateTime.UtcNow.AddDays(-10));
         var survivor = User.Create("job-manager-survivor@example.test", "hash");
         var recipe = Recipe.Create(deleted.Id, "Owned planned recipe", servings: 1);
         var survivingRecipe = Recipe.Create(survivor.Id, "Surviving planned recipe", servings: 1);
@@ -41,6 +40,8 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         var survivingPlan = MealPlan.CreateForUser(survivor.Id, "Surviving plan", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
         survivingPlan.AddDay(1).AddMeal(MealType.Dinner, survivingRecipe.Id, servings: 1);
         context.AddRange(deleted, survivor, recipe, survivingRecipe, plan, survivingPlan);
+        await context.SaveChangesAsync();
+        deleted.MarkDeleted(DateTime.UtcNow.AddDays(-10));
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         var outbox = new RecordingImageObjectDeletionOutbox();

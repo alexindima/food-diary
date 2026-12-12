@@ -31,6 +31,7 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         ]);
         context.ImageAssets.Add(extra);
         await context.SaveChangesAsync();
+        await MarkReassignSourceDeletedAsync(context, source);
         context.ChangeTracker.Clear();
         await using ServiceProvider provider = CreateServiceProvider(context, new RecordingImageObjectDeletionOutbox(), out _);
         IUserDataPurgeParticipant[] participants = [.. provider.GetServices<IUserDataPurgeParticipant>()

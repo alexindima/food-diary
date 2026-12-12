@@ -17,6 +17,7 @@ public static class ModuleRegistration {
                 () => coordinator.CurrentTransaction);
         });
         services.AddScoped<IWeeklyGoalTransactionRunner, EfWeeklyGoalTransactionRunner>();
+        services.AddScoped<IWeeklyGoalReminderBatch, EfWeeklyGoalReminderBatch>();
         return services;
     }
 }

@@ -166,6 +166,44 @@ public sealed class WeeklyGoalInvariantTests {
             () => Assert.Null(goal.ModifiedOnUtc));
     }
 
+    [Theory]
+    [InlineData(1425, 240)]
+    [InlineData(1426, 240)]
+    [InlineData(1439, -210)]
+    [InlineData(1439, 345)]
+    public void ReminderAtEndOfDay_SevenLocalDatesSurviveQuarterHourPollingAndRepeatedTicks(
+        int reminderMinutes, int offset) {
+        var goal = WeeklyGoal.Create(UserId.New(), WeekStart, WeeklyGoalType.DiaryLogging, 5,
+            reminderEnabled: false, reminderTimeMinutes: null, timeZoneOffsetMinutes: null);
+        goal.Update(5, reminderEnabled: true, reminderMinutes, offset, WeekStart.AddDays(-1));
+        var sent = new List<DateOnly>();
+        for (int minute = 0; minute <= 7 * 1440; minute += 15) {
+            DateTime now = WeekStart.AddMinutes(minute - offset);
+            if (goal.GetDueReminderDate(now) is not { } date) {
+                continue;
+            }
+            sent.Add(date);
+            goal.MarkReminderSent(date, now);
+            Assert.Null(goal.GetDueReminderDate(now));
+        }
+
+        Assert.Equal(Enumerable.Range(0, 7).Select(day => DateOnly.FromDateTime(WeekStart.AddDays(day))), sent);
+    }
+
+    [Fact]
+    public void ReminderAfterMidnight_ExcludesExpiredGraceAndNewlyEnabledSettings() {
+        var goal = WeeklyGoal.Create(UserId.New(), WeekStart, WeeklyGoalType.DiaryLogging, 5,
+            reminderEnabled: false, reminderTimeMinutes: null, timeZoneOffsetMinutes: null);
+        DateTime midnight = WeekStart.AddDays(1);
+        goal.Update(5, reminderEnabled: true, reminderTimeMinutes: 1439, timeZoneOffsetMinutes: 0, WeekStart);
+        Assert.Equal(DateOnly.FromDateTime(WeekStart), goal.GetDueReminderDate(midnight.AddMinutes(29)));
+        Assert.Null(goal.GetDueReminderDate(midnight.AddMinutes(30)));
+
+        goal.Update(5, reminderEnabled: false, reminderTimeMinutes: null, timeZoneOffsetMinutes: null, midnight);
+        goal.Update(5, reminderEnabled: true, reminderTimeMinutes: 1439, timeZoneOffsetMinutes: 0, midnight.AddMinutes(1));
+        Assert.Null(goal.GetDueReminderDate(midnight.AddMinutes(2)));
+    }
+
     [Fact]
     public void MarkReminderSent_ForAlreadyRecordedDate_IsIdempotent() {
         var goal = WeeklyGoal.Create(

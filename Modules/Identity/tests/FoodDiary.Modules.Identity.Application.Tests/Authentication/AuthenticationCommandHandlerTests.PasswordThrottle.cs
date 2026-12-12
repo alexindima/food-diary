@@ -39,7 +39,7 @@ public sealed partial class AuthenticationCommandHandlerTests {
     public async Task RestoreAccount_WhenVerificationIsCancelled_ReleasesThrottleLease() {
         using var cancellation = new CancellationTokenSource();
         IPasswordLoginThrottle throttle = CreatePasswordLoginThrottle();
-        IUserAuthenticationIdentityService users = Substitute.For<IUserAuthenticationIdentityService>();
+        IUserAccountRestoration users = Substitute.For<IUserAccountRestoration>();
         users.RestoreAccountAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<DateTime>(), cancellation.Token)
             .Returns(async _ => {
                 await cancellation.CancelAsync();
@@ -64,7 +64,7 @@ public sealed partial class AuthenticationCommandHandlerTests {
         IPasswordLoginThrottle throttle = CreatePasswordLoginThrottle();
         throttle.TryBeginAsync(email, Arg.Any<CancellationToken>())
             .Returns(new PasswordLoginAttempt("key", OwnerToken: null, RetryAfterSeconds: 30));
-        IUserAuthenticationIdentityService users = Substitute.For<IUserAuthenticationIdentityService>();
+        IUserAccountRestoration users = Substitute.For<IUserAccountRestoration>();
         var handler = new RestoreAccountCommandHandler(users, new StubDateTimeProvider(),
             Substitute.For<IRefreshTokenSessionWriteRepository>(), new StubAuthenticationTokenService(), throttle);
 

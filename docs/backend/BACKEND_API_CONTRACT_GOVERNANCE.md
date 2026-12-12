@@ -59,6 +59,19 @@ The table lists every action using `EnableIdempotency`. The key column applies t
 
 `POST /api/v1/auth/refresh` uses session rotation. Do not rely on a cached response or reuse an old refresh token after an ambiguous result.
 
+Two routes need additional checks when a response is replayed.
+
+- A bulk recommendation has a required body key even without the optional HTTP
+  header. The first successful dispatch binds the trimmed text to that key for
+  the dietologist. A partial batch can resume with the same content. Changed
+  text returns HTTP 409 with `Dietologist.BulkContentConflict` before any
+  recipients are written. The header, when supplied, also binds the entire HTTP
+  request, including the recipient list.
+- A cached upload URL is usable only before `expiresAtUtc`. At or after that
+  instant the reserved key returns HTTP 409 with `Idempotency.ResponseExpired`.
+  Start a new upload with a new key. A retry during the reservation cannot
+  create a second asset. Never extend a signed URL by changing its reported date.
+
 <!-- BEGIN HTTP REPLAY -->
 | Method | Route | Key | Replay |
 | --- | --- | --- | --- |

@@ -135,13 +135,14 @@ public sealed partial class UserCleanupServiceIntegrationTests {
     public async Task CleanupDeletedUsersAsync_OnlyOwnReferences_DoesNotCreateSystemOwner() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var deleted = User.Create("unreferenced-owner@example.test", "hash");
-        deleted.MarkDeleted(DateTime.UtcNow.AddDays(-10));
         Product product = CreateSystemOwnershipProduct(deleted.Id, "Own private product");
         var recipe = Recipe.Create(deleted.Id, "Own private recipe", 1, visibility: Visibility.Private);
         recipe.AddStep(1, "Owned dependency").AddProductIngredient(product.Id, ProductUnitQuantity.FromUnits(1));
         var plan = MealPlan.CreateForUser(deleted.Id, "Own plan", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
         plan.AddDay(1).AddMeal(MealType.Dinner, recipe.Id, 1);
         context.AddRange(deleted, product, recipe, plan);
+        await context.SaveChangesAsync();
+        deleted.MarkDeleted(DateTime.UtcNow.AddDays(-10));
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         await using ServiceProvider provider = CreateServiceProvider(context, new RecordingImageObjectDeletionOutbox(), out UserCleanupService service);
@@ -161,8 +162,6 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         var first = User.Create("first-retention@example.test", "hash");
         var second = User.Create("second-retention@example.test", "hash");
         var survivor = User.Create("retention-consumer@example.test", "hash");
-        first.MarkDeleted(DateTime.UtcNow.AddDays(-10));
-        second.MarkDeleted(DateTime.UtcNow.AddDays(-9));
         var firstRecipe = Recipe.Create(first.Id, "First retained", 1, visibility: Visibility.Public);
         var secondRecipe = Recipe.Create(second.Id, "Second retained", 1, visibility: Visibility.Public);
         var parent = Recipe.Create(survivor.Id, "Foreign consumer", 1);
@@ -170,6 +169,9 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         parentStep.AddNestedRecipeIngredient(firstRecipe.Id, RecipeServingQuantity.FromServings(1));
         parentStep.AddNestedRecipeIngredient(secondRecipe.Id, RecipeServingQuantity.FromServings(1));
         firstContext.AddRange(first, second, survivor, firstRecipe, secondRecipe, parent);
+        await firstContext.SaveChangesAsync();
+        first.MarkDeleted(DateTime.UtcNow.AddDays(-10));
+        second.MarkDeleted(DateTime.UtcNow.AddDays(-9));
         await firstContext.SaveChangesAsync();
         firstContext.ChangeTracker.Clear();
         await using FoodDiaryDbContext secondContext = CreateVerificationContext(firstContext);
@@ -222,7 +224,6 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var deleted = User.Create("single-reference-owner@example.test", "hash");
         var survivor = User.Create("single-reference-consumer@example.test", "hash");
-        deleted.MarkDeleted(DateTime.UtcNow.AddDays(-10));
         var recipe = Recipe.Create(deleted.Id, "Only referenced recipe", 1, visibility: Visibility.Public);
         context.AddRange(deleted, survivor, recipe);
         switch (reference) {
@@ -257,6 +258,8 @@ public sealed partial class UserCleanupServiceIntegrationTests {
                 throw new ArgumentOutOfRangeException(nameof(reference));
         }
         await context.SaveChangesAsync();
+        deleted.MarkDeleted(DateTime.UtcNow.AddDays(-10));
+        await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         await using ServiceProvider provider = CreateServiceProvider(context, new RecordingImageObjectDeletionOutbox(), out UserCleanupService service);
 
@@ -280,7 +283,6 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var deleted = User.Create("single-product-owner@example.test", "hash");
         var survivor = User.Create("single-product-consumer@example.test", "hash");
-        deleted.MarkDeleted(DateTime.UtcNow.AddDays(-10));
         Product product = CreateSystemOwnershipProduct(deleted.Id, "Only referenced product");
         context.AddRange(deleted, survivor, product);
         switch (reference) {
@@ -306,6 +308,8 @@ public sealed partial class UserCleanupServiceIntegrationTests {
                 throw new ArgumentOutOfRangeException(nameof(reference));
         }
         await context.SaveChangesAsync();
+        deleted.MarkDeleted(DateTime.UtcNow.AddDays(-10));
+        await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         await using ServiceProvider provider = CreateServiceProvider(context, new RecordingImageObjectDeletionOutbox(), out UserCleanupService service);
 
@@ -320,7 +324,6 @@ public sealed partial class UserCleanupServiceIntegrationTests {
     private static async Task<SystemOwnershipScenario> SeedSystemOwnershipScenarioAsync(FoodDiaryDbContext context, bool privateRoot) {
         var deleted = User.Create("retained-catalog-owner@example.test", "hash");
         var survivor = User.Create("retained-catalog-consumer@example.test", "hash");
-        deleted.MarkDeleted(DateTime.UtcNow.AddDays(-10));
         ImageAsset[] retainedAssets = [.. Enumerable.Range(0, 6).Select(index => ImageAsset.Create(deleted.Id,
             FormattableString.Invariant($"retained/{index}.webp"), FormattableString.Invariant($"https://cdn.example.test/retained/{index}.webp")))];
         var unrelatedAsset = ImageAsset.Create(deleted.Id, "purged/private.webp", "https://cdn.example.test/purged/private.webp");
@@ -363,6 +366,8 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         context.AddRange(deleted, survivor, dependency, direct, shoppingProduct, unrelatedProduct, root, child, unrelatedRecipe,
             foreignRecipe, foreignMeal, foreignPlan, favorite, productFavorite, comment, shopping, unrelatedAsset);
         context.ImageAssets.AddRange(retainedAssets);
+        await context.SaveChangesAsync();
+        deleted.MarkDeleted(DateTime.UtcNow.AddDays(-10));
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         return new SystemOwnershipScenario(deleted, survivor, root, child, unrelatedRecipe, unrelatedProduct,

@@ -16985,17 +16985,17 @@
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/images/{assetId:guid}/confirm",
-            "line": 30
+            "line": 31
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/images/{assetId:guid}/content",
-            "line": 41
+            "line": 42
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/images/{assetId:guid}",
-            "line": 50
+            "line": 51
           }
         ]
       },

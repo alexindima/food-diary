@@ -19,7 +19,8 @@ namespace FoodDiary.Modules.Users.Application.Commands.UpdateUserByAdministrator
 public sealed class UpdateUserByAdministratorCommandHandler(IUserLookupRepository userLookupRepository,
     IUserWriteRepository userWriteRepository,
     IUserRoleCatalogService roleCatalogService,
-    IUserSessionRevocationService sessions) : IRequestHandler<UpdateUserByAdministratorCommand, Result<UserAdminReadModel>> {
+    IUserSessionRevocationService sessions,
+    IUserPremiumActivationService premiumActivation) : IRequestHandler<UpdateUserByAdministratorCommand, Result<UserAdminReadModel>> {
     public async Task<Result<UserAdminReadModel>> Handle(UpdateUserByAdministratorCommand request, CancellationToken cancellationToken) {
         UserAdminUpdateModel input = request.Request;
         if (input.UserId == SystemContentOwner.Id) {
@@ -56,14 +57,19 @@ public sealed class UpdateUserByAdministratorCommandHandler(IUserLookupRepositor
         user.UpdateAdminSecurity(new UserAdminSecurityUpdate(input.IsEmailConfirmed));
         user.UpdateAdminPreferences(new UserAdminPreferenceUpdate(languageResult.Value));
         user.UpdateAdminAiQuota(new UserAdminAiQuotaUpdate(input.AiInputTokenLimit, input.AiOutputTokenLimit));
-        if (roleUpdateResult.Value is not null) {
-            user.ReplaceRoles(roleUpdateResult.Value.Roles);
+        RoleUpdate? roleUpdate = roleUpdateResult.Value;
+        bool subscriptionApplied = !wasActive && user.IsActive &&
+            await premiumActivation.ApplyAsync(user, roleUpdate?.Roles, cancellationToken);
+        if (roleUpdate is not null && !subscriptionApplied) {
+            user.ReplaceRoles(roleUpdate.Roles);
         }
 
-        await userWriteRepository.UpdateAsync(
-            user,
-            roleUpdateResult.Value?.AuditEvents ?? [],
-            cancellationToken);
+        // A subscription decision is not an administrative role grant or removal.
+        IReadOnlyList<UserRoleAuditEvent> audit = roleUpdate?.AuditEvents ?? [];
+        if (subscriptionApplied) {
+            audit = [.. audit.Where(item => !string.Equals(item.RoleName, RoleNames.Premium, StringComparison.Ordinal))];
+        }
+        await userWriteRepository.UpdateAsync(user, audit, cancellationToken);
         // Reactivation also clears sessions left by deactivations on older deployments.
         if (wasActive != user.IsActive) {
             await sessions.RevokeAllAsync(user.Id, input.UpdatedAtUtc, cancellationToken);

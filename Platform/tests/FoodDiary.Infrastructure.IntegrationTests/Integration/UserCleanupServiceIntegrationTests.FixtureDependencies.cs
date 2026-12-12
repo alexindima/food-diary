@@ -23,8 +23,6 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         var client = User.Create($"webmcp-fixture-{runId:D}-client@example.test", "hash");
         var dietologist = User.Create($"webmcp-fixture-{runId:D}-dietologist@example.test", "hash");
         var outsider = User.Create("unrelated-fixture-outsider@example.test", "hash");
-        client.MarkDeleted(DateTime.UtcNow.AddDays(-1));
-        dietologist.MarkDeleted(DateTime.UtcNow.AddDays(-1));
         context.Users.AddRange(client, dietologist, outsider);
         await context.SaveChangesAsync();
         User[] ordered = await context.Users.Where(user => user.Id == client.Id || user.Id == dietologist.Id)
@@ -43,6 +41,9 @@ public sealed partial class UserCleanupServiceIntegrationTests {
         } else {
             context.FavoriteProducts.Add(FavoriteProduct.Create(consumer.Id, product.Id));
         }
+        await context.SaveChangesAsync();
+        client.MarkDeleted(DateTime.UtcNow.AddDays(-1));
+        dietologist.MarkDeleted(DateTime.UtcNow.AddDays(-1));
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         await using ServiceProvider provider = CreateServiceProvider(context, new RecordingImageObjectDeletionOutbox(), out UserCleanupService service);

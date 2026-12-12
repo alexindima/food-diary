@@ -23,10 +23,12 @@ public sealed class IdempotencyFilter(
     IIdempotencyStore idempotencyStore,
     ILogger<IdempotencyFilter>? logger = null,
     IOptions<MvcJsonOptions>? mvcJsonOptions = null,
-    IOptions<IdempotencyFilterOptions>? idempotencyOptions = null) : IAsyncActionFilter {
+    IOptions<IdempotencyFilterOptions>? idempotencyOptions = null,
+    TimeProvider? timeProvider = null) : IAsyncActionFilter {
     private const string IdempotencyKeyHeader = "Idempotency-Key";
     private const int MaximumIdempotencyKeyLength = 128;
     private static readonly JsonSerializerOptions RequestHashJsonOptions = new(JsonSerializerDefaults.Web);
+    private readonly TimeProvider _clock = timeProvider ?? TimeProvider.System;
     private readonly ILogger<IdempotencyFilter> _logger = logger ?? NullLogger<IdempotencyFilter>.Instance;
     private readonly IdempotencyFilterOptions _options = ValidateOptions(
         idempotencyOptions?.Value ?? new IdempotencyFilterOptions());
@@ -99,6 +101,15 @@ public sealed class IdempotencyFilter(
                 context.Result = CreateIdempotencyCapacityExceeded(context);
                 break;
             case IdempotencyReservation.Replay replay:
+                if (attribute.ReplayExpiryProperty is { } property && !IsReplayCurrent(replay.Body, property)) {
+                    context.Result = new ObjectResult(new ApiErrorHttpResponse(
+                        "Idempotency.ResponseExpired",
+                        "The original response has expired. Start a new request with a new idempotency key.",
+                        context.HttpContext.TraceIdentifier)) {
+                        StatusCode = StatusCodes.Status409Conflict,
+                    };
+                    break;
+                }
                 context.Result = CreateReplayResult(context, replay);
                 break;
             case null:
@@ -214,7 +225,7 @@ public sealed class IdempotencyFilter(
         TimeSpan delay = _options.LeaseRenewalInterval;
         while (true) {
             try {
-                await Task.Delay(delay, cancellationToken);
+                await Task.Delay(delay, _clock, cancellationToken);
                 using var renewalTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 renewalTimeout.CancelAfter(_options.StoreOperationTimeout);
                 bool renewed = await idempotencyStore.RenewAsync(
@@ -298,6 +309,19 @@ public sealed class IdempotencyFilter(
             1,
             new KeyValuePair<string, object?>("stage", stage));
         executedContext.Result = CreateIdempotencyLeaseLost(context);
+    }
+
+    private bool IsReplayCurrent(string? body, string property) {
+        if (body is null) {
+            return false;
+        }
+        string field = _responseJsonOptions.PropertyNamingPolicy?.ConvertName(property) ?? property;
+        using var document = JsonDocument.Parse(body);
+        return document.RootElement.ValueKind == JsonValueKind.Object &&
+            document.RootElement.TryGetProperty(field, out JsonElement deadline) &&
+            deadline.ValueKind == JsonValueKind.String &&
+            deadline.TryGetDateTimeOffset(out DateTimeOffset expiresAt) &&
+            expiresAt > _clock.GetUtcNow();
     }
 
     private static IActionResult CreateReplayResult(ActionExecutingContext context, IdempotencyReservation.Replay replay) {

@@ -1,7 +1,6 @@
 using FoodDiary.Mediator;
 using FoodDiary.Modules.WeeklyGoals.Contracts.Commands.SendWeeklyGoalReminders;
 using FoodDiary.Modules.Notifications.Contracts.Common;
-using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.WeeklyGoals.Application.Abstractions.Common;
 using FoodDiary.Modules.WeeklyGoals.Domain.Entities;
 
@@ -10,7 +9,7 @@ namespace FoodDiary.Modules.WeeklyGoals.Application.Commands.SendWeeklyGoalRemin
 public sealed class SendWeeklyGoalRemindersCommandHandler(
     IWeeklyGoalRepository goalRepository,
     INotificationWriter notificationWriter,
-    IUnitOfWork unitOfWork,
+    IWeeklyGoalReminderBatch reminderBatch,
     TimeProvider timeProvider) : IRequestHandler<SendWeeklyGoalRemindersCommand, int> {
     private const int BatchSize = 500;
     public async Task<int> Handle(SendWeeklyGoalRemindersCommand request, CancellationToken cancellationToken) {
@@ -19,7 +18,7 @@ public sealed class SendWeeklyGoalRemindersCommandHandler(
         int offset = 0;
         while (true) {
             IReadOnlyList<WeeklyGoal> candidates = await goalRepository.GetReminderCandidatesAsync(
-                StartOfWeek(utcNow.AddHours(-14)),
+                StartOfWeek(utcNow.AddHours(-14).Subtract(WeeklyGoal.ReminderGracePeriod)),
                 StartOfWeek(utcNow.AddHours(14)),
                 offset,
                 BatchSize,
@@ -28,25 +27,9 @@ public sealed class SendWeeklyGoalRemindersCommandHandler(
                 break;
             }
 
-            int sentInBatch = 0;
-            foreach (WeeklyGoal goal in candidates) {
-                if (!TryGetDueLocalDate(goal, utcNow, out DateOnly localDate)) {
-                    continue;
-                }
-
-                await notificationWriter.AddAsync(
-                    new NotificationRequest(
-                        goal.UserId,
-                        NotificationIntent.WeeklyGoalReminder(goal.Id.Value.ToString())),
-                    sendWebPush: true,
-                    cancellationToken);
-                goal.MarkReminderSent(localDate, utcNow);
-                sent++;
-                sentInBatch++;
-            }
-
-            if (sentInBatch > 0) {
-                await unitOfWork.SaveChangesAsync(cancellationToken);
+            WeeklyGoal[] due = [.. candidates.Where(goal => goal.GetDueReminderDate(utcNow).HasValue)];
+            if (due.Length > 0) {
+                sent += await reminderBatch.ExecuteAsync(due, SendCurrentAsync, cancellationToken);
             }
 
             if (candidates.Count < BatchSize) {
@@ -57,22 +40,23 @@ public sealed class SendWeeklyGoalRemindersCommandHandler(
         }
 
         return sent;
-    }
 
-    private static bool TryGetDueLocalDate(WeeklyGoal goal, DateTime utcNow, out DateOnly localDate) {
-        localDate = default;
-        if (goal.ReminderTimeMinutes is not { } reminderMinutes || goal.TimeZoneOffsetMinutes is not { } offsetMinutes) {
-            return false;
+        async Task<int> SendCurrentAsync(IReadOnlyList<WeeklyGoal> current, CancellationToken token) {
+            int count = 0;
+            foreach (WeeklyGoal goal in current) {
+                token.ThrowIfCancellationRequested();
+                if (goal.GetDueReminderDate(utcNow) is not { } date) {
+                    continue;
+                }
+                await notificationWriter.AddAsync(
+                    new NotificationRequest(goal.UserId, NotificationIntent.WeeklyGoalReminder(goal.Id.Value.ToString())),
+                    sendWebPush: true,
+                    token);
+                goal.MarkReminderSent(date, utcNow);
+                count++;
+            }
+            return count;
         }
-
-        DateTime localNow = utcNow.AddMinutes(offsetMinutes);
-        localDate = DateOnly.FromDateTime(localNow);
-        var weekStart = DateOnly.FromDateTime(goal.WeekStartUtc);
-        if (localDate < weekStart || localDate > weekStart.AddDays(6) || goal.LastReminderLocalDate == localDate) {
-            return false;
-        }
-
-        return localNow.TimeOfDay >= TimeSpan.FromMinutes(reminderMinutes);
     }
 
     private static DateTime StartOfWeek(DateTime value) {

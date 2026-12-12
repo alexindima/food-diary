@@ -263,6 +263,68 @@ public partial class BillingFeatureTests {
         Assert.Equal(2, fixture.Payments.Payments.Count);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Stars_PaymentWhileDeleted_IsRecoveredOnActivationAndStillRevocable(bool renewal) {
+        var fixture = new StarsFixture();
+        await fixture.SendAsync(fixture.PreCheckout());
+        if (renewal) {
+            await fixture.SendAsync(fixture.Payment());
+        }
+        fixture.Profile = fixture.Profile with { IsActive = false, IsDeleted = true };
+        TelegramStarsUpdateModel payment = renewal
+            ? fixture.Payment() with {
+                UpdateId = 40,
+                PaymentChargeId = "renewal_charge",
+                IsFirstRecurring = false,
+                SubscriptionExpirationUtc = fixture.Now.AddDays(60),
+            }
+            : fixture.Payment();
+        Assert.True((await fixture.SendAsync(payment)).IsSuccess);
+        Assert.False(fixture.Profile.HasPaidPremium);
+        Assert.False(fixture.Subscription.PremiumRoleManagedByBilling);
+
+        IBillingTransactionLock transactionLock = Substitute.For<IBillingTransactionLock>();
+        var activation = new BillingSubscriptionActivation(transactionLock, fixture.Subscriptions, new FixedDateTimeProvider(fixture.Now));
+        UserSubscriptionAccess? decision = await activation.ReconcileAsync(
+            fixture.Profile.UserId, hasPremiumRole: false, fixture.AccessEnd, CancellationToken.None);
+        Assert.Equal(new UserSubscriptionAccess(Granted: true, payment.SubscriptionExpirationUtc), decision);
+        Assert.True(fixture.Subscription.PremiumRoleManagedByBilling);
+        await transactionLock.Received(1).AcquireAsync($"billing-user:{fixture.Profile.UserId.Value:N}", CancellationToken.None);
+
+        fixture.Profile = fixture.Profile with { IsActive = true, IsDeleted = false, HasPaidPremium = true };
+        Assert.True((await fixture.SendAsync(payment)).IsSuccess);
+        Assert.True(fixture.Profile.HasPaidPremium);
+        Assert.True((await fixture.SendAsync(fixture.Refund(50, payment.PaymentChargeId!))).IsSuccess);
+        Assert.False(fixture.Profile.HasPaidPremium);
+        Assert.False(fixture.Subscription.PremiumRoleManagedByBilling);
+    }
+
+    [Theory]
+    [InlineData("active", 0, true, false, false)]
+    [InlineData("refunded", 7, true, false, false)]
+    [InlineData("active", 7, false, true, null)]
+    [InlineData("refunded", 7, false, true, null)]
+    [InlineData("active", 7, false, false, true)]
+    public async Task Stars_ActivationUsesCurrentAccessPolicyAndRespectsIndependentGrants(
+        string status, int days, bool managed, bool hasPremium, bool? expected) {
+        var fixture = new StarsFixture();
+        DateTime end = fixture.Now.AddDays(days);
+        fixture.Subscription.ApplyProviderSnapshot(BillingProviderNames.TelegramStars, "invoice_owned", "charge", "price", "monthly",
+            status, end.AddDays(-30), end, cancelAtPeriodEnd: true, canceledAtUtc: null, trialStartUtc: null, trialEndUtc: null, "event", fixture.Now);
+        fixture.Subscription.MarkPremiumRoleManagedByBilling(managed, fixture.Now);
+        var activation = new BillingSubscriptionActivation(Substitute.For<IBillingTransactionLock>(), fixture.Subscriptions,
+            new FixedDateTimeProvider(fixture.Now));
+
+        UserSubscriptionAccess? decision = await activation.ReconcileAsync(
+            fixture.Profile.UserId, hasPremium, accessEndsAtUtc: null, CancellationToken.None);
+
+        Assert.Equal(expected, decision?.Granted);
+        Assert.Equal(expected ?? managed, fixture.Subscription.PremiumRoleManagedByBilling);
+        Assert.Equal(expected == true ? end : null, decision?.EndsAtUtc);
+    }
+
     [ExcludeFromCodeCoverage]
     private sealed class StarsFixture {
         public DateTime Now { get; }

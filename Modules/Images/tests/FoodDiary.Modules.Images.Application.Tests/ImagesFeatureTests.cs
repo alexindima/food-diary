@@ -391,8 +391,7 @@ public partial class ImagesFeatureTests {
     [Fact]
     public async Task DeleteImageAssetCommandHandler_WhenAssetMissing_ReturnsNotFound() {
         var handler = new DeleteImageAssetCommandHandler(
-            new FakeImageAssetRepository(),
-            CreateCleanupService());
+            new ImageAssetCleanupService(new FakeImageAssetRepository(), new FakeImageObjectDeletionOutbox()));
 
         var assetId = Guid.NewGuid();
         Result result = await handler.Handle(new DeleteImageAssetCommand(Guid.NewGuid(), assetId), CancellationToken.None);
@@ -409,22 +408,20 @@ public partial class ImagesFeatureTests {
         var asset = ImageAsset.Create(owner, "images/a.jpg", "https://cdn/a.jpg");
         await repo.AddAsync(asset, CancellationToken.None);
 
-        var handler = new DeleteImageAssetCommandHandler(repo, CreateCleanupService());
+        var outbox = new FakeImageObjectDeletionOutbox();
+        var handler = new DeleteImageAssetCommandHandler(new ImageAssetCleanupService(repo, outbox));
         Result result = await handler.Handle(new DeleteImageAssetCommand(anotherUser.Value, asset.Id.Value), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Image.NotFound", result.Error.Code);
+        Assert.Empty(outbox.Deletions);
+        Assert.Same(asset, await repo.GetByIdAsync(asset.Id, CancellationToken.None));
     }
 
     [Fact]
     public async Task DeleteImageAssetCommandHandler_WhenCleanupReturnsStorageError_ReturnsStorageError() {
-        var repo = new FakeImageAssetRepository();
-        var owner = UserId.New();
-        var asset = ImageAsset.Create(owner, "images/a.jpg", "https://cdn/a.jpg");
-        await repo.AddAsync(asset, CancellationToken.None);
-
-        var handler = new DeleteImageAssetCommandHandler(repo, CreateCleanupService("storage_error"));
-        Result result = await handler.Handle(new DeleteImageAssetCommand(owner.Value, asset.Id.Value), CancellationToken.None);
+        var handler = new DeleteImageAssetCommandHandler(CreateCleanupService("storage_error"));
+        Result result = await handler.Handle(new DeleteImageAssetCommand(Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Image.StorageError", result.Error.Code);
@@ -437,13 +434,8 @@ public partial class ImagesFeatureTests {
     [InlineData("storage_error", "Image.StorageError")]
     [InlineData("unexpected", "Image.InvalidData")]
     public async Task DeleteImageAssetCommandHandler_WhenCleanupFails_MapsErrorCode(string cleanupErrorCode, string expectedErrorCode) {
-        var repo = new FakeImageAssetRepository();
-        var owner = UserId.New();
-        var asset = ImageAsset.Create(owner, "images/a.jpg", "https://cdn/a.jpg");
-        await repo.AddAsync(asset, CancellationToken.None);
-
-        var handler = new DeleteImageAssetCommandHandler(repo, CreateCleanupService(cleanupErrorCode));
-        Result result = await handler.Handle(new DeleteImageAssetCommand(owner.Value, asset.Id.Value), CancellationToken.None);
+        var handler = new DeleteImageAssetCommandHandler(CreateCleanupService(cleanupErrorCode));
+        Result result = await handler.Handle(new DeleteImageAssetCommand(Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal(expectedErrorCode, result.Error.Code);
@@ -452,8 +444,7 @@ public partial class ImagesFeatureTests {
     [Fact]
     public async Task DeleteImageAssetCommandHandler_WithEmptyAssetId_ReturnsInvalidDataFailure() {
         var handler = new DeleteImageAssetCommandHandler(
-            new FakeImageAssetRepository(),
-            CreateCleanupService());
+            new ImageAssetCleanupService(new FakeImageAssetRepository(), new FakeImageObjectDeletionOutbox()));
 
         Result result = await handler.Handle(new DeleteImageAssetCommand(Guid.NewGuid(), Guid.Empty), CancellationToken.None);
 
@@ -465,8 +456,7 @@ public partial class ImagesFeatureTests {
     [Fact]
     public async Task DeleteImageAssetCommandHandler_WithEmptyUserId_ReturnsInvalidDataFailure() {
         var handler = new DeleteImageAssetCommandHandler(
-            new FakeImageAssetRepository(),
-            CreateCleanupService());
+            new ImageAssetCleanupService(new FakeImageAssetRepository(), new FakeImageObjectDeletionOutbox()));
 
         Result result = await handler.Handle(new DeleteImageAssetCommand(Guid.Empty, Guid.NewGuid()), CancellationToken.None);
 
@@ -673,13 +663,11 @@ public partial class ImagesFeatureTests {
         Assert.Contains("not been confirmed", result.Error.Message, StringComparison.OrdinalIgnoreCase);
     }
 
-    private static IImageAssetCleanupService CreateCleanupService(string? errorCode = null) {
-        IImageAssetCleanupService service = Substitute.For<IImageAssetCleanupService>();
+    private static IOwnedImageAssetCleanupService CreateCleanupService(string errorCode) {
+        IOwnedImageAssetCleanupService service = Substitute.For<IOwnedImageAssetCleanupService>();
         service
-            .DeleteIfUnusedAsync(Arg.Any<ImageAssetId>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(errorCode is null
-                ? DeleteImageAssetResult.Success
-                : new DeleteImageAssetResult.Refused(errorCode)));
+            .DeleteOwnedIfUnusedAsync(Arg.Any<ImageAssetId>(), Arg.Any<UserId>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<DeleteImageAssetResult>(new DeleteImageAssetResult.Refused(errorCode)));
         return service;
     }
 

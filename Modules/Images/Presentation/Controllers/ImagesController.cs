@@ -17,8 +17,9 @@ namespace FoodDiary.Modules.Images.Presentation.Controllers;
 [Route("api/v{version:apiVersion}/images")]
 public sealed class ImagesController(ISender mediator, ImageUploadHttpProcessor upload) : AuthorizedController(mediator) {
     [HttpPost("upload-url")]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayExpiryProperty = nameof(GetImageUploadUrlHttpResponse.ExpiresAtUtc))]
     [ProducesResponseType<GetImageUploadUrlHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status502BadGateway)]
     [ProducesApiErrorResponse(StatusCodes.Status429TooManyRequests)]

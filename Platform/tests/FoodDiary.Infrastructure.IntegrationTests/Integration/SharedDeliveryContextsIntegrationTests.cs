@@ -164,9 +164,10 @@ public sealed partial class SharedDeliveryContextsIntegrationTests(PostgresDatab
     public async Task UserPurgeCommitsOwnerDeletionOutboxAsync() {
         await using FoodDiaryDbContext central = await databaseFixture.CreateDbContextAsync();
         var user = User.Create($"delivery-purge-{Guid.NewGuid():N}@example.com", "hash");
-        user.MarkDeleted(DateTime.UtcNow.AddDays(-10));
         central.Users.Add(user);
         central.ImageAssets.Add(ImageAsset.Create(user.Id, "purged-image", "https://example.com/image"));
+        await central.SaveChangesAsync();
+        user.MarkDeleted(DateTime.UtcNow.AddDays(-10));
         await central.SaveChangesAsync();
         await using ServiceProvider provider = CreateProvider(central);
         var cleanup = new UserCleanupService(provider.GetRequiredService<UsersDbContext>(), provider.GetServices<IUserDataPurgeParticipant>(),

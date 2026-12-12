@@ -8,4 +8,4 @@ public sealed record BulkCreateRecommendationsCommand(
     Guid? UserId,
     IReadOnlyList<Guid> ClientUserIds,
     string Text,
-    string IdempotencyKey) : ICommand<Result<BulkRecommendationResultModel>>, IUserRequest;
+    string IdempotencyKey) : ICommand<Result<BulkRecommendationResultModel>>, IAtomicCommand, IUserRequest;

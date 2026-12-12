@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Identity.Presentation.Features.Auth.Requests;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
@@ -46,7 +47,11 @@ internal static class CookieAuthenticationScenario {
         // Bootstrap only the persisted role. Authentication and SSO still run through the real HTTP pipeline.
         await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope()) {
             IUserRoleMembershipService roles = scope.ServiceProvider.GetRequiredService<IUserRoleMembershipService>();
-            await roles.EnsureRoleAsync(new UserId(identity.Id), RoleNames.Admin);
+            IAtomicCommandExecutor executor = scope.ServiceProvider.GetRequiredService<IAtomicCommandExecutor>();
+            await executor.ExecuteAsync(async token => {
+                await roles.EnsureRoleAsync(new UserId(identity.Id), RoleNames.Admin, token);
+                return true;
+            });
         }
         await LoginAsync(browser, identity.Email);
         using HttpResponseMessage start = await browser.PostAsync("/api/v1/auth/admin-sso/start", content: null);

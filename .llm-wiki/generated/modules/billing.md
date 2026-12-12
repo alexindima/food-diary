@@ -71,14 +71,14 @@ Source: `Modules/Billing/Presentation/Controllers/TelegramStarsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: BillingSubscription, BillingPayment, BillingWebhookEvent, BillingCancellation
-- Public contract files: 37
+- Public contract files: 38
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 40
-- Interfaces: 16
+- Public contract types: 41
+- Interfaces: 17
 - DTO/read-model/projection types: 16
 - Enums: 1
 - Exported repository-shaped contracts: 7
@@ -104,6 +104,7 @@ Source: `Modules/Billing/Presentation/Controllers/TelegramStarsController.cs`
 - `interface IBillingSubscriptionReadModelRepository`
 - `interface IBillingSubscriptionWriteRepository`
 - `interface IBillingTelegramMessageSender`
+- `interface IBillingTransactionLock`
 - `interface IBillingTransactionRunner`
 - `interface IBillingWebhookEventReadRepository`
 - `interface IBillingWebhookEventWriteRepository`
@@ -117,8 +118,7 @@ Source: `Modules/Billing/Presentation/Controllers/TelegramStarsController.cs`
 - `record BillingCancellationTelegramSnapshotModel`
 - `record BillingCheckoutSessionModel`
 - `record BillingCheckoutSessionRequestModel`
-- `record BillingPortalSessionModel`
-- ... 10 more type(s)
+- ... 11 more type(s)
 
 ## Focused Tests
 

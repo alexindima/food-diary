@@ -22,7 +22,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace FoodDiary.Web.Api.IntegrationTests;
 
 [ExcludeFromCodeCoverage]
-public sealed class HttpCreationReplayTests(TestAuthApiWebApplicationFactory factory) : IClassFixture<TestAuthApiWebApplicationFactory> {
+public sealed partial class HttpCreationReplayTests(TestAuthApiWebApplicationFactory factory) : IClassFixture<TestAuthApiWebApplicationFactory> {
     [RequiresDockerFact]
     public async Task Hydration_CompletionTimeout_ReplaysCommittedResultWithoutClaimingTheActiveLeaseAsync() {
         var cache = new TimeoutCompletionStore();

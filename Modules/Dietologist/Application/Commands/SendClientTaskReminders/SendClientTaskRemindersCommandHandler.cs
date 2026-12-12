@@ -11,15 +11,14 @@ public sealed class SendClientTaskRemindersCommandHandler(
     IClientTaskWriteRepository taskRepository,
     INotificationWriter notificationWriter,
     TimeProvider timeProvider) : ICommandHandler<SendClientTaskRemindersCommand, int> {
-    private const int BatchSize = 100;
     private static readonly TimeSpan ReminderWindow = TimeSpan.FromHours(24);
 
     public async Task<int> Handle(SendClientTaskRemindersCommand command, CancellationToken cancellationToken) {
-        DateTime utcNow = timeProvider.GetUtcNow().UtcDateTime;
+        DateTime utcNow = command.RunStartedAtUtc ?? timeProvider.GetUtcNow().UtcDateTime;
         IReadOnlyList<ClientTask> tasks = await taskRepository.GetDueForReminderAsync(
             utcNow,
             utcNow.Add(ReminderWindow),
-            BatchSize,
+            SendClientTaskRemindersCommand.BatchSize,
             cancellationToken);
 
         foreach (ClientTask task in tasks) {

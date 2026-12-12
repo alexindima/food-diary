@@ -34,7 +34,7 @@ public static class ModuleRegistration {
         services.AddScoped<IRecommendationTemplateRepository>(static provider => new RecommendationTemplateRepository(provider.GetRequiredService<DietologistDbContext>().RecommendationTemplates));
         services.AddScoped<IRecommendationTemplateWriteRepository>(static provider => provider.GetRequiredService<IRecommendationTemplateRepository>());
         services.AddScoped<IRecommendationTemplateReadModelRepository>(static provider => provider.GetRequiredService<IRecommendationTemplateRepository>());
-        services.AddScoped<IRecommendationBulkDispatchRepository>(static provider => new RecommendationBulkDispatchRepository(provider.GetRequiredService<DietologistDbContext>().RecommendationBulkDispatches));
+        services.AddScoped<IRecommendationBulkDispatchRepository, RecommendationBulkDispatchRepository>();
         services.AddScoped<IRecommendationBulkDispatchLookupRepository>(static provider => provider.GetRequiredService<IRecommendationBulkDispatchRepository>());
         services.AddScoped<IRecommendationBulkDispatchWriteRepository>(static provider => provider.GetRequiredService<IRecommendationBulkDispatchRepository>());
         return services;
