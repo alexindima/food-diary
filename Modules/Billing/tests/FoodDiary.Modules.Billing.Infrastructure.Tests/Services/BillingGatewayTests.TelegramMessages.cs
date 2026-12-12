@@ -40,6 +40,12 @@ public partial class BillingGatewayTests {
     [InlineData(HttpStatusCode.Unauthorized, TelegramMessageDeliveryResult.Retry)]
     [InlineData(HttpStatusCode.BadRequest, TelegramMessageDeliveryResult.Retry)]
     [InlineData(HttpStatusCode.TooManyRequests, TelegramMessageDeliveryResult.Retry)]
+    [InlineData(HttpStatusCode.Found, TelegramMessageDeliveryResult.Unconfirmed)]
+    [InlineData(HttpStatusCode.NotModified, TelegramMessageDeliveryResult.Unconfirmed)]
+    [InlineData(HttpStatusCode.TemporaryRedirect, TelegramMessageDeliveryResult.Unconfirmed)]
+    [InlineData(HttpStatusCode.PermanentRedirect, TelegramMessageDeliveryResult.Unconfirmed)]
+    [InlineData(HttpStatusCode.RequestTimeout, TelegramMessageDeliveryResult.Unconfirmed)]
+    [InlineData(HttpStatusCode.Conflict, TelegramMessageDeliveryResult.Unconfirmed)]
     [InlineData(HttpStatusCode.InternalServerError, TelegramMessageDeliveryResult.Unconfirmed)]
     public async Task TelegramConfirmation_ClassifiesForbiddenAndRetryableProviderFailures(HttpStatusCode status, TelegramMessageDeliveryResult expected) {
         using var http = new RecordingHttpMessageHandler(new HttpResponseMessage(status));

@@ -31,7 +31,7 @@ public sealed class RecommendationTemplatesController(ISender mediator) : Author
             static value => value.Select(template => template.ToHttpResponse()).ToList());
 
     [HttpPost]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     [ProducesResponseType<RecommendationTemplateHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     public Task<IActionResult> Create(

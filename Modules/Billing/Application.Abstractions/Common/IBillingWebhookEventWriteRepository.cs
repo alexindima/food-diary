@@ -8,6 +8,9 @@ public interface IBillingWebhookEventWriteRepository {
 
     Task<BillingWebhookEvent?> GetByIdAsync(BillingWebhookEventId id, CancellationToken cancellationToken = default);
 
+    // Acquire the billing serialization key first, then lock the inbox row until commit.
+    Task<BillingWebhookEvent?> GetByIdForUpdateAsync(BillingWebhookEventId id, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<BillingWebhookEvent>> GetPendingAsync(int limit, CancellationToken cancellationToken = default);
 
     Task<BillingWebhookEvent> AddAsync(BillingWebhookEvent webhookEvent, CancellationToken cancellationToken = default);

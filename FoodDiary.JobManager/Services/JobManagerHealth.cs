@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics.Metrics;
 using System.Globalization;
+using FoodDiary.Modules.Recipes.Infrastructure.Moderation;
 
 namespace FoodDiary.JobManager.Services;
 
@@ -12,6 +13,7 @@ public sealed class JobManagerHealth : IDisposable {
     private readonly Meter _meter;
     private readonly ConcurrentDictionary<string, int> _schedules = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, long> _polls = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, int> _processingStates = new(StringComparer.Ordinal);
     private readonly TimeProvider _clock;
     private volatile bool _ready;
 
@@ -21,9 +23,11 @@ public sealed class JobManagerHealth : IDisposable {
         _polls[Recognition] = 0;
         _polls[Moderation] = 0;
         _polls[Observation] = 0;
+        _processingStates[Recognition] = 1;
         _meter.CreateObservableGauge("fooddiary.job.registration.ready", () => _ready ? 1 : 0);
         _meter.CreateObservableGauge("fooddiary.job.configured_interval", ObserveSchedules, unit: "s");
         _meter.CreateObservableGauge("fooddiary.worker.last_poll_timestamp", ObservePolls, unit: "s");
+        _meter.CreateObservableGauge("fooddiary.worker.processing_state", ObserveProcessingStates);
     }
 
     internal void RecordRegistration() => _ready = true;
@@ -33,6 +37,14 @@ public sealed class JobManagerHealth : IDisposable {
         _schedules[name] = enabled ? IntervalSeconds(cron) : 0;
 
     internal void RecordPoll(string name) => _polls[name] = _clock.GetUtcNow().ToUnixTimeSeconds();
+
+    internal void RecordModerationState(string name, RecipeModerationProcessingState state) =>
+        _processingStates[name] = state switch {
+            RecipeModerationProcessingState.Active => 1,
+            RecipeModerationProcessingState.Disabled => 0,
+            RecipeModerationProcessingState.Paused => -1,
+            _ => throw new ArgumentOutOfRangeException(nameof(state)),
+        };
 
     public void Dispose() => _meter.Dispose();
 
@@ -45,6 +57,12 @@ public sealed class JobManagerHealth : IDisposable {
     private IEnumerable<Measurement<long>> ObservePolls() {
         foreach ((string name, long timestamp) in _polls) {
             yield return new Measurement<long>(timestamp, new KeyValuePair<string, object?>("fooddiary.worker.name", name));
+        }
+    }
+
+    private IEnumerable<Measurement<int>> ObserveProcessingStates() {
+        foreach ((string name, int state) in _processingStates) {
+            yield return new Measurement<int>(state, new KeyValuePair<string, object?>("fooddiary.worker.name", name));
         }
     }
 

@@ -1,9 +1,9 @@
-import { HttpContext } from '@angular/common/http';
+import { HttpContext, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { type Observable, of, Subject, throwError } from 'rxjs';
+import { defer, type Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { NavigationService } from '../../../services/navigation.service';
@@ -108,6 +108,62 @@ describe('Dashboard midnight rollover', () => {
         TestBed.tick();
         expect(facade.selectedDate()).toEqual(new Date('2026-10-03T00:00:00'));
         expect(hydrationService.addEntry).toHaveBeenCalledExactlyOnceWith(HYDRATION_AMOUNT_ML, afterMidnight);
+    });
+});
+
+describe('Dashboard hydration retries', () => {
+    it.each([
+        [HttpStatusCode.BadGateway, '', 1],
+        [HttpStatusCode.Conflict, 'Idempotency.InProgress', 1],
+        [HttpStatusCode.Conflict, 'Idempotency.LeaseLost', 1],
+        [HttpStatusCode.Conflict, 'Idempotency.Conflict', 0],
+        [HttpStatusCode.BadRequest, '', 0],
+    ] as const)('refreshes water only for uncertain outcomes (%i %s)', (status, code, loads) => {
+        const { facade, dashboardService, hydrationService } = setupFacade();
+        facade.initialize();
+        TestBed.tick();
+        TestBed.tick();
+        hydrationService.addEntry.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status, error: { error: code } })));
+        facade.addHydration(HYDRATION_AMOUNT_ML);
+        TestBed.tick();
+        TestBed.tick();
+        expect(hydrationService.addEntry).toHaveBeenCalledTimes(1);
+        expect(dashboardService.getSnapshotSilentlyStrict).toHaveBeenCalledTimes(loads);
+        expect(facade.lastHydrationUndo()).toBeNull();
+    });
+
+    it('retries the same portion after a lost response and failed refresh until the write is confirmed', () => {
+        const { facade, dashboardService, hydrationService } = setupFacade();
+        const submit = vi
+            .fn()
+            .mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.GatewayTimeout })))
+            .mockReturnValueOnce(
+                throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict, error: { error: 'Idempotency.InProgress' } })),
+            )
+            .mockReturnValue(of(CREATED_WATER_ENTRY));
+        hydrationService.addEntry.mockReturnValueOnce(defer(submit));
+        dashboardService.getSnapshotSilentlyStrict.mockReturnValueOnce(throwError(() => new Error('offline')));
+        facade.initialize();
+        TestBed.tick();
+        const add = (amount: number): void => {
+            facade.addHydration(amount);
+            TestBed.tick();
+            TestBed.tick();
+        };
+        add(HYDRATION_AMOUNT_ML);
+        expect(facade.lastHydrationUndo()).toBeNull();
+        add(SECOND_HYDRATION_AMOUNT_ML);
+        expect(hydrationService.addEntry).toHaveBeenCalledTimes(2);
+        expect(submit).toHaveBeenCalledOnce();
+        hydrationService.addEntry.mockClear();
+        submit.mockClear();
+        add(HYDRATION_AMOUNT_ML);
+        add(HYDRATION_AMOUNT_ML);
+        expect(submit).toHaveBeenCalledTimes(2);
+        expect(hydrationService.addEntry).not.toHaveBeenCalled();
+        expect(facade.lastHydrationUndo()).toEqual(CREATED_WATER_ENTRY);
+        add(HYDRATION_AMOUNT_ML);
+        expect(hydrationService.addEntry).toHaveBeenCalledExactlyOnceWith(HYDRATION_AMOUNT_ML, expect.any(Date));
     });
 });
 

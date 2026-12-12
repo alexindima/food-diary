@@ -221,6 +221,17 @@ extended for that cron. A value of `0` pauses deadline checks. Only the default
   leave the timestamp unchanged. Investigate a missing poll or an age above
   five minutes by checking provider latency, storage and claims before restarting.
   Poll health does not establish completion of every claimed task.
+* The processing state is 1 for active, 0 for a disabled store and -1 for
+  paused processing. The two moderation lanes read their state on every
+  iteration. An explicit pause stops polling and raises a separate warning
+  after five minutes. The API may continue accepting submissions during
+  a pause. After resuming, confirm both polls advance and the backlog drains.
+* The independent, read-only `worker_queues` probe measures the oldest
+  eligible item in each queue, including during pauses. It ignores future
+  retries and unexpired leases. Investigate an age above 15 minutes, current
+  moderation revisions stuck in `CheckDelayed` without a retry, or three
+  recognition failures in 15 minutes. Check provider availability before
+  operator review. The collector only exports ages and aggregate counts.
 
 The `billing_queues` host probe reads PostgreSQL independently of JobManager under
 a three-second read-only statement timeout. Apply the Billing retry migration

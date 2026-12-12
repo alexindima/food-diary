@@ -23,7 +23,7 @@ public sealed class ExercisesController(ISender mediator) : AuthorizedController
         HandleOk(userId.ToQuery(dateFrom, dateTo), static value => value.ToHttpResponse());
 
     [HttpPost]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     [ProducesResponseType<ExerciseEntryHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     public Task<IActionResult> Create(

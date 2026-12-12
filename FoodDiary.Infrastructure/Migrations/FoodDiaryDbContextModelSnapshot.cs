@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261212010324_DurableNotificationProgressAndBillingRetries";
+        public override string LastMigrationId => "20261212105622_EnforceSingleActiveDietologist";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -1685,6 +1685,10 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("DietologistEmail", "Status");
 
+                    b.HasIndex(new[] { "ClientUserId" }, "IX_DietologistInvitations_OneAcceptedPerClient")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'Accepted'");
+
                     b.ToTable("DietologistInvitations");
                 });
 
@@ -1928,9 +1932,11 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<int>("AddedTargetHours")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer");
 
                     b.Property<DateTime?>("CheckInAtUtc")
+                        .IsConcurrencyToken()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("CheckInNotes")

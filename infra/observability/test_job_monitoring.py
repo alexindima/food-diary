@@ -69,7 +69,8 @@ class JobMonitoringTests(unittest.TestCase):
                          set(re.findall(r'internal const string \w+ = "([^"]+)"', service("JobManagerHealth"))))
         config = yaml.safe_load((ROOT / "grafana/fooddiary-operational-alerting.yml").read_text(encoding="utf-8"))
         rules = {item["uid"]: item for item in config["groups"][0]["rules"]}
-        for uid in ["fd-worker-stalled", "fd-job-registration", "fd-job-configuration", "fd-job-failed",
+        for uid in ["fd-worker-stalled", "fd-worker-paused", "fd-worker-backlog", "fd-moderation-blocked",
+                    "fd-recognition-failed", "fd-job-registration", "fd-job-configuration", "fd-job-failed",
                     "fd-job-schedule-missed", "fd-billing-exhausted", "fd-billing-overdue", "fd-billing-uncertain"]:
             self.assertFalse(rules[uid]["isPaused"], uid)
             if uid.startswith("fd-billing-"):
@@ -102,3 +103,22 @@ class JobMonitoringTests(unittest.TestCase):
         for response in ['{"arbitrary":[1,2,3]}', '{"webhook":[1,null,0]}', 'null', '']:
             with patch.object(collector, "run", return_value=response), self.assertRaises(ValueError):
                 collector.collect_billing_queues(collector.Metrics())
+
+    def test_worker_backlog_is_measured_independently_of_polling_and_never_exports_input_labels(self):
+        self.assertEqual(collector.WORKER_QUEUES, build_config.WORKERS)
+        values = dict(zip(collector.WORKER_QUEUES, [0, 960, 15]), moderation_blocked=1, recognition_failed=3)
+        metrics = collector.Metrics()
+        with patch.object(collector, "query_postgres", return_value=values) as sql:
+            collector.collect_worker_queues(metrics)
+        sql.assert_called_once_with(collector.DATABASES["main"], collector.WORKER_SQL)
+        self.assertIn("BEGIN READ ONLY;", collector.WORKER_SQL)
+        self.assertIn("SET LOCAL statement_timeout", collector.WORKER_SQL)
+        text = metrics.render()
+        for name in collector.WORKER_QUEUES:
+            self.assertIn(f'fooddiary_worker_queue_age_seconds{{fooddiary_worker_name="{name}"}} {values[name]}', text)
+        self.assertIn("fooddiary_recipe_moderation_blocked 1", text)
+        self.assertIn("fooddiary_food_recognition_failed_15m 3", text)
+        for invalid in [None, {}, {**values, "payload": 0}, {**values, "recipe_moderation": -1},
+                        {**values, "food_recognition": True}]:
+            with patch.object(collector, "query_postgres", return_value=invalid), self.assertRaises(ValueError):
+                collector.collect_worker_queues(collector.Metrics())

@@ -16,4 +16,17 @@ public sealed class BillingTransportRegistrationTests {
 
         Assert.Equal(TimeSpan.FromSeconds(8), client.Timeout);
     }
+
+    [Fact]
+    public void TelegramMessageTransport_DoesNotForwardThePostToRedirectTargets() {
+        var services = new ServiceCollection();
+        services.AddBillingIntegrations(new ConfigurationBuilder().Build());
+        using ServiceProvider provider = services.BuildServiceProvider();
+        HttpMessageHandler handler = provider.GetRequiredService<IHttpMessageHandlerFactory>()
+            .CreateHandler(nameof(IBillingTelegramMessageSender));
+        while (handler is DelegatingHandler { InnerHandler: { } inner }) {
+            handler = inner;
+        }
+        Assert.False(Assert.IsType<SocketsHttpHandler>(handler).AllowAutoRedirect);
+    }
 }

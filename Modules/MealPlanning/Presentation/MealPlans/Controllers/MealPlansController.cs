@@ -46,7 +46,7 @@ public sealed class MealPlansController(ISender mediator) : AuthorizedController
 
     [HttpPost("{id:guid}/adopt")]
     [ProducesResponseType<MealPlanHttpResponse>(StatusCodes.Status201Created)]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     public Task<IActionResult> Adopt(
         [FromCurrentUser] Guid userId,
         Guid id) =>
@@ -56,7 +56,7 @@ public sealed class MealPlansController(ISender mediator) : AuthorizedController
 
     [HttpPost("{id:guid}/shopping-list")]
     [ProducesResponseType<ShoppingListHttpResponse>(StatusCodes.Status201Created)]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     public Task<IActionResult> GenerateShoppingList(
         [FromCurrentUser] Guid userId,
         Guid id) =>

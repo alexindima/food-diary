@@ -40,7 +40,7 @@ public sealed class RecommendationsController(ISender mediator) : AuthorizedCont
                 value.Data.Select(comment => comment.ToHttpResponse()).ToArray(), value.Page, value.Limit, value.TotalPages, value.TotalItems));
 
     [HttpPost("{recommendationId:guid}/comments")]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     [ProducesResponseType<RecommendationCommentHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]

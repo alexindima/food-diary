@@ -3,6 +3,10 @@ using System.Security.Cryptography;
 using System.Data.Common;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Billing.Domain.Entities;
+using FoodDiary.Modules.Dietologist.Domain.Entities;
+using FoodDiary.Modules.Dietologist.Domain.Enums;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Fasting.Domain.Entities.Tracking.Fasting;
 using FoodDiary.Modules.Fasting.Domain.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -19,6 +23,88 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 [ExcludeFromCodeCoverage]
 public sealed class MigrationSafetyIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     private const string Baseline = "20261017130323_InitialBaseline";
+
+    [RequiresDockerFact]
+    public async Task SingleDietologistUpgrade_RevokesOnlyAmbiguousAccessAndNeverRestoresItOnRollbackAsync() {
+        const string previous = "20261212010324_DurableNotificationProgressAndBillingRetries";
+        const string migration = "20261212105622_EnforceSingleActiveDietologist";
+        await using FoodDiaryDbContext context = await CreateBaselineDatabaseAsync();
+        IMigrator migrator = context.GetService<IMigrator>();
+        await migrator.MigrateAsync(previous);
+        var owner = User.Create("client@example.test", "hash");
+        var other = User.Create("other@example.test", "hash");
+        var first = User.Create("first@example.test", "hash");
+        var second = User.Create("second@example.test", "hash");
+        DateTime expires = DateTime.UtcNow.AddDays(1);
+        var accepted = DietologistInvitation.Create(owner.Id, first.Email!, "first", expires, DietologistPermissions.AllEnabled);
+        var duplicate = DietologistInvitation.Create(owner.Id, second.Email!, "second", expires, DietologistPermissions.AllEnabled);
+        var pending = DietologistInvitation.Create(owner.Id, "next@example.test", "pending", expires, DietologistPermissions.AllEnabled);
+        var single = DietologistInvitation.Create(other.Id, first.Email!, "single", expires, DietologistPermissions.AllEnabled);
+        var historical = DietologistInvitation.Create(other.Id, second.Email!, "old", expires, DietologistPermissions.AllEnabled);
+        accepted.Accept(first.Id);
+        duplicate.Accept(second.Id);
+        single.Accept(first.Id);
+        historical.Accept(second.Id);
+        historical.Revoke();
+        context.AddRange(owner, other, first, second, accepted, duplicate, pending, single, historical);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        Dictionary<DietologistInvitationId, DietologistInvitation> before = await ReadInvitationsAsync(context);
+
+        await AssertFailedIndexCreationPreservesAccessAsync(context, migrator, migration);
+        await migrator.MigrateAsync(migration);
+        Dictionary<DietologistInvitationId, DietologistInvitation> after = await ReadInvitationsAsync(context);
+        Assert.Equal(before.Count, after.Count);
+        foreach (DietologistInvitation original in before.Values) {
+            DietologistInvitation current = after[original.Id];
+            if (original.Id == accepted.Id || original.Id == duplicate.Id) {
+                Assert.Equal(DietologistInvitationStatus.Revoked, current.Status);
+                Assert.NotNull(current.RevokedAtUtc);
+                Assert.Equal(current.RevokedAtUtc, current.ModifiedOnUtc);
+            } else {
+                AssertSameInvitationStatus(original, current);
+            }
+            Assert.Equal(original.ClientUserId, current.ClientUserId);
+            Assert.Equal(original.DietologistUserId, current.DietologistUserId);
+            Assert.Equal(original.AcceptedAtUtc, current.AcceptedAtUtc);
+            Assert.Equal(original.GetPermissions(), current.GetPermissions());
+        }
+
+        await migrator.MigrateAsync(previous);
+        Assert.Equal(1, await context.DietologistInvitations.CountAsync(i => i.Status == DietologistInvitationStatus.Accepted));
+        await migrator.MigrateAsync(migration);
+        Dictionary<DietologistInvitationId, DietologistInvitation> reapplied = await ReadInvitationsAsync(context);
+        Assert.Equal(after.Count, reapplied.Count);
+        foreach (DietologistInvitation invitation in after.Values) {
+            AssertSameInvitationStatus(invitation, reapplied[invitation.Id]);
+        }
+        PostgresException rejected = await Assert.ThrowsAsync<PostgresException>(() =>
+            context.DietologistInvitations.Where(i => i.Id == historical.Id)
+                .ExecuteUpdateAsync(update => update.SetProperty(i => i.Status, DietologistInvitationStatus.Accepted)));
+        Assert.Equal(PostgresErrorCodes.UniqueViolation, rejected.SqlState);
+        Assert.Equal("IX_DietologistInvitations_OneAcceptedPerClient", rejected.ConstraintName);
+    }
+
+    private static Task<Dictionary<DietologistInvitationId, DietologistInvitation>> ReadInvitationsAsync(FoodDiaryDbContext context) =>
+        context.DietologistInvitations.AsNoTracking().ToDictionaryAsync(i => i.Id);
+
+    private static async Task AssertFailedIndexCreationPreservesAccessAsync(FoodDiaryDbContext context, IMigrator migrator, string migration) {
+        // Force the index creation to fail after the cleanup. Both operations must roll back together.
+        await context.Database.ExecuteSqlRawAsync("""
+            CREATE INDEX "IX_DietologistInvitations_OneAcceptedPerClient" ON "DietologistInvitations" ("Status")
+            """);
+        PostgresException failure = await Assert.ThrowsAsync<PostgresException>(() => migrator.MigrateAsync(migration));
+        Assert.Equal(PostgresErrorCodes.DuplicateTable, failure.SqlState);
+        Assert.DoesNotContain(migration, await context.Database.GetAppliedMigrationsAsync(), StringComparer.Ordinal);
+        Assert.Equal(3, await context.DietologistInvitations.CountAsync(i => i.Status == DietologistInvitationStatus.Accepted));
+        await context.Database.ExecuteSqlRawAsync("""DROP INDEX "IX_DietologistInvitations_OneAcceptedPerClient" """);
+    }
+
+    private static void AssertSameInvitationStatus(DietologistInvitation expected, DietologistInvitation actual) {
+        Assert.Equal(expected.Status, actual.Status);
+        Assert.Equal(expected.RevokedAtUtc, actual.RevokedAtUtc);
+        Assert.Equal(expected.ModifiedOnUtc, actual.ModifiedOnUtc);
+    }
 
     [RequiresDockerFact]
     public async Task NotificationUpgrade_StartsExistingSessionsAtCutoverAndRetiresExhaustedAttemptsAsync() {

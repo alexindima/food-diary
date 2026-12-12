@@ -456,7 +456,7 @@
         "tracked:BillingWebhookEvent"
       ],
       "reason": "Billing owns cancellation history writes. The owner repository synchronizes the shared transaction before reads; the caller retains per-user serialization and final commit. Registration supplies only the Billing owner entity set.",
-      "technicalSourceSha256": "35bd1887b5b615a4bfb7f522a938d42d95d0e750219965dffd9e76dc1bc7d301"
+      "technicalSourceSha256": "1872e1433ca332322fd45f48a746103669881ef86d2b87c985ede97ae7f6ba90"
     },
     "Modules/Billing/Infrastructure/Persistence/BillingPaymentRepository.cs": {
       "module": "Billing",
@@ -627,7 +627,7 @@
         "write:DietologistInvitation"
       ],
       "reason": "The repository takes a transaction-scoped PostgreSQL advisory lock before checking pending invitations. Joined DTO reads stay in composition.",
-      "technicalSourceSha256": "67f4fa95dfb0873ae58d043b49413ce5379e2a3c37c6ae3a17e6c2c7dd069178"
+      "technicalSourceSha256": "6c4ae389f1194ca44081e7fc2a87f0f3f4aca7b7821002b39bfbef41dda3a936"
     },
     "Modules/Dietologist/Infrastructure/Persistence/DietologistUserDataPurgeParticipant.cs": {
       "module": "Dietologist",
@@ -2180,7 +2180,7 @@
         "write:RecipePublicationRevision"
       ],
       "reason": "Claims due publication rows using PostgreSQL row locks and expiring leases. Provider counters update atomically by time window. Moderation requests run outside database transactions. After approval commits, the worker checks the exact active lease before each Images-owned photo promotion. Promotion retries preserve approval, and Recipes verifies the same lease while applying the version.",
-      "technicalSourceSha256": "68364daea9317e89cbb0341f8c45ad58b8c349de73190ca8d224c0b290d8f058"
+      "technicalSourceSha256": "755dae8b166f23c1a8e49129a5c6eee264453420d8034a28a28451aea8740f2d"
     },
     "Modules/Recipes/Infrastructure/Moderation/RecipeModerationAdministration.cs": {
       "module": "Recipes",

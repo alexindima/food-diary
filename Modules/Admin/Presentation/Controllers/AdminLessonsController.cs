@@ -25,7 +25,7 @@ public sealed class AdminLessonsController(ISender mediator) : BaseApiController
             value.Select(static item => item.ToLessonHttpResponse()).ToList());
 
     [HttpPost]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     [ProducesResponseType<AdminLessonHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     public Task<IActionResult> Create([FromCurrentUser] Guid userId, [FromBody] AdminLessonCreateHttpRequest request) =>

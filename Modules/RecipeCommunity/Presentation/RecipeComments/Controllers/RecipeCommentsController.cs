@@ -24,7 +24,7 @@ public sealed class RecipeCommentsController(ISender mediator) : AuthorizedContr
             static value => value.ToHttpResponse());
 
     [HttpPost]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     [ProducesResponseType<RecipeCommentHttpResponse>(StatusCodes.Status201Created)]
     public Task<IActionResult> Create(
         [FromCurrentUser] Guid userId,

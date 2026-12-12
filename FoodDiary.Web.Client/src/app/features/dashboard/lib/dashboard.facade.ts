@@ -1,6 +1,7 @@
 import { computed, DestroyRef, effect, inject, Injectable, type ResourceLoaderParams, signal, untracked } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
+import { isUncertainCreateFailure } from 'fd-api/replayable-create';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import type { Observable } from 'rxjs';
@@ -152,6 +153,8 @@ export class DashboardFacade {
     }
 
     private readonly initialized = signal(false);
+    // Keep the cold POST (including its key and timestamp) for this page until its outcome is known.
+    private readonly unconfirmedHydration = new Map<string, Observable<HydrationEntry>>();
     private readonly isHydrationUpdating = signal(false);
     private readonly isHydrationRefreshing = signal(false);
     private readonly isHydrationMutationPending = computed(() => this.isHydrationUpdating() || this.isHydrationRefreshing());
@@ -293,16 +296,28 @@ export class DashboardFacade {
         }
         this.dismissHydrationUndoToast();
         this.localDay.refresh();
-        const targetDate = getHydrationDateUtc(this.selectedDate());
         const day = formatDateInputValue(this.selectedDate());
-        runTrackedRequest(this.destroyRef, this.isHydrationUpdating, this.hydrationService.addEntry(amount, targetDate), {
+        const portion = `${day}/${amount}`;
+        const request =
+            this.unconfirmedHydration.get(portion) ?? this.hydrationService.addEntry(amount, getHydrationDateUtc(this.selectedDate()));
+        runTrackedRequest(this.destroyRef, this.isHydrationUpdating, request, {
             next: entry => {
+                this.unconfirmedHydration.delete(portion);
                 this.hydrationUndoEntries.update(entries => [...entries, { day, entry }]);
                 this.loadDashboardSnapshot(false, true, () => {
                     this.showHydrationUndoToast(entry, day);
                 });
             },
-            error: () => {
+            error: (error: unknown) => {
+                if (isUncertainCreateFailure(error)) {
+                    this.unconfirmedHydration.set(portion, request);
+                    if (day === formatDateInputValue(this.selectedDate())) {
+                        this.loadDashboardSnapshot(false, true);
+                        this.toastService.error(this.translateService.instant('HYDRATION_CARD.ADD_UNCONFIRMED', { amount }));
+                    }
+                    return;
+                }
+                this.unconfirmedHydration.delete(portion);
                 this.toastService.error(this.translateService.instant('HYDRATION_CARD.ADD_ERROR'));
                 const previous = this.lastHydrationUndo();
                 if (previous !== null) {

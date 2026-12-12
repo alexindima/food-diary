@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Xml.Linq;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Email.Contracts.Email.Common;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
@@ -48,6 +49,8 @@ public sealed class WriteBoundaryTests {
         Type[] receipts = [.. Handlers.Value.SelectMany(Requests).Distinct()
             .Where(typeof(IReplayableCommand).IsAssignableFrom)];
         Assert.NotEmpty(receipts);
+        Assert.All(Handlers.Value.SelectMany(Requests).Distinct(), request =>
+            Assert.True(HasConsistentReplayPolicy(request), $"{request.FullName} cannot ignore an operation or lack its owner."));
         HashSet<string> evidence = IntegrationEvidence();
         Assert.All(immediate.Concat(receipts).Distinct(), request => Assert.Contains(request.FullName!, evidence));
         Assert.All(evidence, name => Assert.Single(Handlers.Value.SelectMany(Requests).Distinct(), request =>
@@ -89,6 +92,9 @@ public sealed class WriteBoundaryTests {
         Assert.True(HasTransaction(typeof(Joined)));
         Assert.Equal(2, OwnerCount(typeof(Conflicting)));
         Assert.Equal(0, OwnerCount(typeof(Unspecified)));
+        Assert.False(HasConsistentReplayPolicy(typeof(IgnoredOperation)));
+        Assert.False(HasConsistentReplayPolicy(typeof(MissingOwner)));
+        Assert.True(HasConsistentReplayPolicy(typeof(Ordinary)));
     }
 
     private static IEnumerable<Type> Requests(Type handler) => handler.GetInterfaces()
@@ -98,6 +104,12 @@ public sealed class WriteBoundaryTests {
     private static bool RequiresTransaction(Type port) => port.IsInterface && port.GetInterfaces().Append(port)
         .SelectMany(contract => contract.GetMethods())
         .Any(method => method.IsDefined(typeof(RequiresTransactionAttribute), inherit: false));
+
+    private static bool HasConsistentReplayPolicy(Type request) {
+        bool carriesOperation = request.GetProperties().Any(property => property.PropertyType == typeof(AtomicOperation));
+        bool replayable = typeof(IReplayableCommand).IsAssignableFrom(request);
+        return carriesOperation == replayable && (!replayable || typeof(IUserRequest).IsAssignableFrom(request));
+    }
 
     private static bool HasTransaction(Type request) =>
         typeof(IAtomicCommand).IsAssignableFrom(request) || typeof(IRequiresTransaction).IsAssignableFrom(request);
@@ -128,6 +140,10 @@ public sealed class WriteBoundaryTests {
 
     [ExcludeFromCodeCoverage]
     private sealed record Ordinary : ICommand<Unit>;
+    [ExcludeFromCodeCoverage]
+    private sealed record IgnoredOperation(Guid? UserId, AtomicOperation? Operation) : ICommand<Unit>, IUserRequest;
+    [ExcludeFromCodeCoverage]
+    private sealed record MissingOwner(AtomicOperation? Operation) : ICommand<Unit>, IReplayableCommand;
     [ExcludeFromCodeCoverage]
     private sealed record Staged : IRequest<Unit>, IStagedCommand;
     [ExcludeFromCodeCoverage]

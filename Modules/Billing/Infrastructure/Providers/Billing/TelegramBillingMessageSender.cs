@@ -21,11 +21,12 @@ public sealed class TelegramBillingMessageSender(HttpClient client, IOptions<Tel
             if (response.StatusCode is HttpStatusCode.Forbidden) {
                 return TelegramMessageDeliveryResult.RecipientUnavailable;
             }
-            if ((int)response.StatusCode >= 500 || response.StatusCode == HttpStatusCode.RequestTimeout) {
-                return TelegramMessageDeliveryResult.Unconfirmed;
+            if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized or HttpStatusCode.TooManyRequests) {
+                return TelegramMessageDeliveryResult.Retry;
             }
             if (!response.IsSuccessStatusCode) {
-                return TelegramMessageDeliveryResult.Retry;
+                // Redirects, timeouts and unexpected responses cannot prove the message was rejected.
+                return TelegramMessageDeliveryResult.Unconfirmed;
             }
             using JsonDocument document = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
             JsonElement root = document.RootElement;

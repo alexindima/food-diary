@@ -37,6 +37,9 @@ internal sealed class DietologistInvitationConfiguration : IEntityTypeConfigurat
             .HasMaxLength(32);
 
         builder.HasIndex(e => e.ClientUserId);
+        builder.HasIndex(e => e.ClientUserId, "IX_DietologistInvitations_OneAcceptedPerClient")
+            .IsUnique()
+            .HasFilter("\"Status\" = 'Accepted'");
         builder.HasIndex(e => e.DietologistUserId);
         builder.HasIndex(e => new { e.ClientUserId, e.Status });
         builder.HasIndex(e => new { e.DietologistEmail, e.Status });

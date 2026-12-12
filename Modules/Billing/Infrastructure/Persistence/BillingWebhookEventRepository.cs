@@ -6,7 +6,9 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace FoodDiary.Modules.Billing.Infrastructure.Persistence;
 
-public sealed class BillingWebhookEventRepository(DbSet<BillingWebhookEvent> webhookEvents, TimeProvider? timeProvider = null, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IBillingWebhookEventReadRepository, IBillingWebhookEventWriteRepository {
+public sealed class BillingWebhookEventRepository(DbSet<BillingWebhookEvent> webhookEvents, TimeProvider? timeProvider = null,
+    Func<CancellationToken, Task>? synchronizeTransactionAsync = null, Func<bool>? hasActiveTransaction = null)
+    : IBillingWebhookEventReadRepository, IBillingWebhookEventWriteRepository {
     private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
     public async Task<bool> ExistsAsync(
         string provider,
@@ -36,6 +38,25 @@ public sealed class BillingWebhookEventRepository(DbSet<BillingWebhookEvent> web
             return entry.State == EntityState.Detached ? null : tracked;
         }
         return await webhookEvents.SingleOrDefaultAsync(webhookEvent => webhookEvent.Id == storedId, cancellationToken);
+    }
+
+    public async Task<BillingWebhookEvent?> GetByIdForUpdateAsync(BillingWebhookEventId id, CancellationToken cancellationToken = default) {
+        await SynchronizeTransactionAsync(cancellationToken);
+        if (hasActiveTransaction?.Invoke() != true) {
+            throw new InvalidOperationException("A webhook inbox lock requires an active billing transaction.");
+        }
+        // A payment can bind the event to a user after another worker chose its fallback key.
+        // Every writer locks this stable row before checking eligibility and applying effects.
+        Guid storedId = id.Value;
+        bool alreadyTracked = webhookEvents.Local.Any(item => item.Id == storedId);
+        BillingWebhookEvent? current = await webhookEvents
+            .FromSql($"""SELECT * FROM "BillingWebhookEvents" WHERE "Id" = {storedId} FOR UPDATE""")
+            .AsTracking()
+            .SingleOrDefaultAsync(cancellationToken);
+        if (alreadyTracked && current is not null) {
+            await webhookEvents.Entry(current).ReloadAsync(cancellationToken);
+        }
+        return current;
     }
 
     public async Task<IReadOnlyList<BillingWebhookEvent>> GetPendingAsync(

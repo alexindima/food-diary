@@ -8206,6 +8206,7 @@
         "DAILY_GOAL": "Daily goal",
         "EDIT_GOAL": "Set water goal",
         "ADD_ERROR": "Could not record water. Check your connection and try again.",
+        "ADD_UNCONFIRMED": "Could not confirm the entry. Tap {{amount}} ml again to retry the same entry.",
         "UNDO_AMOUNT": "Undo last {{ value }} ml",
         "UNDO_ERROR": "Could not undo the water entry. Try again; the entry is still recorded.",
         "SELECTED_DAY_HINT": "Water is shown for the selected day. Quick add is available only for today.",

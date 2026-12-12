@@ -24,6 +24,67 @@ namespace FoodDiary.Web.Api.IntegrationTests;
 [ExcludeFromCodeCoverage]
 public sealed class HttpCreationReplayTests(TestAuthApiWebApplicationFactory factory) : IClassFixture<TestAuthApiWebApplicationFactory> {
     [RequiresDockerFact]
+    public async Task Hydration_CompletionTimeout_ReplaysCommittedResultWithoutClaimingTheActiveLeaseAsync() {
+        var cache = new TimeoutCompletionStore();
+        await using WebApplicationFactory<Program> host = WithCache(cache);
+        await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
+        FoodDiaryDbContext db = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        User actor = await CreateUserAsync(db);
+        using HttpClient client = Client(host, actor);
+        var body = new CreateHydrationEntryHttpRequest(DateTime.UtcNow.Date, 250);
+        string key = Guid.NewGuid().ToString("D");
+        const string path = "/api/v1/hydrations";
+
+        using HttpResponseMessage lost = await PostAsync(client, path, body, key);
+        await AssertConflictAsync(lost, "Idempotency.LeaseLost");
+        using HttpResponseMessage replay = await PostAsync(client, path, body, key);
+        using HttpResponseMessage again = await PostAsync(client, path, body, key);
+        Assert.Equal(HttpStatusCode.Created, replay.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, again.StatusCode);
+        Assert.NotNull(cache.OriginalResponse);
+        using var original = JsonDocument.Parse(cache.OriginalResponse);
+        Assert.True(JsonElement.DeepEquals(original.RootElement, await replay.Content.ReadFromJsonAsync<JsonElement>()));
+        Assert.Equal(cache.OriginalLocation ?? "", replay.Headers.Location?.OriginalString ?? "");
+        Assert.Equal(2, cache.ActiveLeaseHits);
+        Assert.Equal(1, cache.CompletionAttempts);
+        Assert.Equal(1, await db.HydrationEntries.CountAsync(e => e.UserId == actor.Id));
+
+        // Even if the cache cannot check the hash, the database must never return a mismatched result.
+        cache.ForceBusy = true;
+        using HttpResponseMessage changed = await PostAsync(client, path, body with { AmountMl = 500 }, key);
+        await AssertConflictAsync(changed, "Idempotency.Conflict");
+        using HttpResponseMessage unknown = await PostAsync(client, path, body, Guid.NewGuid().ToString("D"));
+        await AssertConflictAsync(unknown, "Idempotency.InProgress");
+        User other = await CreateUserAsync(db);
+        using HttpClient second = Client(host, other);
+        using HttpResponseMessage foreign = await PostAsync(second, path, body, key);
+        await AssertConflictAsync(foreign, "Idempotency.InProgress");
+        // Keep the original key and request digest. A stale or incompatible receipt must not become a new action.
+        Assert.Equal(1, await db.Database.ExecuteSqlAsync($"""
+            UPDATE "AtomicCommandReceipts" SET "UserId" = {other.Id.Value} WHERE "UserId" = {actor.Id.Value}
+            """));
+        using HttpResponseMessage wrongOwner = await PostAsync(client, path, body, key);
+        await AssertConflictAsync(wrongOwner, "Idempotency.Conflict");
+        Assert.Equal(1, await db.Database.ExecuteSqlAsync($"""
+            UPDATE "AtomicCommandReceipts" SET "UserId" = {actor.Id.Value}, "ResponseType" = 'old-model' WHERE "UserId" = {other.Id.Value}
+            """));
+        using HttpResponseMessage wrongType = await PostAsync(client, path, body, key);
+        await AssertConflictAsync(wrongType, "Idempotency.Conflict");
+        Assert.Equal(1, await db.Database.ExecuteSqlAsync($"""
+            UPDATE "AtomicCommandReceipts" SET "ExpiresOnUtc" = {DateTime.UtcNow.AddDays(-1)} WHERE "UserId" = {actor.Id.Value}
+            """));
+        using HttpResponseMessage expired = await PostAsync(client, path, body, key);
+        await AssertConflictAsync(expired, "Idempotency.InProgress");
+        Assert.False(await db.HydrationEntries.AnyAsync(e => e.UserId == other.Id));
+        Assert.Equal(1, await db.HydrationEntries.CountAsync(e => e.UserId == actor.Id));
+    }
+
+    private static async Task AssertConflictAsync(HttpResponseMessage response, string error) {
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(error, (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error").GetString());
+    }
+
+    [RequiresDockerFact]
     [WriteGuarantee("FoodDiary.Modules.Hydration.Application.Commands.CreateHydrationEntry.CreateHydrationEntryCommand")]
     public async Task Hydration_RetryDoesNotDoubleTheDailyTotalAndNewKeysStillCreateEntriesAsync() {
         var cache = new LosingCompletionStore();
@@ -206,7 +267,7 @@ public sealed class HttpCreationReplayTests(TestAuthApiWebApplicationFactory fac
         return id;
     }
 
-    private WebApplicationFactory<Program> WithCache(LosingCompletionStore cache) =>
+    private WebApplicationFactory<Program> WithCache(IIdempotencyStore cache) =>
         factory.WithWebHostBuilder(builder => builder.ConfigureServices(services => {
             services.RemoveAll<IIdempotencyStore>();
             services.AddSingleton<IIdempotencyStore>(cache);

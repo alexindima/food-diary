@@ -74,12 +74,22 @@ public sealed class IdempotencyFilter(
                 _options.ProcessingTtl,
                 context.HttpContext.RequestAborted);
 
+        await ProcessReservationAsync(context, next, attribute, reservation, cacheKey, requestHash);
+    }
+
+    private async Task ProcessReservationAsync(ActionExecutingContext context, ActionExecutionDelegate next,
+        EnableIdempotencyAttribute attribute, IdempotencyReservation reservation, string cacheKey, string requestHash) {
         switch (reservation) {
             case IdempotencyReservation.Acquired acquired:
                 await ExecuteAndFinalizeAsync(context, next, cacheKey, requestHash, acquired.Token);
                 break;
             case IdempotencyReservation.Conflict:
                 context.Result = CreateIdempotencyConflict(context);
+                break;
+            case IdempotencyReservation.InProgress when attribute.ReplayCommitted && context.HttpContext.User.Identity?.IsAuthenticated == true:
+                // A committed write may have lost cache completion. Do not renew, release, or finalize another owner's lease.
+                IdempotencyRequestContext.RequireCommittedReplay(context.HttpContext);
+                await next();
                 break;
             case IdempotencyReservation.InProgress:
                 context.Result = CreateIdempotencyInProgress(context);

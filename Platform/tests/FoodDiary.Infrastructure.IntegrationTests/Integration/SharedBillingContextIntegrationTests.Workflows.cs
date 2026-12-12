@@ -251,11 +251,11 @@ public sealed partial class SharedBillingContextIntegrationTests {
             299m, "RUB", ProviderMetadataJson: null, user.Id.Value, OccurredAtUtc: now, IsAuthoritativeSnapshot: true);
 
     private static BillingWebhookEventProcessor WorkflowProcessor(ServiceProvider provider, ISender users,
-        ISender marketing) {
+        ISender marketing, IBillingTransactionRunner? runner = null) {
         IBillingSubscriptionWriteRepository subscriptions = provider.GetRequiredService<IBillingSubscriptionWriteRepository>();
         IBillingPaymentWriteRepository payments = provider.GetRequiredService<IBillingPaymentWriteRepository>();
         return new BillingWebhookEventProcessor(provider.GetRequiredService<IBillingWebhookEventWriteRepository>(),
-            provider.GetRequiredService<IBillingTransactionRunner>(), new BillingWebhookContextResolver(subscriptions, users, payments),
+            runner ?? provider.GetRequiredService<IBillingTransactionRunner>(), new BillingWebhookContextResolver(subscriptions, users, payments),
             new BillingWebhookSubscriptionWriter(subscriptions, TimeProvider.System), new BillingWebhookPaymentRecorder(payments),
             new BillingWebhookPremiumRoleSyncer(new BillingAccessService(users, subscriptions, TimeProvider.System),
                 marketing), TimeProvider.System, provider.GetRequiredService<BillingCancellationRecorder>());

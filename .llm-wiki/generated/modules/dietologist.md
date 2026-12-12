@@ -138,8 +138,9 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - DTO/read-model/projection types: 10
 - Enums: 0
 - Exported repository-shaped contracts: 21
-- Contracts referencing domain entities: 8
+- Contracts referencing domain entities: 9
 - `IClientTaskWriteRepository` references `ClientTask` in `Modules/Dietologist/Application.Abstractions/Common/IClientTaskWriteRepository.cs`
+- `IDietologistInvitationCreationRepository` references `DietologistInvitation` in `Modules/Dietologist/Application.Abstractions/Common/IDietologistInvitationCreationRepository.cs`
 - `IDietologistInvitationReadRepository` references `DietologistInvitation` in `Modules/Dietologist/Application.Abstractions/Common/IDietologistInvitationReadRepository.cs`
 - `IDietologistInvitationWriteRepository` references `DietologistInvitation` in `Modules/Dietologist/Application.Abstractions/Common/IDietologistInvitationWriteRepository.cs`
 - `IRecommendationBulkDispatchWriteRepository` references `RecommendationBulkDispatch` in `Modules/Dietologist/Application.Abstractions/Common/IRecommendationBulkDispatchWriteRepository.cs`

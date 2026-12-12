@@ -54,7 +54,7 @@ public sealed class DietologistClientsController(ISender mediator, TimeProvider 
     [HttpPost("{clientUserId:guid}/recommendations")]
     [ProducesResponseType<RecommendationHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     public Task<IActionResult> CreateRecommendation(
         Guid clientUserId,
         [FromCurrentUser] Guid userId,

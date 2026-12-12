@@ -27,7 +27,7 @@ public sealed class BillingWebhookEventProcessor(
             await billingTransactionRunner.ExecuteSerializedAsync(serializationKey, async ct => {
                 processingResult = Result.Success();
                 if (inboxEvent is not null) {
-                    inboxEvent = await billingWebhookEventRepository.GetByIdAsync(inboxEvent.TypedId, ct)
+                    inboxEvent = await billingWebhookEventRepository.GetByIdForUpdateAsync(inboxEvent.TypedId, ct)
                         ?? throw new InvalidOperationException("The webhook inbox event no longer exists.");
                     if (!inboxEvent.CanProcessAt(timeProvider.GetUtcNow().UtcDateTime)) {
                         return;
@@ -66,7 +66,7 @@ public sealed class BillingWebhookEventProcessor(
             }
 
             await billingTransactionRunner.ExecuteSerializedAsync(serializationKey, async ct => {
-                inboxEvent = await billingWebhookEventRepository.GetByIdAsync(inboxEvent.TypedId, ct)
+                inboxEvent = await billingWebhookEventRepository.GetByIdForUpdateAsync(inboxEvent.TypedId, ct)
                     ?? throw new InvalidOperationException("The webhook inbox event no longer exists.", exception);
                 if (!inboxEvent.CanProcessAt(timeProvider.GetUtcNow().UtcDateTime)) {
                     return;

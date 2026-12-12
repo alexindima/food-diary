@@ -35,7 +35,7 @@ public sealed class AdminMealPlansController(ISender mediator) : BaseApiControll
         HandleOk(id.ToCatalogMealPlanQuery(), static plan => plan.ToHttpResponse());
 
     [HttpPost]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     [ProducesResponseType<MealPlanHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     public Task<IActionResult> Create([FromCurrentUser] Guid userId, [FromBody] SaveCatalogMealPlanHttpRequest request) =>

@@ -47,15 +47,12 @@ public sealed class InviteDietologistCommandHandler(
             return Result.Failure(DietologistErrors.CannotInviteSelf);
         }
 
-        await invitationRepository.LockClientAsync(userId, cancellationToken);
-        DietologistInvitation? activeInvitation = await invitationRepository.GetActiveByClientAsync(userId, cancellationToken: cancellationToken);
-        if (activeInvitation is not null) {
+        DietologistInvitationStatus? openStatus = await invitationRepository.GetOpenStatusAsync(userId, cancellationToken);
+        if (openStatus == DietologistInvitationStatus.Accepted) {
             return Result.Failure(DietologistErrors.AlreadyHasDietologist);
         }
 
-        DietologistInvitation? pendingInvitation = await invitationRepository.GetByClientAndStatusAsync(
-            userId, DietologistInvitationStatus.Pending, cancellationToken: cancellationToken);
-        if (pendingInvitation is not null) {
+        if (openStatus == DietologistInvitationStatus.Pending) {
             return Result.Failure(DietologistErrors.PendingInvitationExists);
         }
 

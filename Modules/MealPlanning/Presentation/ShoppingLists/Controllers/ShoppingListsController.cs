@@ -44,7 +44,7 @@ public sealed class ShoppingListsController(ISender mediator) : AuthorizedContro
         HandleOk(id.ToGetByIdQuery(userId), static value => value.ToHttpResponse());
 
     [HttpPost]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     [RequestSizeLimit(PresentationRequestLimits.RichWritePayloadBytes)]
     [RejectOversizedRequest(PresentationRequestLimits.RichWritePayloadBytes)]
     [ProducesResponseType<ShoppingListHttpResponse>(StatusCodes.Status201Created)]

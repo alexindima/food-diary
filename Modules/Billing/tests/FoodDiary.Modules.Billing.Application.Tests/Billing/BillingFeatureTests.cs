@@ -576,6 +576,9 @@ public partial class BillingFeatureTests {
         public Task<BillingWebhookEvent?> GetByIdAsync(BillingWebhookEventId id, CancellationToken cancellationToken = default) =>
             Task.FromResult(Events.SingleOrDefault(webhookEvent => webhookEvent.Id == id));
 
+        public Task<BillingWebhookEvent?> GetByIdForUpdateAsync(BillingWebhookEventId id, CancellationToken cancellationToken = default) =>
+            GetByIdAsync(id, cancellationToken);
+
         public Task<IReadOnlyList<BillingWebhookEvent>> GetPendingAsync(
             int limit,
             CancellationToken cancellationToken = default) =>

@@ -4546,7 +4546,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.ts",
-      "line": 58
+      "line": 59
     },
     {
       "name": "NutritionDetailsFacade",
@@ -8683,8 +8683,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4244,
-      "russianProperties": 4244,
+      "englishProperties": 4245,
+      "russianProperties": 4245,
       "countsMatch": true
     },
     {

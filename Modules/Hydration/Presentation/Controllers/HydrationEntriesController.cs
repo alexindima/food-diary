@@ -29,7 +29,7 @@ public sealed class HydrationEntriesController(ISender mediator, TimeProvider ti
         HandleOk(query.ToDailyQuery(userId, timeProvider.GetUtcNow().UtcDateTime), static value => value.ToHttpResponse());
 
     [HttpPost]
-    [EnableIdempotency(requireKey: true)]
+    [EnableIdempotency(requireKey: true, ReplayCommitted = true)]
     [ProducesResponseType<HydrationEntryHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]

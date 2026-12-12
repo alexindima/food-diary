@@ -17,6 +17,7 @@ public static partial class DependencyInjection {
         services.AddHttpClient<TelegramStarsBillingGateway>(client => client.Timeout = TimeSpan.FromSeconds(8)).RemoveAllLoggers();
         services.AddScoped<IBillingProviderGateway>(sp => sp.GetRequiredService<TelegramStarsBillingGateway>());
         services.AddHttpClient<IBillingTelegramMessageSender, TelegramBillingMessageSender>(client => client.Timeout = TimeSpan.FromSeconds(8))
+            .ConfigurePrimaryHttpMessageHandler(static () => new SocketsHttpHandler { AllowAutoRedirect = false })
             .RemoveAllLoggers();
         services.AddSingleton<IBillingPublicConfigProvider, BillingPublicConfigProvider>();
         services.AddScoped<IStripeClient>(static sp => {

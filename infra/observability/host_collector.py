@@ -78,6 +78,28 @@ WITH pending AS (
 SELECT coalesce(json_object_agg(queue, json_build_array(exhausted, overdue, uncertain)), '{}'::json) FROM counts;
 COMMIT;
 """
+# Match the eligibility conditions in RecipeModerationProcessor. A future
+# backoff or a live lease is not a waiting item. Observe the backlog even
+# when JobManager is down, the store is disabled or processing is paused.
+WORKER_QUEUES = ("food_recognition", "recipe_moderation", "recipe_observation")
+WORKER_SQL = """
+BEGIN READ ONLY;
+SET LOCAL statement_timeout = '3000ms';
+SELECT json_build_object(
+    'food_recognition', (SELECT greatest(0, extract(epoch FROM now() - min("CreatedOnUtc")))::bigint
+        FROM "FoodRecognitionJobs" WHERE "Status" = 'Queued'),
+    'recipe_moderation', (SELECT greatest(0, extract(epoch FROM now() - min("NextAttemptAt")))::bigint
+        FROM "RecipePublicationRevisions" WHERE "IsCurrent" AND "NextAttemptAt" <= now()
+        AND ("LeaseUntil" IS NULL OR "LeaseUntil" <= now())),
+    'recipe_observation', (SELECT greatest(0, extract(epoch FROM now() - min("ShadowNextAttemptAt")))::bigint
+        FROM "RecipePublicationRevisions" WHERE "ShadowNextAttemptAt" <= now()
+        AND ("ShadowLeaseUntil" IS NULL OR "ShadowLeaseUntil" <= now())),
+    'moderation_blocked', (SELECT count(*) FROM "RecipePublicationRevisions"
+        WHERE "IsCurrent" AND "Status" = 'CheckDelayed' AND "NextAttemptAt" IS NULL),
+    'recognition_failed', (SELECT count(*) FROM "FoodRecognitionJobs"
+        WHERE "Status" = 'Failed' AND "UpdatedOnUtc" >= now() - interval '15 minutes'));
+COMMIT;
+"""
 POSTGRES_SQL = """
 BEGIN READ ONLY;
 SET LOCAL statement_timeout = '3000ms';
@@ -334,6 +356,18 @@ def collect_billing_queues(metrics):
             metrics.add("billing_telegram_dispatch_uncertain", counts[2])
 
 
+def collect_worker_queues(metrics):
+    values = query_postgres(DATABASES["main"], WORKER_SQL)
+    keys = {*WORKER_QUEUES, "moderation_blocked", "recognition_failed"}
+    if (not isinstance(values, dict) or set(values) != keys or
+            any(type(value) is not int or value < 0 for value in values.values())):
+        raise ValueError("Invalid worker queue metrics")
+    for worker in WORKER_QUEUES:
+        metrics.add("worker_queue_age_seconds", values[worker], fooddiary_worker_name=worker)
+    metrics.add("recipe_moderation_blocked", values["moderation_blocked"])
+    metrics.add("food_recognition_failed_15m", values["recognition_failed"])
+
+
 def collect_postgres(metrics, alias, container):
     values = query_postgres(container, POSTGRES_SQL)
     for key, value in values.items():
@@ -424,6 +458,7 @@ def collect(root):
     probes += [("postgres_" + a, lambda m, a=a, c=c: collect_postgres(m, a, c)) for a, c in DATABASES.items()]
     if "main" in DATABASES:
         probes.append(("billing_queues", collect_billing_queues))
+        probes.append(("worker_queues", collect_worker_queues))
     probes += [("backup_" + b, lambda m, b=b: collect_backup(m, root, b)) for b in BACKUPS]
     def perform(item):
         component, probe = item

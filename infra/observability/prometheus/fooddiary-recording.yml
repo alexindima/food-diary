@@ -44,7 +44,12 @@ groups:
       or (1 - max by(fooddiary_job_name)(fooddiary_job_configured_interval_seconds{fooddiary_job_name!="billing.renewal"}
       == 0))
   - record: fooddiary:worker_poll_age_seconds
-    expr: time() - (max by(fooddiary_worker_name)(fooddiary_worker_last_poll_timestamp_seconds)
+    expr: (time() - (max by(fooddiary_worker_name)(fooddiary_worker_last_poll_timestamp_seconds)
       or (0 * absent(fooddiary_worker_last_poll_timestamp_seconds{fooddiary_worker_name="food_recognition"}))
       or (0 * absent(fooddiary_worker_last_poll_timestamp_seconds{fooddiary_worker_name="recipe_moderation"}))
-      or (0 * absent(fooddiary_worker_last_poll_timestamp_seconds{fooddiary_worker_name="recipe_observation"})))
+      or (0 * absent(fooddiary_worker_last_poll_timestamp_seconds{fooddiary_worker_name="recipe_observation"}))))
+      unless (max by(fooddiary_worker_name)(fooddiary_worker_processing_state) <=
+      0)
+  - record: fooddiary:worker_paused
+    expr: max by(fooddiary_worker_name)(fooddiary_worker_processing_state) == bool
+      -1

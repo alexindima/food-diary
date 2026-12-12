@@ -44,7 +44,7 @@ public sealed class ProcessQueuedBillingWebhookCommandHandler(
         }
 
         await transactions.ExecuteSerializedAsync(serializationKey, async ct => {
-            inboxEvent = await events.GetByIdAsync(eventId, ct)
+            inboxEvent = await events.GetByIdForUpdateAsync(eventId, ct)
                 ?? throw new InvalidOperationException("The webhook inbox event no longer exists.");
             if (!inboxEvent.CanProcessAt(timeProvider.GetUtcNow().UtcDateTime)) {
                 result = Result.Success();

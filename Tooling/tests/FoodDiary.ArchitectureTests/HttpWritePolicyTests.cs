@@ -138,6 +138,7 @@ public sealed class HttpWritePolicyTests {
         Assert.Contains(Calls(TakePost(reviewed, "LogsController.Create")), call => NameOf(call.Expression) is "ProcessAsync");
 
         Assert.True(RequiresKey(reviewed["HydrationEntriesController.Create"]));
+        Assert.Equal(reviewed.Keys.Order(StringComparer.Ordinal), actions.Where(ReplaysCommitted).Select(ActionName).Order(StringComparer.Ordinal));
         Assert.Empty(reviewed.Values.Select(MissingReplay).OfType<string>().Order(StringComparer.Ordinal));
     }
 
@@ -152,7 +153,26 @@ public sealed class HttpWritePolicyTests {
     private static bool RequiresKey(MethodDeclarationSyntax action) =>
         action.AttributeLists.SelectMany(list => list.Attributes).Any(attribute =>
             NameOf(attribute.Name) is "EnableIdempotency" or "EnableIdempotencyAttribute"
-            && attribute.ArgumentList?.Arguments.Any(arg => arg.Expression.IsKind(SyntaxKind.TrueLiteralExpression)) == true);
+            && attribute.ArgumentList?.Arguments.Any(arg => arg.NameEquals is null
+                && arg.Expression.IsKind(SyntaxKind.TrueLiteralExpression)) == true);
+
+    private static bool ReplaysCommitted(MethodDeclarationSyntax action) =>
+        action.AttributeLists.SelectMany(list => list.Attributes).Any(attribute =>
+            NameOf(attribute.Name) is "EnableIdempotency" or "EnableIdempotencyAttribute"
+            && attribute.ArgumentList?.Arguments.Any(arg => arg.NameEquals?.Name.Identifier.ValueText is "ReplayCommitted"
+                && arg.Expression.IsKind(SyntaxKind.TrueLiteralExpression)) == true);
+
+    [Fact]
+    public void ReplayOptIn_DoesNotMakeOptionalKeysMandatory() {
+        MethodDeclarationSyntax action = Assert.Single(CreatedActions("""
+            class ProbeController {
+                [HttpPost] [EnableIdempotency(ReplayCommitted = true)]
+                public object Create() => HandleCreated(request);
+            }
+            """));
+        Assert.True(ReplaysCommitted(action));
+        Assert.False(RequiresKey(action));
+    }
 
     [Theory]
     [InlineData("", "request.ToCommand(actor) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, actor) }", "ProbeController.Create (no key filter)")]

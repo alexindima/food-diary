@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7379,
+    "productionFiles": 7380,
     "wikiToolFiles": 227,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1093,
@@ -535,6 +535,14 @@
       "structuralRiskScore": 125.68
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.ts",
+      "nonBlankLines": 481,
+      "decisionPoints": 77,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 125.12
+    },
+    {
       "path": ".llm-wiki/tools/Manage-LlmWikiInstructionOutcome.ps1",
       "nonBlankLines": 340,
       "decisionPoints": 77,
@@ -597,14 +605,6 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 120.08
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.ts",
-      "nonBlankLines": 466,
-      "decisionPoints": 73,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 118.82
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-tour/src/lib/fd-tour-host.ts",
@@ -3906,11 +3906,11 @@
     },
     {
       "path": "FoodDiary.JobManager/Services/JobManagerHealth.cs",
-      "nonBlankLines": 67,
-      "decisionPoints": 15,
+      "nonBlankLines": 83,
+      "decisionPoints": 17,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 23.84
+      "structuralRiskScore": 27.16
     },
     {
       "path": "FoodDiary.JobManager/Services/JobManagerServiceCollectionExtensions.cs",
@@ -4010,11 +4010,11 @@
     },
     {
       "path": "FoodDiary.JobManager/Services/RecipeModerationWorker.cs",
-      "nonBlankLines": 30,
-      "decisionPoints": 5,
+      "nonBlankLines": 35,
+      "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.1
+      "structuralRiskScore": 9.7
     },
     {
       "path": "FoodDiary.JobManager/Services/RecurringJobExecutionPolicy.cs",
@@ -4146,11 +4146,11 @@
     },
     {
       "path": "FoodDiary.Presentation.Api/Controllers/BaseApiController.cs",
-      "nonBlankLines": 62,
-      "decisionPoints": 0,
+      "nonBlankLines": 72,
+      "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.24
+      "structuralRiskScore": 7.94
     },
     {
       "path": "FoodDiary.Presentation.Api/Controllers/CurrentRefreshSessionIdModelBinder.cs",
@@ -4266,11 +4266,11 @@
     },
     {
       "path": "FoodDiary.Presentation.Api/Filters/EnableIdempotencyAttribute.cs",
-      "nonBlankLines": 6,
+      "nonBlankLines": 8,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.12
+      "structuralRiskScore": 0.16
     },
     {
       "path": "FoodDiary.Presentation.Api/Filters/IIdempotencyStore.cs",
@@ -4282,11 +4282,11 @@
     },
     {
       "path": "FoodDiary.Presentation.Api/Filters/IdempotencyFilter.cs",
-      "nonBlankLines": 488,
-      "decisionPoints": 56,
+      "nonBlankLines": 497,
+      "decisionPoints": 58,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 93.76
+      "structuralRiskScore": 96.94
     },
     {
       "path": "FoodDiary.Presentation.Api/Filters/IdempotencyFilterOptions.cs",
@@ -4298,11 +4298,11 @@
     },
     {
       "path": "FoodDiary.Presentation.Api/Filters/IdempotencyRequestContext.cs",
-      "nonBlankLines": 24,
+      "nonBlankLines": 27,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.48
+      "structuralRiskScore": 3.54
     },
     {
       "path": "FoodDiary.Presentation.Api/Filters/IdempotencyReservation.cs",
@@ -6186,11 +6186,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-api/replayable-create.ts",
-      "nonBlankLines": 34,
-      "decisionPoints": 7,
+      "nonBlankLines": 43,
+      "decisionPoints": 13,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.18
+      "structuralRiskScore": 20.36
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-tour/src/lib/fd-tour-host.ts",
@@ -12666,11 +12666,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.ts",
-      "nonBlankLines": 466,
-      "decisionPoints": 73,
+      "nonBlankLines": 481,
+      "decisionPoints": 77,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 118.82
+      "structuralRiskScore": 125.12
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/nutrition-details.facade.ts",
@@ -28026,11 +28026,11 @@
     },
     {
       "path": "Modules/Billing/Application.Abstractions/Common/IBillingWebhookEventWriteRepository.cs",
-      "nonBlankLines": 10,
+      "nonBlankLines": 12,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
+      "structuralRiskScore": 0.24
     },
     {
       "path": "Modules/Billing/Application.Abstractions/Common/IPaddleNotificationRecoveryGateway.cs",
@@ -28802,11 +28802,11 @@
     },
     {
       "path": "Modules/Billing/Infrastructure/ModuleRegistration.cs",
-      "nonBlankLines": 46,
+      "nonBlankLines": 48,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.42
+      "structuralRiskScore": 2.46
     },
     {
       "path": "Modules/Billing/Infrastructure/Persistence/BillingCancellationRepository.cs",
@@ -28842,11 +28842,11 @@
     },
     {
       "path": "Modules/Billing/Infrastructure/Persistence/BillingWebhookEventRepository.cs",
-      "nonBlankLines": 55,
-      "decisionPoints": 8,
+      "nonBlankLines": 75,
+      "decisionPoints": 11,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.1
+      "structuralRiskScore": 18
     },
     {
       "path": "Modules/Billing/Infrastructure/Persistence/EfBillingTransactionRunner.cs",
@@ -28946,11 +28946,11 @@
     },
     {
       "path": "Modules/Billing/Infrastructure/Providers/Billing/TelegramBillingMessageSender.cs",
-      "nonBlankLines": 40,
-      "decisionPoints": 16,
+      "nonBlankLines": 41,
+      "decisionPoints": 15,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 24.8
+      "structuralRiskScore": 23.32
     },
     {
       "path": "Modules/Billing/Infrastructure/Providers/Billing/TelegramStarsBillingGateway.cs",
@@ -28986,11 +28986,11 @@
     },
     {
       "path": "Modules/Billing/Infrastructure/Providers/DependencyInjection.Billing.cs",
-      "nonBlankLines": 41,
+      "nonBlankLines": 42,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.82
+      "structuralRiskScore": 0.84
     },
     {
       "path": "Modules/Billing/Infrastructure/Providers/DependencyInjection.Options.cs",
@@ -32530,11 +32530,11 @@
     },
     {
       "path": "Modules/Dietologist/Application.Abstractions/Common/IDietologistInvitationCreationRepository.cs",
-      "nonBlankLines": 7,
+      "nonBlankLines": 14,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.14
+      "structuralRiskScore": 0.28
     },
     {
       "path": "Modules/Dietologist/Application.Abstractions/Common/IDietologistInvitationReadModelRepository.cs",
@@ -32770,11 +32770,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs",
-      "nonBlankLines": 85,
-      "decisionPoints": 9,
+      "nonBlankLines": 88,
+      "decisionPoints": 10,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 17.2
+      "structuralRiskScore": 18.76
     },
     {
       "path": "Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandValidator.cs",
@@ -32795,10 +32795,10 @@
     {
       "path": "Modules/Dietologist/Application/Commands/AcceptInvitationForCurrentUser/AcceptInvitationForCurrentUserCommandHandler.cs",
       "nonBlankLines": 76,
-      "decisionPoints": 9,
+      "decisionPoints": 10,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 17.02
+      "structuralRiskScore": 18.52
     },
     {
       "path": "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs",
@@ -33042,11 +33042,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Commands/InviteDietologist/InviteDietologistCommandHandler.cs",
-      "nonBlankLines": 100,
+      "nonBlankLines": 97,
       "decisionPoints": 6,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13
+      "structuralRiskScore": 12.94
     },
     {
       "path": "Modules/Dietologist/Application/Commands/InviteDietologist/InviteDietologistCommandValidator.cs",
@@ -33858,11 +33858,11 @@
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/DietologistInvitationRepository.cs",
-      "nonBlankLines": 124,
-      "decisionPoints": 12,
+      "nonBlankLines": 146,
+      "decisionPoints": 15,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 20.48
+      "structuralRiskScore": 25.42
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/DietologistUserDataPurgeParticipant.cs",
@@ -33930,11 +33930,11 @@
     },
     {
       "path": "Modules/Dietologist/PersistenceModel/Configurations/DietologistInvitationConfiguration.cs",
-      "nonBlankLines": 35,
+      "nonBlankLines": 38,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.7
+      "structuralRiskScore": 0.76
     },
     {
       "path": "Modules/Dietologist/PersistenceModel/Configurations/RecommendationBulkDispatchConfiguration.cs",
@@ -36226,11 +36226,11 @@
     },
     {
       "path": "Modules/Fasting/PersistenceModel/Configurations/FastingOccurrenceConfiguration.cs",
-      "nonBlankLines": 45,
+      "nonBlankLines": 51,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.9
+      "structuralRiskScore": 1.02
     },
     {
       "path": "Modules/Fasting/PersistenceModel/Configurations/FastingPlanConfiguration.cs",
@@ -50018,11 +50018,11 @@
     },
     {
       "path": "Modules/Recipes/Infrastructure/Moderation/IRecipeModerationProcessor.cs",
-      "nonBlankLines": 4,
+      "nonBlankLines": 5,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.08
+      "structuralRiskScore": 0.1
     },
     {
       "path": "Modules/Recipes/Infrastructure/Moderation/MistralRecipeModerationProvider.cs",
@@ -50065,12 +50065,20 @@
       "structuralRiskScore": 9.66
     },
     {
+      "path": "Modules/Recipes/Infrastructure/Moderation/RecipeModerationProcessingState.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
       "path": "Modules/Recipes/Infrastructure/Moderation/RecipeModerationProcessor.cs",
-      "nonBlankLines": 279,
+      "nonBlankLines": 290,
       "decisionPoints": 48,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 77.58
+      "structuralRiskScore": 77.8
     },
     {
       "path": "Modules/Recipes/Infrastructure/Moderation/RecipeModerationProviderRegistration.cs",
@@ -58458,11 +58466,11 @@
     },
     {
       "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/AtomicOperation.cs",
-      "nonBlankLines": 3,
+      "nonBlankLines": 6,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.06
+      "structuralRiskScore": 0.12
     },
     {
       "path": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IAtomicCommandExecutor.cs",
@@ -59602,11 +59610,11 @@
     },
     {
       "path": "Shared/FoodDiary.Persistence.Runtime/Persistence/Shared/EfAtomicCommandExecutor.cs",
-      "nonBlankLines": 100,
-      "decisionPoints": 15,
+      "nonBlankLines": 112,
+      "decisionPoints": 17,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 24.5
+      "structuralRiskScore": 27.74
     },
     {
       "path": "Shared/FoodDiary.Persistence.Runtime/Persistence/Shared/EfIndependentModuleContextOptionsFactory.cs",
@@ -61655,10 +61663,11 @@
       "role": "CommandHandler",
       "path": "Modules/Billing/Application/Commands/ProcessQueuedBillingWebhook/ProcessQueuedBillingWebhookCommandHandler.cs",
       "line": 12,
-      "testReferenceCount": 4,
+      "testReferenceCount": 5,
       "testReferences": [
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.InboxResilienceTests.cs",
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.WebhookCommandTests.cs",
+        "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.InboxConcurrency.cs",
         "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.Workflows.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/BillingWebhookStateUsageTests.cs"
       ],
@@ -63733,7 +63742,7 @@
       "name": "BaseApiController",
       "role": "Controller",
       "path": "FoodDiary.Presentation.Api/Controllers/BaseApiController.cs",
-      "line": 12,
+      "line": 14,
       "testReferenceCount": 5,
       "testReferences": [
         "Platform/tests/FoodDiary.Presentation.Api.Tests/BaseApiControllerFeaturesRootNamespaceTests.cs",

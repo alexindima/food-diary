@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "freshness": {
-    "sourceFingerprint": "1f3a0b294f3289812ea74840134f8daa63f5cab567f88e1ece03bff7422178bc",
-    "sourceFileCount": 5117
+    "sourceFingerprint": "4a531597be9ef789ac59c884f5c97bfaf846994cd2597c9d3abffe25c8f7d64e",
+    "sourceFileCount": 5118
   },
   "summary": {
     "composeServices": 20,
@@ -10,7 +10,7 @@
     "httpClients": 27,
     "webhooks": 22,
     "recurringJobRegistrations": 21,
-    "networkPolicies": 54
+    "networkPolicies": 55
   },
   "semantics": {
     "declared": "Compose fields describe repository declarations, not effective production exposure or IAM.",
@@ -1495,6 +1495,23 @@
       ],
       "behaviorSignals": [
         "cancellation-propagation-candidate"
+      ],
+      "behaviorSignalScope": "policy-file",
+      "evidenceStatus": "inferred-from-code",
+      "runtimeEvidenceRequired": [
+        "effective DNS result at connection time",
+        "effective proxy and redirect behavior"
+      ]
+    },
+    {
+      "name": "DependencyInjection.Billing",
+      "path": "Modules/Billing/Infrastructure/Providers/DependencyInjection.Billing.cs",
+      "securitySignals": [
+        "redirects-disabled",
+        "timeout-policy"
+      ],
+      "behaviorSignals": [
+        "timeout-or-delay"
       ],
       "behaviorSignalScope": "policy-file",
       "evidenceStatus": "inferred-from-code",

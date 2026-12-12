@@ -11,6 +11,7 @@ sources:
   - Modules/Billing/Application/Commands/ProcessBillingWebhookInbox/ProcessBillingWebhookInboxCommandHandler.cs
   - Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookEventProcessor.cs
   - Modules/Billing/Infrastructure/Persistence/EfBillingTransactionRunner.cs
+  - Modules/Billing/Infrastructure/Persistence/BillingWebhookEventRepository.cs
   - FoodDiary.JobManager/Services/RecurringJobsHostedService.cs
   - Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/PersistenceRepositoryCoverageIntegrationTests.cs
 ---
@@ -32,7 +33,12 @@ infrastructure remain authoritative.
 
 ## Billing webhook replay path
 
-After a serialization wait, processing reads the persisted event again.
+A provider event can acquire a payment association while the inbox is being
+processed. Its application lock key may change from the event to the user.
+Every transition first takes that key and then uses
+`BillingWebhookEventRepository.GetByIdForUpdateAsync` to lock and reread the
+same database row. Check eligibility only after both locks, including when
+recording a failure or reconciling an existing payment.
 A failed event at ten attempts has no next attempt. Check the
 [reconciliation procedure](../../docs/architecture/ai-development-reliability.md#background-delivery-and-recovery)
 and [queue monitoring](../../infra/observability/README.md) before retrying.

@@ -26,7 +26,7 @@ public sealed class DietologistClientTasksController(ISender mediator) : Authori
         HandleOk(clientUserId.ToClientTasksQuery(userId, query?.Page ?? 1, query?.Limit ?? 50), static value => value.Select(task => task.ToHttpResponse()).ToList());
 
     [HttpPost("{clientUserId:guid}/tasks")]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     [ProducesResponseType<ClientTaskHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]

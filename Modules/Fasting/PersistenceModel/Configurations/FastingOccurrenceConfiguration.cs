@@ -31,6 +31,14 @@ internal sealed class FastingOccurrenceConfiguration : IEntityTypeConfiguration<
         builder.Property(occurrence => occurrence.NotificationsProcessedThroughUtc)
             .IsConcurrencyToken();
 
+        // A user can change the due notifications without ending the session.
+        // Reject a stale scheduler batch together with its push outbox entries.
+        builder.Property(occurrence => occurrence.AddedTargetHours)
+            .IsConcurrencyToken();
+
+        builder.Property(occurrence => occurrence.CheckInAtUtc)
+            .IsConcurrencyToken();
+
         builder.Property(occurrence => occurrence.Notes)
             .HasMaxLength(500);
 

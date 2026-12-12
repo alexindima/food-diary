@@ -8,6 +8,7 @@ internal sealed class JobHealthReadings {
     public int Ready { get; private set; }
     public Dictionary<string, int> Intervals { get; } = [with(StringComparer.Ordinal)];
     public Dictionary<string, long> Polls { get; } = [with(StringComparer.Ordinal)];
+    public Dictionary<string, int> ProcessingStates { get; } = [with(StringComparer.Ordinal)];
 
     public JobHealthReadings(JobManagerHealth health) {
         using var listener = new MeterListener();
@@ -21,6 +22,8 @@ internal sealed class JobHealthReadings {
                 Ready = value;
             } else if (instrument.Name is "fooddiary.job.configured_interval") {
                 Intervals.Add((string)tags[0].Value!, value);
+            } else if (instrument.Name is "fooddiary.worker.processing_state") {
+                ProcessingStates.Add((string)tags[0].Value!, value);
             }
         });
         listener.SetMeasurementEventCallback<long>((instrument, value, tags, _) => {

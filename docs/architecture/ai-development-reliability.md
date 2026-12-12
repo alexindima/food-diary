@@ -56,7 +56,7 @@ correctly on every control-flow path.
 
 Atomicity concerns one execution. A second HTTP request may arrive after the
 first has committed. A client reuses the same key only for the same user action.
-For a new HTTP creation, enable the POST filter and pass
+For a new receipt-backed HTTP creation, set `ReplayCommitted = true` on the POST filter and pass
 `IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId)` from the
 authenticated actor on the dispatched `IIdempotentAtomicCommand`. With a key,
 the executor saves the result in the business transaction. During retention a
@@ -71,11 +71,27 @@ behavior in both cases. A nested call cannot claim a new receipt. Keep
 external transports out of replayable handlers. A direct dependency on a
 transaction-only port always requires an unconditional transaction.
 
-The SPA and admin share `replayableCreate` for receipt-backed operations. Build
+When a busy cache lease outlives a successful commit, only authenticated
+actions with this opt-in can enter receipt-only mode. The controller requires
+an `IReplayableCommand` carrying that mode and the request's user. The executor
+reads the committed receipt without invoking the handler or claiming another
+lease. A mismatched actor, request digest or result type conflicts. Missing
+or expired evidence returns `Idempotency.InProgress`. Neither path may change
+the original reservation. Do not perform business side effects in controller
+mapping or validation. A replay returns the original response snapshot, so
+consider retention and changes to access when choosing the response.
+
+The SPA and admin share `replayableCreate` for receipt-backed operations. An
+omitted or blank key is replaced with one UUID before creating the request. Build
 one payload per action, including timestamps. The helper makes at most one
 automatic retry for a lost lease or an uncertain network or gateway response.
 Reusing the returned observable keeps the original key. A new invocation normally
-creates a new action. Keep the original key and payload for any explicit retry.
+creates a new action. After an uncertain hydration response, the dashboard
+refreshes the total and retains the original request for the same day and
+amount until success or a definite rejection. A snapshot cannot identify
+which request contributed to a total. This retry state belongs to the open
+page and is discarded on navigation. Keep the original key and payload for
+any explicit retry.
 A business conflict is terminal. Natural-key actions in `HttpWritePolicyTests`
 have separate unique indexes or domain receipts. They can return a conflict
 on a repeated POST. The tests compare the reviewed key columns and filters
@@ -90,13 +106,26 @@ An evidence link identifies a test and does not assert that it passed.
 
 ## Background delivery and recovery
 
-- Invitation creation locks the client in the same database transaction as the
-  pending check, invitation, email and notification. Different keys or devices
-  still compete for a single pending invitation.
+- Creation and both acceptance paths acquire the same transaction-scoped
+  client lock before checking mutable state. Creation reads accepted and
+  pending statuses in one statement. Acceptance rereads the invitation and
+  rejects an existing active relationship before granting roles or notifying.
+  A partial unique index also enforces a single accepted relationship. The
+  [migration](../../FoodDiary.Infrastructure/Migrations/20261212105622_EnforceSingleActiveDietologist.cs)
+  locks out concurrent writes and revokes every accepted relationship for
+  clients with multiple accepted invitations before creating the index in
+  the same transaction. It preserves invitation history, pending invitations
+  and single accepted relationships. Rolling back removes the index without
+  restoring access. Affected clients must authorize a relationship again.
 - Fasting stores a processing watermark on the occurrence. Cleanup of the
   notification feed cannot reset progress. The migration initializes active
   sessions at migration time to avoid replaying historical reminders.
-- Billing inbox processing rechecks persisted state after serialization.
+  Concurrent changes to the target duration or check-in invalidate the same
+  save as the feed and push outbox. The next run reads the new schedule.
+- Billing inbox transitions acquire the application serialization key and then
+  lock the inbox row by immutable ID before rechecking eligibility. Always use
+  this order for processing, duplicate-payment reconciliation and failure.
+  A provider event can gain a user association between attempts.
   The tenth failure leaves the event failed with no scheduled attempt.
   Redelivery of the same provider event cannot reactivate it.
 - Cancellation email and Telegram each have a separate ten-attempt budget.
@@ -124,6 +153,11 @@ original event ID. For a cancellation reset only the selected channel's count
 and next attempt. Clear a Telegram dispatch marker for retry only with evidence
 that delivery did not occur. Verify exactly one affected row before commit.
 Resume the consumer and verify the outcome, error counters and queue age.
+
+Moderation workers distinguish a paused processor from an empty queue.
+Inspect the oldest eligible revision and delayed checks together with the
+last completed poll. The cancellation Telegram client does not follow redirects.
+Only explicit rejection allows automatic redelivery after dispatch.
 
 ## Executable evidence
 

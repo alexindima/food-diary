@@ -159,3 +159,38 @@ tests:
             value: 540
           - labels: 'fooddiary:worker_poll_age_seconds{fooddiary_worker_name="recipe_observation"}'
             value: 600
+  - name: explicit processing pause, disabled store and resumed polling are distinct
+    interval: 1m
+    input_series:
+      - series: 'fooddiary_worker_last_poll_timestamp_seconds{fooddiary_worker_name="food_recognition"}'
+        values: '0+60x15'
+      - series: 'fooddiary_worker_last_poll_timestamp_seconds{fooddiary_worker_name="recipe_moderation"}'
+        values: '60+0x10 660 720 780'
+      - series: 'fooddiary_worker_processing_state{fooddiary_worker_name="recipe_moderation"}'
+        values: '-1+0x10 1 1 1'
+      - series: 'fooddiary_worker_processing_state{fooddiary_worker_name="recipe_observation"}'
+        values: '0+0x15'
+      - series: 'fooddiary_worker_queue_age_seconds{fooddiary_worker_name="recipe_moderation"}'
+        values: '420+60x10 0 0 0'
+    promql_expr_test:
+      - expr: fooddiary:worker_poll_age_seconds > 300
+        eval_time: 10m
+        exp_samples: []
+      - expr: fooddiary:worker_paused > 0
+        eval_time: 10m
+        exp_samples:
+          - labels: 'fooddiary:worker_paused{fooddiary_worker_name="recipe_moderation"}'
+            value: 1
+      - expr: fooddiary_worker_queue_age_seconds > 900
+        eval_time: 10m
+        exp_samples:
+          - labels: 'fooddiary_worker_queue_age_seconds{fooddiary_worker_name="recipe_moderation"}'
+            value: 1020
+      - expr: fooddiary:worker_paused > 0
+        eval_time: 12m
+        exp_samples: []
+      - expr: fooddiary:worker_poll_age_seconds{fooddiary_worker_name="recipe_moderation"}
+        eval_time: 12m
+        exp_samples:
+          - labels: 'fooddiary:worker_poll_age_seconds{fooddiary_worker_name="recipe_moderation"}'
+            value: 0

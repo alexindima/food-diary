@@ -39,7 +39,7 @@ public sealed class ProductsController(ISender mediator) : AuthorizedController(
         HandleOk(id.ToQuery(userId), static value => value.ToHttpResponse());
 
     [HttpPost]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     [ProducesResponseType<ProductHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
@@ -65,7 +65,7 @@ public sealed class ProductsController(ISender mediator) : AuthorizedController(
         HandleNoContent(id.ToDeleteCommand(userId));
 
     [HttpPost("{id:guid}/duplicate")]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     [ProducesResponseType<ProductHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     public Task<IActionResult> Duplicate(Guid id, [FromCurrentUser] Guid userId) =>

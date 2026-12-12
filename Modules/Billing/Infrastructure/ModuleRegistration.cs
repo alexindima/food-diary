@@ -23,10 +23,12 @@ public static class ModuleRegistration {
                 CreateTransactionSynchronizer(provider)));
         services.AddScoped<IBillingPaymentReadRepository>(static provider => provider.GetRequiredService<BillingPaymentRepository>());
         services.AddScoped<IBillingPaymentWriteRepository>(static provider => provider.GetRequiredService<BillingPaymentRepository>());
-        services.AddScoped<BillingWebhookEventRepository>(static provider =>
-            new BillingWebhookEventRepository(
-                provider.GetRequiredService<BillingDbContext>().BillingWebhookEvents,
-                provider.GetService<TimeProvider>(), CreateTransactionSynchronizer(provider)));
+        services.AddScoped<BillingWebhookEventRepository>(static provider => {
+            BillingDbContext owned = provider.GetRequiredService<BillingDbContext>();
+            return new BillingWebhookEventRepository(owned.BillingWebhookEvents,
+                provider.GetService<TimeProvider>(), CreateTransactionSynchronizer(provider),
+                () => owned.Database.CurrentTransaction is not null);
+        });
         services.AddScoped<IBillingWebhookEventReadRepository>(static provider => provider.GetRequiredService<BillingWebhookEventRepository>());
         services.AddScoped<IBillingWebhookEventWriteRepository>(static provider => provider.GetRequiredService<BillingWebhookEventRepository>());
         services.AddScoped<IBillingCancellationRepository>(static provider =>

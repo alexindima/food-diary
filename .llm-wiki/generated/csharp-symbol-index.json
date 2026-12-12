@@ -8,13 +8,13 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5116,
-    "symbols": 5097,
+    "sourceFiles": 5117,
+    "symbols": 5098,
     "interfaceImplementationLinks": 232,
     "dependencyInjectionRegistrations": 83,
     "kinds": {
       "class": 2616,
-      "enum": 84,
+      "enum": 85,
       "interface": 460,
       "record": 1778,
       "record class": 5,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2181,
+      "Other": 2182,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
@@ -1147,7 +1147,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.JobManager/Services/JobManagerHealth.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "JobManagerServiceCollectionExtensions",
@@ -1350,7 +1350,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "FoodDiary.Presentation.Api/Controllers/BaseApiController.cs",
-      "line": 12
+      "line": 14
     },
     {
       "name": "CurrentRefreshSessionIdModelBinder",
@@ -11997,7 +11997,7 @@
       "kind": "interface",
       "role": "Repository",
       "path": "Modules/Dietologist/Application.Abstractions/Common/IDietologistInvitationCreationRepository.cs",
-      "line": 6
+      "line": 9
     },
     {
       "name": "IDietologistInvitationReadModelRepository",
@@ -27232,6 +27232,13 @@
       "line": 6
     },
     {
+      "name": "RecipeModerationProcessingState",
+      "kind": "enum",
+      "role": "Other",
+      "path": "Modules/Recipes/Infrastructure/Moderation/RecipeModerationProcessingState.cs",
+      "line": 3
+    },
+    {
       "name": "RecipeModerationProcessor",
       "kind": "class",
       "role": "Other",
@@ -37502,21 +37509,21 @@
       "implementation": "BillingPublicConfigProvider",
       "lifetime": "Singleton",
       "path": "Modules/Billing/Infrastructure/Providers/DependencyInjection.Billing.cs",
-      "line": 21
+      "line": 22
     },
     {
       "service": "IBillingProviderGateway",
       "implementation": "StripeBillingGateway",
       "lifetime": "Scoped",
       "path": "Modules/Billing/Infrastructure/Providers/DependencyInjection.Billing.cs",
-      "line": 29
+      "line": 30
     },
     {
       "service": "IBillingProviderGatewayAccessor",
       "implementation": "ConfigurableBillingProviderGatewayAccessor",
       "lifetime": "Scoped",
       "path": "Modules/Billing/Infrastructure/Providers/DependencyInjection.Billing.cs",
-      "line": 40
+      "line": 41
     },
     {
       "service": "IDashboardBodyReadService",

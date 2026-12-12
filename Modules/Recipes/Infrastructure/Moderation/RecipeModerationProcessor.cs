@@ -24,8 +24,21 @@ internal sealed class RecipeModerationProcessor(
     private const int MaximumAttempts = 6;
     private static readonly TimeSpan LeaseDuration = TimeSpan.FromMinutes(5);
 
+    // A worker scope lasts one iteration. Read the switches once so telemetry
+    // and the claim decision always describe the same iteration.
+    public RecipeModerationProcessingState ProcessingState { get; } = ResolveState(store, configuration);
+
+    private static RecipeModerationProcessingState ResolveState(RecipePublicationStore store, IConfiguration configuration) {
+        if (!store.Enabled) {
+            return RecipeModerationProcessingState.Disabled;
+        }
+        return configuration["RecipeModeration:ProcessingEnabled"] is "false" or "False" or "0"
+            ? RecipeModerationProcessingState.Paused
+            : RecipeModerationProcessingState.Active;
+    }
+
     public async Task<bool> ProcessNextAsync(bool observation, CancellationToken cancellationToken) {
-        if (!store.Enabled || configuration["RecipeModeration:ProcessingEnabled"] is "false" or "False" or "0") {
+        if (ProcessingState != RecipeModerationProcessingState.Active) {
             return false;
         }
 

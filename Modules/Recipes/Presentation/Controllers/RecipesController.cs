@@ -40,7 +40,7 @@ public sealed class RecipesController(ISender mediator) : AuthorizedController(m
         HandleOk(id.ToQuery(userId, includePublic), static value => value.ToHttpResponse());
 
     [HttpPost]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     [RequestSizeLimit(PresentationRequestLimits.RichWritePayloadBytes)]
     [RejectOversizedRequest(PresentationRequestLimits.RichWritePayloadBytes)]
     [ProducesResponseType<RecipeHttpResponse>(StatusCodes.Status201Created)]
@@ -72,7 +72,7 @@ public sealed class RecipesController(ISender mediator) : AuthorizedController(m
         HandleNoContent(id.ToDeleteCommand(userId));
 
     [HttpPost("{id:guid}/duplicate")]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     [ProducesResponseType<RecipeHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     public Task<IActionResult> Duplicate(Guid id, [FromCurrentUser] Guid userId) =>

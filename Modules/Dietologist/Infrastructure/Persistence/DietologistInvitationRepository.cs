@@ -10,9 +10,33 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 namespace FoodDiary.Modules.Dietologist.Infrastructure.Persistence;
 
 public sealed class DietologistInvitationRepository(DietologistDbContext context, IDietologistInvitationReadModelRepository readModels) : IDietologistInvitationRepository {
+    public async Task<DietologistInvitation?> GetForAcceptanceAsync(DietologistInvitationId id, CancellationToken cancellationToken) {
+        // The client is immutable. Do not track the invitation until after any concurrent transition has committed.
+        UserId? client = await context.DietologistInvitations.AsNoTracking()
+            .Where(i => i.Id == id)
+            .Select(i => (UserId?)i.ClientUserId)
+            .SingleOrDefaultAsync(cancellationToken);
+        if (client is null) {
+            return null;
+        }
+        await LockClientAsync(client.Value, cancellationToken);
+        return await GetByIdAsync(id, asTracking: true, cancellationToken);
+    }
+
+    public async Task<DietologistInvitationStatus?> GetOpenStatusAsync(UserId clientUserId, CancellationToken cancellationToken) {
+        await LockClientAsync(clientUserId, cancellationToken);
+        // Read both statuses in one snapshot, giving existing relationships priority over legacy pending rows.
+        return await context.DietologistInvitations.AsNoTracking()
+            .Where(i => i.ClientUserId == clientUserId &&
+                (i.Status == DietologistInvitationStatus.Pending || i.Status == DietologistInvitationStatus.Accepted))
+            .OrderByDescending(i => i.Status == DietologistInvitationStatus.Accepted)
+            .Select(i => (DietologistInvitationStatus?)i.Status)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task LockClientAsync(UserId clientUserId, CancellationToken cancellationToken) {
         if (context.Database.CurrentTransaction is null) {
-            throw new InvalidOperationException("Invitation creation requires an active transaction.");
+            throw new InvalidOperationException("Invitation changes require an active transaction.");
         }
         // Serialize even when there is no existing row to lock. Read state only after acquiring the lock.
         string key = $"dietologist:invitation:{clientUserId.Value:N}";

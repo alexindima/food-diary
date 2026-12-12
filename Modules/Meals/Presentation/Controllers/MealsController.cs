@@ -36,7 +36,7 @@ public sealed class MealsController(ISender mediator) : AuthorizedController(med
         HandleOk(id.ToQuery(userId), static value => value.ToHttpResponse());
 
     [HttpPost]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     [RequestSizeLimit(PresentationRequestLimits.RichWritePayloadBytes)]
     [RejectOversizedRequest(PresentationRequestLimits.RichWritePayloadBytes)]
     [ProducesResponseType<MealHttpResponse>(StatusCodes.Status201Created)]
@@ -60,7 +60,7 @@ public sealed class MealsController(ISender mediator) : AuthorizedController(med
         HandleOk(request.ToCommand(userId, id), static value => value.ToHttpResponse());
 
     [HttpPost("{id:guid}/repeat")]
-    [EnableIdempotency]
+    [EnableIdempotency(ReplayCommitted = true)]
     [ProducesResponseType<MealHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     public Task<IActionResult> Repeat(Guid id, [FromCurrentUser] Guid userId, [FromBody] RepeatMealHttpRequest request) =>

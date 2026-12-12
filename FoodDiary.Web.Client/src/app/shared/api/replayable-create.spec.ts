@@ -8,6 +8,27 @@ describe('replayableCreate', () => {
         vi.useRealTimers();
     });
 
+    it.each(['', '   '])('never repeats an unkeyed POST for a blank key %j', async key => {
+        vi.useFakeTimers();
+        const keys: string[] = [];
+        const result = firstValueFrom(
+            replayableCreate(
+                actualKey =>
+                    defer(() => {
+                        keys.push(actualKey);
+                        return keys.length === 1
+                            ? throwError(() => new HttpErrorResponse({ status: HttpStatusCode.BadGateway }))
+                            : of(actualKey);
+                    }),
+                key,
+            ),
+        );
+        await vi.runAllTimersAsync();
+        const finalKey = await result;
+        expect(finalKey.trim().length).toBeGreaterThan(0);
+        expect(keys).toEqual([finalKey, finalKey]);
+    });
+
     it('allocates a key per action and reuses it for all subscriptions', async () => {
         const action = replayableCreate(key => of(key));
         const key = await firstValueFrom(action);

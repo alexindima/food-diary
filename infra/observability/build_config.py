@@ -23,6 +23,7 @@ JOB_CONFIGURATION_ISSUE = (f'({JOB_BASELINE} unless {JOB_CONFIG}) or (1 - ({JOB_
                            '(1 - max by(fooddiary_job_name)(fooddiary_job_configured_interval_seconds'
                            '{fooddiary_job_name!="billing.renewal"} == 0))')
 WORKERS = ("food_recognition", "recipe_moderation", "recipe_observation")
+WORKER_STATE = "max by(fooddiary_worker_name)(fooddiary_worker_processing_state)"
 WORKER_POLL = ('max by(fooddiary_worker_name)(fooddiary_worker_last_poll_timestamp_seconds)' +
                ''.join(f' or (0 * absent(fooddiary_worker_last_poll_timestamp_seconds{{fooddiary_worker_name="{name}"}}))'
                        for name in WORKERS))
@@ -43,6 +44,10 @@ NOTIFICATION_TITLES = {
     "fd-job-registration": "JobManager не подтвердил регистрацию всех заданий",
     "fd-job-failed": "Фоновое задание завершилось с ошибками",
     "fd-worker-stalled": "Фоновый обработчик перестал завершать опрос очереди",
+    "fd-worker-paused": "Обработка очереди приостановлена в настройках",
+    "fd-worker-backlog": "Запись ожидает обработки более 15 минут",
+    "fd-moderation-blocked": "Проверка рецепта остановилась без следующей попытки",
+    "fd-recognition-failed": "Несколько задач распознавания завершились ошибкой за 15 минут",
     "fd-billing-exhausted": "В очереди платежей исчерпаны попытки обработки",
     "fd-billing-overdue": "Просрочена обработка очереди платежей",
     "fd-billing-uncertain": "Требуется ручная проверка отправки подтверждения отмены через Telegram",
@@ -110,7 +115,7 @@ def alert(uid, title, expr, threshold=0, pending="5m", severity="warning", servi
                  "target" if service in {"tls", "availability"} else
                  "component" if uid == "fd-host-probe-failed" else
                  "fooddiary_job_name" if uid in {"fd-job-schedule-missed", "fd-job-configuration", "fd-job-failed"} else
-                 "fooddiary_worker_name" if uid == "fd-worker-stalled" else
+                 "fooddiary_worker_name" if uid in {"fd-worker-stalled", "fd-worker-paused", "fd-worker-backlog"} else
                  "queue" if uid in {"fd-billing-exhausted", "fd-billing-overdue"} else None)
     notification_title = NOTIFICATION_TITLES[uid]
     summary = notification_title + (": {{ $labels." + dimension + " }}" if dimension else "")
@@ -160,7 +165,8 @@ def generate():
         {"record": "fooddiary:job_interval_seconds", "expr": JOB_INTERVAL},
         {"record": "fooddiary:job_success_deadline_exceeded", "expr": JOB_DEADLINE},
         {"record": "fooddiary:job_configuration_issue", "expr": JOB_CONFIGURATION_ISSUE},
-        {"record": "fooddiary:worker_poll_age_seconds", "expr": f"time() - ({WORKER_POLL})"},
+        {"record": "fooddiary:worker_poll_age_seconds", "expr": f"(time() - ({WORKER_POLL})) unless ({WORKER_STATE} <= 0)"},
+        {"record": "fooddiary:worker_paused", "expr": f"{WORKER_STATE} == bool -1"},
     ])
     (ROOT / "prometheus/fooddiary-recording.yml").write_text(yaml.safe_dump({"groups": [{"name": "fooddiary-user-api", "interval": "30s", "rules": records}]}, sort_keys=False), encoding="utf-8", newline="\n")
     # The optional Prometheus paging rules share the same recording definitions
@@ -206,6 +212,10 @@ def generate():
         alert("fd-job-registration", "Recurring job registration not ready", "1 - (max(fooddiary_job_registration_ready) or vector(0))", pending="3m", severity="critical", service="job-manager"),
         alert("fd-job-failed", "Job or batch item failed", "max by(fooddiary_job_name)(max_over_time(fooddiary_job_last_failure_timestamp_seconds[10m])) > bool (time()-600)", pending="0m", service="job-manager"),
         alert("fd-worker-stalled", "Worker polling stopped", "fooddiary:worker_poll_age_seconds", 300, "3m", "critical", "job-manager", "Alerting"),
+        alert("fd-worker-paused", "Worker processing paused", "fooddiary:worker_paused", pending="5m", service="job-manager"),
+        alert("fd-worker-backlog", "Worker queue overdue", "fooddiary_worker_queue_age_seconds", 900, "2m", "warning", "job-manager", "Alerting"),
+        alert("fd-moderation-blocked", "Recipe moderation requires review", "fooddiary_recipe_moderation_blocked", pending="5m", service="job-manager"),
+        alert("fd-recognition-failed", "Food recognition failures", "fooddiary_food_recognition_failed_15m", 2, "2m", "warning", "job-manager"),
         alert("fd-billing-exhausted", "Billing queue retry limit reached", "fooddiary_billing_queue_exhausted", pending="1m", severity="critical", service="billing", no_data="Alerting"),
         alert("fd-billing-overdue", "Billing queue overdue", "fooddiary_billing_queue_overdue", pending="2m", severity="critical", service="billing", no_data="Alerting"),
         alert("fd-billing-uncertain", "Telegram cancellation dispatch requires reconciliation", "fooddiary_billing_telegram_dispatch_uncertain", pending="1m", severity="critical", service="billing", no_data="Alerting"),
@@ -289,6 +299,9 @@ def generate():
         panel("Job registration ready", "fooddiary_job_registration_ready"),
         panel("Job items failed in 15 minutes", "increase(fooddiary_job_failed_items_total[15m])"),
         panel("Worker time since completed poll", "fooddiary:worker_poll_age_seconds", "s"),
+        panel("Worker processing state (1 active, 0 disabled, -1 paused)", "fooddiary_worker_processing_state"),
+        panel("Oldest eligible worker queue item", "fooddiary_worker_queue_age_seconds", "s"),
+        panel("Blocked moderation and failed recognition (15m)", ["fooddiary_recipe_moderation_blocked", "fooddiary_food_recognition_failed_15m"]),
         panel("Billing queue exceptions", ["fooddiary_billing_queue_exhausted", "fooddiary_billing_queue_overdue", "fooddiary_billing_telegram_dispatch_uncertain"]),
     ]
     fd_counts = panel(

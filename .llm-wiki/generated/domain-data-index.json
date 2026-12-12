@@ -6,7 +6,7 @@
     "valueObjects": 143,
     "invariants": 836,
     "persistenceMappings": 108,
-    "indexes": 198,
+    "indexes": 199,
     "relationships": 44
   },
   "domainTypes": [
@@ -8418,6 +8418,7 @@
       "entity": "DietologistInvitation",
       "table": null,
       "indexes": [
+        "e => e.ClientUserId, \"IX_DietologistInvitations_OneAcceptedPerClient\")",
         "e => e.ClientUserId)",
         "e => e.DietologistUserId)",
         "e => new { e.ClientUserId, e.Status })",

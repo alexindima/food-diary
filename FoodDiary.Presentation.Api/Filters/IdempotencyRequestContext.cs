@@ -7,11 +7,16 @@ public static class IdempotencyRequestContext {
     private static readonly object RequestIdKey = new();
     private static readonly object RequestHashKey = new();
     private static readonly object RetentionKey = new();
+    private static readonly object ReplayOnlyKey = new();
+
+    internal static void RequireCommittedReplay(HttpContext context) => context.Items[ReplayOnlyKey] = true;
+
+    internal static bool IsReplayOnly(HttpContext context) => context.Items.ContainsKey(ReplayOnlyKey);
 
     public static AtomicOperation? GetAtomicOperation(HttpContext context, Guid userId) =>
         GetRequestId(context) is { } key && GetRequestHash(context) is { } hash
             ? new(userId, key, hash, context.Items.TryGetValue(RetentionKey, out object? value) && value is TimeSpan retention
-                ? retention : TimeSpan.FromDays(1))
+                ? retention : TimeSpan.FromDays(1)) { ReplayOnly = IsReplayOnly(context) }
             : null;
 
     internal static void SetRetention(HttpContext context, TimeSpan retention) => context.Items[RetentionKey] = retention;

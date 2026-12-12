@@ -34,6 +34,14 @@ internal sealed class EfAtomicCommandExecutor(IModuleTransactionCoordinator coor
             || identity.Retention > TimeSpan.FromDays(7)) {
             throw new ArgumentException("An atomic operation requires key/request digests and bounded retention.", nameof(identity));
         }
+        if (identity.ReplayOnly) {
+            // A plain SELECT cannot see a concurrent uncommitted insert. Never wait for the key or run the handler.
+            SharedTransactionBoundary.EnsureCleanEntry(context);
+            AtomicCommandReceipt? committed = await ReadReceiptAsync(cancellationToken);
+            return committed is not null && committed.ExpiresOnUtc > timeProvider.GetUtcNow().UtcDateTime
+                ? Replay(committed)
+                : Conflict("Idempotency.InProgress", "The idempotency key is already being processed.");
+        }
         long lockKey = BinaryPrimitives.ReadInt64BigEndian(SHA256.HashData(Encoding.UTF8.GetBytes(identity.Key)));
         if (serializable) {
             return await ExecuteSerializedReceiptAsync(lockKey, ExecuteLockedAsync, cancellationToken);
@@ -43,18 +51,25 @@ internal sealed class EfAtomicCommandExecutor(IModuleTransactionCoordinator coor
             return await ExecuteLockedAsync(token);
         }, cancellationToken);
 
+        Task<AtomicCommandReceipt?> ReadReceiptAsync(CancellationToken token) =>
+            context.Set<AtomicCommandReceipt>().AsNoTracking().SingleOrDefaultAsync(receipt => receipt.Key == identity.Key, token);
+
+        static T Conflict(string code, string message) {
+            string failure = JsonSerializer.Serialize(Result.Failure(new Error(code, message, ErrorKind.Conflict)), ReceiptJsonOptions);
+            return JsonSerializer.Deserialize<T>(failure, ReceiptJsonOptions)!;
+        }
+
+        T Replay(AtomicCommandReceipt receipt) =>
+            receipt.UserId == identity.UserId && string.Equals(receipt.RequestHash, identity.RequestHash, StringComparison.Ordinal)
+                && string.Equals(receipt.ResponseType, typeof(T).FullName, StringComparison.Ordinal)
+                ? JsonSerializer.Deserialize<T>(receipt.ResponseJson, ReceiptJsonOptions)!
+                : Conflict("Idempotency.Conflict", "The idempotency key was already used with a different request.");
+
         async Task<T> ExecuteLockedAsync(CancellationToken token) {
             DateTime now = timeProvider.GetUtcNow().UtcDateTime;
-            AtomicCommandReceipt? receipt = await context.Set<AtomicCommandReceipt>().AsNoTracking()
-                .SingleOrDefaultAsync(receipt => receipt.Key == identity.Key, token);
+            AtomicCommandReceipt? receipt = await ReadReceiptAsync(token);
             if (receipt is not null && receipt.ExpiresOnUtc > now) {
-                if (receipt.UserId != identity.UserId || !string.Equals(receipt.RequestHash, identity.RequestHash, StringComparison.Ordinal)
-                    || !string.Equals(receipt.ResponseType, typeof(T).FullName, StringComparison.Ordinal)) {
-                    string failure = JsonSerializer.Serialize(Result.Failure(new Error("Idempotency.Conflict",
-                        "The idempotency key was already used with a different request.", ErrorKind.Conflict)), ReceiptJsonOptions);
-                    return JsonSerializer.Deserialize<T>(failure, ReceiptJsonOptions)!;
-                }
-                return JsonSerializer.Deserialize<T>(receipt.ResponseJson, ReceiptJsonOptions)!;
+                return Replay(receipt);
             }
             if (receipt is not null) {
                 await context.Set<AtomicCommandReceipt>().Where(receipt => receipt.Key == identity.Key)

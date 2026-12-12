@@ -1002,6 +1002,112 @@
       }
     },
     {
+      "title": "Worker processing state (1 active, 0 disabled, -1 paused)",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "fooddiary_worker_processing_state",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 29,
+      "gridPos": {
+        "x": 0,
+        "y": 112,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Oldest eligible worker queue item",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "fooddiary_worker_queue_age_seconds",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 30,
+      "gridPos": {
+        "x": 12,
+        "y": 112,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Blocked moderation and failed recognition (15m)",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "fooddiary_recipe_moderation_blocked",
+          "refId": "A"
+        },
+        {
+          "expr": "fooddiary_food_recognition_failed_15m",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 31,
+      "gridPos": {
+        "x": 0,
+        "y": 120,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
       "title": "Billing queue exceptions",
       "type": "timeseries",
       "description": "",
@@ -1035,10 +1141,10 @@
           "placement": "bottom"
         }
       },
-      "id": 29,
+      "id": 32,
       "gridPos": {
-        "x": 0,
-        "y": 112,
+        "x": 12,
+        "y": 120,
         "w": 12,
         "h": 8
       }
@@ -1075,10 +1181,10 @@
           "placement": "bottom"
         }
       },
-      "id": 30,
+      "id": 33,
       "gridPos": {
-        "x": 12,
-        "y": 112,
+        "x": 0,
+        "y": 128,
         "w": 12,
         "h": 8
       }
@@ -1127,10 +1233,10 @@
           "placement": "bottom"
         }
       },
-      "id": 31,
+      "id": 34,
       "gridPos": {
-        "x": 0,
-        "y": 120,
+        "x": 12,
+        "y": 128,
         "w": 12,
         "h": 8
       }

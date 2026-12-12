@@ -835,6 +835,261 @@ groups:
       summary: 'Фоновый обработчик перестал завершать опрос очереди: {{ $labels.fooddiary_worker_name
         }}'
       runbook: infra/observability/README.md
+  - uid: fd-worker-paused
+    title: Worker processing paused
+    condition: C
+    data:
+    - refId: A
+      datasourceUid: cfhlwwx2t4w00a
+      relativeTimeRange:
+        from: 900
+        to: 0
+      model:
+        datasource:
+          type: prometheus
+          uid: cfhlwwx2t4w00a
+        expr: fooddiary:worker_paused
+        instant: true
+        range: false
+        refId: A
+        editorMode: code
+        queryType: instant
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        type: reduce
+        expression: A
+        reducer: last
+        refId: B
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        type: threshold
+        expression: B
+        refId: C
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            type: last
+            params: []
+          type: query
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    isPaused: false
+    labels:
+      severity: warning
+      service: job-manager
+    annotations:
+      notification_title: Обработка очереди приостановлена в настройках
+      summary: 'Обработка очереди приостановлена в настройках: {{ $labels.fooddiary_worker_name
+        }}'
+      runbook: infra/observability/README.md
+  - uid: fd-worker-backlog
+    title: Worker queue overdue
+    condition: C
+    data:
+    - refId: A
+      datasourceUid: cfhlwwx2t4w00a
+      relativeTimeRange:
+        from: 900
+        to: 0
+      model:
+        datasource:
+          type: prometheus
+          uid: cfhlwwx2t4w00a
+        expr: fooddiary_worker_queue_age_seconds
+        instant: true
+        range: false
+        refId: A
+        editorMode: code
+        queryType: instant
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        type: reduce
+        expression: A
+        reducer: last
+        refId: B
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        type: threshold
+        expression: B
+        refId: C
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 900
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            type: last
+            params: []
+          type: query
+    noDataState: Alerting
+    execErrState: Error
+    for: 2m
+    isPaused: false
+    labels:
+      severity: warning
+      service: job-manager
+    annotations:
+      notification_title: Запись ожидает обработки более 15 минут
+      summary: 'Запись ожидает обработки более 15 минут: {{ $labels.fooddiary_worker_name
+        }}'
+      runbook: infra/observability/README.md
+  - uid: fd-moderation-blocked
+    title: Recipe moderation requires review
+    condition: C
+    data:
+    - refId: A
+      datasourceUid: cfhlwwx2t4w00a
+      relativeTimeRange:
+        from: 900
+        to: 0
+      model:
+        datasource:
+          type: prometheus
+          uid: cfhlwwx2t4w00a
+        expr: fooddiary_recipe_moderation_blocked
+        instant: true
+        range: false
+        refId: A
+        editorMode: code
+        queryType: instant
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        type: reduce
+        expression: A
+        reducer: last
+        refId: B
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        type: threshold
+        expression: B
+        refId: C
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            type: last
+            params: []
+          type: query
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    isPaused: false
+    labels:
+      severity: warning
+      service: job-manager
+    annotations:
+      notification_title: Проверка рецепта остановилась без следующей попытки
+      summary: Проверка рецепта остановилась без следующей попытки
+      runbook: infra/observability/README.md
+  - uid: fd-recognition-failed
+    title: Food recognition failures
+    condition: C
+    data:
+    - refId: A
+      datasourceUid: cfhlwwx2t4w00a
+      relativeTimeRange:
+        from: 900
+        to: 0
+      model:
+        datasource:
+          type: prometheus
+          uid: cfhlwwx2t4w00a
+        expr: fooddiary_food_recognition_failed_15m
+        instant: true
+        range: false
+        refId: A
+        editorMode: code
+        queryType: instant
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        type: reduce
+        expression: A
+        reducer: last
+        refId: B
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        type: threshold
+        expression: B
+        refId: C
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 2
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            type: last
+            params: []
+          type: query
+    noDataState: OK
+    execErrState: Error
+    for: 2m
+    isPaused: false
+    labels:
+      severity: warning
+      service: job-manager
+    annotations:
+      notification_title: Несколько задач распознавания завершились ошибкой за 15
+        минут
+      summary: Несколько задач распознавания завершились ошибкой за 15 минут
+      runbook: infra/observability/README.md
   - uid: fd-billing-exhausted
     title: Billing queue retry limit reached
     condition: C

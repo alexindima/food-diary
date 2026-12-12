@@ -1279,6 +1279,15 @@ public partial class UsersFeatureTests {
     [ExcludeFromCodeCoverage]
     private sealed class FixedDietologistInvitationRepository(DietologistInvitation? invitation)
         : IDietologistInvitationRepository, IDietologistInvitationReadService, IProfileDietologistReadService {
+        public Task<DietologistInvitation?> GetForAcceptanceAsync(DietologistInvitationId id, CancellationToken cancellationToken) =>
+            GetByIdAsync(id, asTracking: true, cancellationToken);
+
+        public async Task<DietologistInvitationStatus?> GetOpenStatusAsync(UserId clientUserId, CancellationToken cancellationToken) {
+            DietologistInvitation? open = await GetActiveByClientAsync(clientUserId, asTracking: false, cancellationToken).ConfigureAwait(false)
+                ?? await GetByClientAndStatusAsync(clientUserId, DietologistInvitationStatus.Pending, asTracking: false, cancellationToken).ConfigureAwait(false);
+            return open?.Status;
+        }
+
         public Task LockClientAsync(UserId clientUserId, CancellationToken cancellationToken) => Task.CompletedTask;
 
         public async Task<Result<ProfileDietologistRelationshipModel?>> GetRelationshipAsync(
