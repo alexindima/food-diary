@@ -138,8 +138,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "da6226897ce4728deb03c8c04b00424851dabbf7bb9b51cdd005949fd7d2cfb1",
-          "reviewReason": "The host integration suite now references Dietologist.Contracts to dispatch SendClientTaskRemindersCommand and Dietologist.Domain to store two real tasks. These test-only references also appear in ProjectDependencyMatrixTests. The dependency drift and cycle rules in this page still apply."
+          "sha256": "1fedd6f1c6a73d47d40e08882d593b82c73d3e84f4771379f1ebea74bac9486d",
+          "reviewReason": "The consolidated quality and frontend indexes now include two new test helpers. The health report tracks two additional selectors without direct templates in use and two additional components without direct specs. Backend contract counts and project boundaries are unchanged."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
@@ -147,10 +147,10 @@
           "reviewReason": "The host integration suite now references Dietologist.Contracts to dispatch SendClientTaskRemindersCommand and Dietologist.Domain to store two real tasks. These test-only references also appear in ProjectDependencyMatrixTests. The dependency drift and cycle rules in this page still apply."
         }
       ],
-      "reason": "The host integration suite now references Dietologist.Contracts to dispatch SendClientTaskRemindersCommand and Dietologist.Domain to store two real tasks. These test-only references also appear in ProjectDependencyMatrixTests. The dependency drift and cycle rules in this page still apply.",
+      "reason": "The consolidated quality and frontend indexes now include two new test helpers. The health report tracks two additional selectors without direct templates in use and two additional components without direct specs. Backend contract counts and project boundaries are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "b8d6d60024424c725d22b4ae2ba5c738793f8384",
-      "reviewedAtUtc": "2026-12-12T17:31:38.6350267Z"
+      "gitHead": "bcef0f17b18bf27d4dea49685fa7cef70217ed68",
+      "reviewedAtUtc": "2026-12-12T20:55:29.3526252Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -497,8 +497,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "da6226897ce4728deb03c8c04b00424851dabbf7bb9b51cdd005949fd7d2cfb1",
-          "reviewReason": "The host test matrix names both Dietologist projects used by the reminder transaction test. IClientTaskReminderRepository requires a transaction and SendClientTaskRemindersCommand supplies it. The dependency review procedure and failure criteria still apply."
+          "sha256": "1fedd6f1c6a73d47d40e08882d593b82c73d3e84f4771379f1ebea74bac9486d",
+          "reviewReason": "The consolidated quality and frontend indexes now include two new test helpers. The health report tracks two additional selectors without direct templates in use and two additional components without direct specs. Backend contract counts and project boundaries are unchanged."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
@@ -506,10 +506,10 @@
           "reviewReason": "The host test matrix names both Dietologist projects used by the reminder transaction test. IClientTaskReminderRepository requires a transaction and SendClientTaskRemindersCommand supplies it. The dependency review procedure and failure criteria still apply."
         }
       ],
-      "reason": "The host test matrix names both Dietologist projects used by the reminder transaction test. IClientTaskReminderRepository requires a transaction and SendClientTaskRemindersCommand supplies it. The dependency review procedure and failure criteria still apply.",
+      "reason": "The consolidated quality and frontend indexes now include two new test helpers. The health report tracks two additional selectors without direct templates in use and two additional components without direct specs. Backend contract counts and project boundaries are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "b8d6d60024424c725d22b4ae2ba5c738793f8384",
-      "reviewedAtUtc": "2026-12-12T17:31:40.5419346Z"
+      "gitHead": "bcef0f17b18bf27d4dea49685fa7cef70217ed68",
+      "reviewedAtUtc": "2026-12-12T20:55:29.7508608Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

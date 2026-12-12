@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 35,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 121,
+    "selectorUnreferencedComponents": 123,
     "routedStandaloneComponents": 76,
-    "componentsWithoutDirectSpecs": 132,
+    "componentsWithoutDirectSpecs": 134,
     "criticalSymbolsWithoutTestReferences": 55,
     "explicitDebtMarkers": 12
   },
@@ -1576,6 +1576,14 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.spec.ts"
     },
     {
+      "class": "RecipeManageComponent",
+      "selector": "fd-recipe-manage",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.html",
+      "specPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.spec.ts"
+    },
+    {
       "class": "RecipePublicationDialogComponent",
       "selector": "fd-recipe-publication-dialog",
       "feature": "recipes",
@@ -1710,6 +1718,14 @@
       "path": "FoodDiary.Web.Client/src/app/components/shared/weight-summary-card/weight-summary-card.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/components/shared/weight-summary-card/weight-summary-card.html",
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/weight-summary-card/weight-summary-card.spec.ts"
+    },
+    {
+      "class": "ChildPageComponent",
+      "selector": "fd-test-child-page",
+      "feature": "shell",
+      "path": "FoodDiary.Web.Client/src/testing/container-route.ts",
+      "templatePath": "FoodDiary.Web.Client/src/testing/container-route.html",
+      "specPath": null
     },
     {
       "class": "ShoppingItemEditComponent",
@@ -6070,6 +6086,34 @@
           "type": ""
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "ChildPageComponent",
+      "selector": "fd-test-child-page",
+      "feature": "shell",
+      "path": "FoodDiary.Web.Client/src/testing/container-route.ts",
+      "templatePath": "FoodDiary.Web.Client/src/testing/container-route.html",
+      "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "RecipeEditorStubComponent",
+      "selector": "fd-recipe-manage",
+      "feature": "shell",
+      "path": "FoodDiary.Web.Client/src/testing/recipe-manage-stub.ts",
+      "templatePath": "FoodDiary.Web.Client/src/testing/recipe-manage-stub.html",
+      "stylePaths": [],
+      "inputs": [
+        {
+          "name": "recipe",
+          "type": "Recipe | null",
+          "required": false
+        }
+      ],
+      "outputs": [],
       "specPath": null
     },
     {
