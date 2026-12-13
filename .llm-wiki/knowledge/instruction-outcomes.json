@@ -4362,6 +4362,43 @@
       "policyFingerprint": "22acd16ce8ab68d265d3579ebbb02ed7ebd0288da6ce72846da26748f963302d",
       "previousEventHash": "8f534eab39ab3a0c31ee8300680624af797e21199638806e3bde0528fa6ba9a3",
       "eventHash": "fbd61e434efc523a15aafe1fcd9029282ba46f6368cba15baec603e5f8d32853"
+    },
+    {
+      "schemaVersion": 2,
+      "eventId": "f75b60eeb0ab489cacf699f59e0167c1",
+      "workspace": ".artifacts/llm-wiki/tasks/first21",
+      "recordedAtUtc": "2026-12-13T20:21:49.9689125Z",
+      "completionFingerprint": "0a8113058ebd43a4da13a83d2acc2a557d77fd83ac5a32467a3bfe65dfbbc345",
+      "retrospectiveHash": "001f509d08f3a931e9ae7dde4325637aff5fcde718ee3acb9fadec14048b3065",
+      "instructionSetFingerprint": "5d80300b050021a08d4a4cc5c7b46abf18e474ce976029047ae166881cd22986",
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "fingerprint": "1dd93551ec1f23985ba0cff478a14f24fefeac3583a8a235b2d62a24c220b067"
+        }
+      ],
+      "taskSignals": {
+        "riskLevel": "medium",
+        "complexityScore": 38,
+        "complexityBandUpperBound": 59,
+        "cohortKey": "medium|complexity<=59",
+        "modelRouteId": "unrouted",
+        "contextStrategyId": "default"
+      },
+      "outcome": {
+        "score": 95.0,
+        "quality": "excellent",
+        "readinessScore": 100.0,
+        "confidenceScore": 90.0,
+        "critiqueScore": 90.0,
+        "verificationScore": 100.0,
+        "repairAttempts": 0,
+        "falseNegativeCount": 0
+      },
+      "success": true,
+      "policyFingerprint": "22acd16ce8ab68d265d3579ebbb02ed7ebd0288da6ce72846da26748f963302d",
+      "previousEventHash": "fbd61e434efc523a15aafe1fcd9029282ba46f6368cba15baec603e5f8d32853",
+      "eventHash": "eb31db319d2d8a6c10da032640bf911fa43c1366031b66d98a82822533f99f1c"
     }
   ]
 }

@@ -5898,6 +5898,57 @@
       },
       "reason": "",
       "eventHash": "c5521631c9379f103588245216737e37440b3b536ea8548f809c002c39dd8a46"
+    },
+    {
+      "schemaVersion": 1,
+      "sequence": 39,
+      "kind": "observed",
+      "candidateId": "learned-05e1d600ddfb2e37",
+      "createdAtUtc": "2026-12-13T20:21:48.0889017Z",
+      "previousHash": "c5521631c9379f103588245216737e37440b3b536ea8548f809c002c39dd8a46",
+      "observation": {
+        "workspace": ".artifacts/llm-wiki/tasks/first21",
+        "retrospectiveHash": "001f509d08f3a931e9ae7dde4325637aff5fcde718ee3acb9fadec14048b3065",
+        "packetFingerprint": "dcce1d8ed5c4c42ba9d98117c097dc515a4e4775e44e35d1a525a65ff4ba1bd3",
+        "signals": [
+          {
+            "id": "cost-wiki-verify",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'wiki-verify'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "error=256.99%",
+              "wiki-verify"
+            ]
+          }
+        ],
+        "case": {
+          "id": "learned-05e1d600ddfb2e37",
+          "changedPaths": [
+            ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
+            ".llm-wiki/tools/LlmWikiTestSourceScanner.cs",
+            ".llm-wiki/tools/Test-LlmWikiNativeTestDiscovery.ps1",
+            ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
+            ".llm-wiki/workflows/test-plan.md"
+          ],
+          "expectedModules": [],
+          "expectedScopes": [
+            "Backend",
+            "Documentation",
+            "Tooling"
+          ],
+          "expectedRules": [
+            "llm-wiki"
+          ],
+          "expectedChecks": [
+            "wiki-verify"
+          ],
+          "expectedViolationRules": []
+        },
+        "caseHash": "76887447d4369e9edc0c0ff61ffc1b8e34d28c5b32a7554e9560b8658e6e1018"
+      },
+      "reason": "",
+      "eventHash": "f969c53ada139b71ab645a2b006ecab4ee160a9688d41f483b802c70b09245f3"
     }
   ]
 }
