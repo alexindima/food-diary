@@ -180,8 +180,8 @@
         },
         {
           "path": ".llm-wiki/tools/LlmWikiGitPaths.ps1",
-          "sha256": "c460b3e0ad908760d47a04fba016dc832a910555e199b70a947112995a193dcb",
-          "reviewReason": "Git still enumerates C# paths with the same pathspecs and includes new visible files. Canonical NUL-separated output skips redundant conversions while mixed paths retain normalization and unique sorting."
+          "sha256": "2896c1b4e3cfaaafa3a11aed2ab007445e4c0e954f9bbd854dc791c469245097",
+          "reviewReason": "The Git helper now resolves the per-checkout cache directory. C# path enumeration, extraction and full-input receipt validation are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiSymbolIndexCache.ps1",
@@ -189,10 +189,10 @@
           "reviewReason": "The inventory and check commands still produce the documented views. Name coordinates, repository-relative exclusions and atomic publication affect how those records are built."
         }
       ],
-      "reason": "Git still enumerates C# paths with the same pathspecs and includes new visible files. Canonical NUL-separated output skips redundant conversions while mixed paths retain normalization and unique sorting.",
+      "reason": "The Git helper now resolves the per-checkout cache directory. C# path enumeration, extraction and full-input receipt validation are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:41.9610453Z"
+      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
+      "reviewedAtUtc": "2026-12-13T14:44:19.0386166Z"
     },
     {
       "pageId": "system.domain-data-index",
@@ -243,8 +243,8 @@
         },
         {
           "path": ".llm-wiki/tools/LlmWikiGitPaths.ps1",
-          "sha256": "c460b3e0ad908760d47a04fba016dc832a910555e199b70a947112995a193dcb",
-          "reviewReason": "Git path parsing still preserves Unicode, spaces and hidden path rules. Frontend extension selection, new file discovery and deleted file handling are unchanged."
+          "sha256": "2896c1b4e3cfaaafa3a11aed2ab007445e4c0e954f9bbd854dc791c469245097",
+          "reviewReason": "The Git directory shortcut is separate from source inventory. TypeScript, locale and helper checks still use current inputs."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -262,10 +262,10 @@
           "reviewReason": "Reviewed the production client build budget. The workspace still uses the same frontend projects and entry points. Production now rejects raw initial bundles above 1 MB, which does not alter the index project and routing facts."
         }
       ],
-      "reason": "Git path parsing still preserves Unicode, spaces and hidden path rules. Frontend extension selection, new file discovery and deleted file handling are unchanged.",
+      "reason": "The Git directory shortcut is separate from source inventory. TypeScript, locale and helper checks still use current inputs.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:42.3261811Z"
+      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
+      "reviewedAtUtc": "2026-12-13T14:44:19.4091559Z"
     },
     {
       "pageId": "system.knowledge-model",
@@ -305,14 +305,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "1ede35bd4bb322d9352b8b3cdaebbed1a3ebc1d66a832d9e308dd50815b07ba1",
-          "reviewReason": "Refreshed file measurements for the planning, graph and Git readers and their tests. Risk criteria and direct test reference rules remain unchanged."
+          "sha256": "6466eca1d57764f255b7f80e70e365ba0572c8a84612e16efcc08e01e684da1f",
+          "reviewReason": "Updated the generated measurements for the planner, Git and cache helpers and regression tests. The risk rules and test reference analysis are unchanged."
         }
       ],
-      "reason": "Refreshed file measurements for the planning, graph and Git readers and their tests. Risk criteria and direct test reference rules remain unchanged.",
+      "reason": "Updated the generated measurements for the planner, Git and cache helpers and regression tests. The risk rules and test reference analysis are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:43.1289862Z"
+      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
+      "reviewedAtUtc": "2026-12-13T14:44:20.1503205Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -326,8 +326,8 @@
         },
         {
           "path": ".llm-wiki/tools/LlmWikiGitPaths.ps1",
-          "sha256": "c460b3e0ad908760d47a04fba016dc832a910555e199b70a947112995a193dcb",
-          "reviewReason": "The Git inventory still uses the same pathspecs, NUL boundaries and ordering. Tests compare normalized and mixed separators, empty names and duplicate paths."
+          "sha256": "2896c1b4e3cfaaafa3a11aed2ab007445e4c0e954f9bbd854dc791c469245097",
+          "reviewReason": "The directory lookup supports linked worktrees through Git. Project discovery, file normalization and repository catalog ownership stay unchanged."
         },
         {
           "path": "Directory.Build.props",
@@ -355,10 +355,10 @@
           "reviewReason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace."
         }
       ],
-      "reason": "The Git inventory still uses the same pathspecs, NUL boundaries and ordering. Tests compare normalized and mixed separators, empty names and duplicate paths.",
+      "reason": "The directory lookup supports linked worktrees through Git. Project discovery, file normalization and repository catalog ownership stay unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:43.4964378Z"
+      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
+      "reviewedAtUtc": "2026-12-13T14:44:20.5670933Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -429,6 +429,16 @@
           "reviewReason": "Read-only research now rejects parent repository discovery before checkout or cleanup. The private snapshot and concurrent edit isolation rules still apply to the shorter regression fixture."
         },
         {
+          "path": ".llm-wiki/tools/LlmWikiQueryCache.ps1",
+          "sha256": "fc71e6b22dca42c3df2d0beb293994414d830f1678353b110d7c150b69338fe0",
+          "reviewReason": "Verified full workspace snapshots remain separate from path-scoped keys. The parity tests cover staged moves, deletions, untracked paths and cancellation of staged edits."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiQueryCache.ps1",
+          "sha256": "0caf3f4b474c2d5cc1272b112773b305e6a5599355c2fa80fab0ba91a2700df6",
+          "reviewReason": "Verified full workspace snapshots remain separate from path-scoped keys. The parity tests cover staged moves, deletions, untracked paths and cancellation of staged edits."
+        },
+        {
           "path": ".llm-wiki/tools/Test-LlmWikiReadOnlyGuard.ps1",
           "sha256": "f03444d06fb815b55c3a3a952eae8d561cb1e185b8eec3128b7d5d81fb2f9aa8",
           "reviewReason": "Read-only research now rejects parent repository discovery before checkout or cleanup. The private snapshot and concurrent edit isolation rules still apply to the shorter regression fixture."
@@ -444,10 +454,10 @@
           "reviewReason": "The recipe maintenance route on lines 316 to 318 still runs verify-nutrition-mutation.mjs after restoring the local tool. That alias ran the recipe profile alone and detected all 74 nutrition changes. The new commands in AI_DEVELOPMENT.md extend the available checks to exercises and TDEE without changing task classification."
         }
       ],
-      "reason": "The scoped brief still provides paths, ownership, risks and policy evidence for route selection. Reading impact during diff selection changes no development obligations.",
+      "reason": "Verified full workspace snapshots remain separate from path-scoped keys. The parity tests cover staged moves, deletions, untracked paths and cancellation of staged edits.",
       "baseRef": "HEAD",
-      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
-      "reviewedAtUtc": "2026-12-13T11:30:45.0935389Z"
+      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
+      "reviewedAtUtc": "2026-12-13T14:44:21.1441244Z"
     },
     {
       "pageId": "workflow-api-compatibility",
@@ -456,14 +466,14 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/LlmWikiGitPaths.ps1",
-          "sha256": "c460b3e0ad908760d47a04fba016dc832a910555e199b70a947112995a193dcb",
-          "reviewReason": "Canonical Git paths and paths with prefixes are still normalized to the same ordered set. DTO scope, baseline comparisons, glob selection and compatibility rules are unchanged."
+          "sha256": "2896c1b4e3cfaaafa3a11aed2ab007445e4c0e954f9bbd854dc791c469245097",
+          "reviewReason": "The helper locates local cache files only. Revision selection, historical path enumeration and API comparison still use the requested Git objects."
         }
       ],
-      "reason": "Canonical Git paths and paths with prefixes are still normalized to the same ordered set. DTO scope, baseline comparisons, glob selection and compatibility rules are unchanged.",
+      "reason": "The helper locates local cache files only. Revision selection, historical path enumeration and API comparison still use the requested Git objects.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:43.8966292Z"
+      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
+      "reviewedAtUtc": "2026-12-13T14:44:21.7499898Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -914,8 +924,18 @@
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
-          "sha256": "ebe433776a10b77ba44634b2bcdb2d404018c38680a0956fa60f687a627cbac6",
-          "reviewReason": "MCP plans for scoped worktree paths skip the second response cache. The planner still reads check evidence. The optional Fast flag can be absent in strict PowerShell sessions. Fast graph requests and the public CLI surface are unchanged."
+          "sha256": "afbcb0fbce96deb274d77db6618866a2b73ae11839ff78cd4b136d1717fab287",
+          "reviewReason": "The full MCP planner can reuse pending responses after a restart. It checks current workspace bytes, graph marker, prerequisites and receipts. Explicit checks and injected data bypass this reuse."
+        },
+        {
+          "path": ".llm-wiki/tools/LlmWikiQueryCache.ps1",
+          "sha256": "fc71e6b22dca42c3df2d0beb293994414d830f1678353b110d7c150b69338fe0",
+          "reviewReason": "The full MCP planner can reuse pending responses after a restart. It checks current workspace bytes, graph marker, prerequisites and receipts. Explicit checks and injected data bypass this reuse."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiQueryCache.ps1",
+          "sha256": "0caf3f4b474c2d5cc1272b112773b305e6a5599355c2fa80fab0ba91a2700df6",
+          "reviewReason": "The full MCP planner can reuse pending responses after a restart. It checks current workspace bytes, graph marker, prerequisites and receipts. Explicit checks and injected data bypass this reuse."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
@@ -923,10 +943,10 @@
           "reviewReason": "Concurrent MCP queries share a graph refresh, with individual snapshot checks. Type and member lookup changes discovery ranking only."
         }
       ],
-      "reason": "MCP plans for scoped worktree paths skip the second response cache. The planner still reads check evidence. The optional Fast flag can be absent in strict PowerShell sessions. Fast graph requests and the public CLI surface are unchanged.",
+      "reason": "The full MCP planner can reuse pending responses after a restart. It checks current workspace bytes, graph marker, prerequisites and receipts. Explicit checks and injected data bypass this reuse.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:07:47.0850131Z"
+      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
+      "reviewedAtUtc": "2026-12-13T14:44:22.3804751Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1164,8 +1184,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "9378f4ecaadbeb6fa80b1cc617d56e06d11fe2fed063de7e0d4b83404a5c518f",
-          "reviewReason": "Source enumeration retains NUL-safe paths, normalization, order and uniqueness. The MCP cache decision affects execution of a scoped test plan and leaves index generation and verification intact."
+          "sha256": "bd3ebd032a441319b01f2a267777c18d71e88ab7eda610b51591b54e4971f5c7",
+          "reviewReason": "Full snapshots use one status probe for simple worktrees and fall back to the original diff for mixed staging. File hashes, scoped keys, generator inputs and final index checks retain their roles."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1",
@@ -1174,18 +1194,23 @@
         },
         {
           "path": ".llm-wiki/tools/LlmWikiChangeSetSnapshot.ps1",
-          "sha256": "7fddae99810ae5ba26cfc48605354a9123a70f299396093afcf4d206d6d341e0",
-          "reviewReason": "Git confirms the private clone before refresh and before taking the existing index lock. The slot key skips an unused HEAD lookup but the content fingerprint still checks HEAD and refs. The planner continues to distinguish the cache and receipt fingerprints."
+          "sha256": "5651c74dd642532cdc375b9884ae5219375a3eb0cb0a4ad772d2e93af908269b",
+          "reviewReason": "Full snapshots use one status probe for simple worktrees and fall back to the original diff for mixed staging. File hashes, scoped keys, generator inputs and final index checks retain their roles."
         },
         {
           "path": ".llm-wiki/tools/LlmWikiGitPaths.ps1",
-          "sha256": "c460b3e0ad908760d47a04fba016dc832a910555e199b70a947112995a193dcb",
-          "reviewReason": "Source enumeration retains NUL-safe paths, normalization, order and uniqueness. The MCP cache decision affects execution of a scoped test plan and leaves index generation and verification intact."
+          "sha256": "2896c1b4e3cfaaafa3a11aed2ab007445e4c0e954f9bbd854dc791c469245097",
+          "reviewReason": "Full snapshots use one status probe for simple worktrees and fall back to the original diff for mixed staging. File hashes, scoped keys, generator inputs and final index checks retain their roles."
+        },
+        {
+          "path": ".llm-wiki/tools/LlmWikiQueryCache.ps1",
+          "sha256": "fc71e6b22dca42c3df2d0beb293994414d830f1678353b110d7c150b69338fe0",
+          "reviewReason": "Full snapshots use one status probe for simple worktrees and fall back to the original diff for mixed staging. File hashes, scoped keys, generator inputs and final index checks retain their roles."
         },
         {
           "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
-          "sha256": "0d6ac1cf060b3540bb39ab79ceedf2ac39dd160dda2d2efd7aab91c12859ce47",
-          "reviewReason": "Git confirms the private clone before refresh and before taking the existing index lock. The slot key skips an unused HEAD lookup but the content fingerprint still checks HEAD and refs. The planner continues to distinguish the cache and receipt fingerprints."
+          "sha256": "d2013e60975dc54e23644baf73b111f656d2505597d7858a22259f25e7315e82",
+          "reviewReason": "Full snapshots use one status probe for simple worktrees and fall back to the original diff for mixed staging. File hashes, scoped keys, generator inputs and final index checks retain their roles."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiReadOnlyGuard.ps1",
@@ -1193,10 +1218,10 @@
           "reviewReason": "Git confirms the private clone before refresh and before taking the existing index lock. The slot key skips an unused HEAD lookup but the content fingerprint still checks HEAD and refs. The planner continues to distinguish the cache and receipt fingerprints."
         }
       ],
-      "reason": "Source enumeration retains NUL-safe paths, normalization, order and uniqueness. The MCP cache decision affects execution of a scoped test plan and leaves index generation and verification intact.",
+      "reason": "Full snapshots use one status probe for simple worktrees and fall back to the original diff for mixed staging. File hashes, scoped keys, generator inputs and final index checks retain their roles.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:47.7450055Z"
+      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
+      "reviewedAtUtc": "2026-12-13T14:44:23.7989325Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1709,19 +1734,19 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "9378f4ecaadbeb6fa80b1cc617d56e06d11fe2fed063de7e0d4b83404a5c518f",
-          "reviewReason": "Brief and embedded plan inputs still share a complete diff when needed. A separate scoped MCP plan avoids a redundant cache lookup while preserving verification evidence, command priorities and test discovery. The bridge regression also covers full plans from a strict parent session."
+          "sha256": "bd3ebd032a441319b01f2a267777c18d71e88ab7eda610b51591b54e4971f5c7",
+          "reviewReason": "The compact MCP brief still obtains its plan separately. The planner bypasses reuse for injected data, and regression tests check graph changes, verification receipts and executed checks."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
-          "sha256": "59db3121e6b978f25a7e13986f590118bd21a12724fda1e3c60c054ef9ddddca",
-          "reviewReason": "Brief and embedded plan inputs still share a complete diff when needed. A separate scoped MCP plan avoids a redundant cache lookup while preserving verification evidence, command priorities and test discovery. The bridge regression also covers full plans from a strict parent session."
+          "sha256": "0298aad6b63ba694b04bfb97d6f4b984fcfac88237091964b52d689c8690878a",
+          "reviewReason": "The compact MCP brief still obtains its plan separately. The planner bypasses reuse for injected data, and regression tests check graph changes, verification receipts and executed checks."
         }
       ],
-      "reason": "Brief and embedded plan inputs still share a complete diff when needed. A separate scoped MCP plan avoids a redundant cache lookup while preserving verification evidence, command priorities and test discovery. The bridge regression also covers full plans from a strict parent session.",
+      "reason": "The compact MCP brief still obtains its plan separately. The planner bypasses reuse for injected data, and regression tests check graph changes, verification receipts and executed checks.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:07:47.8079259Z"
+      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
+      "reviewedAtUtc": "2026-12-13T14:44:25.8821783Z"
     },
     {
       "pageId": "workflow-task-contract",
@@ -1956,13 +1981,13 @@
         },
         {
           "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
-          "sha256": "0d6ac1cf060b3540bb39ab79ceedf2ac39dd160dda2d2efd7aab91c12859ce47",
-          "reviewReason": "The receipt reader can provide an output-only current snapshot to the cache. It still verifies source fingerprints and execution evidence independently."
+          "sha256": "d2013e60975dc54e23644baf73b111f656d2505597d7858a22259f25e7315e82",
+          "reviewReason": "Verification receipts retain their worktree-local directory. Command normalization, runtime seals, log validation and full repository evidence checks remain in force."
         },
         {
           "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
-          "sha256": "0d6ac1cf060b3540bb39ab79ceedf2ac39dd160dda2d2efd7aab91c12859ce47",
-          "reviewReason": "The receipt reader can provide an output-only current snapshot to the cache. It still verifies source fingerprints and execution evidence independently."
+          "sha256": "d2013e60975dc54e23644baf73b111f656d2505597d7858a22259f25e7315e82",
+          "reviewReason": "Verification receipts retain their worktree-local directory. Command normalization, runtime seals, log validation and full repository evidence checks remain in force."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiChangePolicy.ps1",
@@ -1970,10 +1995,10 @@
           "reviewReason": "Policy and readiness use the same privacy inventory. Evidence still records canonical commands and distinct review obligations through the existing allowlist."
         }
       ],
-      "reason": "The receipt reader can provide an output-only current snapshot to the cache. It still verifies source fingerprints and execution evidence independently.",
+      "reason": "Verification receipts retain their worktree-local directory. Command normalization, runtime seals, log validation and full repository evidence checks remain in force.",
       "baseRef": "HEAD",
-      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
-      "reviewedAtUtc": "2026-12-12T15:33:09.6855024Z"
+      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
+      "reviewedAtUtc": "2026-12-13T14:44:22.9926279Z"
     },
     {
       "pageId": "workflow.frontend-contract-review",
@@ -2032,6 +2057,11 @@
           "reviewReason": "The CLI resolves the winning physical row through the current catalogue. Its public keys, title expansion and ordering were exercised after renumbering. The MCP response still omits the internal key and preserves freshness checks."
         },
         {
+          "path": ".llm-wiki/tools/LlmWikiQueryCache.ps1",
+          "sha256": "fc71e6b22dca42c3df2d0beb293994414d830f1678353b110d7c150b69338fe0",
+          "reviewReason": "The cache directory is resolved for each checkout. The context query still requires a fresh global proof for global keys and separately validates scoped snapshots and dependencies."
+        },
+        {
           "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
           "sha256": "247f2ad2433e2014788c56ac3d5c407dee3c5f69bb2624a2e6272b6e6e5c5b9c",
           "reviewReason": "Russian inflections expand food, weekly and achievement terms. Recognition, replay and dashboard statistics require surrounding terms. The normalization cases exercise Node and the SQLite reader together including non-matching contexts."
@@ -2057,10 +2087,10 @@
           "reviewReason": "Flow lookups reuse one command per read transaction and short anchor searches validate policy, projection and expected snapshot before ranking reuse. Compact search returns distinct paths from the same bounded rows, with unchanged sorting and source evidence."
         }
       ],
-      "reason": "Planning verifies the same catalog, C# and frontend hashes. Tests compare diff scope, ownership, focused tests and recommended checks while full context discovery retains the symbol payloads.",
+      "reason": "The cache directory is resolved for each checkout. The context query still requires a fresh global proof for global keys and separately validates scoped snapshots and dependencies.",
       "baseRef": "HEAD",
-      "gitHead": "0b575d29e666198baefb35f503b6d5f93d4625ff",
-      "reviewedAtUtc": "2026-12-13T14:04:49.0151243Z"
+      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
+      "reviewedAtUtc": "2026-12-13T14:44:25.076161Z"
     },
     {
       "pageId": "workflow.review-diff",

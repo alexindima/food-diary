@@ -91,7 +91,7 @@ function Get-LlmWikiVerificationFingerprint([string]$RepositoryRoot, [ref]$Query
 }
 
 function Get-LlmWikiVerificationReceiptRoot([string]$RepositoryRoot) {
-    $gitDirectory = (Invoke-LlmWikiGitCommand -RepositoryRoot $RepositoryRoot -Arguments @('rev-parse', '--absolute-git-dir') -FailureMessage 'Unable to resolve the Git directory for verification receipts.').Lines[0]
+    $gitDirectory = Get-LlmWikiGitDirectory $RepositoryRoot
     return Join-Path $gitDirectory 'llm-wiki/verification-receipts'
 }
 

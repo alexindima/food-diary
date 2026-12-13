@@ -51,12 +51,16 @@ switch ($Command) {
         } else {
             Rename-McpArgument $arguments 'Objective' 'Intent'
             $arguments.Remove('Fast')
-            # MCP already caches this scoped result. Still revalidate verification
-            # receipts whenever the planner runs, including after a satisfied check.
+            # A restarted server can reuse a pending plan. Explicit check evidence
+            # and mutable baseline refs still require a fresh plan.
             if ($arguments['Format'] -eq 'Json' -and -not $arguments['HeadRef'] -and
                 ($arguments['ProposedPath'] -or $arguments['ChangedPath']) -and
                 -not $arguments.ContainsKey('SkipQueryCache')) {
-                $arguments.SkipQueryCache = $true
+                if ($arguments['ExecutedCheck'] -or ($arguments['BaseRef'] -and $arguments['BaseRef'] -cnotmatch '^(HEAD|[0-9a-f]{40})$')) {
+                    $arguments.SkipQueryCache = $true
+                } else {
+                    $arguments.McpScopedPlan = $true
+                }
             }
             & (Join-Path $PSScriptRoot 'Get-LlmWikiTestPlan.ps1') @arguments
         }

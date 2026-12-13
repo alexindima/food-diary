@@ -111,11 +111,15 @@ tests and their priorities retain whole-word, case-insensitive matching.
 When a task brief supplies its current scoped frontend contracts, the planner
 uses that input instead of issuing the same impact query again. Direct calls
 still query SQLite, and caller-supplied data never enters the response cache.
-For a full MCP plan with explicit worktree paths, the server caches the
-result and PowerShell skips its disk cache. Each planner execution still
-checks verification receipts and their evidence. A server restart or cache
-expiry can require replanning. The CLI and revision ranges retain the disk
-cache. The fast graph plan is separate.
+For a full MCP plan with explicit worktree paths, the server checks its
+in-memory cache first. After expiry or a restart, PowerShell can reuse a
+pending plan from the Git checkout's query cache. It checks verification
+receipts and their evidence before lookup. Executed checks, valid receipts
+and mutable baseline refs bypass this reuse. The key includes the full
+workspace content fingerprint, graph fingerprint and detected prerequisites.
+If the workspace or graph changes during planning, the planner skips the
+write. CLI and revision-range plans keep their usual cache. The fast graph
+plan is separate.
 
 The test-plan diff checks the catalog, C# and frontend source hashes before
 reading module ownership and .NET projects from SQLite. It ranks all matching

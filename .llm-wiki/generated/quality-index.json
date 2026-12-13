@@ -31,20 +31,20 @@
       "structuralRiskScore": 690
     },
     {
+      "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
+      "nonBlankLines": 1385,
+      "decisionPoints": 312,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 497.7
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/dietologist.service.ts",
       "nonBlankLines": 2308,
       "decisionPoints": 299,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 494.66
-    },
-    {
-      "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-      "nonBlankLines": 1357,
-      "decisionPoints": 309,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 492.64
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/recipes.service.ts",
@@ -1426,11 +1426,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-      "nonBlankLines": 1357,
-      "decisionPoints": 309,
+      "nonBlankLines": 1385,
+      "decisionPoints": 312,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 492.64
+      "structuralRiskScore": 497.7
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiToolingContext.ps1",
@@ -1570,11 +1570,11 @@
     },
     {
       "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
-      "nonBlankLines": 65,
-      "decisionPoints": 10,
+      "nonBlankLines": 69,
+      "decisionPoints": 11,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 18.3
+      "structuralRiskScore": 19.88
     },
     {
       "path": ".llm-wiki/tools/Invoke-LlmWikiObservedStage.ps1",
@@ -1674,11 +1674,11 @@
     },
     {
       "path": ".llm-wiki/tools/LlmWikiChangeSetSnapshot.ps1",
-      "nonBlankLines": 69,
-      "decisionPoints": 15,
+      "nonBlankLines": 103,
+      "decisionPoints": 23,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 25.88
+      "structuralRiskScore": 38.56
     },
     {
       "path": ".llm-wiki/tools/LlmWikiCollections.ps1",
@@ -1754,11 +1754,11 @@
     },
     {
       "path": ".llm-wiki/tools/LlmWikiGitPaths.ps1",
-      "nonBlankLines": 216,
-      "decisionPoints": 37,
+      "nonBlankLines": 227,
+      "decisionPoints": 40,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 61.82
+      "structuralRiskScore": 66.54
     },
     {
       "path": ".llm-wiki/tools/LlmWikiGitRenames.ps1",
@@ -1883,10 +1883,10 @@
     {
       "path": ".llm-wiki/tools/LlmWikiQueryCache.ps1",
       "nonBlankLines": 205,
-      "decisionPoints": 32,
+      "decisionPoints": 31,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 54.1
+      "structuralRiskScore": 52.6
     },
     {
       "path": ".llm-wiki/tools/LlmWikiReportFreshness.ps1",
@@ -1979,10 +1979,10 @@
     {
       "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
       "nonBlankLines": 148,
-      "decisionPoints": 28,
+      "decisionPoints": 27,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 46.96
+      "structuralRiskScore": 45.46
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiAcceptanceMatrix.ps1",

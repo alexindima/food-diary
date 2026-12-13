@@ -30,6 +30,18 @@ function Clear-LlmWikiGitRepositoryEnvironment([Diagnostics.ProcessStartInfo]$St
     }
 }
 
+function Get-LlmWikiGitDirectory([string]$RepositoryRoot) {
+    # Linked worktrees and submodules have a .git file. Keep Git responsible
+    # for resolving their private directories and any nonstandard layout.
+    $directory = [IO.Path]::Combine($RepositoryRoot, '.git')
+    if ([IO.Path]::IsPathRooted($directory) -and [IO.File]::Exists([IO.Path]::Combine($directory, 'HEAD'))) {
+        return $directory
+    }
+    return (Invoke-LlmWikiGitCommand -RepositoryRoot $RepositoryRoot -Arguments @(
+        'rev-parse', '--absolute-git-dir'
+    ) -FailureMessage 'Unable to resolve the Git directory for the Wiki.').Lines[0].Trim()
+}
+
 function Get-LlmWikiSourceInventory {
     param([Parameter(Mandatory)][string]$RepositoryRoot)
 

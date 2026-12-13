@@ -202,7 +202,7 @@ try {
     $historyTools = Join-Path $historyFixture '.llm-wiki/tools'
     $null = New-Item -ItemType Directory -Path @($historyTools, (Join-Path $historyFixture 'scripts/ai'), (Join-Path $historyFixture 'FoodDiary.Web.Client'))
     foreach ($helper in @(
-        'Get-LlmWikiTestPlan', 'LlmWikiQueryCache', 'LlmWikiVerificationReceipts', 'LlmWikiModuleTestRoots',
+        'Invoke-LlmWikiMcpCommand', 'Get-LlmWikiTestPlan', 'LlmWikiQueryCache', 'LlmWikiVerificationReceipts', 'LlmWikiModuleTestRoots',
         'LlmWikiProjectLookup', 'LlmWikiSourceInventory', 'LlmWikiNativeTestDiscovery', 'LlmWikiFrontendTestRunner',
         'LlmWikiGitPaths', 'LlmWikiChangeSetSnapshot', 'LlmWikiNativeCompilation', 'LlmWikiJson'
     )) {
@@ -241,14 +241,51 @@ try {
         $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($absolute))
         [IO.File]::WriteAllText($absolute, '')
     }
+    # Keep the inputs fixed while exercising the real planner, Git and receipts.
+    [IO.File]::WriteAllText((Join-Path $historyTools 'Get-LlmWikiDiffContext.ps1'),
+        "@{ scopes=@('Tooling'); modules=@(); focusedTests=@(); recommendedChecks=@(); changedPaths=@('$oldSource') } | ConvertTo-Json")
+    [IO.File]::WriteAllText((Join-Path $historyTools 'Test-LlmWikiChangePolicy.ps1'),
+        '@{ matchedRules=@(); requiredChecks=@(); reviewObligations=@() } | ConvertTo-Json')
+    [IO.File]::WriteAllLines((Join-Path $historyFixture '.gitignore'), [string[]]@('.artifacts/', 'node_modules/'))
     git -C $historyFixture init --quiet
     if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the Node history fixture.' }
-    git -C $historyFixture add -- $oldSource $oldTest $crossSource $crossTest $frontendPackagePath $frontendWorkspacePath @historicalTests
+    git -C $historyFixture -c core.autocrlf=false add -- .gitignore .llm-wiki/tools $oldSource $oldTest $crossSource $crossTest $frontendPackagePath $frontendWorkspacePath @historicalTests
     if ($LASTEXITCODE -ne 0) { throw 'Could not stage the Node history fixture.' }
     git -C $historyFixture -c user.name='LLM Wiki' -c user.email='llm-wiki@example.invalid' -c commit.gpgsign=false commit --quiet -m baseline
     if ($LASTEXITCODE -ne 0) { throw 'Could not record the Node history fixture baseline.' }
     $historyHead = (git -C $historyFixture rev-parse HEAD | Select-Object -First 1).Trim()
     if ($LASTEXITCODE -ne 0 -or $historyHead -notmatch '^[a-f0-9]{40}$') { throw 'Could not resolve the Node history fixture baseline.' }
+    $graph = Join-Path $historyFixture '.artifacts/llm-wiki/code-graph'
+    $null = [IO.Directory]::CreateDirectory($graph)
+    [IO.File]::WriteAllText((Join-Path $graph 'code-graph.sqlite'), '')
+    $marker = Join-Path $graph 'code-graph.fingerprint'
+    [IO.File]::WriteAllText($marker, 'first')
+    $planRequest = Join-Path $historyFixture '.git/request.json'
+    [IO.File]::WriteAllText($planRequest, (@{ schemaVersion = 1; arguments = @{
+        ChangedPath = @($oldSource); NoBaseline = $true; Format = 'Json'
+    } } | ConvertTo-Json -Depth 5))
+    function Get-FixturePlan([bool]$ExpectHit) {
+        $output = & (Join-Path $historyTools 'Invoke-LlmWikiMcpCommand.ps1') -Command test-plan -RequestFile $planRequest -WikiPath $historyTool -Verbose 4>&1
+        $timings = @($output | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] })
+        if ([bool]($timings -match 'phase=response-cache-hit') -ne $ExpectHit -or
+            [bool]($timings -match 'phase=rank-checks-and-serialize') -eq $ExpectHit) {
+            throw "Unexpected plan reuse (expected hit=$ExpectHit): $timings"
+        }
+        $output | Where-Object { $_ -is [string] } | ConvertFrom-Json
+    }
+    $historyTool = Join-Path $historyTools 'Get-LlmWikiTestPlan.ps1'
+    $coldPlan = Get-FixturePlan $false
+    $warmPlan = Get-FixturePlan $true
+    if (($warmPlan.commands.command -join ',') -ne "node --test $oldTest" -or
+        ($warmPlan | ConvertTo-Json -Depth 30 -Compress) -cne ($coldPlan | ConvertTo-Json -Depth 30 -Compress)) {
+        throw 'A cached MCP plan changed the selected checks.'
+    }
+    [IO.File]::WriteAllText($marker, 'other')
+    $null = Get-FixturePlan $false
+    $null = [IO.Directory]::CreateDirectory((Join-Path $historyFixture 'FoodDiary.Web.Client/node_modules'))
+    if (-not (Get-FixturePlan $false).prerequisites.nodeDependencies.detected) { throw 'Cached stale Node dependencies.' }
+    $null = Get-FixturePlan $true
+
     [IO.File]::WriteAllLines((Join-Path $historyFixture $oldTest), [string[]]@($testHeader, "import './unrelated.mjs';"))
     [IO.File]::WriteAllLines((Join-Path $historyFixture $newTest), [string[]]@($testHeader, $ownerImport))
     [IO.File]::WriteAllLines((Join-Path $historyFixture $crossTest), [string[]]@($testHeader, "import '../scripts/ai/unrelated.mjs';"))
@@ -257,7 +294,9 @@ try {
     foreach ($testPath in $historicalTests) { [IO.File]::Delete((Join-Path $historyFixture $testPath)) }
     [IO.File]::WriteAllText((Join-Path $historyFixture $newAngularTest), '')
     [IO.File]::WriteAllText((Join-Path $historyFixture $newBackendProject), '')
-    $historyTool = Join-Path $historyTools 'Get-LlmWikiTestPlan.ps1'
+    $dirtyPlan = Get-FixturePlan $false
+    if (($dirtyPlan.commands.command -join ',') -ne "node --test $newTest") { throw 'A pending plan missed a new test.' }
+    $null = Get-FixturePlan $true
     & {
         . (Join-Path $historyTools 'LlmWikiVerificationReceipts.ps1')
         $receiptRoot = Get-LlmWikiVerificationReceiptRoot $historyFixture
@@ -272,6 +311,7 @@ try {
             fingerprint = (Get-LlmWikiVerificationFingerprint $historyFixture).fingerprint
         } | ConvertTo-Json))
     }
+    $null = Get-FixturePlan $false
     $historicalNodePlan = & $historyTool @toolingArguments -ChangedPath $oldSource -HeadRef $historyHead -Format Json | ConvertFrom-Json
     if (($historicalNodePlan.focusedTestFiles -join ',') -ne $oldTest -or
         ($historicalNodePlan.commands.command -join ',') -ne "node --test $oldTest") {
@@ -441,7 +481,7 @@ if ($null -eq $focusedFrontend -or $focusedFrontend.status -ne 'satisfied' -or
 }
 
 # The CLI just populated a disk entry for the same arguments. The MCP bridge
-# should recompute on its own cache miss and preserve executed check coverage.
+# must recompute when executed checks are supplied and preserve their coverage.
 $requestFile = [IO.Path]::GetTempFileName()
 try {
     $request = @{ schemaVersion = 1; arguments = @{
@@ -461,7 +501,7 @@ try {
     $actual = $output | Where-Object { $_ -is [string] } | ConvertFrom-Json
     if (-not ($timings -match 'skipped the PowerShell response cache') -or -not ($timings -match 'phase=rank-checks-and-serialize') -or
         ($actual | ConvertTo-Json -Depth 30 -Compress) -cne ($coveredPlan | ConvertTo-Json -Depth 30 -Compress)) {
-        throw 'Scoped MCP test planning must skip the second cache and preserve the CLI plan including check coverage.'
+        throw 'MCP must bypass cached plans for executed checks and preserve the CLI check coverage.'
     }
 } finally {
     [IO.File]::Delete($requestFile)

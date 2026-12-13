@@ -13,6 +13,38 @@ try {
     & git -C $tempRoot commit --quiet -m initial
     if ($LASTEXITCODE -ne 0) { throw 'Unable to create query-cache test repository.' }
 
+    function Assert-SnapshotParity([string]$Scenario, [switch]$ExpectFallback) {
+        $status = Get-LlmWikiSimpleWorktreeStatus $tempRoot
+        if (($null -eq $status) -ne [bool]$ExpectFallback) { throw "Unexpected Git status route for $Scenario." }
+        $actual = Get-LlmWikiChangeSetSnapshot $tempRoot
+        $expected = & {
+            function Get-LlmWikiSimpleWorktreeStatus { return }
+            Get-LlmWikiChangeSetSnapshot $tempRoot
+        }
+        if ($actual.fingerprint -cne $expected.fingerprint -or $actual.head -cne $expected.head -or
+            ($actual.changedPaths -join [char]0) -cne ($expected.changedPaths -join [char]0)) {
+            throw "Git status changed the workspace fingerprint for $Scenario."
+        }
+    }
+    Assert-SnapshotParity 'clean'
+    $extra = 'файл с пробелом.txt'
+    $moved = 'new name.txt'
+    $extraPath = Join-Path $tempRoot $extra
+    [IO.File]::WriteAllText($extraPath, 'abc')
+    Assert-SnapshotParity 'untracked'
+    & git -C $tempRoot add -- $extra
+    & git -C $tempRoot commit --quiet -m fixture
+    & git -C $tempRoot mv -- $extra $moved
+    Assert-SnapshotParity 'staged move'
+    & git -C $tempRoot mv -- $moved $extra
+    [IO.File]::WriteAllText($extraPath, 'def')
+    & git -C $tempRoot add -- $extra
+    [IO.File]::WriteAllText($extraPath, 'abc')
+    Assert-SnapshotParity 'unstaged edit cancels staged edit' -ExpectFallback
+    & git -C $tempRoot add -- $extra
+    [IO.File]::Delete($extraPath)
+    Assert-SnapshotParity 'deletion'
+
     $arguments = @{ Intent = 'same request'; Paths = @('source.txt') }
     $first = Get-LlmWikiQueryCacheEntry -RepositoryRoot $tempRoot -Namespace test -Arguments $arguments -RelevantPath 'source.txt' -DependencyPath 'dependency.txt'
     if (Read-LlmWikiQueryCache -Entry $first) { throw 'A cache miss returned content.' }

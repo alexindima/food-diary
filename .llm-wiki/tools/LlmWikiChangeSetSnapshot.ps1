@@ -2,6 +2,36 @@ if (-not (Test-Path Function:\Invoke-LlmWikiGitPathList)) {
     . (Join-Path $PSScriptRoot 'LlmWikiGitPaths.ps1')
 }
 
+# A single full status supplies HEAD plus both tracked and untracked names.
+# Only use records that describe the same paths as diff HEAD and ls-files.
+function Get-LlmWikiSimpleWorktreeStatus([string]$RepositoryRoot) {
+    $status = Invoke-LlmWikiGitCommand -RepositoryRoot $RepositoryRoot -Arguments @(
+        '--no-optional-locks', '-c', 'core.fsmonitor=false', '-c', 'core.untrackedCache=false',
+        'status', '--porcelain=v2', '--branch', '--no-ahead-behind', '--no-renames',
+        '--untracked-files=all', '--ignore-submodules=none', '-z'
+    ) -AllowedExitCode @(0, 129)
+    if ($status.ExitCode -ne 0 -or $status.StandardError -or -not $status.StandardOutput.EndsWith([char]0)) { return }
+
+    $head = $null
+    $paths = [Collections.Generic.List[string]]::new()
+    foreach ($record in $status.StandardOutput.Split([char]0, [StringSplitOptions]::RemoveEmptyEntries)) {
+        if ($record.StartsWith('# ')) {
+            if ($record -cmatch '^# branch\.oid ([0-9a-f]{40})$') { $head = $Matches[1] }
+        } elseif ($record.StartsWith('? ')) {
+            $paths.Add($record.Substring(2))
+        } elseif ($record -cmatch '(?s)^1 (?:\.[MD]|[AMD]\.) N\.\.\. (?:\S+ ){5}(.+)$') {
+            $paths.Add($Matches[1])
+        } else {
+            # In particular, a worktree edit can undo a staged edit completely.
+            # Let Git compare to HEAD for mixed states, conflicts and submodules.
+            return
+        }
+    }
+    if ($head) {
+        [pscustomobject]@{ head = $head; paths = @(ConvertFrom-LlmWikiGitPathOutput ($paths -join [char]0)) }
+    }
+}
+
 function Get-LlmWikiChangeSetSnapshot {
     [CmdletBinding()]
     param(
@@ -10,21 +40,27 @@ function Get-LlmWikiChangeSetSnapshot {
         [ref]$ContentHashesOut
     )
 
-    $head = (Invoke-LlmWikiGitCommand -RepositoryRoot $RepositoryRoot -Arguments @('rev-parse', 'HEAD') -FailureMessage 'Unable to resolve HEAD for the Wiki change-set snapshot.').Lines[0].Trim()
     $normalizedRelevantPaths = @($RelevantPath | Where-Object { $_ } | ForEach-Object { ([string]$_).Replace('\', '/').TrimEnd('/') } | Sort-Object -Unique)
-    $gitPathspecs = @(if ($normalizedRelevantPaths.Count -gt 0) {
-        @($normalizedRelevantPaths + @('.llm-wiki/tools', '.llm-wiki/policies', '.llm-wiki/wiki.ps1') | Sort-Object -Unique)
+    $status = if ($normalizedRelevantPaths.Count -eq 0) { Get-LlmWikiSimpleWorktreeStatus $RepositoryRoot }
+    if ($null -ne $status) {
+        $head = $status.head
+        $workspacePaths = $status.paths
     } else {
-        @()
-    })
-    $workspacePaths = @(foreach ($batch in @(Split-LlmWikiPositiveGitPathspecBatch -Pathspec $gitPathspecs)) {
-        # Both endpoints of a move affect a snapshot; rename detection hides the deletion.
-        $diffArguments = @('diff', '--no-renames', '--name-only', '--diff-filter=ACMRD', 'HEAD', '--') + @($batch)
-        $untrackedArguments = @('ls-files', '--others', '--exclude-standard', '--') + @($batch)
-        Invoke-LlmWikiGitPathList -RepositoryRoot $RepositoryRoot -Arguments $diffArguments -FailureMessage 'Unable to resolve modified paths for the Wiki change-set snapshot.'
-        Invoke-LlmWikiGitPathList -RepositoryRoot $RepositoryRoot -Arguments $untrackedArguments -FailureMessage 'Unable to resolve untracked paths for the Wiki change-set snapshot.'
-    })
-    $workspacePaths = @($workspacePaths | Sort-Object -Unique)
+        $head = (Invoke-LlmWikiGitCommand -RepositoryRoot $RepositoryRoot -Arguments @('rev-parse', 'HEAD') -FailureMessage 'Unable to resolve HEAD for the Wiki change-set snapshot.').Lines[0].Trim()
+        $gitPathspecs = @(if ($normalizedRelevantPaths.Count -gt 0) {
+            @($normalizedRelevantPaths + @('.llm-wiki/tools', '.llm-wiki/policies', '.llm-wiki/wiki.ps1') | Sort-Object -Unique)
+        } else {
+            @()
+        })
+        $workspacePaths = @(foreach ($batch in @(Split-LlmWikiPositiveGitPathspecBatch -Pathspec $gitPathspecs)) {
+            # Both endpoints of a move affect a snapshot; rename detection hides the deletion.
+            $diffArguments = @('diff', '--no-renames', '--name-only', '--diff-filter=ACMRD', 'HEAD', '--') + @($batch)
+            $untrackedArguments = @('ls-files', '--others', '--exclude-standard', '--') + @($batch)
+            Invoke-LlmWikiGitPathList -RepositoryRoot $RepositoryRoot -Arguments $diffArguments -FailureMessage 'Unable to resolve modified paths for the Wiki change-set snapshot.'
+            Invoke-LlmWikiGitPathList -RepositoryRoot $RepositoryRoot -Arguments $untrackedArguments -FailureMessage 'Unable to resolve untracked paths for the Wiki change-set snapshot.'
+        })
+        $workspacePaths = @($workspacePaths | Sort-Object -Unique)
+    }
     if ($normalizedRelevantPaths.Count -gt 0) {
         $workspacePaths = @($workspacePaths | Where-Object {
             $candidate = ([string]$_).Replace('\', '/').TrimEnd('/')
@@ -47,8 +83,8 @@ function Get-LlmWikiChangeSetSnapshot {
     $material = [Collections.Generic.List[string]]::new()
     $material.Add("head=$head")
     foreach ($path in $workspacePaths) {
-        $absolutePath = Join-Path $RepositoryRoot $path
-        $contentHash = if (Test-Path -LiteralPath $absolutePath -PathType Leaf) {
+        $absolutePath = [IO.Path]::Combine($RepositoryRoot, $path)
+        $contentHash = if ([IO.File]::Exists($absolutePath)) {
             $stream = [IO.File]::OpenRead($absolutePath)
             $sha = [Security.Cryptography.SHA256]::Create()
             try { ([BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLowerInvariant() }

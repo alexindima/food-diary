@@ -22,7 +22,8 @@ param(
     [switch]$NoBaseline,
     [ValidateRange(1, 30)]
     [int]$Limit = 12,
-    [switch]$SkipQueryCache
+    [switch]$SkipQueryCache,
+    [switch]$McpScopedPlan
 )
 
 $ErrorActionPreference = 'Stop'
@@ -38,14 +39,6 @@ $wikiRoot = Split-Path -Parent $toolsRoot
 $repositoryRoot = (Resolve-Path (Join-Path $wikiRoot '..')).Path
 . (Join-Path $toolsRoot 'LlmWikiQueryCache.ps1')
 . (Join-Path $toolsRoot 'LlmWikiVerificationReceipts.ps1')
-. (Join-Path $toolsRoot 'LlmWikiModuleTestRoots.ps1')
-. (Join-Path $toolsRoot 'LlmWikiProjectLookup.ps1')
-. (Join-Path $toolsRoot 'LlmWikiSourceInventory.ps1')
-. (Join-Path $toolsRoot 'LlmWikiNativeTestDiscovery.ps1')
-. (Join-Path $toolsRoot 'LlmWikiFrontendTestRunner.ps1')
-$testSourceContents = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
-$nativeScanner = $null
-$moduleTestRoots = @(Get-LlmWikiModuleTestRoots -RepositoryRoot $repositoryRoot)
 $useWorktreeEvidence = Test-LlmWikiWorkspaceHeadRef -HeadRef $HeadRef
 $historicalHead = if (-not $useWorktreeEvidence) {
     Resolve-LlmWikiCommitRef -RepositoryRoot $repositoryRoot -Ref $HeadRef
@@ -57,7 +50,19 @@ $verificationReceipts = @(if ($useWorktreeEvidence) {
     else { Get-LlmWikiVerificationReceipts $repositoryRoot }
 })
 $worktreeExecutedChecks = @(if ($useWorktreeEvidence) { $ExecutedCheck })
+$detected = [ordered]@{
+    dotnetSdk = [bool](Get-Command dotnet -ErrorAction SilentlyContinue)
+    nodeRuntime = [bool](Get-Command node -ErrorAction SilentlyContinue)
+    nodeDependencies = [bool](Test-Path -LiteralPath (Join-Path $repositoryRoot 'FoodDiary.Web.Client/node_modules') -PathType Container)
+    dockerCompose = [bool](Get-Command docker -ErrorAction SilentlyContinue)
+}
 Write-TestPlanTiming 'initialization-and-receipts'
+$graphMarker = '.artifacts/llm-wiki/code-graph/code-graph.fingerprint'
+if ($McpScopedPlan -and ($worktreeExecutedChecks -or @($verificationReceipts | Where-Object validForCurrentState).Count -or
+    -not [IO.File]::Exists((Join-Path $repositoryRoot $graphMarker)) -or
+    -not [IO.File]::Exists((Join-Path $repositoryRoot '.artifacts/llm-wiki/code-graph/code-graph.sqlite')))) {
+    $cacheEligible = $false
+}
 $queryCacheEntry = $null
 if ($SkipQueryCache) { Write-Verbose 'Test plan skipped the PowerShell response cache.' }
 if ($cacheEligible) {
@@ -66,15 +71,33 @@ if ($cacheEligible) {
             Where-Object validForCurrentState |
             ForEach-Object { "$($_.normalizedCommand):$($_.recordedAtUtc)" }
     ) -join '|')
-    $queryCacheEntry = Get-LlmWikiQueryCacheEntry -RepositoryRoot $repositoryRoot -Namespace 'test-plan' -VerifiedWorkspace $queryWorkspace -Arguments @{
+    $cacheArguments = @{
         BaseRef = $BaseRef; HeadRef = $(if ($historicalHead) { $historicalHead } else { $HeadRef }); ChangedPath = @($ChangedPath)
         ProposedPath = @($ProposedPath); Intent = $Intent; Compact = [bool]$Compact; Limit = $Limit
         VerificationReceipts = $validReceiptFingerprint; ExecutedCheck = $worktreeExecutedChecks; NoBaseline = [bool]$NoBaseline
         CompiledIndexSource = $CompiledIndexSource
     }
+    $cacheOptions = @{ RepositoryRoot = $repositoryRoot; Namespace = 'test-plan'; Arguments = $cacheArguments }
+    if ($McpScopedPlan) {
+        $cacheArguments.McpPrerequisites = $detected
+        $cacheOptions.DependencyPath = $graphMarker
+    }
+    $queryCacheEntry = Get-LlmWikiQueryCacheEntry @cacheOptions -VerifiedWorkspace $queryWorkspace
     $cachedTestPlan = Read-LlmWikiQueryCache -Entry $queryCacheEntry
-    if ($null -ne $cachedTestPlan) { Write-Output $cachedTestPlan; exit 0 }
+    if ($null -ne $cachedTestPlan) {
+        Write-TestPlanTiming 'response-cache-hit'
+        Write-Output $cachedTestPlan
+        exit 0
+    }
 }
+. (Join-Path $toolsRoot 'LlmWikiModuleTestRoots.ps1')
+. (Join-Path $toolsRoot 'LlmWikiProjectLookup.ps1')
+. (Join-Path $toolsRoot 'LlmWikiSourceInventory.ps1')
+. (Join-Path $toolsRoot 'LlmWikiNativeTestDiscovery.ps1')
+. (Join-Path $toolsRoot 'LlmWikiFrontendTestRunner.ps1')
+$testSourceContents = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+$nativeScanner = $null
+$moduleTestRoots = @(Get-LlmWikiModuleTestRoots -RepositoryRoot $repositoryRoot)
 $historicalFiles = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 $planWarnings = [Collections.Generic.List[string]]::new()
 if ($historicalHead) {
@@ -1297,10 +1320,10 @@ $result = [pscustomobject]@{
     focusedTestDetails = $selectedFocusedTests
     commands = @($commands)
     prerequisites = [pscustomobject][ordered]@{
-        dotnetSdk = [pscustomobject]@{ required = @($commands | Where-Object { $_.command -match '^dotnet\s' -or $_.id -eq 'recipe-mutation-tests' }).Count -gt 0; detected = [bool](Get-Command dotnet -ErrorAction SilentlyContinue); recovery = 'Install the repository-supported .NET SDK, then rerun commands without --no-restore on a cold checkout.' }
-        nodeRuntime = [pscustomobject]@{ required = @($commands | Where-Object { $_.command -match '^(?:node|npm)\s|^cd FoodDiary\.Web\.Client && npm\s' }).Count -gt 0; detected = [bool](Get-Command node -ErrorAction SilentlyContinue); recovery = 'Install the repository-supported Node.js runtime before running Node or npm checks.' }
-        nodeDependencies = [pscustomobject]@{ required = $repositoryAssessment; detected = [bool](Test-Path -LiteralPath (Join-Path $repositoryRoot 'FoodDiary.Web.Client/node_modules') -PathType Container); recovery = 'Run npm ci in FoodDiary.Web.Client before frontend verification.' }
-        dockerCompose = [pscustomobject]@{ required = $false; detected = [bool](Get-Command docker -ErrorAction SilentlyContinue); recovery = 'Install/start Docker when Compose declaration validation is part of the assessment.' }
+        dotnetSdk = [pscustomobject]@{ required = @($commands | Where-Object { $_.command -match '^dotnet\s' -or $_.id -eq 'recipe-mutation-tests' }).Count -gt 0; detected = $detected.dotnetSdk; recovery = 'Install the repository-supported .NET SDK, then rerun commands without --no-restore on a cold checkout.' }
+        nodeRuntime = [pscustomobject]@{ required = @($commands | Where-Object { $_.command -match '^(?:node|npm)\s|^cd FoodDiary\.Web\.Client && npm\s' }).Count -gt 0; detected = $detected.nodeRuntime; recovery = 'Install the repository-supported Node.js runtime before running Node or npm checks.' }
+        nodeDependencies = [pscustomobject]@{ required = $repositoryAssessment; detected = $detected.nodeDependencies; recovery = 'Run npm ci in FoodDiary.Web.Client before frontend verification.' }
+        dockerCompose = [pscustomobject]@{ required = $false; detected = $detected.dockerCompose; recovery = 'Install/start Docker when Compose declaration validation is part of the assessment.' }
         providerBackedTests = [pscustomobject]@{ required = $false; detected = $null; recovery = 'Provider-backed integration tests may require Docker/testcontainers and network access; report a skipped prerequisite separately from a passing test.' }
     }
     commandGroups = [pscustomobject][ordered]@{
@@ -1341,7 +1364,12 @@ $resultOutput = if ($Compact) {
 
 if ($Format -eq 'Json') {
     $resultJson = $resultOutput | ConvertTo-Json -Depth 8
-    if ($queryCacheEntry) { Write-LlmWikiQueryCache -Entry $queryCacheEntry -Content $resultJson }
+    # The planner can run across edits or a graph refresh. Publish only when
+    # the same full workspace and graph still identify the completed MCP plan.
+    if ($queryCacheEntry -and (-not $McpScopedPlan -or
+        $queryCacheEntry.fingerprint -ceq (Get-LlmWikiQueryCacheEntry @cacheOptions).fingerprint)) {
+        Write-LlmWikiQueryCache -Entry $queryCacheEntry -Content $resultJson
+    }
     Write-TestPlanTiming 'rank-checks-and-serialize'
     Write-Output $resultJson
     exit 0
