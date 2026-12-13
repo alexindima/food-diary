@@ -289,8 +289,9 @@ fixture string or a comment alone cannot establish a direct type dependency.
 Private method names and common mediator entry points do not establish consumers
 in other projects. Check the selected test's assertions before assuming coverage.
 The helper retains file order and directory exclusions and rereads source contents
-on each request. Bounded parallel reads also cover behavioral intent matching. Captured
-contents are shared only within that request. Windows PowerShell retains the
+on each request. The planner checks change policy and looks up consumers while
+the native scanner searches tests. It waits for that scan even if a lookup fails.
+Behavioral matching reuses the captured text only within that request. Windows PowerShell retains the
 original scanner. Content-addressed compiled helpers are shared through the
 source repository's ignored artifacts, with an exclusive publication lease and
 payload checksum; changes, missing artifacts and corruption trigger compilation.

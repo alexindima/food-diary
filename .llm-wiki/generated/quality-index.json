@@ -32,11 +32,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-      "nonBlankLines": 1385,
-      "decisionPoints": 312,
+      "nonBlankLines": 1396,
+      "decisionPoints": 315,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 497.7
+      "structuralRiskScore": 502.42
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/dietologist.service.ts",
@@ -1426,11 +1426,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-      "nonBlankLines": 1385,
-      "decisionPoints": 312,
+      "nonBlankLines": 1396,
+      "decisionPoints": 315,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 497.7
+      "structuralRiskScore": 502.42
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiToolingContext.ps1",

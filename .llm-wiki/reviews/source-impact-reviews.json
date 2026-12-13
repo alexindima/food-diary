@@ -305,14 +305,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "6466eca1d57764f255b7f80e70e365ba0572c8a84612e16efcc08e01e684da1f",
-          "reviewReason": "Updated the generated measurements for the planner, Git and cache helpers and regression tests. The risk rules and test reference analysis are unchanged."
+          "sha256": "67680ab67ac780507bb18252866a66bdda642c3a51695d8a6147f436cbb6d079",
+          "reviewReason": "The refreshed measurements cover the planner and its tests. Neither the scoring rules nor the ordering of quality findings changed."
         }
       ],
-      "reason": "Updated the generated measurements for the planner, Git and cache helpers and regression tests. The risk rules and test reference analysis are unchanged.",
+      "reason": "The refreshed measurements cover the planner and its tests. Neither the scoring rules nor the ordering of quality findings changed.",
       "baseRef": "HEAD",
-      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
-      "reviewedAtUtc": "2026-12-13T14:44:20.1503205Z"
+      "gitHead": "342f60ce6f44857cd7cc7acddbb88cfb1af37fdd",
+      "reviewedAtUtc": "2026-12-13T20:02:27.6467064Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -1184,8 +1184,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "bd3ebd032a441319b01f2a267777c18d71e88ab7eda610b51591b54e4971f5c7",
-          "reviewReason": "Full snapshots use one status probe for simple worktrees and fall back to the original diff for mixed staging. File hashes, scoped keys, generator inputs and final index checks retain their roles."
+          "sha256": "5570c36c752baf4bcdc019f54ab677e81beab950402fdf6340af321014406b2e",
+          "reviewReason": "The planner can search for tests while checking policy and consumers. It waits for the scan before ranking or publishing any result. The four command groups, scoped Git searches, receipts and cache freshness checks still follow their documented rules."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1",
@@ -1218,10 +1218,10 @@
           "reviewReason": "Git confirms the private clone before refresh and before taking the existing index lock. The slot key skips an unused HEAD lookup but the content fingerprint still checks HEAD and refs. The planner continues to distinguish the cache and receipt fingerprints."
         }
       ],
-      "reason": "Full snapshots use one status probe for simple worktrees and fall back to the original diff for mixed staging. File hashes, scoped keys, generator inputs and final index checks retain their roles.",
+      "reason": "The planner can search for tests while checking policy and consumers. It waits for the scan before ranking or publishing any result. The four command groups, scoped Git searches, receipts and cache freshness checks still follow their documented rules.",
       "baseRef": "HEAD",
-      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
-      "reviewedAtUtc": "2026-12-13T14:44:23.7989325Z"
+      "gitHead": "342f60ce6f44857cd7cc7acddbb88cfb1af37fdd",
+      "reviewedAtUtc": "2026-12-13T20:02:29.4457977Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1734,19 +1734,19 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "bd3ebd032a441319b01f2a267777c18d71e88ab7eda610b51591b54e4971f5c7",
-          "reviewReason": "The compact MCP brief still obtains its plan separately. The planner bypasses reuse for injected data, and regression tests check graph changes, verification receipts and executed checks."
+          "sha256": "5570c36c752baf4bcdc019f54ab677e81beab950402fdf6340af321014406b2e",
+          "reviewReason": "The planner still accepts the scoped diff, policy and frontend contracts from the brief. The mixed-scope regression checks the parallel scan against the consumer lookup and retains the backend-only guard."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
-          "sha256": "0298aad6b63ba694b04bfb97d6f4b984fcfac88237091964b52d689c8690878a",
-          "reviewReason": "The compact MCP brief still obtains its plan separately. The planner bypasses reuse for injected data, and regression tests check graph changes, verification receipts and executed checks."
+          "sha256": "d24394420ed36ef2d5c90eacc03f27c2d52c29d87ff5c4ae7231915de41ea678",
+          "reviewReason": "The planner still accepts the scoped diff, policy and frontend contracts from the brief. The mixed-scope regression checks the parallel scan against the consumer lookup and retains the backend-only guard."
         }
       ],
-      "reason": "The compact MCP brief still obtains its plan separately. The planner bypasses reuse for injected data, and regression tests check graph changes, verification receipts and executed checks.",
+      "reason": "The planner still accepts the scoped diff, policy and frontend contracts from the brief. The mixed-scope regression checks the parallel scan against the consumer lookup and retains the backend-only guard.",
       "baseRef": "HEAD",
-      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
-      "reviewedAtUtc": "2026-12-13T14:44:25.8821783Z"
+      "gitHead": "342f60ce6f44857cd7cc7acddbb88cfb1af37fdd",
+      "reviewedAtUtc": "2026-12-13T20:02:31.0698128Z"
     },
     {
       "pageId": "workflow-task-contract",

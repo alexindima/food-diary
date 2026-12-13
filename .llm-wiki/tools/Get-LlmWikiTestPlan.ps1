@@ -196,9 +196,6 @@ $diff = if ($null -ne $DiffInput) { $DiffInput } else {
     & (Join-Path $toolsRoot 'Get-LlmWikiDiffContext.ps1') @diffArguments -Projection TestPlan | ConvertFrom-Json
 }
 Write-TestPlanTiming 'cache-and-diff'
-$policy = if ($null -ne $PolicyInput) { $PolicyInput } else {
-    & (Join-Path $toolsRoot 'Test-LlmWikiChangePolicy.ps1') @common | ConvertFrom-Json
-}
 if (-not $preserveIntentFocus -and $effectivePaths.Count -eq 0) {
     $effectivePaths = @($diff.changedPaths)
 }
@@ -207,7 +204,6 @@ $selectorPaths = @(
         ForEach-Object { ConvertTo-LlmWikiRepositoryPath ([string]$_) } |
         Sort-Object -Unique
 )
-$ruleIds = @($policy.matchedRules | ForEach-Object { if ($_.PSObject.Properties['id']) { $_.id } } | Where-Object { $_ })
 $scopes = @($diff.scopes)
 $frontendOnlyChange = $effectivePaths.Count -gt 0 -and @($effectivePaths | Where-Object { $_ -notmatch '^FoodDiary\.Web\.Client/' }).Count -eq 0
 $stylesheetOnly = $frontendOnlyChange -and @($effectivePaths | Where-Object { $_ -notmatch '\.(?:scss|css)$' }).Count -eq 0
@@ -397,31 +393,7 @@ foreach ($changedPath in @($effectivePaths | Where-Object {
     }
 }
 
-Write-TestPlanTiming 'policy-and-selectors'
-$frontendContractPath = Join-Path $wikiRoot 'generated/frontend-contract-index.json'
-# Component declarations and external templates are the only inputs to this lookup.
-# Filter on the resolved diff so a mixed plan still finds frontend consumers.
-$needsFrontendContracts = $null -ne $FrontendContractsInput -or @(@($diff.changedPaths) -match '^FoodDiary\.Web\.Client/|\.(?:ts|html)$').Count -gt 0
-if ($needsFrontendContracts -and (Test-Path -LiteralPath $frontendContractPath)) {
-    $frontendContracts = if ($null -ne $FrontendContractsInput) { $FrontendContractsInput } else {
-        . (Join-Path $PSScriptRoot 'Ensure-LlmWikiSqliteProjection.ps1')
-        $frontendImpact = Invoke-LlmWikiSqliteQuery -Arguments @{ Action = 'task-brief-impact'; ChangedPath = @($diff.changedPaths) }
-        Write-TestPlanTiming 'frontend-contract-impact'
-        $frontendImpact.groups.frontendContract
-    }
-    $changedComponents = @(
-        $frontendContracts.components |
-            Where-Object { $_.path -in @($diff.changedPaths) -or $_.templatePath -in @($diff.changedPaths) }
-    )
-    foreach ($component in $changedComponents) {
-        foreach ($consumer in @($frontendContracts.consumerEdges | Where-Object component -eq $component.class)) {
-            $consumerSpec = $consumer.consumerPath -replace '\.html$', '.spec.ts'
-            if (Test-Path -LiteralPath (Join-Path $repositoryRoot $consumerSpec)) {
-                $null = $consumerTests.Add($consumerSpec)
-            }
-        }
-    }
-}
+Write-TestPlanTiming 'selectors'
 
 $changedDeclaredTypeNames = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 $changedCSharpConsumerNames = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
@@ -461,7 +433,7 @@ $changedTypeNames = @($effectivePaths | Where-Object {
         }
     }
 } | Sort-Object -Unique)
-Write-TestPlanTiming 'scope-frontend-and-symbols'
+$scanTask = $null
 if ($changedTypeNames.Count -gt 0) {
     $escapedTypeNames = @($changedTypeNames | ForEach-Object { [regex]::Escape($_) })
     $typePatterns = @(Split-LlmWikiGitGrepAlternatives -Alternative $escapedTypeNames | ForEach-Object {
@@ -489,11 +461,7 @@ if ($changedTypeNames.Count -gt 0) {
     if (@($effectivePaths | Where-Object { $_ -match '^Services/MailInbox/' }).Count -gt 0) { $testRoots.Add('Services/MailInbox/tests') }
     $nativeScanner = Get-LlmWikiNativeTestScanner -RepositoryRoot $repositoryRoot
     if ($null -ne $nativeScanner) {
-        $scan = $nativeScanner::Scan($repositoryRoot, $testRoots.ToArray(), [regex[]]@($typePatterns), [regex[]]@($declaredTypePatterns))
-        $testSourceContents = $scan.Contents
-        foreach ($relative in $scan.Direct) { $null = $directTests.Add($relative) }
-        foreach ($relative in $scan.Declared) { $null = $declaredTypeTests.Add($relative) }
-        Write-TestPlanTiming 'native-test-source-inventory-and-matching'
+        $scanTask = $nativeScanner::ScanAsync($repositoryRoot, $testRoots.ToArray(), [regex[]]@($typePatterns), [regex[]]@($declaredTypePatterns))
     } else {
         foreach ($testRoot in $testRoots) {
             $absoluteTestRoot = Join-Path $repositoryRoot $testRoot
@@ -529,40 +497,84 @@ if ($changedTypeNames.Count -gt 0) {
         Write-TestPlanTiming 'test-source-matching'
     }
 }
-if ($changedCSharpConsumerNames.Count -gt 0) {
-    $trackedCSharpFileSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-    $escapedConsumerNames = @($changedCSharpConsumerNames | ForEach-Object { [regex]::Escape($_) })
-    foreach ($consumerNamesPattern in @(Split-LlmWikiGitGrepAlternatives -Alternative $escapedConsumerNames)) {
-        $consumerPattern = "(^|[^A-Za-z0-9_])($consumerNamesPattern)([^A-Za-z0-9_]|$)"
-        foreach ($trackedCSharpFile in @(Invoke-LlmWikiGitPathList `
-                -RepositoryRoot $repositoryRoot `
-                -Arguments @('grep', '-l', '-E', $consumerPattern, '--', '*.cs') `
-                -AllowedExitCode @(0, 1) `
-                -FailureMessage 'Unable to search C# consumers for the focused test plan.')) {
-            $null = $trackedCSharpFileSet.Add($trackedCSharpFile)
+# Policy and consumer discovery do not read the scanner's result. Always join
+# the request-owned task, including when one of these independent lookups fails.
+try {
+    if ($null -ne $scanTask) { Write-TestPlanTiming 'native-test-scan-start' }
+    $policy = if ($null -ne $PolicyInput) { $PolicyInput } else {
+        & (Join-Path $toolsRoot 'Test-LlmWikiChangePolicy.ps1') @common | ConvertFrom-Json
+    }
+    $ruleIds = @($policy.matchedRules | ForEach-Object { if ($_.PSObject.Properties['id']) { $_.id } } | Where-Object { $_ })
+    Write-TestPlanTiming 'change-policy'
+    $frontendContractPath = Join-Path $wikiRoot 'generated/frontend-contract-index.json'
+    # Component declarations and external templates are the only inputs to this lookup.
+    # Filter on the resolved diff so a mixed plan still finds frontend consumers.
+    $needsFrontendContracts = $null -ne $FrontendContractsInput -or @(@($diff.changedPaths) -match '^FoodDiary\.Web\.Client/|\.(?:ts|html)$').Count -gt 0
+    if ($needsFrontendContracts -and (Test-Path -LiteralPath $frontendContractPath)) {
+        $frontendContracts = if ($null -ne $FrontendContractsInput) { $FrontendContractsInput } else {
+            . (Join-Path $PSScriptRoot 'Ensure-LlmWikiSqliteProjection.ps1')
+            $frontendImpact = Invoke-LlmWikiSqliteQuery -Arguments @{ Action = 'task-brief-impact'; ChangedPath = @($diff.changedPaths) }
+            Write-TestPlanTiming 'frontend-contract-impact'
+            $frontendImpact.groups.frontendContract
+        }
+        $changedComponents = @(
+            $frontendContracts.components |
+                Where-Object { $_.path -in @($diff.changedPaths) -or $_.templatePath -in @($diff.changedPaths) }
+        )
+        foreach ($component in $changedComponents) {
+            foreach ($consumer in @($frontendContracts.consumerEdges | Where-Object component -eq $component.class)) {
+                $consumerSpec = $consumer.consumerPath -replace '\.html$', '.spec.ts'
+                if (Test-Path -LiteralPath (Join-Path $repositoryRoot $consumerSpec)) {
+                    $null = $consumerTests.Add($consumerSpec)
+                }
+            }
         }
     }
-    Write-TestPlanTiming 'consumer-git-search'
-    $trackedCSharpFiles = @($trackedCSharpFileSet | Sort-Object)
-    $projectByDirectory = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
-    $consumerDirectories = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-    $changedPaths = @($diff.changedPaths)
-    foreach ($relativeSource in $trackedCSharpFiles) {
-        $normalizedSource = $relativeSource.Replace('\', '/')
-        if ($normalizedSource -in $changedPaths -or $normalizedSource -match '(?i)(^|/)(tests?|__tests__)/|\.Tests?/') { continue }
-        if ($null -ne $nativeScanner) {
-            $code = [IO.File]::ReadAllText([IO.Path]::Combine($repositoryRoot, $relativeSource))
-            if (-not $nativeScanner::HasIdentifier($code, $changedCSharpConsumerNames)) { continue }
+
+    Write-TestPlanTiming 'scope-frontend-and-symbols'
+    if ($changedCSharpConsumerNames.Count -gt 0) {
+        $trackedCSharpFileSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        $escapedConsumerNames = @($changedCSharpConsumerNames | ForEach-Object { [regex]::Escape($_) })
+        foreach ($consumerNamesPattern in @(Split-LlmWikiGitGrepAlternatives -Alternative $escapedConsumerNames)) {
+            $consumerPattern = "(^|[^A-Za-z0-9_])($consumerNamesPattern)([^A-Za-z0-9_]|$)"
+            foreach ($trackedCSharpFile in @(Invoke-LlmWikiGitPathList `
+                    -RepositoryRoot $repositoryRoot `
+                    -Arguments @('grep', '-l', '-E', $consumerPattern, '--', '*.cs') `
+                    -AllowedExitCode @(0, 1) `
+                    -FailureMessage 'Unable to search C# consumers for the focused test plan.')) {
+                $null = $trackedCSharpFileSet.Add($trackedCSharpFile)
+            }
         }
-        $directory = [IO.Path]::GetDirectoryName([IO.Path]::Combine($repositoryRoot, $relativeSource))
-        $null = $consumerDirectories.Add($directory)
+        Write-TestPlanTiming 'consumer-git-search'
+        $trackedCSharpFiles = @($trackedCSharpFileSet | Sort-Object)
+        $projectByDirectory = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+        $consumerDirectories = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        $changedPaths = @($diff.changedPaths)
+        foreach ($relativeSource in $trackedCSharpFiles) {
+            $normalizedSource = $relativeSource.Replace('\', '/')
+            if ($normalizedSource -in $changedPaths -or $normalizedSource -match '(?i)(^|/)(tests?|__tests__)/|\.Tests?/') { continue }
+            if ($null -ne $nativeScanner) {
+                $code = [IO.File]::ReadAllText([IO.Path]::Combine($repositoryRoot, $relativeSource))
+                if (-not $nativeScanner::HasIdentifier($code, $changedCSharpConsumerNames)) { continue }
+            }
+            $directory = [IO.Path]::GetDirectoryName([IO.Path]::Combine($repositoryRoot, $relativeSource))
+            $null = $consumerDirectories.Add($directory)
+        }
+        foreach ($directory in $consumerDirectories) {
+            $project = Find-LlmWikiNearestProject -RepositoryRoot $repositoryRoot -Directory $directory -Cache $projectByDirectory
+            if ($project) { $null = $directConsumerProjects.Add($project) }
+        }
     }
-    foreach ($directory in $consumerDirectories) {
-        $project = Find-LlmWikiNearestProject -RepositoryRoot $repositoryRoot -Directory $directory -Cache $projectByDirectory
-        if ($project) { $null = $directConsumerProjects.Add($project) }
-    }
+    Write-TestPlanTiming 'consumer-discovery'
+} finally {
+    if ($null -ne $scanTask) { $scan = $scanTask.GetAwaiter().GetResult() }
 }
-Write-TestPlanTiming 'direct-test-and-consumer-discovery'
+if ($null -ne $scanTask) {
+    $testSourceContents = $scan.Contents
+    foreach ($relative in $scan.Direct) { $null = $directTests.Add($relative) }
+    foreach ($relative in $scan.Declared) { $null = $declaredTypeTests.Add($relative) }
+    Write-TestPlanTiming 'native-test-scan-wait-and-merge'
+}
 if (-not [string]::IsNullOrWhiteSpace($Intent) -and $Intent -match '(?i)idempoten|duplicate|retry|replay|deduplic') {
     $behaviorAffinity = @($effectivePaths | ForEach-Object {
         [regex]::Matches(([string]$_).ToLowerInvariant(), '[a-z0-9]+') | ForEach-Object Value

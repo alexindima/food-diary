@@ -46,7 +46,19 @@ try {
     [IO.File]::WriteAllText((Join-Path $symbolRoot 'Fixture.cs'), 'class Case { string path = @"src/BillingHandler.cs"; /* ExecuteAsync */ string raw = """BillingHandler"""; }')
     [IO.File]::WriteAllText((Join-Path $symbolRoot 'Code.cs'), 'class Case { string name = $"{nameof(BillingHandler)}"; }')
     [IO.File]::WriteAllText((Join-Path $symbolRoot 'Member.cs'), 'class Case { void Run() => service.ExecuteAsync("BillingHandler"); }')
-    $symbols = $scanner::Scan($fixture, [string[]]@('symbol-tests'), [regex[]]$patterns, [regex[]]$declared)
+    $pending = $scanner::ScanAsync($fixture, [string[]]@('symbol-tests'), [regex[]]$patterns, [regex[]]$declared)
+    $identifiers = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    $null = $identifiers.Add('BillingHandler')
+    $consumer = $scanner::HasIdentifier('class Consumer { BillingHandler handler; }', $identifiers)
+    $symbols = $pending.GetAwaiter().GetResult()
+    $serial = $scanner::Scan($fixture, [string[]]@('symbol-tests'), [regex[]]$patterns, [regex[]]$declared)
+    if (-not $consumer -or ($serial.Direct -join '|') -cne ($symbols.Direct -join '|') -or
+        ($serial.Declared -join '|') -cne ($symbols.Declared -join '|') -or $serial.Contents.Count -ne $symbols.Contents.Count) {
+        throw 'Concurrent discovery changed consumer evidence, ordering or the behavioral scan inventory.'
+    }
+    foreach ($file in $serial.Contents.Keys) {
+        if ($serial.Contents[$file] -cne $symbols.Contents[$file]) { throw 'Concurrent discovery lost source content.' }
+    }
     if (($symbols.Declared -join ',') -ne 'symbol-tests/Code.cs' -or ($symbols.Direct | Sort-Object) -join ',' -ne 'symbol-tests/Code.cs,symbol-tests/Member.cs') {
         throw "Only identifiers in C# code count as direct references. Got $($symbols.Declared -join ',')."
     }
@@ -61,7 +73,7 @@ try {
     [IO.File]::SetLastWriteTimeUtc($changed, $timestamp)
     [IO.File]::Delete((Join-Path $root 'Removed.cs'))
     [IO.File]::WriteAllText((Join-Path $root 'Untracked.cs'), 'ExecuteAsync')
-    $fresh = $scanner::Scan($fixture, [string[]]@('tests'), [regex[]]$patterns, [regex[]]$declared)
+    $fresh = $scanner::ScanAsync($fixture, [string[]]@('tests'), [regex[]]$patterns, [regex[]]$declared).GetAwaiter().GetResult()
     if ($fresh.Direct -contains 'tests/Member.cs' -or $fresh.Direct -contains 'tests/Removed.cs' -or $fresh.Direct -notcontains 'tests/Untracked.cs') {
         throw 'Scanner missed an untracked addition, deletion or same-size/same-time source edit.'
     }

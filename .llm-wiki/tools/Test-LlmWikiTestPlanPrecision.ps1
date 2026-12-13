@@ -419,6 +419,19 @@ $mixedScope = @{} + $backendOnly
 $mixedScope.DiffInput = [pscustomobject]@{ scopes = @('Backend', 'Frontend'); modules = @(); focusedTests = @(); recommendedChecks = @(); changedPaths = @($handlerPath, $frontendPath) }
 $mixedTrace = @(& $tool @mixedScope -ChangedPath $handlerPath,$frontendPath -Format Json -Verbose 4>&1)
 if (-not ($mixedTrace -match 'phase=frontend-contract-impact ')) { throw 'Mixed plans must keep the frontend consumer lookup.' }
+# Check the scheduling boundary without a machine-dependent timing threshold.
+$phases = @($mixedTrace | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] } |
+    ForEach-Object { if ($_.Message -match '^Test plan phase=(\S+) ') { $Matches[1] } })
+if ('test-source-inventory' -notin $phases) {
+    $start = [array]::IndexOf($phases, 'native-test-scan-start')
+    $join = [array]::IndexOf($phases, 'native-test-scan-wait-and-merge')
+    foreach ($phase in 'change-policy', 'frontend-contract-impact', 'consumer-git-search') {
+        $position = [array]::IndexOf($phases, $phase)
+        if ($start -lt 0 -or $position -le $start -or $position -ge $join) {
+            throw "Expected '$phase' between native scan launch and result collection. Actual phases: $phases"
+        }
+    }
+}
 $reusedFrontendPlan = & $tool @frontendPlanArguments -FrontendContractsInput $frontendImpact.groups.frontendContract | ConvertFrom-Json
 $bugPlanArguments = @{} + $frontendPlanArguments
 $bugPlanArguments.Intent = 'Fix dashboard behavior regression'

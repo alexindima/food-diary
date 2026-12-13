@@ -13,6 +13,12 @@ namespace LlmWiki.TestDiscovery {
     }
 
     public static class Scanner {
+        // Only the self-contained scan can overlap planner work. The behavior
+        // pass below reuses the result dictionary after this task has finished.
+        public static Task<ScanResult> ScanAsync(string repositoryRoot, string[] roots, Regex[] patterns, Regex[] declaredPatterns) {
+            return Task.Run(() => Scan(repositoryRoot, roots, patterns, declaredPatterns));
+        }
+
         public static ScanResult Scan(string repositoryRoot, string[] roots, Regex[] patterns, Regex[] declaredPatterns) {
             return Scan(repositoryRoot, roots, patterns, declaredPatterns, null, false, true);
         }
