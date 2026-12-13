@@ -65,7 +65,7 @@ export class FdUiTabsComponent {
             role: mode === 'tabs' ? 'tab' : null,
             ariaSelected: mode === 'tabs' ? index === selectedIndex : null,
             ariaPressed: mode === 'selection' ? index === selectedIndex : null,
-            controls: mode === 'tabs' ? (this.panelIds().get(tab.value) ?? null) : null,
+            controls: mode === 'tabs' ? this.panelId(tab.value) : null,
             tabIndex: mode !== 'tabs' || index === selectedIndex ? 0 : -1,
         }));
     });

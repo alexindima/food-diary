@@ -448,24 +448,16 @@ describe('AppComponent shell behavior', () => {
         SHELL_TEST_TIMEOUT_MS,
     );
 
-    it(
-        'hides the authenticated shell on public routes for signed-in users',
-        async () => {
-            const { component } = await createComponentAsync({ isAuthenticated: true, shell: 'public' });
+    it.each([
+        { title: 'hides the authenticated shell on public routes for signed-in users', shell: 'public', visible: false },
+        { title: 'shows the authenticated shell on workspace routes for signed-in users', shell: 'authenticated', visible: true },
+    ] as const)(
+        '$title',
+        async ({ shell, visible }) => {
+            const { component } = await createComponentAsync({ isAuthenticated: true, shell });
             const usesAuthenticatedShell = (component as unknown as { usesAuthenticatedShell: Signal<boolean> }).usesAuthenticatedShell;
 
-            expect(usesAuthenticatedShell()).toBe(false);
-        },
-        SHELL_TEST_TIMEOUT_MS,
-    );
-
-    it(
-        'shows the authenticated shell on workspace routes for signed-in users',
-        async () => {
-            const { component } = await createComponentAsync({ isAuthenticated: true, shell: 'authenticated' });
-            const usesAuthenticatedShell = (component as unknown as { usesAuthenticatedShell: Signal<boolean> }).usesAuthenticatedShell;
-
-            expect(usesAuthenticatedShell()).toBe(true);
+            expect(usesAuthenticatedShell()).toBe(visible);
         },
         SHELL_TEST_TIMEOUT_MS,
     );

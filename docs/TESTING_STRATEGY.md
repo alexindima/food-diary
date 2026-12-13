@@ -587,6 +587,16 @@ source filters for diagnosis. Keep assertions on outcomes, request payloads,
 failure recovery, cancellation, and stale responses. Test facade behavior with
 the real facade as well as component presentation with facade mocks.
 
+Run `npm run test:mutation` from `FoodDiary.Web.Client` to verify selected
+client and admin regressions, or `npm run test:mutation -- autosave roles`
+for a subset. The cases in `scripts/verify-frontend-mutations.mjs` specify
+the source edit and the test expected to catch it. The command checks a
+passing baseline in a temporary copy under `.angular`, then runs one fault
+at a time. A surviving fault, stale source match, failed build, timeout or
+unrelated test failure fails the check. Keep the cases aligned with any
+renamed tests or refactored code. This opt-in check covers only the listed
+faults and runs separately from `npm run verify`.
+
 The main app enables test-file isolation, with four workers configured in
 `vitest.config.mjs` to bound resource usage in local runs and CI.
 `src/test-setup.ts` clears local and session storage on both the test global and

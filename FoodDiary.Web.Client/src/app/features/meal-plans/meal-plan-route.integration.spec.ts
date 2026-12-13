@@ -7,7 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { of, Subject } from 'rxjs';
-import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import type { PageOf } from '../../shared/models/page-of.data';
@@ -153,21 +153,24 @@ async function waitForPlanAsync(harness: RouterTestingHarness, plan: MealPlan): 
     return pageHost(harness);
 }
 
-describe('Meal Plans help controls', () => {
-    it.each([
-        {
-            route: CATALOGUE_URL,
-            label: 'MEAL_PLANS.TOUR.START_TOUR',
-            tourId: 'meal-plans-list',
-            step: { id: 'filters', target: '[data-tour-id="meal-plans-filters"]', title: 'MEAL_PLANS.TOUR.FILTERS_TITLE' },
-        },
-        {
-            route: CURATED_PLAN_URL,
-            label: 'MEAL_PLANS.DETAIL_TOUR.START_TOUR',
-            tourId: 'meal-plan-detail',
-            step: { id: 'header', target: '[data-tour-id="meal-plan-detail-header"]', title: 'MEAL_PLANS.DETAIL_TOUR.HEADER_TITLE' },
-        },
-    ])('reopens the completed $tourId guide from its visible help button', async ({ route, label, tourId, step }) => {
+describe.each([
+    {
+        route: CATALOGUE_URL,
+        label: 'MEAL_PLANS.TOUR.START_TOUR',
+        tourId: 'meal-plans-list',
+        step: { id: 'filters', target: '[data-tour-id="meal-plans-filters"]', title: 'MEAL_PLANS.TOUR.FILTERS_TITLE' },
+    },
+    {
+        route: CURATED_PLAN_URL,
+        label: 'MEAL_PLANS.DETAIL_TOUR.START_TOUR',
+        tourId: 'meal-plan-detail',
+        step: { id: 'header', target: '[data-tour-id="meal-plan-detail-header"]', title: 'MEAL_PLANS.DETAIL_TOUR.HEADER_TITLE' },
+    },
+])('Meal Plans help controls on $route', ({ route, label, tourId, step }) => {
+    let help: HTMLButtonElement;
+    let tour: FdTourService;
+
+    beforeEach(async () => {
         setupMealPlans();
         const harness = await RouterTestingHarness.create(route);
         const host = pageHost(harness);
@@ -175,9 +178,11 @@ describe('Meal Plans help controls', () => {
             harness.detectChanges();
             expect(host.querySelector(step.target)).not.toBeNull();
         });
-        const help = renderedAction(host, label);
-        const tour = TestBed.inject(FdTourService);
+        help = renderedAction(host, label);
+        tour = TestBed.inject(FdTourService);
+    });
 
+    it(`reopens the completed ${tourId} guide from its visible help button`, () => {
         help.click();
         expect(tour.activeTour()?.id).toBe(tourId);
         expect(tour.activeStep()).toMatchObject(step);

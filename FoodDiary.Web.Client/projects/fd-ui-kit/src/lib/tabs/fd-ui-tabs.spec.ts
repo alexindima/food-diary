@@ -138,9 +138,9 @@ it('names a tablist and points each tab at its associated panel', () => {
     fixture.componentRef.setInput('ariaLabel', 'Food details');
     fixture.detectChanges();
     expect(host().querySelector('[role="tablist"]')?.getAttribute('aria-label')).toBe('Food details');
-    for (const tab of tabs()) {
-        expect(tab.getAttribute('aria-controls')).toBeTruthy();
-    }
+    const controls = tabs().map(tab => tab.getAttribute('aria-controls'));
+    expect(controls).toEqual(testTabs.map(tab => component.panelIds().get(tab.value)));
+    expect(new Set(controls).size).toBe(testTabs.length);
 });
 
 it('uses pressed buttons for selection without claiming tab panels', () => {

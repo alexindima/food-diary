@@ -81,22 +81,30 @@ describe('AdminUserSetPasswordDialogComponent', () => {
         expect(component['newPasswordError']()).toBe('ADMIN_USER.PASSWORD.REQUIRED');
     });
 
-    it('should validate minimum password length', () => {
-        component['form'].newPassword().value.set('123');
-        component['form'].confirmPassword().value.set('123');
+    it.each([
+        {
+            title: 'should validate minimum password length',
+            password: '123',
+            confirmation: '123',
+            passwordError: 'ADMIN_USER.PASSWORD.TOO_SHORT',
+            confirmationError: null,
+        },
+        {
+            title: 'should validate password confirmation',
+            password: 'NewPassword123!',
+            confirmation: 'Different123!',
+            passwordError: null,
+            confirmationError: 'ADMIN_USER.PASSWORD.MISMATCH',
+        },
+    ])('$title', ({ password, confirmation, passwordError, confirmationError }) => {
+        component['form'].newPassword().value.set(password);
+        component['form'].confirmPassword().value.set(confirmation);
         component['submit']();
 
         expect(usersService.setPassword).not.toHaveBeenCalled();
-        expect(component['newPasswordError']()).toBe('ADMIN_USER.PASSWORD.TOO_SHORT');
-    });
-
-    it('should validate password confirmation', () => {
-        component['form'].newPassword().value.set('NewPassword123!');
-        component['form'].confirmPassword().value.set('Different123!');
-        component['submit']();
-
-        expect(usersService.setPassword).not.toHaveBeenCalled();
-        expect(component['confirmPasswordError']()).toBe('ADMIN_USER.PASSWORD.MISMATCH');
+        expect(dialogRef.close).not.toHaveBeenCalled();
+        expect(component['newPasswordError']()).toBe(passwordError);
+        expect(component['confirmPasswordError']()).toBe(confirmationError);
     });
 
     it('should set password and close with success', async () => {

@@ -2,8 +2,8 @@ import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FdUiDialogService } from 'fd-ui-kit';
-import { type Observable, of, Subject, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { defer, firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
+import { beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
 import { AuthService } from '../../services/auth.service';
@@ -128,17 +128,32 @@ describe('PrivacyConsentFacade', () => {
     });
 });
 
+async function startPrivateExportAsync(): Promise<{
+    exportData: MockInstance<ExportService['exportPersonalData']>;
+    result: Subject<void>;
+    pending: Promise<void>;
+}> {
+    const started = new Subject<void>();
+    const subscribed = firstValueFrom(started);
+    const result = new Subject<void>();
+    const exportData = vi.spyOn(TestBed.inject(ExportService), 'exportPersonalData').mockReturnValueOnce(
+        defer(() => {
+            started.next();
+            return result;
+        }),
+    );
+
+    const pending = service.downloadAsync();
+    expect(service.busy()).toBe(true);
+    await Promise.race([subscribed, pending]);
+    expect(exportData).toHaveBeenCalledOnce();
+    expect(result.observed).toBe(true);
+    return { exportData, result, pending };
+}
+
 describe('privacy export and pending withdrawal lifecycle', () => {
     it('reports a failed private export and lets the same account retry', async () => {
-        const exportData = vi.spyOn(TestBed.inject(ExportService), 'exportPersonalData');
-        const result = new Subject<undefined>();
-        exportData.mockReturnValueOnce(result);
-
-        const pending = service.downloadAsync();
-        expect(service.busy()).toBe(true);
-        await vi.waitFor(() => {
-            expect(exportData).toHaveBeenCalledOnce();
-        });
+        const { exportData, result, pending } = await startPrivateExportAsync();
         result.error(new Error('Export unavailable'));
         await pending;
         expect(service.failed()).toBe(true);
@@ -151,13 +166,7 @@ describe('privacy export and pending withdrawal lifecycle', () => {
     });
 
     it('does not surface an old export failure after signing in again', async () => {
-        const result = new Subject<undefined>();
-        const exportData = vi.spyOn(TestBed.inject(ExportService), 'exportPersonalData').mockReturnValueOnce(result);
-
-        const pending = service.downloadAsync();
-        await vi.waitFor(() => {
-            expect(exportData).toHaveBeenCalledOnce();
-        });
+        const { result, pending } = await startPrivateExportAsync();
         sessions.notifyAuthenticated();
         result.error(new Error('Old export unavailable'));
         await pending;

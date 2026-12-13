@@ -14,6 +14,7 @@ import type { AdminMailInboxMessageSummaryHttpResponse } from '../../shared/api/
 import { AdminAuthService } from '../admin-auth/contracts/admin-session';
 import { adminDmarcRoutes } from './admin-mail-inbox.routes';
 import { AdminMailMessageDialogComponent } from './dialogs/admin-mail-message-dialog';
+import { AdminDmarcComponent } from './pages/admin-dmarc';
 
 const PATH = '/mail-dmarc';
 const API = `${environment.apiUrls.auth.replace(/\/auth$/, '')}/admin/mail-inbox/messages`;
@@ -137,15 +138,20 @@ it('keeps unverified and failed attachments with missing sender data available a
 
 it('retries an initial list failure and switches the report window from the rendered control', async () => {
     const { harness, http, element, router } = await openDmarcAsync();
+    const page = harness.routeDebugElement?.injector.get(AdminDmarcComponent);
     failReport(http.expectOne(request => request.url === `${API}/page` && request.method === 'GET'));
     await renderDmarcAsync(harness);
     expect(element.querySelector('[role="alert"]')).not.toBeNull();
+    expect(page?.['sourceRows']()).toEqual([]);
+    expect(element.querySelector('.dmarc-table')).toBeNull();
     element.querySelector<HTMLButtonElement>('fd-admin-load-error button')?.click();
     harness.detectChanges();
-    const previousStart = flushList(http, []);
+    const previousStart = flushList(http, [STABLE_REPORT]);
+    requestReport(http, STABLE_REPORT).flush(verifiedDetail(STABLE_REPORT, previousStart, '192.0.2.1'));
     await renderDmarcAsync(harness);
 
     expect(element.querySelector('[role="alert"]')).toBeNull();
+    expect(element.querySelector('.dmarc-table tbody')?.textContent).toContain('192.0.2.1');
     const week = [...element.querySelectorAll<HTMLButtonElement>('fd-ui-segmented-toggle button')].find(
         button => button.textContent.trim() === 'ADMIN_DMARC.PERIOD_7',
     );
@@ -155,8 +161,13 @@ it('retries an initial list failure and switches the report window from the rend
         expect(router.url).toBe(`${PATH}?period=7`);
     });
     harness.detectChanges();
+    expect(element.querySelector('[role="status"]')?.textContent).toContain('ADMIN_COMMON.LOADING');
+    expect(element.querySelector('.dmarc-table')).toBeNull();
+    expect(page?.['sourceRows']()).toEqual([]);
     expect(Date.parse(flushList(http, []))).toBeGreaterThan(Date.parse(previousStart));
     await renderDmarcAsync(harness);
+    expect(element.textContent).toContain('ADMIN_DMARC.NO_VERIFIED_REPORTS');
+    expect(element.textContent).not.toContain('192.0.2.1');
     http.verify();
 });
 

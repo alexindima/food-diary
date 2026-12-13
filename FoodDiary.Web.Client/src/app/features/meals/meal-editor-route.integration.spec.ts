@@ -8,8 +8,8 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { firstValueFrom, of, Subject, switchMap, take, throwError } from 'rxjs';
-import { describe, expect, it, type Mock, type MockInstance, onTestFinished, vi } from 'vitest';
+import { firstValueFrom, of, Subject, take, throwError } from 'rxjs';
+import { beforeEach, describe, expect, it, type Mock, type MockInstance, onTestFinished, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { AuthService } from '../../services/auth.service';
@@ -152,28 +152,44 @@ function savedMeal(comment = ORIGINAL_NOTE, amount = PRODUCT_AMOUNT, product?: P
 }
 
 describe('Meal editor navigation during activation', () => {
+    let api: MealEditorApi;
+    let harness: RouterTestingHarness;
+
+    beforeEach(async () => {
+        api = setupEditorRoutes();
+        harness = await RouterTestingHarness.create(MEALS_URL);
+        expect(harness.routeNativeElement?.querySelector('fd-meal-list')).toBeInstanceOf(HTMLElement);
+    });
+
     it.each([ADD_URL, MEAL_URL])('allows leaving %s when another navigation starts during activation', async url => {
-        const api = setupEditorRoutes();
-        const harness = await RouterTestingHarness.create(MEALS_URL);
         const router = TestBed.inject(Router);
         const host = harness.fixture.debugElement;
         const outlet = host.query(By.css('fd-meal-container router-outlet')).injector.get(RouterOutlet);
-        const departure = firstValueFrom(
-            outlet.activateEvents.pipe(
-                take(1),
-                switchMap(async () => {
-                    expect(outlet.isActivated).toBe(true);
-                    expect(outlet.activatedRoute.snapshot.routeConfig?.path).toBe(url === ADD_URL ? 'add' : ':id/edit');
-                    expect(host.query(By.css('fd-meal-manage-form'))).not.toBeNull();
-                    return router.navigateByUrl(OTHER_URL);
-                }),
-            ),
-        );
+        const activated = vi.fn();
+        let departure: Promise<boolean> | undefined;
+        const subscription = outlet.activateEvents.pipe(take(1)).subscribe(() => {
+            activated({
+                active: outlet.isActivated,
+                path: outlet.activatedRoute.snapshot.routeConfig?.path,
+                entering: router.currentNavigation()?.extractedUrl.toString(),
+                formCount: host.queryAll(By.css('fd-meal-manage-form')).length,
+            });
+            departure = router.navigateByUrl(OTHER_URL);
+        });
+        onTestFinished(() => {
+            subscription.unsubscribe();
+        });
 
-        const [left] = await Promise.all([departure, router.navigateByUrl(url)]);
+        await router.navigateByUrl(url);
+        expect(activated).toHaveBeenCalledExactlyOnceWith({
+            active: true,
+            path: url === ADD_URL ? 'add' : ':id/edit',
+            entering: url,
+            formCount: 1,
+        });
+        await expect(departure).resolves.toBe(true);
         harness.detectChanges();
 
-        expect(left).toBe(true);
         expect(router.url).toBe(OTHER_URL);
         expect(harness.routeNativeElement?.textContent).toContain('Home');
         expect(api.create).not.toHaveBeenCalled();

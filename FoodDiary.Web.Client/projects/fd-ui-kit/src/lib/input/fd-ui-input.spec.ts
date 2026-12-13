@@ -492,24 +492,17 @@ describe('FdUiInputComponent with TestHost', () => {
         expect(input().value).toBe('from form');
     });
 
-    it('should propagate input value to Signal Form field', async () => {
+    it.each([
+        { title: 'should propagate input value to Signal Form field', event: 'input', value: 'typed' },
+        { title: 'should sync native autofilled value to Signal Form field on focus', event: 'focus', value: 'autofilled@example.com' },
+    ])('$title', async ({ event, value }) => {
         const { hostComponent, hostFixture, input } = await setupInputHostAsync();
         const inputEl = input();
-        inputEl.value = 'typed';
-        inputEl.dispatchEvent(new Event('input'));
+        inputEl.value = value;
+        inputEl.dispatchEvent(new Event(event));
         hostFixture.detectChanges();
 
-        expect(hostComponent['formModel']().value).toBe('typed');
-    });
-
-    it('should sync native autofilled value to Signal Form field on focus', async () => {
-        const { hostComponent, hostFixture, input } = await setupInputHostAsync();
-        const inputEl = input();
-        inputEl.value = 'autofilled@example.com';
-        inputEl.dispatchEvent(new Event('focus'));
-        hostFixture.detectChanges();
-
-        expect(hostComponent['formModel']().value).toBe('autofilled@example.com');
+        expect(hostComponent['formModel']().value).toBe(value);
     });
 
     it('should mark control as touched on blur', async () => {

@@ -188,6 +188,36 @@ describe('DietologistInvitationPageComponent accepted state', () => {
 });
 
 describe('DietologistInvitationPageComponent route changes', () => {
+    it('clears the previous client and actions while another invitation loads and if it fails', async () => {
+        const first = createInvitation('Pending');
+        const replacement = new Subject<DietologistInvitationForCurrentUser>();
+        dietologistService.getInvitationForCurrentUser.mockReturnValueOnce(of(first)).mockReturnValueOnce(replacement);
+        createComponent();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(component['invitationDetails']()?.email).toBe(first.clientEmail);
+        expect(host.querySelector('.dietologist-invitation__meta')).not.toBeNull();
+        expect(invitationButton('DIETOLOGIST_INVITATION.ACCEPT').disabled).toBe(false);
+
+        const nextId = entityId<'dietologist-invitation'>('inv-2');
+        routeParams.next(convertToParamMap({ invitationId: nextId }));
+        fixture.componentRef.setInput('invitationId', nextId);
+        fixture.detectChanges();
+
+        expect(dietologistService.getInvitationForCurrentUser).toHaveBeenLastCalledWith(nextId);
+        expect(component['invitationDetails']()).toBeNull();
+        expect(host.textContent).toContain('DIETOLOGIST_INVITATION.LOADING');
+        expect(host.querySelector('.dietologist-invitation__meta')).toBeNull();
+        expect(host.querySelector('.dietologist-invitation__actions')).toBeNull();
+
+        replacement.error(new Error('Offline'));
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(host.querySelector('[role="alert"]')?.textContent).toContain('DIETOLOGIST_INVITATION.ERROR_LOAD');
+        expect(host.textContent).not.toContain('DIETOLOGIST_INVITATION.ACCEPT');
+        expect(host.textContent).not.toContain('DIETOLOGIST_INVITATION.DECLINE');
+        expect(component['invitationDetails']()).toBeNull();
+    });
+
     it('loads the new invitation and ignores a late response from the old one', () => {
         const oldRequest = new Subject<DietologistInvitationForCurrentUser>();
         const newInvitation: DietologistInvitationForCurrentUser = {

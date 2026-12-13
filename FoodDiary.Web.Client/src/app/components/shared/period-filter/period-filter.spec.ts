@@ -55,20 +55,18 @@ describe('PeriodFilterComponent', () => {
         hostFixture.detectChanges();
     });
 
-    it('should handle tab selection', () => {
-        const periodFilter = hostFixture.debugElement.children[0].componentInstance as PeriodFilterComponent;
+    it.each([
+        { title: 'should handle tab selection', label: 'Month', value: 'month' },
+        { title: 'should emit filter changes', label: 'Custom', value: 'custom' },
+    ])('$title', ({ label, value }) => {
+        const root = hostFixture.nativeElement as HTMLElement;
+        const tab = [...root.querySelectorAll<HTMLButtonElement>('fd-ui-tabs button')].find(button => button.textContent.trim() === label);
+        if (tab === undefined) {
+            throw new Error(`Expected the ${label} tab.`);
+        }
+        tab.click();
 
-        periodFilter['onRangeChange']('month');
-
-        expect(host.lastEmittedValue).toBe('month');
-    });
-
-    it('should emit filter changes', () => {
-        const periodFilter = hostFixture.debugElement.children[0].componentInstance as PeriodFilterComponent;
-
-        periodFilter['onRangeChange']('custom');
-
-        expect(host.lastEmittedValue).toBe('custom');
+        expect(host.lastEmittedValue).toBe(value);
     });
 
     it('should not emit for non-string values', () => {

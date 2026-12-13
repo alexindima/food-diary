@@ -106,6 +106,11 @@ describe('mail message HTTP details', () => {
 
     it('renders a read DMARC report with no listed recipients and preserves its raw source', async () => {
         const { fixture, requests, onRead } = renderMailOverHttp();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('[role="status"]')?.textContent).toContain('ADMIN_MAIL_INBOX.LOADING_MESSAGE');
+        expect(host.querySelector('.dmarc-report')).toBeNull();
+        expect(fixture.componentInstance['recordRows']()).toEqual([]);
+
         const rawMime = 'Content-Type: text/plain\r\n\r\nAggregated report';
         const report = {
             ...message,
@@ -117,7 +122,7 @@ describe('mail message HTTP details', () => {
         } satisfies AdminMailInboxMessageDetailsHttpResponse;
         requests.expectOne({ method: 'GET', url }).flush(report);
         await settleDetailsAsync(fixture);
-        const host = fixture.nativeElement as HTMLElement;
+        expect(fixture.componentInstance['recordRows']()).toMatchObject([{ sourceIp: '192.0.2.1', count: 1 }]);
         expect(host.querySelector('.mail-badge--dmarc')?.textContent.trim()).toBe('DMARC');
         expect(host.querySelector('.mail-details__meta')?.textContent.trim()).toBe('ADMIN_MAIL_INBOX.TO: -');
         expect(host.querySelector('.dmarc-report tbody tr')?.textContent).toContain('192.0.2.1');
@@ -428,6 +433,7 @@ describe('mail message loading', () => {
         await settleDetailsAsync(fixture);
         expect(element.querySelector('[role="status"]')).toBeNull();
         expect(element.querySelector('[role="alert"]')?.textContent).toContain('ADMIN_COMMON.LOAD_ERROR');
+        expect(fixture.componentInstance['recordRows']()).toEqual([]);
         expect(markMessageRead).not.toHaveBeenCalled();
         expect(onRead).not.toHaveBeenCalled();
 
@@ -436,6 +442,8 @@ describe('mail message loading', () => {
 
         expect(getMessage.mock.calls).toEqual([[message.id], [message.id]]);
         expect(element.querySelector('.mail-body')?.textContent).toContain('QA message');
+        expect(element.querySelector('.dmarc-report')).toBeNull();
+        expect(fixture.componentInstance['recordRows']()).toEqual([]);
         expect(markMessageRead).toHaveBeenCalledExactlyOnceWith(message.id);
         expect(onRead).toHaveBeenCalledExactlyOnceWith(message.id, expect.any(String));
     });

@@ -4,26 +4,16 @@ import { describe, expect, it } from 'vitest';
 import { FdUiIconComponent } from './fd-ui-icon';
 
 describe('FdUiIconComponent font selection', () => {
-    it('uses the small font for known icons', () => {
-        // Arrange
+    it.each([
+        { title: 'uses the small font for known icons', name: 'menu', font: 'fd-material-icons' },
+        { title: 'keeps the full font for new or server-provided icon names', name: 'server_provided_icon', font: 'material-icons' },
+    ])('$title', ({ name, font }) => {
         const fixture = TestBed.createComponent(FdUiIconComponent);
-        fixture.componentRef.setInput('name', 'menu');
-        // Act
+        fixture.componentRef.setInput('name', name);
         fixture.detectChanges();
-        // Assert
-        const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('.fd-material-icons')).not.toBeNull();
-    });
 
-    it('keeps the full font for new or server-provided icon names', () => {
-        // Arrange
-        const fixture = TestBed.createComponent(FdUiIconComponent);
-        fixture.componentRef.setInput('name', 'server_provided_icon');
-        // Act
-        fixture.detectChanges();
-        // Assert
         const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('.material-icons')).not.toBeNull();
+        expect(host.querySelector(`.${font}`)?.textContent.trim()).toBe(name);
     });
 
     it('preserves an explicitly selected font set', () => {

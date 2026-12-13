@@ -216,19 +216,14 @@ function registerSubmitAndNavigationTests(): void {
             expect(result).toEqual(meal);
         });
 
-        it('should toast and redirect to list after create', async () => {
-            await facade.showSuccessToastAndRedirectAsync(false);
+        it.each([
+            { operation: 'create', isEdit: false, message: 'MEAL_MANAGE.CREATE_SUCCESS' },
+            { operation: 'update', isEdit: true, message: 'MEAL_MANAGE.EDIT_SUCCESS' },
+        ])('should toast and redirect to list after $operation', async ({ isEdit, message }) => {
+            await facade.showSuccessToastAndRedirectAsync(isEdit);
 
-            expect(toastService.success).toHaveBeenCalledWith('MEAL_MANAGE.CREATE_SUCCESS', { key: MEAL_FEEDBACK_TOAST_KEY });
-            expect(navigationService.navigateToMealListAsync).toHaveBeenCalled();
-            expect(dialogService.open).not.toHaveBeenCalled();
-        });
-
-        it('should toast and redirect to list after update', async () => {
-            await facade.showSuccessToastAndRedirectAsync(true);
-
-            expect(toastService.success).toHaveBeenCalledWith('MEAL_MANAGE.EDIT_SUCCESS', { key: MEAL_FEEDBACK_TOAST_KEY });
-            expect(navigationService.navigateToMealListAsync).toHaveBeenCalled();
+            expect(toastService.success).toHaveBeenCalledExactlyOnceWith(message, { key: MEAL_FEEDBACK_TOAST_KEY });
+            expect(navigationService.navigateToMealListAsync).toHaveBeenCalledOnce();
             expect(dialogService.open).not.toHaveBeenCalled();
         });
     });

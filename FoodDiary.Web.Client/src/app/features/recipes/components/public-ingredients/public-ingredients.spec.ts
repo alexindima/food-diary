@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { environment } from '../../../../../environments/environment';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { PublicProductPreviewService } from '../../../products/contracts/public-product-preview';
 import { publicRecipeFixture } from '../../lib/public-recipe.test-helper';
 import { PublicIngredientsComponent } from './public-ingredients';
 
@@ -237,14 +238,15 @@ it('opens the public product from an ingredient and dismisses an unavailable pre
     }
     const originalUrl = TestBed.inject(Router).url;
     const productUrl = `${environment.apiUrls.products}/public/${productId}`;
+    const openProduct = vi.spyOn(TestBed.inject(PublicProductPreviewService), 'openAsync');
     const preview = (): HTMLElement | null => document.querySelector('fd-public-product-preview');
     const openPreviewAsync = async (): Promise<TestRequest> => {
+        openProduct.mockClear();
         link.click();
-        await vi.dynamicImportSettled();
-        await vi.waitFor(() => {
-            TestBed.tick();
-            expect(preview()?.querySelector('fd-ui-loader')).toBeInstanceOf(HTMLElement);
-        });
+        expect(openProduct).toHaveBeenCalledExactlyOnceWith(productId);
+        await openProduct.mock.results[0].value;
+        TestBed.tick();
+        expect(preview()?.querySelector('fd-ui-loader')).toBeInstanceOf(HTMLElement);
         return http.expectOne({ url: productUrl, method: 'GET' });
     };
     const closePreviewAsync = async (): Promise<void> => {
@@ -253,10 +255,9 @@ it('opens the public product from an ingredient and dismisses an unavailable pre
             throw new Error('Expected a close action in the product preview');
         }
         close.click();
-        await vi.waitFor(() => {
-            TestBed.tick();
-            expect(preview()).toBeNull();
-        });
+        await fixture.whenStable();
+        TestBed.tick();
+        expect(preview()).toBeNull();
     };
 
     const published = await openPreviewAsync();

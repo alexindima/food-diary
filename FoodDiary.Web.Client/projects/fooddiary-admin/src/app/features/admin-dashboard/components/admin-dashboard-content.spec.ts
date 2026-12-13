@@ -151,6 +151,25 @@ describe('Admin dashboard displayed period', () => {
         ]);
     });
 
+    it('clears the comparison dates and amounts when the next report has no previous period', async () => {
+        const fixture = await setupAsync(DATA);
+        const rendered = host(fixture);
+        await selectCurrencyAsync(fixture, 'JPY');
+        expect(grossCard(fixture)).toContain('15.00 JPY');
+        expect(rendered.textContent).toContain('2026-06-01 — 2026-06-30');
+
+        fixture.componentRef.setInput('data', { ...DATA, previous: null });
+        fixture.detectChanges();
+
+        expect(fixture.componentInstance['previousPeriodEnd']()).toBeNull();
+        expect(rendered.textContent).not.toContain('ADMIN_OVERVIEW.COMPARISON');
+        expect(rendered.textContent).not.toContain('ADMIN_OVERVIEW.PREVIOUS');
+        expect(rendered.textContent).not.toContain('2026-06-30');
+        expect(rendered.textContent).toContain('2026-07-01 — 2026-07-31');
+        expect(grossCard(fixture)).not.toContain('JPY');
+        expect(grossCard(fixture)).toContain('45.00 EUR');
+    });
+
     it('omits unavailable currency and comparison controls and labels daily trend points by day', async () => {
         const fixture = await setupAsync({
             ...DATA,

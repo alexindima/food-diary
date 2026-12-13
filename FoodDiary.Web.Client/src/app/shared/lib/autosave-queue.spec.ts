@@ -14,7 +14,7 @@ describe('AutosaveQueue', () => {
         vi.useRealTimers();
     });
 
-    it('persists the latest scheduled value after debounce', () => {
+    it('restarts the debounce interval after each edit and saves only the latest value', () => {
         vi.useFakeTimers();
         const persist = vi.fn();
         const queue = new AutosaveQueue<string>(createDestroyRef(), DEBOUNCE_MS, () => false, persist);
@@ -23,11 +23,15 @@ describe('AutosaveQueue', () => {
         expect(unsaved()).toBe(false);
         queue.schedule('first');
         expect(unsaved()).toBe(true);
+        vi.advanceTimersByTime(DEBOUNCE_MS - 1);
         queue.schedule('latest');
-        vi.advanceTimersByTime(DEBOUNCE_MS);
 
-        expect(persist).toHaveBeenCalledTimes(1);
-        expect(persist).toHaveBeenCalledWith('latest');
+        vi.advanceTimersByTime(DEBOUNCE_MS - 1);
+        expect(persist).not.toHaveBeenCalled();
+        expect(unsaved()).toBe(true);
+
+        vi.advanceTimersByTime(1);
+        expect(persist).toHaveBeenCalledExactlyOnceWith('latest');
         expect(queue.hasPending()).toBe(false);
         expect(unsaved()).toBe(false);
     });

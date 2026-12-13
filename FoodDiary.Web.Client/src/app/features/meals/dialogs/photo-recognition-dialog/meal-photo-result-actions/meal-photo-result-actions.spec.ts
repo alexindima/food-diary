@@ -7,28 +7,25 @@ import { provideTranslateTesting } from '../../../../../../testing/translate-tes
 import { MealPhotoResultActionsComponent } from './meal-photo-result-actions';
 
 describe('MealPhotoResultActionsComponent', () => {
-    it('should expose edit action state for view mode', async () => {
-        const { component, fixture } = await setupComponentAsync({ isEditing: false });
-
+    it.each([
+        {
+            mode: 'view',
+            isEditing: false,
+            expected: { variant: 'secondary', fill: 'outline', labelKey: 'MEAL_MANAGE.PHOTO_AI_DIALOG.EDIT_BUTTON' },
+        },
+        {
+            mode: 'edit',
+            isEditing: true,
+            expected: { variant: 'primary', fill: 'solid', labelKey: 'MEAL_MANAGE.PHOTO_AI_DIALOG.SAVE' },
+        },
+    ])('should expose edit action state for $mode mode', async ({ isEditing, expected }) => {
+        const { component, fixture } = await setupComponentAsync({ isEditing, hasSelectionAsset: true });
         fixture.detectChanges();
 
-        expect(component['editActionState']()).toEqual({
-            variant: 'secondary',
-            fill: 'outline',
-            labelKey: 'MEAL_MANAGE.PHOTO_AI_DIALOG.EDIT_BUTTON',
-        });
-    });
-
-    it('should expose edit action state for edit mode', async () => {
-        const { component, fixture } = await setupComponentAsync({ isEditing: true });
-
-        fixture.detectChanges();
-
-        expect(component['editActionState']()).toEqual({
-            variant: 'primary',
-            fill: 'solid',
-            labelKey: 'MEAL_MANAGE.PHOTO_AI_DIALOG.SAVE',
-        });
+        expect(component['editActionState']()).toEqual(expected);
+        const root = fixture.nativeElement as HTMLElement;
+        expect(root.querySelector('.photo-ai-dialog__edit-toggle button')?.textContent.trim()).toBe(expected.labelKey);
+        expect(root.querySelector<HTMLButtonElement>('.photo-ai-dialog__action-button button')?.disabled).toBe(isEditing);
     });
 
     it('should disable reanalyze action while editing or without selected asset', async () => {

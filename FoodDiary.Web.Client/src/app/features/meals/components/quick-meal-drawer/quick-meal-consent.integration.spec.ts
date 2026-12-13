@@ -444,11 +444,14 @@ async function openConsentDialogAsync(
     fixture: ComponentFixture<QuickMealDrawerComponent>,
 ): Promise<HTMLElement> {
     const state = await expectRequestAsync(http, 'GET', PRIVACY_PATH);
+    const opened = firstValueFrom(TestBed.inject(Dialog).afterOpened);
     state.flush(CONSENT_STATE);
-    return vi.waitFor(() => {
-        fixture.detectChanges();
-        return requiredElement(document.querySelector<HTMLElement>('fd-health-consent-dialog'), 'the health consent dialog');
-    });
+    const dialog = await opened;
+    fixture.detectChanges();
+    return requiredElement(
+        dialog.overlayRef.overlayElement.querySelector<HTMLElement>('fd-health-consent-dialog'),
+        'the health consent dialog',
+    );
 }
 
 function clickConsentAction(dialog: HTMLElement, label: string): void {

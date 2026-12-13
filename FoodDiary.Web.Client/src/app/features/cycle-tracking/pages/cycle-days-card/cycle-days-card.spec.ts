@@ -106,20 +106,21 @@ beforeEach(() => {
 });
 
 describe('CycleDaysCardComponent', () => {
-    it('shows loading state', () => {
-        fixture.componentRef.setInput('isLoading', true);
+    it.each([
+        { title: 'shows loading state', isLoading: true, visible: 'CYCLE_TRACKING.LOADING', hidden: 'CYCLE_TRACKING.NO_DAYS' },
+        {
+            title: 'shows empty state when there are no days',
+            isLoading: false,
+            visible: 'CYCLE_TRACKING.NO_DAYS',
+            hidden: 'CYCLE_TRACKING.LOADING',
+        },
+    ])('$title', ({ isLoading, visible, hidden }) => {
+        fixture.componentRef.setInput('isLoading', isLoading);
         fixture.componentRef.setInput('items', []);
         fixture.detectChanges();
 
-        expect(getText()).toContain('CYCLE_TRACKING.LOADING');
-    });
-
-    it('shows empty state when there are no days', () => {
-        fixture.componentRef.setInput('isLoading', false);
-        fixture.componentRef.setInput('items', []);
-        fixture.detectChanges();
-
-        expect(getText()).toContain('CYCLE_TRACKING.NO_DAYS');
+        expect(getText()).toContain(visible);
+        expect(getText()).not.toContain(hidden);
     });
 
     it('renders day symptoms and notes', () => {

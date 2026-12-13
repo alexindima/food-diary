@@ -82,6 +82,24 @@ describe('Dietologist client card shared profile', () => {
         expect(getProfileChips(fixture)).toContain(russian);
     });
 
+    it('removes only the missing profile field when the client keeps sharing their profile', () => {
+        const fixture = createComponent();
+        const card = fixture.componentInstance;
+        const originalGender = card['genderTranslationKey']();
+        const originalActivity = card['activityTranslationKey']();
+        expect(getProfileChips(fixture)).toEqual(['180 cm', 'Male', 'Moderate']);
+
+        fixture.componentRef.setInput('item', { ...createViewModel(), client: createClient({ gender: null }) });
+        fixture.detectChanges();
+        expect(getProfileChips(fixture)).toEqual(['180 cm', 'Moderate']);
+        expect(card['genderTranslationKey']()).not.toBe(originalGender);
+
+        fixture.componentRef.setInput('item', { ...createViewModel(), client: createClient({ activityLevel: null }) });
+        fixture.detectChanges();
+        expect(getProfileChips(fixture)).toEqual(['180 cm', 'Male']);
+        expect(card['activityTranslationKey']()).not.toBe(originalActivity);
+    });
+
     it('hides shared profile data when a refreshed client withdraws profile access', () => {
         const fixture = createComponent();
         expect(getProfileChips(fixture)).toEqual(['180 cm', 'Male', 'Moderate']);

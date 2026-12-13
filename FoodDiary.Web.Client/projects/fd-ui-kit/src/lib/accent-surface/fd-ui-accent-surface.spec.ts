@@ -42,19 +42,14 @@ describe('FdUiAccentSurfaceComponent', () => {
         expect(hostEl.classList).toContain('fd-ui-accent-surface--side-left');
     });
 
-    it('should add active class when active', () => {
-        expect(hostEl.classList).not.toContain('fd-ui-accent-surface--active');
+    it.each([
+        { state: 'active', className: 'fd-ui-accent-surface--active' },
+        { state: 'tinted', className: 'fd-ui-accent-surface--tinted' },
+    ])('should add $state class when $state', ({ state, className }) => {
+        expect(hostEl.classList).not.toContain(className);
 
-        fixture.componentRef.setInput('active', true);
+        fixture.componentRef.setInput(state, true);
         fixture.detectChanges();
-        expect(hostEl.classList).toContain('fd-ui-accent-surface--active');
-    });
-
-    it('should add tinted class when tinted', () => {
-        expect(hostEl.classList).not.toContain('fd-ui-accent-surface--tinted');
-
-        fixture.componentRef.setInput('tinted', true);
-        fixture.detectChanges();
-        expect(hostEl.classList).toContain('fd-ui-accent-surface--tinted');
+        expect(hostEl.classList).toContain(className);
     });
 });

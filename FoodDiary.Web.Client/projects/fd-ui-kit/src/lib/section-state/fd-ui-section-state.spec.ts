@@ -69,22 +69,17 @@ describe('FdUiSectionStateComponent', () => {
         expect(requireElement('.projected-content').textContent).toContain('Ready');
     });
 
-    it('renders loader in loading state', async () => {
+    it.each([
+        { title: 'renders loader in loading state', state: 'loading', selector: 'fd-ui-loader' },
+        { title: 'renders empty state in empty state', state: 'empty', selector: 'fd-ui-empty-state' },
+    ] as const)('$title', async ({ state, selector }) => {
         fixture = await createComponentAsync();
         host = fixture.componentInstance;
-        host.state.set('loading');
+        host.state.set(state);
         fixture.detectChanges();
 
-        expect(nativeHost().querySelector('fd-ui-loader')).not.toBeNull();
-    });
-
-    it('renders empty state in empty state', async () => {
-        fixture = await createComponentAsync();
-        host = fixture.componentInstance;
-        host.state.set('empty');
-        fixture.detectChanges();
-
-        expect(nativeHost().querySelector('fd-ui-empty-state')).not.toBeNull();
+        expect(nativeHost().querySelector(selector)).not.toBeNull();
+        expect(nativeHost().querySelectorAll('fd-ui-loader, fd-ui-empty-state')).toHaveLength(1);
     });
 
     it('emits retry in error state', async () => {

@@ -99,24 +99,36 @@ describe('AdminAcquisitionComponent', () => {
 describe('Acquisition reporting boundaries', () => {
     it('hides stale journal results and aborts the pending leap-day report when the URL range becomes invalid', async () => {
         const pending = new Subject<MarketingAttributionRange>();
-        const getRange = vi.fn().mockReturnValue(pending);
+        const getRange = vi.fn().mockImplementation((params: Record<string, string | number>) => of(createRange(createSummary(), params)));
         const fixture = await createReportingFixtureAsync(getRange);
-        const router = TestBed.inject(Router);
-        const host = fixture.routeNativeElement as HTMLElement;
-        await router.navigateByUrl('/?period=custom&from=2024-02-29&to=2024-02-29&eventType=unknown&channel=unknown');
+        await fixture.fixture.whenStable();
         fixture.detectChanges();
+        const host = fixture.routeNativeElement as HTMLElement;
+        expect(host.querySelector('[aria-labelledby="acquisition-campaigns-title"] tbody')?.textContent).toContain('launch');
+        expect(host.querySelector('[aria-labelledby="acquisition-channels-title"] tbody')?.textContent).toContain('telegram');
+
+        getRange.mockReturnValue(pending);
+        const page = await fixture.navigateByUrl(
+            '/?period=custom&from=2024-02-29&to=2024-02-29&eventType=unknown&channel=unknown',
+            AdminAcquisitionComponent,
+        );
         expect(getRange).toHaveBeenLastCalledWith(
             expect.objectContaining({ fromUtc: '2024-02-29T00:00:00Z', toUtc: '2024-03-01T00:00:00.000Z', eventType: '', channel: '' }),
         );
         expect(host.textContent).toContain('Loading acquisition data...');
+        expect(page['campaignRows']()).toEqual([]);
+        expect(page['channelRows']()).toEqual([]);
+        expect(host.querySelector('table')).toBeNull();
         expect(pending.observed).toBe(true);
         getRange.mockClear();
 
-        await router.navigateByUrl('/?period=custom&from=2024-02-30&to=2024-03-01');
-        fixture.detectChanges();
+        await fixture.navigateByUrl('/?period=custom&from=2024-02-30&to=2024-03-01', AdminAcquisitionComponent);
         expect(pending.observed).toBe(false);
         pending.next(createRange(createSummary(), { fromUtc: '2024-02-29T00:00:00Z', toUtc: '2024-03-01T00:00:00.000Z' }));
+        fixture.detectChanges();
         expect(getRange).not.toHaveBeenCalled();
+        expect(page['campaignRows']()).toEqual([]);
+        expect(page['channelRows']()).toEqual([]);
         expect(host.textContent).not.toContain('Loading acquisition data...');
         expect(host.querySelector('[aria-labelledby="acquisition-events-title"]')).toBeNull();
     });

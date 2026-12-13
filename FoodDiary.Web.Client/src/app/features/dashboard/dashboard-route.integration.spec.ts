@@ -72,7 +72,27 @@ const HYDRATION_TILE = '[data-tour-id="dashboard-hydration"]';
 const HYDRATION_DETAILS_DIALOG = 'fd-hydration-details-dialog';
 const EDIT_ACTION = 'DASHBOARD.ACTIONS.OPEN_SETTINGS';
 const DIALOG_SELECTOR = 'fd-unsaved-changes-dialog';
-const NUTRITION_DIALOG_SELECTOR = 'fd-nutrition-details-dialog';
+const NUTRITION_DIALOG = {
+    selector: 'fd-nutrition-details-dialog',
+    loadAsync: async (): Promise<unknown> => import('./dialogs/nutrition-details-dialog/nutrition-details-dialog'),
+};
+const TDEE_DIALOG = {
+    selector: 'fd-tdee-insight-dialog',
+    loadAsync: async (): Promise<unknown> => import('./dialogs/tdee-insight-dialog/tdee-insight-dialog'),
+};
+const TOOLBAR_DIALOGS = [
+    {
+        action: 'DASHBOARD.ACTIONS.OPEN_APPEARANCE',
+        selector: 'fd-appearance-dialog',
+        loadAsync: async (): Promise<unknown> => import('../../components/shared/appearance-dialog/appearance-dialog'),
+    },
+    {
+        action: 'DASHBOARD.ACTIONS.OPEN_NOTIFICATION_SETTINGS',
+        selector: 'fd-dashboard-notification-settings-dialog',
+        loadAsync: async (): Promise<unknown> =>
+            import('./dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog'),
+    },
+];
 
 type DashboardFixture = {
     harness: RouterTestingHarness;
@@ -1049,64 +1069,54 @@ function typeComposerText(composer: ParentNode, text: string): void {
     input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
+async function findLazyDialogAsync(
+    harness: RouterTestingHarness,
+    dialog: { selector: string; loadAsync: () => Promise<unknown> },
+): Promise<HTMLElement> {
+    await dialog.loadAsync();
+    return vi.waitFor(() => {
+        redraw(harness);
+        const mounted = document.querySelectorAll<HTMLElement>(dialog.selector);
+        expect(mounted).toHaveLength(1);
+        return mounted[0];
+    });
+}
+
 describe('Dashboard lazy toolbar dialogs', () => {
-    it.each([
-        ['DASHBOARD.ACTIONS.OPEN_APPEARANCE', 'fd-appearance-dialog'],
-        ['DASHBOARD.ACTIONS.OPEN_NOTIFICATION_SETTINGS', 'fd-dashboard-notification-settings-dialog'],
-    ])('renders the dialog for %s while the dashboard still owns the action', async (action, selector) => {
+    it.each(TOOLBAR_DIALOGS)('renders the dialog for $action while the dashboard still owns the action', async toolbar => {
         const { harness, dialogs } = await renderDashboardAsync();
-        button(element(harness, '.dashboard'), action).click();
-        await vi.waitFor(() => {
-            redraw(harness);
-            expect(document.querySelector(selector)).not.toBeNull();
-        });
+        button(element(harness, '.dashboard'), toolbar.action).click();
+        await findLazyDialogAsync(harness, toolbar);
         dialogs.closeAll();
-        expect(document.querySelector(selector)).toBeNull();
+        expect(document.querySelector(toolbar.selector)).toBeNull();
     });
 
-    it.each([
-        [
-            'DASHBOARD.ACTIONS.OPEN_APPEARANCE',
-            async (): Promise<unknown> => import('../../components/shared/appearance-dialog/appearance-dialog'),
-        ],
-        [
-            'DASHBOARD.ACTIONS.OPEN_NOTIFICATION_SETTINGS',
-            async (): Promise<unknown> => import('./dialogs/dashboard-notification-settings-dialog/dashboard-notification-settings-dialog'),
-        ],
-    ] as const)('ignores %s when its owner closes before the imported dialog is ready', async (action, loadDialog) => {
+    it.each(TOOLBAR_DIALOGS)('ignores $action when its owner closes before the imported dialog is ready', async toolbar => {
         const { harness, dialogs } = await renderDashboardAsync();
         const open = vi.spyOn(dialogs, 'open');
-        button(element(harness, '.dashboard'), action).click();
+        button(element(harness, '.dashboard'), toolbar.action).click();
         harness.fixture.destroy();
-        await loadDialog();
+        await toolbar.loadAsync();
 
         expect(open).not.toHaveBeenCalled();
+        expect(document.querySelector(toolbar.selector)).toBeNull();
     });
 });
 
 describe('Dashboard repeated toolbar activation', () => {
-    it.each([
-        ['DASHBOARD.ACTIONS.OPEN_APPEARANCE', 'fd-appearance-dialog'],
-        ['DASHBOARD.ACTIONS.OPEN_NOTIFICATION_SETTINGS', 'fd-dashboard-notification-settings-dialog'],
-    ] as const)('opens one dialog for repeated %s clicks and allows reopening after close', async (action, selector) => {
+    it.each(TOOLBAR_DIALOGS)('opens one dialog for repeated $action clicks and allows reopening after close', async toolbar => {
         const { harness } = await renderDashboardAsync();
-        const trigger = button(element(harness, '.dashboard'), action);
+        const trigger = button(element(harness, '.dashboard'), toolbar.action);
         trigger.click();
         trigger.click();
-        await vi.dynamicImportSettled();
-        redraw(harness);
+        const opened = await findLazyDialogAsync(harness, toolbar);
 
-        const opened = document.querySelectorAll<HTMLElement>(selector);
-        expect(opened).toHaveLength(1);
-        button(opened[0], 'COMMON.CLOSE').click();
+        button(opened, 'COMMON.CLOSE').click();
         redraw(harness);
-        expect(document.querySelector(selector)).toBeNull();
+        expect(document.querySelector(toolbar.selector)).toBeNull();
 
         trigger.click();
-        await vi.waitFor(() => {
-            redraw(harness);
-            expect(document.querySelectorAll(selector)).toHaveLength(1);
-        });
+        await findLazyDialogAsync(harness, toolbar);
     });
 });
 
@@ -1118,11 +1128,11 @@ describe('Dashboard nutrition detail from the day summary', () => {
 
         calories.click();
         harness.fixture.destroy();
-        await import('./dialogs/nutrition-details-dialog/nutrition-details-dialog');
+        await NUTRITION_DIALOG.loadAsync();
 
         expect(open).not.toHaveBeenCalled();
         expect(refreshSnapshot).not.toHaveBeenCalled();
-        expect(document.querySelector(NUTRITION_DIALOG_SELECTOR)).toBeNull();
+        expect(document.querySelector(NUTRITION_DIALOG.selector)).toBeNull();
     });
 
     it('retries the selected historical day and closes back to the same dashboard', async () => {
@@ -1133,7 +1143,7 @@ describe('Dashboard nutrition detail from the day summary', () => {
         refreshSnapshot.mockReturnValueOnce(firstRead);
         expect(calories.getAttribute('role')).toBe('button');
         calories.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-        const dialog = await findNutritionDialogAsync(harness);
+        const dialog = await findLazyDialogAsync(harness, NUTRITION_DIALOG);
         expect(dialog.textContent).toContain('DASHBOARD.NUTRITION_DETAILS.LOADING');
         expect(refreshSnapshot).toHaveBeenCalledTimes(1);
         const originalRequest = refreshSnapshot.mock.lastCall?.[0];
@@ -1157,7 +1167,7 @@ describe('Dashboard nutrition detail from the day summary', () => {
 
         button(dialog, 'COMMON.CLOSE').click();
         redraw(harness);
-        expect(document.querySelector(NUTRITION_DIALOG_SELECTOR)).toBeNull();
+        expect(document.querySelector(NUTRITION_DIALOG.selector)).toBeNull();
         expect(router.url).toBe(DASHBOARD_URL);
         expect(element(harness, '.dashboard')).toBe(dashboard);
     });
@@ -1263,10 +1273,20 @@ function readHydrationDetails(dialog: Element): {
     };
 }
 
+async function findTdeeDialogAsync(harness: RouterTestingHarness): Promise<{ dialog: HTMLElement; dialogApply: HTMLButtonElement }> {
+    const dialog = await findLazyDialogAsync(harness, TDEE_DIALOG);
+    const dialogApply = [...dialog.querySelectorAll<HTMLButtonElement>('fd-tdee-insight-dialog-footer button')].find(control =>
+        control.textContent.trim().endsWith('TDEE_CARD.APPLY'),
+    );
+    if (dialogApply === undefined) {
+        throw new Error('Expected the TDEE suggestion action in the dialog footer');
+    }
+    return { dialog, dialogApply };
+}
+
 describe('Dashboard TDEE goal request ownership', () => {
     const target = 1950;
     const apply = 'TDEE_CARD.APPLY';
-    const dialogSelector = 'fd-tdee-insight-dialog';
 
     it('cancels the card request on route departure without showing its failure on the next page', async () => {
         const { harness, updateGoal, readSnapshot, refreshSnapshot } = await renderDashboardAsync(dashboardSnapshotWithTdee(target));
@@ -1303,19 +1323,8 @@ describe('Dashboard TDEE goal request ownership', () => {
         expect(saving.observed).toBe(true);
 
         button(card, 'TDEE_CARD.TITLE').click();
-        await vi.dynamicImportSettled();
-        await harness.fixture.whenStable();
-        redraw(harness);
-        const dialog = document.querySelector(dialogSelector);
-        if (dialog === null) {
-            throw new Error('Expected to open the TDEE details dialog while the card saves');
-        }
-        const dialogApply = [...dialog.querySelectorAll<HTMLButtonElement>('fd-tdee-insight-dialog-footer button')].find(control =>
-            control.textContent.trim().endsWith(apply),
-        );
-        if (dialogApply === undefined) {
-            throw new Error('Expected the TDEE suggestion action in the dialog footer');
-        }
+        const { dialogApply } = await findTdeeDialogAsync(harness);
+        expect(dialogApply.disabled).toBe(false);
         dialogApply.click();
         redraw(harness);
         expect(dialogApply.disabled).toBe(true);
@@ -1325,7 +1334,7 @@ describe('Dashboard TDEE goal request ownership', () => {
         saving.complete();
         await vi.waitFor(() => {
             redraw(harness);
-            expect(document.querySelector(dialogSelector)).toBeNull();
+            expect(document.querySelector(TDEE_DIALOG.selector)).toBeNull();
         });
         expect(refreshSnapshot).toHaveBeenCalledOnce();
         expect(updateGoal).toHaveBeenCalledOnce();
@@ -1343,11 +1352,10 @@ it('does not open TDEE details after Dashboard destruction during its lazy impor
     button(card, 'TDEE_CARD.TITLE').click();
     harness.fixture.destroy();
     expect(routeOwner?.destroyed).toBe(true);
-    await import('./dialogs/tdee-insight-dialog/tdee-insight-dialog');
-    await vi.dynamicImportSettled();
+    await TDEE_DIALOG.loadAsync();
 
     expect(open).not.toHaveBeenCalled();
-    expect(document.querySelector('fd-tdee-insight-dialog')).toBeNull();
+    expect(document.querySelector(TDEE_DIALOG.selector)).toBeNull();
     expect(updateGoal).not.toHaveBeenCalled();
     expect(refreshSnapshot).not.toHaveBeenCalled();
 });
@@ -1355,7 +1363,6 @@ it('does not open TDEE details after Dashboard destruction during its lazy impor
 it('closes the open TDEE dialog without writing a calorie goal already saved from the card', async () => {
     const target = 1950;
     const apply = 'TDEE_CARD.APPLY';
-    const dialogSelector = 'fd-tdee-insight-dialog';
     const snapshot = dashboardSnapshotWithTdee(target);
     const insight = snapshot.tdeeInsight;
     if (insight === null || insight === undefined) {
@@ -1372,20 +1379,7 @@ it('closes the open TDEE dialog without writing a calorie goal already saved fro
     expect(saving.observed).toBe(true);
 
     button(card, 'TDEE_CARD.TITLE').click();
-    const dialog = await vi.waitFor(() => {
-        redraw(harness);
-        const mounted = document.querySelector(dialogSelector);
-        if (mounted === null) {
-            throw new Error('Expected to open the TDEE details dialog while the card saves');
-        }
-        return mounted;
-    });
-    const dialogApply = [...dialog.querySelectorAll<HTMLButtonElement>('fd-tdee-insight-dialog-footer button')].find(control =>
-        control.textContent.trim().endsWith(apply),
-    );
-    if (dialogApply === undefined) {
-        throw new Error('Expected the TDEE suggestion action in the dialog footer');
-    }
+    const { dialog, dialogApply } = await findTdeeDialogAsync(harness);
 
     saving.next({ dailyCalorieTarget: target, calorieCyclingEnabled: false });
     saving.complete();
@@ -1393,7 +1387,7 @@ it('closes the open TDEE dialog without writing a calorie goal already saved fro
         redraw(harness);
         expect(refreshSnapshot).toHaveBeenCalledOnce();
         expect(element(harness, 'fd-dashboard-tdee-block').querySelector('.tdee-card__suggestion')).toBeNull();
-        expect(document.querySelector(dialogSelector)).toBe(dialog);
+        expect(document.querySelector(TDEE_DIALOG.selector)).toBe(dialog);
         expect(dialogApply.disabled).toBe(false);
     });
     expect(saving.observed).toBe(false);
@@ -1404,7 +1398,7 @@ it('closes the open TDEE dialog without writing a calorie goal already saved fro
     expect(updateGoal).toHaveBeenCalledExactlyOnceWith({ dailyCalorieTarget: target });
     await vi.waitFor(() => {
         redraw(harness);
-        expect(document.querySelector(dialogSelector)).toBeNull();
+        expect(document.querySelector(TDEE_DIALOG.selector)).toBeNull();
     });
 });
 
@@ -1430,29 +1424,21 @@ function dashboardSnapshotWithTdee(target: number): DashboardSnapshot {
 describe('Mounted Dashboard dialog ownership', () => {
     const anotherDashboardDay = '/dashboard?date=2026-05-17';
 
-    it.each([
-        ['DASHBOARD.ACTIONS.OPEN_APPEARANCE', 'fd-appearance-dialog'],
-        ['DASHBOARD.ACTIONS.OPEN_NOTIFICATION_SETTINGS', 'fd-dashboard-notification-settings-dialog'],
-    ])('keeps %s while changing the Dashboard date and closes it on route departure', async (action, selector) => {
+    it.each(TOOLBAR_DIALOGS)('keeps $action while changing the Dashboard date and closes it on route departure', async toolbar => {
         const { harness } = await renderDashboardAsync();
         const dashboard = element(harness, '.dashboard');
-        button(dashboard, action).click();
-        const dialog = await vi.waitFor(() => {
-            redraw(harness);
-            const mounted = document.querySelector(selector);
-            expect(mounted).not.toBeNull();
-            return mounted;
-        });
+        button(dashboard, toolbar.action).click();
+        const dialog = await findLazyDialogAsync(harness, toolbar);
 
         await harness.navigateByUrl(anotherDashboardDay, DashboardComponent);
         redraw(harness);
         expect(element(harness, '.dashboard')).toBe(dashboard);
-        expect(document.querySelector(selector)).toBe(dialog);
+        expect(document.querySelector(toolbar.selector)).toBe(dialog);
 
         await harness.navigateByUrl(OTHER_URL, OtherPageComponent);
         redraw(harness);
         expect(harness.routeNativeElement?.textContent).toContain('Another page');
-        expect(document.querySelector(selector)).toBeNull();
+        expect(document.querySelector(toolbar.selector)).toBeNull();
     });
 
     it('keeps a mounted nutrition details request through Dashboard date changes and cancels it on departure', async () => {
@@ -1460,19 +1446,19 @@ describe('Mounted Dashboard dialog ownership', () => {
         const pending = new Subject<DashboardSnapshot>();
         refreshSnapshot.mockReturnValueOnce(pending);
         element(harness, '[aria-label="DASHBOARD.NUTRITION_DETAILS.OPEN_CALORIES"]').click();
-        const dialog = await findNutritionDialogAsync(harness);
+        const dialog = await findLazyDialogAsync(harness, NUTRITION_DIALOG);
         expect(dialog.textContent).toContain('DASHBOARD.NUTRITION_DETAILS.LOADING');
         expect(pending.observed).toBe(true);
 
         await harness.navigateByUrl(anotherDashboardDay, DashboardComponent);
         redraw(harness);
-        expect(document.querySelector(NUTRITION_DIALOG_SELECTOR)).toBe(dialog);
+        expect(document.querySelector(NUTRITION_DIALOG.selector)).toBe(dialog);
         expect(pending.observed).toBe(true);
 
         await harness.navigateByUrl(OTHER_URL, OtherPageComponent);
         redraw(harness);
         expect(harness.routeNativeElement?.textContent).toContain('Another page');
-        expect(document.querySelector(NUTRITION_DIALOG_SELECTOR)).toBeNull();
+        expect(document.querySelector(NUTRITION_DIALOG.selector)).toBeNull();
         expect(pending.observed).toBe(false);
     });
 });
@@ -1512,16 +1498,6 @@ describe('Dashboard controls with partial data', () => {
     });
 });
 
-async function findNutritionDialogAsync(harness: RouterTestingHarness): Promise<HTMLElement> {
-    return vi.waitFor(() => {
-        redraw(harness);
-        const dialog = document.querySelector(NUTRITION_DIALOG_SELECTOR);
-        if (!(dialog instanceof HTMLElement)) {
-            throw new Error('Expected the nutrition details dialog');
-        }
-        return dialog;
-    });
-}
 describe('Dashboard cycle setup and aside visibility', () => {
     const cycleOnlyAside: DashboardLayoutSettings = {
         web: ['summary', 'cycle'],

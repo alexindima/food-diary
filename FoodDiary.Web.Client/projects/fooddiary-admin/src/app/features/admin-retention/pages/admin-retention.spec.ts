@@ -107,10 +107,12 @@ describe('Admin retention period transitions', () => {
         expect(host.querySelectorAll('table')).toHaveLength(2);
 
         getReport.mockReturnValueOnce(pending);
-        await harness.navigateByUrl(`${RETENTION_PATH}?period=all`, AdminRetentionComponent);
+        const page = await harness.navigateByUrl(`${RETENTION_PATH}?period=all`, AdminRetentionComponent);
         expect(pending.observed).toBe(true);
         expect(host.querySelector('[role="status"]')?.textContent).toContain('ADMIN_COMMON.LOADING');
         expect(host.querySelector('table')).toBeNull();
+        expect(page['activityRows']()).toEqual([]);
+        expect(page['cohortRows']()).toEqual([]);
 
         const invalidQuery = new URLSearchParams(
             Object.entries(invalid).filter((entry): entry is [string, string] => entry[1] !== undefined),
@@ -118,7 +120,10 @@ describe('Admin retention period transitions', () => {
         await harness.navigateByUrl(`${RETENTION_PATH}?${invalidQuery}`, AdminRetentionComponent);
         expect(pending.observed).toBe(false);
         pending.next(report);
+        harness.detectChanges();
         expect(getReport).toHaveBeenCalledTimes(2);
+        expect(page['activityRows']()).toEqual([]);
+        expect(page['cohortRows']()).toEqual([]);
         expect(host.querySelector('table')).toBeNull();
         expect(host.querySelector('[role="status"]')).toBeNull();
     });

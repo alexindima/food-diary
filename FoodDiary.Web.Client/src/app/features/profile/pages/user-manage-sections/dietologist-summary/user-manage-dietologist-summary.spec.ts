@@ -58,6 +58,30 @@ describe('UserManageDietologistSummaryComponent', () => {
         expect(view.showPendingStatus()).toBe(false);
     });
 
+    it.each(['Pending', 'Accepted'] as const)(
+        'clears the %s relationship date and returns to the invite form after removal',
+        async status => {
+            const fixture = await createComponentAsync(createRelationship(status));
+            const host = fixture.nativeElement as HTMLElement;
+            const summary = fixture.componentInstance;
+            const date = status === 'Accepted' ? summary['acceptedDate'] : summary['expiresDate'];
+            const label = status === 'Accepted' ? 'USER_MANAGE.DIETOLOGIST_CONNECTED_DATE' : 'USER_MANAGE.DIETOLOGIST_PENDING_EXPIRES';
+            expect(date()).toContain('2026');
+            expect(host.textContent).toContain(label);
+
+            fixture.componentRef.setInput('dietologistRelationship', null);
+            fixture.detectChanges();
+
+            expect(date()).toBeNull();
+            expect(host.textContent).not.toContain(label);
+            expect(host.textContent).toContain('USER_MANAGE.DIETOLOGIST_EMPTY_TITLE');
+            expect(host.querySelector('.user-manage__dietologist-summary-button button')?.textContent).toContain(
+                'USER_MANAGE.DIETOLOGIST_INVITE_ACTION',
+            );
+            expect(host.querySelector('input[type="email"]')).not.toBeNull();
+        },
+    );
+
     it('shows loading only for relationship actions', async () => {
         const fixture = await createComponentAsync(createRelationship('Accepted'), true);
         const view = getProtectedView(fixture.componentInstance);

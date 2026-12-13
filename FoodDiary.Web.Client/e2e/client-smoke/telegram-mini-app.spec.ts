@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { userFixture } from '../../src/testing/api-fixtures';
-import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
+import { installClientAuthApiAsync, installVerificationHubAsync } from '../support/auth-flow-fixtures';
 import { jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 
 const contract = new OpenApiFixtures();
@@ -198,6 +198,7 @@ test('Mini App initializes the SDK for a restored session without authorizing ag
 
 test('Mini App respects explicit logout across reload and allows a genuinely new launch', async ({ page }) => {
     const { calls } = await installMiniAppAsync(page, { requiresVerification: true });
+    await installVerificationHubAsync(page);
     await page.goto(`/#tgWebAppData=${PROOF}`);
     await expect(page).toHaveURL(/\/verify-pending$/u);
     await page.getByRole('button', { name: 'Sign out and use another email', exact: true }).click();

@@ -8,7 +8,7 @@ import type { FavoriteRecipeHttpResponse } from '../../src/app/shared/api/sdk/ge
 import type { ProductHttpResponse } from '../../src/app/shared/api/sdk/generated/model/product-http-response';
 import type { UserHttpResponse } from '../../src/app/shared/api/sdk/generated/model/user-http-response';
 import { hydrationEntryFixture } from '../../src/testing/api-fixtures';
-import { installNotificationHubAsync } from '../support/auth-flow-fixtures';
+import { installNotificationHubAsync, installVerificationHubAsync } from '../support/auth-flow-fixtures';
 import {
     createBillingOverview,
     createClientApiResponse,
@@ -50,10 +50,12 @@ const COMPACT_MEAL_METADATA_GAP = 4;
 const COMPACT_MEAL_FOOTER_MAX_GAP = 12;
 const DESKTOP_CARD_CONTENT_MAX_GAP = 16;
 const MOBILE_NAVIGATION_DIALOG_COUNT = 4;
-// These views compose independent sections in addition to the four shared shell requests.
+// Five shell requests include the unread count and the feed loaded after the SignalR handshake.
 const NETWORK_AUDIT_REQUEST_BUDGETS: Readonly<Record<string, number>> = {
     '/profile': 9,
-    '/dietologist/clients/df5c8427-d6a2-5bf0-94cf-de5001707c03': 10,
+    '/statistics': 9,
+    '/weekly-check-in': 9,
+    '/dietologist/clients/df5c8427-d6a2-5bf0-94cf-de5001707c03': 11,
 };
 const ACCESSIBILITY_STABILITY_CSS = `
     *,
@@ -173,9 +175,8 @@ test.describe('client auth smoke', () => {
     test('renders and updates email verification pending state on mobile', async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await authenticateUserAsync(page, 'User', false);
-        await page.route('**/hubs/**', async route => {
-            await route.abort('failed');
-        });
+        await mockAuthenticatedClientApiAsync(page);
+        const verification = await installVerificationHubAsync(page);
         await page.route('**/api/v1/users/info', async route => {
             await route.fulfill(jsonResponse({ ...createUser(), isEmailConfirmed: false }));
         });
@@ -183,17 +184,9 @@ test.describe('client auth smoke', () => {
             await route.fulfill({ status: 204 });
         });
 
-        await page.route('**/api/v1/auth/session', async route =>
-            route.fulfill(
-                jsonFixture(fixtureContract, 'POST', route.request().url(), {
-                    sessionId: '00000000-0000-4000-8000-000000000002',
-                    roles: ['User'],
-                    user: { ...createUser(), isEmailConfirmed: false },
-                }),
-            ),
-        );
         await page.goto('/verify-pending');
         await expect(page.getByRole('heading', { name: 'Check your email', level: 1 })).toBeVisible();
+        await expect.poll(() => verification.handshakes).toBe(1);
         await page.getByRole('button', { name: "I've verified, refresh status" }).click();
         await expect(page.getByText('Still not confirmed. Please check your inbox or spam folder.')).toBeVisible();
         await page.getByRole('button', { name: 'Send again' }).click();
@@ -320,14 +313,14 @@ test.describe('authenticated client smoke', () => {
 
     test('redirects authenticated user from landing to dashboard', async ({ page }) => {
         await authenticateUserAsync(page);
-
-        await mockAuthenticatedClientApiAsync(page);
+        const notifications = await mockAuthenticatedClientApiAsync(page);
 
         await page.goto('/');
 
         await expect(page).toHaveURL(/\/dashboard$/);
         await expect(page.locator('fd-dashboard')).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Meal for today' })).toBeVisible();
+        await expect.poll(() => notifications.handshakes).toBe(1);
     });
 });
 
@@ -560,13 +553,19 @@ test.describe('authenticated network audit', () => {
             const { requests, runtimeErrors, isSettled } = observeNetworkAudit(page);
 
             await authenticateUserAsync(page, routePath.startsWith('/dietologist') ? 'Dietologist' : 'User');
-            await mockAuthenticatedClientApiAsync(page);
+            const notifications = await mockAuthenticatedClientApiAsync(page);
             await page.goto(routePath);
             await expect(page.locator('body')).toBeVisible();
             await expect(page.locator('html')).toHaveAttribute('data-i18n-ready', /^(?:en|ru)$/u);
             await expect(page.locator('main router-outlet + *').last()).toBeVisible();
             await expect(page).toHaveURL(url => url.pathname === routePath);
+            await expect
+                .poll(() => requests.some(request => request.method === 'GET' && request.resource === '/api/v1/notifications'), {
+                    message: `Notification feed on ${routePath}`,
+                })
+                .toBe(true);
             await expect.poll(isSettled).toBe(true);
+            expect.soft(notifications.handshakes, `Notification handshakes on ${routePath}`).toBe(1);
             expect.soft(runtimeErrors, `Runtime errors on ${routePath}`).toEqual([]);
 
             const duplicateGets = findDuplicateGetRequests(requests);
@@ -2517,7 +2516,6 @@ async function openCyclingWeekdayAsync(page: Page, baseURL: string | undefined):
     });
     await authenticateUserAsync(page);
     await mockAuthenticatedClientApiAsync(page);
-    await installNotificationHubAsync(page);
     let goals = {
         ...INCOMPLETE_GOAL_NUMBER_FIXTURE,
         calorieCyclingEnabled: true,
@@ -2590,7 +2588,6 @@ function testIncompleteGoalNumber({ field, target, corrected }: IncompleteGoalNu
         });
         await authenticateUserAsync(page);
         await mockAuthenticatedClientApiAsync(page);
-        await installNotificationHubAsync(page);
         await page.route('**/api/v1/goals', async route => {
             const request = route.request();
             if (request.method() === 'PATCH') {
@@ -2645,11 +2642,8 @@ function testIncompleteGoalNumber({ field, target, corrected }: IncompleteGoalNu
     });
 }
 
-async function mockAuthenticatedClientApiAsync(page: Page): Promise<void> {
-    await page.route('**/hubs/notifications/**', async route => {
-        await route.abort('failed');
-    });
-
+async function mockAuthenticatedClientApiAsync(page: Page): ReturnType<typeof installNotificationHubAsync> {
+    const notifications = await installNotificationHubAsync(page);
     await page.route('**/api/v1/**', async route => {
         const request = route.request();
         await route.fulfill(createClientApiResponse(fixtureContract, request.method(), new URL(request.url()).pathname));
@@ -2671,6 +2665,7 @@ async function mockAuthenticatedClientApiAsync(page: Page): Promise<void> {
             }),
         );
     });
+    return notifications;
 }
 
 async function toggleDashboardSettingsAsync(page: Page): Promise<void> {
@@ -3792,6 +3787,7 @@ test.describe('scoped frontend owners', () => {
         await page.screenshot({ path: testInfo.outputPath('subscription.png') });
 
         await page.goto('/cycle-tracking');
+        await expect(page.locator('html')).toHaveAttribute('data-i18n-ready', 'en');
         await expect(page.getByRole('heading', { name: 'Cycle tracking', exact: true, level: 1 })).toBeVisible();
         const cycleSetup = page.locator('[data-tour-id="cycle-tracking-setup"]');
         await expect(cycleSetup).toBeVisible();

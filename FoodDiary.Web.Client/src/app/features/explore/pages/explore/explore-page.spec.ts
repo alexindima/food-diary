@@ -71,6 +71,7 @@ describe('ExplorePageComponent', () => {
 
     it('shows a load error and retries the same page', () => {
         const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('fd-recipe-card')?.textContent).toContain('Soup');
         const nextPage = host.querySelector<HTMLButtonElement>('fd-ui-pagination button:last-child');
         if (nextPage === null) {
             throw new Error('Expected recipe pagination');
@@ -83,6 +84,8 @@ describe('ExplorePageComponent', () => {
 
         const alert = host.querySelector<HTMLElement>('[role="alert"]');
         expect(alert?.textContent).toContain('EXPLORE.LOAD_ERROR');
+        expect(component['recipeCards']()).toEqual([]);
+        expect(host.querySelector('fd-recipe-card')).toBeNull();
         expect(host.textContent).not.toContain('EXPLORE.NO_RESULTS');
         const attemptsBeforeRetry = exploreService.queryRecipes.mock.calls.length;
         alert?.querySelector<HTMLButtonElement>('button')?.click();
@@ -92,6 +95,7 @@ describe('ExplorePageComponent', () => {
         expect(exploreService.queryRecipes).toHaveBeenLastCalledWith(2, EXPLORE_PAGE_SIZE, { search: '', sortBy: 'newest' });
         expect(host.querySelector('[role="alert"]')).toBeNull();
         expect(host.textContent).toContain('EXPLORE.NO_RESULTS');
+        expect(host.querySelector('fd-recipe-card')).toBeNull();
     });
 
     it('restarts pagination on a search and keeps the matching recipes after a late page response', async () => {
@@ -133,7 +137,9 @@ describe('ExplorePageComponent', () => {
         card?.click();
         expect(dialogService.open).toHaveBeenCalledExactlyOnceWith(RecipeDetailComponent, { preset: 'detail', data: matchingRecipe });
     });
+});
 
+describe('Explore rendered controls', () => {
     it('replays the Explore tour from the rendered help button', () => {
         const start = vi.spyOn(TestBed.inject(FdTourService), 'start').mockReturnValue(true);
         const host = fixture.nativeElement as HTMLElement;
@@ -141,9 +147,7 @@ describe('ExplorePageComponent', () => {
 
         expect(start).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 'explore' }), { force: true });
     });
-});
 
-describe('Explore rendered sort controls', () => {
     it('marks the active sort choice and returns to the first page when switching sort order', () => {
         const host = fixture.nativeElement as HTMLElement;
         const sortButtons = Array.from(host.querySelectorAll<HTMLButtonElement>('.explore-sort button'));

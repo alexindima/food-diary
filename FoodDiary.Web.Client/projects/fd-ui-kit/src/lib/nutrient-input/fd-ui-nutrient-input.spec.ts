@@ -56,22 +56,33 @@ describe('FdUiNutrientInputComponent', () => {
         expect(host.querySelector('.fd-ui-nutrient-input__unit')).toBeNull();
     });
 
-    it('should build the input accessible name from the label and unit', async () => {
+    it.each([
+        {
+            title: 'should build the input accessible name from the label and unit',
+            unit: 'g',
+            ariaLabel: undefined,
+            expected: 'Proteins, g',
+        },
+        {
+            title: 'should prefer an explicit input accessible name',
+            unit: undefined,
+            ariaLabel: 'Protein amount in grams',
+            expected: 'Protein amount in grams',
+        },
+        {
+            title: 'should prefer the explicit name even when a unit is provided',
+            unit: 'g',
+            ariaLabel: 'Protein amount',
+            expected: 'Protein amount',
+        },
+    ])('$title', async ({ unit, ariaLabel, expected }) => {
         const { fixture, input } = await setupNutrientInputAsync();
         fixture.componentRef.setInput('label', 'Proteins');
-        fixture.componentRef.setInput('unitLabel', 'g');
+        fixture.componentRef.setInput('unitLabel', unit);
+        fixture.componentRef.setInput('ariaLabel', ariaLabel);
         fixture.detectChanges();
 
-        expect(input().getAttribute('aria-label')).toBe('Proteins, g');
-    });
-
-    it('should prefer an explicit input accessible name', async () => {
-        const { fixture, input } = await setupNutrientInputAsync();
-        fixture.componentRef.setInput('label', 'Proteins');
-        fixture.componentRef.setInput('ariaLabel', 'Protein amount in grams');
-        fixture.detectChanges();
-
-        expect(input().getAttribute('aria-label')).toBe('Protein amount in grams');
+        expect(input().getAttribute('aria-label')).toBe(expected);
     });
 
     it('should focus input when the card is pressed', async () => {
@@ -84,30 +95,26 @@ describe('FdUiNutrientInputComponent', () => {
         expect(document.activeElement).toBe(input());
     });
 
-    it('should not focus input from card press when disabled', async () => {
+    it.each([
+        { state: 'disabled', disabled: true, readOnly: false },
+        { state: 'readonly', disabled: false, readOnly: true },
+        { state: 'controlReadonly', disabled: false, readOnly: true },
+    ])('should not focus input from card press when $state', async ({ state, disabled, readOnly }) => {
         const { fixture, host, input } = await setupNutrientInputAsync();
-        fixture.componentRef.setInput('disabled', true);
+        fixture.componentRef.setInput(state, true);
         fixture.detectChanges();
-        input().blur();
+        const control = input();
+        expect(control.disabled).toBe(disabled);
+        expect(control.readOnly).toBe(readOnly);
+        control.blur();
 
-        host()
-            .querySelector<HTMLElement>('.fd-ui-nutrient-input')
-            ?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+        const card = host().querySelector<HTMLElement>('.fd-ui-nutrient-input');
+        if (card === null) {
+            throw new Error('Expected a nutrient card to press.');
+        }
+        card.dispatchEvent(new Event('pointerdown', { bubbles: true }));
 
-        expect(document.activeElement).not.toBe(input());
-    });
-
-    it('should not focus input from card press when readonly', async () => {
-        const { fixture, host, input } = await setupNutrientInputAsync();
-        fixture.componentRef.setInput('readonly', true);
-        fixture.detectChanges();
-        input().blur();
-
-        host()
-            .querySelector<HTMLElement>('.fd-ui-nutrient-input')
-            ?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-
-        expect(document.activeElement).not.toBe(input());
+        expect(document.activeElement).not.toBe(control);
     });
 });
 

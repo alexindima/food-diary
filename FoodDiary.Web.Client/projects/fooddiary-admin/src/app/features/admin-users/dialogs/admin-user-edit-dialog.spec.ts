@@ -52,28 +52,22 @@ function clickSave(): void {
     save.click();
 }
 
-function toggleCheckbox(name: string): void {
+function checkbox(name: string): HTMLInputElement {
     const control = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(`#admin-user-edit-${name}`);
     if (control === null) {
         throw new Error(`Expected the ${name} checkbox.`);
     }
-    control.click();
+    return control;
+}
+
+function toggleCheckbox(name: string): void {
+    checkbox(name).click();
     fixture.detectChanges();
 }
 
 describe('AdminUserEditDialogComponent', () => {
     beforeEach(async () => {
         await setupDialogAsync();
-    });
-
-    it('should toggle roles', () => {
-        expect(component['formModel']().roles).toContain('Admin');
-
-        component['toggleRole']('Support');
-        expect(component['formModel']().roles).toContain('Support');
-
-        component['toggleRole']('Admin');
-        expect(component['formModel']().roles).not.toContain('Admin');
     });
 
     it('should close with false on cancel', () => {
@@ -100,11 +94,19 @@ describe('AdminUserEditDialogComponent', () => {
         expect(usersService.updateUser).toHaveBeenCalledExactlyOnceWith('u1', { roles: [], isActive: false });
     });
 
-    it('sends a replacement even when the number of roles stays the same', () => {
-        toggleCheckbox('role-Admin');
-        toggleCheckbox('role-Support');
-        clickSave();
+    it('shows the assigned roles and saves a replacement when the number of roles stays the same', () => {
+        expect(checkbox('role-Admin').checked).toBe(true);
+        expect(checkbox('role-Support').checked).toBe(false);
 
+        toggleCheckbox('role-Support');
+        expect(checkbox('role-Admin').checked).toBe(true);
+        expect(checkbox('role-Support').checked).toBe(true);
+
+        toggleCheckbox('role-Admin');
+        expect(checkbox('role-Admin').checked).toBe(false);
+        expect(checkbox('role-Support').checked).toBe(true);
+
+        clickSave();
         expect(usersService.updateUser).toHaveBeenCalledExactlyOnceWith('u1', { roles: ['Support'] });
     });
 

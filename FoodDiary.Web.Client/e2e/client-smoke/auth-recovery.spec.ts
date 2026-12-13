@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { userFixture } from '../../src/testing/api-fixtures';
-import { installClientAuthApiAsync, seedClientSessionAsync } from '../support/auth-flow-fixtures';
+import { installClientAuthApiAsync, installVerificationHubAsync, seedClientSessionAsync } from '../support/auth-flow-fixtures';
 import { jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 
 const contract = new OpenApiFixtures();
@@ -93,6 +93,7 @@ test('a Russian narrow-screen session outage preserves the requested route and r
 test('failed sign-out remains visibly pending across reload and retries the original session before restoring', async ({ page }) => {
     const user = userFixture({ isEmailConfirmed: false });
     await installClientAuthApiAsync(page, user);
+    await installVerificationHubAsync(page);
     await page.route('**/api/v1/logs', async route => route.fulfill({ status: 204 }));
     await seedClientSessionAsync(page, user);
     const originalSession = '00000000-0000-4000-8000-000000000002';
@@ -165,6 +166,7 @@ test('signing in to a replacement account in another tab clears the old pending 
     const other = await context.newPage();
     const firstState = await installClientAuthApiAsync(page, oldUser);
     const secondState = await installClientAuthApiAsync(other, oldUser);
+    await installVerificationHubAsync(page);
     firstState.authenticated = true;
     secondState.authenticated = true;
     const logoutSelectors: Array<string | undefined> = [];

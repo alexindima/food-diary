@@ -305,14 +305,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "f4b987d45e91a0e04460a5af61eeead18a6284a47c2aca5dc8d9c6b637b6df4b",
-          "reviewReason": "The new search key on the in-process candidate and short string expansion in the SQLite reader account for the updated measurements. Ownership, critical symbol selection and coverage rules are unchanged."
+          "sha256": "3d90bb2e8c076e6a5652db61ca3ef0ef3b022b1545b578ee053ef6d6b1ad1996",
+          "reviewReason": "Regenerated the quality index for the browser hub fixture and the tab ID calculation. Only measured complexity values change. No risk metric definitions, thresholds or marker rules change."
         }
       ],
-      "reason": "The new search key on the in-process candidate and short string expansion in the SQLite reader account for the updated measurements. Ownership, critical symbol selection and coverage rules are unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
-      "reviewedAtUtc": "2026-12-12T22:21:02.2588958Z"
+      "reason": "Regenerated the quality index for the browser hub fixture and the tab ID calculation. Only measured complexity values change. No risk metric definitions, thresholds or marker rules change.",
+      "baseRef": "5dd6fd26d868ab417a3be5ab94165e223960c421",
+      "gitHead": "5dd6fd26d868ab417a3be5ab94165e223960c421",
+      "reviewedAtUtc": "2026-12-13T02:58:37.2315204Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -1076,12 +1076,17 @@
           "path": "FoodDiary.Web.Client/AGENTS.md",
           "sha256": "745bff6acc44b4ff6f4d02a2f2f67df7838d948096ac2dc2f57c92bac2474c9f",
           "reviewReason": "The guide explains how to distinguish signal reads from class methods. Browser evidence requirements and visual capture tools remain unchanged."
+        },
+        {
+          "path": "FoodDiary.Web.Client/package.json",
+          "sha256": "fb06a30281b62859f9752c0711e69362d4ed9c7c12d1c519ab944e3024ae307c",
+          "reviewReason": "The new test:mutation command exercises selected Angular tests in isolation and test:tooling covers report validation. The Playwright commands and browser evidence requirements are unchanged."
         }
       ],
-      "reason": "The guide explains how to distinguish signal reads from class methods. Browser evidence requirements and visual capture tools remain unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "3d9c35aa4ea57b801184e0734523984d7e4ce07e",
-      "reviewedAtUtc": "2026-12-12T22:01:50.3784197Z"
+      "reason": "The new test:mutation command exercises selected Angular tests in isolation and test:tooling covers report validation. The Playwright commands and browser evidence requirements are unchanged.",
+      "baseRef": "5dd6fd26d868ab417a3be5ab94165e223960c421",
+      "gitHead": "5dd6fd26d868ab417a3be5ab94165e223960c421",
+      "reviewedAtUtc": "2026-12-13T02:47:25.6585543Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -1885,14 +1890,14 @@
         },
         {
           "path": "docs/TESTING_STRATEGY.md",
-          "sha256": "a7c1139937bf28c5cfc2f99cf0f28f606ac05e4e5d5a9aedeae583dd18c49fc7",
-          "reviewReason": "The testing strategy now covers FD0024 through FD0026, observable assertions and comparison of coverage before and after consolidation. The Roslyn fixtures passed 267 cases. The CI test groups, their ownership and the test planning commands are unchanged."
+          "sha256": "4f575192d6689f97445769682d54f8d73fe58258fad81a222b28bf3af6f0ff92",
+          "reviewReason": "The testing strategy adds an opt-in frontend mutation probe with a passing control. It does not change test discovery, the required verify command, coverage thresholds or evidence reuse."
         }
       ],
-      "reason": "The testing strategy now covers FD0024 through FD0026, observable assertions and comparison of coverage before and after consolidation. The Roslyn fixtures passed 267 cases. The CI test groups, their ownership and the test planning commands are unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "bcef0f17b18bf27d4dea49685fa7cef70217ed68",
-      "reviewedAtUtc": "2026-12-12T20:55:28.7492758Z"
+      "reason": "The testing strategy adds an opt-in frontend mutation probe with a passing control. It does not change test discovery, the required verify command, coverage thresholds or evidence reuse.",
+      "baseRef": "5dd6fd26d868ab417a3be5ab94165e223960c421",
+      "gitHead": "5dd6fd26d868ab417a3be5ab94165e223960c421",
+      "reviewedAtUtc": "2026-12-13T02:47:27.4377688Z"
     },
     {
       "pageId": "workflow-trace-feature",

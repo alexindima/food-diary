@@ -1,12 +1,29 @@
-import type { Page, WebSocketRoute } from '@playwright/test';
+import { MessageType } from '@microsoft/signalr';
+import { expect, type Page, type WebSocketRoute } from '@playwright/test';
 
 import type { UserHttpResponse } from '../../src/app/shared/api/sdk/generated/model/user-http-response';
 import { consentingPrivacyFixture, userFixture } from '../../src/testing/api-fixtures';
 import { jsonFixture, OpenApiFixtures } from './openapi-fixtures.mjs';
 
 const RECORD_SEPARATOR = '\u001E';
+const HUB_PING = JSON.stringify({ type: MessageType.Ping }) + RECORD_SEPARATOR;
 const HTTP_NO_CONTENT = 204;
 const contract = new OpenApiFixtures();
+
+type HubHandshakeState = { handshakes: number };
+
+function handleHubMessages(socket: WebSocketRoute, state: HubHandshakeState): void {
+    socket.onMessage(message => {
+        const frame = message.toString();
+        if (frame.includes('"protocol":"json"')) {
+            state.handshakes++;
+            socket.send(`{}${RECORD_SEPARATOR}`);
+        } else if (frame === HUB_PING) {
+            // Keep long-lived pages connected without a timer that outlives the socket.
+            socket.send(HUB_PING);
+        }
+    });
+}
 
 export async function seedClientSessionAsync(page: Page, user: UserHttpResponse): Promise<void> {
     if (user.id === undefined) {
@@ -130,12 +147,7 @@ export async function installVerificationHubAsync(page: Page): Promise<{
         state.connections++;
         connection = socket;
         let closing = false;
-        socket.onMessage(message => {
-            if (message.toString().includes('"protocol":"json"')) {
-                state.handshakes++;
-                socket.send(`{}${RECORD_SEPARATOR}`);
-            }
-        });
+        handleHubMessages(socket, state);
         socket.onClose(async () => {
             // Playwright echoes the close acknowledgement through onClose. Count each closed socket once.
             if (closing) {
@@ -149,15 +161,20 @@ export async function installVerificationHubAsync(page: Page): Promise<{
     return state;
 }
 
-export async function installNotificationHubAsync(page: Page): Promise<void> {
+export async function installNotificationHubAsync(page: Page): Promise<HubHandshakeState> {
+    const state = { handshakes: 0 };
     await installHubNegotiationAsync(page, 'notifications');
     await page.routeWebSocket(/\/hubs\/notifications(?:\?|$)/u, socket => {
-        socket.onMessage(message => {
-            if (message.toString().includes('"protocol":"json"')) {
-                socket.send(`{}${RECORD_SEPARATOR}`);
-            }
-        });
+        handleHubMessages(socket, state);
     });
+    page.on('console', message => {
+        if (message.type() === 'error') {
+            expect
+                .soft(message.text(), 'The mocked SignalR connection should remain healthy')
+                .not.toMatch(/Notification SignalR connection failed|Server timeout elapsed without receiving a message/u);
+        }
+    });
+    return state;
 }
 
 async function installHubNegotiationAsync(page: Page, hub: 'email-verification' | 'notifications'): Promise<void> {

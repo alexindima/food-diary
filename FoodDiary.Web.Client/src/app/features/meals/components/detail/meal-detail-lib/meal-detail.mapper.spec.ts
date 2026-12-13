@@ -290,25 +290,25 @@ describe('buildMealDetailViewModel historical fields', () => {
 });
 
 describe('buildMealDetailViewModel satiety text', () => {
-    it('shows the separate recorded levels for hunger before and satiety after the meal', () => {
-        const view = buildMealDetailViewModel(createMeal({ preMealSatietyLevel: 2, postMealSatietyLevel: 4 }), translate);
+    it.each([
+        {
+            title: 'shows the separate recorded levels for hunger before and satiety after the meal',
+            preMealSatietyLevel: 2,
+            postMealSatietyLevel: 4,
+            hungerKey: 'HUNGER_BEFORE_SCALE.LEVEL_2',
+        },
+        {
+            title: 'normalizes a historical ten-point level and keeps the missing hunger label',
+            preMealSatietyLevel: 0,
+            postMealSatietyLevel: 8,
+            hungerKey: 'HUNGER_SCALE.LEVEL_0',
+        },
+    ])('$title', ({ preMealSatietyLevel, postMealSatietyLevel, hungerKey }) => {
+        const view = buildMealDetailViewModel(createMeal({ preMealSatietyLevel, postMealSatietyLevel }), translate);
 
         expect(view.preMealSatietyMeta).toMatchObject({
-            title: 'translated:HUNGER_BEFORE_SCALE.LEVEL_2.TITLE',
-            description: 'translated:HUNGER_BEFORE_SCALE.LEVEL_2.DESCRIPTION',
-        });
-        expect(view.postMealSatietyMeta).toMatchObject({
-            title: 'translated:SATIETY_AFTER_SCALE.LEVEL_4.TITLE',
-            description: 'translated:SATIETY_AFTER_SCALE.LEVEL_4.DESCRIPTION',
-        });
-    });
-
-    it('normalizes a historical ten-point level and keeps the missing hunger label', () => {
-        const view = buildMealDetailViewModel(createMeal({ preMealSatietyLevel: 0, postMealSatietyLevel: 8 }), translate);
-
-        expect(view.preMealSatietyMeta).toMatchObject({
-            title: 'translated:HUNGER_SCALE.LEVEL_0.TITLE',
-            description: 'translated:HUNGER_SCALE.LEVEL_0.DESCRIPTION',
+            title: `translated:${hungerKey}.TITLE`,
+            description: `translated:${hungerKey}.DESCRIPTION`,
         });
         expect(view.postMealSatietyMeta).toMatchObject({
             title: 'translated:SATIETY_AFTER_SCALE.LEVEL_4.TITLE',

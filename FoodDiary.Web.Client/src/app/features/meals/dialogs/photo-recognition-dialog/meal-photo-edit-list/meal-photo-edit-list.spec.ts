@@ -1,9 +1,12 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
+import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
+import { updateAiEditableItem } from '../../../../../shared/lib/ai-photo-edit.utils';
 import type {
     EditableAiItem,
     ResolutionOptionView,
@@ -12,7 +15,7 @@ import type {
 import { MealPhotoEditListComponent } from './meal-photo-edit-list';
 const NATIVE_FIELD_COUNT = 4;
 
-describe('MealPhotoEditListComponent', () => {
+describe('MealPhotoEditListComponent rendering and validation', () => {
     it('renders saved piece/rejected selections and labels every native field', async () => {
         const { fixture } = await setupComponentAsync({
             items: [createEditableItem({ unit: 'pcs', resolution: 'Rejected' })],
@@ -35,6 +38,43 @@ describe('MealPhotoEditListComponent', () => {
             expect(host.querySelector(`label[for="${field.id}"]`)?.textContent.trim()).toBeTruthy();
         }
     });
+
+    it('shows row errors only after validation and clears each one as its field is corrected', async () => {
+        const { component, fixture } = await setupComponentAsync({
+            items: [createEditableItem({ name: ' ' }), createEditableItem({ id: 'item-2', amount: 0 })],
+        });
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', { MEAL_MANAGE: { PHOTO_AI_DIALOG: { ROW_INVALID: 'Check row {{row}}' } } });
+        await firstValueFrom(translate.use('en'));
+        component.itemUpdated.subscribe(({ index, field, value }) => {
+            fixture.componentRef.setInput('items', updateAiEditableItem(component.items(), index, field, value));
+        });
+        const host = fixture.nativeElement as HTMLElement;
+        const invalidFields = (): string[] => Array.from(host.querySelectorAll('[aria-invalid="true"]'), field => field.id);
+        const alerts = (): string[] => Array.from(host.querySelectorAll('[role="alert"]'), alert => alert.textContent.trim());
+
+        fixture.detectChanges();
+        expect(invalidFields()).toEqual([]);
+        expect(alerts()).toEqual([]);
+
+        fixture.componentRef.setInput('showErrors', true);
+        fixture.detectChanges();
+        expect(invalidFields()).toEqual(['saved-ai-item-1-name', 'saved-ai-item-2-amount']);
+        expect(alerts()).toEqual(['Check row 1', 'Check row 2']);
+
+        setInputValue(host.querySelector('#saved-ai-item-1-name'), 'Pear');
+        fixture.detectChanges();
+        expect(invalidFields()).toEqual(['saved-ai-item-2-amount']);
+        expect(alerts()).toEqual(['Check row 2']);
+
+        setInputValue(host.querySelector('#saved-ai-item-2-amount'), '125');
+        fixture.detectChanges();
+        expect(invalidFields()).toEqual([]);
+        expect(alerts()).toEqual([]);
+    });
+});
+
+describe('MealPhotoEditListComponent editing controls', () => {
     it('should emit item updates from name, amount, unit and resolution controls', async () => {
         const { component, fixture } = await setupComponentAsync();
         const updateSpy = vi.fn();

@@ -90,6 +90,27 @@ describe('DashboardFastingCardComponent', () => {
         fixture.detectChanges();
         expect((fixture.nativeElement as HTMLElement).textContent).toContain('06:00:00');
     });
+    it('labels both local midnights at their positions on an extended two-day fast', () => {
+        const session: FastingSession = {
+            ...createSession(),
+            startedAtUtc: utcInstant(new Date('2026-04-11T12:00:00').toISOString()),
+            addedDurationHours: HOURS_PER_DAY,
+            plannedDurationHours: TWO_DAYS,
+        };
+        fixture.componentRef.setInput('session', session);
+        fixture.detectChanges();
+
+        const host = fixture.nativeElement as HTMLElement;
+        const ticks = host.querySelectorAll<HTMLElement>('.dashboard-fasting-card__day-tick');
+        expect(Array.from(ticks, tick => ({ label: tick.textContent.trim(), left: tick.style.left }))).toEqual([
+            { label: 'Apr 12', left: '25%' },
+            { label: 'Apr 13', left: '75%' },
+        ]);
+
+        fixture.componentRef.setInput('session', createSession());
+        fixture.detectChanges();
+        expect(host.querySelector('.dashboard-fasting-card__day-tick')).toBeNull();
+    });
     it('does not describe fasting stages during a cyclic eating window', () => {
         fixture.componentRef.setInput('session', {
             ...createSession(),
