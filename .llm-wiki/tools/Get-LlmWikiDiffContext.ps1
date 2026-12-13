@@ -11,10 +11,16 @@ param(
     [ValidateSet('Text', 'Json')]
     [string]$Format = 'Text',
     [ValidateRange(1, 20)]
-    [int]$Limit = 8
+    [int]$Limit = 8,
+    # Internal JSON consumers request only the evidence they use.
+    [ValidateSet('Full', 'Brief', 'TestPlan')]
+    [string]$Projection = 'Full'
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Projection -ne 'Full' -and $Format -ne 'Json') {
+    throw 'A partial diff projection requires JSON output.'
+}
 $wikiRoot = Split-Path -Parent $PSScriptRoot
 $repositoryRoot = (Resolve-Path (Join-Path $wikiRoot '..')).Path
 . (Join-Path $PSScriptRoot 'LlmWikiGitPaths.ps1')
@@ -24,6 +30,23 @@ $repositoryRoot = (Resolve-Path (Join-Path $wikiRoot '..')).Path
 $catalogPath = Join-Path $wikiRoot 'generated/repository-catalog.json'
 $symbolIndexPath = Join-Path $wikiRoot 'generated/csharp-symbol-index.json'
 $frontendIndexPath = Join-Path $wikiRoot 'generated/frontend-index.json'
+
+function Write-DiffJson([System.Collections.IDictionary]$Result) {
+    if ($Projection -eq 'Full') {
+        $Result | ConvertTo-Json -Depth 10
+        return
+    }
+
+    $fields = @('changedPaths', 'scopes', 'modules')
+    if ($Projection -eq 'Brief') {
+        $fields += 'wikiPages', 'generatedActions', 'warnings'
+    } else {
+        $fields += 'focusedTests', 'recommendedChecks'
+    }
+    $selection = [ordered]@{}
+    foreach ($field in $fields) { $selection[$field] = $Result[$field] }
+    $selection | ConvertTo-Json -Depth 10
+}
 
 function ConvertTo-RepositoryPath {
     param([string]$Path)
@@ -106,7 +129,7 @@ if ($changedPaths.Count -eq 0) {
         recommendedChecks = @()
     }
     if ($Format -eq 'Json') {
-        $emptyResult | ConvertTo-Json -Depth 8
+        Write-DiffJson $emptyResult
     } else {
         Write-Host 'LLM Wiki diff context: no task-delta paths.'
         if ($baselineExcludedPaths.Count -gt 0) {
@@ -278,29 +301,31 @@ $matchedModules = @(
         Select-Object -First $Limit
 )
 
-$projectMatches = [System.Collections.Generic.List[object]]::new()
-foreach ($project in $catalog.dotnet.projects) {
-    $projectDirectory = (Split-Path -Parent $project.path).Replace('\', '/')
-    $matchingPaths = @(
-        $changedPaths | Where-Object {
-            $_ -eq $project.path -or
-            (-not [string]::IsNullOrWhiteSpace($projectDirectory) -and $_.StartsWith("$projectDirectory/"))
+$matchedProjects = @()
+if ($Projection -ne 'Brief') {
+    $projectMatches = [System.Collections.Generic.List[object]]::new()
+    foreach ($project in $catalog.dotnet.projects) {
+        $projectDirectory = [IO.Path]::GetDirectoryName($project.path).Replace('\', '/')
+        $prefix = if ($projectDirectory) { "$projectDirectory/" }
+        $matchCount = 0
+        foreach ($path in $changedPaths) {
+            if ($path -eq $project.path -or ($prefix -and $path.StartsWith($prefix))) { $matchCount++ }
         }
-    )
-    if ($matchingPaths.Count -gt 0) {
-        $projectMatches.Add([pscustomobject]@{
-            name = $project.name
-            path = $project.path
-            isTestProject = [bool]$project.isTestProject
-            changedFiles = $matchingPaths.Count
-        })
+        if ($matchCount -gt 0) {
+            $projectMatches.Add([pscustomobject]@{
+                name = $project.name
+                path = $project.path
+                isTestProject = [bool]$project.isTestProject
+                changedFiles = $matchCount
+            })
+        }
     }
+    $matchedProjects = @(
+        $projectMatches |
+            Sort-Object @{ Expression = 'changedFiles'; Descending = $true }, path |
+            Select-Object -First $Limit
+    )
 }
-$matchedProjects = @(
-    $projectMatches |
-        Sort-Object @{ Expression = 'changedFiles'; Descending = $true }, path |
-        Select-Object -First $Limit
-)
 
 $changedPathSet = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 foreach ($changedPath in $changedPaths) {
@@ -308,113 +333,114 @@ foreach ($changedPath in $changedPaths) {
 }
 
 $changedSymbols = @()
-if ($null -ne $symbolIndex) {
-    $changedSymbols = @(
-        $symbolIndex.symbols |
-            Where-Object { $changedPathSet.Contains([string]$_.path) } |
-            Sort-Object path, line |
-            Select-Object -First ($Limit * 3)
-    )
-}
 $changedFrontendSymbols = @()
-if ($null -ne $frontendIndex) {
-    $changedFrontendSymbols = @(
-        $frontendIndex.symbols |
-            Where-Object { $changedPathSet.Contains([string]$_.path) } |
-            Sort-Object path, line |
-        Select-Object -First ($Limit * 3)
-    )
-}
-$compiledIndexDiagnostics['returnedRecords'] = $changedSymbols.Count + $changedFrontendSymbols.Count
+$applicableGuides = @()
+if ($Projection -eq 'Full') {
+    if ($null -ne $symbolIndex) {
+        $changedSymbols = @(
+            $symbolIndex.symbols |
+                Where-Object { $changedPathSet.Contains([string]$_.path) } |
+                Sort-Object path, line |
+                Select-Object -First ($Limit * 3)
+        )
+    }
+    if ($null -ne $frontendIndex) {
+        $changedFrontendSymbols = @(
+            $frontendIndex.symbols |
+                Where-Object { $changedPathSet.Contains([string]$_.path) } |
+                Sort-Object path, line |
+                Select-Object -First ($Limit * 3)
+        )
+    }
+    $compiledIndexDiagnostics['returnedRecords'] = $changedSymbols.Count + $changedFrontendSymbols.Count
 
-$guidePaths = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-$null = $guidePaths.Add('AGENTS.md')
-foreach ($changedPath in $changedPaths) {
-    foreach ($guidePath in $catalog.knowledgeSources.agentGuides) {
-        $guideDirectory = (Split-Path -Parent $guidePath).Replace('\', '/')
-        if (-not [string]::IsNullOrWhiteSpace($guideDirectory) -and $changedPath.StartsWith("$guideDirectory/")) {
-            $null = $guidePaths.Add([string]$guidePath)
+    $guidePaths = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    $null = $guidePaths.Add('AGENTS.md')
+    foreach ($changedPath in $changedPaths) {
+        foreach ($guidePath in $catalog.knowledgeSources.agentGuides) {
+            $guideDirectory = (Split-Path -Parent $guidePath).Replace('\', '/')
+            if (-not [string]::IsNullOrWhiteSpace($guideDirectory) -and $changedPath.StartsWith("$guideDirectory/")) {
+                $null = $guidePaths.Add([string]$guidePath)
+            }
         }
     }
+    $applicableGuides = @($guidePaths | Sort-Object { ($_ -split '/').Count }, { $_ })
 }
-$applicableGuides = @($guidePaths | Sort-Object { ($_ -split '/').Count }, { $_ })
 
 $impactedWikiPages = [System.Collections.Generic.List[object]]::new()
-$wikiPages = Get-ChildItem -LiteralPath $wikiRoot -Recurse -File -Filter '*.md' |
-    Where-Object { $_.FullName -ne (Join-Path $wikiRoot 'README.md') }
-foreach ($page in $wikiPages) {
-    $lines = @(Get-Content -LiteralPath $page.FullName)
-    $closingDelimiter = -1
-    for ($index = 1; $index -lt $lines.Count; $index++) {
-        if ($lines[$index] -eq '---') {
-            $closingDelimiter = $index
-            break
+if ($Projection -ne 'TestPlan') {
+    $wikiReadme = Join-Path $wikiRoot 'README.md'
+    $wikiPages = Get-ChildItem -LiteralPath $wikiRoot -Recurse -File -Filter '*.md'
+    foreach ($page in $wikiPages) {
+        if ($page.FullName -eq $wikiReadme) { continue }
+        # The document body can be large. Keep only matching sources and require
+        # a closing delimiter before treating the header as evidence.
+        $reader = [IO.File]::OpenText($page.FullName)
+        $inSources = $false
+        $changedSources = [Collections.Generic.List[string]]::new()
+        try {
+            if ($reader.ReadLine() -ne '---') { continue }
+            while ($null -ne ($line = $reader.ReadLine()) -and $line -ne '---') {
+                if (-not $inSources) {
+                    $inSources = $line -ceq 'sources:'
+                } elseif ($line -match '^\s+-\s+(.+?)\s*$') {
+                    $source = $Matches[1]
+                    if ($source.StartsWith('./') -or $source.Contains('\') -or $source[0] -eq [char]0xFEFF) {
+                        $source = ConvertTo-RepositoryPath $source
+                    }
+                    if ($changedPathSet.Contains($source)) { $changedSources.Add($source) }
+                } elseif ($line -match '^\S') {
+                    $inSources = $false
+                }
+            }
+        } finally {
+            $reader.Dispose()
+        }
+        if ($line -eq '---' -and $changedSources.Count -gt 0) {
+            $impactedWikiPages.Add([pscustomobject]@{
+                path = [IO.Path]::GetRelativePath($repositoryRoot, $page.FullName).Replace('\', '/')
+                changedSources = $changedSources.ToArray()
+            })
         }
     }
-    if ($closingDelimiter -lt 0) {
-        continue
-    }
-    $frontMatter = $lines[1..($closingDelimiter - 1)]
-    $sourcesIndex = [Array]::IndexOf($frontMatter, 'sources:')
-    if ($sourcesIndex -lt 0) {
-        continue
-    }
-    $sources = @()
-    for ($index = $sourcesIndex + 1; $index -lt $frontMatter.Count; $index++) {
-        if ($frontMatter[$index] -match '^\s+-\s+(.+?)\s*$') {
-            $sources += ConvertTo-RepositoryPath $Matches[1]
-            continue
+    foreach ($module in $matchedModules) {
+        if (-not @($impactedWikiPages | Where-Object { $_.path -eq $module.wikiPage }).Count) {
+            $impactedWikiPages.Add([pscustomobject]@{
+                path = $module.wikiPage
+                changedSources = @($module.changedPaths)
+            })
         }
-        if ($frontMatter[$index] -match '^\S') {
-            break
-        }
-    }
-    $changedSources = @($sources | Where-Object { $changedPathSet.Contains($_) })
-    if ($changedSources.Count -gt 0) {
-        $absolutePagePath = $page.FullName
-        $repositoryUri = [System.Uri]::new(($repositoryRoot.TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar))
-        $pageUri = [System.Uri]::new($absolutePagePath)
-        $pagePath = [System.Uri]::UnescapeDataString($repositoryUri.MakeRelativeUri($pageUri).ToString())
-        $impactedWikiPages.Add([pscustomobject]@{
-            path = $pagePath
-            changedSources = $changedSources
-        })
-    }
-}
-foreach ($module in $matchedModules) {
-    if (-not @($impactedWikiPages | Where-Object { $_.path -eq $module.wikiPage }).Count) {
-        $impactedWikiPages.Add([pscustomobject]@{
-            path = $module.wikiPage
-            changedSources = @($module.changedPaths)
-        })
     }
 }
 
 $focusedTests = [System.Collections.Generic.List[string]]::new()
-if ($matchedModules.Count -gt 0) {
-    $testRoots = @('tests', 'Hosts/tests', 'Platform/tests', 'Shared/tests', 'Tooling/tests',
-        'Services/MailRelay/tests', 'Services/MailInbox/tests') + @(Get-LlmWikiModuleTestRoots -RepositoryRoot $repositoryRoot)
-    $testPathspecs = @($testRoots | ForEach-Object { "$_/**/*.cs" })
-    $repositoryTestSources = @(
-        Invoke-LlmWikiGitPathList `
-            -RepositoryRoot $repositoryRoot `
-            -Arguments (@('ls-files', '--cached', '--others', '--exclude-standard', '--') + $testPathspecs) `
-            -FailureMessage 'Unable to enumerate focused test candidates.' |
-            Sort-Object -Unique
-    )
-}
-foreach ($module in $matchedModules) {
-    $escapedName = [regex]::Escape($module.name)
-    $moduleTestPrefix = "Modules/$($module.name)/tests/"
-    $candidateTests = @(
-        $repositoryTestSources |
-            Where-Object { $_ -match "/$escapedName(/|[^/]*Tests?\.cs$)" } |
-            Sort-Object @{ Expression = { $_.StartsWith($moduleTestPrefix, [StringComparison]::OrdinalIgnoreCase) }; Descending = $true }, { $_ } |
-            Select-Object -First 8
-    )
-    foreach ($candidateTest in $candidateTests) {
-        if (-not $focusedTests.Contains($candidateTest)) {
-            $focusedTests.Add($candidateTest)
+if ($Projection -ne 'Brief') {
+    if ($matchedModules.Count -gt 0) {
+        $testRoots = @('tests', 'Hosts/tests', 'Platform/tests', 'Shared/tests', 'Tooling/tests',
+            'Services/MailRelay/tests', 'Services/MailInbox/tests') + @(Get-LlmWikiModuleTestRoots -RepositoryRoot $repositoryRoot)
+        $testPathspecs = @($testRoots | ForEach-Object { "$_/**/*.cs" })
+        $repositoryTestSources = @(
+            Invoke-LlmWikiGitPathList `
+                -RepositoryRoot $repositoryRoot `
+                -Arguments (@('ls-files', '--cached', '--others', '--exclude-standard', '--') + $testPathspecs) `
+                -FailureMessage 'Unable to enumerate focused test candidates.'
+        )
+    }
+    foreach ($module in $matchedModules) {
+        $escapedName = [regex]::Escape($module.name)
+        $moduleTestPrefix = "Modules/$($module.name)/tests/"
+        $testPattern = "/$escapedName(/|[^/]*Tests?\.cs$)"
+        $matchingTests = foreach ($testSource in $repositoryTestSources) {
+            if ($testSource -match $testPattern) { $testSource }
+        }
+        $candidateTests = @(
+            $matchingTests | Sort-Object @{ Expression = { $_.StartsWith($moduleTestPrefix, [StringComparison]::OrdinalIgnoreCase) }; Descending = $true }, { $_ } |
+                Select-Object -First 8
+        )
+        foreach ($candidateTest in $candidateTests) {
+            if (-not $focusedTests.Contains($candidateTest)) {
+                $focusedTests.Add($candidateTest)
+            }
         }
     }
 }
@@ -553,7 +579,7 @@ $result = [ordered]@{
 }
 
 if ($Format -eq 'Json') {
-    $result | ConvertTo-Json -Depth 10
+    Write-DiffJson $result
     return
 }
 

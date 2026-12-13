@@ -17,6 +17,7 @@ sources:
   - .llm-wiki/tools/Get-LlmWikiTestPlan.ps1
   - .llm-wiki/tools/LlmWikiSourceInventory.ps1
   - .llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1
+  - .llm-wiki/tools/Test-LlmWikiTaskBriefQueries.ps1
   - .llm-wiki/tools/Test-LlmWikiChangePolicy.ps1
 ---
 
@@ -39,12 +40,19 @@ Intent-inferred paths are low-confidence navigation evidence. For UI work,
 confirm the runtime owner with `ui-trace` and supply `-PlannedPath` before risk
 classification or editing.
 
-The brief computes diff and policy once, then passes those compiled objects to
+The full brief computes diff and policy once, then passes those compiled objects to
 ownership, test-plan, rollout, and ADR analysis. Its JSON also includes the
 resolved rollout plan and decision context for downstream planning tools.
 It also queries the scoped compiled impact once and passes its frontend
 contracts to the test planner. Direct test-plan calls retain their own SQLite
 query. These inputs are reused only within the current request.
+
+MCP requests compact JSON and prepares its test plan separately. This brief
+keeps module ownership, Wiki pages, warnings and policy checks. It skips test
+discovery, rollout and ADR analysis. The standalone test planner still finds
+focused tests and affected test projects without scanning Wiki page headers.
+Use the full brief for rollout and decision details, or the standalone diff
+for changed symbols and applicable agent guides.
 
 Test discovery prunes build and dependency directories before descending into
 them, retains the planner's hidden/system-file rules, and does not follow

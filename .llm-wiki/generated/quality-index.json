@@ -144,11 +144,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-      "nonBlankLines": 835,
-      "decisionPoints": 127,
+      "nonBlankLines": 839,
+      "decisionPoints": 129,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 209.2
+      "structuralRiskScore": 212.28
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiResearchPacket.ps1",
@@ -359,6 +359,14 @@
       "structuralRiskScore": 161.36
     },
     {
+      "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
+      "nonBlankLines": 602,
+      "decisionPoints": 97,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 159.54
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/billing.service.ts",
       "nonBlankLines": 670,
       "decisionPoints": 96,
@@ -413,14 +421,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 142.94
-    },
-    {
-      "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-      "nonBlankLines": 578,
-      "decisionPoints": 85,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 141.06
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.ts",
@@ -1210,11 +1210,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-      "nonBlankLines": 578,
-      "decisionPoints": 85,
+      "nonBlankLines": 602,
+      "decisionPoints": 97,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 141.06
+      "structuralRiskScore": 159.54
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiDispatchMetrics.ps1",
@@ -1386,11 +1386,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-      "nonBlankLines": 835,
-      "decisionPoints": 127,
+      "nonBlankLines": 839,
+      "decisionPoints": 129,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 209.2
+      "structuralRiskScore": 212.28
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTaskGraph.ps1",
@@ -72042,12 +72042,13 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
       "line": 1,
-      "testReferenceCount": 7,
+      "testReferenceCount": 8,
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiAdaptiveWorkflow.ps1",
         ".llm-wiki/tools/Test-LlmWikiDiffContextQueries.ps1",
         ".llm-wiki/tools/Test-LlmWikiFacadeTaskScope.ps1",
         ".llm-wiki/tools/Test-LlmWikiTaskBaseline.ps1",
+        ".llm-wiki/tools/Test-LlmWikiTaskBriefQueries.ps1",
         ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
         ".llm-wiki/tools/Test-LlmWikiTools.ps1",
         ".llm-wiki/tools/Test-LlmWikiToolStartup.ps1"

@@ -168,7 +168,7 @@ $diffArguments = @{} + $common
 $diffArguments.Limit = [Math]::Min($Limit, 20)
 $diffArguments.CompiledIndexSource = $CompiledIndexSource
 $diff = if ($null -ne $DiffInput) { $DiffInput } else {
-    & (Join-Path $toolsRoot 'Get-LlmWikiDiffContext.ps1') @diffArguments | ConvertFrom-Json
+    & (Join-Path $toolsRoot 'Get-LlmWikiDiffContext.ps1') @diffArguments -Projection TestPlan | ConvertFrom-Json
 }
 Write-TestPlanTiming 'cache-and-diff'
 $policy = if ($null -ne $PolicyInput) { $PolicyInput } else {

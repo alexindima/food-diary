@@ -6,6 +6,44 @@ $manager = Join-Path $PSScriptRoot 'Manage-LlmWikiCodeGraph.ps1'
 $briefTool = Join-Path $PSScriptRoot 'Get-LlmWikiTaskBrief.ps1'
 $null = & $manager -Action build -Format Json
 
+# MCP prepares the compact brief and its plan separately. Each projection
+# must retain the same evidence as the standalone diff, including array shape.
+$diffTool = Join-Path $PSScriptRoot 'Get-LlmWikiDiffContext.ps1'
+$testProject = 'Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests'
+$diffArgs = @{
+    ChangedPath = @(
+        '.llm-wiki/tools/Get-LlmWikiTaskBrief.ps1'
+        'Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs'
+        "$testProject/MealNutritionServiceTests.cs"
+    )
+    Format = 'Json'
+}
+$fullDiff = & $diffTool @diffArgs | ConvertFrom-Json
+if (-not $fullDiff.focusedTests.Count -or
+    "dotnet test $testProject/FoodDiary.Modules.Meals.Application.Tests.csproj" -notin $fullDiff.recommendedChecks -or
+    '.llm-wiki/workflows/task-brief.md' -notin $fullDiff.wikiPages.path) {
+    throw 'The planning fixture must exercise focused tests, project checks and Wiki source links.'
+}
+$projections = @{
+    Brief = @('changedPaths', 'scopes', 'modules', 'wikiPages', 'generatedActions', 'warnings')
+    TestPlan = @('changedPaths', 'scopes', 'modules', 'focusedTests', 'recommendedChecks')
+}
+foreach ($name in $projections.Keys) {
+    $partial = & $diffTool @diffArgs -Projection $name | ConvertFrom-Json
+    $empty = & $diffTool -ChangedPath @() -Format Json -Projection $name | ConvertFrom-Json
+    foreach ($result in $partial, $empty) {
+        if (Compare-Object $projections[$name] @($result.PSObject.Properties.Name)) {
+            throw "$name diff returned unexpected fields."
+        }
+    }
+    foreach ($field in $projections[$name]) {
+        $expected = ConvertTo-Json -InputObject $fullDiff.$field -Depth 10 -Compress
+        if ((ConvertTo-Json -InputObject $partial.$field -Depth 10 -Compress) -cne $expected) {
+            throw "$name diff changed $field."
+        }
+    }
+}
+
 # Packet refresh supplies an already resolved diff. Inferring a fresh scope
 # from its Wiki objective used to cap the same six risk points at four.
 $refreshPath = '.llm-wiki/tools/Get-LlmWikiTaskBrief.ps1'

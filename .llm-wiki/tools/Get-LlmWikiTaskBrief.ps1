@@ -235,6 +235,8 @@ if ($effectivePaths.Count -gt 0 -or $null -ne $DiffInput) {
 
 $diffArguments = @{} + $common
 $diffArguments.Limit = $Limit
+# An embedded test plan still needs the complete diff, including focused tests.
+if ($SkipTestPlan -or $null -ne $TestPlanInput) { $diffArguments.Projection = 'Brief' }
 $diffArguments.CompiledIndexSource = $CompiledIndexSource
 if ($CompiledIndexSource -eq 'Sqlite' -and $null -ne $intentCompiledResult -and
     $effectivePaths.Count -gt 0 -and $null -eq $DiffInput) {
@@ -376,11 +378,13 @@ $focusedChecks = @(if ($testPlan.PSObject.Properties['commands']) {
     $testPlan.commands | Where-Object { $_.source -in @('focused-test', 'focused-browser-test', 'planned-test-project') }
 })
 Write-TaskBriefTiming 'test-plan'
-$rollout = if ($null -ne $RolloutInput) { $RolloutInput } else {
+# Neither of these sections is serialized by the compact JSON contract.
+$compactJson = $Compact -and $Format -eq 'Json'
+$rollout = if ($compactJson) { $null } elseif ($null -ne $RolloutInput) { $RolloutInput } else {
     & (Join-Path $toolsRoot 'Get-LlmWikiRolloutPlan.ps1') @common -DiffInput $diff -PolicyInput $policy | ConvertFrom-Json
 }
 Write-TaskBriefTiming 'rollout'
-$decision = if ($null -ne $DecisionInput) { $DecisionInput } else {
+$decision = if ($compactJson) { $null } elseif ($null -ne $DecisionInput) { $DecisionInput } else {
     & (Join-Path $toolsRoot 'Get-LlmWikiDecisionContext.ps1') @common -DiffInput $diff -PolicyInput $policy | ConvertFrom-Json
 }
 Write-TaskBriefTiming 'decision'
@@ -732,7 +736,7 @@ $brief = [pscustomobject]@{
     reviewObligations = @($policy.reviewObligations)
     structuralViolations = $policyViolations
     generatedActions = @($diff.generatedActions)
-    rolloutFlags = $rollout.flags
+    rolloutFlags = if (-not $compactJson) { $rollout.flags }
     rolloutPlan = $rollout
     decisionContext = $decision
     quality = [pscustomobject]@{
