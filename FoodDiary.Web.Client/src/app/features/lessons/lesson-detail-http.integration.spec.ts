@@ -1,8 +1,9 @@
 import { type HttpRequest, HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { NavigationEnd, provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { filter, firstValueFrom } from 'rxjs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
@@ -63,8 +64,12 @@ describe('Lesson detail requests', () => {
         if (!(back instanceof HTMLButtonElement)) {
             throw new Error('Expected the rendered Lesson Back action');
         }
+        const navigation = firstValueFrom(TestBed.inject(Router).events.pipe(filter(event => event instanceof NavigationEnd)));
         back.click();
-        const catalogue = await vi.waitFor(() => http.expectOne(isCatalogueRequest));
+        const { urlAfterRedirects } = await navigation;
+        expect(urlAfterRedirects).toBe('/lessons');
+        harness.detectChanges();
+        const catalogue = http.expectOne(isCatalogueRequest);
         expect(catalogue.request.urlWithParams).toBe(`${API_PATH}?locale=en&sort=recommended&page=${FIRST_PAGE}&limit=${PAGE_SIZE}`);
         catalogue.flush({ ...CATALOGUE, items: [{ ...SUMMARY, isRead: true }, FOLLOWUP], readLessonCount: 1 });
         await vi.waitFor(() => {
