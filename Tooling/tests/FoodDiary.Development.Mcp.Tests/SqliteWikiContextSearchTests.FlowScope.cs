@@ -82,6 +82,21 @@ public sealed partial class SqliteWikiContextSearchTests {
     }
 
     [Fact]
+    public async Task ExpandFlowScopeAsync_PrefersTheMatchingFeatureAmongFormsOfTheSameKind() {
+        CreateFlowSearchFixture();
+        const string other = "FoodDiary.Web.Client/src/app/product-manage-form.ts";
+        const string matching = "FoodDiary.Web.Client/src/app/stock-manage-form.ts";
+        const string admin = "FoodDiary.Web.Client/projects/fooddiary-admin/stock-manage-form.ts";
+        DevelopmentFlowScope result = await new SqliteWikiContextSearch(_fixtureRoot, new WikiRuntimeTelemetry()).ExpandFlowScopeAsync(
+            "Проследи цепочку от формы до сервиса stock",
+            [StockService, StockHandler, StockRepository, other, admin, matching],
+            ["stock", "reservation"], includeTests: true, "fixture-change-set", CancellationToken.None);
+
+        Assert.True(result.Ready, result.UnavailableReason);
+        Assert.Equal(matching, result.Paths.First(path => string.Equals(SqliteFlowScopeReader.Stage(path), "frontend", StringComparison.Ordinal)));
+    }
+
+    [Fact]
     public async Task ExpandFlowScopeAsync_IgnoresGeneratedAdminAndTestPathsWhenChoosingAnAnchor() {
         CreateFlowSearchFixture();
         DevelopmentFlowScope result = await new SqliteWikiContextSearch(_fixtureRoot, new WikiRuntimeTelemetry()).ExpandFlowScopeAsync(

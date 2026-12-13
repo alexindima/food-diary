@@ -1,6 +1,8 @@
 using FoodDiary.Development.Mcp.Infrastructure;
 using System.Diagnostics;
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 namespace FoodDiary.Development.Mcp.Tests;
@@ -250,6 +252,68 @@ public sealed class ChangeSetSnapshotServiceTests {
             Assert.Equal(true, pending.Invoke(service, [new[] { "Scoped" }]));
         } finally {
             Directory.Delete(repositoryRoot);
+        }
+    }
+
+    [Fact]
+    public async Task RepositorySourceFingerprint_MatchesOrderedGitHashesAcrossBatchesAndWorktreeChanges() {
+        string root = Directory.CreateTempSubdirectory("wiki-receipt-").FullName;
+        try {
+            await RunGitAsync(root, "init", "--quiet");
+            await RunGitAsync(root, "config", "core.autocrlf", "false");
+            // More than one batch, with different contents at each position.
+            string[] files = [.. Enumerable.Range(0, 515).Select(i => FormattableString.Invariant($"row{i}.txt"))];
+            foreach (string path in files) {
+                await File.WriteAllTextAsync(Path.Combine(root, path), path + "\r\n");
+            }
+            await File.WriteAllTextAsync(Path.Combine(root, ".gitattributes"), "*.txt -text\n");
+            await File.WriteAllTextAsync(Path.Combine(root, ".gitignore"), "ignored.txt\n");
+            await File.WriteAllTextAsync(Path.Combine(root, "ignored.txt"), "ignored");
+            await RunGitAsync(root, "add", ".");
+            File.Delete(Path.Combine(root, files[0]));
+            await File.WriteAllTextAsync(Path.Combine(root, files[1]), "staged\r\n");
+            await RunGitAsync(root, "add", files[1]);
+            await File.WriteAllTextAsync(Path.Combine(root, ".gitattributes"), "*.txt text eol=lf\n");
+            await File.WriteAllTextAsync(Path.Combine(root, "новая запись.txt"), "untracked\r\n");
+            Directory.CreateDirectory(Path.Combine(root, ".llm-wiki", "generated"));
+            await File.WriteAllTextAsync(Path.Combine(root, ".llm-wiki", "generated", "index.json"), "{}");
+            string[] paths = [.. files.Skip(1).Append(".gitattributes").Append(".gitignore")
+                .Append("новая запись.txt").Order(StringComparer.OrdinalIgnoreCase)];
+            string original = await RepositorySourceFingerprint.ComputeAsync(root, CancellationToken.None);
+            Assert.Equal(await HashInReceiptOrderAsync(), original);
+
+            string edited = Path.Combine(root, files[1]);
+            DateTime time = File.GetLastWriteTimeUtc(edited);
+            await File.WriteAllTextAsync(edited, "edited\r\n");
+            File.SetLastWriteTimeUtc(edited, time);
+            string current = await RepositorySourceFingerprint.ComputeAsync(root, CancellationToken.None);
+            Assert.NotEqual(original, current, StringComparer.Ordinal);
+            Assert.Equal(await HashInReceiptOrderAsync(), current);
+
+            async Task<string> HashInReceiptOrderAsync() {
+                string output = await RunGitAsync(root, ["hash-object", "--", .. paths]);
+                string[] hashes = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                Assert.Equal(paths.Length, hashes.Length);
+                string receipt = string.Concat(paths.Select((path, i) => $"{path}:{hashes[i]}\n"));
+                return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(receipt)));
+            }
+        } finally {
+            foreach (string path in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)) {
+                File.SetAttributes(path, FileAttributes.Normal);
+            }
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task RepositorySourceFingerprint_EmptyInventoryHashesEmptyBytes() {
+        string root = Directory.CreateTempSubdirectory("wiki-empty-receipt-").FullName;
+        try {
+            await RunGitAsync(root, "init", "--quiet");
+            string actual = await RepositorySourceFingerprint.ComputeAsync(root, CancellationToken.None);
+            Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(""u8)), actual);
+        } finally {
+            Directory.Delete(root, recursive: true);
         }
     }
 

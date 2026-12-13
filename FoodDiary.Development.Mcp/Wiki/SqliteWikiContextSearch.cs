@@ -105,6 +105,17 @@ public sealed class SqliteWikiContextSearch : IWikiContextSearch, IWikiFlowScope
             IEnumerable<string> stagePaths = (stage is "tests" ? testPaths : pool)
                 .Where(path => string.Equals(SqliteFlowScopeReader.Stage(path), stage, StringComparison.Ordinal));
             string? path = stagePaths.FirstOrDefault(IsPrimary) ?? stagePaths.FirstOrDefault();
+            // Several features can expose the same UI role. Prefer the flow's
+            // subject among those candidates before filling the bounded scope.
+            if (stage is "frontend" && path is not null && anchors.Length > 0) {
+                string name = Path.GetFileName(path);
+                int separator = name.IndexOf('-', StringComparison.Ordinal);
+                if (separator > 0) {
+                    string anchoredName = anchors[0].Split(' ')[0] + name[separator..];
+                    path = stagePaths.FirstOrDefault(candidate => IsPrimary(candidate) &&
+                        string.Equals(Path.GetFileName(candidate), anchoredName, StringComparison.OrdinalIgnoreCase)) ?? path;
+                }
+            }
             if (path is not null) { selected.Add(path); }
         }
         // Detailed multi-stage requests get room for intermediate commands and

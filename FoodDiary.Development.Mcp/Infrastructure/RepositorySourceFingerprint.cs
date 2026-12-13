@@ -10,43 +10,59 @@ namespace FoodDiary.Development.Mcp.Infrastructure;
 [ExcludeFromCodeCoverage]
 internal static class RepositorySourceFingerprint {
     private static readonly TimeSpan GitTimeout = TimeSpan.FromSeconds(30);
+    private const int MaxHashWorkers = 6;
+    private const int MinimumBatchSize = 512;
 
     public static async Task<string> ComputeAsync(
         string repositoryRoot,
         CancellationToken cancellationToken) {
-        string pathsOutput = await RunGitAsync(
+        cancellationToken.ThrowIfCancellationRequested();
+        // With -t a deleted tracked file has both a cached entry and an R entry.
+        // Remove exact names before the receipt's case-insensitive deduplication.
+        string inventory = await RunGitAsync(
             repositoryRoot,
-            ["-c", "core.fsmonitor=false", "ls-files", "-co", "--exclude-standard", "-z"],
-            inputLines: null,
+            ["-c", "core.fsmonitor=false", "ls-files", "-tcdo", "--exclude-standard", "-z"],
+            input: null,
             cancellationToken);
-        string deletedOutput = await RunGitAsync(
-            repositoryRoot,
-            ["-c", "core.fsmonitor=false", "ls-files", "--deleted", "-z"],
-            inputLines: null,
-            cancellationToken);
-        HashSet<string> deletedPaths = [with(StringComparer.Ordinal), .. deletedOutput
-            .Split('\0', StringSplitOptions.RemoveEmptyEntries)
-            .Select(path => path.Replace('\\', '/'))];
-        string[] paths = [.. pathsOutput
-            .Split('\0', StringSplitOptions.RemoveEmptyEntries)
-            .Select(path => path.Replace('\\', '/'))
-            .Where(ChangeSetSnapshotService.IsSourcePath)
-            .Where(path => !deletedPaths.Contains(path))
+        List<string> sources = [];
+        HashSet<string> deleted = [with(StringComparer.Ordinal)];
+        foreach (string entry in inventory.Split('\0', StringSplitOptions.RemoveEmptyEntries)) {
+            string path = entry[2..].Replace('\\', '/');
+            if (entry[0] == 'R') {
+                deleted.Add(path);
+            } else if (ChangeSetSnapshotService.IsSourcePath(path)) {
+                sources.Add(path);
+            }
+        }
+        string[] paths = [.. sources.Where(path => !deleted.Contains(path))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Order(StringComparer.OrdinalIgnoreCase)];
-        string hashesOutput = await RunGitAsync(
-            repositoryRoot,
-            ["hash-object", "--stdin-paths"],
-            paths,
-            cancellationToken);
-        string[] hashes = hashesOutput.Split(
-            ['\r', '\n'],
-            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (hashes.Length != paths.Length) {
-            throw new DevelopmentMcpException(
-                DevelopmentMcpErrorCodes.RepositoryNotFound,
-                $"Git hashed {hashes.Length} source files for {paths.Length} repository paths.");
-        }
+        // The Wiki receipt hashes current file contents with Git clean filters.
+        // Index OIDs alone miss edits with restored timestamps or changed attributes.
+        int batchSize = Math.Max(MinimumBatchSize, (paths.Length + MaxHashWorkers - 1) / MaxHashWorkers);
+        string[] hashes = new string[paths.Length];
+        ParallelOptions options = new() {
+            CancellationToken = cancellationToken,
+            MaxDegreeOfParallelism = MaxHashWorkers,
+        };
+        await Parallel.ForAsync(0, (paths.Length + batchSize - 1) / batchSize, options, async (batch, token) => {
+            int offset = batch * batchSize;
+            int count = Math.Min(batchSize, paths.Length - offset);
+            string output = await RunGitAsync(
+                repositoryRoot,
+                ["hash-object", "--stdin-paths"],
+                string.Join('\n', paths, offset, count),
+                token);
+            string[] batchHashes = output.Split(
+                ['\r', '\n'],
+                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (batchHashes.Length != count) {
+                throw new DevelopmentMcpException(
+                    DevelopmentMcpErrorCodes.RepositoryNotFound,
+                    FormattableString.Invariant($"Git hashed {batchHashes.Length} source files for {count} repository paths."));
+            }
+            batchHashes.CopyTo(hashes, offset);
+        });
 
         using var fingerprint = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         for (int index = 0; index < paths.Length; index++) {
@@ -59,7 +75,7 @@ internal static class RepositorySourceFingerprint {
     private static async Task<string> RunGitAsync(
         string repositoryRoot,
         IReadOnlyList<string> arguments,
-        IReadOnlyList<string>? inputLines,
+        string? input,
         CancellationToken cancellationToken) {
         using Process process = new() {
             StartInfo = new ProcessStartInfo {
@@ -85,17 +101,15 @@ internal static class RepositorySourceFingerprint {
             cancellationToken,
             timeout.Token);
         try {
-            Task<string> outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
-            Task<string> errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
-            if (inputLines is not null) {
-                foreach (string line in inputLines) {
-                    await process.StandardInput.WriteLineAsync(line.AsMemory(), cancellationToken);
-                }
+            Task<string> outputTask = DrainAsync(process.StandardOutput, linkedCancellation.Token);
+            Task<string> errorTask = DrainAsync(process.StandardError, linkedCancellation.Token);
+            if (input is not null) {
+                await process.StandardInput.WriteLineAsync(input.AsMemory(), linkedCancellation.Token);
             }
             process.StandardInput.Close();
             await process.WaitForExitAsync(linkedCancellation.Token);
-            string output = await outputTask;
-            string error = await errorTask;
+            string output = await outputTask.WaitAsync(linkedCancellation.Token);
+            string error = await errorTask.WaitAsync(linkedCancellation.Token);
             if (process.ExitCode != 0) {
                 throw new DevelopmentMcpException(
                     DevelopmentMcpErrorCodes.RepositoryNotFound,
@@ -115,6 +129,13 @@ internal static class RepositorySourceFingerprint {
             throw;
         }
     }
+
+    // Windows redirects processes through synchronous pipes. Blocking the pool
+    // with reads can starve the stdin writers when several batches run at once.
+    private static Task<string> DrainAsync(StreamReader reader, CancellationToken cancellationToken) =>
+        OperatingSystem.IsWindows()
+            ? Task.Factory.StartNew(reader.ReadToEnd, cancellationToken, TaskCreationOptions.LongRunning, TaskScheduler.Default)
+            : reader.ReadToEndAsync(cancellationToken);
 
     [ExcludeFromCodeCoverage]
     private static void TryKill(Process process) {

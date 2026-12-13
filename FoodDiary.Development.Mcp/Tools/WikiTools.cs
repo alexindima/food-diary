@@ -72,7 +72,7 @@ public sealed class WikiTools(WikiQueryService queries, IServerStatusService sta
             cancellationToken);
 
     [McpServerTool(Name = "get_development_context", ReadOnly = true, Idempotent = true)]
-    [Description("Ranks workspace sources and follows flow and cross-module contract links. Use navigationOnly for initial discovery. By default also returns a change brief and test plan. A complete revision range uses the committed Git diff.")]
+    [Description("Ranks sources and follows cross-module contracts to implementations, participants, transaction call sites and tests. Use navigationOnly for initial discovery. By default also returns a change brief and test plan. A complete revision range uses the committed Git diff.")]
     public Task<CallToolResult> GetDevelopmentContextAsync(
         [Description("The intended code or architecture change.")] string intent,
         [Description("The behavior, bug symptoms, symbol, or feature to find in backend, frontend, or tooling sources.")] string query,

@@ -158,20 +158,15 @@
       "pageSha256": "dbdd7b8f5328aa49061e7185306aab9d3c16ba008c62ac66dd00ca0eb8ea17a5",
       "sources": [
         {
-          "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "5da61d4da4b64c1de0df1bba89ba472044f90376d0231cadb65b04b863d66378",
-          "reviewReason": "Reviewed the regenerated C# symbols and test consumers after splitting fixtures and strengthening assertions. The moved tests continue to exercise existing contracts. The new analyzer runs at compile time. No application commands, handlers or public routes were added or moved, so the contract lookup and ownership guidance remains accurate."
-        },
-        {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "97fe0551ba09e3bbdf90a878576ff20f77d82ae3060c06e4ce4ad72d4bd15144",
-          "reviewReason": "Reviewed the regenerated C# symbols and test consumers after splitting fixtures and strengthening assertions. The moved tests continue to exercise existing contracts. The new analyzer runs at compile time. No application commands, handlers or public routes were added or moved, so the contract lookup and ownership guidance remains accurate."
+          "sha256": "5ce26a45ed912d5269c90ddf7b3c31b5fe51ee4a072c2b090353cc260a468cef",
+          "reviewReason": "The two added C# records describe service references and indexed call sites in the developer protocol. No application contract declarations, module edges, or source ownership changed. The generated backend contract index remained byte identical."
         }
       ],
-      "reason": "Reviewed the regenerated C# symbols and test consumers after splitting fixtures and strengthening assertions. The moved tests continue to exercise existing contracts. The new analyzer runs at compile time. No application commands, handlers or public routes were added or moved, so the contract lookup and ownership guidance remains accurate.",
+      "reason": "The two added C# records describe service references and indexed call sites in the developer protocol. No application contract declarations, module edges, or source ownership changed. The generated backend contract index remained byte identical.",
       "baseRef": "HEAD",
-      "gitHead": "bcef0f17b18bf27d4dea49685fa7cef70217ed68",
-      "reviewedAtUtc": "2026-12-12T20:55:30.3947882Z"
+      "gitHead": "464b51a3368f16df20580b3acd91f6cd744fd608",
+      "reviewedAtUtc": "2026-12-13T03:33:14.819795Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -300,19 +295,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "97fe0551ba09e3bbdf90a878576ff20f77d82ae3060c06e4ce4ad72d4bd15144",
-          "reviewReason": "Reviewed the analyzer entry, split test files and revised references in the quality and C# indexes. The symbol counts still describe textual references. Ordinary TRX, Coverlet comparisons and the four mutation targets supply separate execution evidence, as the page recommends."
+          "sha256": "5ce26a45ed912d5269c90ddf7b3c31b5fe51ee4a072c2b090353cc260a468cef",
+          "reviewReason": "The extra files are protocol records. The contract reader now ranks among the structural hotspots due to the bounded second lookup. The index still uses the documented structural scoring rules. Focused tests cover missing projections, ambiguous implementations, type evidence and truncation."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "3d90bb2e8c076e6a5652db61ca3ef0ef3b022b1545b578ee053ef6d6b1ad1996",
-          "reviewReason": "Regenerated the quality index for the browser hub fixture and the tab ID calculation. Only measured complexity values change. No risk metric definitions, thresholds or marker rules change."
+          "sha256": "a1dbc32f92e733e924baac1f81b3443e9783f002b58aa50703da11f0668c0fc1",
+          "reviewReason": "The extra files are protocol records. The contract reader now ranks among the structural hotspots due to the bounded second lookup. The index still uses the documented structural scoring rules. Focused tests cover missing projections, ambiguous implementations, type evidence and truncation."
         }
       ],
-      "reason": "Regenerated the quality index for the browser hub fixture and the tab ID calculation. Only measured complexity values change. No risk metric definitions, thresholds or marker rules change.",
-      "baseRef": "5dd6fd26d868ab417a3be5ab94165e223960c421",
-      "gitHead": "5dd6fd26d868ab417a3be5ab94165e223960c421",
-      "reviewedAtUtc": "2026-12-13T02:58:37.2315204Z"
+      "reason": "The extra files are protocol records. The contract reader now ranks among the structural hotspots due to the bounded second lookup. The index still uses the documented structural scoring rules. Focused tests cover missing projections, ambiguous implementations, type evidence and truncation.",
+      "baseRef": "HEAD",
+      "gitHead": "464b51a3368f16df20580b3acd91f6cd744fd608",
+      "reviewedAtUtc": "2026-12-13T03:33:15.7946385Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -367,14 +362,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "4268e244906bf80a92d49568c140f06fb6384689b95dcef0ae9d3b81eeb62ec1",
-          "reviewReason": "The C# scan includes the development reader and search candidate. These changes are local to catalogue lookup and ranking and introduce no hosts, services, workers or connections."
+          "sha256": "5ffafbb5b859ddca42ea2d94ae461c5379c4423824405f0b8c2f4332769a9a92",
+          "reviewReason": "The scanner includes two additional development protocol files and changed implementation hashes. Compared the topology payload. There are no new hosts, workers, jobs, integrations or service dependencies."
         }
       ],
-      "reason": "The C# scan includes the development reader and search candidate. These changes are local to catalogue lookup and ranking and introduce no hosts, services, workers or connections.",
+      "reason": "The scanner includes two additional development protocol files and changed implementation hashes. Compared the topology payload. There are no new hosts, workers, jobs, integrations or service dependencies.",
       "baseRef": "HEAD",
-      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
-      "reviewedAtUtc": "2026-12-12T22:21:03.0581187Z"
+      "gitHead": "464b51a3368f16df20580b3acd91f6cd744fd608",
+      "reviewedAtUtc": "2026-12-13T03:33:16.0664563Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -383,14 +378,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "75c7ed15e109ef57f56b5ade97006b0dc7c1b2a55e7ac3bf8e96ad43f670eb79",
-          "reviewReason": "Checked recognition claim identity, personal diary inserts, specialist purge, closed recipe visibility and credential persistence. No secret values, private recipe contents or provider response bodies were added to a public contract or log."
+          "sha256": "e3377d24729e42d63d6a16e53491a7bdfec53dd5f3c7252e02803f6e77659c4f",
+          "reviewReason": "The additional financial candidate is the TransactionCalls member of a local code navigation response. Its record contains only the relative source path, method name and line number. It carries no payment transaction, user identity or application data."
         }
       ],
-      "reason": "Checked recognition claim identity, personal diary inserts, specialist purge, closed recipe visibility and credential persistence. No secret values, private recipe contents or provider response bodies were added to a public contract or log.",
+      "reason": "The additional financial candidate is the TransactionCalls member of a local code navigation response. Its record contains only the relative source path, method name and line number. It carries no payment transaction, user identity or application data.",
       "baseRef": "HEAD",
-      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
-      "reviewedAtUtc": "2026-12-12T20:43:32.9066539Z"
+      "gitHead": "464b51a3368f16df20580b3acd91f6cd744fd608",
+      "reviewedAtUtc": "2026-12-13T03:33:16.5258623Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -577,93 +572,23 @@
     {
       "pageId": "workflow-code-graph",
       "pagePath": ".llm-wiki/workflows/code-graph.md",
-      "pageSha256": "7b5adaa4638d2e8c6199b0a1c47f8a9b05deba2c020b74575356bcc67adc7369",
+      "pageSha256": "7b91b44074bf4f57fb9624378785f98052d7693d39760ff63534306e611efdf7",
       "sources": [
         {
-          "path": ".llm-wiki/evals/context-search-probe-2.json",
-          "sha256": "aa705ff88b9f78bb6ccf4de6cb6a13c0f808573aa6fc61a441d3b501f513bba7",
-          "reviewReason": "The frozen query still measures persistence retrieval. Its expected file follows the write repository used by ImportDailyAdvicesCommandHandler and ImportDailyAdvicePairsCommandHandler. The old repository only reads projections. The query and score thresholds are unchanged. The focused corpus passed with the corrected owner."
-        },
-        {
-          "path": ".llm-wiki/evals/context-search-probe-3.json",
-          "sha256": "d09ea2ea0b6dc4030a8291525d200b6c9e8e3e146f4af3a973c2b6bc82be3c66",
-          "reviewReason": "The affected corpus now points to the active Signal Forms resolver after the retired app helper was removed. The current and baseline SQLite checks agree on all 30 probe-three ranks and all 40 probe-seven ranks. The graph execution and acceptance thresholds remain as described."
-        },
-        {
-          "path": ".llm-wiki/evals/context-search-probe-4.json",
-          "sha256": "779871c1be6c3cc5371f3040ab9302d7316f7f4939dfe7ef5ab182ccae2eed1e",
-          "reviewReason": "The diary date-pipe owner and selected calendar suites were renamed. The retrieval fixture points to the live implementation, the frontend contract runs its new spec, and formatting follows the CI command."
-        },
-        {
-          "path": ".llm-wiki/evals/context-search-probe-7.json",
-          "sha256": "7cfd5121ec962d6fe040854799ff62cedb178ab87014790c37621babc1054795",
-          "reviewReason": "Follow the real browser credential value read to AuthLoginFormComponent after helper removal and the pending report transition to the ContentReports owner command after module extraction. Ambiguous substitution wording no longer expands globally to renderer terms, and generic transformation-utility ranking excludes browser autofill intent. Explicit write queries rank write-repository file roles ahead of read-only candidates. Both rules stay within the existing ranking budget and retrieval quality thresholds."
-        },
-        {
-          "path": ".llm-wiki/evals/context-search.json",
-          "sha256": "e4ed2f2857be54cb7bdab5c8f108ece2dcb98bb6a25528e1ca8f84fb93cb33c1",
-          "reviewReason": "Follow the real browser credential value read to AuthLoginFormComponent after helper removal and the pending report transition to the ContentReports owner command after module extraction. Ambiguous substitution wording no longer expands globally to renderer terms, and generic transformation-utility ranking excludes browser autofill intent. Explicit write queries rank write-repository file roles ahead of read-only candidates. Both rules stay within the existing ranking budget and retrieval quality thresholds."
-        },
-        {
-          "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "39c9b4c041cc52cf1ea30f0c7ef8329639896ab2e1912db61ef4504c2c2dab09",
-          "reviewReason": "Reviewed the normalization parity fixture with optional keys under the full runner strict mode."
-        },
-        {
-          "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "90fc873e8fdffa06163bf06d26be7a626e7a5fa3872baa150262a25b9bcb9cf7",
-          "reviewReason": "Reviewed the normalization parity fixture with optional keys under the full runner strict mode."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-          "sha256": "18664ac31e1629c2ba54bf3db346600473d0f81326b51c6ff39f1f1c0a654f43",
-          "reviewReason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "a307f82e153026b4da2c2156aead62bc3f760e4941ffc482f836f975c4d50fda",
-          "reviewReason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
-          "sha256": "a2db8e81ce294a9c7a51a9a5ada1bde6dcb8d93ead7db948740ad1fd01ea1ca5",
-          "reviewReason": "Reviewed the normalization parity fixture with optional keys under the full runner strict mode."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiDiffContextQueries.ps1",
-          "sha256": "2a79fc6ac58404474b0956121a21cad72d973aefddf3806da68f7360ff19b6e2",
-          "reviewReason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiSqliteColdCheckout.ps1",
-          "sha256": "1e32dc94effcc7fe603441ffaf0bda1745219c0266a6c24707ea86d3fd8580a7",
-          "reviewReason": "The SQLite cold-checkout regression now detaches HEAD and removes fixture refs to match pull-request CI. The existing assertions still verify planning, all twelve indexes, source isolation, and the frontend dependency diagnostic. The updated full cold-checkout test passed locally."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiTaskBriefQueries.ps1",
-          "sha256": "5eddd0392e0930da4369f799950aae08b59bdaec4f33ac4949a6910fd91ecc1a",
-          "reviewReason": "Reviewed the scoped query and replay workflows. Comparison paths come from explicit arguments or the selected Git range. Product attribution is limited to known module and composition roots. SQLite freshness and evidence boundaries were retained and exercised by the same WebMCP replay and a real Ai ownership control."
-        },
-        {
-          "path": ".llm-wiki/wiki.ps1",
-          "sha256": "68b1dddaa57fc400a1eb4247f0b5a6e3dde5e5de987aca5f09f60257b185d594",
-          "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-          "sha256": "9ade7fab64d3cc196d2cb3ab6e18cf7ad62bf15d1f0998901c28f114323bd0d0",
-          "reviewReason": "Reviewed the normalization parity fixture with optional keys under the full runner strict mode."
-        },
-        {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs",
-          "sha256": "2f280872f27dc998dc835b91eb31e9ce0575d534b1889781acb5efb03b7a9b9a",
-          "reviewReason": "Verified that the flow query for changing a meal still includes its form, UpdateMeal command handler, nutrition calculation, and named tests after adding a separate diary correction command. The lookup is bounded to one extra search per matched topic."
+          "sha256": "2f9645a6f7e1d10f33719cc7023e7c275e00b2c8c8eeddeac3fcbf38ac3e623b",
+          "reviewReason": "Fingerprint tests cover Git filters, deletion, untracked sources and ordered batches. Flow selection now prefers an existing frontend candidate with the same UI role as the first match and the subject of the current flow. The search batch, scope bounds, ownership of the SQLite graph, and source freshness checks are unchanged."
+        },
+        {
+          "path": "Tooling/tests/FoodDiary.Development.Mcp.Tests/ChangeSetSnapshotServiceTests.cs",
+          "sha256": "d6494c3de3d82a66dee5078eae067b8830a62302dc50f37a5291f208f467b3e2",
+          "reviewReason": "Fingerprint tests cover Git filters, deletion, untracked sources and ordered batches. Flow selection now prefers an existing frontend candidate with the same UI role as the first match and the subject of the current flow. The search batch, scope bounds, ownership of the SQLite graph, and source freshness checks are unchanged."
         }
       ],
-      "reason": "Verified that the flow query for changing a meal still includes its form, UpdateMeal command handler, nutrition calculation, and named tests after adding a separate diary correction command. The lookup is bounded to one extra search per matched topic.",
-      "baseRef": "origin/master",
-      "gitHead": "ebb71c6650fa92643e39640ac79fe0d03f63bf9e",
-      "reviewedAtUtc": "2026-12-08T17:59:09.5035451Z"
+      "reason": "Fingerprint tests cover Git filters, deletion, untracked sources and ordered batches. Flow selection now prefers an existing frontend candidate with the same UI role as the first match and the subject of the current flow. The search batch, scope bounds, ownership of the SQLite graph, and source freshness checks are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "464b51a3368f16df20580b3acd91f6cd744fd608",
+      "reviewedAtUtc": "2026-12-13T03:33:17.3029816Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -1453,8 +1378,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "75c7ed15e109ef57f56b5ade97006b0dc7c1b2a55e7ac3bf8e96ad43f670eb79",
-          "reviewReason": "Reviewed rejected adoption references, published descriptions, cancellation after wearable exchange and specialist cleanup. The same lifecycle review applies. The migration keeps revoked history while breaking invalid grants."
+          "sha256": "e3377d24729e42d63d6a16e53491a7bdfec53dd5f3c7252e02803f6e77659c4f",
+          "reviewReason": "Reviewed the additional TransactionCalls candidate against the reader and wire record. Only repository-relative code locations and method names are returned to the local developer. No customer data, saved request bodies, provider traffic or authorization changes are involved."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1467,10 +1392,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "Sensitive records retain the same payloads, categories and query keys. Internal hashed search identities remain in the derived SQLite file and do not change which evidence is returned.",
+      "reason": "Reviewed the additional TransactionCalls candidate against the reader and wire record. Only repository-relative code locations and method names are returned to the local developer. No customer data, saved request bodies, provider traffic or authorization changes are involved.",
       "baseRef": "HEAD",
-      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
-      "reviewedAtUtc": "2026-12-12T22:21:06.502055Z"
+      "gitHead": "464b51a3368f16df20580b3acd91f6cd744fd608",
+      "reviewedAtUtc": "2026-12-13T03:33:17.7447219Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1671,8 +1596,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "4268e244906bf80a92d49568c140f06fb6384689b95dcef0ae9d3b81eeb62ec1",
-          "reviewReason": "The topology fingerprint now includes the updated development search reader. The runtime inventory and impact selection have not changed."
+          "sha256": "5ffafbb5b859ddca42ea2d94ae461c5379c4423824405f0b8c2f4332769a9a92",
+          "reviewReason": "The count increases by two protocol sources in the development tool. Flow selection also updates a source hash. The runtime payload beyond its freshness fields is unchanged. Source content is checked on every lookup and the deployment impact rules still apply."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1680,10 +1605,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "The topology fingerprint now includes the updated development search reader. The runtime inventory and impact selection have not changed.",
+      "reason": "The count increases by two protocol sources in the development tool. Flow selection also updates a source hash. The runtime payload beyond its freshness fields is unchanged. Source content is checked on every lookup and the deployment impact rules still apply.",
       "baseRef": "HEAD",
-      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
-      "reviewedAtUtc": "2026-12-12T22:21:09.2176651Z"
+      "gitHead": "464b51a3368f16df20580b3acd91f6cd744fd608",
+      "reviewedAtUtc": "2026-12-13T03:33:18.3209671Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1964,14 +1889,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "75c7ed15e109ef57f56b5ade97006b0dc7c1b2a55e7ac3bf8e96ad43f670eb79",
-          "reviewReason": "Checked the database upgrades and protected connection lifecycle against the change categories. The existing migration, privacy and integration reviews remain applicable without a workflow change."
+          "sha256": "e3377d24729e42d63d6a16e53491a7bdfec53dd5f3c7252e02803f6e77659c4f",
+          "reviewReason": "The field-name heuristic identifies TransactionCalls as a financial candidate. Reading the protocol and the SQL selection confirmed this is a bounded source location for navigating database transaction code. The existing privacy check remains appropriate."
         }
       ],
-      "reason": "Checked the database upgrades and protected connection lifecycle against the change categories. The existing migration, privacy and integration reviews remain applicable without a workflow change.",
+      "reason": "The field-name heuristic identifies TransactionCalls as a financial candidate. Reading the protocol and the SQL selection confirmed this is a bounded source location for navigating database transaction code. The existing privacy check remains appropriate.",
       "baseRef": "HEAD",
-      "gitHead": "9f11e41e599eee2fe5f888f69cb7d422664a5fb9",
-      "reviewedAtUtc": "2026-12-12T20:43:33.3282019Z"
+      "gitHead": "464b51a3368f16df20580b3acd91f6cd744fd608",
+      "reviewedAtUtc": "2026-12-13T03:33:16.8612355Z"
     },
     {
       "pageId": "workflow.evals",

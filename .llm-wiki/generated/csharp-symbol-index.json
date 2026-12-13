@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5139,
-    "symbols": 5120,
+    "sourceFiles": 5141,
+    "symbols": 5122,
     "interfaceImplementationLinks": 236,
     "dependencyInjectionRegistrations": 86,
     "kinds": {
       "class": 2624,
       "enum": 85,
       "interface": 471,
-      "record": 1780,
+      "record": 1782,
       "record class": 5,
       "record struct": 145,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 80,
-      "Other": 2200,
+      "Other": 2202,
       "Query": 331,
       "QueryHandler": 243,
       "ReadModelRepository": 33,
@@ -324,6 +324,13 @@
       "line": 3
     },
     {
+      "name": "ModuleContractBridge",
+      "kind": "record",
+      "role": "Other",
+      "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractBridge.cs",
+      "line": 3
+    },
+    {
       "name": "ModuleContractLink",
       "kind": "record",
       "role": "Other",
@@ -335,6 +342,13 @@
       "kind": "record",
       "role": "Other",
       "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractScope.cs",
+      "line": 3
+    },
+    {
+      "name": "ModuleTransactionCall",
+      "kind": "record",
+      "role": "Other",
+      "path": "FoodDiary.Development.Mcp/Protocol/ModuleTransactionCall.cs",
       "line": 3
     },
     {

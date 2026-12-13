@@ -282,6 +282,149 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
             _reader.ReadAsync([Create], "current", new CancellationToken(canceled: true)));
     }
 
+    private const string CleanupHandler = "Modules/Users/Application/Commands/Cleanup/CleanupCommandHandler.cs";
+    private const string CleanupPort = "Modules/Users/Application.Abstractions/IUserCleanup.cs";
+    private const string CleanupImplementation = "Modules/Users/Infrastructure/AccountCleanupService.cs";
+    private const string Participant = "Modules/Users/Contracts/IUserDataParticipant.cs";
+    private const string Provider = "Modules/Meals/Infrastructure/MealCleanup.cs";
+
+    private void AddImplementationGraph() {
+        Execute("""
+            CREATE TABLE files(id INTEGER PRIMARY KEY, path TEXT UNIQUE);
+            CREATE TABLE symbols(file_id INTEGER, kind TEXT, line INTEGER);
+            INSERT INTO symbols VALUES (1,'class',8), (2,'class',5), (3,'class',1);
+            CREATE TABLE typed_edges(file_id INTEGER, kind TEXT, target TEXT, line INTEGER);
+            INSERT INTO files VALUES (1, 'Modules/Users/Infrastructure/AccountCleanupService.cs'),
+                (2, 'Modules/Meals/Infrastructure/MealCleanup.cs'),
+                (3, 'Modules/Meals/Infrastructure/ModuleRegistration.cs');
+            INSERT INTO typed_edges VALUES (1,'type-inheritance','IUserCleanup',10),
+                (1,'method-call','UseTransactionAsync',29), (1,'method-call','SaveAsync',30),
+                (2,'type-inheritance','IUserDataParticipant',5),
+                (3,'method-call','IUserDataParticipant',22);
+            """, "");
+        AddEdge(CleanupHandler, "IUserCleanup", [CleanupPort]);
+        AddEdge(CleanupImplementation, "IUserCleanup", [CleanupPort]);
+        AddEdge(CleanupImplementation, "IUserDataParticipant", [Participant]);
+        AddEdge(Provider, "IUserDataParticipant", [Participant]);
+        AddEdge("Modules/Meals/Infrastructure/ModuleRegistration.cs", "IUserDataParticipant", [Participant]);
+        AddEdge(Test, "IUserDataParticipant", [Participant], isTest: true);
+        AddEdge(Provider, "IUnrelated", ["Modules/Other/Contracts/IUnrelated.cs"]);
+    }
+
+    [Fact]
+    public async Task ReadAsync_FollowsOneLocalImplementationToParticipantsAndTransactionCalls() {
+        AddImplementationGraph();
+        ModuleContractScope result = await _reader.ReadAsync([CleanupHandler], "current", CancellationToken.None);
+        Assert.True(result.Ready, result.UnavailableReason);
+        ModuleContractLink link = Assert.Single(result.Links);
+        Assert.Multiple(
+            () => Assert.Equal("IUserDataParticipant", link.Symbol),
+            () => Assert.Equal(new ModuleContractBridge(CleanupHandler, "IUserCleanup", CleanupPort, CleanupImplementation), link.Via),
+            () => Assert.Equal([Provider], link.ImplementationPaths!),
+            () => Assert.Equal(1, link.ImplementationCount),
+            () => Assert.Equal(2, link.ConsumerCount),
+            () => Assert.Equal([Test], link.TestPaths),
+            () => Assert.Equal([new ModuleTransactionCall(CleanupImplementation, "UseTransactionAsync", 29)], result.TransactionCalls!));
+    }
+
+    [Fact]
+    public async Task ReadAsync_EntryFromAnotherModuleCanReachTheServiceOwnersParticipants() {
+        AddImplementationGraph();
+        AddEdge(Create, "IUserCleanup", [CleanupPort]);
+        ModuleContractScope result = await _reader.ReadAsync([Create], "current", CancellationToken.None);
+        ModuleContractLink participant = Assert.Single(result.Links, l => l.Via is not null);
+        Assert.Multiple(
+            () => Assert.Equal(Create, participant.Via!.SourcePath),
+            () => Assert.Equal("IUserDataParticipant", participant.Symbol),
+            () => Assert.DoesNotContain(result.Links, l => string.Equals(l.Symbol, "IUnrelated", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public async Task ReadAsync_OwnerHandlerFindsForeignImplementationButRegistrationDoesNotInventOne() {
+        AddImplementationGraph();
+        AddEdge(CleanupHandler, "IUserDataParticipant", [Participant]);
+        ModuleContractScope result = await _reader.ReadAsync([CleanupHandler], "current", CancellationToken.None);
+        ModuleContractLink direct = Assert.Single(result.Links);
+        Assert.Multiple(
+            () => Assert.Null(direct.Via),
+            () => Assert.Equal([Provider], direct.ImplementationPaths!),
+            () => Assert.DoesNotContain(CleanupHandler, direct.ConsumerPaths, StringComparer.Ordinal),
+            () => Assert.Empty(result.TransactionCalls!));
+    }
+
+    [Fact]
+    public async Task ReadAsync_DerivedInterfaceDoesNotHideBridgeWhenImplementationIsAlreadyASeed() {
+        AddImplementationGraph();
+        const string implementation = "Modules/Users/Infrastructure/CleanupBatch.cs";
+        Execute("UPDATE files SET path=$value WHERE id=1", implementation);
+        AddEdge(implementation, "IUserCleanup", [CleanupPort]);
+        AddEdge(implementation, "IUserDataParticipant", [Participant]);
+        AddEdge("Modules/Users/Contracts/Derived.cs", "IUserCleanup", [CleanupPort]);
+        Execute("""
+            INSERT INTO files VALUES (4,'Modules/Users/Contracts/Derived.cs');
+            INSERT INTO symbols VALUES (4,'class',1), (4,'interface',8);
+            INSERT INTO typed_edges VALUES (4,'type-inheritance','IUserCleanup',10);
+            """, "");
+        ModuleContractScope result = await _reader.ReadAsync([CleanupHandler, implementation], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(result.Links);
+        Assert.Multiple(
+            () => Assert.Equal("IUserDataParticipant", link.Symbol),
+            () => Assert.Equal(new ModuleContractBridge(CleanupHandler, "IUserCleanup", CleanupPort, implementation), link.Via));
+    }
+
+    [Fact]
+    public async Task ReadAsync_AmbiguousOrMissingServiceImplementationCannotBridgeContracts() {
+        AddImplementationGraph();
+        AddEdge("Modules/Users/Infrastructure/Alternate.cs", "IUserCleanup", [CleanupPort]);
+        Execute("""
+            INSERT INTO files VALUES (4,'Modules/Users/Infrastructure/Alternate.cs');
+            INSERT INTO symbols VALUES (4,'class',7);
+            INSERT INTO typed_edges VALUES (4,'type-inheritance','IUserCleanup',8);
+            """, "");
+        ModuleContractScope several = await _reader.ReadAsync([CleanupHandler], "current", CancellationToken.None);
+        Assert.Empty(several.Links);
+        Execute("DELETE FROM typed_edges WHERE target='IUserCleanup'", "");
+        ModuleContractScope none = await _reader.ReadAsync([CleanupHandler], "current", CancellationToken.None);
+        Assert.Empty(none.Links);
+    }
+
+    [Fact]
+    public async Task ReadAsync_BoundsImplementationAndTransactionEvidenceWithoutLosingCounts() {
+        AddImplementationGraph();
+        for (int i = 0; i < 8; ++i) {
+            string path = FormattableString.Invariant($"Modules/M{i}/Infrastructure/Provider.cs");
+            AddEdge(path, "IUserDataParticipant", [Participant]);
+            Execute("""
+                INSERT INTO files(path) VALUES ($value);
+                INSERT INTO typed_edges VALUES (last_insert_rowid(),'type-inheritance','IUserDataParticipant',1);
+                INSERT INTO symbols SELECT id,'record',1 FROM files WHERE path=$value;
+                INSERT INTO typed_edges VALUES (1,'method-call','UseTransactionAsync',100 + (SELECT COUNT(*) FROM files));
+                """, path);
+        }
+        ModuleContractScope result = await _reader.ReadAsync([CleanupHandler], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(result.Links);
+        Assert.Multiple(
+            () => Assert.True(result.Truncated),
+            () => Assert.Equal(9, link.ImplementationCount),
+            () => Assert.Equal(4, link.ImplementationPaths!.Count),
+            () => Assert.Equal(6, result.TransactionCalls!.Count));
+    }
+
+    [Fact]
+    public async Task ReadAsync_NormalizesSplitCrLfAndDetectsSameTimeSameLengthReplacements() {
+        string source = new string(' ', (128 * 1024) - 1) + "\r\n{}\r";
+        await File.WriteAllTextAsync(_index, source);
+        DateTime stamp = File.GetLastWriteTimeUtc(_index);
+        Execute("UPDATE metadata SET value=$value WHERE key='query_source:contracts'",
+            Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(source.Replace("\r\n", "\n", StringComparison.Ordinal)))));
+        ModuleContractScope original = await _reader.ReadAsync([Create], "current", CancellationToken.None);
+        Assert.True(original.Ready, original.UnavailableReason);
+        await File.WriteAllTextAsync(_index, source.Replace("{}", "[]", StringComparison.Ordinal));
+        File.SetLastWriteTimeUtc(_index, stamp);
+        ModuleContractScope stale = await _reader.ReadAsync([Create], "current", CancellationToken.None);
+        Assert.Equal("backend-contract-projection-stale", stale.UnavailableReason);
+    }
+
     private void AddEdge(string path, string symbol = Symbol, string[]? definitions = null, bool isTest = false) =>
         Execute("""
             INSERT INTO module_contract_edges

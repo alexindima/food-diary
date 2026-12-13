@@ -94,6 +94,18 @@ the checkout produces `invalid_repository_path`.
   and returns up to six of `matchingContracts`. Each link samples up to four
   consumer paths across distinct areas, twelve `consumerAreas`, two direct
   test references and two `handlerTestPaths` for consuming handlers.
+  For module ports, inspect `implementationPaths` for indexed inheritance
+  evidence, including local implementations. A handler may reach a foreign
+  participant through one uniquely implemented service in the contract owner's module.
+  Follow `via` from the source to that service, then inspect the link's
+  declaration and implementations. For example, `CleanupDeletedUsersCommandHandler`
+  leads through `IUserCleanupService` to `IUserDataPurgeParticipant`.
+  The separate `DeleteUserCommandHandler` references `IUserSessionRevocationService`.
+  Never infer that the two handlers run together. `transactionCalls` samples
+  at most six indexed call sites in the selected files. Check the method body
+  before inferring transaction coverage or execution order. Missing type
+  evidence on older graphs leaves direct contract navigation available.
+  These hints do not expand the edit or test-planning scope.
   For a unique exact contract file, compact navigation keeps the links
   declared in that file. When it omits dependencies such as `UserId`,
   `truncated` is true and `matchingContracts` retains the original count.

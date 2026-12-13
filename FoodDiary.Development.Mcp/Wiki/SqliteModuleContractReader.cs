@@ -1,5 +1,5 @@
+using System.Buffers;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using FoodDiary.Development.Mcp.Protocol;
 using Microsoft.Data.Sqlite;
@@ -44,12 +44,7 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
             if (await command.ExecuteScalarAsync(cancellationToken) is not string { Length: > 0 } projectedHash) {
                 return Unavailable("backend-contract-projection-missing");
             }
-            // Mirror normalizedTextHash in code-graph.mjs. Keep the usual LF file on the byte path.
-            byte[] bytes = await File.ReadAllBytesAsync(index, cancellationToken);
-            if (bytes.AsSpan().IndexOf("\r\n"u8) >= 0) {
-                bytes = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(bytes).Replace("\r\n", "\n", StringComparison.Ordinal));
-            }
-            if (!string.Equals(projectedHash, Convert.ToHexStringLower(SHA256.HashData(bytes)), StringComparison.Ordinal)) {
+            if (!string.Equals(projectedHash, await ReadIndexHashAsync(index, cancellationToken), StringComparison.Ordinal)) {
                 return Unavailable("backend-contract-projection-stale");
             }
             return await ReadLinksAsync(command, seeds, cancellationToken);
@@ -57,6 +52,39 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
             return Unavailable(FormattableString.Invariant($"sqlite-error-{exception.SqliteErrorCode}"));
         } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {
             return Unavailable("backend-contract-source-unavailable");
+        }
+    }
+
+    // Match normalizedTextHash in the Node writer. Re-read all bytes, even
+    // when a same-length replacement retains its timestamp. Carry a trailing
+    // CR into the next block so a split CRLF is still normalized exactly once.
+    private static async Task<string> ReadIndexHashAsync(string index, CancellationToken cancellationToken) {
+        const int blockSize = 128 * 1024;
+        await using FileStream file = new(index, FileMode.Open, FileAccess.Read, FileShare.Read, 1,
+            FileOptions.Asynchronous | FileOptions.SequentialScan);
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        byte[] buffer = ArrayPool<byte>.Shared.Rent(blockSize);
+        int carry = 0;
+        try {
+            while (true) {
+                int read = await file.ReadAsync(buffer.AsMemory(carry, blockSize - carry), cancellationToken);
+                int length = carry + read;
+                if (read == 0) {
+                    hash.AppendData(buffer, 0, length);
+                    break;
+                }
+                carry = buffer[length - 1] == '\r' ? 1 : 0;
+                int start = 0;
+                while (buffer.AsSpan(start, length - start).IndexOf("\r\n"u8) is int offset && offset >= 0) {
+                    hash.AppendData(buffer, start, offset);
+                    start += offset + 1;
+                }
+                hash.AppendData(buffer, start, length - carry - start);
+                if (carry != 0) { buffer[0] = (byte)'\r'; }
+            }
+            return Convert.ToHexStringLower(hash.GetHashAndReset());
+        } finally {
+            ArrayPool<byte>.Shared.Return(buffer);
         }
     }
 
@@ -110,25 +138,106 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
             command.Parameters.Clear();
         }
 
+        Dictionary<string, Candidate> candidates = [with(StringComparer.Ordinal)];
+        if (!await CollectCandidatesAsync(command, seeds, candidates, cancellationToken)) {
+            return Unavailable("backend-contract-projection-invalid");
+        }
+        command.Parameters.Clear();
+        command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('files','typed_edges','symbols');";
+        bool hasTypes = await command.ExecuteScalarAsync(cancellationToken) is 3L;
+        if (hasTypes) {
+            await ReadImplementationsAsync(command, candidates.Values, cancellationToken);
+            // Follow at most one hop through the contract owner's implementation.
+            // Registrations and other references are not implementation evidence.
+            ModuleContractBridge[] bridges = [.. candidates.Values
+                .Where(c => !c.Conflicting && c.IsPort && c.Origins.Count != 0 && c.Implementations.Count == 1 &&
+                    string.Equals(Area(c.Implementations.Min!), c.Owner, StringComparison.Ordinal) &&
+                    c.Origins.Any(path => !string.Equals(path, c.Implementations.Min, StringComparison.Ordinal)))
+                .Select(c => new ModuleContractBridge(seeds.First(path => c.Origins.Contains(path) &&
+                    !string.Equals(path, c.Implementations.Min, StringComparison.Ordinal)), c.Symbol, c.Declaration, c.Implementations.Min!))
+                .OrderBy(b => Array.IndexOf(seeds, b.SourcePath)).ThenBy(b => b.ServiceSymbol, StringComparer.Ordinal)
+                .Take(LinkLimit + 1)];
+            truncated |= bridges.Length > LinkLimit;
+            if (bridges.Length > 0) {
+                Dictionary<string, Candidate> indirect = [with(StringComparer.Ordinal)];
+                string[] implementations = [.. bridges.Take(LinkLimit).Select(b => b.ImplementationPath).Distinct(StringComparer.Ordinal)];
+                if (!await CollectCandidatesAsync(command, implementations, indirect, cancellationToken, fromImplementation: true)) {
+                    return Unavailable("backend-contract-projection-invalid");
+                }
+                foreach (Candidate other in indirect.Values) {
+                    if (other.Shared || !other.IsPort || other.Owner is null || other.Consumers.Count == 0 ||
+                        (candidates.TryGetValue(other.Symbol, out Candidate? direct) && direct.Relevant(seeds))) { continue; }
+                    ModuleContractBridge? via = bridges.FirstOrDefault(b => other.Origins.Contains(b.ImplementationPath) &&
+                        string.Equals(Area(b.ImplementationPath), other.Owner, StringComparison.Ordinal));
+                    if (via is null || string.Equals(other.Symbol, via.ServiceSymbol, StringComparison.Ordinal)) { continue; }
+                    other.Via = via;
+                    candidates[other.Symbol] = other;
+                }
+                await ReadImplementationsAsync(command, candidates.Values.Where(c => c.Via is not null), cancellationToken);
+            }
+        }
+
+        Candidate[] matches = [.. candidates.Values.Where(c => c.Relevant(seeds))
+            .OrderByDescending(c => seeds.Contains(c.Declaration, StringComparer.Ordinal))
+            .ThenByDescending(c => c.NamedReference)
+            .ThenBy(c => Array.FindIndex(seeds, path => string.Equals(path, c.Declaration, StringComparison.Ordinal) ||
+                c.Consumers.ContainsKey(path) || c.Origins.Contains(path) || string.Equals(c.Via?.SourcePath, path, StringComparison.Ordinal)))
+            .ThenBy(c => c.Priority)
+            .ThenBy(c => c.Via is not null)
+            .ThenBy(c => c.Consumers.Count)
+            .ThenBy(c => c.Symbol, StringComparer.Ordinal)];
+        truncated |= matches.Length > LinkLimit;
+        List<ModuleContractLink> links = [];
+        foreach (Candidate candidate in matches.Take(LinkLimit)) {
+            cancellationToken.ThrowIfCancellationRequested();
+            string[] consumers = SelectConsumers(candidate.Consumers, seeds);
+            string[] areas = [.. consumers.Select(path => candidate.Consumers[path]).Distinct(StringComparer.Ordinal)];
+            string[] allAreas = [.. areas.Concat(candidate.Consumers.Values.Order(StringComparer.Ordinal)).Distinct(StringComparer.Ordinal)];
+            string[] tests = SampleTests(candidate.Tests, areas);
+            string[] handlerTests = await ReadHandlerTestsAsync(command, candidate.Consumers.Keys.Concat(candidate.Origins).Distinct(StringComparer.Ordinal), candidate.Tests, cancellationToken);
+            truncated |= candidate.Implementations.Count > ConsumerLimit || candidate.Consumers.Count > ConsumerLimit || candidate.Tests.Count > TestLimit || handlerTests.Length > TestLimit;
+            links.Add(new ModuleContractLink(candidate.Shared ? "Shared" : candidate.Owner!, candidate.Symbol,
+                candidate.Declaration, consumers, tests, candidate.Consumers.Count,
+                allAreas.Length, candidate.Tests.Count,
+                SampleTests(handlerTests, areas), handlerTests.Length, [.. allAreas.Take(AreaLimit)],
+                hasTypes ? [.. candidate.Implementations.Take(ConsumerLimit)] : null, candidate.Implementations.Count, candidate.Via));
+        }
+        ModuleTransactionCall[]? calls = null;
+        if (hasTypes && links.Count != 0) {
+            calls = await ReadTransactionsAsync(command, seeds, links, cancellationToken);
+            truncated |= calls.Length > LinkLimit;
+            if (calls.Length > LinkLimit) { calls = calls[..LinkLimit]; }
+        }
+        return new ModuleContractScope(Ready: true, links, truncated,
+            candidates.Values.Count(c => c.Conflicting), MatchingContracts: matches.Length, TransactionCalls: calls);
+    }
+
+    private static async Task<bool> CollectCandidatesAsync(
+        SqliteCommand command, string[] seeds, Dictionary<string, Candidate> candidates, CancellationToken cancellationToken,
+        bool fromImplementation = false) {
         // Use the indexed endpoints in both directions. Read every definition for a
         // matched symbol, including references via secondary (ambiguous) declarations.
+        command.Parameters.Clear();
         command.Parameters.AddWithValue("$seeds", JsonSerializer.Serialize(seeds));
+        command.Parameters.AddWithValue("$indirect", fromImplementation);
         command.CommandText = """
             WITH seeds AS (SELECT value FROM json_each($seeds)),
             matches AS (
                 SELECT symbol FROM module_contract_edges WHERE consumer IN seeds AND is_test = 0
+                    AND (NOT $indirect OR symbol GLOB 'I[A-Z]*')
+                    AND NOT (coalesce(declaration, '') LIKE 'Shared/%' AND symbol IN
+                        ('ICommand','ICommandHandler','IQuery','IQueryHandler','IRequest','IRequestHandler','ISender','IUserRequest'))
                 UNION
-                SELECT symbol FROM module_contract_edges WHERE declaration IN seeds
+                SELECT symbol FROM module_contract_edges WHERE declaration IN seeds AND NOT $indirect
             )
             SELECT symbol, declaration, consumer, is_test, definition_count
             FROM module_contract_edges WHERE symbol IN matches;
             """;
-        Dictionary<string, Candidate> candidates = [with(StringComparer.Ordinal)];
         await using (SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken)) {
             while (await reader.ReadAsync(cancellationToken)) {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (reader.IsDBNull(0) || reader.IsDBNull(1) || reader.IsDBNull(2) || reader.IsDBNull(3) || reader.IsDBNull(4)) {
-                    return Unavailable("backend-contract-projection-invalid");
+                    return false;
                 }
                 string symbol = reader.GetString(0);
                 string declaration = reader.GetString(1);
@@ -142,6 +251,11 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
                 if (reader.GetBoolean(3)) {
                     candidate.Tests.Add(path);
                 } else if (candidate.Owner is not null && Area(path) is { } area) {
+                    if (seeds.Contains(path, StringComparer.Ordinal) && !candidate.Shared &&
+                        (fromImplementation || path.EndsWith("Handler.cs", StringComparison.Ordinal) || path.EndsWith("Service.cs", StringComparison.Ordinal)) &&
+                        (candidate.IsPort || path.EndsWith('/' + symbol + "Handler.cs", StringComparison.Ordinal))) {
+                        candidate.Origins.Add(path);
+                    }
                     // A named implementation is a useful anchor, even when it
                     // lives with the declaration. Only show external consumers.
                     candidate.NamedReference |= symbol.Length > 2 && symbol[0] == 'I' && char.IsUpper(symbol[1]) &&
@@ -151,32 +265,54 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
                 }
             }
         }
+        return true;
+    }
 
-        Candidate[] matches = [.. candidates.Values.Where(c => c.Relevant(seeds))
-            .OrderByDescending(c => seeds.Contains(c.Declaration, StringComparer.Ordinal))
-            .ThenByDescending(c => c.NamedReference)
-            .ThenBy(c => Array.FindIndex(seeds, path => string.Equals(path, c.Declaration, StringComparison.Ordinal) ||
-                c.Consumers.ContainsKey(path)))
-            .ThenBy(c => c.Priority)
-            .ThenBy(c => c.Consumers.Count)
-            .ThenBy(c => c.Symbol, StringComparer.Ordinal)];
-        truncated |= matches.Length > LinkLimit;
-        List<ModuleContractLink> links = [];
-        foreach (Candidate candidate in matches.Take(LinkLimit)) {
-            cancellationToken.ThrowIfCancellationRequested();
-            string[] consumers = SelectConsumers(candidate.Consumers, seeds);
-            string[] areas = [.. consumers.Select(path => candidate.Consumers[path]).Distinct(StringComparer.Ordinal)];
-            string[] allAreas = [.. areas.Concat(candidate.Consumers.Values.Order(StringComparer.Ordinal)).Distinct(StringComparer.Ordinal)];
-            string[] tests = SampleTests(candidate.Tests, areas);
-            string[] handlerTests = await ReadHandlerTestsAsync(command, candidate.Consumers.Keys, candidate.Tests, cancellationToken);
-            truncated |= candidate.Consumers.Count > ConsumerLimit || candidate.Tests.Count > TestLimit || handlerTests.Length > TestLimit;
-            links.Add(new ModuleContractLink(candidate.Shared ? "Shared" : candidate.Owner!, candidate.Symbol,
-                candidate.Declaration, consumers, tests, candidate.Consumers.Count,
-                allAreas.Length, candidate.Tests.Count,
-                SampleTests(handlerTests, areas), handlerTests.Length, [.. allAreas.Take(AreaLimit)]));
+    private static async Task ReadImplementationsAsync(
+        SqliteCommand command, IEnumerable<Candidate> candidates, CancellationToken cancellationToken) {
+        var ports = candidates.Where(c => c.IsPort && c.Owner is not null && !c.Conflicting)
+            .ToDictionary(c => c.Symbol, StringComparer.Ordinal);
+        if (ports.Count == 0) { return; }
+        command.Parameters.Clear();
+        command.Parameters.AddWithValue("$ports", JsonSerializer.Serialize(ports.Keys));
+        command.CommandText = """
+            SELECT DISTINCT m.symbol, m.consumer FROM module_contract_edges m
+            CROSS JOIN files f ON f.path=m.consumer
+            CROSS JOIN typed_edges t ON t.file_id=f.id AND t.kind='type-inheritance' AND t.target=m.symbol
+            WHERE m.symbol IN (SELECT value FROM json_each($ports)) AND m.is_test=0 AND m.definition_count=1
+                -- Base lists can span multiple lines. An interface extending
+                -- another interface is a consumer, not an implementation.
+                AND (SELECT s.kind FROM symbols s
+                     WHERE s.file_id=t.file_id AND s.line<=t.line
+                       AND s.kind IN ('class','record','struct','record struct','interface')
+                     ORDER BY s.line DESC, s.kind='interface' DESC LIMIT 1) <> 'interface';
+            """;
+        await using SqliteDataReader rows = await command.ExecuteReaderAsync(cancellationToken);
+        while (await rows.ReadAsync(cancellationToken)) {
+            string path = rows.GetString(1);
+            if (SupportsSeed(path)) { ports[rows.GetString(0)].Implementations.Add(path); }
         }
-        return new ModuleContractScope(Ready: true, links, truncated,
-            candidates.Values.Count(c => c.Conflicting), MatchingContracts: matches.Length);
+    }
+
+    private static async Task<ModuleTransactionCall[]> ReadTransactionsAsync(
+        SqliteCommand command, string[] seeds, List<ModuleContractLink> links, CancellationToken cancellationToken) {
+        IEnumerable<string> paths = seeds.Concat(links.Where(l => l.Via is not null).Select(l => l.Via!.ImplementationPath))
+            .Concat(links.SelectMany(l => l.ImplementationPaths ?? [])).Distinct(StringComparer.Ordinal);
+        command.Parameters.Clear();
+        command.Parameters.AddWithValue("$paths", JsonSerializer.Serialize(paths));
+        command.Parameters.AddWithValue("$limit", LinkLimit + 1);
+        command.CommandText = """
+            SELECT f.path, t.target, t.line FROM json_each($paths) p
+            CROSS JOIN files f ON f.path=p.value CROSS JOIN typed_edges t ON t.file_id=f.id
+            WHERE t.kind='method-call' AND t.target IN ('UseTransactionAsync','BeginTransactionAsync','ExecuteInTransactionAsync','RequireTransaction')
+            ORDER BY p.key, t.line, t.target LIMIT $limit;
+            """;
+        List<ModuleTransactionCall> result = [];
+        await using SqliteDataReader rows = await command.ExecuteReaderAsync(cancellationToken);
+        while (await rows.ReadAsync(cancellationToken)) {
+            result.Add(new ModuleTransactionCall(rows.GetString(0), rows.GetString(1), rows.GetInt32(2)));
+        }
+        return [.. result];
     }
 
     private sealed class Candidate(string symbol, string declaration) {
@@ -186,21 +322,23 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
         public bool Shared { get; } = declaration.StartsWith("Shared/", StringComparison.Ordinal);
         public bool Conflicting { get; set; }
         public bool NamedReference { get; set; }
+        public bool IsPort { get; } = symbol.Length > 2 && symbol[0] == 'I' && char.IsUpper(symbol[1]);
+        public HashSet<string> Origins { get; } = [with(StringComparer.Ordinal)];
+        public SortedSet<string> Implementations { get; } = [with(StringComparer.Ordinal)];
+        public ModuleContractBridge? Via { get; set; }
         public Dictionary<string, string> Consumers { get; } = [with(StringComparer.Ordinal)];
         public HashSet<string> Tests { get; } = [with(StringComparer.Ordinal)];
         public int Priority => Symbol switch {
-            _ when Symbol.EndsWith("Id", StringComparison.Ordinal) => 2,
-            _ when Shared => 1,
-            _ => 0,
+            _ when Symbol.EndsWith("Id", StringComparison.Ordinal) => 3,
+            _ when Shared => 2,
+            _ when IsPort || Origins.Count > 0 => 0,
+            _ => 1,
         };
 
         public bool Relevant(string[] seeds) {
             if (Conflicting || Owner is null || Consumers.Count == 0) { return false; }
             if (seeds.Contains(Declaration, StringComparer.Ordinal)) { return true; }
-            // Generic dispatch contracts should appear only when explicitly explored.
-            if (Shared && Symbol is "ICommand" or "ICommandHandler" or "IQuery" or "IQueryHandler"
-                or "IRequest" or "IRequestHandler" or "ISender" or "IUserRequest") { return false; }
-            return NamedReference || seeds.Any(Consumers.ContainsKey);
+            return NamedReference || Origins.Count > 0 || Via is not null || seeds.Any(Consumers.ContainsKey);
         }
     }
 

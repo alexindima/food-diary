@@ -11,4 +11,7 @@ public sealed record ModuleContractLink(
     int TestCount = 0,
     IReadOnlyList<string>? HandlerTestPaths = null,
     int HandlerTestCount = 0,
-    IReadOnlyList<string>? ConsumerAreas = null);
+    IReadOnlyList<string>? ConsumerAreas = null,
+    IReadOnlyList<string>? ImplementationPaths = null,
+    int ImplementationCount = 0,
+    ModuleContractBridge? Via = null);

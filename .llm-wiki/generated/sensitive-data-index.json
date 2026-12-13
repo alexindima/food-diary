@@ -6,11 +6,11 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 1933,
+    "candidateFields": 1934,
     "credential": 188,
     "identity": 229,
     "health": 891,
-    "financial": 209,
+    "financial": 210,
     "privateContent": 416,
     "boundaryFiles": 269,
     "potentialLoggingLeads": 1,
@@ -1332,6 +1332,13 @@
       "type": "string",
       "path": "Shared/FoodDiary.Email.Contracts/Email/Common/EmailOptions.cs",
       "line": 11
+    },
+    {
+      "category": "financial",
+      "name": "TransactionCalls",
+      "type": "IReadOnlyList<ModuleTransactionCall>?",
+      "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractScope.cs",
+      "line": 10
     },
     {
       "category": "financial",

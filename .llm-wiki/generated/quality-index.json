@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7412,
+    "productionFiles": 7414,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1094,
@@ -285,6 +285,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 180.04
+    },
+    {
+      "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
+      "nonBlankLines": 365,
+      "decisionPoints": 112,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 175.3
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/meals.service.ts",
@@ -805,14 +813,6 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 109.54
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.ts",
-      "nonBlankLines": 596,
-      "decisionPoints": 65,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 109.42
     }
   ],
   "files": [
@@ -2874,11 +2874,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Infrastructure/RepositorySourceFingerprint.cs",
-      "nonBlankLines": 122,
-      "decisionPoints": 12,
+      "nonBlankLines": 142,
+      "decisionPoints": 15,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 20.44
+      "structuralRiskScore": 25.34
     },
     {
       "path": "FoodDiary.Development.Mcp/Program.Coverage.cs",
@@ -2961,20 +2961,36 @@
       "structuralRiskScore": 0.14
     },
     {
-      "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractLink.cs",
-      "nonBlankLines": 13,
+      "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractBridge.cs",
+      "nonBlankLines": 6,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.26
+      "structuralRiskScore": 0.12
+    },
+    {
+      "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractLink.cs",
+      "nonBlankLines": 16,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.32
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractScope.cs",
-      "nonBlankLines": 10,
+      "nonBlankLines": 11,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
+      "structuralRiskScore": 0.22
+    },
+    {
+      "path": "FoodDiary.Development.Mcp/Protocol/ModuleTransactionCall.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/WikiContextSearchCandidate.cs",
@@ -3146,19 +3162,19 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
-      "nonBlankLines": 231,
-      "decisionPoints": 65,
+      "nonBlankLines": 365,
+      "decisionPoints": 112,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 102.12
+      "structuralRiskScore": 175.3
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs",
-      "nonBlankLines": 186,
-      "decisionPoints": 29,
+      "nonBlankLines": 197,
+      "decisionPoints": 35,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 47.22
+      "structuralRiskScore": 56.44
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteWriteGuaranteeReader.cs",
