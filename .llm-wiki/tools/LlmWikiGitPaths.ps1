@@ -101,9 +101,16 @@ function ConvertFrom-LlmWikiGitPathOutput {
     param([AllowEmptyString()][string]$Output)
 
     if ([string]::IsNullOrEmpty($Output)) { return @() }
-    @($Output.Split([char]0, [StringSplitOptions]::RemoveEmptyEntries) | ForEach-Object {
-        ConvertTo-LlmWikiRepositoryPath ([string]$_)
-    } | Where-Object { -not [string]::IsNullOrEmpty($_) } | Sort-Object -Unique)
+    $paths = $Output.Split([char]0, [StringSplitOptions]::RemoveEmptyEntries)
+    # Git normally emits repository-relative paths with forward slashes. Avoid
+    # invoking PowerShell for every file unless some path needs normalization.
+    if ($Output.Contains('\') -or $Output.Contains('./') -or $Output.Contains([char]0xFEFF)) {
+        $paths = foreach ($path in $paths) {
+            $normalized = ConvertTo-LlmWikiRepositoryPath $path
+            if ($normalized.Length -gt 0) { $normalized }
+        }
+    }
+    $paths | Sort-Object -Unique
 }
 
 function Split-LlmWikiGitGrepAlternatives {

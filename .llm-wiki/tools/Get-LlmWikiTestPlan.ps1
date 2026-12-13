@@ -21,7 +21,8 @@ param(
     [switch]$Compact,
     [switch]$NoBaseline,
     [ValidateRange(1, 30)]
-    [int]$Limit = 12
+    [int]$Limit = 12,
+    [switch]$SkipQueryCache
 )
 
 $ErrorActionPreference = 'Stop'
@@ -49,7 +50,7 @@ $useWorktreeEvidence = Test-LlmWikiWorkspaceHeadRef -HeadRef $HeadRef
 $historicalHead = if (-not $useWorktreeEvidence) {
     Resolve-LlmWikiCommitRef -RepositoryRoot $repositoryRoot -Ref $HeadRef
 }
-$cacheEligible = $Format -eq 'Json' -and $null -eq $DiffInput -and $null -eq $PolicyInput -and $null -eq $FrontendContractsInput
+$cacheEligible = -not $SkipQueryCache -and $Format -eq 'Json' -and $null -eq $DiffInput -and $null -eq $PolicyInput -and $null -eq $FrontendContractsInput
 $queryWorkspace = $null
 $verificationReceipts = @(if ($useWorktreeEvidence) {
     if ($cacheEligible) { Get-LlmWikiVerificationReceipts $repositoryRoot -QueryWorkspaceOut ([ref]$queryWorkspace) }
@@ -57,13 +58,14 @@ $verificationReceipts = @(if ($useWorktreeEvidence) {
 })
 $worktreeExecutedChecks = @(if ($useWorktreeEvidence) { $ExecutedCheck })
 Write-TestPlanTiming 'initialization-and-receipts'
-$validReceiptFingerprint = Get-LlmWikiSha256 (@(
-    $verificationReceipts |
-        Where-Object validForCurrentState |
-        ForEach-Object { "$($_.normalizedCommand):$($_.recordedAtUtc)" }
-) -join '|')
 $queryCacheEntry = $null
+if ($SkipQueryCache) { Write-Verbose 'Test plan skipped the PowerShell response cache.' }
 if ($cacheEligible) {
+    $validReceiptFingerprint = Get-LlmWikiSha256 (@(
+        $verificationReceipts |
+            Where-Object validForCurrentState |
+            ForEach-Object { "$($_.normalizedCommand):$($_.recordedAtUtc)" }
+    ) -join '|')
     $queryCacheEntry = Get-LlmWikiQueryCacheEntry -RepositoryRoot $repositoryRoot -Namespace 'test-plan' -VerifiedWorkspace $queryWorkspace -Arguments @{
         BaseRef = $BaseRef; HeadRef = $(if ($historicalHead) { $historicalHead } else { $HeadRef }); ChangedPath = @($ChangedPath)
         ProposedPath = @($ProposedPath); Intent = $Intent; Compact = [bool]$Compact; Limit = $Limit

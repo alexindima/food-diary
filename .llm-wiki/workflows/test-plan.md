@@ -111,6 +111,17 @@ tests and their priorities retain whole-word, case-insensitive matching.
 When a task brief supplies its current scoped frontend contracts, the planner
 uses that input instead of issuing the same impact query again. Direct calls
 still query SQLite, and caller-supplied data never enters the response cache.
+For a full MCP plan with explicit worktree paths, the server caches the
+result and PowerShell skips its disk cache. Each planner execution still
+checks verification receipts and their evidence. A server restart or cache
+expiry can require replanning. The CLI and revision ranges retain the disk
+cache. The fast graph plan is separate.
+
+The test-plan diff checks the catalog, C# and frontend source hashes before
+reading module ownership and .NET projects from SQLite. It ranks all matching
+projects before selecting test commands. Git still supplies tracked and new
+test files under the configured test roots.
+
 `-Verbose` reports phase durations without changing JSON output.
 
 `coverage-plan` also accepts exact Angular specs. It resolves their current

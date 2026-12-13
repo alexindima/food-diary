@@ -16,7 +16,7 @@ param(
     [string]$ExcludePathPrefix,
     [string]$RecordKind,
     [string]$InputPath,
-    [ValidateSet('Context', 'ChangedPaths', 'Brief')]
+    [ValidateSet('Context', 'ChangedPaths', 'Brief', 'TestPlan')]
     [string]$CompiledMode = 'Context',
     [switch]$IncludeFrontendFeatures,
     [ValidateSet('all', 'contracts', 'consumers', 'production', 'tests', 'ambiguous', 'unconsumed')]
@@ -41,8 +41,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if ($CompiledMode -eq 'Brief' -and ($Action -ne 'compiled-context' -or $Format -ne 'Json' -or $IncludeFrontendFeatures)) {
-    throw 'Brief mode requires compiled-context JSON without a frontend feature catalog.'
+if ($CompiledMode -in @('Brief', 'TestPlan') -and ($Action -ne 'compiled-context' -or $Format -ne 'Json' -or $IncludeFrontendFeatures)) {
+    throw "$CompiledMode mode requires compiled-context JSON without a frontend feature catalog."
 }
 $scriptPath = Join-Path $PSScriptRoot 'code-graph.mjs'
 $insideReadOnlySnapshot = -not [string]::IsNullOrWhiteSpace([string]$env:LLM_WIKI_READ_ONLY_SNAPSHOT_ROOT)
@@ -61,7 +61,7 @@ if (-not [string]::IsNullOrWhiteSpace($PathPrefix)) { $arguments += "--path-pref
 if (-not [string]::IsNullOrWhiteSpace($ExcludePathPrefix)) { $arguments += "--exclude-path-prefix=$ExcludePathPrefix" }
 if (-not [string]::IsNullOrWhiteSpace($RecordKind)) { $arguments += "--record-kind=$RecordKind" }
 if ($OnlyUnreferenced) { $arguments += '--only-unreferenced=true' }
-if ($Action -eq 'compiled-context') { $arguments += "--compiled-mode=$($CompiledMode.ToLowerInvariant() -replace 'changedpaths', 'changed-paths')" }
+if ($Action -eq 'compiled-context') { $arguments += "--compiled-mode=$($CompiledMode.ToLowerInvariant() -replace 'changedpaths', 'changed-paths' -replace 'testplan', 'test-plan')" }
 if ($Action -eq 'read-index') { $arguments += "--index=$Index" }
 if ($IncludeFrontendFeatures) { $arguments += '--include-frontend-features=true' }
 if ($Action -eq 'backend-contract') { $arguments += "--view=$BackendContractView" }

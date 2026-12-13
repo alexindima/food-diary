@@ -16,6 +16,17 @@ foreach ($expected in @('.llm-wiki/generated/index.json', $unicodePath, 'another
 }
 if (@($parsed | Where-Object { $_.Length -gt 0 -and [int]$_[0] -eq 0xFEFF }).Count -gt 0) { throw 'Git path parser retained a BOM prefix.' }
 
+# The ordinary Git output and a mixed, non-canonical batch must produce the
+# same ordered paths, including spaces, repeated separators and Unicode.
+$canonical = @($unicodePath, 'b/a.cs', 'a/z.cs', '', 'b/a.cs', '') -join [char]0
+$mixed = @($unicodePath, 'b/a.cs', '././a\z.cs', './', 'b\a.cs', [string][char]0xFEFF) -join [char]0
+$expectedPaths = @('a/z.cs', 'b/a.cs', $unicodePath) | Sort-Object
+foreach ($batch in $canonical, $mixed) {
+    if ((@(ConvertFrom-LlmWikiGitPathOutput $batch) -join '|') -cne ($expectedPaths -join '|')) {
+        throw 'Git path normalization changed ordering, uniqueness or empty path filtering.'
+    }
+}
+
 $tracked = @(Invoke-LlmWikiGitPathList -RepositoryRoot $repositoryRoot -Arguments @('ls-files', '--', '.llm-wiki/wiki.ps1'))
 if ('.llm-wiki/wiki.ps1' -notin $tracked) { throw 'NUL-safe Git path enumeration did not return the known Wiki facade.' }
 $failed = $false

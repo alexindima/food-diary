@@ -181,7 +181,9 @@ if ($reusedCompiledInput) {
     $combineImpact = $Projection -eq 'Brief' -and $null -ne $TaskBriefImpactOut -and -not $IncludeFrontendFeatures
     $compiledResult = Invoke-LlmWikiSqliteQuery -Arguments @{
         Action = 'compiled-context'
-        CompiledMode = if ($combineImpact) { 'Brief' } else { 'ChangedPaths' }
+        CompiledMode = if ($combineImpact) { 'Brief' }
+            elseif ($Projection -eq 'TestPlan' -and -not $IncludeFrontendFeatures) { 'TestPlan' }
+            else { 'ChangedPaths' }
         ChangedPath = $changedPaths
         IncludeFrontendFeatures = [bool]$IncludeFrontendFeatures
     }
@@ -257,7 +259,9 @@ $activeScopes = @($scopes.GetEnumerator() | Where-Object { $_.Value } | ForEach-
 
 $candidateModules = [System.Collections.Generic.List[object]]::new()
 $moduleGraph = Get-Content -LiteralPath (Join-Path $repositoryRoot 'docs/architecture/module-dependencies.json') -Raw | ConvertFrom-Json
+$moduleNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 foreach ($graphModule in $catalog.applicationModules) {
+    $null = $moduleNames.Add($graphModule.name)
     $candidateModules.Add([pscustomobject]@{
         name = $graphModule.name
         dependencies = @($graphModule.dependencies)
@@ -266,7 +270,7 @@ foreach ($graphModule in $catalog.applicationModules) {
     })
 }
 foreach ($extractedModule in $catalog.extractedApplicationModules) {
-    if (@($candidateModules | Where-Object { $_.name -eq $extractedModule.name }).Count -eq 0) {
+    if ($moduleNames.Add($extractedModule.name)) {
         $graphEntry = $moduleGraph.modules.PSObject.Properties[[string]$extractedModule.name]
         if ($null -eq $graphEntry) { throw "Extracted module '$($extractedModule.name)' has no declared dependency graph entry." }
         $candidateModules.Add([pscustomobject]@{
@@ -290,8 +294,11 @@ foreach ($module in $candidateModules) {
         "FoodDiary.Web.Client/src/app/features/$name"
         $module.projectRoot
     )
-    $rootAlternatives = ($pathRoots | Where-Object { $_ } | ForEach-Object { [regex]::Escape($_) }) -join '|'
-    $matchingPaths = @($changedPaths | Where-Object { $_ -match "^(?:$rootAlternatives)(?:/|$)" })
+    $escapedRoots = foreach ($pathRoot in $pathRoots) {
+        if ($pathRoot) { [regex]::Escape($pathRoot) }
+    }
+    $rootAlternatives = $escapedRoots -join '|'
+    $matchingPaths = @($changedPaths -match "^(?:$rootAlternatives)(?:/|$)")
     if ($matchingPaths.Count -eq 0) {
         continue
     }
@@ -447,9 +454,7 @@ if ($Projection -ne 'Brief') {
         $escapedName = [regex]::Escape($module.name)
         $moduleTestPrefix = "Modules/$($module.name)/tests/"
         $testPattern = "/$escapedName(/|[^/]*Tests?\.cs$)"
-        $matchingTests = foreach ($testSource in $repositoryTestSources) {
-            if ($testSource -match $testPattern) { $testSource }
-        }
+        $matchingTests = $repositoryTestSources -match $testPattern
         $candidateTests = @(
             $matchingTests | Sort-Object @{ Expression = { $_.StartsWith($moduleTestPrefix, [StringComparison]::OrdinalIgnoreCase) }; Descending = $true }, { $_ } |
                 Select-Object -First 8

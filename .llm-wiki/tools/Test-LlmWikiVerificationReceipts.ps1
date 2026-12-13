@@ -103,6 +103,12 @@ try {
     $plan = & (Join-Path $PSScriptRoot 'Get-LlmWikiTestPlan.ps1') `
         -ChangedPath 'Modules/Users/Contracts/Common/ICurrentUserAccessService.cs' `
         -Format Json | ConvertFrom-Json
+    $uncached = & (Join-Path $PSScriptRoot 'Get-LlmWikiTestPlan.ps1') `
+        -ChangedPath 'Modules/Users/Contracts/Common/ICurrentUserAccessService.cs' `
+        -SkipQueryCache -Format Json | ConvertFrom-Json
+    if (($uncached.commands | ConvertTo-Json -Depth 20 -Compress) -cne ($plan.commands | ConvertTo-Json -Depth 20 -Compress)) {
+        throw 'Skipping the response cache changed verification receipts or command status.'
+    }
     $normalizedPlanCommand = Normalize-LlmWikiVerificationCommand $planCommand
     $applicationCheck = @($plan.commands | Where-Object {
         (Normalize-LlmWikiVerificationCommand ([string]$_.command)) -ceq $normalizedPlanCommand

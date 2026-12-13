@@ -111,6 +111,14 @@ foreach ($case in $cases) {
     $sqlite = & $diffTool @arguments | ConvertFrom-Json
     $sqlStopwatch.Stop()
 
+    $planDiff = & $diffTool @arguments -Projection TestPlan | ConvertFrom-Json
+    foreach ($field in 'changedPaths', 'scopes', 'modules', 'focusedTests', 'recommendedChecks') {
+        if ((ConvertTo-Json -InputObject $planDiff.$field -Depth 12 -Compress) -cne
+            (ConvertTo-Json -InputObject $sqlite.$field -Depth 12 -Compress)) {
+            throw "Test plan lost diff evidence in '$field' for $($changedPaths -join ', ')."
+        }
+    }
+
     if ([string]$sqlite.compiledIndex.source -ne 'sqlite-compiled-index' -or
         [string]$sqlite.compiledIndex.selectionMode -ne 'changed-paths') {
         throw "$($changedPaths -join ', '): default diff route did not use changed-path SQLite selection."
@@ -148,6 +156,18 @@ if ([string]$hashProbe.compiledIndex.sourceHashes.repositoryCatalog -cne $catalo
     [string]$hashProbe.compiledIndex.sourceHashes.csharpSymbols -cne $symbolHash -or
     [string]$hashProbe.compiledIndex.sourceHashes.frontend -cne $frontendHash) {
     throw 'Diff-context SQLite source hashes do not match the current generated JSON sources.'
+}
+
+$planIndex = & $manager -Action compiled-context -CompiledMode TestPlan -ChangedPath $cases[0].ChangedPath -SkipRefresh -Format Json | ConvertFrom-Json
+if (-not $planIndex.ready -or $planIndex.selectionMode -ne 'test-plan' -or
+    $planIndex.sourceHashes.repositoryCatalog -cne $catalogHash -or
+    $planIndex.sourceHashes.csharpSymbols -cne $symbolHash -or
+    $planIndex.sourceHashes.frontend -cne $frontendHash -or
+    -not @($planIndex.catalog.dotnet.projects | Where-Object isTestProject).Count -or
+    -not @($planIndex.catalog.dotnet.projects | Where-Object { -not $_.isTestProject }).Count -or
+    $planIndex.catalog.PSObject.Properties['http'] -or $planIndex.catalog.PSObject.Properties['frontend'] -or
+    $planIndex.PSObject.Properties['symbols'] -or $planIndex.PSObject.Properties['frontendSymbols']) {
+    throw 'Test plan selection must verify all three indexes and return just the module and project catalog.'
 }
 
 function Get-Median([Collections.Generic.List[double]]$Durations) {

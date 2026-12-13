@@ -440,6 +440,33 @@ if ($null -eq $focusedFrontend -or $focusedFrontend.status -ne 'satisfied' -or
     throw 'Full frontend verification did not satisfy the focused frontend test command.'
 }
 
+# The CLI just populated a disk entry for the same arguments. The MCP bridge
+# should recompute on its own cache miss and preserve executed check coverage.
+$requestFile = [IO.Path]::GetTempFileName()
+try {
+    $request = @{ schemaVersion = 1; arguments = @{
+        Objective = 'Edit menstrual episode history'
+        ChangedPath = $changedPaths
+        ExecutedCheck = @('cd FoodDiary.Web.Client && npm run verify')
+        Format = 'Json'
+    } }
+    [IO.File]::WriteAllText($requestFile, ($request | ConvertTo-Json -Depth 5))
+    $bridge = Join-Path $PSScriptRoot 'Invoke-LlmWikiMcpCommand.ps1'
+    $output = & {
+        # Full requests omit Fast, including in a strict parent session.
+        Set-StrictMode -Version Latest
+        & $bridge -Command test-plan -RequestFile $requestFile -WikiPath (Join-Path $PSScriptRoot '../wiki.ps1') -Verbose 4>&1
+    }
+    $timings = @($output | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] })
+    $actual = $output | Where-Object { $_ -is [string] } | ConvertFrom-Json
+    if (-not ($timings -match 'skipped the PowerShell response cache') -or -not ($timings -match 'phase=rank-checks-and-serialize') -or
+        ($actual | ConvertTo-Json -Depth 30 -Compress) -cne ($coveredPlan | ConvertTo-Json -Depth 30 -Compress)) {
+        throw 'Scoped MCP test planning must skip the second cache and preserve the CLI plan including check coverage.'
+    }
+} finally {
+    [IO.File]::Delete($requestFile)
+}
+
 Write-Host "LLM Wiki test-plan precision passed: $($ids.Count) unique command IDs, $($cycleTests.Count) cycle-focused tests."
 
 $idempotencyPlan = & $tool `

@@ -45,12 +45,19 @@ switch ($Command) {
         & (Join-Path $PSScriptRoot 'Get-LlmWikiTaskBrief.ps1') @briefArguments
     }
     'test-plan' {
-        if ([bool]$arguments.Fast) {
+        if ([bool]$arguments['Fast']) {
             $fastArguments = Select-McpArguments $arguments @('ChangedPath', 'ProposedPath', 'Limit', 'Format', 'SkipRefresh')
             & (Join-Path $PSScriptRoot 'Get-LlmWikiGraphTestPlan.ps1') @fastArguments
         } else {
             Rename-McpArgument $arguments 'Objective' 'Intent'
             $arguments.Remove('Fast')
+            # MCP already caches this scoped result. Still revalidate verification
+            # receipts whenever the planner runs, including after a satisfied check.
+            if ($arguments['Format'] -eq 'Json' -and -not $arguments['HeadRef'] -and
+                ($arguments['ProposedPath'] -or $arguments['ChangedPath']) -and
+                -not $arguments.ContainsKey('SkipQueryCache')) {
+                $arguments.SkipQueryCache = $true
+            }
             & (Join-Path $PSScriptRoot 'Get-LlmWikiTestPlan.ps1') @arguments
         }
     }

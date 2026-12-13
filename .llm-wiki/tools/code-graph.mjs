@@ -842,7 +842,7 @@ function compiledContext(database, options) {
   const scopePaths = (options.path ?? '').split(';').filter(Boolean);
   const selectionMode = options['compiled-mode'] ?? 'context';
   const includeFrontendFeatures = options['include-frontend-features'] === 'true';
-  if (!['context', 'changed-paths', 'brief'].includes(selectionMode)) {
+  if (!['context', 'changed-paths', 'brief', 'test-plan'].includes(selectionMode)) {
     throw new Error(`Unsupported compiled-context selection mode: ${selectionMode}`);
   }
   const terms = normalizedSearchTerms(module, query);
@@ -884,6 +884,28 @@ function compiledContext(database, options) {
       catalog: moduleCatalog,
       ...verifiedSources,
       taskBriefImpact,
+      durationMs: Math.round((performance.now() - started) * 100) / 100,
+    };
+  }
+  const projectCatalog = {
+    ...moduleCatalog,
+    dotnet: {
+      projects: (catalog.dotnet?.projects ?? []).map((item) => ({
+        name: item.name,
+        path: item.path,
+        isTestProject: item.isTestProject,
+      })),
+    },
+  };
+  if (selectionMode === 'test-plan') {
+    // Diff ranks all matching projects before taking the test projects.
+    // No symbol, controller or frontend payload is used for this selection.
+    return {
+      ready: true,
+      source: 'sqlite-compiled-index',
+      selectionMode,
+      catalog: projectCatalog,
+      ...verifiedSources,
       durationMs: Math.round((performance.now() - started) * 100) / 100,
     };
   }
@@ -977,14 +999,7 @@ function compiledContext(database, options) {
     });
   }
   const contextCatalog = {
-    ...moduleCatalog,
-    dotnet: {
-      projects: (catalog.dotnet?.projects ?? []).map((item) => ({
-        name: item.name,
-        path: item.path,
-        isTestProject: item.isTestProject,
-      })),
-    },
+    ...projectCatalog,
     frontend: {
       projects: (catalog.frontend?.projects ?? []).map((item) => ({
         name: item.name,
