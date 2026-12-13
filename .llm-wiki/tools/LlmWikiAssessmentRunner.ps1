@@ -3,6 +3,80 @@
 . (Join-Path $PSScriptRoot 'LlmWikiProcess.ps1')
 Enable-LlmWikiStringDateJsonParsing
 
+function Get-LlmWikiAssessmentDependencyPath {
+    param(
+        [Parameter(Mandatory)][string]$RepositoryRoot,
+        [Parameter(Mandatory)][string]$WorkspacePath,
+        [Parameter(Mandatory)][string]$ToolName,
+        [Parameter(Mandatory)][string]$Action
+    )
+
+    $unconsumedOutputs = @()
+    if ($ToolName -ne 'Manage-LlmWikiTaskWorkspace.ps1') {
+        if ($ToolName -ne 'Manage-LlmWikiChangeCritique.ps1' -or $Action -eq 'assess') { $unconsumedOutputs += 'change-critique.json' }
+        if ($ToolName -ne 'Manage-LlmWikiChangeCritique.ps1' -and ($ToolName -ne 'Manage-LlmWikiConfidenceLedger.ps1' -or $Action -eq 'assess')) { $unconsumedOutputs += 'confidence-ledger.json' }
+    }
+    # These assessments build a fresh receipt from the packet and their source
+    # inputs. Verify reads the saved receipt. Status, confidence and critique
+    # also inspect other reports, and the forecasts can read stored predictions.
+    if ($Action -eq 'assess' -and $ToolName -in @(
+        'Manage-LlmWikiPlanConformance.ps1', 'Manage-LlmWikiRequirementModel.ps1',
+        'Manage-LlmWikiProofOfChange.ps1', 'Manage-LlmWikiImpactSimulation.ps1'
+    )) {
+        $unconsumedOutputs += @(
+            'workspace.json', 'review-report.md', 'plan-conformance.json', 'requirement-model.json',
+            'impact-simulation.json', 'proof-of-change.json', 'risk-calibration.json',
+            'failure-prediction.json', 'verification-cost.json'
+        )
+    }
+
+    # Proof also checks that every explicitly mapped test file exists.
+    # Keep matching names in scope without hashing arbitrary paths from the matrix.
+    if ($ToolName -eq 'Manage-LlmWikiProofOfChange.ps1' -and $Action -eq 'assess') {
+        $matrixPath = Join-Path $RepositoryRoot "$WorkspacePath/acceptance-matrix.json"
+        if (Test-Path -LiteralPath $matrixPath -PathType Leaf) {
+            $matrix = Get-Content -LiteralPath $matrixPath -Raw | ConvertFrom-Json
+            foreach ($criterion in $matrix.criteria) {
+                if ($null -eq $criterion.mapping -or -not $criterion.mapping.PSObject.Properties['testPaths']) { continue }
+                foreach ($path in $criterion.mapping.testPaths) {
+                    $unconsumedOutputs = @($unconsumedOutputs -ne [IO.Path]::GetFileName([string]$path))
+                }
+            }
+        }
+    }
+
+    # Exclude only root-level outputs. Keep every log, even when it shares a
+    # name with a report. Explicit evidence references below take precedence.
+    $directory = (Get-Item -LiteralPath (Join-Path $RepositoryRoot $WorkspacePath)).FullName
+    foreach ($file in Get-ChildItem -LiteralPath $directory -File -Recurse -Force) {
+        if ($file.DirectoryName -eq $directory -and
+            ($file.Name -match '^\.refresh-|\.execution\.lock$' -or $file.Name -cin $unconsumedOutputs)) { continue }
+        $file.FullName.Substring($RepositoryRoot.Length + 1).Replace('\', '/')
+    }
+    foreach ($relativeRoot in @('.llm-wiki/knowledge', '.artifacts/llm-wiki/scheduler/quality-adjustments', '.artifacts/llm-wiki/scheduler/context-feedback', '.artifacts/llm-wiki/scheduler/dispatches')) {
+        $absoluteRoot = Join-Path $RepositoryRoot $relativeRoot
+        if (Test-Path -LiteralPath $absoluteRoot) { @(Get-ChildItem -LiteralPath $absoluteRoot -File -Filter '*.json' | ForEach-Object { $_.FullName.Substring($RepositoryRoot.Length + 1).Replace('\', '/') }) }
+    }
+    $evidenceFile = Join-Path $RepositoryRoot "$WorkspacePath/evidence.json"
+    if (Test-Path -LiteralPath $evidenceFile) {
+        $evidence = Get-Content -LiteralPath $evidenceFile -Raw | ConvertFrom-Json
+        if ($evidence.PSObject.Properties['artifacts']) {
+            foreach ($artifact in @($evidence.artifacts)) {
+                if ($null -ne $artifact -and $artifact.PSObject.Properties['path']) { [string]$artifact.path }
+            }
+        }
+        $items = @($evidence.checks) + @($evidence.reviews)
+        if ($evidence.PSObject.Properties['supplementalChecks']) { $items += @($evidence.supplementalChecks) }
+        foreach ($item in $items) {
+            if ($null -ne $item -and $item.PSObject.Properties['lineage'] -and $null -ne $item.lineage -and $item.lineage.PSObject.Properties['artifacts']) {
+                foreach ($artifact in @($item.lineage.artifacts)) {
+                    if ($null -ne $artifact -and $artifact.PSObject.Properties['path']) { [string]$artifact.path }
+                }
+            }
+        }
+    }
+}
+
 function Invoke-LlmWikiAssessment {
     [CmdletBinding()]
     param(
@@ -24,42 +98,20 @@ function Invoke-LlmWikiAssessment {
     # No mutating command or application test execution is replayed here.
     $cacheable = $ToolName -in @('Manage-LlmWikiTaskWorkspace.ps1', 'Manage-LlmWikiRequirementModel.ps1', 'Manage-LlmWikiPlanConformance.ps1', 'Manage-LlmWikiProofOfChange.ps1', 'Manage-LlmWikiImpactSimulation.ps1', 'Manage-LlmWikiFailurePrediction.ps1', 'Manage-LlmWikiVerificationCost.ps1', 'Manage-LlmWikiChangeCritique.ps1', 'Manage-LlmWikiConfidenceLedger.ps1') -and $action -in @('assess', 'verify', 'status') -and -not $callArguments.ContainsKey('AsOfUtc') -and -not $callArguments.ContainsKey('PacketInput')
     $entry = $null
-    $dependencies = @()
     if ($cacheable) {
         $workspace = [string]$callArguments.WorkspacePath
         if ([IO.Path]::IsPathRooted($workspace) -or $workspace.Replace('\', '/') -notmatch '^\.artifacts/llm-wiki/tasks/[^/]+$') { throw 'Assessment cache requires an owned task workspace.' }
-        # Include ignored task evidence, including the bytes of execution logs.
-        # Git's content snapshot supplies product, policy, tool and index inputs.
-        $unconsumedOutputs = @()
-        if ($ToolName -ne 'Manage-LlmWikiTaskWorkspace.ps1') {
-            if ($ToolName -ne 'Manage-LlmWikiChangeCritique.ps1' -or $action -eq 'assess') { $unconsumedOutputs += 'change-critique.json' }
-            if ($ToolName -ne 'Manage-LlmWikiChangeCritique.ps1' -and ($ToolName -ne 'Manage-LlmWikiConfidenceLedger.ps1' -or $action -eq 'assess')) { $unconsumedOutputs += 'confidence-ledger.json' }
-        }
-        $dependencies = @(Get-ChildItem -LiteralPath (Join-Path $repository $workspace) -File -Recurse | Where-Object { $_.Name -notmatch '^\.refresh-|\.execution\.lock$' -and $_.Name -notin $unconsumedOutputs } | ForEach-Object { $_.FullName.Substring($repository.Length + 1).Replace('\', '/') })
-        foreach ($relativeRoot in @('.llm-wiki/knowledge', '.artifacts/llm-wiki/scheduler/quality-adjustments', '.artifacts/llm-wiki/scheduler/context-feedback', '.artifacts/llm-wiki/scheduler/dispatches')) {
-            $absoluteRoot = Join-Path $repository $relativeRoot
-            if (Test-Path -LiteralPath $absoluteRoot) { $dependencies += @(Get-ChildItem -LiteralPath $absoluteRoot -File -Filter '*.json' | ForEach-Object { $_.FullName.Substring($repository.Length + 1).Replace('\', '/') }) }
-        }
-        $evidenceFile = Join-Path $repository "$workspace/evidence.json"
-        if (Test-Path -LiteralPath $evidenceFile) {
-            $evidence = Get-Content -LiteralPath $evidenceFile -Raw | ConvertFrom-Json
-            if ($evidence.PSObject.Properties['artifacts']) {
-                foreach ($artifact in @($evidence.artifacts)) {
-                    if ($null -ne $artifact -and $artifact.PSObject.Properties['path']) { $dependencies += [string]$artifact.path }
-                }
+        $dependencyOptions = @{ RepositoryRoot = $repository; WorkspacePath = $workspace; ToolName = $ToolName; Action = $action }
+        $dependencies = @(Get-LlmWikiAssessmentDependencyPath @dependencyOptions)
+        $telemetryPath = $env:LLM_WIKI_VERIFICATION_TELEMETRY_PATH
+        if (-not $telemetryPath) {
+            $gitDirectory = if ($env:GIT_DIR) {
+                (Invoke-LlmWikiGitCommand -RepositoryRoot $repository -Arguments @('rev-parse', '--absolute-git-dir')).Lines[0].Trim()
+            } else {
+                Get-LlmWikiGitDirectory $repository
             }
-            $items = @($evidence.checks) + @($evidence.reviews)
-            if ($evidence.PSObject.Properties['supplementalChecks']) { $items += @($evidence.supplementalChecks) }
-            foreach ($item in $items) {
-                if ($null -ne $item -and $item.PSObject.Properties['lineage'] -and $null -ne $item.lineage -and $item.lineage.PSObject.Properties['artifacts']) {
-                    foreach ($artifact in @($item.lineage.artifacts)) {
-                        if ($null -ne $artifact -and $artifact.PSObject.Properties['path']) { $dependencies += [string]$artifact.path }
-                    }
-                }
-            }
+            $telemetryPath = Join-Path $gitDirectory 'llm-wiki/verification-telemetry.json'
         }
-        $gitDirectory = (Invoke-LlmWikiGitCommand -RepositoryRoot $repository -Arguments @('rev-parse', '--absolute-git-dir')).Lines[0].Trim()
-        $telemetryPath = if ($env:LLM_WIKI_VERIFICATION_TELEMETRY_PATH) { $env:LLM_WIKI_VERIFICATION_TELEMETRY_PATH } else { Join-Path $gitDirectory 'llm-wiki/verification-telemetry.json' }
         if (-not [IO.Path]::IsPathRooted($telemetryPath)) { $telemetryPath = Join-Path $repository $telemetryPath }
         # Telemetry readers initialize an absent registry. Establish that empty
         # baseline before hashing, so first use is not mistaken for input drift.
@@ -95,6 +147,7 @@ function Invoke-LlmWikiAssessment {
     foreach ($key in $callArguments.Keys) { $serializable[$key] = if ($callArguments[$key] -is [Management.Automation.SwitchParameter]) { [bool]$callArguments[$key] } else { $callArguments[$key] } }
     [IO.File]::WriteAllText($argumentsPath, ($serializable | ConvertTo-Json -Depth 30 -Compress), [Text.UTF8Encoding]::new($false))
     $reason = if ($null -ne $entry) { $entry.missReason } else { 'execution required' }
+    if ($reason -eq 'dependent Wiki indexes changed') { $reason = 'task inputs or Wiki dependencies changed' }
     Write-Host "Task stage: $Label — starting ($reason). Log: $logPath"
     $startInfo = [Diagnostics.ProcessStartInfo]::new()
     $startInfo.FileName = (Get-Process -Id $PID).Path
@@ -154,6 +207,8 @@ function Invoke-LlmWikiAssessment {
         }
         if ($null -ne $entry -and $successful) {
             $environment.telemetryHash = Get-LlmWikiFileSha256 $telemetryPath
+            # Re-enumerate to catch newly added evidence as well as edited files.
+            $dependencies = @(Get-LlmWikiAssessmentDependencyPath @dependencyOptions)
             $after = Get-LlmWikiQueryCacheEntry -RepositoryRoot $repository -Namespace 'task-assessments' -Arguments $cacheArguments -DependencyPath $dependencies
             if ($after.fingerprint -cne $entry.fingerprint) { throw "Assessment inputs changed while $Label was running; discard this result and rerun the stage. Log: $logPath" }
             $envelope = @{ inputFingerprint = $entry.fingerprint; outputHash = Get-LlmWikiSha256 $json; outputJson = $json } | ConvertTo-Json -Compress

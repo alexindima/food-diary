@@ -305,14 +305,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "67680ab67ac780507bb18252866a66bdda642c3a51695d8a6147f436cbb6d079",
-          "reviewReason": "The refreshed measurements cover the planner and its tests. Neither the scoring rules nor the ordering of quality findings changed."
+          "sha256": "7e287b1362cf8d714c7f10c2210782b5cea2a63b81b09f568c7ee81940a8053b",
+          "reviewReason": "The refreshed index records updated line and decision counts for the assessment runner. Scoring and query behavior remain unchanged."
         }
       ],
-      "reason": "The refreshed measurements cover the planner and its tests. Neither the scoring rules nor the ordering of quality findings changed.",
+      "reason": "The refreshed index records updated line and decision counts for the assessment runner. Scoring and query behavior remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "342f60ce6f44857cd7cc7acddbb88cfb1af37fdd",
-      "reviewedAtUtc": "2026-12-13T20:02:27.6467064Z"
+      "gitHead": "057b7dd95b5111fe65872aa880fe5685579188fe",
+      "reviewedAtUtc": "2026-12-13T20:36:18.9768195Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -1148,8 +1148,8 @@
         },
         {
           "path": ".llm-wiki/tools/LlmWikiAssessmentRunner.ps1",
-          "sha256": "ed1a3f2ca5ae8cc47c9a636f67d2f503a7cc4f7520de7b431332d29f1a73b0b0",
-          "reviewReason": "Reviewed the declared changed owners for .llm-wiki/workflows/independent-change-critique.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment."
+          "sha256": "d21a71ee1c86f75289d3a4d35ce9b5d3ae506b7d6e844f3241ff04f1d815efdf",
+          "reviewReason": "Critique and confidence still depend on saved receipts. Their child computations only reuse unchanged inputs, with a fresh check of evidence and execution logs before cache publication."
         },
         {
           "path": ".llm-wiki/tools/LlmWikiSubstantiveReview.ps1",
@@ -1172,10 +1172,10 @@
           "reviewReason": "Reviewed unchanged manifest and critique semantics: regression evidence uses the existing bundle and lineage, and the focused fixture now covers both runs and stale handoff reporting."
         }
       ],
-      "reason": "Critique no longer treats inapplicable checks as behavioral proof. Automatic assessment and a source-bound substantive review remain distinct.",
+      "reason": "Critique and confidence still depend on saved receipts. Their child computations only reuse unchanged inputs, with a fresh check of evidence and execution logs before cache publication.",
       "baseRef": "HEAD",
-      "gitHead": "90fe2a0d1576afb0305d4716fc27697586183578",
-      "reviewedAtUtc": "2026-12-12T11:46:27.0559971Z"
+      "gitHead": "057b7dd95b5111fe65872aa880fe5685579188fe",
+      "reviewedAtUtc": "2026-12-13T20:36:19.1420422Z"
     },
     {
       "pageId": "workflow-index-pipeline",

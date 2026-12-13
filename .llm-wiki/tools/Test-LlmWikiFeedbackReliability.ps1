@@ -58,7 +58,8 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $counter = Join-Path $root '.artifacts/calls.txt'
 $count = if (Test-Path -LiteralPath $counter) { [int][IO.File]::ReadAllText($counter) } else { 0 }
 [IO.File]::WriteAllText($counter, [string]($count + 1))
-Start-Sleep -Milliseconds 1200
+if ($count -eq 0) { Start-Sleep -Milliseconds 1200 }
+if (Test-Path -LiteralPath (Join-Path $root "$WorkspacePath/add-log.txt")) { [IO.File]::WriteAllText((Join-Path $root "$WorkspacePath/logs/new.log"), 'new') }
 if (Test-Path -LiteralPath (Join-Path $root "$WorkspacePath/mutate.txt")) { [IO.File]::AppendAllText((Join-Path $root 'src/value.txt'), 'mutation') }
 $timestamp = '{"value":"2026-01-01T00:04:30.0000000Z"}' | ConvertFrom-Json
 @{ valid = [IO.File]::ReadAllText((Join-Path $root "$WorkspacePath/valid.txt")) -eq 'true'; call = $count + 1; stringDate = $timestamp.value -is [string] } | ConvertTo-Json
@@ -80,9 +81,27 @@ $timestamp = '{"value":"2026-01-01T00:04:30.0000000Z"}' | ConvertFrom-Json
         Assert-Reliability $first.stringDate 'An assessment worker rehydrated persisted date strings as CLR timestamps.'
         $second = Invoke-LlmWikiAssessment -ToolName 'Manage-LlmWikiRequirementModel.ps1' -Arguments $arguments
         Assert-Reliability ($first.valid -and $second.call -eq 1 -and [IO.File]::ReadAllText($counter) -eq '1') 'An unchanged successful assessment was executed twice.'
-        [IO.File]::WriteAllText((Join-Path $fixture "$workspace/change-critique.json"), '{}')
+        $reports = @('workspace.json', 'review-report.md', 'change-critique.json', 'confidence-ledger.json',
+            'requirement-model.json', 'plan-conformance.json', 'impact-simulation.json', 'proof-of-change.json',
+            'risk-calibration.json', 'failure-prediction.json', 'verification-cost.json')
+        foreach ($report in $reports) { [IO.File]::WriteAllText((Join-Path $fixture "$workspace/$report"), '{}') }
         $withDerivedOutput = Invoke-LlmWikiAssessment -ToolName 'Manage-LlmWikiRequirementModel.ps1' -Arguments $arguments
-        Assert-Reliability ($withDerivedOutput.call -eq 1) 'An unconsumed critique output invalidated reusable requirement assessment.'
+        Assert-Reliability ($withDerivedOutput.call -eq 1) 'Completion reports invalidated a reusable requirement assessment.'
+        $selection = @{ RepositoryRoot = $fixture; WorkspacePath = $workspace; Action = 'assess' }
+        foreach ($tool in 'PlanConformance', 'RequirementModel', 'ProofOfChange', 'ImpactSimulation') {
+            $inputs = @(Get-LlmWikiAssessmentDependencyPath @selection -ToolName "Manage-LlmWiki$tool.ps1")
+            Assert-Reliability (@($reports | Where-Object { "$workspace/$_" -in $inputs }).Count -eq 0) "$tool depends on an unused report."
+        }
+        foreach ($tool in 'ConfidenceLedger', 'ChangeCritique', 'FailurePrediction', 'VerificationCost') {
+            $inputs = @(Get-LlmWikiAssessmentDependencyPath @selection -ToolName "Manage-LlmWiki$tool.ps1")
+            Assert-Reliability ("$workspace/failure-prediction.json" -in $inputs) "$tool lost its prediction input."
+        }
+        $selection.Action = 'status'
+        $inputs = @(Get-LlmWikiAssessmentDependencyPath @selection -ToolName 'Manage-LlmWikiTaskWorkspace.ps1')
+        Assert-Reliability (@($reports | Where-Object { "$workspace/$_" -notin $inputs }).Count -eq 0) 'Final status lost a completion input.'
+        $selection.Action = 'verify'
+        $inputs = @(Get-LlmWikiAssessmentDependencyPath @selection -ToolName 'Manage-LlmWikiRequirementModel.ps1')
+        Assert-Reliability ("$workspace/requirement-model.json" -in $inputs) 'Verify lost the receipt it must check.'
         $lease = [IO.File]::Open((Join-Path $fixture "$workspace/evidence.json.execution.lock"), [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
         try {
             $leaseCompatible = $false
@@ -99,7 +118,17 @@ $timestamp = '{"value":"2026-01-01T00:04:30.0000000Z"}' | ConvertFrom-Json
             $telemetryChanged = Invoke-LlmWikiAssessment -ToolName 'Manage-LlmWikiRequirementModel.ps1' -Arguments $arguments
             Assert-Reliability ($telemetryChanged.call -eq 3) 'Ignored global telemetry changes replayed stale assessment evidence.'
         }
-        foreach ($path in @('src/value.txt', "$workspace/logs/check.log", '.llm-wiki/policies/test.json', '.llm-wiki/tools/Manage-LlmWikiRequirementModel.ps1')) {
+        $mapping = @{ testPaths = @("$workspace/impact-simulation.json") }
+        $matrix = @{ criteria = @(@{ mapping = $mapping }) }
+        [IO.File]::WriteAllText((Join-Path $fixture "$workspace/acceptance-matrix.json"), ($matrix | ConvertTo-Json -Depth 6))
+        $selection.Action = 'assess'
+        $inputs = @(Get-LlmWikiAssessmentDependencyPath @selection -ToolName 'Manage-LlmWikiProofOfChange.ps1')
+        Assert-Reliability ("$workspace/impact-simulation.json" -in $inputs) 'Proof lost an explicitly mapped test file.'
+        $evidence = @{ artifacts = @(@{ path = "$workspace/requirement-model.json" }); checks = @(); reviews = @() }
+        [IO.File]::WriteAllText((Join-Path $fixture "$workspace/evidence.json"), ($evidence | ConvertTo-Json -Depth 6))
+        $null = Invoke-LlmWikiAssessment -ToolName 'Manage-LlmWikiRequirementModel.ps1' -Arguments $arguments
+        foreach ($path in @('src/value.txt', "$workspace/logs/check.log", "$workspace/logs/change-critique.json",
+                "$workspace/requirement-model.json", "$workspace/change-packet.json", '.llm-wiki/policies/test.json', '.llm-wiki/tools/Manage-LlmWikiRequirementModel.ps1')) {
             [IO.File]::AppendAllText((Join-Path $fixture $path), "`n ")
             $beforeCount = [int][IO.File]::ReadAllText($counter)
             $rerun = Invoke-LlmWikiAssessment -ToolName 'Manage-LlmWikiRequirementModel.ps1' -Arguments $arguments
@@ -110,6 +139,10 @@ $timestamp = '{"value":"2026-01-01T00:04:30.0000000Z"}' | ConvertFrom-Json
         $failedAgain = Invoke-LlmWikiAssessment -ToolName 'Manage-LlmWikiRequirementModel.ps1' -Arguments $arguments
         Assert-Reliability (-not $failed.valid -and $failedAgain.call -gt $failed.call) 'A failed assessment was cached as success.'
         [IO.File]::WriteAllText((Join-Path $fixture "$workspace/valid.txt"), 'true')
+        [IO.File]::WriteAllText((Join-Path $fixture "$workspace/add-log.txt"), 'add')
+        $driftRejected = $false
+        try { $null = Invoke-LlmWikiAssessment -ToolName 'Manage-LlmWikiRequirementModel.ps1' -Arguments $arguments } catch { $driftRejected = $_.Exception.Message -match 'inputs changed while' }
+        Assert-Reliability $driftRejected 'New evidence appeared during execution but the worker result was cached.'
         [IO.File]::WriteAllText((Join-Path $fixture "$workspace/mutate.txt"), 'mutate')
         $driftRejected = $false
         try { $null = Invoke-LlmWikiAssessment -ToolName 'Manage-LlmWikiRequirementModel.ps1' -Arguments $arguments } catch { $driftRejected = $_.Exception.Message -match 'inputs changed while' }

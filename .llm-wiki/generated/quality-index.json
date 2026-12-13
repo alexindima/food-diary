@@ -1642,11 +1642,11 @@
     },
     {
       "path": ".llm-wiki/tools/LlmWikiAssessmentRunner.ps1",
-      "nonBlankLines": 172,
-      "decisionPoints": 48,
+      "nonBlankLines": 223,
+      "decisionPoints": 59,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 77.44
+      "structuralRiskScore": 94.96
     },
     {
       "path": ".llm-wiki/tools/LlmWikiBehaviorSpecification.ps1",
@@ -74148,9 +74148,10 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/Manage-LlmWikiProofOfChange.ps1",
       "line": 1,
-      "testReferenceCount": 4,
+      "testReferenceCount": 5,
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiAuditRegression.ps1",
+        ".llm-wiki/tools/Test-LlmWikiFeedbackReliability.ps1",
         ".llm-wiki/tools/Test-LlmWikiGovernedDeliveryRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiGovernedExtraction.ps1",
         ".llm-wiki/tools/Test-LlmWikiTools.ps1"

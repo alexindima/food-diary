@@ -145,9 +145,17 @@ keeping the frequent status path bounded. Use `-Format Json` for automation and
 `-FailOnBlocked` as a gate.
 `task-finish` always validates detailed status internally, so the compact
 interactive path cannot weaken completion gates. Long stages report their name,
-elapsed wait and log path every ten seconds. Successful assessments can replay
-from the existing query cache only when their source, policy, runtime, task
-artifact and log hashes match. Failed or blocked assessments are not replayed.
+elapsed wait and log path every ten seconds. The cache checks source, policy, runtime,
+task inputs and execution logs. Before publishing a successful result, the
+runner checks the file list again to catch new evidence. Failed and blocked
+assessments run again.
+
+Plan conformance, requirements, proof of change and impact simulation compute
+fresh receipts in `assess` mode. Rewriting the task descriptor, review report
+or generated receipts during completion does not invalidate these calculations.
+A saved receipt still matters for `verify`. Detailed status, forecasts, confidence
+and critique retain their own dependencies. Explicit evidence and files under
+`logs/` remain inputs even when their names match a generated report.
 
 Refresh derived context after the implementation changes:
 
