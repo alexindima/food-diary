@@ -1570,11 +1570,11 @@
     },
     {
       "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
-      "nonBlankLines": 51,
-      "decisionPoints": 7,
+      "nonBlankLines": 58,
+      "decisionPoints": 9,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.52
+      "structuralRiskScore": 16.66
     },
     {
       "path": ".llm-wiki/tools/Invoke-LlmWikiObservedStage.ps1",
@@ -3138,11 +3138,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/PowerShellWikiCommandExecutor.cs",
-      "nonBlankLines": 272,
-      "decisionPoints": 23,
+      "nonBlankLines": 369,
+      "decisionPoints": 41,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 39.94
+      "structuralRiskScore": 68.88
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
@@ -72667,9 +72667,10 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
       "line": 1,
-      "testReferenceCount": 1,
+      "testReferenceCount": 2,
       "testReferences": [
-        ".llm-wiki/tools/Test-LlmWikiCriticalToolContracts.ps1"
+        ".llm-wiki/tools/Test-LlmWikiCriticalToolContracts.ps1",
+        ".llm-wiki/tools/Test-LlmWikiTaskBriefQueries.ps1"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []

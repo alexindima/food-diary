@@ -300,14 +300,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "be56da60f9bf3525be7b5d396582a13570f692d156b665970642e2c74d37130d",
-          "reviewReason": "The updated measurements cover the diff and brief branches and the additional reference in the planning regression test. The same rules still rank structural risk and count direct test references."
+          "sha256": "64ad4b3edc68393420a7198e84322e92a58a2946ed1b439821421a803cbe70a0",
+          "reviewReason": "The quality index measures the extra process ownership branches in PowerShellWikiCommandExecutor and the compact bridge cache condition. The new test reference covers the bridge behavior. Ranking and counting rules are unchanged."
         }
       ],
-      "reason": "The updated measurements cover the diff and brief branches and the additional reference in the planning regression test. The same rules still rank structural risk and count direct test references.",
+      "reason": "The quality index measures the extra process ownership branches in PowerShellWikiCommandExecutor and the compact bridge cache condition. The new test reference covers the bridge behavior. Ranking and counting rules are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "accaa79fa07491c2223bbe06326ebbd449485b90",
-      "reviewedAtUtc": "2026-12-13T06:54:30.8934447Z"
+      "gitHead": "3443a64b6957eaf7f08c34693466177ebb1b6fa8",
+      "reviewedAtUtc": "2026-12-13T10:42:18.2036728Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -362,14 +362,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "5ffafbb5b859ddca42ea2d94ae461c5379c4423824405f0b8c2f4332769a9a92",
-          "reviewReason": "The scanner includes two additional development protocol files and changed implementation hashes. Compared the topology payload. There are no new hosts, workers, jobs, integrations or service dependencies."
+          "sha256": "6fe2745ecb19353051ebce27c2cb2acf09b64854ab205453e839df522920605b",
+          "reviewReason": "The executor source changed the scanner fingerprint only. The short lived local PowerShell child does not add a deployable service, hosted worker, provider or recurring job."
         }
       ],
-      "reason": "The scanner includes two additional development protocol files and changed implementation hashes. Compared the topology payload. There are no new hosts, workers, jobs, integrations or service dependencies.",
+      "reason": "The executor source changed the scanner fingerprint only. The short lived local PowerShell child does not add a deployable service, hosted worker, provider or recurring job.",
       "baseRef": "HEAD",
-      "gitHead": "464b51a3368f16df20580b3acd91f6cd744fd608",
-      "reviewedAtUtc": "2026-12-13T03:33:16.0664563Z"
+      "gitHead": "3443a64b6957eaf7f08c34693466177ebb1b6fa8",
+      "reviewedAtUtc": "2026-12-13T10:42:18.3450117Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -586,8 +586,8 @@
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiTaskBriefQueries.ps1",
-          "sha256": "aa34711e3cf331a9ed6602506ff73fed8dc9ffc103d9fef38e29d481f12f6ed3",
-          "reviewReason": "The same SQLite readiness checks run before selecting diff fields. The additional brief tests check matching module, page and test evidence without changing graph discovery."
+          "sha256": "d600384b3510d9b70b41dccf568cef955aa2e5539f1360acbeb007ae0ef4e18a",
+          "reviewReason": "The extended task brief regression compares scoped MCP and CLI evidence on the existing graph. Selection, recovery and the SQLite writer are unchanged."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs",
@@ -600,10 +600,10 @@
           "reviewReason": "Fingerprint tests cover Git filters, deletion, untracked sources and ordered batches. Flow selection now prefers an existing frontend candidate with the same UI role as the first match and the subject of the current flow. The search batch, scope bounds, ownership of the SQLite graph, and source freshness checks are unchanged."
         }
       ],
-      "reason": "The same SQLite readiness checks run before selecting diff fields. The additional brief tests check matching module, page and test evidence without changing graph discovery.",
+      "reason": "The extended task brief regression compares scoped MCP and CLI evidence on the existing graph. Selection, recovery and the SQLite writer are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "accaa79fa07491c2223bbe06326ebbd449485b90",
-      "reviewedAtUtc": "2026-12-13T06:54:57.8161217Z"
+      "gitHead": "3443a64b6957eaf7f08c34693466177ebb1b6fa8",
+      "reviewedAtUtc": "2026-12-13T10:36:45.4489025Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -913,15 +913,20 @@
           "reviewReason": "Search now maps each selected catalogue row back to its current public key. The existing SQLite writer, read-only context routes and snapshot checks still apply."
         },
         {
+          "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
+          "sha256": "72b398d0bd99f53d4d9c2354e69c64efb9a05862f39cdf2aebaea9dcaf303707",
+          "reviewReason": "The bridge skips a redundant cache lookup for scoped compact briefs with separate planning. It retains the existing commands and request schema. The main MCP cache checks its snapshot before returning the response."
+        },
+        {
           "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
           "sha256": "64a2754c814dfb16ea46642fbe40dc8e1e0c18d03790b0ec976673b65c246b09",
           "reviewReason": "Concurrent MCP queries share a graph refresh, with individual snapshot checks. Type and member lookup changes discovery ranking only."
         }
       ],
-      "reason": "Search now maps each selected catalogue row back to its current public key. The existing SQLite writer, read-only context routes and snapshot checks still apply.",
+      "reason": "The bridge skips a redundant cache lookup for scoped compact briefs with separate planning. It retains the existing commands and request schema. The main MCP cache checks its snapshot before returning the response.",
       "baseRef": "HEAD",
-      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
-      "reviewedAtUtc": "2026-12-12T22:21:04.6081656Z"
+      "gitHead": "3443a64b6957eaf7f08c34693466177ebb1b6fa8",
+      "reviewedAtUtc": "2026-12-13T10:36:45.6941685Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1611,8 +1616,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "5ffafbb5b859ddca42ea2d94ae461c5379c4423824405f0b8c2f4332769a9a92",
-          "reviewReason": "The count increases by two protocol sources in the development tool. Flow selection also updates a source hash. The runtime payload beyond its freshness fields is unchanged. Source content is checked on every lookup and the deployment impact rules still apply."
+          "sha256": "6fe2745ecb19353051ebce27c2cb2acf09b64854ab205453e839df522920605b",
+          "reviewReason": "Only the topology source digest changed. There is no change to the runtime inventory, impact matching or source freshness criteria."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1620,10 +1625,10 @@
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
         }
       ],
-      "reason": "The count increases by two protocol sources in the development tool. Flow selection also updates a source hash. The runtime payload beyond its freshness fields is unchanged. Source content is checked on every lookup and the deployment impact rules still apply.",
+      "reason": "Only the topology source digest changed. There is no change to the runtime inventory, impact matching or source freshness criteria.",
       "baseRef": "HEAD",
-      "gitHead": "464b51a3368f16df20580b3acd91f6cd744fd608",
-      "reviewedAtUtc": "2026-12-13T03:33:18.3209671Z"
+      "gitHead": "3443a64b6957eaf7f08c34693466177ebb1b6fa8",
+      "reviewedAtUtc": "2026-12-13T10:42:18.5640646Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1685,33 +1690,18 @@
     {
       "pageId": "workflow-task-brief",
       "pagePath": ".llm-wiki/workflows/task-brief.md",
-      "pageSha256": "4e39e75f8c558c73b9cb513ec9941e513ee717b08e965ff4bdbc74cabf17a33c",
+      "pageSha256": "451d3ef2c308e48becea49a4a7ff4e1a852ad44aff679c68c1cf36f023587785",
       "sources": [
         {
-          "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-          "sha256": "b132014cbf439ab7a6378969c5d942075309dd2d5b8e2d4c81e1f6a4ba39c255",
-          "reviewReason": "The resolved diff still drives mixed frontend consumer checks. Backend plans avoid unnecessary Angular impact queries. The planner validates receipts before reusing the full snapshot for its cache key."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "7ced7ab61869b007035f3ba0c8ab8db3a2b6cbccc8d49e7bd22387b6510a39b7",
-          "reviewReason": "Scoped brief reuse now follows policy changes and avoids caching satisfied checks. The plan and scan still consume the same focused checks and evidence."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "9e833e17d440b9bda3fbf15edf9dbcf9545ee95f5aa44624c63bb07e41ea4e35",
-          "reviewReason": "The resolved diff still drives mixed frontend consumer checks. Backend plans avoid unnecessary Angular impact queries. The planner validates receipts before reusing the full snapshot for its cache key."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
-          "sha256": "3c3d2dc5d91e7e9fed9b80b9b7003f6dec27d6964f6446da3431dc5d35d8df32",
-          "reviewReason": "The resolved diff still drives mixed frontend consumer checks. Backend plans avoid unnecessary Angular impact queries. The planner validates receipts before reusing the full snapshot for its cache key."
+          "path": ".llm-wiki/tools/Test-LlmWikiTaskBriefQueries.ps1",
+          "sha256": "d600384b3510d9b70b41dccf568cef955aa2e5539f1360acbeb007ae0ef4e18a",
+          "reviewReason": "The regression exercises the documented compact MCP path with independent planning. The scoped result retains the same ownership, warnings, policy checks and source pages as the CLI."
         }
       ],
-      "reason": "The resolved diff still drives mixed frontend consumer checks. Backend plans avoid unnecessary Angular impact queries. The planner validates receipts before reusing the full snapshot for its cache key.",
+      "reason": "The regression exercises the documented compact MCP path with independent planning. The scoped result retains the same ownership, warnings, policy checks and source pages as the CLI.",
       "baseRef": "HEAD",
-      "gitHead": "8c1968988e7376cc5043237ee8082c21d06bf4d8",
-      "reviewedAtUtc": "2026-12-12T15:33:31.0380828Z"
+      "gitHead": "3443a64b6957eaf7f08c34693466177ebb1b6fa8",
+      "reviewedAtUtc": "2026-12-13T10:36:46.8852232Z"
     },
     {
       "pageId": "workflow-task-contract",
@@ -2028,8 +2018,8 @@
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiTaskBriefQueries.ps1",
-          "sha256": "aa34711e3cf331a9ed6602506ff73fed8dc9ffc103d9fef38e29d481f12f6ed3",
-          "reviewReason": "Internal diff projections retain the evidence selected by compact planning. Regression tests compare the fields and empty scopes with the standalone diff. Search ranking and SQLite readiness checks are unchanged."
+          "sha256": "d600384b3510d9b70b41dccf568cef955aa2e5539f1360acbeb007ae0ef4e18a",
+          "reviewReason": "The added regression checks that the scoped bridge brief retains full functional parity without a second cache probe. It does not change query ranking, index selection or test evidence."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
@@ -2042,10 +2032,10 @@
           "reviewReason": "Flow lookups reuse one command per read transaction and short anchor searches validate policy, projection and expected snapshot before ranking reuse. Compact search returns distinct paths from the same bounded rows, with unchanged sorting and source evidence."
         }
       ],
-      "reason": "Internal diff projections retain the evidence selected by compact planning. Regression tests compare the fields and empty scopes with the standalone diff. Search ranking and SQLite readiness checks are unchanged.",
+      "reason": "The added regression checks that the scoped bridge brief retains full functional parity without a second cache probe. It does not change query ranking, index selection or test evidence.",
       "baseRef": "HEAD",
-      "gitHead": "accaa79fa07491c2223bbe06326ebbd449485b90",
-      "reviewedAtUtc": "2026-12-13T06:54:59.2935104Z"
+      "gitHead": "3443a64b6957eaf7f08c34693466177ebb1b6fa8",
+      "reviewedAtUtc": "2026-12-13T10:36:46.0749638Z"
     },
     {
       "pageId": "workflow.review-diff",

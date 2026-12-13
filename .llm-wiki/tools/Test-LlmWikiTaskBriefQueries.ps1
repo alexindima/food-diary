@@ -166,6 +166,31 @@ function ConvertTo-FunctionalJson($Brief) {
     return $copy | ConvertTo-Json -Depth 14 -Compress
 }
 
+# A scoped MCP brief can skip its second cache lookup without losing evidence.
+$bridge = Join-Path $PSScriptRoot 'Invoke-LlmWikiMcpCommand.ps1'
+$requestFile = [IO.Path]::GetTempFileName()
+try {
+    $scoped = @{
+        Intent = 'Проверить добавление приёма пищи'
+        ProposedPath = @('Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs')
+        Format = 'Json'
+        Compact = $true
+        SkipTestPlan = $true
+    }
+    $expected = & $briefTool @scoped -SkipQueryCache | ConvertFrom-Json
+    $request = @{ schemaVersion = 1; arguments = $scoped }
+    [IO.File]::WriteAllText($requestFile, ($request | ConvertTo-Json -Depth 5))
+    $output = & $bridge -Command brief -RequestFile $requestFile -WikiPath (Join-Path $PSScriptRoot '../wiki.ps1') -Verbose 4>&1
+    $timings = @($output | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] })
+    $actual = $output | Where-Object { $_ -is [string] } | ConvertFrom-Json
+    if (-not ($timings -match 'phase=scope-and-diff') -or ($timings -match 'phase=response-cache') -or
+        (ConvertTo-FunctionalJson $actual) -cne (ConvertTo-FunctionalJson $expected)) {
+        throw 'Scoped MCP planning must preserve the brief without using the PowerShell response cache.'
+    }
+} finally {
+    [IO.File]::Delete($requestFile)
+}
+
 foreach ($case in $cases) {
     $arguments = @{
         Intent = $case.Intent

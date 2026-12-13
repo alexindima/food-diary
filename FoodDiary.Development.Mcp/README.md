@@ -39,7 +39,7 @@ chat if the installed client cannot refresh the loaded connection. Confirm the
 new `processId` and `runningCodeIncludesWorktreeChanges` in the chat's status.
 
 Wiki commands require PowerShell 7 (`pwsh`) on the launching process's `PATH`.
-Locally, the seven process tests marked `PowerShellFact` are skipped with a
+Locally, the process tests marked `PowerShellFact` are skipped with a
 reason when `pwsh` is missing or older than version 7. Other tests still run.
 CI (`CI=true`, `CI=1`, or `GITHUB_ACTIONS=true`) does not skip these tests.
 The availability probe is cached per test process; unexpected startup errors
@@ -48,6 +48,16 @@ and timeouts remain failures.
 The Windows MCP launcher uses `powershell.exe`, so server startup and status
 calls can succeed without `pwsh`. Codex and an IDE can also inherit different
 `PATH` values. After installing PowerShell 7, restart the IDE and test runner.
+
+The server starts PowerShell on demand. After a successful brief it can keep
+one fresh process ready for up to a minute. That process waits for one request
+before loading repository scripts, then exits. It shares the existing command
+limit and is discarded on a checkout change or server shutdown. Commands never
+share a PowerShell session. Status and navigation do not prime the process.
+
+For scoped compact briefs with separate test planning, the server uses its
+in-memory cache and rechecks the Git snapshot after planning. A new server
+recomputes these briefs. Standalone Wiki commands keep their own cache.
 
 ## Tools
 

@@ -35,6 +35,13 @@ switch ($Command) {
             'BaseRef', 'HeadRef', 'ChangedPath', 'ProposedPath', 'Intent',
             'CompiledIndexSource', 'SkipQueryCache', 'Format', 'Compact', 'SkipTestPlan', 'Limit'
         )
+        # The MCP service caches this component by scope, policy and graph fingerprint,
+        # then rechecks the worktree. Do not repeat Git probes for a second cache.
+        if ($briefArguments['Compact'] -and $briefArguments['SkipTestPlan'] -and
+            ($briefArguments['ProposedPath'] -or $briefArguments['ChangedPath']) -and
+            -not $briefArguments.ContainsKey('SkipQueryCache')) {
+            $briefArguments.SkipQueryCache = $true
+        }
         & (Join-Path $PSScriptRoot 'Get-LlmWikiTaskBrief.ps1') @briefArguments
     }
     'test-plan' {

@@ -1,6 +1,8 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
+using FoodDiary.Development.Mcp.Infrastructure;
 
 namespace FoodDiary.Development.Mcp.Tests;
 
@@ -209,6 +211,129 @@ public sealed class PowerShellWikiCommandExecutorTests {
             timeout.Token);
 
         Assert.StartsWith("{", result.RawOutput, StringComparison.Ordinal);
+    }
+
+    [PowerShellFact]
+    public async Task Standby_UsesCurrentBridgeOnceAndKeepsRequestsIsolated() {
+        using var repository = new WikiCheckout();
+        using var executor = new PowerShellWikiCommandExecutor(1, 4096, standbyLifetime: TimeSpan.FromMinutes(1));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        repository.WriteBridge("$global:PreviousObjective = 'первая задача'; '{}'");
+        await executor.ExecuteAsync("brief", [], timeout.Token);
+        using Process standby = GetStandby(executor);
+
+        const string objective = "Проверить обед «Суп»\n$env:PATH и 'кавычки'";
+        repository.WriteBridge("""
+            $data = [IO.File]::ReadAllText($RequestFile) | ConvertFrom-Json
+            @{ pid = $PID; previous = $global:PreviousObjective; objective = $data.arguments.Objective } | ConvertTo-Json
+            """);
+        WikiCommandResult result = await executor.ExecuteAsync("test-plan", ["-Objective", objective], timeout.Token);
+
+        await standby.WaitForExitAsync(timeout.Token);
+        JsonElement response = Assert.IsType<JsonElement>(result.StructuredOutput);
+        Assert.Multiple(
+            () => Assert.Equal(standby.Id, response.GetProperty("pid").GetInt32()),
+            () => Assert.Equal(JsonValueKind.Null, response.GetProperty("previous").ValueKind),
+            () => Assert.Equal(objective, response.GetProperty("objective").GetString()),
+            () => Assert.Null(executor.StandbyProcessId));
+    }
+
+    [PowerShellFact]
+    public async Task Standby_ChangingCheckoutRetiresPreviousShellAndDisposeStopsReplacement() {
+        using var original = new WikiCheckout();
+        using var executor = new PowerShellWikiCommandExecutor(1, 4096, standbyLifetime: TimeSpan.FromMinutes(1));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        await executor.ExecuteAsync("brief", [], timeout.Token);
+        using Process previous = GetStandby(executor);
+
+        using var next = new WikiCheckout();
+        next.WriteBridge("@{ root = $PWD.Path } | ConvertTo-Json");
+        WikiCommandResult result = await executor.ExecuteAsync("brief", [], timeout.Token);
+        await previous.WaitForExitAsync(timeout.Token);
+        using Process replacement = GetStandby(executor);
+        executor.Dispose();
+        await replacement.WaitForExitAsync(timeout.Token);
+
+        JsonElement response = Assert.IsType<JsonElement>(result.StructuredOutput);
+        Assert.Equal(next.Root, response.GetProperty("root").GetString());
+        Assert.Null(executor.StandbyProcessId);
+    }
+
+    [PowerShellFact]
+    public async Task Standby_ExpiresWithoutAnotherRequest() {
+        using var repository = new WikiCheckout();
+        using var executor = new PowerShellWikiCommandExecutor(1, 4096, standbyLifetime: TimeSpan.FromSeconds(2));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        await executor.ExecuteAsync("brief", [], timeout.Token);
+        using Process standby = GetStandby(executor);
+
+        await standby.WaitForExitAsync(timeout.Token);
+
+        Assert.Null(executor.StandbyProcessId);
+    }
+
+    [PowerShellFact]
+    public async Task Standby_CancellationStopsTheShellAfterDispatch() {
+        using var repository = new WikiCheckout();
+        using var executor = new PowerShellWikiCommandExecutor(1, 4096, standbyLifetime: TimeSpan.FromMinutes(1));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        await executor.ExecuteAsync("brief", [], timeout.Token);
+        using Process standby = GetStandby(executor);
+        repository.WriteBridge("[IO.File]::WriteAllText((Join-Path $PWD 'running'), 'ready'); Start-Sleep -Seconds 90");
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token);
+        Task<WikiCommandResult> execution = executor.ExecuteAsync("test-plan", [], cancellation.Token);
+        using var poll = new PeriodicTimer(TimeSpan.FromMilliseconds(25));
+        while (!File.Exists(Path.Combine(repository.Root, "running"))) {
+            await poll.WaitForNextTickAsync(timeout.Token);
+        }
+
+        await cancellation.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => execution.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None));
+        await standby.WaitForExitAsync(timeout.Token);
+        Assert.True(execution.IsCanceled);
+    }
+
+    [PowerShellFact]
+    public async Task ExecuteAsync_OutputOverflowStopsBlockedWriterBeforeTimeout() {
+        using var repository = new WikiCheckout();
+        using var executor = new PowerShellWikiCommandExecutor(1, 1024);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        repository.WriteBridge("[Console]::Out.Write('x' * 1048576); Start-Sleep -Seconds 90");
+
+        DevelopmentMcpException failure = await Assert.ThrowsAsync<DevelopmentMcpException>(() =>
+            executor.ExecuteAsync("brief", [], timeout.Token));
+
+        Assert.Equal(DevelopmentMcpErrorCodes.WikiCommandFailed, failure.ErrorCode);
+        Assert.Contains("standard output exceeded 1024", failure.Message, StringComparison.Ordinal);
+    }
+
+    private static Process GetStandby(PowerShellWikiCommandExecutor executor) =>
+        Process.GetProcessById(Assert.IsType<int>(executor.StandbyProcessId));
+
+    [ExcludeFromCodeCoverage]
+    private sealed class WikiCheckout : IDisposable {
+        private const string RootVariable = RepositoryRootResolver.RepositoryRootEnvironmentVariable;
+        private readonly string? _original = Environment.GetEnvironmentVariable(RootVariable);
+        public string Root { get; } = Directory.CreateTempSubdirectory("wiki запуск ").FullName;
+
+        public WikiCheckout() {
+            Directory.CreateDirectory(Path.Combine(Root, ".git"));
+            File.WriteAllText(Path.Combine(Root, ".git", "HEAD"), new string('a', 40));
+            Directory.CreateDirectory(Path.Combine(Root, ".llm-wiki", "tools"));
+            File.WriteAllText(Path.Combine(Root, ".llm-wiki", "wiki.ps1"), string.Empty);
+            WriteBridge("'{}'");
+            Environment.SetEnvironmentVariable(RootVariable, Root);
+        }
+
+        public void WriteBridge(string script) =>
+            File.WriteAllText(Path.Combine(Root, ".llm-wiki", "tools", "Invoke-LlmWikiMcpCommand.ps1"),
+                "param($Command, $RequestFile, $WikiPath)\n" + script);
+
+        public void Dispose() {
+            Environment.SetEnvironmentVariable(RootVariable, _original);
+            Directory.Delete(Root, recursive: true);
+        }
     }
 
     private static void AssertStage(WikiCommandStageTiming timing, string expectedStage) {

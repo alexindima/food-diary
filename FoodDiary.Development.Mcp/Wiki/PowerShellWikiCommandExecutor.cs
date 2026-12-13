@@ -10,12 +10,24 @@ using FoodDiary.Development.Mcp.Protocol;
 
 namespace FoodDiary.Development.Mcp.Wiki;
 
-public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor {
+public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor, IDisposable {
     private static readonly TimeSpan CommandTimeout = TimeSpan.FromMinutes(3);
     private const int DefaultMaxOutputCharacters = 8 * 1024 * 1024;
     private static readonly JsonSerializerOptions RequestJsonOptions =
         new(JsonSerializerDefaults.Web);
     private readonly SemaphoreSlim _commandGate;
+    private readonly TimeSpan? _standbyLifetime;
+    private readonly Lock _standbyLock = new();
+    private Process? _standby;
+    private readonly TimeProvider _timeProvider = TimeProvider.System;
+    private ITimer? _expiration;
+    private bool _disposed;
+
+    internal int? StandbyProcessId {
+        get {
+            lock (_standbyLock) { return _standby?.Id; }
+        }
+    }
     private readonly int _maxOutputCharacters;
     private readonly WikiRuntimeTelemetry _telemetry;
 
@@ -27,12 +39,20 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor {
         : this(maxConcurrentCommands: 3, DefaultMaxOutputCharacters, telemetry) {
     }
 
+    // The long-lived MCP host supplies a clock. Standalone evaluations stay on demand.
+    public PowerShellWikiCommandExecutor(WikiRuntimeTelemetry telemetry, TimeProvider timeProvider)
+        : this(maxConcurrentCommands: 3, DefaultMaxOutputCharacters, telemetry, TimeSpan.FromMinutes(1)) {
+        _timeProvider = timeProvider;
+    }
+
     internal PowerShellWikiCommandExecutor(
         int maxConcurrentCommands,
         int maxOutputCharacters,
-        WikiRuntimeTelemetry? telemetry = null) {
+        WikiRuntimeTelemetry? telemetry = null,
+        TimeSpan? standbyLifetime = null) {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxConcurrentCommands, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxOutputCharacters, 1);
+        _standbyLifetime = standbyLifetime;
         _commandGate = new SemaphoreSlim(maxConcurrentCommands, maxConcurrentCommands);
         _maxOutputCharacters = maxOutputCharacters;
         _telemetry = telemetry ?? new WikiRuntimeTelemetry();
@@ -86,6 +106,10 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor {
                     wikiPath,
                     bridgePath,
                     cancellationToken);
+                // Prepare at most one replacement while we still own the finished command's slot.
+                if (string.Equals(command, "brief", StringComparison.Ordinal) && _standbyLifetime.HasValue) {
+                    PrepareStandby(repositoryRoot, wikiPath, bridgePath);
+                }
                 stopwatch.Stop();
                 _telemetry.CommandCompleted(command, stopwatch.Elapsed);
                 return result;
@@ -111,15 +135,9 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor {
         }
     }
 
-    [ExcludeFromCodeCoverage]
-    private async Task<WikiCommandResult> ExecuteProcessAsync(
-        string command,
-        string requestPath,
-        string repositoryRoot,
-        string wikiPath,
-        string bridgePath,
-        CancellationToken cancellationToken) {
-        using Process process = new() {
+    // No repository code is loaded until the caller supplies the one-shot request.
+    private static Process StartShell(string repositoryRoot, string wikiPath, string bridgePath) {
+        Process process = new() {
             StartInfo = new ProcessStartInfo {
                 FileName = "pwsh",
                 WorkingDirectory = repositoryRoot,
@@ -128,6 +146,7 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor {
                 RedirectStandardError = true,
                 UseShellExecute = false,
                 CreateNoWindow = true,
+                StandardInputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
                 StandardOutputEncoding = Encoding.UTF8,
                 StandardErrorEncoding = Encoding.UTF8,
             },
@@ -144,47 +163,119 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor {
             "[Console]::InputEncoding=[Text.UTF8Encoding]::new($false);" +
             "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);" +
             "$OutputEncoding=[Text.UTF8Encoding]::new($false);" +
-            "& $env:FOODDIARY_WIKI_MCP_BRIDGE " +
-            "-Command $env:FOODDIARY_WIKI_COMMAND " +
-            "-RequestFile $env:FOODDIARY_WIKI_REQUEST " +
-            "-WikiPath $env:FOODDIARY_WIKI_PATH");
+            // Load the JSON cmdlet before waiting, without executing any caller input.
+            "$null=ConvertFrom-Json '{}';" +
+            "$line=[Console]::ReadLine();if($null -eq $line){exit 0};" +
+            "$request=ConvertFrom-Json -InputObject $line;" +
+            "& $env:FOODDIARY_WIKI_MCP_BRIDGE -Command $request.command " +
+            "-RequestFile $request.requestPath -WikiPath $env:FOODDIARY_WIKI_PATH");
         process.StartInfo.Environment["FOODDIARY_WIKI_MCP_BRIDGE"] = bridgePath;
         process.StartInfo.Environment["FOODDIARY_WIKI_PATH"] = wikiPath;
-        process.StartInfo.Environment["FOODDIARY_WIKI_COMMAND"] = command;
-        process.StartInfo.Environment["FOODDIARY_WIKI_REQUEST"] = requestPath;
-
-        var processStopwatch = Stopwatch.StartNew();
-        Task<string>? standardOutput = null;
-        Task<string>? standardError = null;
         try {
             if (!process.Start()) {
                 throw new DevelopmentMcpException(
                     DevelopmentMcpErrorCodes.WikiCommandFailed,
                     "The wiki command process could not be started.");
             }
-            process.StandardInput.Close();
+            return process;
+        } catch {
+            process.Dispose();
+            throw;
+        }
+    }
 
-            standardOutput = ReadBoundedAsync(
-                process.StandardOutput,
-                "standard output",
-                cancellationToken);
-            standardError = ReadBoundedAsync(
-                process.StandardError,
-                "standard error",
-                cancellationToken);
+    private void PrepareStandby(string repositoryRoot, string wikiPath, string bridgePath) {
+        lock (_standbyLock) {
+            if (_disposed || _standby is not null || _standbyLifetime is not { } lifetime) { return; }
+            try {
+                _standby = StartShell(repositoryRoot, wikiPath, bridgePath);
+                _expiration = _timeProvider.CreateTimer(Expire, _standby, lifetime, Timeout.InfiniteTimeSpan);
+            } catch (Exception exception) when (exception is Win32Exception or InvalidOperationException
+                or IOException or DevelopmentMcpException) {
+                // A speculative launch must not turn a completed request into an error.
+                ReleaseStandby();
+            }
+        }
+    }
+
+    private Process TakeShell(string repositoryRoot, string wikiPath, string bridgePath) {
+        lock (_standbyLock) {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_standby is { HasExited: false } shell &&
+                string.Equals(shell.StartInfo.WorkingDirectory, repositoryRoot, StringComparison.Ordinal)) {
+                _expiration?.Dispose();
+                _expiration = null;
+                _standby = null;
+                return shell;
+            }
+            ReleaseStandby();
+        }
+        return StartShell(repositoryRoot, wikiPath, bridgePath);
+    }
+
+    private void Expire(object? state) {
+        lock (_standbyLock) {
+            if (ReferenceEquals(state, _standby)) { ReleaseStandby(); }
+        }
+    }
+
+    private void ReleaseStandby() {
+        _expiration?.Dispose();
+        _expiration = null;
+        if (_standby is not null) {
+            TryKill(_standby);
+            _standby.Dispose();
+            _standby = null;
+        }
+    }
+
+    public void Dispose() {
+        lock (_standbyLock) {
+            _disposed = true;
+            ReleaseStandby();
+        }
+    }
+
+    [ExcludeFromCodeCoverage]
+    private async Task<WikiCommandResult> ExecuteProcessAsync(
+        string command,
+        string requestPath,
+        string repositoryRoot,
+        string wikiPath,
+        string bridgePath,
+        CancellationToken cancellationToken) {
+        var processStopwatch = Stopwatch.StartNew();
+        using Process process = TakeShell(repositoryRoot, wikiPath, bridgePath);
+        Task<string> standardOutput;
+        Task<string> standardError;
+        try {
+            standardOutput = ReadProcessOutputAsync(process, process.StandardOutput, "standard output", cancellationToken);
+            standardError = ReadProcessOutputAsync(process, process.StandardError, "standard error", cancellationToken);
             Task processExit = process.WaitForExitAsync(CancellationToken.None);
             using CancellationTokenSource timeout = new(CommandTimeout);
             using var linkedCancellation =
                 CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
 
             try {
+                linkedCancellation.Token.ThrowIfCancellationRequested();
+                string request = JsonSerializer.Serialize(new { command, requestPath }, RequestJsonOptions);
+                await process.StandardInput.WriteLineAsync(request.AsMemory(), linkedCancellation.Token);
+                process.StandardInput.Close();
                 await Task.WhenAll(processExit, standardOutput, standardError)
                     .WaitAsync(linkedCancellation.Token);
-            } catch (OperationCanceledException) when (timeout.IsCancellationRequested) {
+            } catch (Exception exception) when (timeout.IsCancellationRequested &&
+                exception is OperationCanceledException or IOException) {
                 TryKill(process);
                 throw new DevelopmentMcpException(
                     DevelopmentMcpErrorCodes.Timeout,
                     $"Wiki command '{command}' exceeded {CommandTimeout}.");
+            } catch (IOException exception) {
+                TryKill(process);
+                cancellationToken.ThrowIfCancellationRequested();
+                // The shell may already have accepted the request. Never replay it.
+                throw new DevelopmentMcpException(
+                    DevelopmentMcpErrorCodes.WikiCommandFailed,
+                    $"The PowerShell pipe closed while executing '{command}'.", exception);
             } catch {
                 TryKill(process);
                 throw;
@@ -250,6 +341,17 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor {
         return requestPath;
     }
 
+    private async Task<string> ReadProcessOutputAsync(
+        Process process, TextReader reader, string streamName, CancellationToken cancellationToken) {
+        try {
+            return await ReadBoundedAsync(reader, streamName, cancellationToken);
+        } catch (Exception exception) when (exception is DevelopmentMcpException or IOException) {
+            // A writer can fill the pipe after a bounded reader stops. Do not wait for its exit first.
+            TryKill(process);
+            throw;
+        }
+    }
+
     private async Task<string> ReadBoundedAsync(
         TextReader reader,
         string streamName,
@@ -285,6 +387,8 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor {
         try {
             if (!process.HasExited) {
                 process.Kill(entireProcessTree: true);
+                // Give the owned child a bounded chance to exit before the slot is reused.
+                process.WaitForExit(milliseconds: 1000);
             }
         } catch (InvalidOperationException) {
         } catch (Win32Exception) {
