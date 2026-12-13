@@ -78,7 +78,7 @@ export function buildProductAiRecognitionModelFromNutrition(
     items: readonly FoodVisionItem[],
     nutrition: FoodNutritionResponse,
 ): ProductAiRecognitionFormModel {
-    const primary = items.length > 0 ? items[0] : null;
+    const primary = items[0] ?? null;
     const name = primary === null ? '' : getProductRecognitionItemName(primary);
     const baseUnit = resolveAiMeasurementUnit(primary?.unit);
 

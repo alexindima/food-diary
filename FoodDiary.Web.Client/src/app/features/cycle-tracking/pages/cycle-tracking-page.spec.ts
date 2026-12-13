@@ -16,6 +16,7 @@ import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { ExportService } from '../../../shared/api/export.service';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../../shared/development/development-tools';
+import { requiredAt } from '../../../shared/lib/required-at';
 import {
     BLEEDING_TYPE_BLEEDING,
     BLEEDING_TYPE_SPOTTING,
@@ -1936,7 +1937,7 @@ describe('Cycle advanced day editing', () => {
             expect(upsertDay).toHaveBeenCalledOnce();
         });
 
-        const [profileId, payload] = upsertDay.mock.calls[0];
+        const [profileId, payload] = requiredAt(upsertDay.mock.calls, 0);
         expect(profileId).toBe(CYCLE_ID);
         expect(payload.date).toBe(todaySignal.date);
         expect(payload.notes).toBe(todayNote);

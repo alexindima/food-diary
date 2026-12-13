@@ -1,0 +1,260 @@
+/* eslint-disable @typescript-eslint/explicit-function-return-type -- Local JavaScript rules inspect the TypeScript parser's ESTree nodes. */
+import { bindingOf } from './identifier-binding.js';
+
+const domQueries = new Set(['querySelector', 'closest', 'getElementById']);
+
+function isDomQuery(call) {
+    return call?.type === 'CallExpression' && call.callee.type === 'MemberExpression' && domQueries.has(call.callee.property.name);
+}
+
+function isVitestBinding(source, identifier, names) {
+    if (identifier.type !== 'Identifier') {
+        return false;
+    }
+    const binding = bindingOf(source, identifier);
+    return binding
+        ? binding.parent?.source?.value === 'vitest' && names.includes(binding.node.imported?.name)
+        : names.includes(identifier.name);
+}
+
+function isVitestExpect(source, callee) {
+    const identifier = callee.type === 'MemberExpression' && callee.property.name === 'soft' ? callee.object : callee;
+    return isVitestBinding(source, identifier, ['expect']);
+}
+
+function queryOf(source, value) {
+    if (value?.type !== 'Identifier') {
+        return value;
+    }
+    const binding = bindingOf(source, value);
+    return binding?.parent?.kind === 'const' && binding.node.id.type === 'Identifier' ? binding.node.init : undefined;
+}
+
+function testsOnlyNull(source, node) {
+    if (node?.type !== 'BinaryExpression' || !['!==', '==='].includes(node.operator)) {
+        return false;
+    }
+    return (
+        (node.left.value === null && isOptionalDomQuery(queryOf(source, node.right))) ||
+        (node.right.value === null && isOptionalDomQuery(queryOf(source, node.left)))
+    );
+}
+
+function negatesNull(expect) {
+    return expect.parent.property?.name === 'not' && expect.parent.parent.property?.name === 'toBeNull';
+}
+
+function testsOnlyUndefined(expect) {
+    const matcher = expect.parent.property?.name;
+    return matcher === 'toBeDefined' || (matcher === 'not' && expect.parent.parent.property?.name === 'toBeUndefined');
+}
+
+function isOptionalDomQuery(node) {
+    return node?.type === 'ChainExpression' && isDomQuery(node.expression);
+}
+
+export const noNullableDomAssertion = {
+    meta: {
+        type: 'problem',
+        schema: [],
+        messages: {
+            nullable:
+                'A DOM query can return null or be skipped by optional chaining. Assert the element type or account for both null and undefined.',
+        },
+    },
+    create(context) {
+        const source = context.sourceCode;
+        return {
+            CallExpression(node) {
+                if (!isVitestExpect(source, node.callee)) {
+                    return;
+                }
+                const [value] = node.arguments;
+                const query = queryOf(source, value);
+                const optional = isOptionalDomQuery(query);
+                if (
+                    (optional && negatesNull(node)) ||
+                    ((optional || isDomQuery(query)) && testsOnlyUndefined(node)) ||
+                    testsOnlyNull(source, value)
+                ) {
+                    context.report({ node: value, messageId: 'nullable' });
+                }
+            },
+        };
+    },
+};
+
+function followsWithNegativeMockCheck(source, statement) {
+    const body = statement.parent.body;
+    if (!Array.isArray(body)) {
+        return false;
+    }
+    const next = body[body.indexOf(statement) + 1]?.expression;
+    const matcher = next?.callee;
+    if (!['toHaveBeenCalled', 'toHaveBeenCalledWith'].includes(matcher?.property?.name)) {
+        return false;
+    }
+    const expectation = matcher.object.object;
+    return matcher.object.property?.name === 'not' && expectation.type === 'CallExpression' && isVitestExpect(source, expectation.callee);
+}
+
+export const noOptionalDomActionBeforeNegativeAssertion = {
+    meta: {
+        type: 'problem',
+        schema: [],
+        messages: {
+            skipped:
+                'A missing element skips this action and can make the following negative assertion pass. Require the element before acting.',
+        },
+    },
+    create(context) {
+        return {
+            'ExpressionStatement > ChainExpression'(node) {
+                const action = node.expression.callee;
+                if (!action?.optional || !['click', 'dispatchEvent'].includes(action.property?.name)) {
+                    return;
+                }
+                if (isDomQuery(action.object) && followsWithNegativeMockCheck(context.sourceCode, node.parent)) {
+                    context.report({ node, messageId: 'skipped' });
+                }
+            },
+        };
+    },
+};
+
+function testBody(source, node) {
+    const test = source
+        .getAncestors(node)
+        .findLast(parent => parent.type === 'CallExpression' && isVitestBinding(source, parent.callee, ['it', 'test']));
+    return test?.arguments[1]?.body;
+}
+
+function isDynamicList(source, list) {
+    const value = queryOf(source, list);
+    // Explicit vectors and records of fixed totals are outside this check.
+    return value?.type !== 'ArrayExpression' && value?.callee?.object?.name !== 'Object';
+}
+
+function isEveryCheck(source, node) {
+    const matcher = node.parent.parent;
+    if (node.parent.property?.name !== 'toBe' || matcher.arguments?.[0]?.value !== true) {
+        return false;
+    }
+    const call = node.arguments[0]?.callee;
+    return call?.property?.name === 'every' && isDynamicList(source, call.object);
+}
+
+export const noUncheckedEveryAssertion = {
+    meta: {
+        type: 'problem',
+        schema: [],
+        messages: {
+            empty: 'Every predicate succeeds for an empty collection. Check the expected length or compare the complete array.',
+        },
+    },
+    create(context) {
+        const source = context.sourceCode;
+        const tests = new Map();
+        return {
+            CallExpression(node) {
+                if (!isVitestExpect(source, node.callee)) {
+                    return;
+                }
+                const body = testBody(source, node);
+                if (!body) {
+                    return;
+                }
+                const checks = tests.get(body) ?? [];
+                checks.push(node);
+                tests.set(body, checks);
+            },
+            'Program:exit'() {
+                for (const checks of tests.values()) {
+                    if (checks.every(node => isEveryCheck(source, node))) {
+                        context.report({ node: checks[0], messageId: 'empty' });
+                    }
+                }
+            },
+        };
+    },
+};
+
+function isPositiveDelay(source, node) {
+    if (node?.type === 'Identifier') {
+        const binding = bindingOf(source, node);
+        return binding?.parent?.kind === 'const' && binding.node.init?.type === 'Literal' && binding.node.init.value > 0;
+    }
+    return node?.type === 'Literal' && node.value > 0;
+}
+
+function isTimeout(source, callee) {
+    if (callee.type === 'Identifier') {
+        return callee.name === 'setTimeout' && !bindingOf(source, callee);
+    }
+    return (
+        callee.type === 'MemberExpression' &&
+        callee.property.name === 'setTimeout' &&
+        ['globalThis', 'window'].includes(callee.object.name) &&
+        !bindingOf(source, callee.object)
+    );
+}
+
+function singleExpression(body) {
+    return body.type === 'BlockStatement' && body.body.length === 1 ? body.body[0].expression : body;
+}
+
+function callsResolver(callback, resolver) {
+    if (callback?.type === 'Identifier') {
+        return callback.name === resolver;
+    }
+    if (callback?.type !== 'ArrowFunctionExpression' || callback.params.length > 0) {
+        return false;
+    }
+    const call = singleExpression(callback.body);
+    return call?.type === 'CallExpression' && call.callee.name === resolver && call.arguments.length === 0;
+}
+
+// Restrict this to simple sleeps. Timer callbacks that do actual work and
+// zero-delay yields to the next browser task have different semantics.
+function sleepCall(executor) {
+    if (!['ArrowFunctionExpression', 'FunctionExpression'].includes(executor?.type)) {
+        return;
+    }
+    const { body, params } = executor;
+    const call = singleExpression(body);
+    if (
+        call?.type === 'CallExpression' &&
+        params[0]?.type === 'Identifier' &&
+        call.arguments.length === 2 &&
+        callsResolver(call.arguments[0], params[0].name)
+    ) {
+        return call;
+    }
+    return;
+}
+
+export const noFixedTestDelay = {
+    meta: {
+        type: 'problem',
+        schema: [],
+        messages: {
+            sleep: 'Wait for an observable result or advance fake timers instead of sleeping for a fixed delay.',
+        },
+    },
+    create(context) {
+        return {
+            'NewExpression[callee.name="Promise"]'(node) {
+                const call = sleepCall(node.arguments[0]);
+                const source = context.sourceCode;
+                if (
+                    call &&
+                    !bindingOf(source, node.callee) &&
+                    isTimeout(source, call.callee) &&
+                    isPositiveDelay(source, call.arguments[1])
+                ) {
+                    context.report({ node: call, messageId: 'sleep' });
+                }
+            },
+        };
+    },
+};

@@ -25,7 +25,7 @@ const fixtures = [
     ],
     [
         'bar',
-        'projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart.scss',
+        'projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-single.scss',
         '<svg><rect class="fd-ui-bar-chart__bar" width="30" height="40" y="20" /></svg>',
         '.fd-ui-bar-chart__bar',
     ],

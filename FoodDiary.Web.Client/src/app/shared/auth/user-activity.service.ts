@@ -70,8 +70,8 @@ export class UserActivityService {
         this.users
             .recordActivity()
             .pipe(
-                takeUntilDestroyed(this.destroyRef),
                 catchError(() => EMPTY),
+                takeUntilDestroyed(this.destroyRef),
             )
             .subscribe();
     }

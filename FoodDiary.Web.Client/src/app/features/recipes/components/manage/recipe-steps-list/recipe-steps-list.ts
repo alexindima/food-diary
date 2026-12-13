@@ -1,8 +1,10 @@
 import { type CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import type { FieldTree } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
+import type { StepFormValues } from '../recipe-manage-lib/recipe-manage.types';
 import {
     type RecipeIngredientItemType,
     type RecipeIngredientSelectEvent,
@@ -28,6 +30,7 @@ export type StepDropEvent = {
 };
 
 export type RecipeStepListItem = {
+    readonly key: FieldTree<StepFormValues, number>;
     state: RecipeStepCardState;
 };
 

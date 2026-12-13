@@ -71,6 +71,14 @@ values to the owning state. The local ESLint rule `no-template-method-call`
 checks Angular's resolved class methods outside events and `@for` tracking.
 Signal reads are valid calls. Use `node scripts/verify-template-lint.mjs` in
 the client workspace to check this distinction after compiler upgrades.
+For local calendar dates, follow the shared `CurrentLocalDayService` in the
+UI kit. Check translated option labels after a language change in the same view.
+Production TypeScript builds enable `noUncheckedIndexedAccess`. Verify how a
+missing entry is handled at the input boundary. For editable rows, trace the
+field or ID used for tracking. After reducing template
+branches, run `npm run lint:templates:tighten` in the client workspace to
+remove stale complexity exceptions. The focused lint rule tests run through
+`npm run test:tooling`.
 
 Before editing, read the root frontend guide and the nearest applicable scoped
 guide. UI kit, admin, tour, WebMCP, application root, and feature folders have

@@ -19,7 +19,7 @@ type FastingStageDefinition = {
     glowColor: string;
 };
 
-const FASTING_STAGE_DEFINITIONS: readonly FastingStageDefinition[] = [
+const FASTING_STAGE_DEFINITIONS: readonly [FastingStageDefinition, ...FastingStageDefinition[]] = [
     {
         startsAtHours: 0,
         titleKey: 'FASTING.STAGES.EARLY.TITLE',
@@ -63,15 +63,15 @@ export function resolveFastingStage(elapsedMs: number, plannedDurationHours: num
     const applicableStages = getApplicableStages(plannedDurationHours);
     let currentIndex = 0;
 
-    for (let index = applicableStages.length - 1; index >= 0; index--) {
-        if (elapsedHours >= applicableStages[index].startsAtHours) {
+    let currentStage = FASTING_STAGE_DEFINITIONS[0];
+    for (const [index, stage] of applicableStages.entries()) {
+        if (elapsedHours >= stage.startsAtHours) {
             currentIndex = index;
-            break;
+            currentStage = stage;
         }
     }
 
-    const currentStage = applicableStages[currentIndex];
-    const nextStage = (applicableStages as ReadonlyArray<FastingStageDefinition | undefined>)[currentIndex + 1] ?? null;
+    const nextStage = applicableStages[currentIndex + 1];
     const nextStageStartsAtMs = nextStage?.startsAtHours === undefined ? null : nextStage.startsAtHours * MS_PER_HOUR;
 
     return {

@@ -103,7 +103,7 @@ export class ItemSelectDialogComponent {
                 ProductAddDialogComponent,
                 {
                     preset: 'fullscreen',
-                    ariaLabel: String(this.translateService.instant('PRODUCT_MANAGE.ADD_TITLE')),
+                    ariaLabel: this.translateService.instant('PRODUCT_MANAGE.ADD_TITLE'),
                 },
             );
             let receivedResult = false;

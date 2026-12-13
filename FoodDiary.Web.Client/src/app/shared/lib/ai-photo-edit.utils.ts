@@ -82,8 +82,8 @@ export function alignAiPhotoNutrition<T extends Pick<FoodVisionItem, 'nameEn' | 
         if (matchIndex === -1) {
             return [];
         }
-        const [{ item, index }] = unmatched.splice(matchIndex, 1);
-        return [{ item, index, nutrition: portion }];
+        const [match] = unmatched.splice(matchIndex, 1);
+        return match === undefined ? [] : [{ item: match.item, index: match.index, nutrition: portion }];
     });
     return [...matched, ...unmatched.map(({ item, index }) => ({ item, index, nutrition: null }))];
 }

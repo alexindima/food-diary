@@ -78,7 +78,10 @@ export function developmentOperation(method: string, pathname: string): string |
     return template === undefined ? null : `${method} /api/v{version}/${template.join('/')}`;
 }
 
-function matchesSegment(template: string, actual: string): boolean {
+function matchesSegment(template: string, actual: string | undefined): boolean {
+    if (actual === undefined) {
+        return false;
+    }
     if (!template.startsWith('{')) {
         return template === actual;
     }
@@ -86,7 +89,7 @@ function matchesSegment(template: string, actual: string): boolean {
 }
 
 export function developmentApiPathParts(pathname: string): string[] | null {
-    const [, api, version, ...parts] = pathname.split('/');
+    const [, api, version = '', ...parts] = pathname.split('/');
     return api === 'api' && parts.length > 0 && pathname.startsWith('/') && /^v\d+$|^v\d+\.\d+$/.test(version) ? parts : null;
 }
 

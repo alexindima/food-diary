@@ -41,6 +41,9 @@ export class FdTourService {
 
         const stepIndex = this.activeStepIndexState();
         const step = activeTour.steps[stepIndex];
+        if (step === undefined) {
+            return null;
+        }
 
         return {
             tour: activeTour.tour,
@@ -80,7 +83,7 @@ export class FdTourService {
             return false;
         }
 
-        const path = Location.stripTrailingSlash(this.injector.get(Location).path().split(/[?#]/, 1)[0]);
+        const path = Location.stripTrailingSlash(this.injector.get(Location).path().split(/[?#]/, 1)[0] ?? '/');
         this.releaseTarget();
         this.activeTourState.set({ tour, steps, pagePath: path.length === 0 ? '/' : path });
         this.activeStepIndexState.set(0);
@@ -121,7 +124,7 @@ export class FdTourService {
         let nextIndex = this.activeStepIndexState() + direction;
         while (nextIndex >= 0 && nextIndex < activeTour.steps.length) {
             const step = activeTour.steps[nextIndex];
-            if (this.hasTarget(step)) {
+            if (step !== undefined && this.hasTarget(step)) {
                 this.activeStepIndexState.set(nextIndex);
                 this.prepareCurrentTarget();
                 return;

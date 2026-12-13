@@ -240,7 +240,10 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
 
     private startSelectedFiles(files: File[]): void {
         if (!this.multiple() || this.cropEnabled()) {
-            void this.handleIncomingFileAsync(files[0]);
+            const [first] = files;
+            if (first !== undefined) {
+                void this.handleIncomingFileAsync(first);
+            }
             return;
         }
         if (files.length > this.maxFiles()) {

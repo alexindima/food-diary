@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 123,
     "routedStandaloneComponents": 76,
-    "componentsWithoutDirectSpecs": 134,
+    "componentsWithoutDirectSpecs": 147,
     "criticalSymbolsWithoutTestReferences": 55,
     "explicitDebtMarkers": 12
   },
@@ -2274,6 +2274,11 @@
       "stylePaths": [],
       "inputs": [
         {
+          "name": "now",
+          "type": "number",
+          "required": true
+        },
+        {
           "name": "report",
           "type": "AdminContentReport",
           "required": true
@@ -2702,6 +2707,25 @@
       "specPath": null
     },
     {
+      "class": "CycleDayBleedingSummaryComponent",
+      "selector": "fd-cycle-day-bleeding-summary",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-bleeding-summary.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-bleeding-summary.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+      ],
+      "inputs": [
+        {
+          "name": "item",
+          "type": "CycleDayViewModel",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "CycleDayCarePromptsComponent",
       "selector": "fd-cycle-day-care-prompts",
       "feature": "cycle-tracking",
@@ -2768,6 +2792,49 @@
         {
           "name": "confirmPeriodStart",
           "type": "string"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "CycleDayObservationsComponent",
+      "selector": "fd-cycle-day-observations",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-observations.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-observations.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+      ],
+      "inputs": [
+        {
+          "name": "item",
+          "type": "CycleDayViewModel",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "CycleEpisodeHistoryComponent",
+      "selector": "fd-cycle-episode-history",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+      ],
+      "inputs": [
+        {
+          "name": "appLocale",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "deleteRequested",
+          "type": "MenstrualEpisodeId"
         }
       ],
       "specPath": null
@@ -2867,6 +2934,54 @@
       "outputs": [
         {
           "name": "retry",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "CycleObservationsCardComponent",
+      "selector": "fd-cycle-observations-card",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations-card.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations-card.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+      ],
+      "inputs": [
+        {
+          "name": "observationsView",
+          "type": "CycleObservationsViewModel",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "CyclePredictionCardComponent",
+      "selector": "fd-cycle-prediction-card",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-prediction-card/cycle-prediction-card.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-prediction-card/cycle-prediction-card.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+      ],
+      "inputs": [
+        {
+          "name": "predictionView",
+          "type": "CyclePredictionViewModel | null",
+          "required": true
+        },
+        {
+          "name": "revisionCount",
+          "type": "number",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "historyRequested",
           "type": ""
         }
       ],
@@ -4122,6 +4237,97 @@
       "specPath": null
     },
     {
+      "class": "FastingRedesignHistoryComponent",
+      "selector": "fd-fasting-redesign-history",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-panels.scss"
+      ],
+      "inputs": [
+        {
+          "name": "currentLocale",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "rhythmDays",
+          "type": "readonly RhythmDay[]",
+          "required": true
+        },
+        {
+          "name": "recentRows",
+          "type": "readonly RecentSessionRow[]",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "historyRequested",
+          "type": ""
+        },
+        {
+          "name": "sessionDetailsRequested",
+          "type": "FastingSession"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "FastingRedesignInsightsComponent",
+      "selector": "fd-fasting-redesign-insights",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-insights.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-insights.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-panels.scss"
+      ],
+      "inputs": [
+        {
+          "name": "stats",
+          "type": "FastingStats | null",
+          "required": true
+        },
+        {
+          "name": "insights",
+          "type": "readonly FastingMessageViewModel[]",
+          "required": true
+        },
+        {
+          "name": "currentLocale",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FastingRedesignNoteComponent",
+      "selector": "fd-fasting-redesign-note",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-note.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-note.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-note.scss"
+      ],
+      "inputs": [
+        {
+          "name": "note",
+          "type": "string | null",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": "'check-in' | 'session'",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "FastingSessionDetailsDialogComponent",
       "selector": "fd-fasting-session-details-dialog",
       "feature": "fasting",
@@ -4475,6 +4681,122 @@
           "type": "FdUiAutocompleteOption<T>"
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "FdUiBarChartAxisComponent",
+      "selector": "fd-ui-bar-chart-axis",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-axis.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-axis.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-axis.scss"
+      ],
+      "inputs": [
+        {
+          "name": "axisUnit",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "tickLabels",
+          "type": "readonly string[]",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FdUiBarChartCategoriesComponent",
+      "selector": "fd-ui-bar-chart-categories",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-categories.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-categories.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-categories.scss"
+      ],
+      "inputs": [
+        {
+          "name": "categoryViews",
+          "type": "readonly FdUiBarChartCategoryView[]",
+          "required": true
+        },
+        {
+          "name": "layout",
+          "type": "FdUiBarChartLayout",
+          "required": true
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "categorySelected",
+          "type": "number"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "FdUiBarChartSingleComponent",
+      "selector": "fd-ui-bar-chart-single",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-single.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-single.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-single.scss"
+      ],
+      "inputs": [
+        {
+          "name": "itemViews",
+          "type": "readonly FdUiBarChartItemViewModel[]",
+          "required": true
+        },
+        {
+          "name": "showLabels",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "frame",
+          "type": "FdUiBarChartFrame",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FdUiBarChartSurfaceComponent",
+      "selector": "fd-ui-bar-chart-surface",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-surface.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-surface.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-surface.scss"
+      ],
+      "inputs": [
+        {
+          "name": "tickLabels",
+          "type": "readonly string[]",
+          "required": true
+        },
+        {
+          "name": "referenceLineViews",
+          "type": "readonly FdUiBarChartReferenceLineView[]",
+          "required": true
+        }
+      ],
+      "outputs": [],
       "specPath": null
     },
     {
@@ -5964,6 +6286,49 @@
         {
           "name": "manualAction",
           "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "AiPhotoAnnotationsComponent",
+      "selector": "fd-ai-photo-annotations",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-preview/ai-photo-annotations.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-preview/ai-photo-annotations.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.scss"
+      ],
+      "inputs": [
+        {
+          "name": "imageAspectRatio",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "annotations",
+          "type": "readonly AiPhotoAnnotation[]",
+          "required": true
+        },
+        {
+          "name": "mobileAnnotations",
+          "type": "readonly AiPhotoAnnotation[]",
+          "required": true
+        },
+        {
+          "name": "activeAnnotationId",
+          "type": "string | null",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "annotationSelected",
+          "type": "string"
+        },
+        {
+          "name": "outsideCardSpaceChanged",
+          "type": "boolean"
         }
       ],
       "specPath": null

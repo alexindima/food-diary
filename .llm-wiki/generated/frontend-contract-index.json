@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 535,
-    "componentsWithoutDirectSpecs": 134,
-    "inputs": 1935,
-    "outputs": 581,
+    "components": 548,
+    "componentsWithoutDirectSpecs": 147,
+    "inputs": 1965,
+    "outputs": 588,
     "apiCalls": 339,
-    "templatesWithTranslations": 396,
-    "translationKeys": 2544,
-    "consumerEdges": 1404,
-    "consumedComponents": 335,
+    "templatesWithTranslations": 404,
+    "translationKeys": 2542,
+    "consumerEdges": 1429,
+    "consumedComponents": 348,
     "unconsumedComponents": 199
   },
   "components": [
@@ -1295,6 +1295,11 @@
       "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/components/admin-moderation-context.html",
       "stylePaths": [],
       "inputs": [
+        {
+          "name": "now",
+          "type": "number",
+          "required": true
+        },
         {
           "name": "report",
           "type": "AdminContentReport",
@@ -2812,6 +2817,25 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-current-card/cycle-current-card.spec.ts"
     },
     {
+      "class": "CycleDayBleedingSummaryComponent",
+      "selector": "fd-cycle-day-bleeding-summary",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-bleeding-summary.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-bleeding-summary.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+      ],
+      "inputs": [
+        {
+          "name": "item",
+          "type": "CycleDayViewModel",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "CycleDayCarePromptsComponent",
       "selector": "fd-cycle-day-care-prompts",
       "feature": "cycle-tracking",
@@ -2937,6 +2961,25 @@
       "specPath": null
     },
     {
+      "class": "CycleDayObservationsComponent",
+      "selector": "fd-cycle-day-observations",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-observations.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-observations.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+      ],
+      "inputs": [
+        {
+          "name": "item",
+          "type": "CycleDayViewModel",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "CycleDaysCardComponent",
       "selector": "fd-cycle-days-card",
       "feature": "cycle-tracking",
@@ -3016,6 +3059,30 @@
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-days-card.spec.ts"
+    },
+    {
+      "class": "CycleEpisodeHistoryComponent",
+      "selector": "fd-cycle-episode-history",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+      ],
+      "inputs": [
+        {
+          "name": "appLocale",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "deleteRequested",
+          "type": "MenstrualEpisodeId"
+        }
+      ],
+      "specPath": null
     },
     {
       "class": "CycleExportDialogComponent",
@@ -3129,6 +3196,25 @@
       "specPath": null
     },
     {
+      "class": "CycleObservationsCardComponent",
+      "selector": "fd-cycle-observations-card",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations-card.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations-card.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+      ],
+      "inputs": [
+        {
+          "name": "observationsView",
+          "type": "CycleObservationsViewModel",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "CycleOverviewCardComponent",
       "selector": "fd-cycle-overview-card",
       "feature": "cycle-tracking",
@@ -3174,6 +3260,35 @@
       ],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-prediction-block/cycle-prediction-block.spec.ts"
+    },
+    {
+      "class": "CyclePredictionCardComponent",
+      "selector": "fd-cycle-prediction-card",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-prediction-card/cycle-prediction-card.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-prediction-card/cycle-prediction-card.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+      ],
+      "inputs": [
+        {
+          "name": "predictionView",
+          "type": "CyclePredictionViewModel | null",
+          "required": true
+        },
+        {
+          "name": "revisionCount",
+          "type": "number",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "historyRequested",
+          "type": ""
+        }
+      ],
+      "specPath": null
     },
     {
       "class": "CycleSettingsDrawerComponent",
@@ -5469,6 +5584,97 @@
       "specPath": null
     },
     {
+      "class": "FastingRedesignHistoryComponent",
+      "selector": "fd-fasting-redesign-history",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-panels.scss"
+      ],
+      "inputs": [
+        {
+          "name": "currentLocale",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "rhythmDays",
+          "type": "readonly RhythmDay[]",
+          "required": true
+        },
+        {
+          "name": "recentRows",
+          "type": "readonly RecentSessionRow[]",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "historyRequested",
+          "type": ""
+        },
+        {
+          "name": "sessionDetailsRequested",
+          "type": "FastingSession"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "FastingRedesignInsightsComponent",
+      "selector": "fd-fasting-redesign-insights",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-insights.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-insights.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-panels.scss"
+      ],
+      "inputs": [
+        {
+          "name": "stats",
+          "type": "FastingStats | null",
+          "required": true
+        },
+        {
+          "name": "insights",
+          "type": "readonly FastingMessageViewModel[]",
+          "required": true
+        },
+        {
+          "name": "currentLocale",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FastingRedesignNoteComponent",
+      "selector": "fd-fasting-redesign-note",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-note.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-note.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-note.scss"
+      ],
+      "inputs": [
+        {
+          "name": "note",
+          "type": "string | null",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": "'check-in' | 'session'",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "FastingRedesignPreviewComponent",
       "selector": "fd-fasting-redesign-preview",
       "feature": "fasting",
@@ -6149,6 +6355,64 @@
       "specPath": null
     },
     {
+      "class": "FdUiBarChartAxisComponent",
+      "selector": "fd-ui-bar-chart-axis",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-axis.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-axis.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-axis.scss"
+      ],
+      "inputs": [
+        {
+          "name": "axisUnit",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "tickLabels",
+          "type": "readonly string[]",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FdUiBarChartCategoriesComponent",
+      "selector": "fd-ui-bar-chart-categories",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-categories.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-categories.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-categories.scss"
+      ],
+      "inputs": [
+        {
+          "name": "categoryViews",
+          "type": "readonly FdUiBarChartCategoryView[]",
+          "required": true
+        },
+        {
+          "name": "layout",
+          "type": "FdUiBarChartLayout",
+          "required": true
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "categorySelected",
+          "type": "number"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "FdUiBarChartComponent",
       "selector": "fd-ui-bar-chart",
       "feature": "fd-ui-kit",
@@ -6236,6 +6500,64 @@
         }
       ],
       "specPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart.spec.ts"
+    },
+    {
+      "class": "FdUiBarChartSingleComponent",
+      "selector": "fd-ui-bar-chart-single",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-single.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-single.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-single.scss"
+      ],
+      "inputs": [
+        {
+          "name": "itemViews",
+          "type": "readonly FdUiBarChartItemViewModel[]",
+          "required": true
+        },
+        {
+          "name": "showLabels",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "frame",
+          "type": "FdUiBarChartFrame",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FdUiBarChartSurfaceComponent",
+      "selector": "fd-ui-bar-chart-surface",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-surface.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-surface.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-surface.scss"
+      ],
+      "inputs": [
+        {
+          "name": "tickLabels",
+          "type": "readonly string[]",
+          "required": true
+        },
+        {
+          "name": "referenceLineViews",
+          "type": "readonly FdUiBarChartReferenceLineView[]",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "FdUiButtonComponent",
@@ -15101,6 +15423,49 @@
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.spec.ts"
     },
     {
+      "class": "AiPhotoAnnotationsComponent",
+      "selector": "fd-ai-photo-annotations",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-preview/ai-photo-annotations.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-preview/ai-photo-annotations.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.scss"
+      ],
+      "inputs": [
+        {
+          "name": "imageAspectRatio",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "annotations",
+          "type": "readonly AiPhotoAnnotation[]",
+          "required": true
+        },
+        {
+          "name": "mobileAnnotations",
+          "type": "readonly AiPhotoAnnotation[]",
+          "required": true
+        },
+        {
+          "name": "activeAnnotationId",
+          "type": "string | null",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "annotationSelected",
+          "type": "string"
+        },
+        {
+          "name": "outsideCardSpaceChanged",
+          "type": "boolean"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "AiPhotoDetailsPanelComponent",
       "selector": "fd-ai-photo-details-panel",
       "feature": "shared",
@@ -19647,7 +20012,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/session",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-auth/lib/admin-auth.service.ts",
-      "line": 96,
+      "line": 97,
       "publicMethod": "restoreInternalAsync",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -19659,7 +20024,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/admin-sso/login",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-auth/lib/admin-auth.service.ts",
-      "line": 177,
+      "line": 175,
       "publicMethod": "signInWithPasswordAsync",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -19671,7 +20036,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/admin-sso/google",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-auth/lib/admin-auth.service.ts",
-      "line": 186,
+      "line": 184,
       "publicMethod": "signInWithGoogleAsync",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -19683,7 +20048,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/admin-sso/exchange",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-auth/lib/admin-auth.service.ts",
-      "line": 213,
+      "line": 211,
       "publicMethod": "exchangeSsoCodeAsync",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -22203,7 +22568,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/login",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 209,
+      "line": 210,
       "publicMethod": "requestLogin",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22215,7 +22580,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/register",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 228,
+      "line": 229,
       "publicMethod": "register",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22227,7 +22592,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/verify-email",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 253,
+      "line": 254,
       "publicMethod": "verifyEmail",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22239,7 +22604,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/verify-email/resend",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 272,
+      "line": 273,
       "publicMethod": "resendEmailVerification",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22251,7 +22616,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/restore",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 289,
+      "line": 290,
       "publicMethod": "restoreAccount",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22263,7 +22628,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/google",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 310,
+      "line": 311,
       "publicMethod": "loginWithGoogle",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22275,7 +22640,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/google/link",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 321,
+      "line": 322,
       "publicMethod": "linkGoogle",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22287,7 +22652,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/password-reset/request",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 425,
+      "line": 426,
       "publicMethod": "requestPasswordReset",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22299,7 +22664,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/password-reset/confirm",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 438,
+      "line": 439,
       "publicMethod": "confirmPasswordReset",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22311,7 +22676,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/admin-sso/start",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 449,
+      "line": 450,
       "publicMethod": "startAdminSso",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22323,7 +22688,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/refresh",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 467,
+      "line": 468,
       "publicMethod": "refreshSession",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22335,7 +22700,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/session",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 468,
+      "line": 469,
       "publicMethod": "refreshSession",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22347,7 +22712,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/logout",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 611,
+      "line": 612,
       "publicMethod": "retryPendingLogoutAsync",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22359,7 +22724,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/impersonation/exchange",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 756,
+      "line": 757,
       "publicMethod": "restoreSessionInternalAsync",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -22371,7 +22736,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/logs",
       "path": "FoodDiary.Web.Client/src/app/services/logging-api.service.ts",
-      "line": 63,
+      "line": 64,
       "publicMethod": "logEvent",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.logs",
@@ -22491,7 +22856,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/ai/food/recognitions",
       "path": "FoodDiary.Web.Client/src/app/shared/api/food-recognition.service.ts",
-      "line": 92,
+      "line": 93,
       "publicMethod": "submit",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.ai}/food/recognitions`",
@@ -22503,7 +22868,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/ai/food/recognitions/{id}",
       "path": "FoodDiary.Web.Client/src/app/shared/api/food-recognition.service.ts",
-      "line": 115,
+      "line": 116,
       "publicMethod": "deleteRecognition",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.ai}/food/recognitions`",
@@ -22515,7 +22880,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/ai/food/recognitions/page",
       "path": "FoodDiary.Web.Client/src/app/shared/api/food-recognition.service.ts",
-      "line": 119,
+      "line": 120,
       "publicMethod": "list",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.ai}/food/recognitions`",
@@ -22527,7 +22892,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/ai/food/recognitions/{id}",
       "path": "FoodDiary.Web.Client/src/app/shared/api/food-recognition.service.ts",
-      "line": 131,
+      "line": 132,
       "publicMethod": "waitForResult",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.ai}/food/recognitions`",
@@ -22611,7 +22976,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/activity",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 75,
+      "line": 76,
       "publicMethod": "recordActivity",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22623,7 +22988,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/privacy",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 88,
+      "line": 89,
       "publicMethod": "getPrivacy",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22635,7 +23000,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/privacy",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 104,
+      "line": 105,
       "publicMethod": "updatePrivacy",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22647,7 +23012,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/overview",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 138,
+      "line": 139,
       "publicMethod": "getOverview",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22659,7 +23024,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/info",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 181,
+      "line": 182,
       "publicMethod": "update",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22671,7 +23036,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/preferences/appearance",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 197,
+      "line": 198,
       "publicMethod": "updateAppearance",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22683,7 +23048,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/info",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 208,
+      "line": 209,
       "publicMethod": "updateDashboardLayout",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22695,7 +23060,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/password",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 218,
+      "line": 219,
       "publicMethod": "changePassword",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22707,7 +23072,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/password/set",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 230,
+      "line": 231,
       "publicMethod": "setPassword",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22719,7 +23084,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/ai-consent",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 248,
+      "line": 249,
       "publicMethod": "revokeAiConsent",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22731,7 +23096,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 259,
+      "line": 260,
       "publicMethod": "deleteCurrentUser",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22743,7 +23108,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/desired-weight",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 269,
+      "line": 270,
       "publicMethod": "getDesiredWeight",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22755,7 +23120,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/desired-weight",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 276,
+      "line": 277,
       "publicMethod": "getWeightGoal",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22767,7 +23132,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/weight-goals/page",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 289,
+      "line": 290,
       "publicMethod": "getWeightGoalHistoryPage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22779,7 +23144,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/desired-weight",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 300,
+      "line": 301,
       "publicMethod": "updateDesiredWeight",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22791,7 +23156,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/desired-weight",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 309,
+      "line": 310,
       "publicMethod": "updateWeightGoal",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22803,7 +23168,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/desired-waist",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 318,
+      "line": 319,
       "publicMethod": "getDesiredWaist",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22815,7 +23180,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/desired-waist",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 325,
+      "line": 326,
       "publicMethod": "getWaistGoal",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22827,7 +23192,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/waist-goals/page",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 338,
+      "line": 339,
       "publicMethod": "getWaistGoalHistoryPage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22839,7 +23204,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/desired-waist",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 349,
+      "line": 350,
       "publicMethod": "updateDesiredWaist",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22851,7 +23216,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/desired-waist",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 358,
+      "line": 359,
       "publicMethod": "updateWaistGoal",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -22863,7 +23228,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/info",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 368,
+      "line": 369,
       "publicMethod": "readUserInfo",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -24970,14 +25335,26 @@
     },
     {
       "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-bleeding-summary.html",
+      "keys": [
+        "CYCLE_TRACKING.PAIN_HISTORY"
+      ]
+    },
+    {
+      "feature": "cycle-tracking",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-item.html",
       "keys": [
         "CYCLE_TRACKING.CLEAR_DAY",
         "CYCLE_TRACKING.CONFIRM_PERIOD_START",
         "CYCLE_TRACKING.EDIT_DAY",
-        "CYCLE_TRACKING.MORE_SYMPTOMS",
-        "CYCLE_TRACKING.PAIN_HISTORY",
         "CYCLE_TRACKING.REQUEST_PENDING"
+      ]
+    },
+    {
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-observations.html",
+      "keys": [
+        "CYCLE_TRACKING.MORE_SYMPTOMS"
       ]
     },
     {
@@ -24986,6 +25363,25 @@
       "keys": [
         "CYCLE_TRACKING.LOADING",
         "CYCLE_TRACKING.NO_DAYS"
+      ]
+    },
+    {
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.html",
+      "keys": [
+        "COMMON.CANCEL",
+        "CYCLE_TRACKING.CLEAR_EPISODE_END_DATE",
+        "CYCLE_TRACKING.DELETE_EPISODE",
+        "CYCLE_TRACKING.EDIT_EPISODE",
+        "CYCLE_TRACKING.EPISODE_DATE_RANGE",
+        "CYCLE_TRACKING.EPISODE_END_DATE",
+        "CYCLE_TRACKING.EPISODE_EXCLUDED",
+        "CYCLE_TRACKING.EPISODE_HISTORY_EMPTY",
+        "CYCLE_TRACKING.EPISODE_HISTORY_TITLE",
+        "CYCLE_TRACKING.EPISODE_OPEN_END",
+        "CYCLE_TRACKING.EPISODE_START_DATE",
+        "CYCLE_TRACKING.REQUEST_PENDING",
+        "CYCLE_TRACKING.SAVE_EPISODE"
       ]
     },
     {
@@ -25029,6 +25425,21 @@
     },
     {
       "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations-card.html",
+      "keys": [
+        "CYCLE_TRACKING.BLEEDING_DAYS_COUNT",
+        "CYCLE_TRACKING.MOST_LOGGED_SYMPTOM",
+        "CYCLE_TRACKING.NO_ACTIVE_SYMPTOMS_OBSERVED",
+        "CYCLE_TRACKING.OBSERVATIONS_EMPTY_BODY",
+        "CYCLE_TRACKING.OBSERVATIONS_EMPTY_TITLE",
+        "CYCLE_TRACKING.OBSERVATIONS_READY_BODY",
+        "CYCLE_TRACKING.OBSERVATIONS_TITLE",
+        "CYCLE_TRACKING.SYMPTOM_OBSERVATION_SUMMARY",
+        "CYCLE_TRACKING.TRACKED_DAYS_COUNT"
+      ]
+    },
+    {
+      "feature": "cycle-tracking",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-overview-card/cycle-overview-card.html",
       "keys": [
         "CYCLE_TRACKING.COMPACT_CALENDAR",
@@ -25047,6 +25458,23 @@
         "CYCLE_TRACKING.PREDICTION_EPISODES_BODY",
         "CYCLE_TRACKING.PREDICTION_HISTORY_BODY",
         "CYCLE_TRACKING.PRED_NEXT",
+        "CYCLE_TRACKING.PRED_OVULATION",
+        "CYCLE_TRACKING.PRED_PMS"
+      ]
+    },
+    {
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-prediction-card/cycle-prediction-card.html",
+      "keys": [
+        "CYCLE_TRACKING.CHECK_EPISODE_HISTORY",
+        "CYCLE_TRACKING.EXPECTED",
+        "CYCLE_TRACKING.PREDICTIONS_LEARNING",
+        "CYCLE_TRACKING.PREDICTIONS_LEARNING_BODY",
+        "CYCLE_TRACKING.PREDICTION_CALIBRATION",
+        "CYCLE_TRACKING.PREDICTION_CARD_TITLE",
+        "CYCLE_TRACKING.PREDICTION_CONFIDENCE",
+        "CYCLE_TRACKING.PREDICTION_DISCLAIMER",
+        "CYCLE_TRACKING.PREDICTION_REVISION_COUNT",
         "CYCLE_TRACKING.PRED_OVULATION",
         "CYCLE_TRACKING.PRED_PMS"
       ]
@@ -25082,30 +25510,16 @@
       "feature": "cycle-tracking",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
       "keys": [
-        "COMMON.CANCEL",
         "CYCLE_TRACKING.ALL_DATA_AND_TOOLS",
         "CYCLE_TRACKING.ALL_DATA_HINT",
-        "CYCLE_TRACKING.BLEEDING_DAYS_COUNT",
         "CYCLE_TRACKING.CANCEL_EDIT",
-        "CYCLE_TRACKING.CHECK_EPISODE_HISTORY",
-        "CYCLE_TRACKING.CLEAR_EPISODE_END_DATE",
         "CYCLE_TRACKING.CLEAR_FACTOR_END_DATE",
         "CYCLE_TRACKING.CONSENT_CYCLE_TRACKING",
         "CYCLE_TRACKING.CONSENT_FERTILITY",
         "CYCLE_TRACKING.CONSENT_NUTRITION",
         "CYCLE_TRACKING.CREATE_CYCLE_DESCRIPTION",
         "CYCLE_TRACKING.CREATE_CYCLE_TITLE",
-        "CYCLE_TRACKING.DELETE_EPISODE",
         "CYCLE_TRACKING.DISCREET_NOTIFICATIONS",
-        "CYCLE_TRACKING.EDIT_EPISODE",
-        "CYCLE_TRACKING.EPISODE_DATE_RANGE",
-        "CYCLE_TRACKING.EPISODE_END_DATE",
-        "CYCLE_TRACKING.EPISODE_EXCLUDED",
-        "CYCLE_TRACKING.EPISODE_HISTORY_EMPTY",
-        "CYCLE_TRACKING.EPISODE_HISTORY_TITLE",
-        "CYCLE_TRACKING.EPISODE_OPEN_END",
-        "CYCLE_TRACKING.EPISODE_START_DATE",
-        "CYCLE_TRACKING.EXPECTED",
         "CYCLE_TRACKING.EXPORT_CYCLE",
         "CYCLE_TRACKING.FACTORS_TITLE",
         "CYCLE_TRACKING.FACTOR_END_DATE",
@@ -25113,33 +25527,16 @@
         "CYCLE_TRACKING.FACTOR_TYPE",
         "CYCLE_TRACKING.GOAL",
         "CYCLE_TRACKING.LOADING",
-        "CYCLE_TRACKING.MOST_LOGGED_SYMPTOM",
         "CYCLE_TRACKING.NOTES",
         "CYCLE_TRACKING.NOTES_PLACEHOLDER",
-        "CYCLE_TRACKING.NO_ACTIVE_SYMPTOMS_OBSERVED",
-        "CYCLE_TRACKING.OBSERVATIONS_EMPTY_BODY",
-        "CYCLE_TRACKING.OBSERVATIONS_EMPTY_TITLE",
-        "CYCLE_TRACKING.OBSERVATIONS_READY_BODY",
-        "CYCLE_TRACKING.OBSERVATIONS_TITLE",
-        "CYCLE_TRACKING.PREDICTIONS_LEARNING",
-        "CYCLE_TRACKING.PREDICTIONS_LEARNING_BODY",
-        "CYCLE_TRACKING.PREDICTION_CALIBRATION",
-        "CYCLE_TRACKING.PREDICTION_CARD_TITLE",
-        "CYCLE_TRACKING.PREDICTION_CONFIDENCE",
-        "CYCLE_TRACKING.PREDICTION_DISCLAIMER",
-        "CYCLE_TRACKING.PREDICTION_REVISION_COUNT",
-        "CYCLE_TRACKING.PRED_OVULATION",
-        "CYCLE_TRACKING.PRED_PMS",
         "CYCLE_TRACKING.PRIVATE_DATA_NOTE",
         "CYCLE_TRACKING.REPRODUCTIVE_STATE",
         "CYCLE_TRACKING.REQUEST_PENDING",
         "CYCLE_TRACKING.RETRY_LOAD",
         "CYCLE_TRACKING.SAVE_CYCLE",
-        "CYCLE_TRACKING.SAVE_EPISODE",
         "CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE",
         "CYCLE_TRACKING.SETTINGS_TITLE",
         "CYCLE_TRACKING.SUBTITLE_V2",
-        "CYCLE_TRACKING.SYMPTOM_OBSERVATION_SUMMARY",
         "CYCLE_TRACKING.TITLE",
         "CYCLE_TRACKING.TOUR.START_TOUR",
         "CYCLE_TRACKING.TRACKABLE_BLEEDING",
@@ -25147,7 +25544,6 @@
         "CYCLE_TRACKING.TRACKABLE_MOOD",
         "CYCLE_TRACKING.TRACKABLE_TITLE",
         "CYCLE_TRACKING.TRACKABLE_WELLBEING",
-        "CYCLE_TRACKING.TRACKED_DAYS_COUNT",
         "CYCLE_TRACKING.TRACKING_START_DATE"
       ]
     },
@@ -25360,7 +25756,8 @@
         "TDEE_CARD.FORMULA_ESTIMATE",
         "TDEE_CARD.KCAL",
         "TDEE_CARD.WEIGHT_TREND",
-        "TDEE_DIALOG.ADAPTIVE"
+        "TDEE_DIALOG.ADAPTIVE",
+        "TDEE_DIALOG.METRICS"
       ]
     },
     {
@@ -25764,41 +26161,51 @@
     },
     {
       "feature": "fasting",
-      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.html",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.html",
       "keys": [
-        "DISABLED_HINTS.FASTING_BUSY",
-        "FASTING.HOURS",
         "FASTING.NO_HISTORY",
+        "FASTING.REDESIGN.OPEN_SESSION_DETAILS",
+        "FASTING.REDESIGN.RECENT_TITLE",
+        "FASTING.REDESIGN.RHYTHM_NOTE",
+        "FASTING.REDESIGN.RHYTHM_TITLE",
+        "FASTING.REDESIGN.VIEW_HISTORY"
+      ]
+    },
+    {
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-insights.html",
+      "keys": [
         "FASTING.PERSONAL_SUMMARY.CHECK_IN_RATE",
         "FASTING.PERSONAL_SUMMARY.COMPLETION_RATE",
         "FASTING.PERSONAL_SUMMARY.TITLE",
         "FASTING.PERSONAL_SUMMARY.TOP_SYMPTOM",
         "FASTING.PERSONAL_SUMMARY.WINDOW",
+        "FASTING.REDESIGN.OBSERVATIONS_TITLE"
+      ]
+    },
+    {
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.html",
+      "keys": [
+        "DISABLED_HINTS.FASTING_BUSY",
+        "FASTING.HOURS",
         "FASTING.PROMPTS.DISMISS",
         "FASTING.REDESIGN.AVERAGE",
         "FASTING.REDESIGN.CHANGE_PROTOCOL",
         "FASTING.REDESIGN.CHECK_IN",
-        "FASTING.REDESIGN.CHECK_IN_NOTE",
         "FASTING.REDESIGN.IDLE_TEXT",
         "FASTING.REDESIGN.IDLE_TITLE",
         "FASTING.REDESIGN.MANAGE",
         "FASTING.REDESIGN.NEXT",
         "FASTING.REDESIGN.NOW",
-        "FASTING.REDESIGN.OBSERVATIONS_TITLE",
-        "FASTING.REDESIGN.OPEN_SESSION_DETAILS",
         "FASTING.REDESIGN.PAST_TARGET",
-        "FASTING.REDESIGN.RECENT_TITLE",
         "FASTING.REDESIGN.REMAINING",
-        "FASTING.REDESIGN.RHYTHM_NOTE",
-        "FASTING.REDESIGN.RHYTHM_TITLE",
         "FASTING.REDESIGN.SAFETY",
         "FASTING.REDESIGN.SELECTED",
-        "FASTING.REDESIGN.SESSION_NOTE",
         "FASTING.REDESIGN.START",
         "FASTING.REDESIGN.STREAK",
         "FASTING.REDESIGN.SUPPORT",
         "FASTING.REDESIGN.TODAY",
-        "FASTING.REDESIGN.VIEW_HISTORY",
         "FASTING.REDESIGN.WELLBEING",
         "FASTING.START_FAST",
         "FASTING.TITLE"
@@ -27855,18 +28262,21 @@
     },
     {
       "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-preview/ai-photo-preview.html",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-preview/ai-photo-annotations.html",
       "keys": [
-        "AI_INPUT_BAR.PHOTO_PREVIEW_ALT",
         "GENERAL.UNITS.G",
         "GENERAL.UNITS.KCAL",
         "MEAL_MANAGE.PHOTO_AI_DIALOG.ANNOTATIONS_LABEL",
-        "MEAL_MANAGE.PHOTO_AI_DIALOG.STATUS_ANALYZING",
-        "MEAL_MANAGE.PHOTO_AI_DIALOG.STATUS_NUTRITION",
-        "MEAL_MANAGE.PHOTO_AI_DIALOG.STATUS_PREPARING",
         "NUTRITION_EDITOR.CARBS",
         "NUTRITION_EDITOR.FATS",
         "NUTRITION_EDITOR.PROTEINS"
+      ]
+    },
+    {
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-preview/ai-photo-preview.html",
+      "keys": [
+        "AI_INPUT_BAR.PHOTO_PREVIEW_ALT"
       ]
     },
     {
@@ -29629,6 +30039,7 @@
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/pages/admin-moderation.html",
       "occurrences": 1,
       "inputsUsed": [
+        "now",
         "report"
       ],
       "outputsHandled": []
@@ -30120,6 +30531,24 @@
       ]
     },
     {
+      "component": "AiPhotoAnnotationsComponent",
+      "selector": "fd-ai-photo-annotations",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-preview/ai-photo-annotations.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-preview/ai-photo-preview.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "activeAnnotationId",
+        "annotations",
+        "imageAspectRatio",
+        "mobileAnnotations"
+      ],
+      "outputsHandled": [
+        "annotationSelected",
+        "outsideCardSpaceChanged"
+      ]
+    },
+    {
       "component": "AiPhotoDetailsPanelComponent",
       "selector": "fd-ai-photo-details-panel",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-details-panel/ai-photo-details-panel.ts",
@@ -30582,6 +31011,18 @@
       ]
     },
     {
+      "component": "CycleDayBleedingSummaryComponent",
+      "selector": "fd-cycle-day-bleeding-summary",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-bleeding-summary.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-item.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "item"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "CycleDayCarePromptsComponent",
       "selector": "fd-cycle-day-care-prompts",
       "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-day-care-prompts/cycle-day-care-prompts.ts",
@@ -30634,6 +31075,18 @@
       ]
     },
     {
+      "component": "CycleDayObservationsComponent",
+      "selector": "fd-cycle-day-observations",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-observations.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-item.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "item"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "CycleDaysCardComponent",
       "selector": "fd-cycle-days-card",
       "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-days-card.ts",
@@ -30657,6 +31110,20 @@
         "confirmPeriodStart",
         "editDay",
         "historyToggled"
+      ]
+    },
+    {
+      "component": "CycleEpisodeHistoryComponent",
+      "selector": "fd-cycle-episode-history",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appLocale"
+      ],
+      "outputsHandled": [
+        "deleteRequested"
       ]
     },
     {
@@ -30708,6 +31175,18 @@
       ]
     },
     {
+      "component": "CycleObservationsCardComponent",
+      "selector": "fd-cycle-observations-card",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations-card.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "observationsView"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "CycleOverviewCardComponent",
       "selector": "fd-cycle-overview-card",
       "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-overview-card/cycle-overview-card.ts",
@@ -30733,6 +31212,21 @@
         "prediction"
       ],
       "outputsHandled": []
+    },
+    {
+      "component": "CyclePredictionCardComponent",
+      "selector": "fd-cycle-prediction-card",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-prediction-card/cycle-prediction-card.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "predictionView",
+        "revisionCount"
+      ],
+      "outputsHandled": [
+        "historyRequested"
+      ]
     },
     {
       "component": "CycleSettingsDrawerComponent",
@@ -31891,6 +32385,50 @@
       ]
     },
     {
+      "component": "FastingRedesignHistoryComponent",
+      "selector": "fd-fasting-redesign-history",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "currentLocale",
+        "recentRows",
+        "rhythmDays"
+      ],
+      "outputsHandled": [
+        "historyRequested",
+        "sessionDetailsRequested"
+      ]
+    },
+    {
+      "component": "FastingRedesignInsightsComponent",
+      "selector": "fd-fasting-redesign-insights",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-insights.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "currentLocale",
+        "insights",
+        "stats"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FastingRedesignNoteComponent",
+      "selector": "fd-fasting-redesign-note",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-note.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "kind",
+        "note"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "FastingRedesignPreviewComponent",
       "selector": "fd-fasting-redesign-preview",
       "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.ts",
@@ -32207,6 +32745,35 @@
       ]
     },
     {
+      "component": "FdUiBarChartAxisComponent",
+      "selector": "fd-ui-bar-chart-axis",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-axis.ts",
+      "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "axisUnit",
+        "tickLabels"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiBarChartCategoriesComponent",
+      "selector": "fd-ui-bar-chart-categories",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-categories.ts",
+      "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "categoryViews",
+        "layout",
+        "selectable"
+      ],
+      "outputsHandled": [
+        "categorySelected"
+      ]
+    },
+    {
       "component": "FdUiBarChartComponent",
       "selector": "fd-ui-bar-chart",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart.ts",
@@ -32259,6 +32826,34 @@
         "scaleMaximum",
         "size",
         "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiBarChartSingleComponent",
+      "selector": "fd-ui-bar-chart-single",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-single.ts",
+      "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "emptyLabel",
+        "frame",
+        "itemViews",
+        "showLabels"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiBarChartSurfaceComponent",
+      "selector": "fd-ui-bar-chart-surface",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-surface.ts",
+      "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "referenceLineViews",
+        "tickLabels"
       ],
       "outputsHandled": []
     },
@@ -34009,6 +34604,24 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.html",
+      "occurrences": 5,
+      "inputsUsed": [
+        "disabled",
+        "disabledReason",
+        "fill",
+        "loading",
+        "size",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-item/cycle-factor-item.html",
       "occurrences": 2,
       "inputsUsed": [
@@ -34042,6 +34655,19 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-prediction-card/cycle-prediction-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fill",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-settings-drawer/cycle-settings-drawer.html",
       "occurrences": 4,
       "inputsUsed": [
@@ -34063,7 +34689,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
-      "occurrences": 13,
+      "occurrences": 7,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
@@ -34072,7 +34698,6 @@
         "fill",
         "icon",
         "loading",
-        "size",
         "type",
         "variant"
       ],
@@ -34541,13 +35166,27 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fill",
+        "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "fasting",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.html",
-      "occurrences": 8,
+      "occurrences": 7,
       "inputsUsed": [
         "disabled",
         "disabledReason",
         "fill",
-        "icon",
         "loading",
         "size",
         "variant"
@@ -36504,7 +37143,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "waist-history",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/waist-history/pages/waist-history-page/waist-history-page.html",
-      "occurrences": 5,
+      "occurrences": 4,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
@@ -36681,7 +37320,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "weight-history",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weight-history/pages/weight-history-page/weight-history-page.html",
-      "occurrences": 5,
+      "occurrences": 4,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
@@ -37121,7 +37760,31 @@
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-nutrition-summary-card/cycle-nutrition-summary-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations-card.html",
       "occurrences": 1,
       "inputsUsed": [
         "title"
@@ -37143,8 +37806,20 @@
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-prediction-card/cycle-prediction-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
-      "occurrences": 6,
+      "occurrences": 3,
       "inputsUsed": [
         "title"
       ],
@@ -38168,8 +38843,22 @@
       "selector": "fd-ui-date-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "clearAriaLabel",
+        "error",
+        "label"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDateInputComponent",
+      "selector": "fd-ui-date-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
-      "occurrences": 5,
+      "occurrences": 3,
       "inputsUsed": [
         "clearAriaLabel",
         "earliestDate",
@@ -39652,6 +40341,18 @@
       "selector": "fd-ui-form-error",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "error"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiFormErrorComponent",
+      "selector": "fd-ui-form-error",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-settings-drawer/cycle-settings-drawer.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -39665,7 +40366,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
-      "occurrences": 3,
+      "occurrences": 2,
       "inputsUsed": [
         "error"
       ],
@@ -40347,8 +41048,20 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "cycle-tracking",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
-      "occurrences": 4,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-prediction-card/cycle-prediction-card.html",
+      "occurrences": 3,
       "inputsUsed": [
         "name"
       ],
@@ -40470,8 +41183,44 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-insights.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-note.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "fasting",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.html",
-      "occurrences": 12,
+      "occurrences": 7,
       "inputsUsed": [
         "name"
       ],

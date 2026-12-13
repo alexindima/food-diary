@@ -84,7 +84,7 @@
             [value]="normalizedValue()"
             [displayMonth]="displayMonth()"
             [min]="min()"
-            [max]="max()"
+            [max]="effectiveMax()"
             [locale]="effectiveLocale()"
             [selectedWeekLabel]="isCurrentWeek() ? currentWeekLabel() : null"
             (valueChange)="onCalendarSelect($event)"

@@ -146,7 +146,7 @@ describe('Telegram diary transfer review', () => {
         expect(root.querySelector('ul')?.textContent).toContain('AUTH.TELEGRAM_DIARY.MEALS');
         expect(root.textContent).toContain('AUTH.TELEGRAM_DIARY.KEEP_EMAIL_GOALS');
         expect(root.querySelector('input[type="radio"]')).toBeNull();
-        expect(root.querySelector('[role="radiogroup"]')?.closest('[hidden]')).not.toBeNull();
+        expect(root.querySelector('[role="radiogroup"]')?.closest('[hidden]')).toBeInstanceOf(Element);
         expect(confirm.disabled).toBe(false);
         expect(transfer).toHaveBeenCalledTimes(1);
 

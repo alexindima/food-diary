@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -9,6 +10,7 @@ import { waitForAsyncTasksAsync } from '../../../../../../../src/testing/async-t
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminModerationService } from '../api/admin-moderation.service';
+import { AdminModerationContextComponent } from '../components/admin-moderation-context';
 import {
     AdminModerationActionDialogComponent,
     type AdminModerationActionDialogData,
@@ -71,6 +73,28 @@ afterEach(() => {
     } else {
         Object.defineProperty(Element.prototype, 'scrollIntoView', scrollIntoViewDescriptor);
     }
+});
+
+describe('AdminModerationComponent report age', () => {
+    it('updates the age of a pending report after a full day without reloading the table', async () => {
+        const REFRESH_INTERVAL_MS = 10_000;
+        vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+        try {
+            vi.setSystemTime(new Date('2026-08-02T12:29:59Z'));
+            const fixture = await renderAsync();
+            const context = fixture.debugElement
+                .query(By.directive(AdminModerationContextComponent))
+                .injector.get(AdminModerationContextComponent);
+            expect(context['ageDays']()).toBe(0);
+
+            vi.advanceTimersByTime(REFRESH_INTERVAL_MS);
+            fixture.detectChanges();
+            expect(context['ageDays']()).toBe(1);
+            expect(getReports).toHaveBeenCalledOnce();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
 });
 
 describe('AdminModerationComponent filters', () => {

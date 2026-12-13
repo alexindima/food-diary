@@ -17,6 +17,7 @@ import {
 } from '@angular/core';
 
 import { FdUiButtonComponent } from '../button/fd-ui-button';
+import { CurrentLocalDayService } from '../calendar/current-local-day.service';
 import { FdUiCalendarComponent } from '../calendar/fd-ui-calendar';
 import { fdUiAddLocalDays, fdUiStartOfLocalDay, fdUiStartOfLocalWeek } from '../date/fd-ui-date.utils';
 import { FdUiIconComponent } from '../icon/fd-ui-icon';
@@ -37,12 +38,14 @@ export class FdUiWeekPickerComponent {
     private readonly defaultLocale = inject(LOCALE_ID);
     private readonly document = inject(DOCUMENT);
     private readonly injector = inject(Injector);
+    private readonly localDay = inject(CurrentLocalDayService);
     private readonly trigger = viewChild.required<FdUiButtonComponent>('trigger');
     private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
-    public readonly value = model<Date>(fdUiStartOfLocalWeek(new Date()));
+    protected readonly currentWeek = computed(() => fdUiStartOfLocalWeek(this.localDay.today()));
+    public readonly value = model<Date>(this.currentWeek());
     public readonly min = input<Date | null>(null);
-    public readonly max = input<Date | null>(fdUiStartOfLocalWeek(new Date()));
+    public readonly max = input<Date | null>();
     public readonly panelTitle = input('Choose a week');
     public readonly currentWeekLabel = input('Current week');
     public readonly returnToCurrentWeekLabel = input('Return to current week');
@@ -54,10 +57,13 @@ export class FdUiWeekPickerComponent {
     protected readonly isOpen = signal(false);
     protected readonly panelId = `fd-ui-week-picker-${nextId++}`;
     protected readonly displayMonth = signal<Date>(this.value());
-    protected readonly currentWeek = fdUiStartOfLocalWeek(new Date());
+    protected readonly effectiveMax = computed(() => {
+        const max = this.max();
+        return max === undefined ? this.currentWeek() : max;
+    });
     protected readonly normalizedValue = computed(() => fdUiStartOfLocalWeek(this.value()));
     protected readonly rangeLabel = computed(() => this.formatRange(this.normalizedValue()));
-    protected readonly isCurrentWeek = computed(() => this.isSameDay(this.normalizedValue(), this.currentWeek));
+    protected readonly isCurrentWeek = computed(() => this.isSameDay(this.normalizedValue(), this.currentWeek()));
     protected readonly previousDisabled = computed(() =>
         this.isBeforeMinimum(fdUiAddLocalDays(this.normalizedValue(), PREVIOUS_WEEK_OFFSET)),
     );
@@ -103,7 +109,7 @@ export class FdUiWeekPickerComponent {
     }
 
     protected selectCurrentWeek(): void {
-        this.selectWeek(this.currentWeek);
+        this.selectWeek(this.currentWeek());
         this.close();
     }
 
@@ -144,7 +150,7 @@ export class FdUiWeekPickerComponent {
     }
 
     private isAfterMaximum(date: Date): boolean {
-        const maximum = this.max();
+        const maximum = this.effectiveMax();
         return maximum !== null && date > fdUiStartOfLocalWeek(maximum);
     }
 

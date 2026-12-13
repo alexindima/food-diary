@@ -5,7 +5,7 @@ import { NavigationEnd, provideRouter, Router, withComponentInputBinding } from 
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiInputComponent, FdUiLineChartComponent, FdUiSelectComponent } from 'fd-ui-kit';
 import { filter, of, Subject, take } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
 import { provideAdminTranslateTesting } from '../../../testing/admin-translate-testing';
 import { adminUtcInstant } from '../../shared/models/semantics/admin-meaning';
@@ -94,8 +94,8 @@ describe('Protected acquisition reporting route', () => {
         const refresh = harness.routeNativeElement?.querySelector<HTMLButtonElement>(
             '.admin-acquisition__toolbar-actions > fd-ui-button button',
         );
-        expect(refresh).toBeDefined();
-        refresh?.click();
+        assert.instanceOf(refresh, HTMLButtonElement);
+        refresh.click();
         await harness.fixture.whenStable();
 
         expect(harness.routeNativeElement?.querySelector('.admin-acquisition__meta')?.textContent).toContain('12 hours');
@@ -117,8 +117,8 @@ describe('Acquisition bound filters', () => {
         expect(getRange).not.toHaveBeenCalled();
 
         const apply = harness.routeNativeElement?.querySelector<HTMLButtonElement>('.admin-filter-bar fd-ui-button button');
-        expect(apply).toBeDefined();
-        apply?.click();
+        assert.instanceOf(apply, HTMLButtonElement);
+        apply.click();
         await harness.fixture.whenStable();
 
         expect(getRange).toHaveBeenCalledExactlyOnceWith(

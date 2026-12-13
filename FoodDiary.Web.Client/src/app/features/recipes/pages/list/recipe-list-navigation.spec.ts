@@ -10,7 +10,6 @@ import { FdUiDialogService } from 'fd-ui-kit';
 import { of, Subject } from 'rxjs';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { APP_SEARCH_DEBOUNCE_MS } from '../../../../config/runtime-ui.tokens';
 import { NavigationService } from '../../../../services/navigation.service';
@@ -26,7 +25,7 @@ import { RecipeListComponent } from './recipe-list';
 const queryOverview = vi.fn<RecipeService['queryOverview']>();
 const STALE_PAGE = 3;
 const PAGE_LIMIT = 10;
-const SETTLE_DELAY_MS = 10;
+
 beforeEach(() => {
     queryOverview.mockReset().mockImplementation(query => of(overview(query.page)));
     TestBed.configureTestingModule({
@@ -49,7 +48,7 @@ it('restores the full bookmarked query and keeps its page when signal form effec
     const harness = await RouterTestingHarness.create(
         '/recipes?page=2&page=1&search=Rice&search=wrong&onlyMine=false&category=soups&maxTotalTime=60&caloriesFrom=100&caloriesTo=1000&hasImage=false',
     );
-    await settleAsync(harness);
+    await harness.fixture.whenStable();
     expect(queryOverview).toHaveBeenCalledTimes(1);
     expect(queryOverview).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -67,8 +66,9 @@ it('keeps URL, form and query aligned across filter changes and real browser Bac
     const state = activePage(harness).injector.get(RecipeListRouteStateFacade);
     TestBed.inject(Router).setUpLocationChangeListener();
     component['searchForm'].search().value.set('missing');
-    await settleAsync(harness);
-    expect(TestBed.inject(Router).url).toContain('search=missing');
+    await waitForNavigationAsync(harness, () => {
+        expect(TestBed.inject(Router).url).toContain('search=missing');
+    });
     expect(TestBed.inject(Router).url).not.toContain('page=2');
     expect(queryOverview).toHaveBeenLastCalledWith(
         expect.objectContaining({
@@ -79,8 +79,9 @@ it('keeps URL, form and query aligned across filter changes and real browser Bac
     );
     expect(queryOverview.mock.lastCall?.[0].filters).toEqual(expect.objectContaining({ search: 'missing', category: 'soups' }));
     TestBed.inject(Location).back();
-    await settleAsync(harness);
-    expect(state.current().search).toBe('Rice');
+    await waitForNavigationAsync(harness, () => {
+        expect(state.current().search).toBe('Rice');
+    });
     expect(state.current().page).toBe(2);
     expect(queryOverview).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }), expect.any(HttpContext));
     expect(queryOverview.mock.lastCall?.[0].filters).toEqual(expect.objectContaining({ search: 'Rice', category: 'soups' }));
@@ -88,13 +89,15 @@ it('keeps URL, form and query aligned across filter changes and real browser Bac
 
 it('replaces stale and unsupported bookmarks while preserving the query', async () => {
     const harness = await RouterTestingHarness.create('/recipes?page=3&onlyMine=false&hasImage=false');
-    await settleAsync(harness);
-    expect(TestBed.inject(Router).url).toContain('page=2');
+    await waitForNavigationAsync(harness, () => {
+        expect(TestBed.inject(Router).url).toContain('page=2');
+    });
     expect(queryOverview).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2, includePublic: true }), expect.any(HttpContext));
     expect(queryOverview.mock.lastCall?.[0].filters).toEqual(expect.objectContaining({ hasImage: false }));
     await harness.navigateByUrl('/recipes?page=999999&search=Rice');
-    await settleAsync(harness);
-    expect(TestBed.inject(Router).url).not.toContain('page=');
+    await waitForNavigationAsync(harness, () => {
+        expect(TestBed.inject(Router).url).not.toContain('page=');
+    });
     expect(queryOverview.mock.calls.every(([query]) => query.page <= API_MAX_PAGE_NUMBER)).toBe(true);
 });
 
@@ -107,8 +110,9 @@ it('does not let a stale result recover the page or overwrite a newer draft sear
     pending.next(overview(STALE_PAGE));
     expect(TestBed.inject(Router).url).toContain('page=3');
     expect(component['recipeData'].items()).toEqual([]);
-    await settleAsync(harness);
-    expect(TestBed.inject(Router).url).toContain('search=new%20draft');
+    await waitForNavigationAsync(harness, () => {
+        expect(TestBed.inject(Router).url).toContain('search=new%20draft');
+    });
     expect(queryOverview).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1 }), expect.any(HttpContext));
     expect(queryOverview.mock.lastCall?.[0].filters).toEqual(expect.objectContaining({ search: 'new draft' }));
 });
@@ -122,11 +126,9 @@ function overview(page: number): RecipeOverview {
     };
 }
 
-async function settleAsync(harness: RouterTestingHarness): Promise<void> {
+async function waitForNavigationAsync(harness: RouterTestingHarness, check: () => void): Promise<void> {
     harness.detectChanges();
-    await harness.fixture.whenStable();
-    await waitForAsyncTasksAsync();
-    await new Promise(resolve => setTimeout(resolve, SETTLE_DELAY_MS));
+    await vi.waitFor(check);
     await harness.fixture.whenStable();
     harness.detectChanges();
 }

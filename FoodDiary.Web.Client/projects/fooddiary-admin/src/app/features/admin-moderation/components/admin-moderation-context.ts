@@ -14,8 +14,9 @@ const MILLISECONDS_PER_DAY = 86400000;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminModerationContextComponent {
+    public readonly now = input.required<number>();
     public readonly report = input.required<AdminContentReport>();
     protected readonly ageDays = computed(() =>
-        Math.max(0, Math.floor((Date.now() - Date.parse(this.report().createdAtUtc)) / MILLISECONDS_PER_DAY)),
+        Math.max(0, Math.floor((this.now() - Date.parse(this.report().createdAtUtc)) / MILLISECONDS_PER_DAY)),
     );
 }

@@ -24,71 +24,6 @@
     min-width: 0;
 }
 
-.fd-ui-bar-chart__svg {
-    display: block;
-    width: 100%;
-    height: var(--fd-bar-chart-height);
-    overflow: visible;
-}
-
-.fd-ui-bar-chart__axis {
-    stroke: var(--fd-color-border);
-    stroke-width: 1;
-}
-
-.fd-ui-bar-chart__grid-line {
-    stroke: var(--fd-color-border);
-    stroke-opacity: 0.75;
-    stroke-width: 0.8;
-}
-
-.fd-ui-bar-chart__axis,
-.fd-ui-bar-chart__grid-line {
-    vector-effect: non-scaling-stroke;
-}
-
-.fd-ui-bar-chart__bar {
-    cursor: help;
-    @media (prefers-reduced-motion: no-preference) {
-        transition:
-            height 180ms ease,
-            y 180ms ease,
-            opacity 120ms ease;
-    }
-}
-
-.fd-ui-bar-chart__bar:hover {
-    opacity: 0.82;
-}
-
-.fd-ui-bar-chart__labels {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: var(--fd-space-xxs);
-    margin-top: calc(-1 * var(--fd-space-xxs));
-    min-width: 0;
-}
-
-.fd-ui-bar-chart__label {
-    min-width: 0;
-    overflow: hidden;
-    color: var(--fd-color-text-muted);
-    font-size: var(--fd-text-caption-size);
-    line-height: var(--fd-text-caption-line-height);
-    text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.fd-ui-bar-chart__empty {
-    display: grid;
-    min-height: var(--fd-bar-chart-height);
-    place-items: center;
-    color: var(--fd-color-text-muted);
-    font-size: var(--fd-text-body-sm-size);
-}
-
 .fd-ui-bar-chart--categorical {
     position: relative;
     display: grid;
@@ -109,40 +44,6 @@
     line-height: var(--fd-text-caption-line-height);
 }
 
-.fd-ui-bar-chart__axis-sizer {
-    display: grid;
-    width: max-content;
-    min-width: var(--fd-bar-chart-axis-width);
-    box-sizing: border-box;
-    justify-items: end;
-    padding-right: var(--fd-space-sm);
-    visibility: hidden;
-}
-
-.fd-ui-bar-chart__axis-unit,
-.fd-ui-bar-chart__axis-label {
-    position: absolute;
-    right: var(--fd-space-sm);
-    width: max-content;
-    max-width: 112px;
-    white-space: nowrap;
-}
-
-.fd-ui-bar-chart__axis-unit {
-    top: 0;
-    font-style: var(--fd-bar-chart-unit-style);
-    opacity: var(--fd-bar-chart-unit-opacity);
-    font-weight: var(--fd-bar-chart-unit-weight);
-    transform: translateY(-150%);
-}
-
-.fd-ui-bar-chart__axis-label {
-    overflow: hidden;
-    text-align: right;
-    text-overflow: ellipsis;
-    transform: translateY(-50%);
-}
-
 .fd-ui-bar-chart__categorical-surface {
     position: relative;
     grid-column: 2;
@@ -150,79 +51,13 @@
     min-width: 0;
 }
 
-.fd-ui-bar-chart__categorical-grid,
 .fd-ui-bar-chart__categories {
     position: absolute;
     inset: 0;
-}
-
-.fd-ui-bar-chart__categorical-grid {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    pointer-events: none;
-}
-
-.fd-ui-bar-chart__categorical-grid span {
-    border-top: var(--fd-border-subtle);
-}
-
-.fd-ui-bar-chart__categorical-baseline {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 2;
-    border-top: var(--fd-border-default);
-    pointer-events: none;
-}
-
-.fd-ui-bar-chart__categories {
     z-index: 1;
     display: grid;
     gap: var(--fd-space-sm);
     align-items: end;
-}
-
-.fd-ui-bar-chart__category {
-    display: grid;
-    justify-items: center;
-    height: 100%;
-    min-width: 0;
-}
-
-.fd-ui-bar-chart__categorical-bar {
-    display: flex;
-    flex-direction: column-reverse;
-    align-self: end;
-    width: var(--fd-bar-chart-bar-width);
-    height: 100%;
-    overflow: hidden;
-    border-radius: var(--fd-radius-sm) var(--fd-radius-sm) 0 0;
-    outline: none;
-}
-
-.fd-ui-bar-chart__categorical-bar--grouped {
-    display: grid;
-    gap: var(--fd-space-xxs);
-    align-items: end;
-    width: var(--fd-bar-chart-group-width);
-    overflow: visible;
-}
-
-.fd-ui-bar-chart__categorical-bar:focus-visible {
-    box-shadow: var(--fd-shadow-focus);
-}
-
-.fd-ui-bar-chart__categorical-segment {
-    display: block;
-    flex: 0 0 auto;
-    min-height: 0;
-}
-
-.fd-ui-bar-chart__categorical-bar--grouped .fd-ui-bar-chart__categorical-segment {
-    align-self: end;
-    width: 100%;
 }
 
 .fd-ui-bar-chart__categorical-labels {
@@ -263,55 +98,8 @@
     font-weight: var(--fd-font-weight-bold);
 }
 
-.fd-ui-bar-chart__reference-line {
-    position: absolute;
-    right: 0;
-    left: 0;
-    z-index: 2;
-    height: var(--fd-border-width);
-    background: repeating-linear-gradient(to right, var(--fd-bar-chart-reference-color) 0 4px, transparent 4px 7px);
-    pointer-events: none;
-}
-
-.fd-ui-bar-chart__reference-line span {
-    position: absolute;
-    top: 0;
-    right: var(--fd-space-xs);
-    width: max-content;
-    max-width: calc(100% - var(--fd-space-lg));
-    overflow: hidden;
-    padding-inline: var(--fd-space-xxs);
-    background: var(--fd-bg-card-surface);
-    border-radius: var(--fd-radius-xs);
-    color: var(--fd-bar-chart-reference-color);
-    font-style: normal;
-    text-overflow: ellipsis;
-    transform: translateY(calc(-100% - (var(--fd-space-xxs) / 2)));
-    white-space: nowrap;
-}
-
-.fd-ui-bar-chart__reference-line--label-at-top span {
-    transform: translateY(calc(var(--fd-space-xxs) / 2));
-}
-
-.fd-ui-bar-chart__reference-line--outside span {
-    right: auto;
-    left: calc(100% + var(--fd-space-xs));
-    max-width: var(--fd-bar-chart-reference-label-space);
-    white-space: pre-line;
-    transform: translateY(-50%);
-}
-
 .fd-ui-bar-chart--categorical-grouped {
     --fd-bar-chart-edge-category-width: var(--fd-bar-chart-group-width);
-}
-
-.fd-ui-bar-chart--edge-inset-none .fd-ui-bar-chart__category:first-child {
-    justify-items: start;
-}
-
-.fd-ui-bar-chart--edge-inset-none .fd-ui-bar-chart__category:last-child {
-    justify-items: end;
 }
 
 .fd-ui-bar-chart--edge-inset-none .fd-ui-bar-chart__categorical-label-cell:first-child {
@@ -320,11 +108,4 @@
 
 .fd-ui-bar-chart--edge-inset-none .fd-ui-bar-chart__categorical-label-cell:last-child {
     justify-self: end;
-}
-
-.fd-ui-bar-chart__categorical-bar[role='button'] {
-    cursor: pointer;
-}
-.fd-ui-bar-chart__categorical-bar[aria-pressed='true'] {
-    background: color-mix(in srgb, var(--fd-color-text) 5%, transparent);
 }

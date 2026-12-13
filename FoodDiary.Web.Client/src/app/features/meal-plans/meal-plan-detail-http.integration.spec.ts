@@ -133,7 +133,7 @@ describe('Meal Plan detail recovery', () => {
             harness.detectChanges();
             expect(harness.routeNativeElement?.textContent).toContain('MEAL_PLANS.DETAIL_UNAVAILABLE');
         });
-        expect(harness.routeNativeElement?.querySelector('button[aria-label="MEAL_PLANS.BACK"]')).not.toBeNull();
+        expect(harness.routeNativeElement?.querySelector('button[aria-label="MEAL_PLANS.BACK"]')).toBeInstanceOf(HTMLButtonElement);
         expect(harness.routeNativeElement?.textContent).not.toContain('MEAL_PLANS.RETRY');
         http.expectNone(isCatalogueRequest);
     });

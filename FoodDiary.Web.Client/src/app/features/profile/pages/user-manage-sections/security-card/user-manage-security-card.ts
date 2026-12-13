@@ -51,7 +51,7 @@ export class UserManageSecurityCardComponent {
     );
     protected readonly sessionBusyReason = computed(() => {
         this.locale();
-        return this.activeSessions.isBusy() ? String(this.translateService.instant('DISABLED_HINTS.OPERATION_BUSY')) : null;
+        return this.activeSessions.isBusy() ? this.translateService.instant('DISABLED_HINTS.OPERATION_BUSY') : null;
     });
 
     public readonly email = input.required<string>();

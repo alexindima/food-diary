@@ -1,0 +1,43 @@
+@if (personalSummary() || insights().length > 0) {
+    <section class="fasting-redesign__panel fasting-redesign__patterns" data-tour-id="fasting-insights">
+        <header class="fasting-redesign__patterns-header">
+            <h2>{{ 'FASTING.PERSONAL_SUMMARY.TITLE' | translate }}</h2>
+            @if (personalSummary()) {
+                <span>{{ 'FASTING.PERSONAL_SUMMARY.WINDOW' | translate }}</span>
+            }
+        </header>
+        @if (personalSummary()) {
+            <div class="fasting-redesign__summary-metrics">
+                <div>
+                    <small>{{ 'FASTING.PERSONAL_SUMMARY.COMPLETION_RATE' | translate }}</small>
+                    <strong>{{ stats()?.completionRateLast30Days ?? 0 | localizedNumber: currentLocale() : 0 : 0 }}%</strong>
+                </div>
+                <div>
+                    <small>{{ 'FASTING.PERSONAL_SUMMARY.CHECK_IN_RATE' | translate }}</small>
+                    <strong>{{ stats()?.checkInRateLast30Days ?? 0 | localizedNumber: currentLocale() : 0 : 0 }}%</strong>
+                </div>
+                <div>
+                    <small>{{ 'FASTING.PERSONAL_SUMMARY.TOP_SYMPTOM' | translate }}</small>
+                    <strong>{{ topSymptomLabelKey() | translate }}</strong>
+                </div>
+            </div>
+        }
+        @if (insights().length > 0) {
+            <div class="fasting-redesign__observations">
+                <h3>{{ 'FASTING.REDESIGN.OBSERVATIONS_TITLE' | translate }}</h3>
+                @for (insight of insightRows(); track insight.message.id) {
+                    <article
+                        class="fasting-redesign__observation"
+                        [class.fasting-redesign__observation--positive]="insight.message.tone === 'positive'"
+                        [class.fasting-redesign__observation--warning]="insight.message.tone === 'warning'"
+                    >
+                        <span class="fasting-redesign__observation-icon"><fd-ui-icon [name]="insight.icon" /></span>
+                        <div>
+                            <strong>{{ insight.title }}</strong><span>{{ insight.body }}</span>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+}

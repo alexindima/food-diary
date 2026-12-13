@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiChipSelectComponent, type FdUiChipSelectOption, FdUiDateRangeInputComponent, type FdUiDateRangeValue } from 'fd-ui-kit';
@@ -11,6 +11,7 @@ import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from 'fd-ui-kit/segmented-toggle/fd-ui-segmented-toggle';
 
+import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { MEAL_TYPE_OPTIONS, type MealTypeOption, normalizeMealType } from '../../../../../shared/lib/meal-type.util';
 
 export type MealListFiltersDialogData = {
@@ -54,52 +55,61 @@ export class MealListFiltersDialogComponent {
     private readonly data = inject<MealListFiltersDialogData>(FD_UI_DIALOG_DATA);
     private readonly translate = inject(TranslateService);
 
+    private readonly language = injectCurrentLanguage();
     protected readonly formModel = signal({
         dateRange: this.data.dateRange ?? null,
     });
     protected readonly form = form(this.formModel);
-    protected readonly mealTypeOptions: FdUiChipSelectOption[] = MEAL_TYPE_OPTIONS.map(type => ({
-        value: type,
-        label: this.translate.instant(`MEAL_TYPES.${type}`),
-    }));
+    protected readonly mealTypeOptions = computed<FdUiChipSelectOption[]>(() => {
+        this.language();
+        return MEAL_TYPE_OPTIONS.map(type => ({
+            value: type,
+            label: this.translate.instant(`MEAL_TYPES.${type}`),
+        }));
+    });
     protected readonly selectedMealTypes = signal<string[]>(this.normalizeMealTypes(this.data.mealTypes));
-    protected caloriesFromValue: number | string | null = this.data.caloriesFrom ?? null;
-    protected caloriesToValue: number | string | null = this.data.caloriesTo ?? null;
+    protected readonly caloriesFromValue = signal<number | string | null>(this.data.caloriesFrom ?? null);
+    protected readonly caloriesToValue = signal<number | string | null>(this.data.caloriesTo ?? null);
     protected readonly caloriesError = signal('');
-    protected readonly binaryOptions: FdUiSegmentedToggleOption[] = [
-        { value: 'any', label: this.translate.instant('MEAL_LIST.FILTER_ANY') },
-        { value: 'yes', label: this.translate.instant('MEAL_LIST.FILTER_YES') },
-        { value: 'no', label: this.translate.instant('MEAL_LIST.FILTER_NO') },
-    ];
-    protected imageValue: 'any' | 'yes' | 'no' = this.toBinaryValue(this.data.hasImage ?? null);
-    protected aiValue: 'any' | 'yes' | 'no' = this.toBinaryValue(this.data.hasAiSession ?? null);
+    protected readonly binaryOptions = computed<FdUiSegmentedToggleOption[]>(() => {
+        this.language();
+        return [
+            { value: 'any', label: this.translate.instant('MEAL_LIST.FILTER_ANY') },
+            { value: 'yes', label: this.translate.instant('MEAL_LIST.FILTER_YES') },
+            { value: 'no', label: this.translate.instant('MEAL_LIST.FILTER_NO') },
+        ];
+    });
+    protected readonly imageValue = signal(this.toBinaryValue(this.data.hasImage ?? null));
+    protected readonly aiValue = signal(this.toBinaryValue(this.data.hasAiSession ?? null));
 
-    protected get canReset(): boolean {
+    protected readonly canReset = computed(() => {
         const range = this.formModel().dateRange;
+        const caloriesFrom = this.caloriesFromValue();
+        const caloriesTo = this.caloriesToValue();
         return [
             Boolean(range?.start),
             Boolean(range?.end),
             this.selectedMealTypes().length > 0,
-            this.caloriesFromValue !== null && this.caloriesFromValue !== '',
-            this.caloriesToValue !== null && this.caloriesToValue !== '',
-            this.imageValue !== 'any',
-            this.aiValue !== 'any',
+            caloriesFrom !== null && caloriesFrom !== '',
+            caloriesTo !== null && caloriesTo !== '',
+            this.imageValue() !== 'any',
+            this.aiValue() !== 'any',
         ].includes(true);
-    }
+    });
 
     protected onReset(): void {
         this.form.dateRange().value.set(null);
         this.selectedMealTypes.set([]);
-        this.caloriesFromValue = null;
-        this.caloriesToValue = null;
+        this.caloriesFromValue.set(null);
+        this.caloriesToValue.set(null);
         this.caloriesError.set('');
-        this.imageValue = 'any';
-        this.aiValue = 'any';
+        this.imageValue.set('any');
+        this.aiValue.set('any');
     }
 
     protected onApply(): void {
-        const caloriesFrom = this.toNumberOrNull(this.caloriesFromValue);
-        const caloriesTo = this.toNumberOrNull(this.caloriesToValue);
+        const caloriesFrom = this.toNumberOrNull(this.caloriesFromValue());
+        const caloriesTo = this.toNumberOrNull(this.caloriesToValue());
         if (caloriesFrom === undefined || caloriesTo === undefined) {
             this.caloriesError.set('MEAL_LIST.FILTER_CALORIES_INVALID');
             return;
@@ -114,8 +124,8 @@ export class MealListFiltersDialogComponent {
             mealTypes: this.selectedMealTypes(),
             caloriesFrom,
             caloriesTo,
-            hasImage: this.fromBinaryValue(this.imageValue),
-            hasAiSession: this.fromBinaryValue(this.aiValue),
+            hasImage: this.fromBinaryValue(this.imageValue()),
+            hasAiSession: this.fromBinaryValue(this.aiValue()),
         });
     }
 
@@ -133,11 +143,11 @@ export class MealListFiltersDialogComponent {
     }
 
     protected onImageChange(value: string): void {
-        this.imageValue = this.normalizeBinaryValue(value);
+        this.imageValue.set(this.normalizeBinaryValue(value));
     }
 
     protected onAiChange(value: string): void {
-        this.aiValue = this.normalizeBinaryValue(value);
+        this.aiValue.set(this.normalizeBinaryValue(value));
     }
 
     private toNumberOrNull(value: number | string | null): number | null | undefined {

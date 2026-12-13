@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { MealListFiltersDialogComponent, type MealListFiltersDialogData } from './meal-list-filters-dialog';
 
+const MAX_CALORIES = 500;
 const dateRange: FdUiDateRangeValue = {
     start: new Date('2026-05-01T00:00:00Z'),
     end: new Date('2026-05-14T00:00:00Z'),
@@ -15,15 +16,15 @@ const dateRange: FdUiDateRangeValue = {
 describe('MealListFiltersDialogComponent', () => {
     it('enables reset for zero calories and negative binary filters and disables it after reset', async () => {
         const { component } = await setupComponentAsync(null);
-        expect(component['canReset']).toBe(false);
-        component['caloriesFromValue'] = 0;
-        expect(component['canReset']).toBe(true);
+        expect(component['canReset']()).toBe(false);
+        component['caloriesFromValue'].set(0);
+        expect(component['canReset']()).toBe(true);
         component['onReset']();
-        expect(component['canReset']).toBe(false);
+        expect(component['canReset']()).toBe(false);
         component['onImageChange']('no');
-        expect(component['canReset']).toBe(true);
+        expect(component['canReset']()).toBe(true);
         component['onReset']();
-        expect(component['canReset']).toBe(false);
+        expect(component['canReset']()).toBe(false);
     });
 
     it('should initialize date range from dialog data', async () => {
@@ -44,8 +45,8 @@ describe('MealListFiltersDialogComponent', () => {
         const { component, dialogRef } = await setupComponentAsync(null);
         component['form'].dateRange().value.set(dateRange);
         component['onSelectedMealTypesChange'](['Breakfast', 'DINNER', 'invalid']);
-        component['caloriesFromValue'] = '100';
-        component['caloriesToValue'] = 500;
+        component['caloriesFromValue'].set('100');
+        component['caloriesToValue'].set(MAX_CALORIES);
         component['onImageChange']('yes');
         component['onAiChange']('no');
 
@@ -55,7 +56,7 @@ describe('MealListFiltersDialogComponent', () => {
             dateRange,
             mealTypes: ['BREAKFAST', 'DINNER'],
             caloriesFrom: 100,
-            caloriesTo: 500,
+            caloriesTo: MAX_CALORIES,
             hasImage: true,
             hasAiSession: false,
         });
@@ -95,14 +96,14 @@ describe('MealListFiltersDialogComponent', () => {
 describe('MealListFiltersDialogComponent calorie validation', () => {
     it('keeps reversed bounds open and permits correcting the range', async () => {
         const { component, dialogRef } = await setupComponentAsync(null);
-        component['caloriesFromValue'] = '500';
-        component['caloriesToValue'] = '100';
+        component['caloriesFromValue'].set('500');
+        component['caloriesToValue'].set('100');
         component['onApply']();
 
         expect(dialogRef.close).not.toHaveBeenCalled();
         expect(component['caloriesError']()).toBe('MEAL_LIST.FILTER_CALORIES_ORDER');
-        expect(component['caloriesFromValue']).toBe('500');
-        component['caloriesToValue'] = '500';
+        expect(component['caloriesFromValue']()).toBe('500');
+        component['caloriesToValue'].set('500');
         component['onApply']();
         expect(dialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ caloriesFrom: 500, caloriesTo: 500 }));
         expect(component['caloriesError']()).toBe('');
@@ -110,7 +111,7 @@ describe('MealListFiltersDialogComponent calorie validation', () => {
 
     it.each([-1, Number.NaN, Number.POSITIVE_INFINITY, 'invalid'])('rejects invalid bound %s', async value => {
         const { component, dialogRef } = await setupComponentAsync(null);
-        component['caloriesFromValue'] = value;
+        component['caloriesFromValue'].set(value);
         component['onApply']();
 
         expect(dialogRef.close).not.toHaveBeenCalled();

@@ -360,8 +360,13 @@ export class FdUiLineChartComponent {
                 return [];
             }
 
-            const paths = pointGroups.map(group => this.buildLinePath(group));
-            const areaPaths = pointGroups.map((group, index) => this.buildAreaPath(paths[index], group));
+            const paths: string[] = [];
+            const areaPaths: string[] = [];
+            for (const group of pointGroups) {
+                const path = this.buildLinePath(group);
+                paths.push(path);
+                areaPaths.push(this.buildAreaPath(path, group));
+            }
 
             return [
                 {
@@ -516,7 +521,7 @@ export class FdUiLineChartComponent {
         const [firstPoint, ...remainingPoints] = points;
         const segments = remainingPoints.map((point, index) => {
             const currentIndex = index + 1;
-            const previousPoint = points[currentIndex - 1];
+            const previousPoint = points[index] ?? firstPoint;
             const beforePreviousPoint = points[currentIndex - 2] ?? previousPoint;
             const nextPoint = points[currentIndex + 1] ?? point;
             const [minY, maxY] = previousPoint.y < point.y ? [previousPoint.y, point.y] : [point.y, previousPoint.y];
@@ -597,8 +602,7 @@ export class FdUiLineChartComponent {
 
     private buildAreaPath(path: string, points: FdUiLineChartPointGroup): string {
         const first = points[0];
-        // eslint-disable-next-line unicorn/prefer-at -- The point group is nonempty and direct indexing preserves its point type.
-        const last = points[points.length - 1];
+        const last = points.at(-1) ?? first;
         const baseline = this.areaBaseline();
 
         return `${path} L ${last.x} ${baseline} L ${first.x} ${baseline} Z`;

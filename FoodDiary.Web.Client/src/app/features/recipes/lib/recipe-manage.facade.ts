@@ -258,7 +258,7 @@ export class RecipeManageFacade {
     }
 
     public fromRecipeTotal(value: number | null | undefined, scaleMode: NutritionScaleMode, servings: number): number {
-        const normalized = Number(value ?? 0);
+        const normalized = value ?? 0;
         if (!Number.isFinite(normalized)) {
             return 0;
         }
@@ -271,7 +271,7 @@ export class RecipeManageFacade {
     }
 
     public toRecipeTotal(value: number | null | undefined, scaleMode: NutritionScaleMode, servings: number): number {
-        const normalized = Number(value ?? 0);
+        const normalized = value ?? 0;
         if (!Number.isFinite(normalized)) {
             return 0;
         }

@@ -1,7 +1,8 @@
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { form, FormField, maxLength, minLength, required, validate } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
@@ -116,9 +117,7 @@ export class RequiredPasswordChangeComponent {
             return;
         }
         const key =
-            error instanceof HttpErrorResponse && error.status === Number(HttpStatusCode.TooManyRequests)
-                ? 'FORM_ERRORS.RATE_LIMITED'
-                : fallbackKey;
+            error instanceof HttpErrorResponse && error.status === HTTP_STATUS.TooManyRequests ? 'FORM_ERRORS.RATE_LIMITED' : fallbackKey;
         this.errorMessage.set(this.translateService.instant(key));
     }
 

@@ -76,11 +76,11 @@ export class FdUiNutrientInputComponent implements FormValueControl<string | num
         return unit !== undefined && unit.length > 0 ? `${label}, ${unit}` : label.length > 0 ? label : null;
     });
 
-    protected get hostClass(): string {
+    protected readonly hostClass = computed(() => {
         const error = this.resolvedError();
         const hasError = error !== null && error.length > 0;
         return `fd-ui-nutrient-input fd-ui-nutrient-input--${this.size()} fd-ui-nutrient-input--${this.variant()} fd-ui-nutrient-input--value-${this.valueAlign()} ${this.valueDensityClass()}${this.disabled() ? ' fd-ui-nutrient-input--disabled' : ''}${this.isReadonly() ? ' fd-ui-nutrient-input--readonly' : ''}${hasError ? ' fd-ui-nutrient-input--error' : ''}`;
-    }
+    });
 
     protected readonly isReadonly = computed(() => this.readonly() || this.controlReadonly());
 

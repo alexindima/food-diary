@@ -1,6 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { EntityCardComponent } from './entity-card';
@@ -150,8 +150,8 @@ describe('EntityCardComponent badges', () => {
         const mediaShell = el.querySelector('.entity-card__media-shell');
         const badge = mediaShell?.querySelector('.entity-card__ownership-badge');
 
-        expect(badge).not.toBeNull();
-        expect(badge?.querySelector('.entity-card__ownership-badge-icon')).not.toBeNull();
+        assert.instanceOf(badge, Element);
+        expect(badge.querySelector('.entity-card__ownership-badge-icon')).toBeInstanceOf(Element);
         expect(el.querySelector('.entity-card__name-row .entity-card__ownership-badge')).toBeNull();
     });
 

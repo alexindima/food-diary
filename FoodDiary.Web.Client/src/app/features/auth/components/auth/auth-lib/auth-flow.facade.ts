@@ -1,5 +1,6 @@
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { catchError, concatMap, from, map, type Observable, of } from 'rxjs';
 
 import { AuthService } from '../../../../../services/auth.service';
@@ -33,7 +34,7 @@ export class AuthFlowFacade {
             map(() => 'success' as const),
             catchError((error: unknown) =>
                 of(
-                    error instanceof HttpErrorResponse && error.status === Number(HttpStatusCode.TooManyRequests)
+                    error instanceof HttpErrorResponse && error.status === HTTP_STATUS.TooManyRequests
                         ? ('rateLimited' as const)
                         : this.mapLoginError(this.getApiErrorCode(error)),
                 ),
@@ -67,7 +68,7 @@ export class AuthFlowFacade {
                 map(() => 'success' as const),
                 catchError((error: unknown) =>
                     of(
-                        error instanceof HttpErrorResponse && error.status === Number(HttpStatusCode.TooManyRequests)
+                        error instanceof HttpErrorResponse && error.status === HTTP_STATUS.TooManyRequests
                             ? ('rateLimited' as const)
                             : this.mapRegisterError(this.getApiErrorCode(error)),
                     ),
@@ -103,7 +104,7 @@ export class AuthFlowFacade {
             map(() => 'success' as const),
             catchError((error: unknown) =>
                 of(
-                    error instanceof HttpErrorResponse && error.status === Number(HttpStatusCode.TooManyRequests)
+                    error instanceof HttpErrorResponse && error.status === HTTP_STATUS.TooManyRequests
                         ? ('rateLimited' as const)
                         : ('unknown' as const),
                 ),

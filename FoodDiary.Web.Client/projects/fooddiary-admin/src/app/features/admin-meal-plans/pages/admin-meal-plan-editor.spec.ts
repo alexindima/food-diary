@@ -31,7 +31,26 @@ beforeEach(async () => {
     }).compileComponents();
 });
 
-describe('Meal plan recipe limits', () => {
+describe('Meal plan rows', () => {
+    it('keeps the focused input for the second copy of a meal when the first is removed', () => {
+        const meal = plan.days[0].meals[0];
+        const fixture = TestBed.createComponent(AdminMealPlanEditorComponent);
+        fixture.componentRef.setInput('plan', { ...plan, days: [{ dayNumber: 1, meals: [meal, meal] }] });
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const servings = host.querySelectorAll<HTMLInputElement>('.meal-fields input[type="number"]')[1];
+        servings.focus();
+        enterValue(servings, '4');
+        fixture.detectChanges();
+
+        editorButton(host, 'REMOVE').click();
+        fixture.detectChanges();
+
+        expect(host.querySelector('.meal-fields input[type="number"]')).toBe(servings);
+        expect(document.activeElement).toBe(servings);
+        expect(servings.value).toBe('4');
+    });
+
     it('shows the stored recipe ID when the name is unavailable and keeps the daily recipe limit', () => {
         const dailyLimit = 20;
         const meals = Array.from({ length: dailyLimit }, (_, index) => ({

@@ -52,7 +52,7 @@ it('loads bookmarked filters and page without resetting to the first page', asyn
         sortBy: 'newest',
         language: 'en',
     });
-    expect(harness.routeNativeElement?.querySelector('a[href^="/explore/recipe?"]')).not.toBeNull();
+    expect(harness.routeNativeElement?.querySelector('a[href^="/explore/recipe?"]')).toBeInstanceOf(HTMLAnchorElement);
     await harness.navigateByUrl('/explore?page=3&search=Soup&category=Dinner&maxTotalTime=30');
     expect(facade.query).toHaveBeenLastCalledWith({
         page: 3,
@@ -125,7 +125,7 @@ it('normalizes unsupported pages before the request and stops on a genuine empty
     expect(facade.query.mock.calls.length).toBeLessThanOrEqual(2);
     expect(TestBed.inject(Router).url).not.toContain('page=');
     expect(TestBed.inject(Router).url).toContain('sortBy=name');
-    expect(harness.routeNativeElement?.querySelector('.catalog-state')).not.toBeNull();
+    expect(harness.routeNativeElement?.querySelector('.catalog-state')).toBeInstanceOf(Element);
 });
 it('does not let a pending stale page or error overwrite a new filter draft', async () => {
     const pending = new Subject<PageOf<PublicRecipe>>();

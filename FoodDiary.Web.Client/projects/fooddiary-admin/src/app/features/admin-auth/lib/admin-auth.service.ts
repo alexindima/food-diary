@@ -1,6 +1,7 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { HttpClient, HttpErrorResponse, HttpHeaders, HttpStatusCode } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { inject, PLATFORM_ID, Service, signal } from '@angular/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { firstValueFrom, type Observable, timeout } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
@@ -116,10 +117,7 @@ export class AdminAuthService {
     }
 
     private handleRestorationFailure(error: unknown): void {
-        if (
-            error instanceof HttpErrorResponse &&
-            (error.status === Number(HttpStatusCode.Unauthorized) || error.status === Number(HttpStatusCode.Forbidden))
-        ) {
+        if (error instanceof HttpErrorResponse && (error.status === HTTP_STATUS.Unauthorized || error.status === HTTP_STATUS.Forbidden)) {
             this.invalidateSession();
             return;
         }
@@ -226,7 +224,7 @@ export class AdminAuthService {
                 return false;
             }
             this.invalidateSession();
-            this.ssoRateLimitedSignal.set(error instanceof HttpErrorResponse && error.status === Number(HttpStatusCode.TooManyRequests));
+            this.ssoRateLimitedSignal.set(error instanceof HttpErrorResponse && error.status === HTTP_STATUS.TooManyRequests);
             return false;
         }
     }

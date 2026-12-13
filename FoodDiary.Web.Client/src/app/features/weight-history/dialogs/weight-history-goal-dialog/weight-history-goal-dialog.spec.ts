@@ -4,7 +4,7 @@ import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { type FieldTree, form } from '@angular/forms/signals';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
-import { describe, expect, it, type Mock, vi } from 'vitest';
+import { assert, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -321,7 +321,9 @@ describe('Weight goal rendered controls', () => {
         const root = fixture.nativeElement as HTMLElement;
         const submitButton = root.querySelector<HTMLButtonElement>('button[type="submit"]');
         expect(submitButton?.disabled).toBe(true);
-        root.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        const goalForm = root.querySelector('form');
+        assert.instanceOf(goalForm, HTMLFormElement);
+        goalForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         expect(facade.saveDesiredWeight).not.toHaveBeenCalled();
         expect(facade.cancelWeightGoal).not.toHaveBeenCalled();
         expect(findGoalButton(root, 'WEIGHT_HISTORY.CANCEL_GOAL').disabled).toBe(false);

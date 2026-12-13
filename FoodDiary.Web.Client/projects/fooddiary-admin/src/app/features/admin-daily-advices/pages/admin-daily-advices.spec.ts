@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of, Subject, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { adminId } from '../../../shared/models/semantics/admin-meaning';
@@ -128,8 +128,8 @@ describe('daily advices pagination', () => {
         expect(new URL(router.url, 'http://localhost').searchParams.get('page')).toBe('2');
         const host = harness.routeNativeElement;
         const previous = host?.querySelector<HTMLButtonElement>('fd-ui-pagination button:first-child');
-        expect(previous).not.toBeNull();
-        previous?.click();
+        assert.instanceOf(previous, HTMLButtonElement);
+        previous.click();
         await harness.fixture.whenStable();
         harness.detectChanges();
         expect(host?.querySelector('fd-admin-daily-advice-group-card [lang="en"]')?.textContent).toBe('Advice 0');

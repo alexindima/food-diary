@@ -16,7 +16,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormField } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiCheckboxComponent } from 'fd-ui-kit/checkbox/fd-ui-checkbox';
@@ -77,9 +77,12 @@ import { CycleTrackingStateFacade } from '../lib/cycle-tracking-state.facade';
 import { CycleCalendarCardComponent } from './cycle-calendar-card/cycle-calendar-card';
 import { CycleDayEditorDrawerComponent } from './cycle-day-editor-drawer/cycle-day-editor-drawer';
 import { CycleDaysCardComponent } from './cycle-days-card/cycle-days-card';
+import { CycleEpisodeHistoryComponent } from './cycle-episode-history/cycle-episode-history';
 import { CycleFactorListComponent } from './cycle-factor-list/cycle-factor-list';
 import { CycleNutritionSummaryCardComponent } from './cycle-nutrition-summary-card/cycle-nutrition-summary-card';
+import { CycleObservationsCardComponent } from './cycle-observations-card/cycle-observations-card';
 import { CycleOverviewCardComponent } from './cycle-overview-card/cycle-overview-card';
+import { CyclePredictionCardComponent } from './cycle-prediction-card/cycle-prediction-card';
 import { CycleSettingsDrawerComponent } from './cycle-settings-drawer/cycle-settings-drawer';
 import {
     buildCycleDayItems,
@@ -103,7 +106,9 @@ const RECENT_DAY_LIMIT = 5;
         FormField,
         FdUiFormDirective,
         FdUiHintDirective,
-        FdUiIconComponent,
+        CyclePredictionCardComponent,
+        CycleObservationsCardComponent,
+        CycleEpisodeHistoryComponent,
         FdUiCardComponent,
         FdUiButtonComponent,
         FdUiSelectComponent,
@@ -166,12 +171,7 @@ export class CycleTrackingPageComponent {
     protected readonly isSavingDay = this.facade.isSavingDay;
     protected readonly dayError = this.facade.dayError;
     protected readonly isSavingFactor = this.facade.isSavingFactor;
-    protected readonly isSavingEpisode = this.facade.isSavingEpisode;
-    protected readonly isEpisodeBusy = this.facade.isEpisodeBusy;
     protected readonly isProfileMutationPending = this.facade.isProfileMutationPending;
-    protected readonly episodeError = this.facade.episodeError;
-    protected readonly excludingEpisodeId = this.facade.excludingEpisodeId;
-    protected readonly deletingEpisodeId = this.facade.deletingEpisodeId;
     protected readonly isExportingCycle = this.facade.isExportingCycle;
     protected readonly exportError = this.facade.exportError;
     protected readonly periodStartError = this.facade.periodStartError;
@@ -180,7 +180,6 @@ export class CycleTrackingPageComponent {
     protected readonly clearingDayDate = this.facade.clearingDayDate;
     protected readonly editingDayDate = this.facade.editingDayDate;
     protected readonly editingFactorId = this.facade.editingFactorId;
-    protected readonly editingEpisodeId = this.facade.editingEpisodeId;
     protected readonly isLoadingNutritionSummary = this.facade.isLoadingNutritionSummary;
     protected readonly cycle = this.facade.cycle;
     protected readonly nutritionSummary = this.facade.nutritionSummary;
@@ -205,12 +204,6 @@ export class CycleTrackingPageComponent {
         return field.touched() && field.errors().some(error => error.kind === 'dateOrder') ? 'CYCLE_TRACKING.FACTOR_DATE_ORDER' : null;
     });
     protected readonly episodeForm = this.facade.episodeForm;
-    protected readonly episodeEndDateError = computed(() => {
-        const field = this.episodeForm.endDate();
-        const touched = field.touched() || this.episodeForm.startDate().touched();
-        return touched && field.errors().some(error => error.kind === 'dateOrder') ? 'CYCLE_TRACKING.EPISODE_DATE_ORDER' : null;
-    });
-
     protected readonly predictions = this.facade.predictions;
     protected readonly bleedingEntries = this.facade.bleedingEntries;
     protected readonly symptoms = this.facade.symptoms;
@@ -220,25 +213,6 @@ export class CycleTrackingPageComponent {
         this.languageChange();
         return resolveAppLocale(this.translateService.getCurrentLang());
     });
-    private readonly episodeDateFormatter = computed(
-        () =>
-            new Intl.DateTimeFormat(this.appLocale(), {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-                timeZone: 'UTC',
-            }),
-    );
-    protected readonly menstrualEpisodes = computed(() =>
-        this.facade.menstrualEpisodes().map(episode => ({
-            ...episode,
-            startLabel: this.episodeDateFormatter().format(new Date(episode.startDate)),
-            endLabel:
-                episode.endDate === null || episode.endDate === undefined || episode.endDate.length === 0
-                    ? null
-                    : this.episodeDateFormatter().format(new Date(episode.endDate)),
-        })),
-    );
     protected readonly fertilityConsentGranted = this.facade.fertilityConsentGranted;
     protected readonly overviewView = computed(() => buildCycleOverviewView(this.cycle(), this.appLocale(), this.localDay.today()));
     protected readonly predictionView = computed(() => buildCyclePredictionView(this.predictions(), this.appLocale()));
@@ -452,18 +426,6 @@ export class CycleTrackingPageComponent {
         history.open = true;
         scrollElementIntoView(history);
         summary.focus();
-    }
-
-    protected editMenstrualEpisode(episodeId: MenstrualEpisodeId): void {
-        this.facade.editMenstrualEpisode(episodeId);
-    }
-
-    protected cancelMenstrualEpisodeEdit(): void {
-        this.facade.cancelMenstrualEpisodeEdit();
-    }
-
-    protected toggleMenstrualEpisodePrediction(episodeId: MenstrualEpisodeId): void {
-        void this.facade.toggleMenstrualEpisodePredictionAsync(episodeId);
     }
 
     protected deleteMenstrualEpisode(episodeId: MenstrualEpisodeId, renderedProfileId: CycleProfileId): void {

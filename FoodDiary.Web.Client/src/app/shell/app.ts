@@ -36,7 +36,7 @@ import { AppUpdateNoticeComponent } from '../components/shared/app-update-notice
 import { AuthRecoveryNoticeComponent } from '../components/shared/auth-recovery-notice/auth-recovery-notice';
 import { MarketingConsentComponent } from '../components/shared/marketing-consent/marketing-consent';
 import { PwaInstallBannerComponent } from '../components/shared/pwa-install-banner/pwa-install-banner';
-import { usesPublicSiteChrome } from '../config/public-site-paths';
+import { stripQueryAndFragment, usesPublicSiteChrome } from '../config/public-site-paths';
 import { QuickMealDrawerComponent } from '../features/meals/contracts/quick-meal-drawer';
 import { PublicSiteFooterComponent, PublicSiteHeaderComponent } from '../features/public/contracts/public-site-chrome';
 import { AuthService } from '../services/auth.service';
@@ -282,7 +282,7 @@ export class AppComponent {
     }
 
     private getCurrentPath(url = this.router.url): string {
-        const path = url.split(/[?#]/, 1)[0];
+        const path = stripQueryAndFragment(url);
         return path.endsWith('/') && path.length > 1 ? path.slice(0, -1) : path;
     }
 

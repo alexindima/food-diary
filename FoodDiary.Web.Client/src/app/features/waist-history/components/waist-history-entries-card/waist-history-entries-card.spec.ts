@@ -31,6 +31,22 @@ describe('WaistHistoryEntriesCardComponent', () => {
         expect(getText(fixture)).toContain(String(ENTRY_CIRCUMFERENCE));
     });
 
+    it('removes the today label after local midnight without replacing entries', () => {
+        const UNTIL_MIDNIGHT_MS = 1_000;
+        vi.useFakeTimers();
+        try {
+            vi.setSystemTime(new Date('2026-05-15T23:59:59'));
+            const { fixture } = setupComponent([createEntry()]);
+            expect(getText(fixture)).toContain('WAIST_HISTORY.TODAY');
+
+            vi.advanceTimersByTime(UNTIL_MIDNIGHT_MS);
+            fixture.detectChanges();
+            expect(getText(fixture)).not.toContain('WAIST_HISTORY.TODAY');
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it('emits entry actions', () => {
         const entry = createEntry();
         const { component, fixture } = setupComponent([entry]);

@@ -5,32 +5,21 @@
         [subtitle]="'WEIGHT_HISTORY.SUBTITLE' | translate"
         [compactActions]="true"
     >
-        @if (isMobileView()) {
-            <fd-ui-button
-                data-tour-id="weight-history-entry-action"
-                appearance="toolbar"
-                variant="primary"
-                fill="solid"
-                icon="add"
-                data-fd-overflow-primary
-                [fdUiHint]="'WEIGHT_HISTORY.QUICK_ADD' | translate"
-                [ariaLabel]="'WEIGHT_HISTORY.QUICK_ADD' | translate"
-                (click)="openEntryDialog()"
-            />
-        } @else {
-            <fd-ui-button
-                data-tour-id="weight-history-entry-action"
-                appearance="brand-action"
-                variant="primary"
-                fill="solid"
-                icon="add"
-                data-fd-overflow-primary
-                [ariaLabel]="'WEIGHT_HISTORY.QUICK_ADD' | translate"
-                (click)="openEntryDialog()"
-            >
-                {{ 'WEIGHT_HISTORY.QUICK_ADD' | translate }}
-            </fd-ui-button>
-        }
+        @let mobile = isMobileView();
+        @let quickAddLabel = 'WEIGHT_HISTORY.QUICK_ADD' | translate;
+        <fd-ui-button
+            data-tour-id="weight-history-entry-action"
+            variant="primary"
+            fill="solid"
+            icon="add"
+            data-fd-overflow-primary
+            [appearance]="mobile ? 'toolbar' : 'brand-action'"
+            [fdUiHint]="mobile ? quickAddLabel : null"
+            [ariaLabel]="quickAddLabel"
+            (click)="openEntryDialog()"
+        >
+            {{ mobile ? '' : quickAddLabel }}
+        </fd-ui-button>
         <fd-ui-button
             data-tour-id="weight-history-tour-help"
             appearance="toolbar"

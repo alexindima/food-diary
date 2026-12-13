@@ -7,7 +7,6 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { EMPTY, firstValueFrom, type Observable, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { APP_SEARCH_DEBOUNCE_MS } from '../../../../config/runtime-ui.tokens';
 import { AuthService } from '../../../../services/auth.service';
@@ -29,8 +28,6 @@ import { RecipeListComponent } from './recipe-list';
 const PAGE_SIZE = 10;
 const SECOND_PAGE_INDEX = 1;
 const SECOND_PAGE = 2;
-const ASYNC_IMPORT_FLUSH_DELAY_MS = 5;
-const WAIT_ATTEMPTS = 200;
 const ZERO_DEBOUNCE_MS = 0;
 
 let facade: RecipeListFacadeMock;
@@ -75,11 +72,11 @@ describe('RecipeListComponent initial loading and filters', () => {
         });
     });
 
-    it('allows including public recipes after initially showing only owned recipes', async () => {
+    it('allows including public recipes after initially showing only owned recipes', () => {
         const { component } = setupComponent();
 
         component['searchForm'].onlyMine().value.set(false);
-        await flushPromisesAsync();
+        TestBed.tick();
 
         expect(facade.requestView).toHaveBeenNthCalledWith(2, {
             page: 1,
@@ -106,7 +103,7 @@ describe('RecipeListComponent detail actions', () => {
         facade.getRecipeDetailAsync.mockResolvedValue(currentRecipe);
 
         component['onRecipeClick'](recipe);
-        await waitForAsync(() => dialogService.open.mock.calls.length > 0);
+        await vi.waitUntil(() => dialogService.open.mock.calls.length > 0);
 
         expect(facade.getRecipeDetailAsync).toHaveBeenCalledWith(recipe.id, expect.any(AbortSignal));
         expect(dialogService.open).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ data: currentRecipe }));
@@ -118,7 +115,7 @@ describe('RecipeListComponent detail actions', () => {
         });
 
         component['onRecipeClick'](createRecipe());
-        await waitForAsync(() => facade.requestView.mock.calls.length > 1);
+        await vi.waitUntil(() => facade.requestView.mock.calls.length > 1);
 
         expect(facade.loadFavorites).not.toHaveBeenCalled();
         expect(facade.requestView).toHaveBeenNthCalledWith(2, {
@@ -136,7 +133,7 @@ describe('RecipeListComponent detail actions', () => {
         const recipe = createRecipe();
 
         component['onRecipeClick'](recipe);
-        await waitForAsync(() => facade.handleDetailActionAsync.mock.calls.length > 0);
+        await vi.waitUntil(() => facade.handleDetailActionAsync.mock.calls.length > 0);
 
         expect(facade.handleDetailActionAsync).toHaveBeenCalledWith(expect.any(RecipeDetailActionResult), recipe, null, true);
     });
@@ -285,25 +282,6 @@ function createRecipeListFacadeMock(): RecipeListFacadeMock {
     } as unknown as RecipeListFacadeMock;
 }
 
-async function flushPromisesAsync(): Promise<void> {
-    await waitForAsyncTasksAsync();
-    await new Promise(resolve => {
-        setTimeout(resolve, ASYNC_IMPORT_FLUSH_DELAY_MS);
-    });
-}
-
-async function waitForAsync(predicate: () => boolean): Promise<void> {
-    for (let attempt = 0; attempt < WAIT_ATTEMPTS; attempt++) {
-        if (predicate()) {
-            return;
-        }
-
-        await flushPromisesAsync();
-    }
-
-    expect(predicate()).toBe(true);
-}
-
 function createRecipe(overrides: Partial<Recipe> = {}): Recipe {
     return {
         id: entityId<'recipe'>('recipe-1'),
@@ -347,10 +325,9 @@ function emptyRecipeFilters(): RecipeFilters {
 describe('RecipeListComponent search and recovery', () => {
     it('uses the latest search and reloads the first page when cleared', async () => {
         const { component } = setupComponent();
-        await flushPromisesAsync();
         component['searchForm'].search().value.set('Rice');
         TestBed.tick();
-        await flushPromisesAsync();
+        await vi.waitUntil(() => facade.requestView.mock.calls.length > 1);
         expect(facade.requestView).toHaveBeenNthCalledWith(2, {
             page: 1,
             limit: PAGE_SIZE,
@@ -360,7 +337,7 @@ describe('RecipeListComponent search and recovery', () => {
         const nextRequest = facade.requestView.mock.calls.length + 1;
         component['clearSearch']();
         TestBed.tick();
-        await flushPromisesAsync();
+        await vi.waitUntil(() => facade.requestView.mock.calls.length >= nextRequest);
         expect(component['searchModel']().search).toBe('');
         expect(facade.requestView).toHaveBeenNthCalledWith(nextRequest, {
             page: 1,
@@ -547,7 +524,8 @@ describe('RecipeListComponent rendered catalogue', () => {
         facade.getRecipeDetailAsync.mockResolvedValueOnce(null);
         const { fixture } = setupComponent();
         recipeListButton(fixture, 'button[aria-label="Recipe"]').click();
-        await flushPromisesAsync();
+        await fixture.whenStable();
+        await vi.dynamicImportSettled();
 
         expect(facade.getRecipeDetailAsync).toHaveBeenCalledExactlyOnceWith('recipe-1', expect.any(AbortSignal));
         expect(dialogService.open).not.toHaveBeenCalled();
@@ -558,7 +536,7 @@ describe('RecipeListComponent rendered catalogue', () => {
         const { fixture } = setupComponent();
         dialogService.open.mockReturnValue({ afterClosed: (): Observable<undefined> => of(undefined) });
         recipeListButton(fixture, 'button[aria-label="Recipe"]').click();
-        await waitForAsync(() => facade.requestView.mock.calls.length > 1);
+        await vi.waitUntil(() => facade.requestView.mock.calls.length > 1);
 
         expect(facade.requestView).toHaveBeenCalledTimes(2);
         expect(facade.requestView).toHaveBeenNthCalledWith(2, {
@@ -613,7 +591,7 @@ it('publishes the visible recipes and routes only known recipe IDs from the deve
 
     facade.recipeData.setLoading(true);
     harness.detectChanges();
-    expect(harness.routeNativeElement?.querySelector('fd-skeleton-card')).not.toBeNull();
+    expect(harness.routeNativeElement?.querySelector('fd-skeleton-card')).toBeInstanceOf(Element);
     expect(harness.routeNativeElement?.querySelector('button[aria-label="Recipe"]')).toBeNull();
     await expect(screen.openEntityAsync('recipe-1')).rejects.toThrow('ID is not in the current recipe list.');
     expect(router.url).toMatch(/^\/recipes\?/);

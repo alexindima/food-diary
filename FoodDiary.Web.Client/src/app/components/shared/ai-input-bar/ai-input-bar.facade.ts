@@ -1,6 +1,6 @@
-import { HttpStatusCode } from '@angular/common/http';
 import { DestroyRef, inject, Injectable, signal, type WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { catchError, type Observable, of, type Subscription } from 'rxjs';
 
 import { AI_CONSENT_ERROR_KEY, isAiConsentRequiredError } from '../../../shared/lib/ai-consent-error.utils';
@@ -96,7 +96,11 @@ export class AiInputBarFacade {
             state.nutrition.set(nutrition);
             return;
         }
-        state === this.text ? this.calculateTextNutrition(items) : this.calculatePhotoNutrition(items);
+        if (state === this.text) {
+            this.calculateTextNutrition(items);
+        } else {
+            this.calculatePhotoNutrition(items);
+        }
     }
 
     private setEmptyItemsError(state: AiInputBarChannelState): void {
@@ -129,9 +133,9 @@ export class AiInputBarFacade {
                         getAiTrialQuotaErrorKey(error) ??
                             (isAiConsentRequiredError(error)
                                 ? AI_CONSENT_ERROR_KEY
-                                : status === HttpStatusCode.Forbidden
+                                : status === HTTP_STATUS.Forbidden
                                   ? errorKeys.premium
-                                  : status === HttpStatusCode.TooManyRequests
+                                  : status === HTTP_STATUS.TooManyRequests
                                     ? errorKeys.quota
                                     : errorKeys.generic),
                     );
@@ -168,7 +172,7 @@ export class AiInputBarFacade {
                 catchError((error: unknown) => {
                     const status = getNumberProperty(error, 'status');
                     state.nutritionErrorKey.set(
-                        getAiTrialQuotaErrorKey(error) ?? (status === HttpStatusCode.TooManyRequests ? errorKeys.quota : errorKeys.generic),
+                        getAiTrialQuotaErrorKey(error) ?? (status === HTTP_STATUS.TooManyRequests ? errorKeys.quota : errorKeys.generic),
                     );
                     return of(null);
                 }),

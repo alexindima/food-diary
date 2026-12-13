@@ -79,14 +79,14 @@ describe('RecipeNutritionFormManager manual mode', () => {
         manager.onNutritionScaleModeChange('portion');
         manager.onNutritionScaleModeChange('portion');
 
-        expect(manager.nutritionScaleMode).toBe('portion');
+        expect(manager.nutritionScaleMode()).toBe('portion');
         expect(form.controls.manualCalories.value).toBe(PORTION_CALORIES);
         expect(form.controls.manualProteins.value).toBe(PORTION_PROTEINS);
         expect(manager.totalCalories()).toBe(MANUAL_CALORIES);
 
         manager.onNutritionScaleModeChange('recipe');
 
-        expect(manager.nutritionScaleMode).toBe('recipe');
+        expect(manager.nutritionScaleMode()).toBe('recipe');
         expect(form.controls.manualCalories.value).toBe(MANUAL_CALORIES);
         expect(operations.roundNutritionValue).toHaveBeenCalled();
     });

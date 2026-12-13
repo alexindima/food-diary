@@ -75,7 +75,6 @@ export class ExportService {
     private saveBlobResponse(response$: Observable<HttpResponse<Blob>>, fallbackFileName: string): Observable<void> {
         const session = this.sessionVersion;
         return response$.pipe(
-            takeUntil(merge(this.sessions.authenticated$, this.sessions.sessionEnded$)),
             map(response => {
                 if (session !== this.sessionVersion) {
                     return;
@@ -99,6 +98,7 @@ export class ExportService {
                 anchor.click();
                 URL.revokeObjectURL(url);
             }),
+            takeUntil(merge(this.sessions.authenticated$, this.sessions.sessionEnded$)),
         );
     }
 

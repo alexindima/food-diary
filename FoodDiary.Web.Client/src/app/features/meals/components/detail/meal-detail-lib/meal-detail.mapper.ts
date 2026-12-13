@@ -38,7 +38,7 @@ export function buildMealDetailViewModel(
     const carbs = meal.totalCarbs;
     const fiber = meal.totalFiber;
     const alcohol = meal.totalAlcohol;
-    const datasetValues = [proteins, fats, carbs];
+    const datasetValues: [number, number, number] = [proteins, fats, carbs];
 
     return {
         calories,
@@ -80,7 +80,7 @@ function buildNutritionModel(values: {
     };
 }
 
-function buildMacroBarState(values: number[]): NutritionMacroState {
+function buildMacroBarState(values: [number, number, number]): NutritionMacroState {
     const total = values.reduce((sum, value) => sum + value, 0);
 
     return {

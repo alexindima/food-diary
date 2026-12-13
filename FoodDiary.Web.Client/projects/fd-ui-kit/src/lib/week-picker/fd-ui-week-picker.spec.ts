@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../src/testing/translate-testing.module';
 import { FdUiCalendarComponent } from '../calendar/fd-ui-calendar';
+import { fdUiStartOfLocalWeek } from '../date/fd-ui-date.utils';
 import { FdUiWeekPickerComponent } from './fd-ui-week-picker';
 
 const TEST_YEAR = 2026;
@@ -13,6 +14,37 @@ const CURRENT_WEEK_DAY = 10;
 const PREVIOUS_WEEK_DAY = 3;
 const NEXT_WEEK_DAY = 17;
 const PAST_WEEK = new Date('2026-07-06T00:00:00');
+
+describe('Calendar controls at local midnight', () => {
+    it('updates today and unlocks the next week without moving the selection', () => {
+        const UNTIL_MIDNIGHT_MS = 1_000;
+        vi.useFakeTimers();
+        try {
+            vi.setSystemTime(new Date('2026-03-29T23:59:59'));
+            TestBed.configureTestingModule({ providers: [provideTranslateTesting()] });
+            const picker = TestBed.createComponent(FdUiWeekPickerComponent);
+            const calendar = TestBed.createComponent(FdUiCalendarComponent);
+            const selected = picker.componentInstance.value();
+            const today = (): string | undefined =>
+                calendar.componentInstance['weeks']()
+                    .flat()
+                    .find(cell => cell.isToday)?.iso;
+            expect(today()).toBe('2026-03-29');
+            expect(picker.componentInstance['nextDisabled']()).toBe(true);
+            vi.advanceTimersByTime(UNTIL_MIDNIGHT_MS);
+            expect(today()).toBe('2026-03-30');
+            expect(picker.componentInstance.value()).toEqual(selected);
+            expect(picker.componentInstance['nextDisabled']()).toBe(false);
+            picker.componentRef.setInput('max', selected);
+            expect(picker.componentInstance['nextDisabled']()).toBe(true);
+            picker.componentRef.setInput('max', null);
+            expect(picker.componentInstance['nextDisabled']()).toBe(false);
+        } finally {
+            TestBed.resetTestingModule();
+            vi.useRealTimers();
+        }
+    });
+});
 
 describe('FdUiWeekPickerComponent', () => {
     let fixture: ComponentFixture<FdUiWeekPickerComponent>;
@@ -138,7 +170,7 @@ describe('FdUiWeekPickerComponent overlay month and current week', () => {
         additional.detectChanges();
 
         expect(host.querySelector('small')?.textContent.trim()).toBe('Current week');
-        expect(changed).toHaveBeenCalledExactlyOnceWith(additional.componentInstance.max());
+        expect(changed).toHaveBeenCalledExactlyOnceWith(fdUiStartOfLocalWeek(new Date()));
         expect(additional.componentInstance.value().getDay()).toBe(1);
         expect(overlay.querySelector('.fd-ui-week-picker__panel')).toBeNull();
     });

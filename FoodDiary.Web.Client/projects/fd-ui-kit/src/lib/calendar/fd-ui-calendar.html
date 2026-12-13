@@ -78,7 +78,7 @@
                         </span>
                     </button>
                 }
-                @if (week[0].isWeekSelected && selectedWeekLabel(); as label) {
+                @if (week[0]?.isWeekSelected && selectedWeekLabel(); as label) {
                     <span class="fd-ui-calendar__selected-week-label">{{ label }}</span>
                 }
             </div>

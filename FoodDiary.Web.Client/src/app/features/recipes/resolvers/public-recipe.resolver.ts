@@ -1,6 +1,7 @@
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { inject, RESPONSE_INIT } from '@angular/core';
 import type { ResolveFn } from '@angular/router';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { catchError, map, of } from 'rxjs';
 
 import type { SeoData } from '../../../services/seo.service';
@@ -19,7 +20,13 @@ export const publicRecipeResolver: ResolveFn<PublicRecipePageData> = route => {
         response.headers = headers;
     }
     // The detail route ends in :id. Its paramMap can also contain a matrix parameter named id.
-    const [recipeSegment] = route.url.slice(-1);
+    const recipeSegment = route.url.at(-1);
+    if (recipeSegment === undefined) {
+        if (response !== null) {
+            response.status = HTTP_STATUS.NotFound;
+        }
+        return { recipe: null, error: 'not-found', noIndex: true, titleKey: 'PUBLIC_RECIPES.NOT_FOUND' };
+    }
     const id = entityId<'recipe'>(recipeSegment.path);
     return inject(PublicRecipeService)
         .getById(id)
@@ -28,9 +35,9 @@ export const publicRecipeResolver: ResolveFn<PublicRecipePageData> = route => {
             catchError((error: unknown) => {
                 const notFound =
                     error instanceof HttpErrorResponse &&
-                    (error.status === Number(HttpStatusCode.NotFound) || error.status === Number(HttpStatusCode.BadRequest));
+                    (error.status === HTTP_STATUS.NotFound || error.status === HTTP_STATUS.BadRequest);
                 if (response !== null) {
-                    response.status = notFound ? HttpStatusCode.NotFound : HttpStatusCode.ServiceUnavailable;
+                    response.status = notFound ? HTTP_STATUS.NotFound : HTTP_STATUS.ServiceUnavailable;
                 }
                 return of<PublicRecipePageData>({
                     recipe: null,

@@ -48,7 +48,7 @@ export function formatMealAiName(name: string): string {
         return '';
     }
 
-    const [first, ...rest] = trimmed;
+    const [first = '', ...rest] = trimmed;
     return `${first.toLocaleUpperCase()}${rest.join('')}`;
 }
 

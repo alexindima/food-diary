@@ -139,7 +139,7 @@ function registerDirectErrorTests(): void {
 }
 
 function createSignalField(
-    error: ValidationError,
+    error: ValidationError | null,
     overrides: {
         dirty?: boolean;
         invalid?: boolean;
@@ -148,7 +148,7 @@ function createSignalField(
 ): FdSignalFormField {
     return () => ({
         dirty: (): boolean => overrides.dirty ?? false,
-        errors: (): ValidationError[] => [error],
+        errors: (): ValidationError[] => (error === null ? [] : [error]),
         invalid: (): boolean => overrides.invalid ?? true,
         touched: (): boolean => overrides.touched ?? true,
     });
@@ -156,6 +156,13 @@ function createSignalField(
 
 function registerSignalFormErrorTests(): void {
     describe('signal form error resolver', () => {
+        it('shows no field message when only a descendant is invalid', () => {
+            TestBed.configureTestingModule({ providers: [provideTranslateTesting()] });
+            const field = createSignalField(null, { touched: true, invalid: true });
+
+            expect(resolveSignalFormFieldError(field, {}, TestBed.inject(TranslateService))).toBeNull();
+        });
+
         it('maps Signal Forms minLength errors to the legacy minlength resolver key and params', async () => {
             await TestBed.configureTestingModule({
                 imports: [],

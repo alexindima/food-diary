@@ -6,7 +6,9 @@
         "outDir": "./dist/out-tsc",
         "strict": true,
         "noImplicitOverride": true,
+        "noUncheckedIndexedAccess": true,
         "paths": {
+            "fd-api/http-status": ["./projects/fd-api/http-status"],
             "fd-api/replayable-create": ["./projects/fd-api/replayable-create"],
             "fd-webmcp": ["./projects/fd-webmcp/src/public-api", "./dist/fd-webmcp"],
             "fd-tour": ["./projects/fd-tour/src/public-api", "./dist/fd-tour"],

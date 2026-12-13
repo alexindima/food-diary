@@ -133,10 +133,11 @@ export class QuickMealService {
         const flashId = ++this.nextFlashId;
         const updated = items.filter(current => current.key !== key);
         const existingIndex = updated.findIndex(current => current.key === item.key);
-        if (existingIndex !== -1) {
+        const existing = updated[existingIndex];
+        if (existing !== undefined) {
             updated[existingIndex] = {
-                ...updated[existingIndex],
-                amount: updated[existingIndex].amount + item.amount,
+                ...existing,
+                amount: existing.amount + item.amount,
                 flashId,
             };
         } else {
@@ -284,16 +285,14 @@ export class QuickMealService {
         this.itemsSignal.update(items => {
             const flashId = ++this.nextFlashId;
             const existingIndex = items.findIndex(item => item.key === newItem.key);
-            if (existingIndex !== -1) {
+            const existing = items[existingIndex];
+            if (existing !== undefined) {
                 const updated = [...items];
-                updated[existingIndex] = {
-                    ...updated[existingIndex],
-                    amount: updated[existingIndex].amount + newItem.amount,
-                    flashId,
-                };
-                const submitted = this.submittedAmounts.get(items[existingIndex]);
+                const merged = { ...existing, amount: existing.amount + newItem.amount, flashId };
+                updated[existingIndex] = merged;
+                const submitted = this.submittedAmounts.get(existing);
                 if (submitted !== undefined) {
-                    this.submittedAmounts.set(updated[existingIndex], submitted);
+                    this.submittedAmounts.set(merged, submitted);
                 }
                 return updated;
             }

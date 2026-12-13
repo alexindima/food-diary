@@ -46,9 +46,7 @@ export abstract class ProductListBaseComponent {
     protected readonly fdDialogService = this.productListFacade.fdDialogService;
     protected readonly navigationService = this.productListFacade.navigationService;
 
-    protected get currentPageIndex(): number {
-        return this.productListFacade.currentPageIndex;
-    }
+    protected readonly currentPageIndex = computed(() => this.productListFacade.currentPageIndex);
 
     protected resolveImage(product: Product): string | undefined {
         return this.productListFacade.resolveImage(product);

@@ -47,7 +47,7 @@ export class FdUiMenuComponent {
     public focusLastItem(): void {
         const items = this.menuItems();
         for (let index = items.length - 1; index >= 0; index -= 1) {
-            if (!items[index].disabled()) {
+            if (items[index]?.disabled() === false) {
                 this.focusItem(index);
                 return;
             }
@@ -55,12 +55,14 @@ export class FdUiMenuComponent {
     }
 
     protected onKeydown(event: KeyboardEvent): void {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            this.close();
+            return;
+        }
         const items = this.menuItems().filter(item => !item.disabled());
-        if (items.length === 0) {
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                this.close();
-            }
+        const first = items[0];
+        if (first === undefined) {
             return;
         }
 
@@ -69,27 +71,22 @@ export class FdUiMenuComponent {
         switch (event.key) {
             case 'ArrowDown': {
                 event.preventDefault();
-                items[(currentIndex + 1 + items.length) % items.length].focus();
+                items[(currentIndex + 1 + items.length) % items.length]?.focus();
                 break;
             }
             case 'ArrowUp': {
                 event.preventDefault();
-                items[(currentIndex - 1 + items.length) % items.length].focus();
+                items[(currentIndex - 1 + items.length) % items.length]?.focus();
                 break;
             }
             case 'Home': {
                 event.preventDefault();
-                items[0].focus();
+                first.focus();
                 break;
             }
             case 'End': {
                 event.preventDefault();
                 items.at(-1)?.focus();
-                break;
-            }
-            case 'Escape': {
-                event.preventDefault();
-                this.close();
                 break;
             }
         }

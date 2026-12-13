@@ -97,14 +97,15 @@ export class ShoppingListAddFacade {
     }
     private async addItemsAsync(entries: Array<{ index: number; item: ShoppingListItemDto }>, confirm = false): Promise<void> {
         const remaining = entries.filter(entry => !this.isAdded(entry.index));
-        if (this.busy() || remaining.length === 0) {
+        const [first] = remaining;
+        if (first === undefined || this.busy()) {
             return;
         }
         this.busy.set(true);
         this.message.set(null);
         const scopeRevision = this.scopeRevision;
         try {
-            const target = await this.prepareAsync(scopeRevision, remaining[0].item, remaining.length, confirm);
+            const target = await this.prepareAsync(scopeRevision, first.item, remaining.length, confirm);
             if (target === null || !this.isCurrent(scopeRevision)) {
                 return;
             }

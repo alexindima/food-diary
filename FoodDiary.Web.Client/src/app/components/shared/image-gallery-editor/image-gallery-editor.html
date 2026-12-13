@@ -2,7 +2,7 @@
     <div class="recognition-photos__strip">
         @let gallery = previewGallery();
         @for (photo of photos(); track photo.assetId ?? photo.url) {
-            @let thumbnail = gallery.thumbnails[$index];
+            @let thumbnail = gallery.thumbnails[$index] ?? null;
             <div class="recognition-photos__item" [class.recognition-photos__item--scanning]="scanning() && $first">
                 <fd-ui-button
                     #photoTrigger

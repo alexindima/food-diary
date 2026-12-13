@@ -12,61 +12,32 @@ import {
 
 import type { FdUiChartSize } from '../chart/fd-ui-chart.types';
 import { findOverlappingXAxisLabels } from '../line-chart/fd-ui-line-chart-x-axis-layout';
+import type {
+    FdUiBarChartCategory,
+    FdUiBarChartCategoryView,
+    FdUiBarChartFrame,
+    FdUiBarChartGridLine,
+    FdUiBarChartHorizontalEdgeInset,
+    FdUiBarChartItem,
+    FdUiBarChartItemViewModel,
+    FdUiBarChartLayout,
+    FdUiBarChartReferenceLine,
+    FdUiBarChartReferenceLineView,
+    FdUiBarChartValue,
+} from './fd-ui-bar-chart.types';
+import { FdUiBarChartAxisComponent } from './fd-ui-bar-chart-axis';
+import { FdUiBarChartCategoriesComponent } from './fd-ui-bar-chart-categories';
+import { FdUiBarChartSingleComponent } from './fd-ui-bar-chart-single';
+import { FdUiBarChartSurfaceComponent } from './fd-ui-bar-chart-surface';
 
-export type FdUiBarChartItem = {
-    label: string;
-    value: number;
-    color?: string;
-};
-
-export type FdUiBarChartValue = {
-    label: string;
-    value: number | null;
-    color?: string;
-};
-
-export type FdUiBarChartCategory = {
-    label: string;
-    ariaLabel?: string;
-    highlighted?: boolean;
-    values: readonly FdUiBarChartValue[];
-};
-
-export type FdUiBarChartReferenceLine = {
-    value: number;
-    label?: string;
-    color?: string;
-    labelPlacement?: 'inside' | 'outside';
-};
-
-export type FdUiBarChartLayout = 'single' | 'grouped' | 'stacked';
-export type FdUiBarChartHorizontalEdgeInset = 'default' | 'none';
-
-type FdUiBarChartItemViewModel = {
-    label: string;
-    value: number;
-    color: string;
-    height: number;
-    x: number;
-    y: number;
-    width: number;
-    tooltip: string;
-};
-
-type FdUiBarChartGridLine = {
-    y: number;
-};
-
-type FdUiBarChartCategoryView = FdUiBarChartCategory & {
-    ariaLabel: string;
-    values: ReadonlyArray<FdUiBarChartValue & { height: number; color: string }>;
-};
-
-type FdUiBarChartReferenceLineView = FdUiBarChartReferenceLine & {
-    color: string;
-    top: number;
-    labelAtTop: boolean;
-};
+export type {
+    FdUiBarChartCategory,
+    FdUiBarChartHorizontalEdgeInset,
+    FdUiBarChartItem,
+    FdUiBarChartLayout,
+    FdUiBarChartReferenceLine,
+    FdUiBarChartValue,
+} from './fd-ui-bar-chart.types';
 
 const BAR_CHART_VIEWBOX_WIDTH = 100;
 const BAR_CHART_VIEWBOX_HEIGHT = 64;
@@ -90,7 +61,7 @@ function hasFiniteBarValue(item: FdUiBarChartValue): item is FdUiBarChartValue &
 
 @Component({
     selector: 'fd-ui-bar-chart',
-    imports: [],
+    imports: [FdUiBarChartAxisComponent, FdUiBarChartCategoriesComponent, FdUiBarChartSingleComponent, FdUiBarChartSurfaceComponent],
     templateUrl: './fd-ui-bar-chart.html',
     styleUrl: './fd-ui-bar-chart.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -116,9 +87,11 @@ export class FdUiBarChartComponent {
     public readonly referenceLines = input<readonly FdUiBarChartReferenceLine[]>([]);
     public readonly axisValueFormatter = input<(value: number) => string>(value => String(value));
 
-    protected readonly viewBox = `0 0 ${BAR_CHART_VIEWBOX_WIDTH} ${BAR_CHART_VIEWBOX_HEIGHT}`;
-    protected readonly chartBottom = BAR_CHART_VIEWBOX_HEIGHT - BAR_CHART_PADDING_BOTTOM;
-    protected readonly gridLines = BAR_CHART_GRID_LINES;
+    protected readonly frame: FdUiBarChartFrame = {
+        viewBox: `0 0 ${BAR_CHART_VIEWBOX_WIDTH} ${BAR_CHART_VIEWBOX_HEIGHT}`,
+        chartBottom: BAR_CHART_VIEWBOX_HEIGHT - BAR_CHART_PADDING_BOTTOM,
+        gridLines: BAR_CHART_GRID_LINES,
+    };
 
     protected readonly maxValue = computed(() => Math.max(0, ...this.normalizedItems().map(item => item.value)));
     protected readonly itemViews = computed<readonly FdUiBarChartItemViewModel[]>(() => {
@@ -137,7 +110,7 @@ export class FdUiBarChartComponent {
         return items.map((item, index) => {
             const height = (item.value / effectiveMaxValue) * availableHeight;
             const x = index * (width + BAR_CHART_GAP);
-            const y = this.chartBottom - height;
+            const y = this.frame.chartBottom - height;
 
             return {
                 label: item.label,

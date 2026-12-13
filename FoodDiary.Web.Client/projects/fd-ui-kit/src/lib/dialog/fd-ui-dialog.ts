@@ -115,7 +115,12 @@ export class FdUiDialogComponent {
                 this.isBodyScrollable.set(body.scrollHeight > body.clientHeight + 1);
             };
             const scheduleUpdate = (): void => {
-                this.document.defaultView?.requestAnimationFrame(updateScrollableState) ?? updateScrollableState();
+                const view = this.document.defaultView;
+                if (view === null) {
+                    updateScrollableState();
+                } else {
+                    view.requestAnimationFrame(updateScrollableState);
+                }
             };
             const resizeObserver = new ResizeObserver(scheduleUpdate);
             const mutationObserver = new MutationObserver(scheduleUpdate);

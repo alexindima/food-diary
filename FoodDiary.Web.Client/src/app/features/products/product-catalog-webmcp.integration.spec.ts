@@ -162,7 +162,7 @@ describe('Product catalog WebMCP route', () => {
         harness.detectChanges();
         expect(filtered.observed).toBe(true);
         expect(harness.routeNativeElement?.querySelector('fd-product-list-groups')).toBeNull();
-        expect(harness.routeNativeElement?.querySelector('fd-skeleton-card')).not.toBeNull();
+        expect(harness.routeNativeElement?.querySelector('fd-skeleton-card')).toBeInstanceOf(Element);
         expect(registry.read()?.data).toMatchObject({ filters: { search: 'Pear' }, loading: true });
         await expect(screen.openEntityAsync(previousProduct.id)).rejects.toThrow('ID is not in the current product list');
         expect(getById).not.toHaveBeenCalled();
@@ -178,7 +178,7 @@ describe('Product catalog WebMCP route', () => {
 
         expect(router.url).toBe(`/products/${currentProduct.id}/edit`);
         expect(getById).toHaveBeenCalledExactlyOnceWith(currentProduct.id);
-        expect(harness.routeNativeElement?.querySelector('fd-product-edit')).not.toBeNull();
+        expect(harness.routeNativeElement?.querySelector('fd-product-edit')).toBeInstanceOf(Element);
         expect(registry.read()).toMatchObject({
             kind: 'product-editor',
             data: { isNew: false, id: currentProduct.id, values: { name: currentProduct.name } },

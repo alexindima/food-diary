@@ -3,6 +3,7 @@ import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Rout
 import { filter } from 'rxjs';
 
 import { environment } from '../../environments/environment';
+import { stripQueryAndFragment } from '../config/public-site-paths';
 import { ClientTelemetrySessionService } from '../shared/observability/client-telemetry-session.service';
 import { BrowserPerformanceService } from '../shared/platform/browser-performance.service';
 import { BrowserWindowService } from '../shared/platform/browser-window.service';
@@ -322,7 +323,7 @@ export class FrontendObservabilityService {
     }
 
     private normalizeRoute(route: string): string {
-        const path = route.split(/[?#]/u, 1)[0];
+        const path = stripQueryAndFragment(route);
         if (path.length === 0) {
             return '/';
         }
@@ -351,8 +352,7 @@ export class FrontendObservabilityService {
     }
 
     private isPublicRoute(url: string): boolean {
-        const path = url
-            .split(/[?#]/u, 1)[0]
+        const path = stripQueryAndFragment(url)
             .toLowerCase()
             .replace(/^\/(?:en|ru)(?=\/|$)/u, '');
         return path.length === 0 || path === '/' || path.startsWith('/auth') || path === '/privacy-policy' || PUBLIC_SEO_PATHS.has(path);

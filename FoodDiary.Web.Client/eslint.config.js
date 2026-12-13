@@ -24,9 +24,19 @@ import {
 } from './eslint-rules/angular-architecture.js';
 import noDuplicateSuiteTitle from './eslint-rules/no-duplicate-suite-title.js';
 import noExpectInSubscribe from './eslint-rules/no-expect-in-subscribe.js';
+import noIndexTrackForEditableRows from './eslint-rules/no-index-track-for-editable-rows.js';
+import noStaticTranslatedOptions from './eslint-rules/no-static-translated-options.js';
 import noTemplateMethodCall from './eslint-rules/no-template-method-call.js';
 import noUnconditionalSmoothScroll from './eslint-rules/no-unconditional-smooth-scroll.js';
+import noUntrackedClockInComputed from './eslint-rules/no-untracked-clock-in-computed.js';
+import noUntranslatedLabel from './eslint-rules/no-untranslated-label.js';
 import requireDateDisplayPipe from './eslint-rules/require-date-display-pipe.js';
+import {
+    noFixedTestDelay,
+    noNullableDomAssertion,
+    noOptionalDomActionBeforeNegativeAssertion,
+    noUncheckedEveryAssertion,
+} from './eslint-rules/vitest-assertions.js';
 import { restrictImports, scopedImportRestrictions } from './scripts/scoped-import-restrictions.mjs';
 
 const securityRecommendedRules = Object.fromEntries(
@@ -871,7 +881,9 @@ const fdUiDisabledReasonRule = {
 
 const localTemplatePlugin = {
     rules: {
+        'no-index-track-for-editable-rows': noIndexTrackForEditableRows,
         'no-template-method-call': noTemplateMethodCall,
+        'no-untranslated-label': noUntranslatedLabel,
         'require-date-display-pipe': requireDateDisplayPipe,
         'no-mojibake': noMojibakeRule,
         'no-component-file-suffix': noComponentFileSuffixRule,
@@ -1348,6 +1360,12 @@ const localTsPlugin = {
     rules: {
         'no-duplicate-suite-title': noDuplicateSuiteTitle,
         'no-expect-in-subscribe': noExpectInSubscribe,
+        'no-fixed-test-delay': noFixedTestDelay,
+        'no-nullable-dom-assertion': noNullableDomAssertion,
+        'no-optional-dom-action-before-negative-assertion': noOptionalDomActionBeforeNegativeAssertion,
+        'no-static-translated-options': noStaticTranslatedOptions,
+        'no-unchecked-every-assertion': noUncheckedEveryAssertion,
+        'no-untracked-clock-in-computed': noUntrackedClockInComputed,
         'no-unconditional-smooth-scroll': noUnconditionalSmoothScroll,
         'no-mojibake': noMojibakeRule,
         'no-component-file-suffix': noComponentFileSuffixRule,
@@ -2064,6 +2082,10 @@ export default [
         files: ['src/**/*.spec.ts', 'projects/*/src/**/*.spec.ts'],
         rules: {
             'local/no-expect-in-subscribe': 'error',
+            'local/no-fixed-test-delay': 'error',
+            'local/no-nullable-dom-assertion': 'error',
+            'local/no-optional-dom-action-before-negative-assertion': 'error',
+            'local/no-unchecked-every-assertion': 'error',
         },
     },
     {
@@ -2146,6 +2168,43 @@ export default [
         ],
         rules: {
             'local/no-browser-globals': 'error',
+        },
+    },
+    {
+        files: ['src/app/**/*.ts', 'projects/*/src/**/*.ts', 'projects/fd-api/**/*.ts'],
+        ignores: ['**/*.spec.ts', '**/*.stories.ts', '**/testing/**', '**/*.d.ts', '**/generated/**'],
+        rules: {
+            'local/no-static-translated-options': 'error',
+            'local/no-untracked-clock-in-computed': 'error',
+            'unicorn/no-late-event-control': 'error',
+            'unicorn/no-late-current-target-access': 'error',
+            'unicorn/no-unused-builtin-method-return': 'error',
+            'unicorn/no-unsafe-promise-all-settled-values': 'error',
+            'unicorn/no-duplicate-set-values': 'error',
+            'unicorn/no-duplicate-loops': 'error',
+            '@angular-eslint/directive-selector': ['error', { type: 'attribute', prefix: 'fd', style: 'camelCase' }],
+            'no-empty': 'error',
+            'no-fallthrough': 'error',
+            'no-promise-executor-return': 'error',
+            'no-useless-return': 'error',
+            '@typescript-eslint/no-unused-expressions': 'error',
+            '@typescript-eslint/no-unnecessary-type-conversion': 'error',
+            '@typescript-eslint/no-unused-private-class-members': 'error',
+            '@typescript-eslint/no-unsafe-declaration-merging': 'error',
+            '@angular-eslint/use-pipe-transform-interface': 'error',
+            'rxjs-x/no-ignored-notifier': 'error',
+            'rxjs-x/no-sharereplay-before-takeuntil': [
+                'error',
+                {
+                    takeUntilAlias: ['takeUntilDestroyed'],
+                },
+            ],
+            'rxjs-x/no-unsafe-takeuntil': [
+                'error',
+                {
+                    alias: ['takeUntilDestroyed'],
+                },
+            ],
         },
     },
     {
@@ -2781,9 +2840,11 @@ export default [
             '@angular-eslint/template/no-any': 'error',
             // The syntax-only rule also bans signal reads. Resolve the called declaration instead.
             '@angular-eslint/template/no-call-expression': 'off',
+            'local/no-index-track-for-editable-rows': 'error',
             'local/no-template-method-call': 'error',
             '@angular-eslint/template/no-distracting-elements': 'error',
             '@angular-eslint/template/no-duplicate-attributes': 'error',
+            '@angular-eslint/template/no-nested-tags': 'error',
             '@angular-eslint/template/no-empty-control-flow': 'error',
             '@angular-eslint/template/no-inline-styles': [
                 'error',
@@ -2834,6 +2895,11 @@ export default [
             'local/no-label-wrapped-control': 'error',
             'local/form-requires-form-root': 'error',
         },
+    },
+    {
+        files: ['src/app/**/*.html', 'projects/*/src/**/*.html'],
+        ignores: ['**/*.stories.html'],
+        rules: { 'local/no-untranslated-label': 'error' },
     },
     {
         files: ['src/app/**/*.html'],

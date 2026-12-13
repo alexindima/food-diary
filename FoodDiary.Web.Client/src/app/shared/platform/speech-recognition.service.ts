@@ -47,8 +47,8 @@ export class SpeechRecognitionService {
                 if (this.recognition !== recognition) {
                     return;
                 }
-                const transcript = event.results[0][0].transcript;
-                if (transcript.length > 0) {
+                const transcript = event.results[0]?.[0]?.transcript;
+                if (transcript !== undefined && transcript.length > 0) {
                     onTranscript(transcript);
                 }
             };

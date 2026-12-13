@@ -20,6 +20,7 @@ import { merge, startWith } from 'rxjs';
 import { LocalizedNumberPipe } from '../../../shared/i18n/localized-number.pipe';
 import { getLocalizedNumberFormatter } from '../../../shared/i18n/localized-number-formatter';
 import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
+import { requiredAt } from '../../../shared/lib/required-at';
 import { DashboardWidgetFrameComponent } from '../dashboard-widget-frame/dashboard-widget-frame';
 import type { NutrientBar } from '../nutrition-summary/nutrition-summary.types';
 import { buildDayNutrientContour, EXTREME_NUTRIENT_PERCENT, getDayNutrientAnchor } from './day-nutrition-contour.utils';
@@ -88,7 +89,7 @@ export class DayNutritionSummaryComponent {
         }
         return result;
     });
-    protected readonly activeInsight = computed(() => this.insights()[this.insightIndex() % this.insights().length]);
+    protected readonly activeInsight = computed(() => requiredAt(this.insights(), this.insightIndex() % this.insights().length));
 
     protected moveInsight(viewport: HTMLElement, direction: number): void {
         const index = (this.insightIndex() + direction + this.insights().length) % this.insights().length;
@@ -176,7 +177,7 @@ export class DayNutritionSummaryComponent {
                 const ends: Record<string, { x: number; y: number }> = {};
                 labels.forEach((label, index) => {
                     const bar = bars[index];
-                    if (bar.anchor === null) {
+                    if (bar === undefined || bar.anchor === null) {
                         return;
                     }
                     const rect = label.getBoundingClientRect();

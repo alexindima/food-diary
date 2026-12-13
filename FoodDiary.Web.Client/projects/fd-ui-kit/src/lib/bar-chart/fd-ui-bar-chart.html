@@ -6,82 +6,29 @@
         [class.fd-ui-bar-chart--edge-inset-none]="horizontalEdgeInset() === 'none'"
         [attr.aria-label]="categoricalAriaLabel()"
     >
-        <div class="fd-ui-bar-chart__categorical-axis" aria-hidden="true">
-            <div class="fd-ui-bar-chart__axis-sizer">
-                @if (axisUnit()) {
-                    <span>{{ axisUnit() }}</span>
-                }
-                @for (tick of tickLabels(); track $index) {
-                    <span>{{ tick }}</span>
-                }
-            </div>
-            @if (axisUnit()) {
-                <span class="fd-ui-bar-chart__axis-unit">{{ axisUnit() }}</span>
-            }
-            @for (tick of tickLabels(); track $index) {
-                <span class="fd-ui-bar-chart__axis-label" [style.top.%]="($index / ($count - 1)) * 100">
-                    {{ tick }}
-                </span>
-            }
-        </div>
-
-        <div class="fd-ui-bar-chart__categorical-surface">
-            <div class="fd-ui-bar-chart__categorical-grid">
-                @for (tick of tickLabels(); track $index) {
-                    <span></span>
-                }
-            </div>
-            <div class="fd-ui-bar-chart__categorical-baseline"></div>
-            @for (line of referenceLineViews(); track $index) {
-                <div
-                    class="fd-ui-bar-chart__reference-line"
-                    [class.fd-ui-bar-chart__reference-line--outside]="line.labelPlacement === 'outside'"
-                    [class.fd-ui-bar-chart__reference-line--label-at-top]="line.labelAtTop"
-                    [style.--fd-bar-chart-reference-color]="line.color"
-                    [style.top.%]="line.top"
-                >
-                    @if (line.label) {
-                        <span class="fd-ui-caption">{{ line.label }}</span>
-                    }
-                </div>
-            }
-            <div
+        <fd-ui-bar-chart-axis
+            class="fd-ui-bar-chart__categorical-axis"
+            aria-hidden="true"
+            [axisUnit]="axisUnit()"
+            [tickLabels]="tickLabels()"
+        />
+        <fd-ui-bar-chart-surface
+            class="fd-ui-bar-chart__categorical-surface"
+            [tickLabels]="tickLabels()"
+            [referenceLineViews]="referenceLineViews()"
+        >
+            <fd-ui-bar-chart-categories
                 class="fd-ui-bar-chart__categories"
+                [categoryViews]="categoryViews()"
+                [layout]="layout()"
+                [selectable]="selectable()"
+                [class.fd-ui-bar-chart__categories--flush]="horizontalEdgeInset() === 'none'"
                 [class.fd-ui-bar-chart__categories--grouped]="layout() === 'grouped'"
                 [class.fd-ui-bar-chart__categories--stacked]="layout() === 'stacked'"
                 [style.grid-template-columns]="`repeat(${categoryViews().length}, minmax(0, 1fr))`"
-            >
-                @for (category of categoryViews(); track $index) {
-                    <div class="fd-ui-bar-chart__category">
-                        @if (category.values.length > 0) {
-                            <div
-                                class="fd-ui-bar-chart__categorical-bar"
-                                tabindex="0"
-                                [attr.role]="selectable() ? 'button' : 'img'"
-                                [attr.aria-pressed]="selectable() ? !!category.highlighted : null"
-                                [class.fd-ui-bar-chart__categorical-bar--grouped]="layout() === 'grouped'"
-                                [style.grid-template-columns]="
-                                    layout() === 'grouped' ? `repeat(${category.values.length}, minmax(0, 1fr))` : null
-                                "
-                                [attr.aria-label]="category.ariaLabel"
-                                (click)="selectable() && categorySelected.emit($index)"
-                                (keydown.enter)="selectable() && categorySelected.emit($index)"
-                                (keydown.space)="selectable() && categorySelected.emit($index); $event.preventDefault()"
-                            >
-                                @for (item of category.values; track $index) {
-                                    <span
-                                        class="fd-ui-bar-chart__categorical-segment"
-                                        [style.background]="item.color"
-                                        [style.height.%]="item.height"
-                                    ></span>
-                                }
-                            </div>
-                        }
-                    </div>
-                }
-            </div>
-        </div>
-
+                (categorySelected)="categorySelected.emit($event)"
+            />
+        </fd-ui-bar-chart-surface>
         @if (showLabels()) {
             <div
                 #labelAxis
@@ -102,39 +49,13 @@
         }
     </div>
 } @else {
-    <div class="fd-ui-bar-chart" role="img" [attr.aria-label]="ariaLabel()">
-        @if (itemViews().length) {
-            <svg class="fd-ui-bar-chart__svg" aria-hidden="true" focusable="false" preserveAspectRatio="none" [attr.viewBox]="viewBox">
-                @for (gridLine of gridLines; track $index) {
-                    <line class="fd-ui-bar-chart__grid-line" x1="0" x2="100" [attr.y1]="gridLine.y" [attr.y2]="gridLine.y" />
-                }
-
-                <line class="fd-ui-bar-chart__axis" x1="0" x2="100" [attr.y1]="chartBottom" [attr.y2]="chartBottom" />
-
-                @for (item of itemViews(); track $index) {
-                    <rect
-                        class="fd-ui-bar-chart__bar"
-                        rx="2"
-                        [attr.x]="item.x"
-                        [attr.y]="item.y"
-                        [attr.width]="item.width"
-                        [attr.height]="item.height"
-                        [style.fill]="item.color"
-                    >
-                        <title>{{ item.tooltip }}</title>
-                    </rect>
-                }
-            </svg>
-
-            @if (showLabels()) {
-                <div class="fd-ui-bar-chart__labels" aria-hidden="true">
-                    @for (item of itemViews(); track $index) {
-                        <span class="fd-ui-bar-chart__label" [attr.title]="item.tooltip">{{ item.label }}</span>
-                    }
-                </div>
-            }
-        } @else {
-            <div class="fd-ui-bar-chart__empty">{{ emptyLabel() }}</div>
-        }
-    </div>
+    <fd-ui-bar-chart-single
+        class="fd-ui-bar-chart"
+        role="img"
+        [attr.aria-label]="ariaLabel()"
+        [itemViews]="itemViews()"
+        [showLabels]="showLabels()"
+        [emptyLabel]="emptyLabel()"
+        [frame]="frame"
+    />
 }

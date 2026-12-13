@@ -72,6 +72,7 @@ function registerValueAccessorTests(): void {
             fixture.detectChanges();
 
             const levelButtons = buttons();
+            expect(levelButtons).toHaveLength(LEVEL_COUNT);
             for (let i = 0; i < levelButtons.length; i++) {
                 if (i === SELECTED_LEVEL_INDEX) {
                     expect(levelButtons[i].classList).toContain('satiety-scale__option--selected');

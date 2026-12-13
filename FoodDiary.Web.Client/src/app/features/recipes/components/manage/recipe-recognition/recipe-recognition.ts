@@ -132,8 +132,8 @@ function isYouTubeVideoUrl(source: string): boolean {
         if (/^\/shorts\/[\w-]{11}\/?$/.test(url.pathname)) {
             return true;
         }
-        const ids = url.searchParams.getAll('v');
-        return url.pathname === '/watch' && ids.length === 1 && /^[\w-]{11}$/.test(ids[0]);
+        const [id, duplicate] = url.searchParams.getAll('v');
+        return url.pathname === '/watch' && id !== undefined && duplicate === undefined && /^[\w-]{11}$/.test(id);
     } catch {
         return false;
     }

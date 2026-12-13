@@ -10,6 +10,7 @@ import { provideTranslateTesting } from '../../../../testing/translate-testing.m
 // eslint-disable-next-line scope-imports/shared-ui -- shared card spec needs the concrete feature favorite service token
 import { FavoriteMealService } from '../../../features/meals/api/favorite-meal.service';
 import { AuthService } from '../../../services/auth.service';
+import { requiredAt } from '../../../shared/lib/required-at';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { MealCardComponent, type MealCardItem } from './meal-card';
@@ -253,8 +254,8 @@ describe('MealCardComponent collage images', () => {
 
         component['previewCardImage']();
 
-        const call = openSpy.mock.calls[0] as Parameters<FdUiDialogService['open']> | undefined;
-        const data = call?.[1]?.data as FdUiImagePreviewDialogData | undefined;
+        const call = requiredAt(openSpy.mock.calls, 0);
+        const data = call[1]?.data as FdUiImagePreviewDialogData | undefined;
 
         expect(data?.imageUrl).toBeUndefined();
         expect(data?.collageImages).toEqual([

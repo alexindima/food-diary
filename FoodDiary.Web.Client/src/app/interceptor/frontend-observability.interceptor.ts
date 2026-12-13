@@ -1,12 +1,6 @@
-import {
-    HttpErrorResponse,
-    type HttpHeaders,
-    type HttpInterceptorFn,
-    type HttpRequest,
-    HttpResponse,
-    HttpStatusCode,
-} from '@angular/common/http';
+import { HttpErrorResponse, type HttpHeaders, type HttpInterceptorFn, type HttpRequest, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { finalize, tap } from 'rxjs';
 
 import { environment } from '../../environments/environment';
@@ -90,11 +84,11 @@ function resolveOutcome(error: unknown): 'client_error' | 'server_error' | 'netw
         return 'network_error';
     }
 
-    if (error.status >= Number(HttpStatusCode.InternalServerError)) {
+    if (error.status >= HTTP_STATUS.InternalServerError) {
         return 'server_error';
     }
 
-    if (error.status >= Number(HttpStatusCode.BadRequest)) {
+    if (error.status >= HTTP_STATUS.BadRequest) {
         return 'client_error';
     }
 

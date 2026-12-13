@@ -1,6 +1,7 @@
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { finalize, type Observable, of, Subject, takeUntil } from 'rxjs';
 
 import { normalizeMealType } from '../../../shared/lib/meal-type.util';
@@ -40,7 +41,7 @@ export class MealPlanFacade {
     public readonly isDetailLoading = computed(() => this.selectedPlanResource.isLoading());
     public readonly hasDetailLoadError = computed(() => {
         const error = this.selectedPlanResource.error();
-        return error !== undefined && !(error instanceof HttpErrorResponse && error.status === Number(HttpStatusCode.NotFound));
+        return error !== undefined && !(error instanceof HttpErrorResponse && error.status === HTTP_STATUS.NotFound);
     });
 
     public loadPlan(id: MealPlanId | null): void {

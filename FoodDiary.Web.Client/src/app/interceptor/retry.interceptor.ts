@@ -1,5 +1,6 @@
-import { HttpErrorResponse, type HttpInterceptorFn, HttpStatusCode } from '@angular/common/http';
+import { HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { retry, throwError, timer } from 'rxjs';
 
 import { RETRY_TIMING_CONFIG } from '../config/runtime-ui.tokens';
@@ -16,8 +17,8 @@ export const retryInterceptor: HttpInterceptorFn = (req, next) => {
             delay: (error, retryCount) => {
                 if (
                     error instanceof HttpErrorResponse &&
-                    error.status >= Number(HttpStatusCode.BadRequest) &&
-                    error.status < Number(HttpStatusCode.InternalServerError)
+                    error.status >= HTTP_STATUS.BadRequest &&
+                    error.status < HTTP_STATUS.InternalServerError
                 ) {
                     return throwError(() => error);
                 }

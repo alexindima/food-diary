@@ -1,8 +1,9 @@
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, maxLength, readonly, required } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import {
     FdUiButtonComponent,
     FdUiCheckboxComponent,
@@ -207,7 +208,7 @@ export class AdminAiPromptsPageComponent {
             this.saved.set(true);
             this.load();
         } catch (error) {
-            if (error instanceof HttpErrorResponse && error.status === Number(HttpStatusCode.Conflict)) {
+            if (error instanceof HttpErrorResponse && error.status === HTTP_STATUS.Conflict) {
                 this.revisionConflict.set(true);
             } else {
                 this.saveFailed.set(true);

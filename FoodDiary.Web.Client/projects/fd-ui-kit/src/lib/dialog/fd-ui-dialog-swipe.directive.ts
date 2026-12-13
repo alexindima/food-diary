@@ -88,11 +88,11 @@ export class FdUiDialogSwipeDirective {
     }
 
     private start(event: TouchEvent): void {
-        if (event.touches.length !== 1) {
+        const touch = event.touches[0];
+        if (touch === undefined || event.touches.length !== 1) {
             this.settle(false);
             return;
         }
-        const touch = event.touches[0];
         const target = event.target;
         const elementType = this.document.defaultView?.HTMLElement;
         if (elementType === undefined || !(target instanceof elementType) || this.settleTimer !== undefined || !this.canDismiss()) {
@@ -136,7 +136,7 @@ export class FdUiDialogSwipeDirective {
             return;
         }
         const touch = event.touches[0];
-        if (touch.identifier !== swipe.identifier) {
+        if (touch?.identifier !== swipe.identifier) {
             this.settle(false);
             return;
         }

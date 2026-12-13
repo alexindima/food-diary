@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../services/auth.service';
+import { requiredAt } from '../lib/required-at';
 import type { FoodVisionResponse } from '../models/ai.data';
 import type { FoodRecognitionJob } from '../models/food-recognition.data';
 import { utcInstant } from '../models/semantics/date-value';
@@ -475,7 +476,7 @@ describe('recognition hub lifecycle', () => {
         await vi.advanceTimersByTimeAsync(0);
         const firstRead = http.expectOne(`${url}/cookie-job`);
         expect(hub.url).toHaveBeenCalledOnce();
-        const [hubUrl, options] = hub.url.mock.calls[0];
+        const [hubUrl, options] = requiredAt(hub.url.mock.calls, 0);
         expect(hubUrl).toContain('/hubs/food-recognition');
         expect(options.accessTokenFactory()).toBe('');
         expect(options.headers).toEqual({ 'X-Requested-With': 'XMLHttpRequest' });

@@ -1,3 +1,4 @@
+import { requiredAt } from '../../../../../shared/lib/required-at';
 import type { AiPhotoAnnotation, AiPhotoConnectorPoint } from './ai-photo-result.types';
 
 type Point = AiPhotoConnectorPoint;
@@ -110,7 +111,7 @@ export function optimizeAiPhotoAnnotationLayout(
                     continue;
                 }
 
-                const pairCost = calculateStatePairCost(state.slotIndices, costsBySlot[slotIndex]);
+                const pairCost = calculateStatePairCost(state.slotIndices, requiredAt(costsBySlot, slotIndex));
                 next.push({
                     slotIndices: [...state.slotIndices, slotIndex],
                     cost: state.cost + candidate.baseCost + pairCost,
@@ -123,23 +124,23 @@ export function optimizeAiPhotoAnnotationLayout(
     }
 
     const best = beam[0];
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- A zero-width search can return no assignments.
     if (best === undefined) {
         return [...annotations];
     }
 
     const positioned = [...annotations];
     best.slotIndices.forEach((slotIndex, order) => {
-        const { annotation, index } = ordered[order];
-        positioned[index] = positionAnnotation(annotation, candidates[order][slotIndex]);
+        const { annotation, index } = requiredAt(ordered, order);
+        const options = requiredAt(candidates, order);
+        positioned[index] = positionAnnotation(annotation, requiredAt(options, slotIndex));
     });
     return positioned;
 }
 
 function calculateStatePairCost(slotIndices: readonly number[], costs: ReadonlyArray<readonly number[]>): number {
     let total = 0;
-    for (let index = 0; index < slotIndices.length; index++) {
-        total += costs[index][slotIndices[index]];
+    for (const [index, slot] of slotIndices.entries()) {
+        total += requiredAt(requiredAt(costs, index), slot);
     }
     return total;
 }

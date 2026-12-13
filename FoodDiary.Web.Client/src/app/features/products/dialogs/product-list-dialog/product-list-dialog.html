@@ -49,7 +49,7 @@
                 class="product-select__pagination"
                 [length]="productData.totalItems"
                 [pageSize]="pageSize"
-                [pageIndex]="currentPageIndex"
+                [pageIndex]="currentPageIndex()"
                 (pageIndexChange)="onPageChange($event)"
             />
         }

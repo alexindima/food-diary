@@ -62,7 +62,7 @@ export class CycleSettingsDrawerComponent {
                             this.close();
                         },
                         error: () => this.error(),
-                        translate: key => String(this.translate.instant(key)),
+                        translate: key => this.translate.instant(key),
                     }),
                 );
                 onCleanup(screens.attach(screen));

@@ -1,3 +1,4 @@
+import { requiredAt } from '../../../shared/lib/required-at';
 import type { User } from '../../../shared/models/user.data';
 import type { MappedStatistics, StatisticsBodyMeasurements } from '../models/statistics.data';
 import type {
@@ -91,8 +92,7 @@ function buildMealStructure(statistics: MappedStatistics | null): StatisticsMeal
     ];
     const periodCalories = source.reduce((sum, item) => sum + item.calories, 0);
     const trackedDayCount = totals.trackedDayCount;
-    const percentages = allocatePercentages(source.map(item => item.calories));
-    const items = source.map((item, index) => buildMealStructureItem(item, trackedDayCount, percentages[index]));
+    const items = allocatePercentages(source, trackedDayCount, periodCalories);
     const dominant = getDominantMeal(items);
 
     return {
@@ -117,40 +117,30 @@ function buildEmptyMealStructure(): StatisticsMealStructureData {
     };
 }
 
-function buildMealStructureItem(
-    item: { key: StatisticsMealStructureData['items'][number]['key']; calories: number },
+function allocatePercentages(
+    source: ReadonlyArray<Pick<StatisticsMealStructureData['items'][number], 'key' | 'calories'>>,
     trackedDayCount: number,
-    percentage: number,
-): StatisticsMealStructureData['items'][number] {
-    return {
-        ...item,
-        calories: trackedDayCount <= 0 ? 0 : item.calories / trackedDayCount,
-        percentage,
-    };
-}
+    total: number,
+): StatisticsMealStructureData['items'] {
+    const allocations = source.map(item => {
+        const exact = total > 0 ? (item.calories / total) * PERCENT : 0;
+        const percentage = Math.floor(exact);
+        return {
+            ...item,
+            calories: trackedDayCount > 0 ? item.calories / trackedDayCount : 0,
+            percentage,
+            remainder: exact - percentage,
+        };
+    });
 
-function allocatePercentages(values: readonly number[]): number[] {
-    const total = values.reduce((sum, value) => sum + value, 0);
-    if (total <= 0) {
-        return values.map(() => 0);
+    if (total > 0) {
+        const remainder = PERCENT - allocations.reduce((sum, item) => sum + item.percentage, 0);
+        const ranked = [...allocations].sort((left, right) => right.remainder - left.remainder);
+        for (const item of ranked.slice(0, remainder)) {
+            item.percentage += 1;
+        }
     }
-
-    const exact = values.map(value => (value / total) * PERCENT);
-    const result = exact.map(Math.floor);
-    const remainder = PERCENT - result.reduce((sum, value) => sum + value, 0);
-    const indexesByRemainder = exact
-        .map((value, index) => ({ index, remainder: value - Math.floor(value) }))
-        .sort((left, right) => {
-            const difference = right.remainder - left.remainder;
-            return difference !== 0 ? difference : left.index - right.index;
-        });
-
-    for (let index = 0; index < remainder; index += 1) {
-        const target = indexesByRemainder[index].index;
-        result[target] = result[target] + 1;
-    }
-
-    return result;
+    return allocations.map(({ key, calories, percentage }) => ({ key, calories, percentage }));
 }
 
 function getDominantMeal(items: StatisticsMealStructureData['items']): StatisticsMealStructureData['items'][number] | null {
@@ -261,7 +251,7 @@ function buildNutrients(
         current:
             statistics?.mealStructure !== undefined
                 ? item.total / Math.max(1, statistics.mealStructure.trackedDayCount)
-                : average(trackedIndexes.map(index => item.values[index])),
+                : average(trackedIndexes.map(index => requiredAt(item.values, index))),
         goal: item.goal,
     }));
 }
@@ -273,6 +263,7 @@ function countDaysWithinGoal(days: readonly StatisticsNutritionDay[], goal: numb
     return days.filter(day => day.calories !== null && Math.abs(day.calories - goal) <= goal * CALORIE_GOAL_TOLERANCE).length;
 }
 
+// mapStatistics appends one sample per date to every series in the same pass.
 function buildDays(statistics: MappedStatistics | null, formatDate: (date: Date) => string): StatisticsNutritionDay[] {
     if (statistics === null) {
         return [];
@@ -280,11 +271,11 @@ function buildDays(statistics: MappedStatistics | null, formatDate: (date: Date)
     return statistics.date.map((date, index) => ({
         date: date.toISOString(),
         label: formatDate(date),
-        calories: statistics.calories[index],
-        protein: statistics.nutrientsStatistic.proteins[index],
-        fat: statistics.nutrientsStatistic.fats[index],
-        carbs: statistics.nutrientsStatistic.carbs[index],
-        fiber: statistics.nutrientsStatistic.fiber[index],
+        calories: requiredAt(statistics.calories, index),
+        protein: requiredAt(statistics.nutrientsStatistic.proteins, index),
+        fat: requiredAt(statistics.nutrientsStatistic.fats, index),
+        carbs: requiredAt(statistics.nutrientsStatistic.carbs, index),
+        fiber: requiredAt(statistics.nutrientsStatistic.fiber, index),
     }));
 }
 

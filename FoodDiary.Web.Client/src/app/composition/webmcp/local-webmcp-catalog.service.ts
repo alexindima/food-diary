@@ -5,6 +5,7 @@ import type { ProductService } from '../../features/products/api/product.service
 import { RecipeDevelopmentDraft } from '../../features/recipes/contracts/recipe-development-draft';
 import { devNumber, devRecord, devText } from '../../shared/development/development-input';
 import { DevelopmentToolError } from '../../shared/development/development-tools';
+import { hasBaseUnit } from '../../shared/lib/measurement-unit.utils';
 import { entityId } from '../../shared/models/semantics/entity-id';
 import { MAXIMUM_CONSUMED_QUANTITY } from '../../shared/models/semantics/meal-quantity';
 
@@ -112,7 +113,7 @@ export class LocalWebmcpCatalogService {
             const amount = devNumber(item['amount'], Number.MIN_VALUE, MAXIMUM_CONSUMED_QUANTITY);
             const unit = devText(item['unit'], MAX_UNIT_LENGTH);
             const product = await firstValueFrom(products.getById(entityId<'product'>(id)));
-            if (product === null || String(product.baseUnit) !== unit) {
+            if (!hasBaseUnit(product, unit)) {
                 throw new DevelopmentToolError('Product missing, unavailable or unit mismatch.');
             }
             ingredients.push({ product, amount });

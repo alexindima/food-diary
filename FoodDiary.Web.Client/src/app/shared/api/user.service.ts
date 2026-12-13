@@ -1,6 +1,7 @@
-import { HttpClient, HttpContext, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { catchError, defer, finalize, map, type Observable, shareReplay, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
@@ -218,7 +219,7 @@ export class UserService {
         return this.sdk.client.patchUsersPassword({ version: this.sdk.version, changePasswordHttpRequest: request }).pipe(
             map(() => true),
             catchError((error: unknown) =>
-                error instanceof HttpErrorResponse && error.status === Number(HttpStatusCode.TooManyRequests)
+                error instanceof HttpErrorResponse && error.status === HTTP_STATUS.TooManyRequests
                     ? rethrowApiError('Change password error', error)
                     : fallbackApiError('Change password error', error, false),
             ),

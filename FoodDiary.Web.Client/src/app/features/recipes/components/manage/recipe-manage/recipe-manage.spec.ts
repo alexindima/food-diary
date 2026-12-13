@@ -522,6 +522,24 @@ describe('RecipeManageComponent manual edit cancellation', () => {
 });
 
 describe('RecipeManageComponent unchanged draft cancellation', () => {
+    it('renders programmatic expansion changes without editing the step or clicking inside the list', async () => {
+        const { component, fixture } = await setupComponentAsync();
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const content = 'fd-recipe-step-card .recipe-step-card__content';
+        expect(host.querySelector(content)).toBeInstanceOf(HTMLElement);
+
+        component['toggleStepExpanded'](0);
+        fixture.detectChanges();
+        expect(host.querySelector(content)).toBeNull();
+        expect(host.querySelector('fd-recipe-step-card .recipe-step-card__summary')).toBeInstanceOf(HTMLElement);
+
+        component['toggleStepExpanded'](0);
+        fixture.detectChanges();
+        expect(host.querySelector(content)).toBeInstanceOf(HTMLElement);
+        expect(component['recipeSignalForm']().dirty()).toBe(false);
+    });
+
     it('does not treat expansion and validation touches as edits', async () => {
         const { component, facade } = await setupComponentAsync();
         prepareRecipeStepEdits(component);
@@ -673,7 +691,7 @@ describe('RecipeManageComponent import draft shell', () => {
         fixture.detectChanges();
 
         expect(component['nutritionMode']()).toBe('manual');
-        expect(component['nutritionScaleMode']).toBe('recipe');
+        expect(component['nutritionScaleMode']()).toBe('recipe');
         expect(component['recipeFormModel']().manualCalories).toBe(IMPORTED_RECIPE_CALORIES);
         expect(component['totalCalories']()).toBe(IMPORTED_RECIPE_CALORIES);
         expect(component['steps'][0]?.ingredients).toHaveLength(0);
@@ -721,8 +739,8 @@ describe('RecipeManageComponent import draft shell', () => {
         expect(component['steps'].length).toBe(DEFAULT_SERVINGS);
         expect(component['steps'][0]?.description).toBe('Mix batter');
         expect(component['steps'][1]?.description).toBe('Cook on pan');
-        expect(component['expandedStepsSet'].has(0)).toBe(true);
-        expect(component['expandedStepsSet'].has(1)).toBe(true);
+        expect(component['expandedStepsSet']().has(0)).toBe(true);
+        expect(component['expandedStepsSet']().has(1)).toBe(true);
         expect(component['importErrorKey']()).toBeNull();
     });
 
@@ -816,13 +834,13 @@ describe('RecipeManageComponent nutrition state', () => {
 
         component['onNutritionScaleModeChange']('portion');
 
-        expect(component['nutritionScaleMode']).toBe('portion');
+        expect(component['nutritionScaleMode']()).toBe('portion');
         expect(component['recipeFormModel']().manualCalories).toBe(MANUAL_CALORIES / DEFAULT_SERVINGS);
         expect(component['recipeFormModel']().manualProteins).toBe(MANUAL_PROTEINS / DEFAULT_SERVINGS);
 
         component['onNutritionScaleModeChange']('recipe');
 
-        expect(component['nutritionScaleMode']).toBe('recipe');
+        expect(component['nutritionScaleMode']()).toBe('recipe');
         expect(component['recipeFormModel']().manualCalories).toBe(MANUAL_CALORIES);
         expect(facade.roundNutritionValue).toHaveBeenCalled();
     });
@@ -851,17 +869,37 @@ describe('RecipeManageComponent steps and ingredients', () => {
         }
     });
 
+    it('keeps step identity and expansion with the edited step through reordering and deletion', async () => {
+        const { component } = await setupComponentAsync();
+        component['addStep']();
+        component['toggleStepExpanded'](1);
+        const [first, second] = component['stepListItems']();
+        expect(first.key).not.toBe(second.key);
+
+        component['onStepDescriptionChange']({ stepIndex: 0, value: 'Mix' });
+        expect(component['stepListItems']()[0].key).toBe(first.key);
+
+        component['onStepDrop']({ previousIndex: 0, currentIndex: 1 });
+        expect(component['stepListItems']()[0].key).toBe(second.key);
+        expect(component['stepListItems']()[1].key).toBe(first.key);
+        expect([...component['expandedStepsSet']()]).toEqual([1]);
+
+        component['removeStep'](0);
+        expect(component['stepListItems']()[0].key).toBe(first.key);
+        expect([...component['expandedStepsSet']()]).toEqual([0]);
+    });
+
     it('should add and remove steps while keeping the first step expanded', async () => {
         const { component } = await setupComponentAsync();
 
         component['addStep']();
         expect(component['steps'].length).toBe(DEFAULT_SERVINGS);
-        expect(component['expandedStepsSet'].has(1)).toBe(true);
+        expect(component['expandedStepsSet']().has(1)).toBe(true);
 
         component['removeStep'](0);
 
         expect(component['steps'].length).toBe(1);
-        expect(component['expandedStepsSet'].has(0)).toBe(true);
+        expect(component['expandedStepsSet']().has(0)).toBe(true);
     });
 
     it('should add and remove ingredients in a step', async () => {

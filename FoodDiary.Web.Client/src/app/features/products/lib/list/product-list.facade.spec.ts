@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -8,7 +8,6 @@ import type { Observable } from 'rxjs';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
-import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { APP_SEARCH_DEBOUNCE_MS } from '../../../../config/runtime-ui.tokens';
 import { NavigationService } from '../../../../services/navigation.service';
 import type { PageOf } from '../../../../shared/models/page-of.data';
@@ -39,7 +38,6 @@ import type { OpenFoodFactsProduct } from '../../models/open-food-facts.data';
 import { ProductListFacade } from './product-list.facade';
 
 const ZERO_DEBOUNCE_MS = 0;
-const DEBOUNCE_FLUSH_MS = 20;
 const PRODUCT_CALORIES = 120;
 const PRODUCT_PROTEINS = 12;
 const PRODUCT_FATS = 4;
@@ -303,8 +301,7 @@ describe('ProductListFacade product details', () => {
 });
 
 describe('ProductListFacade filter dialog', () => {
-    it('leaves the current overview in place when filters are dismissed or reapplied unchanged', async () => {
-        await flushDebounceAsync();
+    it('leaves the current overview in place when filters are dismissed or reapplied unchanged', () => {
         const defaults: ProductListFiltersDialogResult = {
             onlyMine: false,
             productTypes: [],
@@ -316,7 +313,7 @@ describe('ProductListFacade filter dialog', () => {
 
         facade.openFilters();
         facade.openFilters();
-        await flushDebounceAsync();
+        TestBed.tick();
 
         expect(dialogService.open).toHaveBeenLastCalledWith(expect.any(Function), { preset: 'form', data: defaults });
         expect(productService.query).not.toHaveBeenCalled();
@@ -324,8 +321,7 @@ describe('ProductListFacade filter dialog', () => {
         expect(facade.showRecentSection()).toBe(true);
     });
 
-    it.each([false, true])('applies all catalog filters in one request, onlyMine=%s', async onlyMine => {
-        await flushDebounceAsync();
+    it.each([false, true])('applies all catalog filters in one request, onlyMine=%s', onlyMine => {
         const filters: ProductListFiltersDialogResult = {
             onlyMine,
             productTypes: [ProductType.Fruit, ProductType.Vegetable],
@@ -336,7 +332,7 @@ describe('ProductListFacade filter dialog', () => {
         dialogService.open.mockReturnValueOnce({ afterClosed: () => of(filters) });
 
         facade.openFilters();
-        await flushDebounceAsync();
+        TestBed.tick();
 
         expect(productService.query).toHaveBeenCalledExactlyOnceWith(
             1,
@@ -395,19 +391,18 @@ describe('ProductListFacade search', () => {
         expect(facade.searchValue()).toBe('');
     });
 
-    it('loads searched products and Open Food Facts suggestions', async () => {
-        await flushDebounceAsync();
+    it('loads searched products and Open Food Facts suggestions', () => {
+        useDebounceTimers();
         productService.query.mockClear();
 
         facade.searchForm.search().value.set('banana');
-        await vi.waitFor(() => {
-            expect(productService.query).toHaveBeenCalledWith(
-                1,
-                PRODUCT_LIST_PAGE_SIZE,
-                expect.objectContaining({ search: 'banana' }),
-                expect.objectContaining({ includePublic: true }),
-            );
-        });
+        flushDebounce();
+        expect(productService.query).toHaveBeenCalledWith(
+            1,
+            PRODUCT_LIST_PAGE_SIZE,
+            expect.objectContaining({ search: 'banana' }),
+            expect.objectContaining({ includePublic: true }),
+        );
 
         expect(openFoodFactsService.search).toHaveBeenCalledWith('banana', PRODUCT_LIST_OFF_SEARCH_LIMIT);
         expect(facade.searchValue()).toBe('banana');
@@ -416,12 +411,11 @@ describe('ProductListFacade search', () => {
         expect(facade.offProducts()).toEqual([createOpenFoodFactsProduct()]);
     });
 
-    it('reloads products without public items when only-mine filter is enabled', async () => {
-        await flushDebounceAsync();
+    it('reloads products without public items when only-mine filter is enabled', () => {
         productService.query.mockClear();
 
         facade.toggleOnlyMine();
-        await flushDebounceAsync();
+        TestBed.tick();
 
         expect(facade.onlyMineFilter()).toBe(true);
         expect(productService.query).toHaveBeenCalledWith(
@@ -433,19 +427,17 @@ describe('ProductListFacade search', () => {
     });
 
     it('ignores stale Open Food Facts responses from previous searches', async () => {
-        await flushDebounceAsync();
+        useDebounceTimers();
         productService.query.mockClear();
         const firstSearch = new Subject<OpenFoodFactsProduct[]>();
         const secondSearch = new Subject<OpenFoodFactsProduct[]>();
         openFoodFactsService.search.mockReturnValueOnce(firstSearch.asObservable()).mockReturnValueOnce(secondSearch.asObservable());
 
         facade.searchForm.search().value.set('banana');
-        await flushDebounceAsync();
+        flushDebounce();
         facade.searchForm.search().value.set('apple');
-        await flushDebounceAsync();
-        await vi.waitFor(() => {
-            expect(openFoodFactsService.search).toHaveBeenCalledTimes(2);
-        });
+        flushDebounce();
+        expect(openFoodFactsService.search).toHaveBeenCalledTimes(2);
 
         firstSearch.next([createOpenFoodFactsProduct({ barcode: 'stale', name: 'Stale banana' })]);
         firstSearch.complete();
@@ -454,11 +446,10 @@ describe('ProductListFacade search', () => {
         const latest = createOpenFoodFactsProduct({ barcode: 'latest', name: 'Fresh apple' });
         secondSearch.next([latest]);
         secondSearch.complete();
+        await TestBed.inject(ApplicationRef).whenStable();
 
-        await vi.waitFor(() => {
-            expect(facade.offProducts()).toEqual([latest]);
-            expect(facade.offLoading()).toBe(false);
-        });
+        expect(facade.offProducts()).toEqual([latest]);
+        expect(facade.offLoading()).toBe(false);
     });
 });
 
@@ -506,12 +497,17 @@ describe('ProductListFacade actions', () => {
     });
 });
 
-async function flushDebounceAsync(): Promise<void> {
-    await waitForAsyncTasksAsync();
-    await new Promise(resolve => {
-        setTimeout(resolve, DEBOUNCE_FLUSH_MS);
+function useDebounceTimers(): void {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    onTestFinished(() => {
+        vi.useRealTimers();
     });
-    await waitForAsyncTasksAsync();
+}
+
+function flushDebounce(): void {
+    TestBed.tick();
+    vi.advanceTimersByTime(ZERO_DEBOUNCE_MS);
+    TestBed.tick();
 }
 
 function createPage(data: Product[]): PageOf<Product> {
@@ -605,10 +601,7 @@ describe('ProductListFacade request lifecycle', () => {
         translateService.onLangChange.next({ lang: 'en' });
         TestBed.tick();
         expect(old.observed).toBe(true);
-        vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-        onTestFinished(() => {
-            vi.useRealTimers();
-        });
+        useDebounceTimers();
 
         facade.searchForm.search().value.set('rice');
         TestBed.tick();

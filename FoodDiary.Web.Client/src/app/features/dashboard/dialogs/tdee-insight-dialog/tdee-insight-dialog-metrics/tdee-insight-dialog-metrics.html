@@ -1,4 +1,4 @@
-<section class="tdee-dialog__metrics" aria-label="TDEE metrics">
+<section class="tdee-dialog__metrics" [attr.aria-label]="'TDEE_DIALOG.METRICS' | translate">
     @if (insight().estimatedTdee) {
         <div class="tdee-dialog__metric fd-stack fd-gap-xxs">
             <span class="tdee-dialog__metric-label fd-ui-meta-text fd-ui-text-muted">{{ 'TDEE_CARD.FORMULA_ESTIMATE' | translate }}</span>

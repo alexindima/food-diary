@@ -5,28 +5,10 @@ import { FdUiButtonComponent } from 'fd-ui-kit';
 
 import { DashboardWidgetFrameComponent } from '../../../../components/shared/dashboard-widget-frame/dashboard-widget-frame';
 import { calculateCycleDayNumber, resolveCycleStartDateKey } from '../../../../shared/lib/cycle-calendar.utils';
+import { getCycleFactorLabelKey, getCycleModeLabelKey } from '../../../../shared/lib/cycle-labels';
 import { normalizeStartOfUtcDay, parseCalendarDateUtc, parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
 import { MS_PER_DAY } from '../../../../shared/lib/time.constants';
-import {
-    CYCLE_FACTOR_TYPE_HORMONAL_CONTRACEPTION,
-    CYCLE_FACTOR_TYPE_LACTATION,
-    CYCLE_FACTOR_TYPE_NO_PERIOD,
-    CYCLE_FACTOR_TYPE_NON_HORMONAL_CONTRACEPTION,
-    CYCLE_FACTOR_TYPE_PERIMENOPAUSE,
-    CYCLE_FACTOR_TYPE_POSTPARTUM,
-    CYCLE_FACTOR_TYPE_PREGNANCY,
-    CYCLE_TRACKING_MODE_NO_PERIOD,
-    CYCLE_TRACKING_MODE_PERIMENOPAUSE,
-    CYCLE_TRACKING_MODE_PERIOD_TRACKING,
-    CYCLE_TRACKING_MODE_POSTPARTUM_LACTATION,
-    CYCLE_TRACKING_MODE_PREGNANCY,
-    CYCLE_TRACKING_MODE_TRYING_TO_CONCEIVE,
-    type CycleFactor,
-    type CycleFactorType,
-    type CyclePredictions,
-    type CycleResponse,
-    type CycleTrackingMode,
-} from '../../../../shared/models/cycle.data';
+import type { CycleFactor, CyclePredictions, CycleResponse } from '../../../../shared/models/cycle.data';
 
 type CycleSummaryPill = {
     id: string;
@@ -69,7 +51,8 @@ export class CycleSummaryCardComponent {
         if (cycle === null || reference === null) {
             return null;
         }
-        const dateKey = reference.toISOString().split('T')[0];
+        const iso = reference.toISOString();
+        const dateKey = iso.slice(0, iso.indexOf('T'));
         return calculateCycleDayNumber(resolveCycleStartDateKey(cycle, dateKey), dateKey, cycle.averageCycleLength);
     });
 
@@ -103,7 +86,7 @@ export class CycleSummaryCardComponent {
             return null;
         }
 
-        const pills: CycleSummaryPill[] = [{ id: 'mode', labelKey: this.getModeLabelKey(cycle.mode) }];
+        const pills: CycleSummaryPill[] = [{ id: 'mode', labelKey: getCycleModeLabelKey(cycle.mode) }];
         const confidence = this.predictions()?.confidence ?? null;
         if (confidence !== null) {
             pills.push({ id: 'confidence', labelKey: CONFIDENCE_LABELS[confidence] ?? 'CYCLE_CARD.CONFIDENCE_UNKNOWN' });
@@ -152,56 +135,7 @@ export class CycleSummaryCardComponent {
     private buildFactorPill(factor: CycleFactor): CycleSummaryPill {
         return {
             id: `factor-${factor.id}`,
-            labelKey: this.getFactorLabelKey(factor.type),
+            labelKey: getCycleFactorLabelKey(factor.type),
         };
-    }
-
-    private getModeLabelKey(mode: CycleTrackingMode): string {
-        switch (mode) {
-            case CYCLE_TRACKING_MODE_PERIOD_TRACKING: {
-                return 'CYCLE_TRACKING.MODE_PERIOD_TRACKING';
-            }
-            case CYCLE_TRACKING_MODE_TRYING_TO_CONCEIVE: {
-                return 'CYCLE_TRACKING.MODE_TRYING_TO_CONCEIVE';
-            }
-            case CYCLE_TRACKING_MODE_PREGNANCY: {
-                return 'CYCLE_TRACKING.MODE_PREGNANCY';
-            }
-            case CYCLE_TRACKING_MODE_POSTPARTUM_LACTATION: {
-                return 'CYCLE_TRACKING.MODE_POSTPARTUM_LACTATION';
-            }
-            case CYCLE_TRACKING_MODE_PERIMENOPAUSE: {
-                return 'CYCLE_TRACKING.MODE_PERIMENOPAUSE';
-            }
-            case CYCLE_TRACKING_MODE_NO_PERIOD: {
-                return 'CYCLE_TRACKING.MODE_NO_PERIOD';
-            }
-        }
-    }
-
-    private getFactorLabelKey(type: CycleFactorType): string {
-        switch (type) {
-            case CYCLE_FACTOR_TYPE_PREGNANCY: {
-                return 'CYCLE_TRACKING.FACTOR_PREGNANCY';
-            }
-            case CYCLE_FACTOR_TYPE_LACTATION: {
-                return 'CYCLE_TRACKING.FACTOR_LACTATION';
-            }
-            case CYCLE_FACTOR_TYPE_HORMONAL_CONTRACEPTION: {
-                return 'CYCLE_TRACKING.FACTOR_HORMONAL_CONTRACEPTION';
-            }
-            case CYCLE_FACTOR_TYPE_NON_HORMONAL_CONTRACEPTION: {
-                return 'CYCLE_TRACKING.FACTOR_NON_HORMONAL_CONTRACEPTION';
-            }
-            case CYCLE_FACTOR_TYPE_POSTPARTUM: {
-                return 'CYCLE_TRACKING.FACTOR_POSTPARTUM';
-            }
-            case CYCLE_FACTOR_TYPE_PERIMENOPAUSE: {
-                return 'CYCLE_TRACKING.FACTOR_PERIMENOPAUSE';
-            }
-            case CYCLE_FACTOR_TYPE_NO_PERIOD: {
-                return 'CYCLE_TRACKING.FACTOR_NO_PERIOD';
-            }
-        }
     }
 }

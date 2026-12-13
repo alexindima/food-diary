@@ -196,7 +196,7 @@ describe('RecipeDetailComponent summary state', () => {
         fixture.detectChanges();
         expect(host.querySelectorAll('[role="tabpanel"]:not([hidden])')).toHaveLength(1);
         expect(activePanel()?.getAttribute('aria-labelledby')).toBe(tabs[1].id);
-        expect(activePanel()?.querySelector('fd-recipe-cook-mode')).not.toBeNull();
+        expect(activePanel()?.querySelector('fd-recipe-cook-mode')).toBeInstanceOf(Element);
 
         tabs[1].focus();
         tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
@@ -206,7 +206,7 @@ describe('RecipeDetailComponent summary state', () => {
         expect(tabs[0].getAttribute('aria-selected')).toBe('true');
         expect(host.querySelectorAll('[role="tabpanel"]:not([hidden])')).toHaveLength(1);
         expect(activePanel()?.getAttribute('aria-labelledby')).toBe(tabs[0].id);
-        expect(activePanel()?.querySelector('fd-recipe-detail-summary')).not.toBeNull();
+        expect(activePanel()?.querySelector('fd-recipe-detail-summary')).toBeInstanceOf(Element);
     });
 });
 

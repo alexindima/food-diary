@@ -1,3 +1,5 @@
+import { requiredAt } from '../../../shared/lib/required-at';
+
 const CENTER = 160;
 const INNER_RADIUS = 94;
 const GOAL_RADIUS = 140;
@@ -38,11 +40,12 @@ export function buildDayNutrientContour(bars: readonly NutrientProgress[]): stri
         const position = (index / POINTS) * NUTRIENT_ORDER.length;
         const sector = Math.floor(position);
         const fraction = position - sector;
-        const current = values[sector];
-        const next = values[(sector + 1) % values.length];
+        const current = requiredAt(values, sector);
+        const nextSector = (sector + 1) % values.length;
+        const next = requiredAt(values, nextSector);
         // Compare source percentages: logarithmic radius compression must not hide imbalance.
-        const currentPercent = percentages[sector];
-        const nextPercent = percentages[(sector + 1) % percentages.length];
+        const currentPercent = requiredAt(percentages, sector);
+        const nextPercent = requiredAt(percentages, nextSector);
         const maximum = Math.max(currentPercent, nextPercent);
         const difference = maximum > 0 ? Math.abs(currentPercent - nextPercent) / maximum : 0;
         const valley = Math.min(current, next) * (1 - MAX_VALLEY_DEPTH * difference);

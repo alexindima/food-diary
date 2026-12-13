@@ -519,7 +519,7 @@ it('keeps completed daily progress while another session in the history is still
     const today = [...host.querySelectorAll('.fasting-redesign__day')].find(day => day.textContent.includes('FASTING.REDESIGN.DAY_2'));
     const ring = today?.querySelector<HTMLElement>('.fasting-redesign__day-ring');
     expect(ring?.style.getPropertyValue('--fd-fasting-day-progress')).toBe('100%');
-    expect(ring?.querySelector('fd-ui-icon')).not.toBeNull();
+    expect(ring?.querySelector('fd-ui-icon')).toBeInstanceOf(Element);
 });
 
 function createSession(overrides: Partial<FastingSession> = {}): FastingSession {

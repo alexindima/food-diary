@@ -5,7 +5,7 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { adminId } from '../../../shared/models/semantics/admin-meaning';
@@ -361,8 +361,8 @@ it('keeps the catalog filter when paging and updates the selected definition thr
     await refreshAsync();
     const root = harness.routeNativeElement;
     const next = root?.querySelector<HTMLButtonElement>('fd-ui-pagination button:last-child');
-    expect(next).not.toBeNull();
-    next?.click();
+    assert.instanceOf(next, HTMLButtonElement);
+    next.click();
     await harness.fixture.whenStable();
     harness.detectChanges();
 

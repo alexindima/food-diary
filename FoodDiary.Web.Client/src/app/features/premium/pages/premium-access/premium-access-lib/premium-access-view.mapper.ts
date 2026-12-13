@@ -180,7 +180,7 @@ function getRenewalLabelKey(overview: BillingOverview): string {
 
 export function buildPremiumPlanCards(providers: BillingProvider[], loadingPlan: BillingPlan | null): PremiumPlanCardViewModel[] {
     const providerOptions = providers.map(buildPremiumProviderOption);
-    const onlyStars = providers.length === 1 && providers[0].toLowerCase() === 'telegramstars';
+    const onlyStars = providers.length === 1 && providers[0]?.toLowerCase() === 'telegramstars';
 
     const cards: PremiumPlanCardViewModel[] = [
         {

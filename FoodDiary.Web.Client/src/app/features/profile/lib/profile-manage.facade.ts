@@ -1,7 +1,8 @@
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { finalize, firstValueFrom, merge, type Subscription, take, tap } from 'rxjs';
@@ -447,7 +448,7 @@ export class ProfileManageFacade {
 function requiresFreshTelegramProof(error: unknown): boolean {
     return (
         error instanceof HttpErrorResponse &&
-        error.status === Number(HttpStatusCode.Unauthorized) &&
+        error.status === HTTP_STATUS.Unauthorized &&
         getStringProperty(error.error, 'error') === 'Authentication.TelegramProofRequired'
     );
 }

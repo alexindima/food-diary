@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import type { ShoppingListOverviewHttpResponse } from '../../shared/api/sdk/generated/model/shopping-list-overview-http-response';
+import { requiredAt } from '../../shared/lib/required-at';
 import { MeasurementUnit, ProductType } from '../../shared/models/product.data';
 import { utcInstant } from '../../shared/models/semantics/date-value';
 import { entityId } from '../../shared/models/semantics/entity-id';
@@ -1578,7 +1579,7 @@ describe('Shopping purchased confirmation after undoing the last check', () => {
         firstWrite.next(checked);
         firstWrite.complete();
         await waitForShoppingAutosaveAsync(harness, api.update, 2);
-        const [listId, payload] = api.update.mock.calls[1];
+        const [listId, payload] = requiredAt(api.update.mock.calls, 1);
         expect(listId).toBe(checked.id);
         expect(payload.expectedRevision).toBe(checked.revision);
         expect(payload.items?.find(item => item.name === CREATED_SHOPPING_ITEM_NAME)).toMatchObject({
@@ -1685,7 +1686,7 @@ describe('Shopping purchased confirmation while creating another list', () => {
             expect(activeList.textContent).toContain(created.name);
         });
         expect(api.update).toHaveBeenCalledOnce();
-        const [updatedListId, update] = api.update.mock.calls[0];
+        const [updatedListId, update] = requiredAt(api.update.mock.calls, 0);
         expect(updatedListId).toBe(saved.id);
         expect(update.expectedRevision).toBe(FIRST_REVISION);
         expect(update.items?.find(item => item.name === CREATED_SHOPPING_ITEM_NAME)?.isChecked).toBe(true);
@@ -2321,7 +2322,7 @@ describe('Shopping list deletion confirmed during autosave', () => {
 
         addNativeItem(harness, nextName);
         await waitForShoppingAutosaveAsync(harness, api.update, 2);
-        const [id, update] = api.update.mock.calls[1];
+        const [id, update] = requiredAt(api.update.mock.calls, 1);
         expect(id).toBe(GROCERIES.id);
         expect(update.expectedRevision).toBe(SAVED_REVISION);
         expect(update.items?.find(item => item.name === draftName)?.id).toBe(saved.items[1].id);

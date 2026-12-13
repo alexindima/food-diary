@@ -1,7 +1,8 @@
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, type ElementRef, inject, signal, viewChild } from '@angular/core';
 import { form, FormField, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
@@ -112,7 +113,7 @@ export class TelegramDisconnectDialogComponent {
             this.values.set({ password: '' });
             this.dialogRef.close(user);
         } catch (error: unknown) {
-            if (error instanceof HttpErrorResponse && error.status === Number(HttpStatusCode.TooManyRequests)) {
+            if (error instanceof HttpErrorResponse && error.status === HTTP_STATUS.TooManyRequests) {
                 this.errorKey.set('USER_MANAGE.TELEGRAM_DISCONNECT_RATE_LIMITED');
             } else {
                 this.errorKey.set('USER_MANAGE.TELEGRAM_DISCONNECT_CONFIRM_ERROR');

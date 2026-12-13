@@ -184,7 +184,7 @@ export class MealCardComponent {
         }
 
         const itemImages = this.resolveItemImages();
-        return itemImages.length === 1 ? itemImages[0].url : undefined;
+        return itemImages.length === 1 ? itemImages[0]?.url : undefined;
     }
 
     private resolveExplicitPreviewImage(): string | undefined {

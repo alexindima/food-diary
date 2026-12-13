@@ -1,0 +1,33 @@
+.fd-ui-bar-chart__axis-sizer {
+    display: grid;
+    width: max-content;
+    min-width: var(--fd-bar-chart-axis-width);
+    box-sizing: border-box;
+    justify-items: end;
+    padding-right: var(--fd-space-sm);
+    visibility: hidden;
+}
+
+.fd-ui-bar-chart__axis-unit,
+.fd-ui-bar-chart__axis-label {
+    position: absolute;
+    right: var(--fd-space-sm);
+    width: max-content;
+    max-width: 112px;
+    white-space: nowrap;
+}
+
+.fd-ui-bar-chart__axis-unit {
+    top: 0;
+    font-style: var(--fd-bar-chart-unit-style);
+    opacity: var(--fd-bar-chart-unit-opacity);
+    font-weight: var(--fd-bar-chart-unit-weight);
+    transform: translateY(-150%);
+}
+
+.fd-ui-bar-chart__axis-label {
+    overflow: hidden;
+    text-align: right;
+    text-overflow: ellipsis;
+    transform: translateY(-50%);
+}

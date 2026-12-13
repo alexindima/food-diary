@@ -28,17 +28,19 @@ export class FastingCheckInChartComponent {
         const readings = this.checkIns()
             .map(checkIn => ({ checkIn, timestamp: new Date(checkIn.checkedInAtUtc).getTime() }))
             .sort((left, right) => left.timestamp - right.timestamp);
-        // The projection uses the endpoints only when there is a reading to plot.
-        const [first] = readings;
-        const [last] = readings.slice(-1);
-        const plottedReadings = readings.map(({ checkIn, timestamp }) => {
-            const timeRange = last.timestamp - first.timestamp;
-            return {
-                checkIn,
-                label: this.formatAxisLabel(checkIn.checkedInAtUtc),
-                xPosition: timeRange > 0 ? (timestamp - first.timestamp) / timeRange : undefined,
-            };
-        });
+        const first = readings[0];
+        const last = readings.at(-1);
+        const plottedReadings =
+            first === undefined || last === undefined
+                ? []
+                : readings.map(({ checkIn, timestamp }) => {
+                      const timeRange = last.timestamp - first.timestamp;
+                      return {
+                          checkIn,
+                          label: this.formatAxisLabel(checkIn.checkedInAtUtc),
+                          xPosition: timeRange > 0 ? (timestamp - first.timestamp) / timeRange : undefined,
+                      };
+                  });
         const buildPoints = (getValue: (checkIn: FastingCheckIn) => number): FdUiLineChartPoint[] =>
             plottedReadings.map(({ checkIn, label, xPosition }) => ({ label, value: getValue(checkIn), xPosition }));
 

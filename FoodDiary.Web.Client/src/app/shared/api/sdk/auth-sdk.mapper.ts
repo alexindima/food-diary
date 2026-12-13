@@ -1,4 +1,5 @@
-import { type HttpResponse, HttpStatusCode } from '@angular/common/http';
+import type { HttpResponse } from '@angular/common/http';
+import { HTTP_STATUS } from 'fd-api/http-status';
 
 import type { AuthResponse } from '../../auth/auth.data';
 import type { AuthenticationHttpResponse } from './generated/model/authentication-http-response';
@@ -6,7 +7,7 @@ import { requireSdkFields } from './sdk-response';
 import { userFromSdk } from './user-sdk.mapper';
 
 export function browserSessionResponseFromSdk(response: HttpResponse<AuthenticationHttpResponse>): AuthResponse | null {
-    if (response.status === Number(HttpStatusCode.NoContent)) {
+    if (response.status === HTTP_STATUS.NoContent) {
         return null;
     }
     if (response.body === null) {

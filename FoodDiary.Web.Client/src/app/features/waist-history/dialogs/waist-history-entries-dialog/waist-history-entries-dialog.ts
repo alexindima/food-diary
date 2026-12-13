@@ -13,6 +13,7 @@ import { MeasurementUnitPipe, MeasurementValuePipe } from '../../../../shared/me
 import { MeasurementHistoryPager } from '../../../../shared/measurements/measurement-history-pager';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import type { WaistEntry } from '../../../../shared/models/waist-entry.data';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { WaistHistoryFacade } from '../../lib/waist-history.facade';
 import { buildWaistEntryViewModels } from '../../lib/waist-history-chart.mapper';
 
@@ -37,13 +38,14 @@ export class WaistHistoryEntriesDialogComponent {
     protected readonly measurements = inject(MeasurementSystemService);
     private readonly dialogRef = inject(FdUiDialogRef<WaistHistoryEntriesDialogComponent, WaistHistoryEntriesDialogResult>);
     private readonly translateService = inject(TranslateService);
+    private readonly localDay = inject(CurrentLocalDayService);
     private readonly facade = inject(WaistHistoryFacade);
 
     protected readonly locale = injectCurrentLanguage();
     protected readonly pager = new MeasurementHistoryPager(dateTo => this.facade.getEntryHistoryPage(dateTo));
 
     protected readonly items = computed(() => {
-        const today = formatDateInputValue(new Date());
+        const today = formatDateInputValue(this.localDay.today());
         return buildWaistEntryViewModels(this.pager.entries(), resolveTranslateLanguage(this.translateService))
             .map((item, index, items) => {
                 const olderEntry = items.at(index + 1)?.entry;

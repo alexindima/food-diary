@@ -1,0 +1,68 @@
+<fd-ui-card [title]="'CYCLE_TRACKING.PREDICTION_CARD_TITLE' | translate">
+    @let prediction = predictionView();
+    @if (prediction?.hasPredictionRanges) {
+        <div class="cycle-tracking__prediction-primary">
+            <fd-ui-icon class="cycle-tracking__prediction-icon" name="calendar_month" aria-hidden="true" />
+            <div class="fd-stack fd-gap-2xs">
+                <span class="fd-ui-meta-text">{{ 'CYCLE_TRACKING.EXPECTED' | translate }}</span>
+                <strong class="cycle-tracking__prediction-date fd-ui-title-lg">{{ prediction.nextPeriodRangeLabel }}</strong>
+                <span class="fd-ui-body-sm">
+                    {{ 'CYCLE_TRACKING.PREDICTION_CONFIDENCE' | translate: { confidence: (prediction.confidenceKey | translate) } }}
+                </span>
+            </div>
+        </div>
+        <div class="cycle-tracking__prediction-secondary">
+            @if (prediction.ovulationRangeLabel) {
+                <span class="fd-ui-body-sm">
+                    <strong>{{ 'CYCLE_TRACKING.PRED_OVULATION' | translate }}:</strong>
+                    {{ prediction.ovulationRangeLabel }}
+                </span>
+            }
+            @if (prediction.pmsRangeLabel) {
+                <span class="fd-ui-body-sm">
+                    <strong>{{ 'CYCLE_TRACKING.PRED_PMS' | translate }}:</strong> {{ prediction.pmsRangeLabel }}
+                </span>
+            }
+        </div>
+        <p class="cycle-tracking__disclaimer fd-ui-caption">
+            {{ 'CYCLE_TRACKING.PREDICTION_DISCLAIMER' | translate }}
+        </p>
+        @if (prediction.calibrationSampleCount > 0) {
+            <p class="cycle-tracking__disclaimer fd-ui-caption">
+                {{
+                    'CYCLE_TRACKING.PREDICTION_CALIBRATION'
+                        | translate
+                            : {
+                                  samples: prediction.calibrationSampleCount,
+                                  coverage: prediction.historicalCoveragePercent ?? '—',
+                                  error: prediction.meanAbsoluteErrorDays ?? '—',
+                              }
+                }}
+            </p>
+        }
+        @if (revisionCount()) {
+            <p class="cycle-tracking__disclaimer fd-ui-caption">
+                {{ 'CYCLE_TRACKING.PREDICTION_REVISION_COUNT' | translate: { count: revisionCount() } }}
+            </p>
+        }
+    } @else if (prediction) {
+        <div class="cycle-tracking__empty-state fd-stack fd-gap-sm">
+            <fd-ui-icon class="cycle-tracking__empty-icon" name="progress_activity" aria-hidden="true" />
+            <strong class="fd-ui-title-sm">{{ prediction.limitedReasonKey ?? '' | translate }}</strong>
+            <p class="fd-ui-body-sm">
+                {{ `${prediction.limitedReasonKey}_BODY` | translate: { confidence: (prediction.confidenceKey | translate) } }}
+            </p>
+            <div [hidden]="prediction.limitedReasonKey !== 'CYCLE_TRACKING.PREDICTIONS_AMBIGUOUS'">
+                <fd-ui-button variant="secondary" fill="outline" (click)="historyRequested.emit()">
+                    {{ 'CYCLE_TRACKING.CHECK_EPISODE_HISTORY' | translate }}
+                </fd-ui-button>
+            </div>
+        </div>
+    } @else {
+        <div class="cycle-tracking__empty-state fd-stack fd-gap-sm">
+            <fd-ui-icon class="cycle-tracking__empty-icon" name="progress_activity" aria-hidden="true" />
+            <strong class="fd-ui-title-sm">{{ 'CYCLE_TRACKING.PREDICTIONS_LEARNING' | translate }}</strong>
+            <p class="fd-ui-body-sm">{{ 'CYCLE_TRACKING.PREDICTIONS_LEARNING_BODY' | translate }}</p>
+        </div>
+    }
+</fd-ui-card>

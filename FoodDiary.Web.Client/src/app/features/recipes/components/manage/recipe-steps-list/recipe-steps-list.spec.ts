@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { form } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
@@ -107,16 +109,22 @@ function setupComponent(expandedSteps: ReadonlySet<number>): {
 describe('Recipe step keyboard movement', () => {
     it('focuses the moved step actions after rendering the new order', async () => {
         const { component, fixture } = setupComponent(new Set([0, 1]));
+        const host = fixture.nativeElement as HTMLElement;
+        const movedCard = host.querySelectorAll('fd-recipe-step-card')[1];
         component.stepDrop.subscribe(({ previousIndex, currentIndex }) => {
             const reordered = [...component.steps()];
             const [moved] = reordered.splice(previousIndex, 1);
             reordered.splice(currentIndex, 0, moved);
-            fixture.componentRef.setInput('steps', reordered);
+            fixture.componentRef.setInput(
+                'steps',
+                reordered.map(item => ({ ...item })),
+            );
         });
         component['onMoveStep'](1, -1);
         fixture.detectChanges();
         await fixture.whenStable();
-        const first = (fixture.nativeElement as HTMLElement).querySelector('fd-recipe-step-card');
+        const first = host.querySelector('fd-recipe-step-card');
+        expect(first).toBe(movedCard);
         expect(document.activeElement).toBe(first?.querySelector('button[aria-haspopup="menu"]'));
         expect(component['focusRequest']()).toBeNull();
     });
@@ -158,6 +166,7 @@ describe('Recipe step keyboard movement', () => {
 
 function createRecipeStepListItem(step: StepFormValues = createRecipeStepValue()): RecipeStepListItem {
     return {
+        key: TestBed.runInInjectionContext(() => form(signal([step]))[0]),
         state: {
             title: { value: step.title, error: null },
             imageUrl: { value: step.imageUrl, error: null },

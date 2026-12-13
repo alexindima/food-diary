@@ -553,7 +553,7 @@ describe('Adding a public recipe to the diary', () => {
         harness.routeNativeElement?.querySelector<HTMLButtonElement>('[aria-label="PUBLIC_RECIPES.MORE"]')?.click();
         harness.detectChanges();
         expect(harness.routeNativeElement?.querySelector('.recipe-facts')?.textContent).toContain('3 PUBLIC_RECIPES.SERVINGS_OTHER');
-        expect(harness.routeNativeElement?.querySelector('.nutrition-warning fd-ui-icon')).not.toBeNull();
+        expect(harness.routeNativeElement?.querySelector('.nutrition-warning fd-ui-icon')).toBeInstanceOf(Element);
 
         await firstValueFrom(TestBed.inject(TranslateService).use('ru'));
         harness.detectChanges();

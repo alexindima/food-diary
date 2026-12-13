@@ -8,7 +8,7 @@
             [cdkDropListData]="steps()"
             (cdkDropListDropped)="onStepDrop($event)"
         >
-            @for (step of steps(); track $index) {
+            @for (step of steps(); track step.key) {
                 <div
                     class="recipe-step"
                     cdkDrag

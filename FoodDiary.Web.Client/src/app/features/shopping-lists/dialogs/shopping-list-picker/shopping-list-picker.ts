@@ -65,10 +65,13 @@ export class ShoppingListPickerComponent {
         validate(path.name, ({ value }) => (this.draft().id === '' && value().trim().length === 0 ? { kind: 'required' } : undefined));
         maxLength(path.name, LIST_NAME_MAX_LENGTH);
     });
-    protected readonly options = [
-        { value: '', label: this.translate.instant('PUBLIC_RECIPES.SHOPPING_CREATE') },
-        ...this.data.lists.map(list => ({ value: list.id, label: list.name })),
-    ];
+    protected readonly options = computed(() => {
+        this.language();
+        return [
+            { value: '', label: this.translate.instant('PUBLIC_RECIPES.SHOPPING_CREATE') },
+            ...this.data.lists.map(list => ({ value: list.id, label: list.name })),
+        ];
+    });
     protected readonly valid = computed(() => this.draft().id !== '' || (this.draft().name.trim().length > 0 && !this.fields().invalid()));
 
     protected submit(event: Event): void {

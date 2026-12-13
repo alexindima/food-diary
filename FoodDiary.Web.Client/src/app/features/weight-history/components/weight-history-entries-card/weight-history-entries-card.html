@@ -4,75 +4,73 @@
 >
     @if (isLoading()) {
         <div class="weight-history-page__loader fd-ui-body-sm">{{ 'WEIGHT_HISTORY.LOADING' | translate }}</div>
+    } @else if (items().length === 0) {
+        <div class="weight-history-page__empty fd-ui-body-sm">{{ 'WEIGHT_HISTORY.NO_ENTRIES' | translate }}</div>
     } @else {
-        @if (items().length === 0) {
-            <div class="weight-history-page__empty fd-ui-body-sm">{{ 'WEIGHT_HISTORY.NO_ENTRIES' | translate }}</div>
-        } @else {
-            <div class="weight-history-page__entries">
-                @for (item of visibleItems(); track item.entry.id) {
-                    <div class="weight-history-page__entry fd-grid fd-align-center">
-                        <div class="weight-history-page__entry-date fd-row fd-align-center fd-gap-actions">
-                            <span class="fd-ui-caption">{{ item.dateLabel }}</span>
-                            @if (item.isToday) {
-                                <span class="weight-history-page__entry-today fd-ui-caption">{{ 'WEIGHT_HISTORY.TODAY' | translate }}</span>
-                            }
-                        </div>
-                        <div class="weight-history-page__entry-weight fd-ui-caption">
-                            {{ item.entry.weightKg | measurementValue: 'weight' | localizedNumber: locale() : 0 : 2 }}
-                            {{ 'weight' | measurementUnit | translate }}
-                        </div>
-                        <div
-                            class="weight-history-page__entry-change fd-ui-caption"
-                            [fdUiHint]="item.change === null ? null : ('WEIGHT_HISTORY.CHANGE_HINT' | translate)"
-                            [attr.tabindex]="item.change === null ? null : 0"
-                            [class.weight-history-page__entry-change--loss]="item.tone === 'positive'"
-                            [class.weight-history-page__entry-change--gain]="item.tone === 'negative'"
-                        >
-                            @if (item.change === null) {
-                                —
-                            } @else {
-                                {{ item.change > 0 ? '+' : ''
-                                }}{{ item.change | measurementValue: 'weight' | localizedNumber: locale() : 0 : 2 }}
-                                {{ 'weight' | measurementUnit | translate }}
-                            }
-                        </div>
-                        <div class="weight-history-page__entry-actions fd-row fd-gap-actions fd-justify-end">
-                            <fd-ui-button
-                                type="button"
-                                appearance="muted-icon"
-                                size="xs"
-                                fill="text"
-                                variant="secondary"
-                                icon="edit"
-                                [ariaLabel]="'WEIGHT_HISTORY.EDIT' | translate"
-                                (click)="editEntry.emit(item.entry)"
-                            />
-                            <fd-ui-button
-                                type="button"
-                                appearance="muted-icon"
-                                size="xs"
-                                fill="text"
-                                variant="danger"
-                                icon="delete"
-                                [ariaLabel]="'WEIGHT_HISTORY.DELETE' | translate"
-                                (click)="removeEntry.emit(item.entry)"
-                            />
-                        </div>
+        <div class="weight-history-page__entries">
+            @for (item of visibleItems(); track item.entry.id) {
+                <div class="weight-history-page__entry fd-grid fd-align-center">
+                    <div class="weight-history-page__entry-date fd-row fd-align-center fd-gap-actions">
+                        <span class="fd-ui-caption">{{ item.dateLabel }}</span>
+                        @if (item.isToday) {
+                            <span class="weight-history-page__entry-today fd-ui-caption">{{ 'WEIGHT_HISTORY.TODAY' | translate }}</span>
+                        }
                     </div>
-                }
-            </div>
-            @if (canToggleEntries()) {
-                <fd-ui-button
-                    class="weight-history-page__entries-toggle"
-                    type="button"
-                    variant="secondary"
-                    fill="outline"
-                    icon="open_in_new"
-                    (click)="showAllEntries.emit()"
-                >
-                    {{ 'WEIGHT_HISTORY.SHOW_ALL_ENTRIES' | translate }}
-                </fd-ui-button>
+                    <div class="weight-history-page__entry-weight fd-ui-caption">
+                        {{ item.entry.weightKg | measurementValue: 'weight' | localizedNumber: locale() : 0 : 2 }}
+                        {{ 'weight' | measurementUnit | translate }}
+                    </div>
+                    <div
+                        class="weight-history-page__entry-change fd-ui-caption"
+                        [fdUiHint]="item.change === null ? null : ('WEIGHT_HISTORY.CHANGE_HINT' | translate)"
+                        [attr.tabindex]="item.change === null ? null : 0"
+                        [class.weight-history-page__entry-change--loss]="item.tone === 'positive'"
+                        [class.weight-history-page__entry-change--gain]="item.tone === 'negative'"
+                    >
+                        @if (item.change === null) {
+                            —
+                        } @else {
+                            {{ item.change > 0 ? '+' : ''
+                            }}{{ item.change | measurementValue: 'weight' | localizedNumber: locale() : 0 : 2 }}
+                            {{ 'weight' | measurementUnit | translate }}
+                        }
+                    </div>
+                    <div class="weight-history-page__entry-actions fd-row fd-gap-actions fd-justify-end">
+                        <fd-ui-button
+                            type="button"
+                            appearance="muted-icon"
+                            size="xs"
+                            fill="text"
+                            variant="secondary"
+                            icon="edit"
+                            [ariaLabel]="'WEIGHT_HISTORY.EDIT' | translate"
+                            (click)="editEntry.emit(item.entry)"
+                        />
+                        <fd-ui-button
+                            type="button"
+                            appearance="muted-icon"
+                            size="xs"
+                            fill="text"
+                            variant="danger"
+                            icon="delete"
+                            [ariaLabel]="'WEIGHT_HISTORY.DELETE' | translate"
+                            (click)="removeEntry.emit(item.entry)"
+                        />
+                    </div>
+                </div>
             }
+        </div>
+        @if (canToggleEntries()) {
+            <fd-ui-button
+                class="weight-history-page__entries-toggle"
+                type="button"
+                variant="secondary"
+                fill="outline"
+                icon="open_in_new"
+                (click)="showAllEntries.emit()"
+            >
+                {{ 'WEIGHT_HISTORY.SHOW_ALL_ENTRIES' | translate }}
+            </fd-ui-button>
         }
     }
 </fd-ui-card>

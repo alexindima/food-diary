@@ -222,7 +222,7 @@ describe('Weight history page composition', () => {
         await block.render(DeferBlockState.Complete);
         fixture.detectChanges();
         expect(root.querySelector('[data-tour-id="weight-history-entries"]')).toBe(target);
-        expect(target?.querySelector('fd-weight-history-entries-card')).not.toBeNull();
+        expect(target?.querySelector('fd-weight-history-entries-card')).toBeInstanceOf(Element);
     });
 
     it('renders metric data with both lower cards', () => {

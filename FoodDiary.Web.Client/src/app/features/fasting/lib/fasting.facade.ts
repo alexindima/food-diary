@@ -589,7 +589,7 @@ export class FastingFacade {
             previous.totalItems === firstPage.totalItems &&
             previous.totalPages === firstPage.totalPages &&
             previous.data.length === firstPage.data.length &&
-            previous.data.every((row, index) => row.id === firstPage.data[index].id);
+            previous.data.every((row, index) => row.id === firstPage.data[index]?.id);
 
         if (sameFirstPage && this.historyPage() > firstPage.page) {
             const firstPageIds = new Set(firstPage.data.map(row => row.id));

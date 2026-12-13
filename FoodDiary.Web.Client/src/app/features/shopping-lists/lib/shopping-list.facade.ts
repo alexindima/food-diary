@@ -566,7 +566,8 @@ export class ShoppingListFacade {
             this.toastService.error(this.translateService.instant('SHOPPING_LIST.LOAD_ERROR'));
             return;
         }
-        if (lists.length === 0) {
+        const [first] = lists;
+        if (first === undefined) {
             // The create response may arrive before the new list appears in the directory.
             if (this.list() === null) {
                 this.applyEmptyListState();
@@ -584,7 +585,7 @@ export class ShoppingListFacade {
         if (selected !== null || this.saveQueue.hasPending()) {
             return;
         }
-        this.loadListById(lists[0].id);
+        this.loadListById(first.id);
     }
 
     private replaceDirectorySummaries(summaries: ShoppingListSummary[]): void {

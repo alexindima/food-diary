@@ -78,6 +78,7 @@ describe('GoalsCyclingRowComponent', () => {
             .queryAll(By.directive(GoalsCyclingDayComponent))
             .map(debugElement => debugElement.componentInstance as GoalsCyclingDayComponent);
 
+        expect(days).toHaveLength(DAYS_PER_WEEK);
         expect(days.every(day => day.barPercent() === AVERAGE_LINE_PERCENT)).toBe(true);
     });
 

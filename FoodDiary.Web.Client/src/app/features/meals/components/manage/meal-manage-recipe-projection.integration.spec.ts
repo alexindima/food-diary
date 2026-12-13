@@ -13,6 +13,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { RecipeLookupService } from '../../../../shared/api/recipe-lookup.service';
+import { requiredAt } from '../../../../shared/lib/required-at';
 import { createEmptyRecipeSnapshot, type Meal, MealSourceType } from '../../../../shared/models/meal.data';
 import type { Recipe } from '../../../../shared/models/recipe.data';
 import { recipeIngredientFromStored } from '../../../../shared/models/recipe-ingredient';
@@ -85,7 +86,7 @@ describe('Saved meal recipe quantities in the editor and its registered developm
         const amounts = host.querySelectorAll('.meal-manage__manual-summary .meal-manage__ai-summary-amount');
         expect(Array.from(amounts, amount => amount.textContent.trim())).toEqual(['150 g', '1 serving']);
         expect(attach).toHaveBeenCalledOnce();
-        const [[screen]] = attach.mock.calls;
+        const [screen] = requiredAt(attach.mock.calls, 0);
         expect(screen.read()).toMatchObject({
             kind: 'edit-meal-editor',
             dirty: false,

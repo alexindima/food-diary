@@ -1,0 +1,90 @@
+<div
+    #annotationPane
+    class="ai-photo-result__annotations"
+    [style.--ai-photo-aspect-ratio]="imageAspectRatio()"
+    [attr.aria-label]="'MEAL_MANAGE.PHOTO_AI_DIALOG.ANNOTATIONS_LABEL' | translate"
+>
+    <div #annotationFrame class="ai-photo-result__annotation-frame">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            @for (connector of connectors(); track connector.key) {
+                <polyline
+                    class="ai-photo-result__annotation-connector-outline"
+                    [class.ai-photo-result__annotation-desktop]="connector.layout === 'desktop'"
+                    [class.ai-photo-result__annotation-mobile]="connector.layout === 'mobile'"
+                    [attr.points]="connector.path"
+                />
+                <polyline
+                    class="ai-photo-result__annotation-connector-core"
+                    [class.ai-photo-result__annotation-desktop]="connector.layout === 'desktop'"
+                    [class.ai-photo-result__annotation-mobile]="connector.layout === 'mobile'"
+                    [attr.points]="connector.path"
+                />
+            }
+        </svg>
+        @for (connector of connectors(); track connector.key) {
+            <span
+                class="ai-photo-result__annotation-point"
+                aria-hidden="true"
+                [class.ai-photo-result__annotation-desktop]="connector.layout === 'desktop'"
+                [class.ai-photo-result__annotation-mobile]="connector.layout === 'mobile'"
+                [style.left.%]="connector.annotation.centerX"
+                [style.top.%]="connector.annotation.centerY"
+            ></span>
+        }
+        @for (annotation of cardAnnotations(); track annotation.id) {
+            <button
+                #desktopCard
+                class="ai-photo-result__annotation-card ai-photo-result__annotation-desktop"
+                type="button"
+                [class.ai-photo-result__annotation-card--active]="annotation.id === activeAnnotationId()"
+                [style.left.%]="annotation.cardX"
+                [style.top.%]="annotation.cardY"
+                [style.width.%]="annotation.cardWidth"
+                [attr.aria-label]="annotation.name"
+                (click)="annotationSelected.emit(annotation.id)"
+            >
+                <strong>{{ annotation.name }}</strong> · {{ annotation.amountLabel }}
+                <div>
+                    <strong>{{ annotation.calories }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
+                    <span>
+                        {{ 'NUTRITION_EDITOR.PROTEINS' | translate }} {{ annotation.protein }} · {{ 'NUTRITION_EDITOR.FATS' | translate }}
+                        {{ annotation.fat }} · {{ 'NUTRITION_EDITOR.CARBS' | translate }} {{ annotation.carbs }}
+                        {{ 'GENERAL.UNITS.G' | translate }}
+                    </span>
+                </div>
+            </button>
+        }
+        @for (annotation of mobileAnnotations(); track annotation.id) {
+            <button
+                #mobileCard
+                class="ai-photo-result__annotation-card ai-photo-result__annotation-card--mobile ai-photo-result__annotation-mobile"
+                type="button"
+                [class.ai-photo-result__annotation-card--active]="annotation.id === activeAnnotationId()"
+                [style.left.%]="annotation.cardX"
+                [style.top.%]="annotation.cardY"
+                [style.width.%]="annotation.cardWidth"
+                [attr.aria-label]="annotation.name"
+                (click)="annotationSelected.emit(annotation.id)"
+            >
+                <strong>{{ annotation.name }}</strong>
+                <span class="ai-photo-result__annotation-mobile-calories">
+                    {{ annotation.calories }} {{ 'GENERAL.UNITS.KCAL' | translate }}
+                </span>
+            </button>
+        }
+        @for (marker of markers(); track marker.key) {
+            <button
+                class="ai-photo-result__annotation-marker"
+                type="button"
+                [class.ai-photo-result__annotation-desktop]="marker.layout === 'desktop'"
+                [class.ai-photo-result__annotation-mobile]="marker.layout === 'mobile'"
+                [style.left.%]="marker.annotation.centerX"
+                [style.top.%]="marker.annotation.centerY"
+                [attr.aria-label]="marker.annotation.name"
+                (click)="annotationSelected.emit(marker.annotation.id)"
+            >
+                {{ marker.number }}
+            </button>
+        }
+    </div>
+</div>

@@ -8621,6 +8621,7 @@
     },
     "TDEE_DIALOG": {
         "TITLE": "Energy expenditure",
+        "METRICS": "TDEE metrics",
         "EMPTY_TITLE": "TDEE is not ready yet",
         "ADAPTIVE": "Adaptive TDEE",
         "DATA_DAYS": "{{ days }} days used",

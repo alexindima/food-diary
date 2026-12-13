@@ -62,7 +62,7 @@ export function createSdkConnection<T>(
         throw new Error('API URL must include /api/v{version}.');
     }
     const basePath = baseUrl.slice(0, markerIndex);
-    const version = baseUrl.slice(markerIndex + marker.length).split('/')[0];
+    const [version = ''] = baseUrl.slice(markerIndex + marker.length).split('/', 1);
     if (version.length === 0) {
         throw new Error('API URL must include a version.');
     }

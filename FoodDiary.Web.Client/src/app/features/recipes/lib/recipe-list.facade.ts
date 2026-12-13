@@ -206,8 +206,6 @@ export class RecipeListFacade {
                 developmentRequestContext(this.appliedRequest.bindRequest(requestId)),
             )
             .pipe(
-                takeUntil(this.cancelLoad),
-                takeUntilDestroyed(this.destroyRef),
                 tap(data => {
                     if (!this.isCurrentRequest(requestId, query)) {
                         return;
@@ -248,6 +246,8 @@ export class RecipeListFacade {
                     this.errorKey.set('ERRORS.LOAD_FAILED_TITLE');
                     return of(void 0);
                 }),
+                takeUntil(this.cancelLoad),
+                takeUntilDestroyed(this.destroyRef),
                 finalize(() => {
                     if (this.favoriteOverviewReadId === requestId) {
                         this.favoriteOverviewReadId = null;
@@ -416,9 +416,9 @@ export class RecipeListFacade {
     public async getRecipeDetailAsync(recipeId: RecipeId, request: AbortSignal): Promise<Recipe | null> {
         const recipe = await firstValueFrom(
             this.recipeService.getById(recipeId, true).pipe(
+                catchError(() => of(null)),
                 takeUntilDestroyed(this.destroyRef),
                 takeUntil(fromEvent(request, 'abort')),
-                catchError(() => of(null)),
             ),
             { defaultValue: null },
         );

@@ -1,7 +1,8 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { HttpClient, HttpErrorResponse, HttpHeaders, HttpStatusCode } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { computed, DestroyRef, effect, inject, PLATFORM_ID, Service, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { catchError, defer, finalize, firstValueFrom, from, map, type Observable, of, shareReplay, switchMap, tap, timeout } from 'rxjs';
 
 import { environment } from '../../environments/environment';
@@ -41,7 +42,7 @@ import { ThemeService } from '../shared/theme/theme.service';
 import { JwtDecoderService } from './jwt-decoder.service';
 import { NavigationService } from './navigation.service';
 
-const REJECTED_SESSION_STATUSES: ReadonlySet<number> = new Set([HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden]);
+const REJECTED_SESSION_STATUSES: ReadonlySet<number> = new Set([HTTP_STATUS.Unauthorized, HTTP_STATUS.Forbidden]);
 const SESSION_ACTIVITY_REVALIDATION_MS = 3_600_000;
 const SESSION_RESTORATION_TIMEOUT_MS = 30_000;
 
@@ -548,7 +549,7 @@ export class AuthService {
         return (
             REJECTED_SESSION_STATUSES.has(error.status) ||
             (usesTelegramRefresh &&
-                error.status === Number(HttpStatusCode.BadRequest) &&
+                error.status === HTTP_STATUS.BadRequest &&
                 getStringProperty(error.error, 'error') === 'Validation.Required')
         );
     }
@@ -653,7 +654,7 @@ export class AuthService {
         }
         if (
             error instanceof HttpErrorResponse &&
-            error.status === Number(HttpStatusCode.Unauthorized) &&
+            error.status === HTTP_STATUS.Unauthorized &&
             getStringProperty(error.error, 'error') === 'Authentication.SessionChanged'
         ) {
             this.recovery.confirmLogout(pending);

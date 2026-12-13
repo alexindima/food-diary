@@ -1,7 +1,8 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { HttpErrorResponse, type HttpInterceptorFn, HttpStatusCode } from '@angular/common/http';
+import { HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http';
 import { inject, PLATFORM_ID } from '@angular/core';
 import { Router } from '@angular/router';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { catchError, throwError } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
@@ -42,7 +43,7 @@ export const adminAuthInterceptor: HttpInterceptorFn = (req, next) => {
 
             const status = error instanceof HttpErrorResponse ? error.status : undefined;
 
-            if (status === HttpStatusCode.Unauthorized || adminApiErrorCode(error) === 'Authentication.ReauthenticationRequired') {
+            if (status === HTTP_STATUS.Unauthorized || adminApiErrorCode(error) === 'Authentication.ReauthenticationRequired') {
                 auth.invalidateSession();
                 localStorageRef?.removeItem('authToken');
                 localStorageRef?.removeItem('refreshToken');
@@ -69,9 +70,7 @@ function isSessionHandshake(url: string): boolean {
 
 function isAccessDenied(error: unknown): boolean {
     return (
-        error instanceof HttpErrorResponse &&
-        error.status === Number(HttpStatusCode.Forbidden) &&
-        adminApiErrorCode(error) !== 'Ai.ConsentRequired'
+        error instanceof HttpErrorResponse && error.status === HTTP_STATUS.Forbidden && adminApiErrorCode(error) !== 'Ai.ConsentRequired'
     );
 }
 

@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 import { FdUiPreventUnloadDirective } from 'fd-ui-kit';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { of, Subject } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { MeasurementUnit } from '../../../../shared/models/product.data';
@@ -450,7 +450,9 @@ describe('ShoppingListPageComponent invalid quantity', () => {
             await fixture.whenStable();
             expect(element.querySelector('[role="alert"]')?.textContent).toContain('SHOPPING_LIST.AMOUNT_ERROR');
             expect(input.getAttribute('aria-invalid')).toBe('true');
-            element.querySelector('form.shopping-list__add-form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            const form = element.querySelector('form.shopping-list__add-form');
+            assert.instanceOf(form, HTMLFormElement);
+            form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
             expect(facade.addItem).not.toHaveBeenCalled();
             input.value = '1.5';
             input.dispatchEvent(new Event('input', { bubbles: true }));

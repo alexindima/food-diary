@@ -1,5 +1,5 @@
 <div
-    [class]="hostClass"
+    [class]="hostClass()"
     [style.--fd-nutrient-tint]="tintColor() || null"
     [style.--fd-nutrient-text-color]="textColor() || null"
     (pointerdown)="focusControl($event, control)"

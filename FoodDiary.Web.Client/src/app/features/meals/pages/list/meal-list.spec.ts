@@ -579,7 +579,7 @@ describe('Meal diary rendered favorite update', () => {
             harness.detectChanges();
             expect(
                 harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label="MEAL_DETAIL.REMOVE_FAVORITE"]'),
-            ).not.toBeNull();
+            ).toBeInstanceOf(HTMLButtonElement);
         });
         expect(document.querySelector('fd-meal-detail')).toBeNull();
         expect(mealService.queryOverview).toHaveBeenLastCalledWith(1, PAGE_LIMIT, {}, expect.objectContaining({ include: true }));
@@ -615,7 +615,9 @@ describe('Meal diary stale favorite recovery', () => {
         requireButton(document, 'fd-meal-detail button[aria-label="COMMON.CLOSE"]').click();
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label="MEAL_DETAIL.ADD_FAVORITE"]')).not.toBeNull();
+            expect(harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label="MEAL_DETAIL.ADD_FAVORITE"]')).toBeInstanceOf(
+                HTMLButtonElement,
+            );
         });
         expect(document.querySelector('fd-meal-detail')).toBeNull();
         expect(mealService.queryOverview).toHaveBeenCalledTimes(2);
@@ -716,7 +718,9 @@ describe('Meal diary favorite undo ownership', () => {
         expect(badge()).toBeNull();
         expect(picker.querySelector('[role="status"]')?.textContent).toContain(favorite.name);
         expect(requireButton(picker, '.favorite-row__undo button').disabled).toBe(false);
-        expect(harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label="MEAL_DETAIL.ADD_FAVORITE"]')).not.toBeNull();
+        expect(harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label="MEAL_DETAIL.ADD_FAVORITE"]')).toBeInstanceOf(
+            HTMLButtonElement,
+        );
 
         clickDetailAction('fd-meal-favorites-picker', 'MEAL_FAVORITES.UNDO');
         harness.detectChanges();
@@ -725,7 +729,9 @@ describe('Meal diary favorite undo ownership', () => {
         expect(picker.querySelector('.favorite-row__heading strong')?.textContent).toBe(favorite.name);
         expect(favoriteService.remove).toHaveBeenCalledExactlyOnceWith(favorite.id);
         expect(favoriteService.restore.mock.calls).toEqual([[favorite.id], [favorite.id]]);
-        expect(harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label="MEAL_DETAIL.REMOVE_FAVORITE"]')).not.toBeNull();
+        expect(harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label="MEAL_DETAIL.REMOVE_FAVORITE"]')).toBeInstanceOf(
+            HTMLButtonElement,
+        );
     });
 
     it('dismisses the open picker and cancels its pending undo when leaving the diary', async () => {

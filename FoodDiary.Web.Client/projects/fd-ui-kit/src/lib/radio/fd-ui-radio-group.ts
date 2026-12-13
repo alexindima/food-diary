@@ -82,8 +82,12 @@ export class FdUiRadioGroupComponent<T = unknown> implements FormValueControl<T 
             }
         }
 
+        const next = options[nextIndex];
+        if (next === undefined) {
+            return;
+        }
         event.preventDefault();
-        this.selectOption(options[nextIndex]);
-        this.host.nativeElement.querySelectorAll<HTMLInputElement>('input[type="radio"]').item(nextIndex).focus();
+        this.selectOption(next);
+        this.host.nativeElement.querySelectorAll<HTMLInputElement>('input[type="radio"]')[nextIndex]?.focus();
     }
 }

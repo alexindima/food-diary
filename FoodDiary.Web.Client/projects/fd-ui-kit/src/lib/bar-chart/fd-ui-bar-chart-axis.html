@@ -1,0 +1,16 @@
+<div class="fd-ui-bar-chart__axis-sizer">
+    @if (axisUnit()) {
+        <span>{{ axisUnit() }}</span>
+    }
+    @for (tick of tickLabels(); track $index) {
+        <span>{{ tick }}</span>
+    }
+</div>
+@if (axisUnit()) {
+    <span class="fd-ui-bar-chart__axis-unit">{{ axisUnit() }}</span>
+}
+@for (tick of tickLabels(); track $index) {
+    <span class="fd-ui-bar-chart__axis-label" [style.top.%]="($index / ($count - 1)) * 100">
+        {{ tick }}
+    </span>
+}

@@ -1,3 +1,4 @@
+import { isMeasurementUnit } from '../../../../../shared/lib/measurement-unit.utils';
 import { DEFAULT_NUTRITION_BASE_AMOUNT } from '../../../../../shared/lib/nutrition.constants';
 import { imageSelection } from '../../../../../shared/models/image-upload.data';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../../shared/models/product.data';
@@ -175,7 +176,7 @@ export function normalizeRecipeVisibility(value?: RecipeVisibility | string | nu
         return RecipeVisibility.Public;
     }
 
-    return value.toString().toUpperCase() === RecipeVisibility.Private.toUpperCase() ? RecipeVisibility.Private : RecipeVisibility.Public;
+    return value.toUpperCase() === RecipeVisibility.Private.toUpperCase() ? RecipeVisibility.Private : RecipeVisibility.Public;
 }
 
 function mapRecipeStepsToDto(steps: RecipeFormValues['steps'], publish: boolean): RecipeDto['steps'] {
@@ -365,10 +366,6 @@ function buildIngredientProductNutrition(
         fiberPerBase: ingredient.productFiberPerBase ?? 0,
         alcoholPerBase: ingredient.productAlcoholPerBase ?? 0,
     };
-}
-
-function isMeasurementUnit(value: string | null | undefined): value is MeasurementUnit {
-    return value === 'G' || value === 'ML' || value === 'PCS';
 }
 
 function toNullable<T>(value: T | null | undefined): T | null {

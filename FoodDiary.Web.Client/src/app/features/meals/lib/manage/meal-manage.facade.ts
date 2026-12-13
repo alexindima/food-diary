@@ -360,7 +360,7 @@ export class MealManageFacade {
             return 0;
         }
 
-        const numericValue = typeof value === 'string' ? Number(value.replace(',', '.').replaceAll(/[^\d.-]/g, '')) : Number(value);
+        const numericValue = typeof value === 'string' ? Number(value.replace(',', '.').replaceAll(/[^\d.-]/g, '')) : value;
         return Number.isFinite(numericValue) ? Math.max(0, numericValue) : 0;
     }
 

@@ -3,7 +3,7 @@ import { NavigationEnd, provideRouter, Router, withComponentInputBinding } from 
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { filter as filterEvents, firstValueFrom, of, Subject, take, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideAdminTranslateTesting } from '../../../testing/admin-translate-testing';
 import { ADMIN_DEVELOPMENT_SCREENS, type AdminDevelopmentScreen } from '../../shared/development/admin-development-screen';
@@ -124,7 +124,7 @@ describe.each(historyRoutes)('Protected history route $path', ({ path, filters, 
         const harness = await RouterTestingHarness.create(path);
         await harness.fixture.whenStable();
         const router = TestBed.inject(Router);
-        expect(harness.routeNativeElement?.querySelector('fd-admin-load-error')).not.toBeNull();
+        expect(harness.routeNativeElement?.querySelector('fd-admin-load-error')).toBeInstanceOf(Element);
         expect(request).toHaveBeenCalledOnce();
 
         await router.navigateByUrl(`${path}?period=custom&from=2026-02-01&to=2026-01-01`);
@@ -163,8 +163,8 @@ describe.each(historyRoutes)('Protected history route $path', ({ path, filters, 
         harness.detectChanges();
         expect(request).toHaveBeenCalledOnce();
         const retry = harness.routeNativeElement?.querySelector<HTMLButtonElement>('fd-admin-load-error button');
-        expect(retry).toBeDefined();
-        retry?.click();
+        assert.instanceOf(retry, HTMLButtonElement);
+        retry.click();
 
         await vi.waitFor(() => {
             expect(router.parseUrl(router.url).queryParamMap.get('page')).toBe(`${SECOND_PAGE}`);
@@ -324,8 +324,8 @@ it('corrects an obsolete user list page and opens the account from the native ro
     expect(getUser).toHaveBeenCalledExactlyOnceWith(account.id);
     expect(getLoginEvents).not.toHaveBeenCalled();
     const retry = harness.routeNativeElement?.querySelector<HTMLButtonElement>('fd-admin-load-error button');
-    expect(retry).not.toBeNull();
-    retry?.click();
+    assert.instanceOf(retry, HTMLButtonElement);
+    retry.click();
     harness.detectChanges();
 
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(account.email);

@@ -253,8 +253,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "745bff6acc44b4ff6f4d02a2f2f67df7838d948096ac2dc2f57c92bac2474c9f",
-          "reviewReason": "The new ESLint rule follows the Angular template owner and resolves class methods. This leaves route, selector, locale and feature discovery unchanged."
+          "sha256": "c1865e98b4dd90c58042b2c776148ed4b891f5c621f4f5ac12ae507c79000ff1",
+          "reviewReason": "Checked the updated Angular guide against discovery by exported classes, specs and locale files. Typed indexing and reactive labels do not alter the index schema or its check commands."
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
@@ -262,7 +262,7 @@
           "reviewReason": "Reviewed the production client build budget. The workspace still uses the same frontend projects and entry points. Production now rejects raw initial bundles above 1 MB, which does not alter the index project and routing facts."
         }
       ],
-      "reason": "The Git directory shortcut is separate from source inventory. TypeScript, locale and helper checks still use current inputs.",
+      "reason": "Checked the updated Angular guide against discovery by exported classes, specs and locale files. Typed indexing and reactive labels do not alter the index schema or its check commands. The Git directory shortcut is separate from source inventory. TypeScript, locale and helper checks still use current inputs.",
       "baseRef": "HEAD",
       "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
       "reviewedAtUtc": "2026-12-13T14:44:19.4091559Z"
@@ -1039,19 +1039,19 @@
       "sources": [
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "745bff6acc44b4ff6f4d02a2f2f67df7838d948096ac2dc2f57c92bac2474c9f",
-          "reviewReason": "The guide explains how to distinguish signal reads from class methods. Browser evidence requirements and visual capture tools remain unchanged."
+          "sha256": "c1865e98b4dd90c58042b2c776148ed4b891f5c621f4f5ac12ae507c79000ff1",
+          "reviewReason": "Reviewed the tooling scripts and frontend guide. The lint checks do not change the browser evidence workflow. Chrome scenarios covered localized filters, recipe steps and the weekly calendar at mobile and desktop widths."
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "fb06a30281b62859f9752c0711e69362d4ed9c7c12d1c519ab944e3024ae307c",
-          "reviewReason": "The new test:mutation command exercises selected Angular tests in isolation and test:tooling covers report validation. The Playwright commands and browser evidence requirements are unchanged."
+          "sha256": "94708bc51ea5ab0e023a2115eaa3225a50dfbb70eae6473b258a9b64895bc2ac",
+          "reviewReason": "Reviewed the tooling scripts and frontend guide. The lint checks do not change the browser evidence workflow. Chrome scenarios covered localized filters, recipe steps and the weekly calendar at mobile and desktop widths."
         }
       ],
-      "reason": "The new test:mutation command exercises selected Angular tests in isolation and test:tooling covers report validation. The Playwright commands and browser evidence requirements are unchanged.",
-      "baseRef": "5dd6fd26d868ab417a3be5ab94165e223960c421",
-      "gitHead": "5dd6fd26d868ab417a3be5ab94165e223960c421",
-      "reviewedAtUtc": "2026-12-13T02:47:25.6585543Z"
+      "reason": "Reviewed the tooling scripts and frontend guide. The lint checks do not change the browser evidence workflow. Chrome scenarios covered localized filters, recipe steps and the weekly calendar at mobile and desktop widths.",
+      "baseRef": "HEAD",
+      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
+      "reviewedAtUtc": "2026-12-13T14:31:26.9854514Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -2007,14 +2007,14 @@
       "sources": [
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "745bff6acc44b4ff6f4d02a2f2f67df7838d948096ac2dc2f57c92bac2474c9f",
-          "reviewReason": "Verified the type-aware binding check leaves Angular component discovery, SDK usage and the contract review procedure unchanged."
+          "sha256": "c1865e98b4dd90c58042b2c776148ed4b891f5c621f4f5ac12ae507c79000ff1",
+          "reviewReason": "Reviewed the frontend guide and weekly check-in bindings against component templates, inputs and focused specs. Contract lookup and edit token handling are unchanged."
         }
       ],
-      "reason": "Verified the type-aware binding check leaves Angular component discovery, SDK usage and the contract review procedure unchanged.",
+      "reason": "Reviewed the frontend guide and weekly check-in bindings against component templates, inputs and focused specs. Contract lookup and edit token handling are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "3d9c35aa4ea57b801184e0734523984d7e4ce07e",
-      "reviewedAtUtc": "2026-12-12T22:01:47.1346546Z"
+      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
+      "reviewedAtUtc": "2026-12-13T14:31:26.2538902Z"
     },
     {
       "pageId": "workflow.query-context",

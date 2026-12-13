@@ -165,8 +165,9 @@ export class DashboardFacade {
         const entries = this.hydrationUndoEntries();
         const day = formatDateInputValue(this.selectedDate());
         for (let index = entries.length - 1; index >= 0; index--) {
-            if (entries[index].day === day) {
-                return entries[index].entry;
+            const item = entries[index];
+            if (item?.day === day) {
+                return item.entry;
             }
         }
         return null;
@@ -502,6 +503,7 @@ export class DashboardFacade {
     }
 
     private getCurrentLocale(): string {
-        return resolveTranslateLanguage(this.translateService).split(/[_-]/)[0];
+        const language = resolveTranslateLanguage(this.translateService);
+        return language.split(/[_-]/)[0] ?? language;
     }
 }

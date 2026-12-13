@@ -44,8 +44,7 @@ export class RecipeNutritionFormManager {
         carbs: 0,
     });
     public readonly nutritionMode = signal<NutritionMode>('auto');
-
-    public nutritionScaleMode: NutritionScaleMode = 'recipe';
+    public readonly nutritionScaleMode = signal<NutritionScaleMode>('recipe');
 
     public constructor(
         private readonly form: RecipeNutritionFormState,
@@ -77,14 +76,14 @@ export class RecipeNutritionFormManager {
 
     public onNutritionScaleModeChange(nextMode: string): void {
         const resolvedMode: NutritionScaleMode = nextMode === 'portion' ? 'portion' : 'recipe';
-        if (this.nutritionScaleMode === resolvedMode) {
+        if (this.nutritionScaleMode() === resolvedMode) {
             return;
         }
 
         const servings = this.getServingsValue();
         const factor = resolvedMode === 'portion' ? 1 / servings : servings;
         this.convertManualNutritionControls(factor);
-        this.nutritionScaleMode = resolvedMode;
+        this.nutritionScaleMode.set(resolvedMode);
         this.updateSummaryFromForm();
     }
 
@@ -134,12 +133,12 @@ export class RecipeNutritionFormManager {
     }
 
     public getServingsValue(): number {
-        const servings = Number(this.form.controls.servings.value);
+        const servings = this.form.controls.servings.value;
         return Number.isFinite(servings) && servings > 0 ? servings : 1;
     }
 
     public toRecipeTotal(value: number | null | undefined): number {
-        return this.operations.toRecipeTotal(value, this.nutritionScaleMode, this.getServingsValue());
+        return this.operations.toRecipeTotal(value, this.nutritionScaleMode(), this.getServingsValue());
     }
 
     private patchManualNutritionFromCurrentSummary(): void {
@@ -184,7 +183,7 @@ export class RecipeNutritionFormManager {
     }
 
     private fromRecipeTotal(value: number | null | undefined): number {
-        return this.operations.fromRecipeTotal(value, this.nutritionScaleMode, this.getServingsValue());
+        return this.operations.fromRecipeTotal(value, this.nutritionScaleMode(), this.getServingsValue());
     }
 
     private convertManualNutritionControls(factor: number): void {
@@ -201,11 +200,10 @@ export class RecipeNutritionFormManager {
             if (value === null) {
                 return;
             }
-            const raw = Number(value);
-            if (!Number.isFinite(raw)) {
+            if (!Number.isFinite(value)) {
                 return;
             }
-            patch[field] = scaleNutrientInput(raw, factor);
+            patch[field] = scaleNutrientInput(value, factor);
         });
 
         this.form.patchValue(patch, { emitEvent: false });

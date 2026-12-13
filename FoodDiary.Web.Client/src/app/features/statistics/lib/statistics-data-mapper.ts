@@ -170,28 +170,18 @@ export function buildBodyChartPoints<T extends { startDate: string }>(
 
 function interpolateMissingBodyValues(data: Array<number | null>): Array<number | null> {
     const result = [...data];
-    const knownIndexes = result.reduce<number[]>((indexes, value, index) => {
-        if (value !== null) {
-            indexes.push(index);
-        }
-
-        return indexes;
-    }, []);
-
-    for (let index = 0; index < knownIndexes.length - 1; index++) {
-        const startIndex = knownIndexes[index];
-        const endIndex = knownIndexes[index + 1];
-        const startValue = result[startIndex];
-        const endValue = result[endIndex];
-
-        if (startValue === null || endValue === null || endIndex - startIndex <= 1) {
+    let previous: { index: number; value: number } | undefined;
+    for (const [index, value] of data.entries()) {
+        if (value === null) {
             continue;
         }
-
-        const step = (endValue - startValue) / (endIndex - startIndex);
-        for (let fillIndex = startIndex + 1; fillIndex < endIndex; fillIndex++) {
-            result[fillIndex] = Number((startValue + step * (fillIndex - startIndex)).toFixed(2));
+        if (previous !== undefined && index - previous.index > 1) {
+            const step = (value - previous.value) / (index - previous.index);
+            for (let fill = previous.index + 1; fill < index; fill++) {
+                result[fill] = Number((previous.value + step * (fill - previous.index)).toFixed(2));
+            }
         }
+        previous = { index, value };
     }
 
     return result;

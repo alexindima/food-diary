@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { ExportService } from '../../../../shared/api/export.service';
@@ -59,6 +59,13 @@ beforeEach(() => {
     fixture.detectChanges();
 });
 
+function pressEscape(element: HTMLElement): void {
+    const drawer = element.querySelector('.cycle-drawer');
+    assert.instanceOf(drawer, HTMLElement);
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- CDK Dialog uses keyCode to handle Escape.
+    drawer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+}
+
 describe('CycleSettingsDrawerComponent errors', () => {
     it('announces an invalid duration and associates it with the input', () => {
         facade.settingsModel.update(model => ({ ...model, averageCycleLength: 28.5 }));
@@ -103,8 +110,7 @@ describe('CycleSettingsDrawerComponent pending actions', () => {
         expect(closed).not.toHaveBeenCalled();
 
         fixture.detectChanges();
-        // eslint-disable-next-line @typescript-eslint/no-deprecated -- CDK Dialog uses keyCode to handle Escape.
-        element.querySelector('.cycle-drawer')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+        pressEscape(element);
         expect(closed).not.toHaveBeenCalled();
         const buttons = Array.from(element.querySelectorAll('button'));
         expect(buttons.find(button => button.textContent.includes('COMMON.CANCEL'))?.disabled).toBe(true);
@@ -112,8 +118,7 @@ describe('CycleSettingsDrawerComponent pending actions', () => {
         expect(element.querySelector('form')?.getAttribute('aria-busy')).toBe('true');
         fixture.componentRef.setInput(operation, false);
         fixture.detectChanges();
-        // eslint-disable-next-line @typescript-eslint/no-deprecated -- CDK Dialog uses keyCode to handle Escape.
-        element.querySelector('.cycle-drawer')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+        pressEscape(element);
         expect(closed).toHaveBeenCalledOnce();
     });
 });

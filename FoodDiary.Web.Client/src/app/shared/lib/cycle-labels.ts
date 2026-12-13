@@ -1,0 +1,66 @@
+import {
+    CYCLE_FACTOR_TYPE_HORMONAL_CONTRACEPTION,
+    CYCLE_FACTOR_TYPE_LACTATION,
+    CYCLE_FACTOR_TYPE_NO_PERIOD,
+    CYCLE_FACTOR_TYPE_NON_HORMONAL_CONTRACEPTION,
+    CYCLE_FACTOR_TYPE_PERIMENOPAUSE,
+    CYCLE_FACTOR_TYPE_POSTPARTUM,
+    CYCLE_FACTOR_TYPE_PREGNANCY,
+    CYCLE_TRACKING_MODE_NO_PERIOD,
+    CYCLE_TRACKING_MODE_PERIMENOPAUSE,
+    CYCLE_TRACKING_MODE_PERIOD_TRACKING,
+    CYCLE_TRACKING_MODE_POSTPARTUM_LACTATION,
+    CYCLE_TRACKING_MODE_PREGNANCY,
+    CYCLE_TRACKING_MODE_TRYING_TO_CONCEIVE,
+    type CycleFactorType,
+    type CycleTrackingMode,
+} from '../models/cycle.data';
+
+export function getCycleModeLabelKey(mode: CycleTrackingMode): string {
+    switch (mode) {
+        case CYCLE_TRACKING_MODE_PERIOD_TRACKING: {
+            return 'CYCLE_TRACKING.MODE_PERIOD_TRACKING';
+        }
+        case CYCLE_TRACKING_MODE_TRYING_TO_CONCEIVE: {
+            return 'CYCLE_TRACKING.MODE_TRYING_TO_CONCEIVE';
+        }
+        case CYCLE_TRACKING_MODE_PREGNANCY: {
+            return 'CYCLE_TRACKING.MODE_PREGNANCY';
+        }
+        case CYCLE_TRACKING_MODE_POSTPARTUM_LACTATION: {
+            return 'CYCLE_TRACKING.MODE_POSTPARTUM_LACTATION';
+        }
+        case CYCLE_TRACKING_MODE_PERIMENOPAUSE: {
+            return 'CYCLE_TRACKING.MODE_PERIMENOPAUSE';
+        }
+        case CYCLE_TRACKING_MODE_NO_PERIOD: {
+            return 'CYCLE_TRACKING.MODE_NO_PERIOD';
+        }
+    }
+}
+
+export function getCycleFactorLabelKey(type: CycleFactorType): string {
+    switch (type) {
+        case CYCLE_FACTOR_TYPE_PREGNANCY: {
+            return 'CYCLE_TRACKING.FACTOR_PREGNANCY';
+        }
+        case CYCLE_FACTOR_TYPE_LACTATION: {
+            return 'CYCLE_TRACKING.FACTOR_LACTATION';
+        }
+        case CYCLE_FACTOR_TYPE_HORMONAL_CONTRACEPTION: {
+            return 'CYCLE_TRACKING.FACTOR_HORMONAL_CONTRACEPTION';
+        }
+        case CYCLE_FACTOR_TYPE_NON_HORMONAL_CONTRACEPTION: {
+            return 'CYCLE_TRACKING.FACTOR_NON_HORMONAL_CONTRACEPTION';
+        }
+        case CYCLE_FACTOR_TYPE_POSTPARTUM: {
+            return 'CYCLE_TRACKING.FACTOR_POSTPARTUM';
+        }
+        case CYCLE_FACTOR_TYPE_PERIMENOPAUSE: {
+            return 'CYCLE_TRACKING.FACTOR_PERIMENOPAUSE';
+        }
+        case CYCLE_FACTOR_TYPE_NO_PERIOD: {
+            return 'CYCLE_TRACKING.FACTOR_NO_PERIOD';
+        }
+    }
+}

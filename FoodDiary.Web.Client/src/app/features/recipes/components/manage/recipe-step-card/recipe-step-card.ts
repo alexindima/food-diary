@@ -1,6 +1,5 @@
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiFocusWhenDirective, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
@@ -11,6 +10,7 @@ import { FdUiSelectComponent, type FdUiSelectOption } from 'fd-ui-kit/select/fd-
 import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
 
 import { ImageGalleryEditorComponent } from '../../../../../components/shared/image-gallery-editor/image-gallery-editor';
+import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import type { ImageSelection } from '../../../../../shared/models/image-upload.data';
 import type { IngredientFormValues, StepFormValues } from '../recipe-manage-lib/recipe-manage.types';
 import {
@@ -70,7 +70,7 @@ export class RecipeStepCardComponent {
     protected readonly descriptionMaxLength = RECIPE_STEP_DESCRIPTION_MAX_LENGTH;
     protected readonly titleMaxLength = RECIPE_STEP_TITLE_MAX_LENGTH;
     protected readonly ingredientAmountMaximum = RECIPE_MAX_INGREDIENT_AMOUNT;
-    private readonly currentLanguage = signal(this.getCurrentLanguage());
+    private readonly currentLanguage = injectCurrentLanguage();
 
     public readonly step = input.required<RecipeStepCardState>();
     public readonly stepIndex = input.required<number>();
@@ -103,12 +103,15 @@ export class RecipeStepCardComponent {
     public readonly ingredientAmountChange = output<{ ingredientIndex: number; amount: number | null }>();
 
     protected readonly isStepTitleEditing = signal(false);
-    protected readonly ingredientTypeOptions: Array<FdUiSelectOption<string>> = [
-        { value: 'Product', label: this.translateService.instant('MEAL_MANAGE.ITEM_TYPE_OPTIONS.Product') },
-        { value: 'Recipe', label: this.translateService.instant('MEAL_MANAGE.ITEM_TYPE_OPTIONS.Recipe') },
-        { value: 'Text', label: this.translateService.instant('RECIPE_MANAGE.TEXT_INGREDIENT') },
-    ];
-    protected readonly ingredientsCount = computed(() => this.ingredients.length);
+    protected readonly ingredientTypeOptions = computed<Array<FdUiSelectOption<string>>>(() => {
+        this.currentLanguage();
+        return [
+            { value: 'Product', label: this.translateService.instant('MEAL_MANAGE.ITEM_TYPE_OPTIONS.Product') },
+            { value: 'Recipe', label: this.translateService.instant('MEAL_MANAGE.ITEM_TYPE_OPTIONS.Recipe') },
+            { value: 'Text', label: this.translateService.instant('RECIPE_MANAGE.TEXT_INGREDIENT') },
+        ];
+    });
+    protected readonly ingredientsCount = computed(() => this.step().ingredients.length);
     protected readonly descriptionMissing = computed(() => this.step().description.value.trim().length === 0);
     protected readonly descriptionSummary = computed(() => {
         this.currentLanguage();
@@ -136,7 +139,7 @@ export class RecipeStepCardComponent {
     protected readonly ingredientRows = computed<RecipeIngredientRowView[]>(() => {
         this.currentLanguage();
 
-        return this.ingredients.map((ingredient, index) => {
+        return this.step().ingredients.map((ingredient, index) => {
             const food = ingredient.food;
             const nestedRecipeId = ingredient.nestedRecipeId;
             const isRecipe = (nestedRecipeId?.length ?? 0) > 0;
@@ -145,26 +148,15 @@ export class RecipeStepCardComponent {
 
             return {
                 index,
+                ingredient,
                 selected,
                 prefixIcon: isRecipe ? 'menu_book' : food !== null ? 'restaurant' : 'search',
                 amountLabel: this.translateService.instant('RECIPE_MANAGE.INGREDIENT_AMOUNT'),
                 amountUnit: unitKey === null ? undefined : this.translateService.instant(unitKey),
                 itemType: typeof ingredient.textName === 'string' ? 'Text' : isRecipe ? 'Recipe' : 'Product',
-                foodNameError: ingredient.foodName.error,
-                amountError: ingredient.amount.error,
             };
         });
     });
-
-    public constructor() {
-        this.translateService.onLangChange.pipe(takeUntilDestroyed()).subscribe(() => {
-            this.currentLanguage.set(this.getCurrentLanguage());
-        });
-    }
-
-    protected get ingredients(): readonly RecipeStepIngredientState[] {
-        return this.step().ingredients;
-    }
 
     private getIngredientUnitKey(ingredient: RecipeStepIngredientState, isRecipe: boolean): string | null {
         if (isRecipe) {
@@ -240,7 +232,7 @@ export class RecipeStepCardComponent {
     }
 
     protected onIngredientAmountInput(ingredientIndex: number, value: FdUiInputValue): void {
-        if (ingredientIndex < 0 || ingredientIndex >= this.ingredients.length) {
+        if (ingredientIndex < 0 || ingredientIndex >= this.ingredientsCount()) {
             return;
         }
 
@@ -272,20 +264,6 @@ export class RecipeStepCardComponent {
         const trimmedTitle = typeof titleValue === 'string' ? titleValue.trim() : '';
         this.stepTitleChange.emit(trimmedTitle.length > 0 ? trimmedTitle : null);
     }
-
-    private getCurrentLanguage(): string {
-        const currentLang = this.normalizeLanguage(this.translateService.getCurrentLang());
-        if (currentLang.length > 0) {
-            return currentLang;
-        }
-
-        const fallbackLang = this.normalizeLanguage(this.translateService.getFallbackLang());
-        return fallbackLang.length > 0 ? fallbackLang : 'en';
-    }
-
-    private normalizeLanguage(value: unknown): string {
-        return typeof value === 'string' ? value : '';
-    }
 }
 
 type RecipeIngredientRowView = {
@@ -295,8 +273,7 @@ type RecipeIngredientRowView = {
     amountLabel: string;
     amountUnit: string | undefined;
     itemType: RecipeIngredientItemType;
-    foodNameError: string | null;
-    amountError: string | null;
+    ingredient: RecipeStepIngredientState;
 };
 
 export type RecipeIngredientItemType = 'Product' | 'Recipe' | 'Text';

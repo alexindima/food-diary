@@ -34,8 +34,13 @@ export class FdUiTableColumnsDialogComponent<Id extends string = string> {
 
     protected move(index: number, offset: -1 | 1): void {
         const columns = [...this.columns()];
-        const [moved] = columns.splice(index, 1);
-        columns.splice(index + offset, 0, moved);
+        const destination = index + offset;
+        const moved = columns[index];
+        if (moved === undefined || columns[destination] === undefined) {
+            return;
+        }
+        columns.splice(index, 1);
+        columns.splice(destination, 0, moved);
         this.columns.set(columns);
     }
 

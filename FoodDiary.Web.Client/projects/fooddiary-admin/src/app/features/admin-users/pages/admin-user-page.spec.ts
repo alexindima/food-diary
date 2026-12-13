@@ -592,6 +592,19 @@ describe('AdminUserPageComponent actions and navigation', () => {
 });
 
 describe('AdminUserPageComponent account ownership', () => {
+    it('clears the account without issuing a request when its route segment disappears', async () => {
+        const { fixture, routeSegments, usersService } = await createContextAsync();
+        await fixture.whenStable();
+        expect(host(fixture).querySelector('h1')?.textContent).toContain(baseUser.email);
+        routeSegments.next([]);
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(host(fixture).querySelector('fd-admin-load-error')).toBeInstanceOf(HTMLElement);
+        expect(host(fixture).querySelector('h1')).toBeNull();
+        expect(usersService.getUser).toHaveBeenCalledOnce();
+    });
+
     it('drops stale activity when navigating to a different account', async () => {
         const pendingLogins = new Subject<PagedResponse<AdminUserLoginEvent>>();
         const { component, fixture, usersService, routeSegments } = await createContextAsync(facade => {

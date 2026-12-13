@@ -19,13 +19,9 @@ import {
     getNextCyclicDayLabelKey,
     isFastingEndedEarly,
 } from '../../lib/fasting-session-state';
-
-type RhythmDay = {
-    dayKey: string;
-    durationLabel: string;
-    progress: number;
-    completed: boolean;
-};
+import { FastingRedesignHistoryComponent, type RhythmDay } from './fasting-redesign-history';
+import { FastingRedesignInsightsComponent } from './fasting-redesign-insights';
+import { FastingRedesignNoteComponent } from './fasting-redesign-note';
 
 type FastingFlowView = {
     key: string;
@@ -40,7 +36,17 @@ const DEFAULT_CYCLIC_FAST_HOURS = 16;
 
 @Component({
     selector: 'fd-fasting-redesign-preview',
-    imports: [UserDateTimePipe, LocalizedNumberPipe, TranslatePipe, FdUiButtonComponent, FdUiIconComponent, FdUiProgressRingComponent],
+    imports: [
+        FastingRedesignHistoryComponent,
+        FastingRedesignInsightsComponent,
+        FastingRedesignNoteComponent,
+        UserDateTimePipe,
+        LocalizedNumberPipe,
+        TranslatePipe,
+        FdUiButtonComponent,
+        FdUiIconComponent,
+        FdUiProgressRingComponent,
+    ],
     templateUrl: './fasting-redesign-preview.html',
     styleUrl: './fasting-redesign-preview.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -83,22 +89,6 @@ export class FastingRedesignPreviewComponent {
         this.languageChange();
         const language = this.translateService.getCurrentLang() ?? 'en';
         return `FASTING.DAY_UNIT_${new Intl.PluralRules(language).select(this.stats()?.currentStreak ?? 0).toUpperCase()}`;
-    });
-    protected readonly personalSummary = computed(() => {
-        const stats = this.stats();
-        return (
-            stats !== null &&
-            (stats.completionRateLast30Days > 0 ||
-                stats.checkInRateLast30Days > 0 ||
-                stats.lastCheckInAtUtc !== null ||
-                stats.topSymptom !== null)
-        );
-    });
-    protected readonly topSymptomLabelKey = computed(() => {
-        const symptom = this.stats()?.topSymptom;
-        return symptom === null || symptom === undefined
-            ? 'FASTING.PERSONAL_SUMMARY.NO_SYMPTOM'
-            : `FASTING.CHECK_IN.SYMPTOMS.${symptom.toUpperCase()}`;
     });
     protected readonly stageView = computed(() => {
         const session = this.session();
@@ -240,8 +230,6 @@ export class FastingRedesignPreviewComponent {
             statusKey: this.historyStatusKey(session),
         })),
     );
-    protected readonly insightRows = computed(() => this.insights().map(insight => ({ ...insight, icon: this.insightIcon(insight) })));
-
     protected historyStatusKey(session: FastingSession): string {
         return isFastingEndedEarly(session) ? 'FASTING.BADGE_ENDED_EARLY' : `FASTING.BADGE_${session.status.toUpperCase()}`;
     }
@@ -275,20 +263,6 @@ export class FastingRedesignPreviewComponent {
         }
 
         return `${session.plannedDurationHours}:${Math.max(0, HOURS_PER_DAY - session.plannedDurationHours)}`;
-    }
-
-    private insightIcon(message: FastingMessageViewModel): string {
-        switch (message.message.tone) {
-            case 'positive': {
-                return 'trending_up';
-            }
-            case 'warning': {
-                return 'warning_amber';
-            }
-            case 'neutral': {
-                return 'lightbulb_outline';
-            }
-        }
     }
 
     private isEatingPhase(): boolean {
@@ -337,7 +311,8 @@ function buildRhythmDay(
     sessions: FastingSession[],
     translate: (key: string, params?: Record<string, number>) => string,
 ): RhythmDay {
-    if (sessions.length === 0) {
+    const [firstSession] = sessions;
+    if (firstSession === undefined) {
         return {
             dayKey: `FASTING.REDESIGN.DAY_${index + 1}`,
             durationLabel: '-',
@@ -352,7 +327,7 @@ function buildRhythmDay(
     const progress = sessions.reduce((sum, session) => sum + sessionTargetProgress(session), 0) / sessions.length;
     const durationLabel =
         sessions.length === 1
-            ? formatRhythmProtocol(sessions[0], translate)
+            ? formatRhythmProtocol(firstSession, translate)
             : translate('FASTING.REDESIGN.SESSIONS_COUNT', { count: sessions.length });
 
     return {

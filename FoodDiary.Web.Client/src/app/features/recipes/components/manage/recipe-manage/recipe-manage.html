@@ -134,7 +134,7 @@
                         <fd-recipe-steps-list
                             data-tour-id="recipe-manage-steps"
                             [steps]="stepListItems()"
-                            [expandedSteps]="expandedStepsSet"
+                            [expandedSteps]="expandedStepsSet()"
                             (stepExpandedToggle)="toggleStepExpanded($event)"
                             (stepDrop)="onStepDrop($event)"
                             (addStep)="addStep()"
@@ -159,7 +159,7 @@
                             data-tour-id="recipe-manage-nutrition"
                             [form]="recipeSignalForm"
                             [nutritionMode]="nutritionMode()"
-                            [nutritionScaleMode]="nutritionScaleMode"
+                            [nutritionScaleMode]="nutritionScaleMode()"
                             (nutritionModeChange)="onNutritionModeChange($event)"
                             (nutritionScaleModeChange)="onNutritionScaleModeChange($event)"
                         />

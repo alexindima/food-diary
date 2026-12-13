@@ -16,6 +16,7 @@ import {
     setupWeeklyPage,
     WEEK,
 } from '../../../../../testing/weekly-check-in-page.test-helpers';
+import { requiredAt } from '../../../../shared/lib/required-at';
 import { WeeklyGoalDialogComponent } from '../../dialogs/weekly-goal-dialog/weekly-goal-dialog';
 import { WeeklyReviewDialogComponent } from '../../dialogs/weekly-review-dialog/weekly-review-dialog';
 import { buildWeeklyReview } from '../../lib/weekly-review.mapper';
@@ -231,7 +232,7 @@ describe('WeeklyCheckInPageComponent week selection and display', () => {
         const element = getElement(renderWeeklyPage());
         getButton(element, '[data-tour-id="weekly-check-in-tour-help"] button').click();
         expect(context.tour.start).toHaveBeenCalledTimes(1);
-        const [definition, options] = context.tour.start.mock.calls[0];
+        const [definition, options] = requiredAt(context.tour.start.mock.calls, 0);
         expect(definition.id).toBe('weekly-check-in');
         expect(definition.steps.map(step => step.title)).toContain('WEEKLY_CHECK_IN.TOUR.TRENDS_TITLE');
         expect(options).toEqual({ force: true });

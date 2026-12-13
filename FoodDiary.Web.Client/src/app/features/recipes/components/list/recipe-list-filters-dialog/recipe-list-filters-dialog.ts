@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiSelectComponent } from 'fd-ui-kit';
 import { FdUiHintDirective } from 'fd-ui-kit';
@@ -10,6 +10,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from 'fd-ui-kit/segmented-toggle/fd-ui-segmented-toggle';
 
+import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { RECIPE_FILTER_MAX_TOTAL_TIME } from '../../../lib/list/recipe-list-query';
 import { injectRecipeCategoryOptions } from '../../../lib/recipe-category-options';
 import type { RecipeListFiltersDialogData, RecipeListFiltersDialogResult } from './recipe-list-filters-dialog.types';
@@ -35,15 +36,22 @@ export class RecipeListFiltersDialogComponent {
     private readonly translate = inject(TranslateService);
     private readonly data = inject<RecipeListFiltersDialogData>(FD_UI_DIALOG_DATA);
 
-    protected readonly visibilityOptions: FdUiSegmentedToggleOption[] = [
-        { value: 'all', label: this.translate.instant('RECIPE_LIST.FILTER_ALL_RECIPES') },
-        { value: 'mine', label: this.translate.instant('RECIPE_LIST.FILTER_MY_RECIPES') },
-    ];
-    protected readonly imageOptions: FdUiSegmentedToggleOption[] = [
-        { value: 'any', label: this.translate.instant('RECIPE_LIST.FILTER_IMAGE_ANY') },
-        { value: 'with', label: this.translate.instant('RECIPE_LIST.FILTER_IMAGE_WITH') },
-        { value: 'without', label: this.translate.instant('RECIPE_LIST.FILTER_IMAGE_WITHOUT') },
-    ];
+    private readonly language = injectCurrentLanguage();
+    protected readonly visibilityOptions = computed<FdUiSegmentedToggleOption[]>(() => {
+        this.language();
+        return [
+            { value: 'all', label: this.translate.instant('RECIPE_LIST.FILTER_ALL_RECIPES') },
+            { value: 'mine', label: this.translate.instant('RECIPE_LIST.FILTER_MY_RECIPES') },
+        ];
+    });
+    protected readonly imageOptions = computed<FdUiSegmentedToggleOption[]>(() => {
+        this.language();
+        return [
+            { value: 'any', label: this.translate.instant('RECIPE_LIST.FILTER_IMAGE_ANY') },
+            { value: 'with', label: this.translate.instant('RECIPE_LIST.FILTER_IMAGE_WITH') },
+            { value: 'without', label: this.translate.instant('RECIPE_LIST.FILTER_IMAGE_WITHOUT') },
+        ];
+    });
 
     protected visibilityValue: 'all' | 'mine' = this.data.onlyMine ? 'mine' : 'all';
     protected readonly categoryOptions = injectRecipeCategoryOptions(true);

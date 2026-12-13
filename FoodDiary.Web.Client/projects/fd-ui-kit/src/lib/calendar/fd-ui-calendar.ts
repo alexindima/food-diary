@@ -26,6 +26,7 @@ import {
     fdUiStartOfLocalMonth,
 } from '../date/fd-ui-date.utils';
 import { FdUiSelectComponent, type FdUiSelectOption } from '../select/fd-ui-select';
+import { CurrentLocalDayService } from './current-local-day.service';
 
 export type FdUiCalendarSelectionMode = 'date' | 'week';
 export type FdUiCalendarAppearance = 'standalone' | 'embedded';
@@ -79,17 +80,18 @@ export class FdUiCalendarComponent {
     private readonly translateService = inject(TranslateService);
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly injector = inject(Injector);
+    private readonly localDay = inject(CurrentLocalDayService);
 
     private readonly language = toSignal(this.translateService.onLangChange.pipe(map(event => event.lang)), {
         initialValue: this.translateService.getCurrentLang() ?? this.defaultLocale,
     });
-    private readonly today = this.stripTime(new Date());
+    private readonly today = computed(() => this.stripTime(this.localDay.today()));
     private pendingFocusDate: Date | null = null;
 
     public readonly value = model<Date | null>(null);
     public readonly dateSelected = output<Date>();
     public readonly displayMonth = model<Date | null>(null);
-    private readonly activeDate = linkedSignal(() => this.value() ?? untracked(this.displayMonth) ?? this.today);
+    private readonly activeDate = linkedSignal(() => this.value() ?? untracked(this.displayMonth) ?? this.today());
     public readonly min = input<Date | null>(null);
     public readonly max = input<Date | null>(null);
     public readonly weekStartsOn = input<0 | 1>(1);
@@ -126,8 +128,8 @@ export class FdUiCalendarComponent {
     });
     protected readonly yearOptions = computed<Array<FdUiSelectOption<number>>>(() => {
         const year = this.visibleYear();
-        const first = this.min()?.getFullYear() ?? Math.min(year, this.today.getFullYear() - YEAR_PICKER_PAST_YEARS);
-        const last = this.max()?.getFullYear() ?? Math.max(year, this.today.getFullYear() + YEAR_PICKER_FUTURE_YEARS);
+        const first = this.min()?.getFullYear() ?? Math.min(year, this.today().getFullYear() - YEAR_PICKER_PAST_YEARS);
+        const last = this.max()?.getFullYear() ?? Math.max(year, this.today().getFullYear() + YEAR_PICKER_FUTURE_YEARS);
         return Array.from({ length: Math.max(0, last - first + 1) }, (_, index) => ({
             value: first + index,
             label: String(first + index),
@@ -150,7 +152,19 @@ export class FdUiCalendarComponent {
 
     private readonly effectiveLocale = computed(() => this.locale() ?? this.language());
 
+    private readonly markersByDate = computed(() => {
+        const byDate = new Map<string, Map<string, FdUiCalendarMarker>>();
+        for (const marker of this.markers()) {
+            const group = byDate.get(marker.date) ?? new Map<string, FdUiCalendarMarker>();
+            group.set(`${marker.tone}:${marker.label}`, marker);
+            byDate.set(marker.date, group);
+        }
+        return byDate;
+    });
+
     protected readonly weeks = computed(() => {
+        const todayIso = this.toIsoDate(this.today());
+        const markersByDate = this.markersByDate();
         const monthStart = this.visibleMonth();
         const gridStart = this.startOfWeek(monthStart);
         const selectedValue = this.value();
@@ -162,7 +176,7 @@ export class FdUiCalendarComponent {
             Array.from({ length: WEEK_DAYS_COUNT }, (_day, dayIndex) => {
                 const cellDate = this.addDays(gridStart, weekIndex * WEEK_DAYS_COUNT + dayIndex);
                 const iso = this.toIsoDate(cellDate);
-                const markers = this.uniqueMarkersForDate(iso);
+                const markers = [...(markersByDate.get(iso)?.values() ?? [])];
                 const dateLabel = new Intl.DateTimeFormat(this.effectiveLocale(), {
                     day: 'numeric',
                     month: 'long',
@@ -178,7 +192,7 @@ export class FdUiCalendarComponent {
                     iso,
                     label: String(cellDate.getDate()),
                     isCurrentMonth: cellDate.getMonth() === monthStart.getMonth(),
-                    isToday: iso === this.toIsoDate(this.today),
+                    isToday: iso === todayIso,
                     isSelected,
                     isWeekSelected: this.selectionMode() === 'week' && isSelected,
                     isActive: iso === activeIso,
@@ -294,14 +308,6 @@ export class FdUiCalendarComponent {
         const normalized = this.stripTime(date);
         const delta = (normalized.getDay() - this.weekStartsOn() + WEEK_DAYS_COUNT) % WEEK_DAYS_COUNT;
         return this.addDays(normalized, -delta);
-    }
-
-    private uniqueMarkersForDate(iso: string): readonly FdUiCalendarMarker[] {
-        const uniqueMarkers = new Map<string, FdUiCalendarMarker>();
-        for (const marker of this.markers().filter(item => item.date === iso)) {
-            uniqueMarkers.set(`${marker.tone}:${marker.label}`, marker);
-        }
-        return [...uniqueMarkers.values()];
     }
 
     private isSameWeek(date: Date, weekStart: Date): boolean {

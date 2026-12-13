@@ -1,7 +1,7 @@
 <fd-ui-dialog class="recipe-list-filters-dialog" [title]="'RECIPE_LIST.FILTERS_TITLE' | translate">
     <fd-ui-segmented-toggle
         class="recipe-list-filters-dialog__visibility"
-        [options]="visibilityOptions"
+        [options]="visibilityOptions()"
         [selectedValue]="visibilityValue"
         [fdUiHint]="'RECIPE_LIST.FILTERS_TITLE' | translate"
         [ariaLabel]="'RECIPE_LIST.FILTERS_TITLE' | translate"
@@ -54,7 +54,7 @@
         <h3 class="recipe-list-filters-dialog__section-title">{{ 'RECIPE_LIST.FILTER_MEDIA' | translate }}</h3>
         <fd-ui-segmented-toggle
             class="recipe-list-filters-dialog__image"
-            [options]="imageOptions"
+            [options]="imageOptions()"
             [selectedValue]="imageValue"
             [ariaLabel]="'RECIPE_LIST.FILTER_MEDIA' | translate"
             [fullWidth]="true"

@@ -164,7 +164,7 @@ function buildGuestMeals(translate: TranslateFn, now: Date): MealPreviewEntry[] 
     ];
 }
 
-function buildPreviewProducts(translate: TranslateFn, now: Date): Product[] {
+function buildPreviewProducts(translate: TranslateFn, now: Date): [Product, Product, ...Product[]] {
     const yogurtName = translate('LANDING_PREVIEW_TOUR.PREVIEW_DATA.PRODUCTS.YOGURT.NAME');
     const yogurtCategory = translate('LANDING_PREVIEW_TOUR.PREVIEW_DATA.PRODUCTS.YOGURT.CATEGORY');
     const yogurtDescription = translate('LANDING_PREVIEW_TOUR.PREVIEW_DATA.PRODUCTS.YOGURT.DESCRIPTION');
@@ -230,7 +230,7 @@ function buildPreviewProducts(translate: TranslateFn, now: Date): Product[] {
     ];
 }
 
-function buildPreviewRecipes(translate: TranslateFn, now: Date): Recipe[] {
+function buildPreviewRecipes(translate: TranslateFn, now: Date): [Recipe, ...Recipe[]] {
     return [buildPreviewBowlRecipe(translate, now), buildPreviewSaladRecipe(translate, now)];
 }
 
@@ -316,7 +316,7 @@ function buildPreviewSaladRecipe(translate: TranslateFn, now: Date): Recipe {
     };
 }
 
-function buildPreviewQuickItems(products: Product[], recipes: Recipe[]): QuickMealItem[] {
+function buildPreviewQuickItems(products: [Product, Product, ...Product[]], recipes: [Recipe, ...Recipe[]]): QuickMealItem[] {
     return [
         {
             key: `product-${products[0].id}`,

@@ -107,6 +107,22 @@ describe('PrivacyConsentFacade', () => {
         expect(service.state()).toBeNull();
     });
 
+    it('drops pending marketing choices when the facade is destroyed', async () => {
+        authenticated.mockReturnValue(true);
+        const response = new Subject<boolean>();
+        const pending = firstValueFrom(response);
+        const choose = vi.spyOn(service, 'chooseAsync').mockReturnValue(pending);
+        marketingChanges.next(true);
+        marketingChanges.next(false);
+        expect(choose).toHaveBeenCalledOnce();
+
+        TestBed.resetTestingModule();
+        response.next(true);
+        await pending;
+        await waitForAsyncTasksAsync();
+        expect(choose).toHaveBeenCalledOnce();
+    });
+
     it('discards queued marketing choices from the previous account', async () => {
         authenticated.mockReturnValue(true);
         const response = new Subject<void>();

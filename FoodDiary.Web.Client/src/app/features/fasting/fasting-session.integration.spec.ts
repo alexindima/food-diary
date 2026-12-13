@@ -19,6 +19,7 @@ import { FrontendObservabilityService } from '../../services/frontend-observabil
 import { UserService } from '../../shared/api/user.service';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../shared/development/development-tools';
 import { LocalizationService } from '../../shared/i18n/localization.service';
+import { requiredAt } from '../../shared/lib/required-at';
 import type { FastingCheckIn, FastingMessage, FastingOverview, FastingSession } from '../../shared/models/fasting.data';
 import { utcInstant } from '../../shared/models/semantics/date-value';
 import { entityId } from '../../shared/models/semantics/entity-id';
@@ -1449,7 +1450,7 @@ describe('Routed fasting cycle setup', () => {
         redraw(harness);
 
         expect(api.start).toHaveBeenCalledOnce();
-        const [intent] = api.start.mock.calls[0];
+        const [intent] = requiredAt(api.start.mock.calls, 0);
         if (intent.planType !== 'Cyclic') {
             throw new Error('Expected to start a cyclic fasting plan');
         }
@@ -1487,7 +1488,7 @@ describe('Routed fasting cycle setup', () => {
 
         getButton(dialog, 'FASTING.START_FAST').click();
         expect(api.start).toHaveBeenCalledOnce();
-        const [intent] = api.start.mock.calls[0];
+        const [intent] = requiredAt(api.start.mock.calls, 0);
         if (intent.planType !== 'Cyclic') {
             throw new Error('Expected to start a cyclic fasting plan');
         }
@@ -1851,7 +1852,7 @@ describe('Routed fasting development controls', () => {
 
         getButton(dialog, 'FASTING.START_FAST').click();
         expect(api.start).toHaveBeenCalledOnce();
-        const [intent] = api.start.mock.calls[0];
+        const [intent] = requiredAt(api.start.mock.calls, 0);
         if (intent.planType !== 'Cyclic') {
             throw new Error('Expected to start a cyclic fasting plan');
         }

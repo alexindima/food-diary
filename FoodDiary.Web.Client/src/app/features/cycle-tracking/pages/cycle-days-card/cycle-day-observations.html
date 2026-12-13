@@ -1,0 +1,21 @@
+@if (item().symptomSummaryItems.length > 0) {
+    <div class="cycle-tracking__symptoms-row fd-ui-body-sm fd-grid fd-gap-card-header">
+        @for (symptom of item().symptomSummaryItems; track symptom.id) {
+            <span
+                ><strong>{{ symptom.labelKey | translate }}</strong> · {{ symptom.severityKey | translate }}</span
+            >
+        }
+        @if (item().additionalSymptomCount > 0) {
+            <span class="cycle-tracking__more-symptoms">
+                {{ 'CYCLE_TRACKING.MORE_SYMPTOMS' | translate: { count: item().additionalSymptomCount } }}
+            </span>
+        }
+    </div>
+}
+@if (item().fertilitySignalItems.length > 0) {
+    <div class="cycle-tracking__signals-row fd-ui-body-sm fd-grid fd-gap-card-header">
+        @for (signal of item().fertilitySignalItems; track signal.textKey) {
+            <span>{{ signal.textKey | translate: signal.params }}</span>
+        }
+    </div>
+}

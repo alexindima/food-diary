@@ -1,33 +1,19 @@
 import { calculateCycleDayNumber, resolveCycleStartDateKey } from '../../../../shared/lib/cycle-calendar.utils';
+import { getCycleFactorLabelKey, getCycleModeLabelKey } from '../../../../shared/lib/cycle-labels';
 import { formatDateInputValue, formatDateValue } from '../../../../shared/lib/local-date.utils';
 import {
     BLEEDING_TYPE_BLEEDING,
     BLEEDING_TYPE_SPOTTING,
     type BleedingEntry,
-    CYCLE_FACTOR_TYPE_HORMONAL_CONTRACEPTION,
-    CYCLE_FACTOR_TYPE_LACTATION,
-    CYCLE_FACTOR_TYPE_NO_PERIOD,
-    CYCLE_FACTOR_TYPE_NON_HORMONAL_CONTRACEPTION,
-    CYCLE_FACTOR_TYPE_PERIMENOPAUSE,
-    CYCLE_FACTOR_TYPE_POSTPARTUM,
-    CYCLE_FACTOR_TYPE_PREGNANCY,
     CYCLE_FLOW_HEAVY,
     CYCLE_FLOW_LIGHT,
     CYCLE_FLOW_MEDIUM,
     CYCLE_FLOW_NONE,
-    CYCLE_TRACKING_MODE_NO_PERIOD,
-    CYCLE_TRACKING_MODE_PERIMENOPAUSE,
-    CYCLE_TRACKING_MODE_PERIOD_TRACKING,
-    CYCLE_TRACKING_MODE_POSTPARTUM_LACTATION,
-    CYCLE_TRACKING_MODE_PREGNANCY,
-    CYCLE_TRACKING_MODE_TRYING_TO_CONCEIVE,
     type CycleFactor,
-    type CycleFactorType,
     type CycleNutritionSummary,
     type CyclePredictions,
     type CycleResponse,
     type CycleSymptomEntry,
-    type CycleTrackingMode,
     type FertilitySignal,
     MENSTRUAL_EPISODE_STATUS_CONFIRMED,
     type MenstrualEpisode,
@@ -481,7 +467,7 @@ export function buildCycleFactorItems(
         .map(factor => {
             return {
                 id: factor.id,
-                labelKey: getFactorLabelKey(factor.type),
+                labelKey: getCycleFactorLabelKey(factor.type),
                 dateRangeLabel: formatFactorDateRange(factor, locale),
                 ...getCycleFactorStatus(factor, today),
             };
@@ -539,7 +525,7 @@ function buildCycleSummaryItems(cycle: CycleResponse, locale: string): CycleSumm
         },
         {
             labelKey: 'CYCLE_TRACKING.MODE',
-            valueKey: getModeLabelKey(cycle.mode),
+            valueKey: getCycleModeLabelKey(cycle.mode),
             accentColor: SUMMARY_ACCENTS[1],
         },
         {
@@ -573,7 +559,7 @@ function buildActiveFactorItems(factors: CycleFactor[], locale: string): CycleAc
         .sort((a, b) => b.startDate.localeCompare(a.startDate))
         .map(factor => ({
             id: factor.id,
-            labelKey: getFactorLabelKey(factor.type),
+            labelKey: getCycleFactorLabelKey(factor.type),
             startDateLabel: formatCycleDate(factor.startDate, locale, SHORT_DATE_OPTIONS, UTC_TIME_ZONE),
         }));
 }
@@ -582,59 +568,10 @@ function formatFactorDateRange(factor: CycleFactor, locale: string): string {
     return formatRange(factor.startDate, factor.endDate, locale);
 }
 
-function getModeLabelKey(mode: CycleTrackingMode): string {
-    switch (mode) {
-        case CYCLE_TRACKING_MODE_PERIOD_TRACKING: {
-            return 'CYCLE_TRACKING.MODE_PERIOD_TRACKING';
-        }
-        case CYCLE_TRACKING_MODE_TRYING_TO_CONCEIVE: {
-            return 'CYCLE_TRACKING.MODE_TRYING_TO_CONCEIVE';
-        }
-        case CYCLE_TRACKING_MODE_PREGNANCY: {
-            return 'CYCLE_TRACKING.MODE_PREGNANCY';
-        }
-        case CYCLE_TRACKING_MODE_POSTPARTUM_LACTATION: {
-            return 'CYCLE_TRACKING.MODE_POSTPARTUM_LACTATION';
-        }
-        case CYCLE_TRACKING_MODE_PERIMENOPAUSE: {
-            return 'CYCLE_TRACKING.MODE_PERIMENOPAUSE';
-        }
-        case CYCLE_TRACKING_MODE_NO_PERIOD: {
-            return 'CYCLE_TRACKING.MODE_NO_PERIOD';
-        }
-    }
-}
-
-function getFactorLabelKey(type: CycleFactorType): string {
-    switch (type) {
-        case CYCLE_FACTOR_TYPE_PREGNANCY: {
-            return 'CYCLE_TRACKING.FACTOR_PREGNANCY';
-        }
-        case CYCLE_FACTOR_TYPE_LACTATION: {
-            return 'CYCLE_TRACKING.FACTOR_LACTATION';
-        }
-        case CYCLE_FACTOR_TYPE_HORMONAL_CONTRACEPTION: {
-            return 'CYCLE_TRACKING.FACTOR_HORMONAL_CONTRACEPTION';
-        }
-        case CYCLE_FACTOR_TYPE_NON_HORMONAL_CONTRACEPTION: {
-            return 'CYCLE_TRACKING.FACTOR_NON_HORMONAL_CONTRACEPTION';
-        }
-        case CYCLE_FACTOR_TYPE_POSTPARTUM: {
-            return 'CYCLE_TRACKING.FACTOR_POSTPARTUM';
-        }
-        case CYCLE_FACTOR_TYPE_PERIMENOPAUSE: {
-            return 'CYCLE_TRACKING.FACTOR_PERIMENOPAUSE';
-        }
-        case CYCLE_FACTOR_TYPE_NO_PERIOD: {
-            return 'CYCLE_TRACKING.FACTOR_NO_PERIOD';
-        }
-    }
-}
-
 function toDateKey(value: string): string {
-    const calendarDateMatch = /^(\d{4}-\d{2}-\d{2})/.exec(value);
+    const calendarDateMatch = /^\d{4}-\d{2}-\d{2}/.exec(value);
     if (calendarDateMatch !== null) {
-        return calendarDateMatch[1];
+        return calendarDateMatch[0];
     }
 
     const date = new Date(value);

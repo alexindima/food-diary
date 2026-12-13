@@ -1,6 +1,7 @@
 import type { FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
 
 import { resolveAppLocale } from '../../../shared/lib/locale.constants';
+import { isMeasurementUnit } from '../../../shared/lib/measurement-unit.utils';
 import { buildProductTypeTranslationKey, normalizeProductType } from '../../../shared/lib/product-type.utils';
 import { MeasurementUnit } from '../../../shared/models/product.data';
 import type { ShoppingListItem, ShoppingListItemDto } from '../../../shared/models/shopping-list.data';
@@ -81,8 +82,7 @@ export function normalizeShoppingListAmount(value: number | null): number | null
         return null;
     }
 
-    const parsed = Number(value);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    return Number.isFinite(value) && value > 0 ? value : null;
 }
 
 export function normalizeShoppingListUnit(unit: string | null | undefined): string | null {
@@ -94,7 +94,8 @@ export function normalizeShoppingListUnit(unit: string | null | undefined): stri
 }
 
 function normalizeUnitName(unit: string): string {
-    return Object.values(MeasurementUnit).find(value => value.toString() === unit.trim().toUpperCase()) ?? unit;
+    const normalized = unit.trim().toUpperCase();
+    return isMeasurementUnit(normalized) ? normalized : unit;
 }
 
 export function mapShoppingListItemToDto(item: ShoppingListItem, index: number): ShoppingListItemDto {

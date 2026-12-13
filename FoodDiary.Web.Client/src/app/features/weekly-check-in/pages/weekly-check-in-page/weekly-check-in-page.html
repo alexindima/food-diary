@@ -16,7 +16,7 @@
     <fd-page-body>
         <fd-ui-week-picker
             class="check-in__week-picker"
-            [max]="maximumWeek"
+            [max]="maximumWeek()"
             [locale]="language()"
             [panelTitle]="'WEEKLY_CHECK_IN.WEEK_PICKER.TITLE' | translate"
             [currentWeekLabel]="'WEEKLY_CHECK_IN.WEEK_PICKER.CURRENT' | translate"

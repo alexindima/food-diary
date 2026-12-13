@@ -196,7 +196,7 @@ export class AdminEmailTemplateEditDialogComponent {
         };
         const supported = new Set(this.supportedVariables().map(name => name.toLowerCase()));
         return value.replaceAll(/{{([a-z]+)}}/gi, (match: string, name: string) =>
-            supported.has(name.toLowerCase()) ? samples[name.toLowerCase()] : match,
+            supported.has(name.toLowerCase()) ? (samples[name.toLowerCase()] ?? match) : match,
         );
     }
 

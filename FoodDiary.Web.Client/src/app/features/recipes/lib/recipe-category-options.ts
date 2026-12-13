@@ -12,7 +12,7 @@ export function injectRecipeCategoryOptions(includeAll = false): Signal<Array<Fd
     const language = injectCurrentLanguage();
     return computed(() => {
         language();
-        const options = RECIPE_CATEGORIES.map(value => ({ value, label: String(translate.instant(recipeCategoryKey(value))) }));
-        return includeAll ? [{ value: '', label: String(translate.instant('PUBLIC_RECIPES.ANY_CATEGORY')) }, ...options] : options;
+        const options = RECIPE_CATEGORIES.map(value => ({ value, label: translate.instant(recipeCategoryKey(value)) }));
+        return includeAll ? [{ value: '', label: translate.instant('PUBLIC_RECIPES.ANY_CATEGORY') }, ...options] : options;
     });
 }

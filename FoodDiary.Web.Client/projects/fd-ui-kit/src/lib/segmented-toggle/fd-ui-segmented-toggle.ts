@@ -102,6 +102,9 @@ export class FdUiSegmentedToggleComponent<Value extends string = string> {
             return;
         }
         const next = options[(index + offset + options.length) % options.length];
+        if (next === undefined) {
+            return;
+        }
         const button = this.optionButtons().find(option => option.nativeElement.value === next.value)?.nativeElement;
         if (button !== undefined) {
             event.preventDefault();

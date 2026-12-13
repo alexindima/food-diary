@@ -1,4 +1,5 @@
 import { normalizeMealType } from '../../lib/meal-type.util';
+import { isMeasurementUnit } from '../../lib/measurement-unit.utils';
 import { normalizeSatietyLevel } from '../../lib/satiety-level.utils';
 import {
     createEmptyProductSnapshot,
@@ -253,16 +254,12 @@ class MealResponseNormalizer {
             return MeasurementUnit.G;
         }
 
-        const normalized = unit.toString().toUpperCase();
-        if (this.isMeasurementUnit(normalized)) {
+        const normalized = unit.toUpperCase();
+        if (isMeasurementUnit(normalized)) {
             return normalized;
         }
 
         return MeasurementUnit.G;
-    }
-
-    private isMeasurementUnit(value: string): value is MeasurementUnit {
-        return value === 'G' || value === 'ML' || value === 'PCS';
     }
 
     private createEmptyNutritionTotals(): NutritionTotals {

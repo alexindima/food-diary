@@ -412,6 +412,6 @@ describe('Waist history deferred tour', () => {
         await block.render(DeferBlockState.Complete);
         fixture.detectChanges();
         expect(root.querySelector('[data-tour-id="waist-history-entries"]')).toBe(target);
-        expect(target?.querySelector('fd-waist-history-entries-card')).not.toBeNull();
+        expect(target?.querySelector('fd-waist-history-entries-card')).toBeInstanceOf(Element);
     });
 });

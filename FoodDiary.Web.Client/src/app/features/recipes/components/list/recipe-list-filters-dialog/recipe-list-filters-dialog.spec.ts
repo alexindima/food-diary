@@ -1,6 +1,8 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
+import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../../../testing/dom-testing';
@@ -43,6 +45,27 @@ function createComponent(data: RecipeListFiltersDialogData = DEFAULT_DIALOG_DATA
     component = fixture.componentInstance;
     fixture.detectChanges();
 }
+
+describe('Recipe list filter language', () => {
+    it('updates both option lists when the language changes while the dialog stays open', async () => {
+        createComponent();
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', { RECIPE_LIST: { FILTER_MY_RECIPES: 'My recipes', FILTER_IMAGE_WITH: 'With photo' } });
+        translate.setTranslation('ru', { RECIPE_LIST: { FILTER_MY_RECIPES: 'Мои рецепты', FILTER_IMAGE_WITH: 'С фото' } });
+        const root = fixture.nativeElement as HTMLElement;
+
+        await firstValueFrom(translate.use('en'));
+        fixture.detectChanges();
+        expect(root.textContent).toContain('My recipes');
+        expect(root.textContent).toContain('With photo');
+
+        await firstValueFrom(translate.use('ru'));
+        fixture.detectChanges();
+        expect(root.textContent).toContain('Мои рецепты');
+        expect(root.textContent).toContain('С фото');
+        expect(root.textContent).not.toContain('My recipes');
+    });
+});
 
 describe('RecipeListFiltersDialogComponent', () => {
     it.each([null, '', 1, MAX_RECIPE_TIME])('allows empty or supported integer time %s', value => {

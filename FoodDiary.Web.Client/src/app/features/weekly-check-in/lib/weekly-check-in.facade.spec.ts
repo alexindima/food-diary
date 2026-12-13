@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
@@ -104,6 +105,27 @@ async function settleAsync(): Promise<void> {
 }
 
 afterEach(() => vi.useRealTimers());
+
+describe('WeeklyCheckInFacade calendar boundaries', () => {
+    it('keeps the selected week and closes editing as Mondays pass while suspended', () => {
+        const { facade } = setup();
+        const selected = facade.selectedWeekStartIso();
+        const browserDocument = TestBed.inject(DOCUMENT);
+        vi.setSystemTime(new Date('2026-03-22T23:59:59'));
+        browserDocument.dispatchEvent(new Event('visibilitychange'));
+        expect(facade.isSelectedWeekPast()).toBe(false);
+
+        vi.setSystemTime(new Date('2026-03-23T00:00:00'));
+        browserDocument.dispatchEvent(new Event('visibilitychange'));
+        expect(facade.selectedWeekStartIso()).toBe(selected);
+        expect(facade.isSelectedWeekPast()).toBe(true);
+        expect(facade.isGoalPeriodClosed()).toBe(false);
+
+        vi.setSystemTime(new Date('2026-03-30T00:00:00'));
+        browserDocument.dispatchEvent(new Event('visibilitychange'));
+        expect(facade.isGoalPeriodClosed()).toBe(true);
+    });
+});
 
 describe('WeeklyCheckInFacade request lifetime', () => {
     it('unsubscribes all three resource reads when their owner is destroyed', async () => {

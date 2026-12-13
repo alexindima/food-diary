@@ -1004,7 +1004,6 @@ export class ClientDashboardComponent {
                     throw new DevelopmentToolError('Use the current browser timezone and an ordered calendar range.');
                 }
                 this.applyPeriod(period);
-                return;
             },
         });
     }

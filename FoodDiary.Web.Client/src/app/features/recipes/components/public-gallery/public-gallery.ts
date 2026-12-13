@@ -22,11 +22,15 @@ export class PublicRecipeGalleryComponent {
     });
 
     protected preview(): void {
+        const active = this.activeImage();
+        if (active === undefined) {
+            return;
+        }
         this.dialogs.open(FdUiImagePreviewDialogComponent, {
             size: 'lg',
             data: {
                 collageImages: this.images().map(url => ({ url, alt: this.name() })),
-                initialIndex: Math.max(0, this.images().indexOf(this.activeImage())),
+                initialIndex: Math.max(0, this.images().indexOf(active)),
                 alt: this.name(),
                 title: this.name(),
             },

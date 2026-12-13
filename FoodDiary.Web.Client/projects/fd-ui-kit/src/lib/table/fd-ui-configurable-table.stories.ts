@@ -33,7 +33,7 @@ class ConfigurableTablePreviewComponent {
     protected readonly direction = signal<FdUiTableSortDirection>('ascending');
     protected readonly columns = computed(() => this.layout().filter(column => column.visible));
     protected readonly definitions = definitions;
-    protected readonly rows = computed(() => (this.direction() === 'ascending' ? dishes : [dishes[1], dishes[0]]));
+    protected readonly rows = computed(() => (this.direction() === 'ascending' ? dishes : [...dishes].reverse()));
 
     protected toggleSort(): void {
         this.direction.update(direction => (direction === 'ascending' ? 'descending' : 'ascending'));

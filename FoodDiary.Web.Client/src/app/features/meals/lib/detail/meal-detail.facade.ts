@@ -1,8 +1,9 @@
 import { formatDate } from '@angular/common';
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, LOCALE_ID, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { catchError, map, type Observable, of, switchMap, throwError } from 'rxjs';
@@ -144,7 +145,7 @@ export class MealDetailFacade {
             favoriteId !== null && favoriteId.length > 0
                 ? this.favoriteMealService.remove(entityId<'favorite-meal'>(favoriteId)).pipe(
                       catchError((error: unknown) => {
-                          if (!(error instanceof HttpErrorResponse) || error.status !== Number(HttpStatusCode.NotFound)) {
+                          if (!(error instanceof HttpErrorResponse) || error.status !== HTTP_STATUS.NotFound) {
                               return throwError(() => error);
                           }
 

@@ -4,7 +4,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 
 import { environment } from '../../environments/environment';
-import { isPublicMarketingPath, localizedPublicPath, stripPublicLocale } from '../config/public-site-paths';
+import { isPublicMarketingPath, localizedPublicPath, stripPublicLocale, stripQueryAndFragment } from '../config/public-site-paths';
 import { resolveTranslateLanguage } from '../shared/i18n/translate-language.utils';
 
 const DEFAULT_TITLE = 'Food Diary';
@@ -125,7 +125,7 @@ export class SeoService {
             return '/';
         }
 
-        const pathname = path.split(/[?#]/u, 1)[0];
+        const pathname = stripQueryAndFragment(path);
 
         if (pathname === '/' || pathname.length === 0) {
             return '/';

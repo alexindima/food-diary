@@ -474,6 +474,9 @@ export class MealManageFormComponent implements UnsavedEditor {
     protected openManualItemDialog(index: number): void {
         const meal = this.meal();
         const item = this.items[index];
+        if (item === undefined) {
+            return;
+        }
         const dialog = this.fdDialogService.open<
             MealManualItemDialogComponent,
             MealManualItemDialogData,

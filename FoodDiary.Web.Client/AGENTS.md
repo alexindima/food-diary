@@ -52,15 +52,18 @@ For UI kit specific work, also apply: `projects/fd-ui-kit/AGENTS.md`.
 
 - Strict typing, avoid `any` (use `unknown` when needed).
 - Do not cast to `any`.
+- Production builds enable `noUncheckedIndexedAccess`. Handle a missing entry where data enters the application. Use a tuple for a known shape or `requiredAt()` for an index guaranteed by the algorithm. Test projects keep their own compiler settings.
 - Use `export type` for type-only re-exports and type Promise rejection parameters as `unknown`.
 - Use standalone components defaults (do not set `standalone: true` manually).
 - Keep one component per TypeScript file with an adjacent template of the same basename. For example, `meal-detail.ts` uses `./meal-detail.html`. Use `styleUrl` for a single stylesheet and `styleUrls` for multiple stylesheets.
-- Use the `fd` prefix for component selectors, with kebab-case elements and camelCase attributes. Preserve the admin bootstrap selector in its index page.
+- Use the `fd` prefix for component and directive selectors, with kebab-case elements and camelCase attributes. Keep the existing `form[formRoot]` integration with Angular Signal Forms. Preserve the admin bootstrap selector in its index page.
 - Match service and facade filenames to their classes. For example, `MealListFacade` belongs in `meal-list.facade.ts`, and a `*.facade.ts` file must declare its matching facade.
 - Import the standalone pipes and directives each template uses. ESLint blocks `CommonModule` and the legacy `@angular/platform-browser-dynamic` platform in runtime code.
 - Set `changeDetection: ChangeDetectionStrategy.OnPush` on components.
 - Prefer signals and `computed()`, use `set`/`update`, avoid `mutate`.
+- For time-dependent `computed()` values, read a signal. Use `CurrentLocalDayService.today()` for a local calendar day. A duration such as a report's age needs an elapsed-time clock. Direct `Date.now()` and `new Date()` reads and readonly snapshots of them do not invalidate a computed value.
 - Use `computed()` for values derived from signals. Use a readonly field for a fixed value or a dialog's immutable input snapshot.
+- Translate option labels reactively so a language change updates an open view. Avoid `TranslateService.instant()` in option list initializers. Localize accessible labels and use `alt=""` for decorative images.
 - Keep application class methods out of template bindings. Use `computed()` for reactive view data and pure pipes for transformations with explicit arguments. Preserve every changing dependency, including language, form state and clocks. Avoid wrapping a method in an arrow function to bypass lint.
 - `local/no-template-method-call` resolves Angular declarations for adjacent templates. Signal reads (including inputs, models, queries and Signal Forms), event handlers and `@for` tracking expressions are valid. Keep the syntax-only `@angular-eslint/template/no-call-expression` off. Run `node scripts/verify-template-lint.mjs` when upgrading Angular or changing this check.
 - Use native Angular signals for state; do not add NgRx Store/SignalStore or another state framework without an ADR.
@@ -75,6 +78,8 @@ For UI kit specific work, also apply: `projects/fd-ui-kit/AGENTS.md`.
 - Avoid legacy Angular lifecycle hooks in app code.
 - Prefer `constructor`, `effect()`, `computed()`, `takeUntilDestroyed()`, signal `viewChild()/contentChild()`, and `afterNextRender()` for initialization and post-render work.
 - Do not introduce `OnInit`, `OnChanges`, `OnDestroy`, `AfterViewInit`, `AfterViewChecked`, `AfterContentInit`, `AfterContentChecked`, or `DoCheck` in new code.
+- Put `takeUntil()` and `takeUntilDestroyed()` after higher-order operators and error recovery so cancellation also detaches inner streams. Cleanup such as `finalize()` can follow them.
+- Track draggable rows and Signal Forms controls by a stable ID or field reference. Keep `$index` for positional data without editable state.
 - Use native template control flow: `@if`, `@for`, `@switch`.
 - Give each `@switch` an explicit fallback. Prefer `@default never;` for exhaustive closed unions.
 - Prefer class/style bindings over `ngClass`/`ngStyle`.
@@ -95,6 +100,7 @@ For UI kit specific work, also apply: `projects/fd-ui-kit/AGENTS.md`.
 - Shared UI under `src/app/components/shared` must remain feature-agnostic.
 - Feature components/dialogs/lib/resolvers should not reach directly into another feature API unless the boundary is explicitly shared.
 - Cross-feature integration must use a deliberately published `contracts/` surface. Action contracts expose narrow typed capabilities, with implementations bound under `src/app/composition/`; raw API clients and route pages are not public contracts.
+- Compare Angular's numeric response statuses against `HTTP_STATUS` from `fd-api/http-status`. Keep conversions at boundaries where the input can actually have a different type.
 - Run `npm run check:import-boundaries` when changing frontend dependency boundaries or ESLint scope configuration.
 - Import UI primitives from `fd-ui-kit`; do not deep-link into `projects/fd-ui-kit/src/lib/**`.
 - Avoid direct Angular Material/CDK overlay/layout imports in app/admin feature code when a UI kit or `ViewportService` abstraction exists.
@@ -129,7 +135,8 @@ For UI kit specific work, also apply: `projects/fd-ui-kit/AGENTS.md`.
 - Meet WCAG AA and keep keyboard/focus behavior explicit.
 - Icon-only `fd-ui-button` controls need an `ariaLabel` input or visible projected text.
 - Associate native form controls with explicit `for`/`id` labels; do not wrap controls in labels.
-- Templates should stay simple. ESLint enforces low template conditional/cyclomatic complexity.
+- Keep template cyclomatic complexity at or below five. After simplifying a legacy template, run `npm run lint:templates:tighten` to lower or remove its exception. This command never increases a limit.
+- In Vitest, assert the type of an element returned by an optional DOM query. `.not.toBeNull()` also accepts `undefined`. Require the target before an action that should have no effect, and check the collection size before asserting `.every()`. Wait for the actual operation, Angular stability or a specific assertion instead of sleeping for a fixed interval.
 
 ## Localization
 

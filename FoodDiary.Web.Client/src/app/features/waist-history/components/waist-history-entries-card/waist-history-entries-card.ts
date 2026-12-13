@@ -12,6 +12,7 @@ import { MeasurementUnitPipe, MeasurementValuePipe } from '../../../../shared/me
 import { RECENT_MEASUREMENT_LIMIT } from '../../../../shared/measurements/measurement-history.constants';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import type { WaistEntry } from '../../../../shared/models/waist-entry.data';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { buildWaistEntryViewModels } from '../../lib/waist-history-chart.mapper';
 
 @Component({
@@ -32,13 +33,14 @@ import { buildWaistEntryViewModels } from '../../lib/waist-history-chart.mapper'
 export class WaistHistoryEntriesCardComponent {
     protected readonly measurements = inject(MeasurementSystemService);
     private readonly translateService = inject(TranslateService);
+    private readonly localDay = inject(CurrentLocalDayService);
 
     protected readonly locale = injectCurrentLanguage();
 
     public readonly isLoading = input.required<boolean>();
     public readonly entries = input.required<WaistEntry[]>();
     protected readonly items = computed(() => {
-        const today = formatDateInputValue(new Date());
+        const today = formatDateInputValue(this.localDay.today());
         return buildWaistEntryViewModels(this.entries(), resolveTranslateLanguage(this.translateService)).map((item, index, items) => {
             const olderEntry = items.at(index + 1)?.entry;
             return {

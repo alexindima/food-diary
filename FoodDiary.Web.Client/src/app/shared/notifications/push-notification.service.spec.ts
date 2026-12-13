@@ -55,7 +55,6 @@ let router: {
 };
 const pushOwnerStorageKey = 'webPushSubscriptionOwner';
 const cleanupTimeoutMs = 5000;
-const subscriptionSettleMs = 20;
 
 beforeEach(() => {
     localStorage.clear();
@@ -2334,6 +2333,14 @@ async function finishInitialPushReadAsync(): Promise<void> {
     await nextBrowserTaskAsync();
 }
 
+async function checkDeviceOptInOnFocusAsync(): Promise<void> {
+    const read = vi.spyOn(TestBed.inject(BrowserStorageService), 'getItem');
+    window.dispatchEvent(new Event('focus'));
+    await vi.waitFor(() => {
+        expect(read).toHaveBeenCalledWith('local', 'webPushDeviceOptIn:user-a');
+    });
+}
+
 async function nextBrowserTaskAsync(): Promise<void> {
     await new Promise<void>(resolve => {
         setTimeout(resolve, 0);
@@ -2553,11 +2560,16 @@ describe('PushNotificationService same-account return', () => {
     it.each(['default', 'denied', 'unsupported'] as const)(
         'does not request a new subscription when browser permission is %s',
         async permission => {
-            vi.spyOn(TestBed.inject(BrowserNotificationCapabilityService), 'getPermission').mockReturnValue(permission);
+            const getPermission = vi
+                .spyOn(TestBed.inject(BrowserNotificationCapabilityService), 'getPermission')
+                .mockReturnValue(permission);
             localStorage.setItem('webPushDeviceOptIn:user-a', 'true');
             swPush.subscription = of(null);
             window.dispatchEvent(new Event('focus'));
-            await new Promise<void>(resolve => setTimeout(resolve, subscriptionSettleMs));
+            await vi.waitFor(() => {
+                expect(getPermission).toHaveBeenCalled();
+            });
+            expect(notificationService.getNotificationPreferences).not.toHaveBeenCalled();
             expect(swPush.requestSubscription).not.toHaveBeenCalled();
         },
     );
@@ -2566,8 +2578,7 @@ describe('PushNotificationService same-account return', () => {
         vi.spyOn(TestBed.inject(BrowserNotificationCapabilityService), 'getPermission').mockReturnValue('granted');
         localStorage.setItem('webPushDeviceOptIn:user-b', 'true');
         swPush.subscription = of(null);
-        window.dispatchEvent(new Event('focus'));
-        await new Promise<void>(resolve => setTimeout(resolve, subscriptionSettleMs));
+        await checkDeviceOptInOnFocusAsync();
         expect(notificationService.getNotificationPreferences).not.toHaveBeenCalled();
         expect(swPush.requestSubscription).not.toHaveBeenCalled();
     });
@@ -2626,9 +2637,9 @@ describe('PushNotificationService remembered device choices', () => {
         swPush.subscription = of(subscription);
         await service.ensureSubscriptionAsync();
         await expect(service.removeSubscriptionAsync(subscription.endpoint)).resolves.toBe(true);
+        swPush.subscription = of(null);
         sessionEvents.notifyAuthenticated();
-        window.dispatchEvent(new Event('focus'));
-        await new Promise<void>(resolve => setTimeout(resolve, subscriptionSettleMs));
+        await checkDeviceOptInOnFocusAsync();
         expect(localStorage.getItem('webPushDeviceOptIn:user-a')).toBe('false');
         expect(swPush.requestSubscription).not.toHaveBeenCalled();
     });

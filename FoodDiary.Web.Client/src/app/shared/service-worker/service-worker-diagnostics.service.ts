@@ -29,7 +29,9 @@ export class ServiceWorkerDiagnosticsService {
         this.reportedAt.set(key, now);
         if (this.reportedAt.size > MAX_RECENT_FAILURES) {
             const [oldest] = this.reportedAt.keys();
-            this.reportedAt.delete(oldest);
+            if (oldest !== undefined) {
+                this.reportedAt.delete(oldest);
+            }
         }
         try {
             this.injector.get(FrontendObservabilityService).recordServiceWorkerFailure(stage, targetVersion);

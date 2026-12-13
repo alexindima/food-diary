@@ -1,13 +1,10 @@
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { type Observable, retry, throwError, timer } from 'rxjs';
 
+import { HTTP_STATUS } from './http-status';
+
 const RETRY_DELAY_MS = 250;
-const RETRYABLE_STATUSES = new Set<number>([
-    0,
-    HttpStatusCode.BadGateway,
-    HttpStatusCode.ServiceUnavailable,
-    HttpStatusCode.GatewayTimeout,
-]);
+const RETRYABLE_STATUSES = new Set<number>([0, HTTP_STATUS.BadGateway, HTTP_STATUS.ServiceUnavailable, HTTP_STATUS.GatewayTimeout]);
 
 function canReplay(error: unknown, includePending = false): boolean {
     if (!(error instanceof HttpErrorResponse)) {
@@ -18,7 +15,7 @@ function canReplay(error: unknown, includePending = false): boolean {
     }
     const body: unknown = error.error;
     return (
-        error.status === Number(HttpStatusCode.Conflict) &&
+        error.status === HTTP_STATUS.Conflict &&
         typeof body === 'object' &&
         body !== null &&
         'error' in body &&
@@ -30,7 +27,7 @@ export function isUncertainCreateFailure(error: unknown): boolean {
     return (
         canReplay(error, true) ||
         (error instanceof HttpErrorResponse &&
-            (error.status === Number(HttpStatusCode.RequestTimeout) || error.status >= Number(HttpStatusCode.InternalServerError)))
+            (error.status === HTTP_STATUS.RequestTimeout || error.status >= HTTP_STATUS.InternalServerError))
     );
 }
 

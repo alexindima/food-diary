@@ -58,6 +58,8 @@ describe('SpeechRecognitionService', () => {
         const onError = vi.fn();
         expect(service.start('en-US', onTranscript, onError)).toBe(true);
 
+        recognition.onresult({ results: [] });
+        recognition.onresult({ results: [[]] });
         recognition.onresult({ results: [[{ transcript: '' }]] });
         recognition.onend();
         expect(onTranscript).not.toHaveBeenCalled();

@@ -1,0 +1,71 @@
+<div class="fasting-redesign__lower-grid">
+    <section class="fasting-redesign__panel">
+        <h2>{{ 'FASTING.REDESIGN.RHYTHM_TITLE' | translate }}</h2>
+        <div class="fasting-redesign__rhythm">
+            @for (day of rhythmDays(); track day.dayKey) {
+                <div class="fasting-redesign__day">
+                    <span>{{ day.dayKey | translate }}</span>
+                    <span class="fasting-redesign__day-ring" [style.--fd-fasting-day-progress]="`${day.progress}%`">
+                        @if (day.completed) {
+                            <fd-ui-icon name="check" />
+                        }
+                    </span>
+                    <strong>{{ day.durationLabel }}</strong>
+                </div>
+            }
+        </div>
+        <p class="fasting-redesign__panel-note">{{ 'FASTING.REDESIGN.RHYTHM_NOTE' | translate }}</p>
+    </section>
+
+    <section class="fasting-redesign__panel fasting-redesign__panel--history" data-tour-id="fasting-history">
+        <h2>{{ 'FASTING.REDESIGN.RECENT_TITLE' | translate }}</h2>
+        <div class="fasting-redesign__history-list">
+            @for (row of recentRows(); track row.session.id) {
+                @let item = row.session;
+                @let duration = row.duration();
+                @let endedEarly = row.statusKey === 'FASTING.BADGE_ENDED_EARLY';
+                <div class="fasting-redesign__history-item">
+                    <button
+                        type="button"
+                        class="fasting-redesign__history-row"
+                        [attr.aria-label]="'FASTING.REDESIGN.OPEN_SESSION_DETAILS' | translate"
+                        (click)="sessionDetailsRequested.emit(item)"
+                    >
+                        <span class="fasting-redesign__history-session">
+                            <strong>{{ item.startedAtUtc | userDateTime: 'd MMMM y, HH:mm' : currentLocale() }}</strong>
+                            <span aria-hidden="true">&middot;</span>
+                            <span>{{ row.typeLabelKey | translate }} &middot; {{ row.protocolLabel }}</span>
+                        </span>
+                        <strong class="fasting-redesign__history-duration">
+                            {{ duration.value | localizedNumber: currentLocale() : 0 : 1 }}
+                            {{ duration.unitKey | translate }}
+                        </strong>
+                        <span
+                            class="fasting-redesign__status"
+                            [class.fasting-redesign__status--completed]="item.status === 'Completed' && !endedEarly"
+                            [class.fasting-redesign__status--active]="item.status === 'Active'"
+                            [class.fasting-redesign__status--interrupted]="item.status === 'Interrupted' || endedEarly"
+                            [class.fasting-redesign__status--skipped]="item.status === 'Skipped'"
+                            [class.fasting-redesign__status--postponed]="item.status === 'Postponed'"
+                        >
+                            {{ row.statusKey | translate }}
+                        </span>
+                        <fd-ui-icon name="chevron_right" />
+                    </button>
+                </div>
+            } @empty {
+                <p class="fasting-redesign__empty">{{ 'FASTING.NO_HISTORY' | translate }}</p>
+            }
+        </div>
+        <fd-ui-button
+            class="fasting-redesign__history-action"
+            variant="secondary"
+            fill="ghost"
+            size="sm"
+            icon="article"
+            (click)="historyRequested.emit()"
+        >
+            {{ 'FASTING.REDESIGN.VIEW_HISTORY' | translate }}
+        </fd-ui-button>
+    </section>
+</div>

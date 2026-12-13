@@ -169,7 +169,7 @@
             [totalPages]="productData.totalPages"
             [length]="productData.totalItems"
             [pageSize]="pageSize"
-            [pageIndex]="currentPageIndex"
+            [pageIndex]="currentPageIndex()"
             (pageChange)="onPageChange($event)"
         />
     </fd-page-body>

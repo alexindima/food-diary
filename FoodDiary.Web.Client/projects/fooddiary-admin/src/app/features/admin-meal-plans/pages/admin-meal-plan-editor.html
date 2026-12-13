@@ -27,27 +27,23 @@
     </div>
     <p class="fd-ui-helper-text">{{ 'ADMIN_MEAL_PLANS.RECIPE_HELP' | translate }}</p>
     <div class="fd-grid fd-gap-md">
-        @for (day of model().days; track day.dayNumber; let dayIndex = $index) {
+        @for (day of form.days; track day; let dayIndex = $index) {
             <section class="plan-day fd-grid fd-gap-md">
                 <h2 class="fd-ui-section-title">{{ 'ADMIN_MEAL_PLANS.DAY' | translate: { number: dayIndex + 1 } }}</h2>
                 <div class="fd-grid fd-gap-md">
-                    @for (meal of day.meals; track $index; let mealIndex = $index) {
+                    @for (meal of day.meals; track meal; let mealIndex = $index) {
                         <div class="meal-fields">
                             <fd-ui-select
-                                [formField]="form.days[dayIndex].meals[mealIndex].mealType"
+                                [formField]="meal.mealType"
                                 [options]="mealOptions()"
                                 [label]="'ADMIN_MEAL_PLANS.MEAL' | translate"
                             />
                             <fd-ui-select
-                                [formField]="form.days[dayIndex].meals[mealIndex].recipeId"
+                                [formField]="meal.recipeId"
                                 [options]="recipeOptions()"
                                 [label]="'ADMIN_MEAL_PLANS.RECIPE' | translate"
                             />
-                            <fd-ui-input
-                                type="number"
-                                [formField]="form.days[dayIndex].meals[mealIndex].servings"
-                                [label]="'ADMIN_MEAL_PLANS.SERVINGS' | translate"
-                            />
+                            <fd-ui-input type="number" [formField]="meal.servings" [label]="'ADMIN_MEAL_PLANS.SERVINGS' | translate" />
                             <fd-ui-button
                                 type="button"
                                 variant="secondary"

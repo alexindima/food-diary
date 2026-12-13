@@ -1,3 +1,7 @@
+import { moveItemInArray } from '@angular/cdk/drag-drop';
+import { signal } from '@angular/core';
+
+import { requiredAt } from '../../../../../shared/lib/required-at';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
 import type { IngredientFormValues, StepFormValues } from './recipe-manage.types';
 import {
@@ -16,7 +20,8 @@ export type RecipeStepIngredientIndex = {
 };
 
 export class RecipeStepFormManager {
-    public readonly expandedSteps = new Set<number>();
+    private readonly expanded = signal<ReadonlySet<number>>(new Set());
+    public readonly expandedSteps = this.expanded.asReadonly();
 
     public constructor(
         private readonly getSteps: RecipeStepsReader,
@@ -27,20 +32,17 @@ export class RecipeStepFormManager {
     public addStep(step?: StepFormValues): void {
         const steps = [...this.getSteps(), createRecipeStepValue(step)];
         this.setSteps(steps);
-        this.expandedSteps.add(steps.length - 1);
+        this.expanded.update(current => new Set(current).add(steps.length - 1));
     }
 
     public removeStep(index: number): void {
-        this.setSteps(this.getSteps().filter((_step, currentIndex) => currentIndex !== index));
-        const nextExpanded = new Set<number>();
-        this.expandedSteps.forEach(stepIndex => {
-            if (stepIndex === index) {
-                return;
-            }
-            nextExpanded.add(stepIndex > index ? stepIndex - 1 : stepIndex);
-        });
-        this.expandedSteps.clear();
-        nextExpanded.forEach(stepIndex => this.expandedSteps.add(stepIndex));
+        this.applyStepOrder([...this.getSteps().keys()].filter(currentIndex => currentIndex !== index));
+    }
+
+    public moveStep(previousIndex: number, currentIndex: number): void {
+        const order = [...this.getSteps().keys()];
+        moveItemInArray(order, previousIndex, currentIndex);
+        this.applyStepOrder(order);
     }
 
     public addIngredientToStep(stepIndex: number): void {
@@ -72,17 +74,22 @@ export class RecipeStepFormManager {
     }
 
     public toggleStepExpanded(index: number): void {
-        if (this.expandedSteps.has(index)) {
-            this.expandedSteps.delete(index);
-            return;
-        }
+        this.expanded.update(current => {
+            const next = new Set(current);
+            if (!next.delete(index)) {
+                next.add(index);
+            }
+            return next;
+        });
+    }
 
-        this.expandedSteps.add(index);
+    public expandAllSteps(): void {
+        this.expanded.set(new Set(this.getSteps().keys()));
     }
 
     public resetSteps(): void {
         this.setSteps([]);
-        this.expandedSteps.clear();
+        this.expanded.set(new Set());
     }
 
     public populateRecipeSteps(recipe: Recipe): void {
@@ -94,8 +101,20 @@ export class RecipeStepFormManager {
         recipe.steps.forEach(step => {
             this.addStep(mapRecipeStepToFormValue(step, this.resolveLabels()));
         });
-        this.expandedSteps.clear();
-        this.expandedSteps.add(0);
+        this.expanded.set(new Set([0]));
+    }
+
+    private applyStepOrder(order: readonly number[]): void {
+        const steps = this.getSteps();
+        const expanded = this.expandedSteps();
+        const next = new Set<number>();
+        order.forEach((previousIndex, currentIndex) => {
+            if (expanded.has(previousIndex)) {
+                next.add(currentIndex);
+            }
+        });
+        this.expanded.set(next);
+        this.setSteps(order.map(index => requiredAt(steps, index)));
     }
 
     private updateStep(index: number, update: (step: StepFormValues) => StepFormValues): void {

@@ -59,42 +59,9 @@
         </div>
     </div>
     @if (item().bleedingSummaryItems.length > 0) {
-        <div class="cycle-tracking__history-row fd-ui-body-sm fd-grid fd-gap-card-header">
-            @for (bleeding of item().bleedingSummaryItems; track bleeding.id) {
-                <span>
-                    <strong>{{ bleeding.typeLabelKey | translate }}</strong>
-                    @if (bleeding.flowLabelKey) {
-                        <span aria-hidden="true"> · </span>{{ bleeding.flowLabelKey | translate }}
-                    }
-                    @if (bleeding.painSeverityKey) {
-                        <span aria-hidden="true"> · </span>{{ 'CYCLE_TRACKING.PAIN_HISTORY' | translate }}:
-                        {{ bleeding.painSeverityKey | translate }}
-                    }
-                </span>
-            }
-        </div>
+        <fd-cycle-day-bleeding-summary [item]="item()" />
     }
-    @if (item().symptomSummaryItems.length > 0) {
-        <div class="cycle-tracking__symptoms-row fd-ui-body-sm fd-grid fd-gap-card-header">
-            @for (symptom of item().symptomSummaryItems; track symptom.id) {
-                <span
-                    ><strong>{{ symptom.labelKey | translate }}</strong> · {{ symptom.severityKey | translate }}</span
-                >
-            }
-            @if (item().additionalSymptomCount > 0) {
-                <span class="cycle-tracking__more-symptoms">
-                    {{ 'CYCLE_TRACKING.MORE_SYMPTOMS' | translate: { count: item().additionalSymptomCount } }}
-                </span>
-            }
-        </div>
-    }
-    @if (item().fertilitySignalItems.length > 0) {
-        <div class="cycle-tracking__signals-row fd-ui-body-sm fd-grid fd-gap-card-header">
-            @for (signal of item().fertilitySignalItems; track signal.textKey) {
-                <span>{{ signal.textKey | translate: signal.params }}</span>
-            }
-        </div>
-    }
+    <fd-cycle-day-observations [item]="item()" />
     @if (item().carePromptItems.length > 0) {
         <fd-cycle-day-care-prompts [items]="item().carePromptItems" />
     }

@@ -579,6 +579,7 @@ describe('FdUiLineChartComponent', () => {
 
         const yValues = component['pointViews']().map(point => point.y);
 
+        expect(yValues).toHaveLength(GRID_POINT_COUNT);
         expect(yValues.every(y => y > CHART_TOP_Y && y < CHART_BOTTOM_Y)).toBe(true);
     });
 

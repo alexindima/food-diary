@@ -1,4 +1,3 @@
-import { moveItemInArray } from '@angular/cdk/drag-drop';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -8,6 +7,7 @@ import {
     inject,
     input,
     linkedSignal,
+    type Signal,
     signal,
     untracked,
 } from '@angular/core';
@@ -191,13 +191,18 @@ export class RecipeManageComponent implements UnsavedEditor {
     });
     protected readonly stepListItems = computed<readonly RecipeStepListItem[]>(() => {
         const touched = this.stepsTouched();
-        return this.steps.map(step => ({ state: this.createStepCardState(step, touched) }));
+        return Array.from(this.recipeSignalForm.steps, key => ({
+            key,
+            state: this.createStepCardState(key().value(), touched),
+        }));
     });
     protected readonly totalCalories: RecipeNutritionFormManager['totalCalories'];
     protected readonly totalFiber: RecipeNutritionFormManager['totalFiber'];
     protected readonly totalAlcohol: RecipeNutritionFormManager['totalAlcohol'];
     protected readonly nutrientChartData: RecipeNutritionFormManager['nutrientChartData'];
     protected readonly nutritionMode: RecipeNutritionFormManager['nutritionMode'];
+    protected readonly nutritionScaleMode: Signal<NutritionScaleMode>;
+    protected readonly expandedStepsSet: RecipeStepFormManager['expandedSteps'];
 
     public constructor() {
         this.recipeManageFacade.committed$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
@@ -226,6 +231,8 @@ export class RecipeManageComponent implements UnsavedEditor {
         this.totalAlcohol = this.nutritionFormManager.totalAlcohol;
         this.nutrientChartData = this.nutritionFormManager.nutrientChartData;
         this.nutritionMode = this.nutritionFormManager.nutritionMode;
+        this.nutritionScaleMode = this.nutritionFormManager.nutritionScaleMode.asReadonly();
+        this.expandedStepsSet = this.stepFormManager.expandedSteps;
 
         this.stepFormManager.addStep();
         this.updateSummaryFromCurrentForm();
@@ -250,10 +257,6 @@ export class RecipeManageComponent implements UnsavedEditor {
 
     protected get steps(): readonly StepFormValues[] {
         return this.recipeFormModel().steps;
-    }
-
-    protected get expandedStepsSet(): Set<number> {
-        return this.stepFormManager.expandedSteps;
     }
 
     // -- Step management (delegated from steps-list) --
@@ -290,9 +293,7 @@ export class RecipeManageComponent implements UnsavedEditor {
         if (event.previousIndex === event.currentIndex) {
             return;
         }
-        const steps = [...this.steps];
-        moveItemInArray(steps, event.previousIndex, event.currentIndex);
-        this.patchRecipeFormModel({ steps });
+        this.stepFormManager.moveStep(event.previousIndex, event.currentIndex);
         this.recipeSignalForm().markAsDirty();
         this.updateSummaryFromCurrentForm();
     }
@@ -587,14 +588,13 @@ export class RecipeManageComponent implements UnsavedEditor {
             steps: draft.steps,
         });
         this.recipeSignalForm().markAsDirty();
-        this.stepFormManager.expandedSteps.clear();
-        draft.steps.forEach((_, index) => this.stepFormManager.expandedSteps.add(index));
+        this.stepFormManager.expandAllSteps();
         this.importErrorKey.set(null);
         this.updateSummaryFromCurrentForm();
     }
 
     protected applyRecognizedDraft(draft: RecipeImportResult): void {
-        this.nutritionFormManager.nutritionScaleMode = 'recipe';
+        this.nutritionFormManager.nutritionScaleMode.set('recipe');
         this.patchRecipeFormModel(
             mapRecognizedRecipe(
                 draft,
@@ -603,8 +603,7 @@ export class RecipeManageComponent implements UnsavedEditor {
             ),
         );
         this.recipeSignalForm().markAsDirty();
-        this.stepFormManager.expandedSteps.clear();
-        this.steps.forEach((_, index) => this.stepFormManager.expandedSteps.add(index));
+        this.stepFormManager.expandAllSteps();
         this.importErrorKey.set(null);
         this.nutritionFormManager.initialize();
     }
@@ -614,14 +613,14 @@ export class RecipeManageComponent implements UnsavedEditor {
 
         return buildRecipeDto(
             formValue,
-            this.nutritionScaleMode,
+            this.nutritionScaleMode(),
             this.nutritionFormManager.getServingsValue(),
             (value, scaleMode, servings) => this.recipeManageFacade.toRecipeTotal(value, scaleMode, servings),
         );
     }
 
     private populateForm(recipeData: Recipe): void {
-        this.nutritionFormManager.nutritionScaleMode = 'recipe';
+        this.nutritionFormManager.nutritionScaleMode.set('recipe');
         const { images, ...formPatch } = buildRecipeFormPatchValue(recipeData);
         this.recipeFormModel.update(current => ({ ...current, ...formPatch, images }));
 
@@ -817,10 +816,6 @@ export class RecipeManageComponent implements UnsavedEditor {
             ),
         });
         this.updateSummaryFromCurrentForm();
-    }
-
-    protected get nutritionScaleMode(): NutritionScaleMode {
-        return this.nutritionFormManager.nutritionScaleMode;
     }
 
     private connectDevelopmentTools(): void {

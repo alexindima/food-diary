@@ -588,7 +588,7 @@ it('retries the chosen catalogue filter after the browser rejects its History wr
     getButton(host, 'button[aria-label="Remove RECIPE_CATEGORIES.soups"]').click();
     await vi.waitFor(() => {
         harness.detectChanges();
-        expect(host?.querySelector('fd-error-state [role="alert"]')).not.toBeNull();
+        expect(host?.querySelector('fd-error-state [role="alert"]')).toBeInstanceOf(Element);
     });
     expect(writeHistory).toHaveBeenCalledOnce();
     expect(router.parseUrl(writeHistory.mock.calls[0][2]).queryParams).toEqual(finalQuery);
@@ -1586,7 +1586,7 @@ it('keeps an existing asset-only cover when the owner uploads an additional reci
     confirmation.flush({ assetId, fileUrl });
     await vi.waitFor(() => {
         harness.detectChanges();
-        expect(gallery?.querySelector(`img[src="${recipePhotoPreviewUrl(assetId)}"]`)).not.toBeNull();
+        expect(gallery?.querySelector(`img[src="${recipePhotoPreviewUrl(assetId)}"]`)).toBeInstanceOf(HTMLImageElement);
     });
 
     getButton(harness.routeNativeElement, 'button[type="submit"]').click();
@@ -1927,7 +1927,9 @@ it.each([
         harness.detectChanges();
         expect(router.url).toBe(RECIPES);
         expect(harness.routeNativeElement?.querySelector('fd-recipe-basic-info')).toBeNull();
-        expect(harness.routeNativeElement?.querySelector('button[aria-label="RECIPE_LIST.ADD_RECIPE_BUTTON"]')).not.toBeNull();
+        expect(harness.routeNativeElement?.querySelector('button[aria-label="RECIPE_LIST.ADD_RECIPE_BUTTON"]')).toBeInstanceOf(
+            HTMLButtonElement,
+        );
     });
     expect(readRecipe).toHaveBeenCalledExactlyOnceWith(RECIPE.id, false);
 });

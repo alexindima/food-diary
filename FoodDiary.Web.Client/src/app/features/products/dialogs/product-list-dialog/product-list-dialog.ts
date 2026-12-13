@@ -75,7 +75,7 @@ export class ProductListDialogComponent extends ProductListBaseComponent {
     protected override onAddProductClick(): void {
         const creation = this.fdDialogService.open<ProductAddDialogComponent, Product | null, Product | null>(ProductAddDialogComponent, {
             preset: 'fullscreen',
-            ariaLabel: String(this.translateService.instant('PRODUCT_MANAGE.ADD_TITLE')),
+            ariaLabel: this.translateService.instant('PRODUCT_MANAGE.ADD_TITLE'),
         });
         let receivedResult = false;
         creation

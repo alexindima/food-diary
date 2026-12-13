@@ -4,6 +4,7 @@ import { firstValueFrom, map } from 'rxjs';
 
 import { MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
 import { type CalendarDate, calendarDate } from '../../../shared/models/semantics/date-value';
+import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
 import { WeeklyCheckInService } from '../api/weekly-check-in.service';
 import { WeeklyGoalService } from '../api/weekly-goal.service';
 import type { WeeklyCheckInData } from '../models/weekly-check-in.data';
@@ -21,16 +22,17 @@ export class WeeklyCheckInFacade {
     private readonly measurements = inject(MeasurementSystemService);
     private readonly service = inject(WeeklyCheckInService);
     private readonly goalService = inject(WeeklyGoalService);
+    private readonly localDay = inject(CurrentLocalDayService);
     private readonly lastLoadedData = signal<LoadedWeekData | null>(null);
-    public readonly selectedWeek = signal(startOfLocalWeek(new Date()));
-    private readonly currentWeekStart = startOfLocalWeek(new Date());
+    private readonly currentWeekStart = computed(() => startOfLocalWeek(this.localDay.today()));
+    public readonly selectedWeek = signal(this.currentWeekStart());
     private readonly dataResource = rxResource({
         params: () => formatLocalDate(this.selectedWeek()),
         stream: ({ params }) => this.service.getData(params).pipe(map(data => ({ weekStart: params, data }))),
     });
     public readonly goalWeekStart = computed(() => addLocalDays(this.selectedWeek(), DAYS_PER_WEEK));
-    public readonly isSelectedWeekPast = computed(() => this.selectedWeek().getTime() < this.currentWeekStart.getTime());
-    public readonly isGoalPeriodClosed = computed(() => this.goalWeekStart().getTime() < this.currentWeekStart.getTime());
+    public readonly isSelectedWeekPast = computed(() => this.selectedWeek().getTime() < this.currentWeekStart().getTime());
+    public readonly isGoalPeriodClosed = computed(() => this.goalWeekStart().getTime() < this.currentWeekStart().getTime());
     public readonly goalWeekStartIso = computed(() => formatLocalDate(this.goalWeekStart()));
     public readonly selectedWeekStartIso = computed(() => formatLocalDate(this.selectedWeek()));
     private readonly goalResource = rxResource({

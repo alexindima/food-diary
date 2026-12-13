@@ -90,7 +90,7 @@ describe('Dashboard page composition loading', () => {
         fixture.detectChanges();
         expect(host.querySelectorAll('fd-dashboard-hydration-block')).toHaveLength(1);
         const hydration = host.querySelector('fd-dashboard-hydration-block');
-        expect(hydration?.closest('.dashboard__column--aside') !== null).toBe(!mobile);
+        expect(hydration?.closest('.dashboard__column--aside') instanceof Element).toBe(!mobile);
         if (mobile) {
             const main = host.querySelector('.dashboard__column');
             expect(Array.from(main?.children ?? []).map(child => child.tagName)).toEqual(
@@ -101,7 +101,7 @@ describe('Dashboard page composition loading', () => {
         viewport.isMobile.set(!mobile);
         fixture.detectChanges();
         expect(host.querySelectorAll('fd-dashboard-hydration-block')).toHaveLength(1);
-        expect(host.querySelector('fd-dashboard-hydration-block')?.closest('.dashboard__column--aside') !== null).toBe(mobile);
+        expect(host.querySelector('fd-dashboard-hydration-block')?.closest('.dashboard__column--aside') instanceof Element).toBe(mobile);
     });
 
     it('makes a historical date read-only for quick additions and marks TDEE as current', async () => {
@@ -113,7 +113,7 @@ describe('Dashboard page composition loading', () => {
         expect(child('fd-dashboard-hydration-block').properties['canAdd']).toBe(false);
         expect(child('fd-dashboard-tdee-block').properties['isHistorical']).toBe(true);
         expect(child('fd-dashboard-fasting-block').properties['shouldRender']).toBe(false);
-        expect(host.querySelector('fd-dashboard-hydration-block')?.closest('.dashboard__column--aside')).not.toBeNull();
+        expect(host.querySelector('fd-dashboard-hydration-block')?.closest('.dashboard__column--aside')).toBeInstanceOf(Element);
         facade.isTodaySelected.set(true);
         fixture.detectChanges();
         expect(host.querySelector('fd-dashboard-quick-add')).not.toBeNull();

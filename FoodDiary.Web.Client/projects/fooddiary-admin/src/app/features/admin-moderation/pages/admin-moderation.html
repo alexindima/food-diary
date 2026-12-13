@@ -63,7 +63,7 @@
                         }"
                     >
                         <ng-template #targetCell>
-                            <td><fd-admin-moderation-context [report]="report" /></td>
+                            <td><fd-admin-moderation-context [now]="now()" [report]="report" /></td>
                         </ng-template>
                         <ng-template #reasonCell>
                             <td class="reason-cell">{{ report.reason }}</td>

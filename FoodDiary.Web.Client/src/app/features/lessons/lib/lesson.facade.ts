@@ -1,6 +1,7 @@
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { finalize, type Observable, of, Subject, takeUntil } from 'rxjs';
 
 import type { LessonId } from '../../../shared/models/semantics/entity-id';
@@ -40,7 +41,7 @@ export class LessonFacade {
             return true;
         }
         const error = this.selectedLessonResource.error();
-        return error instanceof HttpErrorResponse && error.status === Number(HttpStatusCode.NotFound);
+        return error instanceof HttpErrorResponse && error.status === HTTP_STATUS.NotFound;
     });
     public readonly isMarkingRead = signal(false);
     public readonly markReadFailed = signal(false);

@@ -12,7 +12,7 @@ export function scaleIngredient(ingredient: PublicRecipeIngredient, servings: nu
 export function publicRecipeSeo(recipe: PublicRecipe): SeoData {
     return {
         title: recipe.name,
-        description: recipe.description ?? (recipe.steps.length > 0 ? recipe.steps[0].instruction : recipe.name),
+        description: recipe.description ?? recipe.steps[0]?.instruction ?? recipe.name,
         imageUrl: recipeImages(recipe)[0],
         recipeStructuredData: {
             '@type': 'Recipe',

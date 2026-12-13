@@ -1,0 +1,55 @@
+.fd-ui-bar-chart__category {
+    display: grid;
+    justify-items: center;
+    height: 100%;
+    min-width: 0;
+}
+
+.fd-ui-bar-chart__categorical-bar {
+    display: flex;
+    flex-direction: column-reverse;
+    align-self: end;
+    width: var(--fd-bar-chart-bar-width);
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--fd-radius-sm) var(--fd-radius-sm) 0 0;
+    outline: none;
+}
+
+.fd-ui-bar-chart__categorical-bar--grouped {
+    display: grid;
+    gap: var(--fd-space-xxs);
+    align-items: end;
+    width: var(--fd-bar-chart-group-width);
+    overflow: visible;
+}
+
+.fd-ui-bar-chart__categorical-bar:focus-visible {
+    box-shadow: var(--fd-shadow-focus);
+}
+
+.fd-ui-bar-chart__categorical-segment {
+    display: block;
+    flex: 0 0 auto;
+    min-height: 0;
+}
+
+.fd-ui-bar-chart__categorical-bar--grouped .fd-ui-bar-chart__categorical-segment {
+    align-self: end;
+    width: 100%;
+}
+
+:host(:where(.fd-ui-bar-chart__categories--flush)) .fd-ui-bar-chart__category:first-child {
+    justify-items: start;
+}
+
+:host(:where(.fd-ui-bar-chart__categories--flush)) .fd-ui-bar-chart__category:last-child {
+    justify-items: end;
+}
+
+.fd-ui-bar-chart__categorical-bar[role='button'] {
+    cursor: pointer;
+}
+.fd-ui-bar-chart__categorical-bar[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--fd-color-text) 5%, transparent);
+}

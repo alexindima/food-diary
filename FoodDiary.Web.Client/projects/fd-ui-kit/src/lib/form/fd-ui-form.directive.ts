@@ -10,6 +10,7 @@ export function focusFirstInvalidField<T>(field: FieldTree<T>): void {
 
 /** Keeps native submit semantics and adds visible validation plus a keyboard destination. */
 @Directive({
+    // eslint-disable-next-line @angular-eslint/directive-selector -- Enhance Angular's formRoot on native forms without a second attribute.
     selector: 'form[formRoot]',
     host: { '(submit)': 'onSubmit()' },
     hostDirectives: [{ directive: FormRoot, inputs: ['formRoot'] }],

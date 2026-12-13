@@ -139,11 +139,12 @@ export class FdUiEmojiPickerComponent<Value extends FdUiEmojiPickerValue = FdUiE
     }
 
     private focusIndex(index: number): void {
-        if (index < FIRST_OPTION_INDEX) {
+        const option = this.options()[index];
+        if (option === undefined) {
             return;
         }
 
-        this.select(this.options()[index]);
+        this.select(option);
         this.optionButtons()[index]?.nativeElement.focus();
     }
 }

@@ -8,7 +8,23 @@ import { entityId } from '../../../../../shared/models/semantics/entity-id';
 import type { StepFormValues } from './recipe-manage.types';
 import { RecipeStepFormManager } from './recipe-step-form.manager';
 
-describe('RecipeStepFormManager', () => {
+describe('RecipeStepFormManager expansion', () => {
+    it('publishes a fresh expansion set without mutating previous snapshots', () => {
+        const manager = createManager(createStepState());
+        manager.addStep();
+        const expanded = manager.expandedSteps();
+        manager.toggleStepExpanded(0);
+        const collapsed = manager.expandedSteps();
+        manager.expandAllSteps();
+        const restored = manager.expandedSteps();
+        manager.resetSteps();
+
+        expect([...expanded]).toEqual([0]);
+        expect(collapsed.size).toBe(0);
+        expect([...restored]).toEqual([0]);
+        expect(manager.expandedSteps().size).toBe(0);
+    });
+
     it('adds and removes steps while keeping expanded indexes aligned', () => {
         const state = createStepState();
         const manager = createManager(state);
@@ -22,10 +38,12 @@ describe('RecipeStepFormManager', () => {
 
         expect(state.steps.length).toBe(2);
         expect(state.steps[0]?.title).toBe('Second');
-        expect(manager.expandedSteps.has(0)).toBe(false);
-        expect(manager.expandedSteps.has(1)).toBe(true);
+        expect(manager.expandedSteps().has(0)).toBe(false);
+        expect(manager.expandedSteps().has(1)).toBe(true);
     });
+});
 
+describe('RecipeStepFormManager', () => {
     it('adds, resolves, and removes ingredients inside a step', () => {
         const state = createStepState();
         const manager = createManager(state);
@@ -60,7 +78,7 @@ describe('RecipeStepFormManager', () => {
         manager.populateRecipeSteps(createRecipe());
 
         expect(state.steps.length).toBe(2);
-        expect([...manager.expandedSteps]).toEqual([0]);
+        expect([...manager.expandedSteps()]).toEqual([0]);
         expect(state.steps[0]?.ingredients[0]?.foodName).toBe('Unknown 1');
         expect(state.steps[1]?.ingredients[0]?.foodName).toBe('Flour');
     });
@@ -72,24 +90,24 @@ describe('RecipeStepFormManager', () => {
         manager.populateRecipeSteps({ ...createRecipe(), steps: [] });
 
         expect(state.steps.length).toBe(1);
-        expect(manager.expandedSteps.has(0)).toBe(true);
+        expect(manager.expandedSteps().has(0)).toBe(true);
     });
 
     it('opens a collapsed step without closing the first step or replacing ingredient edits', () => {
         const state = createStepState();
         const manager = createManager(state);
         manager.populateRecipeSteps(createRecipe());
-        expect([...manager.expandedSteps]).toEqual([0]);
+        expect([...manager.expandedSteps()]).toEqual([0]);
 
         manager.toggleStepExpanded(1);
-        expect([...manager.expandedSteps]).toEqual([0, 1]);
+        expect([...manager.expandedSteps()]).toEqual([0, 1]);
         const editedAmount = 180;
         manager.patchIngredient({ stepIndex: 1, ingredientIndex: 0 }, { amount: editedAmount });
         manager.toggleStepExpanded(1);
-        expect([...manager.expandedSteps]).toEqual([0]);
+        expect([...manager.expandedSteps()]).toEqual([0]);
 
         manager.toggleStepExpanded(1);
-        expect([...manager.expandedSteps]).toEqual([0, 1]);
+        expect([...manager.expandedSteps()]).toEqual([0, 1]);
         expect(state.steps[1]?.ingredients[0]).toMatchObject({ foodName: 'Flour', amount: editedAmount });
     });
 });

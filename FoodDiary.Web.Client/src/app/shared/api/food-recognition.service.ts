@@ -1,6 +1,7 @@
-import { HttpClient, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { effect, inject, Service } from '@angular/core';
 import type { HubConnection } from '@microsoft/signalr';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import {
     catchError,
     defer,
@@ -47,7 +48,7 @@ type RecognitionHubOwner = {
 };
 
 function unauthorizedRecognition(): Observable<never> {
-    return throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Unauthorized }));
+    return throwError(() => new HttpErrorResponse({ status: HTTP_STATUS.Unauthorized }));
 }
 
 @Service()
@@ -147,10 +148,10 @@ export class FoodRecognitionService {
         if (job.vision === null) {
             const status =
                 job.errorCode === 'Ai.QuotaExceeded' || job.errorCode === AI_TRIAL_QUOTA_EXCEEDED
-                    ? HttpStatusCode.TooManyRequests
+                    ? HTTP_STATUS.TooManyRequests
                     : job.errorCode === 'Ai.ConsentRequired' || job.errorCode === 'Ai.TrialEnded'
-                      ? HttpStatusCode.Forbidden
-                      : HttpStatusCode.BadGateway;
+                      ? HTTP_STATUS.Forbidden
+                      : HTTP_STATUS.BadGateway;
             return throwError(() => new HttpErrorResponse({ status, error: { code: job.errorCode, terminal: true } }));
         }
         return of({
@@ -232,9 +233,7 @@ export class FoodRecognitionService {
         }
         return (
             error instanceof HttpErrorResponse &&
-            (error.status === 0 ||
-                error.status === Number(HttpStatusCode.RequestTimeout) ||
-                error.status >= Number(HttpStatusCode.InternalServerError))
+            (error.status === 0 || error.status === HTTP_STATUS.RequestTimeout || error.status >= HTTP_STATUS.InternalServerError)
         );
     }
 

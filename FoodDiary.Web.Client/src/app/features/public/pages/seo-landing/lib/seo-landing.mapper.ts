@@ -67,10 +67,10 @@ export function buildSeoLandingViewModel(page: SeoLandingPageData): SeoLandingVi
             primaryKey: buildKey('CTA.PRIMARY'),
             secondaryKey: buildKey('CTA.SECONDARY'),
         },
-        relatedPages: page.relatedPaths.map(path => ({
-            path: `/${path}`,
-            labelKey: SEO_PAGE_LABEL_KEYS[path],
-        })),
+        relatedPages: page.relatedPaths.flatMap(path => {
+            const labelKey = SEO_PAGE_LABEL_KEYS[path];
+            return labelKey === undefined ? [] : [{ path: `/${path}`, labelKey }];
+        }),
     };
 }
 

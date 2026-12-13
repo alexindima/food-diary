@@ -1,6 +1,6 @@
 import { formatDate, LowerCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, linkedSignal } from '@angular/core';
-import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiInputComponent, FdUiSelectComponent } from 'fd-ui-kit';
@@ -15,6 +15,7 @@ import { adminRouteInputsMatch, restoreAdminPage } from '../../../shared/period/
 import { adminPeriod, adminUtcPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, adminQueryValue, firstAdminQueryValue } from '../../../shared/period/admin-query';
+import { adminVisibleRefresh } from '../../../shared/platform/admin-visible-refresh';
 import { AdminDataTableComponent, adminTableQuery, createAdminRoutedTable } from '../../../shared/table/admin-data-table';
 import { AdminDataTableRowComponent } from '../../../shared/table/admin-data-table-row';
 import { AdminModerationContextComponent } from '../components/admin-moderation-context';
@@ -67,6 +68,7 @@ export class AdminModerationComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly localization = inject(AdminLocalizationService);
 
+    protected readonly now = toSignal(adminVisibleRefresh().pipe(map(() => Date.now())), { initialValue: Date.now() });
     protected readonly reportsTable = createAdminRoutedTable(
         'moderation',
         'ADMIN_NAV.MODERATION',

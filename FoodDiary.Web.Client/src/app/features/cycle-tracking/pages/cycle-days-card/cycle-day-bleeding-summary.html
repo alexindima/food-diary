@@ -1,0 +1,14 @@
+<div class="cycle-tracking__history-row fd-ui-body-sm fd-grid fd-gap-card-header">
+    @for (bleeding of item().bleedingSummaryItems; track bleeding.id) {
+        <span>
+            <strong>{{ bleeding.typeLabelKey | translate }}</strong>
+            @if (bleeding.flowLabelKey) {
+                <span aria-hidden="true"> · </span>{{ bleeding.flowLabelKey | translate }}
+            }
+            @if (bleeding.painSeverityKey) {
+                <span aria-hidden="true"> · </span>{{ 'CYCLE_TRACKING.PAIN_HISTORY' | translate }}:
+                {{ bleeding.painSeverityKey | translate }}
+            }
+        </span>
+    }
+</div>

@@ -14,6 +14,7 @@ import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pi
 import { MeasurementUnitPipe, MeasurementValuePipe } from '../../../../shared/measurements/measurement-display.pipe';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import type { CalendarDate } from '../../../../shared/models/semantics/date-value';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { WeeklyGoalDialogComponent, type WeeklyGoalDialogData } from '../../dialogs/weekly-goal-dialog/weekly-goal-dialog';
@@ -49,6 +50,7 @@ export class WeeklyCheckInPageComponent {
     private static readonly SUMMARY_INSIGHT_LIMIT = 3;
 
     private readonly facade = inject(WeeklyCheckInFacade);
+    private readonly localDay = inject(CurrentLocalDayService);
     private readonly dialogService = inject(FdUiDialogService);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
@@ -98,7 +100,7 @@ export class WeeklyCheckInPageComponent {
     protected readonly nextWeekEmptyCopyKey = computed(() =>
         this.isGoalPeriodClosed() ? 'WEEKLY_CHECK_IN.GOAL.CLOSED_EMPTY_COPY' : this.review()?.focusDescriptionKey,
     );
-    protected readonly maximumWeek = new Date();
+    protected readonly maximumWeek = this.localDay.today;
     protected readonly language = injectCurrentLanguage();
 
     public constructor() {

@@ -71,7 +71,8 @@ export function resolveSignalFormFieldError(
         return null;
     }
 
-    return resolveSignalValidationMessage(state.errors()[0], validationErrors, translateService);
+    const error = state.errors()[0];
+    return error === undefined ? null : resolveSignalValidationMessage(error, validationErrors, translateService);
 }
 
 /** @internal Resolves an error whose field state has already been checked by the caller. */

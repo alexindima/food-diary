@@ -234,8 +234,10 @@ export class FastingControlsComponent {
             return;
         }
 
-        const [fastDaysRaw, eatDaysRaw] = value.split(CYCLIC_PRESET_SEPARATOR);
-        this.facade.setCyclicPreset(Number.parseInt(fastDaysRaw, 10), Number.parseInt(eatDaysRaw, 10));
+        const selected = this.cyclicPresets.find(preset => this.getCyclicPresetSelectionValue(preset.fastDays, preset.eatDays) === value);
+        if (selected !== undefined) {
+            this.facade.setCyclicPreset(selected.fastDays, selected.eatDays);
+        }
     }
 
     protected onCyclicFastDaysChange(value: string | number): void {

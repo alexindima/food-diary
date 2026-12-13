@@ -16,6 +16,7 @@ import { AuthService } from '../../services/auth.service';
 import { RecipeLookupService } from '../../shared/api/recipe-lookup.service';
 import { FoodDiaryTranslationLoader } from '../../shared/i18n/food-diary-translation.loader';
 import { ImageUploadFacade } from '../../shared/lib/image-upload.facade';
+import { requiredAt } from '../../shared/lib/required-at';
 import { type ImageSelection, imageSelection } from '../../shared/models/image-upload.data';
 import {
     createEmptyProductSnapshot,
@@ -758,7 +759,7 @@ describe('Meal editor photo upload route ownership', () => {
         await vi.waitFor(() => {
             expect(api.update).toHaveBeenCalledOnce();
         });
-        const [savedId, firstPayload] = api.update.mock.calls[0];
+        const [savedId, firstPayload] = requiredAt(api.update.mock.calls, 0);
         expect({ savedId, preview, imageAssetId: firstPayload.imageAssetId, imageUrl: firstPayload.imageUrl }).toEqual({
             savedId: nextMeal.id,
             preview: null,
@@ -1465,7 +1466,7 @@ async function waitForDiaryAsync(harness: RouterTestingHarness): Promise<void> {
         () => {
             harness.detectChanges();
             expect(TestBed.inject(Router).url).toBe(MEALS_URL);
-            expect(harness.routeNativeElement?.querySelector('fd-meal-list')).not.toBeNull();
+            expect(harness.routeNativeElement?.querySelector('fd-meal-list')).toBeInstanceOf(Element);
         },
         { timeout: LAZY_ROUTE_TIMEOUT_MS },
     );

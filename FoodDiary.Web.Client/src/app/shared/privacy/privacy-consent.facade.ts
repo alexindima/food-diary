@@ -38,9 +38,9 @@ export class PrivacyConsentFacade {
     public constructor() {
         this.marketing.changed
             .pipe(
-                takeUntilDestroyed(),
                 map(allowed => ({ allowed, session: this.sessionVersion })),
                 concatMap(async choice => this.syncMarketingAsync(choice.allowed, choice.session)),
+                takeUntilDestroyed(),
             )
             .subscribe();
         this.sessions.authenticated$.pipe(takeUntilDestroyed()).subscribe(() => {

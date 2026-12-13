@@ -18,7 +18,9 @@ export function getLocalizedNumberFormatter(
     const formatter = new Intl.NumberFormat(locale, { minimumFractionDigits, maximumFractionDigits });
     if (formatters.size >= MAX_FORMATTERS) {
         const [oldestKey] = formatters.keys();
-        formatters.delete(oldestKey);
+        if (oldestKey !== undefined) {
+            formatters.delete(oldestKey);
+        }
     }
     formatters.set(key, formatter);
     return formatter;

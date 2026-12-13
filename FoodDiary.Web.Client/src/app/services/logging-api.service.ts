@@ -3,6 +3,7 @@ import { inject, Service } from '@angular/core';
 import type { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
+import { stripQueryAndFragment } from '../config/public-site-paths';
 import { SKIP_AUTH } from '../constants/http-context.tokens';
 import { SKIP_OBSERVABILITY } from '../constants/observability-context.tokens';
 import { LoggingSdk } from '../shared/api/sdk/generated/api/logging.service';
@@ -51,13 +52,13 @@ export class LoggingApiService {
             ...(payload.stack === undefined ? {} : { stack: redactTelemetryText(payload.stack) }),
             ...(payload.location === undefined
                 ? {}
-                : { location: redactTelemetryText(payload.location).split(/[?#]/u, 1)[0].slice(0, API_LOCATION_LIMIT) }),
+                : { location: stripQueryAndFragment(redactTelemetryText(payload.location)).slice(0, API_LOCATION_LIMIT) }),
             ...(payload.route === undefined
                 ? {}
-                : { route: redactTelemetryText(payload.route).split(/[?#]/u, 1)[0].slice(0, API_ROUTE_LIMIT) }),
+                : { route: stripQueryAndFragment(redactTelemetryText(payload.route)).slice(0, API_ROUTE_LIMIT) }),
             ...(payload.pageRoute === undefined
                 ? {}
-                : { pageRoute: redactTelemetryText(payload.pageRoute).split(/[?#]/u, 1)[0].slice(0, API_ROUTE_LIMIT) }),
+                : { pageRoute: stripQueryAndFragment(redactTelemetryText(payload.pageRoute)).slice(0, API_ROUTE_LIMIT) }),
             ...(payload.details === undefined ? {} : { details: redactTelemetryDetails(payload.details) }),
         };
         return this.sdk.client.postLogs(

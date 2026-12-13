@@ -159,7 +159,7 @@ const normalizeDate = (value: Date | string | null | undefined): Date | null | u
 };
 
 const normalizeNumber = (value: number | null | undefined): number | undefined =>
-    value === null || value === undefined || Number.isNaN(Number(value)) ? undefined : Number(value);
+    value === null || value === undefined || Number.isNaN(value) ? undefined : value;
 
 const normalizeInteger = (value: number | null | undefined): number | undefined => {
     const normalized = normalizeNumber(value);

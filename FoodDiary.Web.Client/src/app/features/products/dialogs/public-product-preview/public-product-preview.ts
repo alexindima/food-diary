@@ -1,7 +1,8 @@
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { FdUiDialogComponent, FdUiLoaderComponent } from 'fd-ui-kit';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
@@ -41,9 +42,7 @@ export class PublicProductPreviewComponent {
                 .getById(this.id)
                 .pipe(
                     catchError((error: unknown) =>
-                        error instanceof HttpErrorResponse && error.status === Number(HttpStatusCode.NotFound)
-                            ? of(null)
-                            : throwError(() => error),
+                        error instanceof HttpErrorResponse && error.status === HTTP_STATUS.NotFound ? of(null) : throwError(() => error),
                     ),
                 ),
     });

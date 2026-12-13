@@ -102,12 +102,12 @@ describe('FdUiDateRangeInputComponent calendar boundaries', () => {
     it('disables both endpoints through either disabled input', () => {
         fixture.componentRef.setInput('controlDisabled', true);
         fixture.detectChanges();
-        expect(inputs().every(input => input.disabled())).toBe(true);
+        expect(inputs().map(input => input.disabled())).toEqual([true, true]);
 
         fixture.componentRef.setInput('controlDisabled', false);
         fixture.componentRef.setInput('disabled', true);
         fixture.detectChanges();
-        expect(inputs().every(input => input.disabled())).toBe(true);
+        expect(inputs().map(input => input.disabled())).toEqual([true, true]);
     });
 });
 

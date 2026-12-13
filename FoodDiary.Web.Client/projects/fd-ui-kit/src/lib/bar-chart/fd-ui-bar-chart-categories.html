@@ -1,0 +1,26 @@
+@for (category of categoryViews(); track $index) {
+    <div class="fd-ui-bar-chart__category">
+        @if (category.values.length > 0) {
+            <div
+                class="fd-ui-bar-chart__categorical-bar"
+                tabindex="0"
+                [attr.role]="selectable() ? 'button' : 'img'"
+                [attr.aria-pressed]="selectable() ? !!category.highlighted : null"
+                [class.fd-ui-bar-chart__categorical-bar--grouped]="layout() === 'grouped'"
+                [style.grid-template-columns]="layout() === 'grouped' ? `repeat(${category.values.length}, minmax(0, 1fr))` : null"
+                [attr.aria-label]="category.ariaLabel"
+                (click)="selectable() && categorySelected.emit($index)"
+                (keydown.enter)="selectable() && categorySelected.emit($index)"
+                (keydown.space)="selectable() && categorySelected.emit($index); $event.preventDefault()"
+            >
+                @for (item of category.values; track $index) {
+                    <span
+                        class="fd-ui-bar-chart__categorical-segment"
+                        [style.background]="item.color"
+                        [style.height.%]="item.height"
+                    ></span>
+                }
+            </div>
+        }
+    </div>
+}

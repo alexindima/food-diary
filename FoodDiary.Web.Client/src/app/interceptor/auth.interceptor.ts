@@ -177,7 +177,7 @@ class AuthRequestHandler {
     }
 
     private shouldSkipRefresh(url: string): boolean {
-        const path = url.split('?')[0].toLowerCase();
+        const path = (url.split('?')[0] ?? url).toLowerCase();
         return this.refreshExcludedAuthPaths.some(endpoint => path.endsWith(endpoint));
     }
 

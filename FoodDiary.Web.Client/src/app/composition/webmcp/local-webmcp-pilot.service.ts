@@ -23,6 +23,7 @@ import {
 import { firstValueFrom } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
+import { stripQueryAndFragment } from '../../config/public-site-paths';
 import type {
     MealDevelopmentDraft,
     MealDevelopmentScreen,
@@ -30,6 +31,7 @@ import type {
 } from '../../features/meals/contracts/meal-development-tools';
 import { AuthService } from '../../services/auth.service';
 import { DevelopmentToolError } from '../../shared/development/development-tools';
+import { hasBaseUnit } from '../../shared/lib/measurement-unit.utils';
 import { entityId } from '../../shared/models/semantics/entity-id';
 import { recipeServings } from '../../shared/models/semantics/meal-quantity';
 import { localModelContext, type LocalTool } from './local-webmcp.types';
@@ -225,11 +227,11 @@ export class LocalWebmcpPilotService implements MealDevelopmentTools {
             }
             const page = await firstValueFrom(products.query(1, PRODUCT_SEARCH_LIMIT, { search: item.productName }));
             const matches = page.data.filter(product => product.name === item.productName);
-            if (matches.length !== 1 || page.totalPages > 1) {
+            const [product] = matches;
+            if (product === undefined || matches.length !== 1 || page.totalPages > 1) {
                 throw new LocalWebmcpError('Product name is missing or ambiguous. Use an exact unique existing product name.');
             }
-            const product = matches[0];
-            if (String(product.baseUnit) !== item.unit) {
+            if (!hasBaseUnit(product, item.unit)) {
                 throw new LocalWebmcpError('Product unit does not match. No unit conversion is performed.');
             }
             items.push({ product, amount: item.amount });
@@ -256,7 +258,7 @@ export class LocalWebmcpPilotService implements MealDevelopmentTools {
         const screen = this.readScreen();
         const requests = this.requests.read();
         return {
-            path: this.router.url.split('?')[0].split('#')[0],
+            path: stripQueryAndFragment(this.router.url),
             screen,
             provenance: {
                 dataSource: 'live',
@@ -308,7 +310,7 @@ export class LocalWebmcpPilotService implements MealDevelopmentTools {
         if (
             this.screen === null &&
             this.screens.current() === undefined &&
-            !['/', '/dashboard', '/meals', '/products', '/recipes'].includes(this.router.url.split('?')[0])
+            !['/', '/dashboard', '/meals', '/products', '/recipes'].includes(this.router.url.split('?')[0] ?? this.router.url)
         ) {
             throw new LocalWebmcpError('This screen does not publish unsaved-change state. Navigate through the interface first.');
         }

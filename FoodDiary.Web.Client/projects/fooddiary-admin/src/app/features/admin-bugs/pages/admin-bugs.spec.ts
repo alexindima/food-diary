@@ -64,7 +64,7 @@ it('distinguishes an unconfigured connection from an empty result and failure', 
     expect(fixture.routeNativeElement?.textContent).not.toContain('ADMIN_BUGS.EMPTY_EMAIL');
     getPage.mockReturnValueOnce(throwError(() => new Error('offline')));
     await fixture.navigateByUrl('/bugs?search=disconnected');
-    expect(fixture.routeNativeElement?.querySelector('fd-admin-load-error')).not.toBeNull();
+    expect(fixture.routeNativeElement?.querySelector('fd-admin-load-error')).toBeInstanceOf(Element);
     expect(fixture.routeNativeElement?.textContent).not.toContain('ADMIN_BUGS.NOT_CONFIGURED');
 });
 
@@ -137,7 +137,7 @@ it('switches source in the URL, resets source-specific filters and preserves the
     const router = TestBed.inject(Router);
     expect(router.parseUrl(router.url).queryParams).toEqual({ source: 'logs', period: '7d', page: '1' });
     expect(getPage).toHaveBeenLastCalledWith(expect.objectContaining({ source: 'logs', page: 1, search: '', status: '' }));
-    expect(fixture.routeNativeElement?.querySelector('fd-admin-audit-status')).not.toBeNull();
+    expect(fixture.routeNativeElement?.querySelector('fd-admin-audit-status')).toBeInstanceOf(Element);
 });
 
 it('returns an old log deep link to the log tab even without a source query parameter', async () => {
@@ -166,7 +166,7 @@ it('keeps the requested log source when a report deep link has no matching row',
     expect(fixture.routeNativeElement?.querySelector('fd-ui-tabs button[aria-pressed="true"]')?.textContent).toContain(
         'ADMIN_BUGS.TAB_LOGS',
     );
-    expect(fixture.routeNativeElement?.querySelector('a[href="/bugs?source=logs"]')).not.toBeNull();
+    expect(fixture.routeNativeElement?.querySelector('a[href="/bugs?source=logs"]')).toBeInstanceOf(HTMLAnchorElement);
 });
 
 it('waits for a detail ID before requesting a specific report', () => {

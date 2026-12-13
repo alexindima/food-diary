@@ -25,8 +25,13 @@ export const PUBLIC_MARKETING_PATHS = new Set<string>([
 export type PublicSiteLocale = 'en' | 'ru';
 const RUSSIAN_PATH_PREFIX = '/ru';
 
+export function stripQueryAndFragment(url: string): string {
+    const end = url.search(/[?#]/u);
+    return end < 0 ? url : url.slice(0, end);
+}
+
 export function stripPublicLocale(path: string): string {
-    const pathname = path.split(/[?#]/u, 1)[0].replace(/\/$/u, '');
+    const pathname = stripQueryAndFragment(path).replace(/\/$/u, '');
     const normalized = pathname.length > 0 ? pathname : '/';
     return normalized === RUSSIAN_PATH_PREFIX
         ? '/'
@@ -36,7 +41,7 @@ export function stripPublicLocale(path: string): string {
 }
 
 export function publicSiteLocale(path = '/'): PublicSiteLocale {
-    const pathname = path.split(/[?#]/u, 1)[0];
+    const pathname = stripQueryAndFragment(path);
     return pathname === '/ru' || pathname.startsWith('/ru/') ? 'ru' : 'en';
 }
 

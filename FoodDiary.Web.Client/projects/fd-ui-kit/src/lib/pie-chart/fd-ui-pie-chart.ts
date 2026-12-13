@@ -61,7 +61,7 @@ export class FdUiPieChartComponent {
             const segmentView = {
                 label: segment.label,
                 value: segment.value,
-                color: segment.color ?? DEFAULT_SEGMENT_COLORS[index % DEFAULT_SEGMENT_COLORS.length],
+                color: segment.color ?? DEFAULT_SEGMENT_COLORS[index % DEFAULT_SEGMENT_COLORS.length] ?? DEFAULT_SEGMENT_COLORS[0],
                 percent,
                 dashArray: `${percent} ${CHART_CIRCUMFERENCE - percent}`,
                 dashOffset: -offset,

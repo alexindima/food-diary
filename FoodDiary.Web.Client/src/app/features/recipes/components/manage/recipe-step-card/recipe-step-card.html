@@ -128,7 +128,7 @@
                                 #ingredientTypeControl
                                 class="recipe-ingredient__type-toggle"
                                 size="md"
-                                [options]="ingredientTypeOptions"
+                                [options]="ingredientTypeOptions()"
                                 [value]="row.itemType"
                                 [ariaLabel]="'RECIPE_MANAGE.INGREDIENT_TYPE' | translate"
                                 (valueChange)="onIngredientTypeChange(row.index, $event ?? 'Product', ingredientTypeControl)"
@@ -137,10 +137,10 @@
                                 <fd-ui-input
                                     class="recipe-ingredient__name"
                                     size="md"
-                                    [value]="ingredients[row.index]?.textName ?? null"
+                                    [value]="row.ingredient.textName ?? null"
                                     [maxLength]="256"
                                     [label]="'RECIPE_MANAGE.INGREDIENT_NAME' | translate"
-                                    [error]="row.foodNameError"
+                                    [error]="row.ingredient.foodName.error"
                                     (valueChange)="onIngredientTextInput(row.index, 'textName', $event)"
                                     (focusout)="fieldBlur.emit({ field: 'foodName', ingredientIndex: row.index })"
                                 />
@@ -148,16 +148,16 @@
                                 <fd-ui-input
                                     class="recipe-ingredient__name"
                                     size="md"
-                                    [value]="ingredients[row.index]?.foodName.value ?? ''"
+                                    [value]="row.ingredient.foodName.value ?? ''"
                                     [label]="row.selected ? undefined : ('RECIPE_MANAGE.INGREDIENT_NAME' | translate)"
-                                    [attr.title]="ingredients[row.index]?.foodName.value"
+                                    [attr.title]="row.ingredient.foodName.value"
                                     [placeholder]="'RECIPE_MANAGE.INGREDIENT_NAME_PLACEHOLDER' | translate"
                                     [readonly]="true"
                                     [prefixIcon]="row.prefixIcon"
                                     [ariaLabel]="
                                         (row.selected ? 'RECIPE_MANAGE.REPLACE_INGREDIENT' : 'RECIPE_MANAGE.SELECT_INGREDIENT') | translate
                                     "
-                                    [error]="row.foodNameError"
+                                    [error]="row.ingredient.foodName.error"
                                     (click)="onProductSelectClick(row.index, row.itemType)"
                                     (keydown.enter)="$event.preventDefault(); onProductSelectClick(row.index, row.itemType)"
                                     (keydown.space)="$event.preventDefault(); onProductSelectClick(row.index, row.itemType)"
@@ -170,7 +170,7 @@
                             @if (row.itemType === 'Text') {
                                 <fd-ui-input
                                     size="md"
-                                    [value]="ingredients[row.index]?.amountText ?? null"
+                                    [value]="row.ingredient.amountText ?? null"
                                     [maxLength]="128"
                                     [label]="'RECIPE_MANAGE.TEXT_AMOUNT' | translate"
                                     [fdUiHint]="'RECIPE_MANAGE.TEXT_NOT_CALCULATED' | translate"
@@ -181,11 +181,11 @@
                                     size="md"
                                     type="number"
                                     step="any"
-                                    [value]="ingredients[row.index]?.amount.value"
+                                    [value]="row.ingredient.amount.value"
                                     [maximum]="ingredientAmountMaximum"
                                     [label]="row.amountLabel"
                                     [suffixText]="row.amountUnit"
-                                    [error]="row.amountError"
+                                    [error]="row.ingredient.amount.error"
                                     (valueChange)="onIngredientAmountInput(row.index, $event)"
                                     (focusout)="fieldBlur.emit({ field: 'amount', ingredientIndex: row.index })"
                                 />

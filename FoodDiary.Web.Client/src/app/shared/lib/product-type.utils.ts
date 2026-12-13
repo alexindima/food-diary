@@ -15,11 +15,11 @@ const PRODUCT_TYPE_ALIASES: Partial<Record<string, ProductType>> = {
 };
 
 export function normalizeProductType(value?: ProductType | string | null): ProductType | null {
-    if (value === null || value === undefined || value.toString().trim().length === 0) {
+    const upper = value?.trim().toUpperCase();
+    if (upper === undefined || upper.length === 0) {
         return null;
     }
 
-    const upper = value.toString().trim().toUpperCase();
     const alias = PRODUCT_TYPE_ALIASES[upper];
     if (alias !== undefined) {
         return alias;

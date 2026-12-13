@@ -1,0 +1,46 @@
+@use 'variables' as variables;
+
+.fasting-redesign {
+    &__session-note,
+    &__today-note {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: start;
+        gap: var(--fd-space-xs);
+        padding: var(--fd-space-sm);
+        border: var(--fd-border-muted);
+        border-radius: var(--fd-radius-md);
+        background: color-mix(in srgb, var(--fd-color-primary-500) 8%, transparent);
+        color: var(--fd-color-text-muted);
+        text-align: left;
+
+        > span {
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            gap: var(--fd-space-xxs);
+        }
+
+        small {
+            color: var(--fd-color-text-strong);
+            font-size: var(--fd-text-caption-size);
+        }
+    }
+
+    &__session-note {
+        margin-bottom: var(--fd-space-md);
+    }
+
+    &__today-note > span > span {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    @media #{variables.$media-desktop} {
+        &__today-note {
+            grid-column: 1 / -1;
+        }
+    }
+}

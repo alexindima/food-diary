@@ -26,6 +26,7 @@ import type { StatisticsNutritionDay, StatisticsTrendInsight } from '../../model
 
 const PROTEIN_CALORIES_PER_GRAM = 4;
 const FAT_CALORIES_PER_GRAM = 9;
+const CARB_CALORIES_PER_GRAM = 4;
 const FIBER_CALORIES_PER_GRAM = 2;
 const PERCENT_MAX = 100;
 const CHART_TICK_COUNT = 5;
@@ -37,17 +38,6 @@ const LARGE_RANGE_FRACTIONAL_TICK_FACTOR = 7.5;
 const LARGE_RANGE_MINIMUM_MAGNITUDE = 10;
 // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- Standard nice-number scale factors.
 const NICE_NUTRIENT_TICK_FACTORS = [1, 1.5, 2, 2.5, 5, 7.5] as const;
-
-type TrendDayView = StatisticsNutritionDay & {
-    nutrientBars: readonly TrendNutrientBar[];
-    distributionBars: readonly TrendNutrientBar[];
-};
-
-type TrendNutrientBar = {
-    key: 'protein' | 'fat' | 'carbs' | 'fiber';
-    value: number;
-    height: number;
-};
 
 type StatisticsTrendChartMode = 'bars' | 'line';
 
@@ -124,20 +114,19 @@ export class StatisticsNutritionTrendCardComponent {
             Math.round(this.chartMaximum() * ((CHART_TICK_COUNT - index - 1) / (CHART_TICK_COUNT - 1))),
         ),
     );
-    protected readonly dayViews = computed<readonly TrendDayView[]>(() =>
+    private readonly distributionDays = computed(() =>
         this.days().map(day => {
-            const nutrientValues = this.getNutrientValues(day);
-            const distributionTotal = nutrientValues.reduce((sum, item) => sum + this.toNutrientCalories(item), 0);
+            const protein = day.protein * PROTEIN_CALORIES_PER_GRAM;
+            const fat = day.fat * FAT_CALORIES_PER_GRAM;
+            const carbs = day.carbs * CARB_CALORIES_PER_GRAM;
+            const fiber = day.fiber * FIBER_CALORIES_PER_GRAM;
+            const total = protein + fat + carbs + fiber;
             return {
                 ...day,
-                nutrientBars: nutrientValues.map(item => ({
-                    ...item,
-                    height: this.toPercent(item.value, this.maxNutrient()),
-                })),
-                distributionBars: nutrientValues.map(item => ({
-                    ...item,
-                    height: this.toPercent(this.toNutrientCalories(item), distributionTotal),
-                })),
+                protein: this.toPercent(protein, total),
+                fat: this.toPercent(fat, total),
+                carbs: this.toPercent(carbs, total),
+                fiber: this.toPercent(fiber, total),
             };
         }),
     );
@@ -178,7 +167,8 @@ export class StatisticsNutritionTrendCardComponent {
     protected readonly barChartCategories = computed<readonly FdUiBarChartCategory[]>(() => {
         const definitions = this.nutrientDefinitions();
 
-        return this.dayViews().map(day => {
+        const days = this.selectedTab() === 'distribution' ? this.distributionDays() : this.days();
+        return days.map(day => {
             if (this.selectedTab() === 'calories') {
                 return {
                     label: day.label,
@@ -193,14 +183,13 @@ export class StatisticsNutritionTrendCardComponent {
                 };
             }
 
-            const nutrients = this.selectedTab() === 'distribution' ? day.distributionBars : day.nutrientBars;
             return {
                 label: day.label,
                 ariaLabel: day.label,
-                values: nutrients.map((item, index) => ({
-                    label: definitions[index].label,
-                    value: day.calories === null ? null : this.selectedTab() === 'distribution' ? item.height : item.value,
-                    color: definitions[index].color,
+                values: definitions.map(({ key, label, color }) => ({
+                    label,
+                    value: day.calories === null ? null : day[key],
+                    color,
                 })),
             };
         });
@@ -231,28 +220,8 @@ export class StatisticsNutritionTrendCardComponent {
             },
         ];
     });
-    protected readonly nutrientLineSeries = computed<readonly FdUiLineChartSeries[]>(() => {
-        return this.nutrientDefinitions().map(definition => ({
-            label: definition.label,
-            color: definition.color,
-            fillColor: 'transparent',
-            points: this.days().map(day => ({ label: day.label, value: day[definition.key] })),
-        }));
-    });
-    protected readonly distributionLineSeries = computed<readonly FdUiLineChartSeries[]>(() =>
-        this.nutrientLineSeries().map((series, index) => ({
-            ...series,
-            points: this.days().map(day => {
-                const nutrients = this.getNutrientValues(day);
-                const total = nutrients.reduce((sum, item) => sum + this.toNutrientCalories(item), 0);
-                const nutrient = nutrients[index];
-                return {
-                    label: day.label,
-                    value: this.toPercent(this.toNutrientCalories(nutrient), total),
-                };
-            }),
-        })),
-    );
+    protected readonly nutrientLineSeries = computed(() => this.buildNutrientSeries(this.days()));
+    protected readonly distributionLineSeries = computed(() => this.buildNutrientSeries(this.distributionDays()));
     protected readonly selectedLineSeries = computed<readonly FdUiLineChartSeries[]>(() => {
         if (this.selectedTab() === 'macros') {
             return this.nutrientLineSeries();
@@ -286,19 +255,13 @@ export class StatisticsNutritionTrendCardComponent {
         ['completeness', 'calendar_month'],
     ]);
 
-    private getNutrientValues(day: StatisticsNutritionDay): Array<Omit<TrendNutrientBar, 'height'>> {
-        return [
-            { key: 'protein', value: day.protein },
-            { key: 'fat', value: day.fat },
-            { key: 'carbs', value: day.carbs },
-            { key: 'fiber', value: day.fiber },
-        ];
-    }
-
-    private toNutrientCalories(item: Omit<TrendNutrientBar, 'height'>): number {
-        const factor =
-            item.key === 'fat' ? FAT_CALORIES_PER_GRAM : item.key === 'fiber' ? FIBER_CALORIES_PER_GRAM : PROTEIN_CALORIES_PER_GRAM;
-        return item.value * factor;
+    private buildNutrientSeries(days: readonly StatisticsNutritionDay[]): readonly FdUiLineChartSeries[] {
+        return this.nutrientDefinitions().map(({ key, label, color }) => ({
+            label,
+            color,
+            fillColor: 'transparent',
+            points: days.map(day => ({ label: day.label, value: day[key] })),
+        }));
     }
 
     private toPercent(value: number, maximum: number): number {

@@ -1,0 +1,198 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import parser from '@typescript-eslint/parser';
+import { ESLint, Linter } from 'eslint';
+
+import {
+    noFixedTestDelay,
+    noNullableDomAssertion,
+    noOptionalDomActionBeforeNegativeAssertion,
+    noUncheckedEveryAssertion,
+} from '../eslint-rules/vitest-assertions.js';
+
+const dom = 'local/no-nullable-dom-assertion';
+const sleep = 'local/no-fixed-test-delay';
+const action = 'local/no-optional-dom-action-before-negative-assertion';
+const every = 'local/no-unchecked-every-assertion';
+
+function diagnostics(source) {
+    const config = {
+        files: ['**/*.ts'],
+        languageOptions: { parser },
+        plugins: {
+            local: {
+                rules: {
+                    'no-nullable-dom-assertion': noNullableDomAssertion,
+                    'no-fixed-test-delay': noFixedTestDelay,
+                    'no-optional-dom-action-before-negative-assertion': noOptionalDomActionBeforeNegativeAssertion,
+                    'no-unchecked-every-assertion': noUncheckedEveryAssertion,
+                },
+            },
+        },
+        rules: { [dom]: 'error', [sleep]: 'error', [action]: 'error', [every]: 'error' },
+    };
+    return new Linter().verify(source, [config], { filename: 'fixture.spec.ts' }).map(issue => issue.ruleId);
+}
+
+test('an optional DOM lookup can be undefined even when a negated null check passes', () => {
+    const issues = diagnostics(`
+        import { expect as check } from 'vitest';
+        check(host?.querySelector('button')).not.toBeNull();
+        check.soft(root.querySelector('input')?.closest('label')).not.toBeNull();
+        check(host?.querySelector('input') !== null).toBe(visible);
+        check(null === host?.closest('label')).toBe(false);
+    `);
+    assert.deepEqual(issues, Array(4).fill(dom));
+});
+
+test('element type assertions, normalized nulls and unrelated test APIs remain valid', () => {
+    const issues = diagnostics(`
+        import { expect } from 'vitest';
+        import { expect as check } from 'another-library';
+        expect(host?.querySelector('button')).toBeInstanceOf(HTMLButtonElement);
+        expect(host?.querySelector('button') ?? null).not.toBeNull();
+        expect(host.querySelector(selector?.name)).not.toBeNull();
+        expect(host?.closest('label')).toBeNull();
+        expect(host?.name).not.toBeNull();
+        check(host?.querySelector('button')).not.toBeNull();
+        function helper(expect) { expect(host?.querySelector('button')).not.toBeNull(); }
+    `);
+    assert.deepEqual(issues, []);
+});
+
+test('DOM query assertions account for both nullable results and const bindings', () => {
+    assert.deepEqual(
+        diagnostics(`
+        import { expect } from 'vitest';
+        const field = host?.querySelector('input');
+        const badge = field?.closest('.badge');
+        expect(field).not.toBeNull();
+        expect(badge).toBeDefined();
+        expect(field !== null).toBe(true);
+        expect(root.querySelector('form')).not.toBeUndefined();
+    `),
+        Array(4).fill(dom),
+    );
+    assert.deepEqual(
+        diagnostics(`
+        const field = host?.querySelector('input');
+        function check(field) { expect(field).not.toBeNull(); }
+        expect(field).toBeInstanceOf(HTMLInputElement);
+        expect(field ?? null).not.toBeNull();
+        const form = root.querySelector('form');
+        expect(form).not.toBeNull();
+        let changed = host?.querySelector('div');
+        changed = element;
+        expect(changed).not.toBeNull();
+    `),
+        [],
+    );
+});
+
+test('only a direct optional action immediately followed by a negative mock check is rejected', () => {
+    assert.deepEqual(
+        diagnostics(`
+        import { expect as check } from 'vitest';
+        host.querySelector('button')?.click();
+        check(close).not.toHaveBeenCalled();
+        host.querySelector('form')?.dispatchEvent(submit);
+        check.soft(save).not.toHaveBeenCalledWith(item);
+    `),
+        [action, action],
+    );
+    assert.deepEqual(
+        diagnostics(`
+        host.querySelector('button')?.click();
+        expect(close).toHaveBeenCalled();
+        host.querySelector('input')?.focus();
+        expect(close).not.toHaveBeenCalled();
+        button?.click();
+        expect(close).not.toHaveBeenCalled();
+        function check(expect) {
+            host.querySelector('button')?.click();
+            expect(close).not.toHaveBeenCalled();
+        }
+    `),
+        [],
+    );
+});
+
+test('detects tests supported only by every() on a dynamic collection', () => {
+    assert.deepEqual(
+        diagnostics(`
+        import { it as scenario, expect } from 'vitest';
+        scenario('renders items', () => {
+            expect(rows.every(row => row.visible)).toBe(true);
+        });
+        scenario('disables controls', () => {
+            expect(inputs().every(x => x.disabled())).toBe(true);
+            expect(inputs().every(x => x.readOnly())).toBe(true);
+        });
+    `),
+        [every, every],
+    );
+    assert.deepEqual(
+        diagnostics(`
+        test('has controls', () => {
+            expect(rows).toHaveLength(2);
+            expect(rows.every(row => row.visible)).toBe(true);
+        });
+        it('checks each expected day', () => {
+            for (const index of [0, 1]) { expect(days[index]).toBeDefined(); }
+            expect(days.every(day => day.visible)).toBe(true);
+        });
+        it('checks each expected day in a callback', () => {
+            days.forEach(day => expect(day.name).toBeDefined());
+            expect(days.every(day => day.visible)).toBe(true);
+        });
+        it('has a mismatch', () => { expect(rows.every(row => row.visible)).toBe(false); });
+        it('has a known shape', () => { expect(Object.values(totals).every(value => value === 0)).toBe(true); });
+        it('uses fixed cases', () => { expect([1, 2].every(Boolean)).toBe(true); });
+        function external(it) { it('from a separate API', () => { expect(rows.every(Boolean)).toBe(true); }); }
+    `),
+        [],
+    );
+});
+
+test('fixed test sleeps include const aliases, expression bodies and block bodies', () => {
+    const issues = diagnostics(`
+        const delay = 20;
+        await new Promise<void>(resolve => setTimeout(resolve, delay));
+        await new Promise(done => { window.setTimeout(done, 10); });
+        await new Promise(function (done) { globalThis.setTimeout(done, 5); });
+        await new Promise(resolve => setTimeout(() => resolve(), 50));
+    `);
+    assert.deepEqual(issues, Array(4).fill(sleep));
+});
+
+test('browser task yields, callbacks with actual work and shadowed timer APIs remain valid', () => {
+    const issues = diagnostics(`
+        const zero = 0;
+        await new Promise(resolve => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, zero));
+        await new Promise(resolve => setTimeout(resolve));
+        await new Promise(resolve => setTimeout(() => { save(); resolve(); }, 5));
+        await new Promise(resolve => setTimeout(resolve, 5, payload));
+        await new Promise(resolve => scheduler.setTimeout(resolve, 5));
+        function helper(setTimeout) { return new Promise(done => setTimeout(done, 5)); }
+        function custom(Promise) { return new Promise(done => setTimeout(done, 5)); }
+    `);
+    assert.deepEqual(issues, []);
+});
+
+test('the workspace enables these rules for Vitest specs only', async () => {
+    const eslint = new ESLint();
+    for (const file of [
+        'src/app/fixture.spec.ts',
+        'projects/fooddiary-admin/src/app/fixture.spec.ts',
+        'src/app/fixture.ts',
+        'e2e/fixture.spec.ts',
+    ]) {
+        const { rules } = await eslint.calculateConfigForFile(file);
+        const level = file.endsWith('.spec.ts') && !file.startsWith('e2e/') ? 2 : 0;
+        for (const rule of [dom, sleep, action, every]) {
+            assert.equal(rules[rule]?.[0] ?? 0, level, `${rule} in ${file}`);
+        }
+    }
+});

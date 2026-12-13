@@ -1,0 +1,10 @@
+@if (note(); as message) {
+    @let checkIn = kind() === 'check-in';
+    <div [class.fasting-redesign__today-note]="checkIn" [class.fasting-redesign__session-note]="!checkIn">
+        <fd-ui-icon [name]="checkIn ? 'format_quote' : 'notes'" />
+        <span>
+            <small>{{ (checkIn ? 'FASTING.REDESIGN.CHECK_IN_NOTE' : 'FASTING.REDESIGN.SESSION_NOTE') | translate }}</small>
+            <span>{{ message }}</span>
+        </span>
+    </div>
+}

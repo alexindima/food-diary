@@ -123,7 +123,7 @@ function normalizeLanguage(value: string | null | undefined): string | null {
         return null;
     }
 
-    const [code] = normalized.split(/[_-]/);
+    const [code = ''] = normalized.split(/[_-]/);
     return code.length > 0 ? code : null;
 }
 

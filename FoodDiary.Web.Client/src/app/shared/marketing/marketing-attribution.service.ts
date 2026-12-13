@@ -307,11 +307,15 @@ export class MarketingAttributionService {
             return;
         }
 
-        const values = parts;
+        const [landingPath, ...details] = parts;
+        if (landingPath === undefined) {
+            this.storage.removeItem('session', SESSION_CAPTURE_STORAGE_KEY);
+            return;
+        }
         this.storage.setItem(
             'session',
             SESSION_CAPTURE_STORAGE_KEY,
-            JSON.stringify([sanitizeMarketingLandingPath(values[0]), ...values.slice(1)]),
+            JSON.stringify([sanitizeMarketingLandingPath(landingPath), ...details]),
         );
     }
 

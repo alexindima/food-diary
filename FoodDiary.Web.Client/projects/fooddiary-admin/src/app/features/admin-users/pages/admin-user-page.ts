@@ -9,7 +9,7 @@ import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
-import { adminId } from '../../../shared/models/semantics/admin-meaning';
+import { optionalAdminId } from '../../../shared/models/semantics/admin-meaning';
 import { AdminUserDetailsBodyComponent } from '../components/admin-user-details-body';
 import { AdminUserPremiumGrantComponent } from '../components/admin-user-premium-grant';
 import { AdminDiaryFeedbackDialogComponent } from '../dialogs/admin-diary-feedback-dialog';
@@ -49,12 +49,17 @@ export class AdminUserPageComponent {
     private readonly localization = inject(AdminLocalizationService);
 
     // The account belongs to the path segment. Matrix parameters may contain a separate id.
-    private readonly accountId = toSignal(this.route.url.pipe(map(([segment]) => adminId<'user'>(segment.path))), { requireSync: true });
+    private readonly accountId = toSignal(this.route.url.pipe(map(segments => optionalAdminId<'user'>(segments.at(0)?.path))), {
+        requireSync: true,
+    });
     private readonly loadVersion = signal(0);
-    private readonly userRequest = computed(() => ({ id: this.accountId(), version: this.loadVersion() }));
+    private readonly userRequest = computed(() => {
+        const id = this.accountId();
+        return id === undefined ? undefined : { id, version: this.loadVersion() };
+    });
     private readonly userResource = rxResource({ params: this.userRequest, stream: ({ params }) => this.users.getUser(params.id) });
     protected readonly user = computed(() => (this.userResource.hasValue() ? this.userResource.value() : null));
-    protected readonly failed = computed(() => this.userResource.error() !== undefined);
+    protected readonly failed = computed(() => this.accountId() === undefined || this.userResource.error() !== undefined);
     private readonly activityRequest = computed(() => {
         const user = this.user();
         return user === null ? undefined : { id: user.id, owner: this.userRequest() };
