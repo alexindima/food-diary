@@ -236,7 +236,11 @@ if ($effectivePaths.Count -gt 0 -or $null -ne $DiffInput) {
 $diffArguments = @{} + $common
 $diffArguments.Limit = $Limit
 # An embedded test plan still needs the complete diff, including focused tests.
-if ($SkipTestPlan -or $null -ne $TestPlanInput) { $diffArguments.Projection = 'Brief' }
+$sharedImpact = $null
+if ($SkipTestPlan -or $null -ne $TestPlanInput) {
+    $diffArguments.Projection = 'Brief'
+    $diffArguments.TaskBriefImpactOut = [ref]$sharedImpact
+}
 $diffArguments.CompiledIndexSource = $CompiledIndexSource
 if ($CompiledIndexSource -eq 'Sqlite' -and $null -ne $intentCompiledResult -and
     $effectivePaths.Count -gt 0 -and $null -eq $DiffInput) {
@@ -334,13 +338,20 @@ $ownership = if ($null -ne $OwnershipInput) { $OwnershipInput } else {
 }
 Write-TaskBriefTiming 'ownership'
 $changedPathsForQuality = @($diff.changedPaths)
-$impactStopwatch = [Diagnostics.Stopwatch]::StartNew()
-$impactIndexDiagnostics = $null
-$impactResult = Invoke-LlmWikiSqliteQuery -Arguments @{
-    Action = 'task-brief-impact'
-    ChangedPath = $changedPathsForQuality
+if ($null -ne $sharedImpact) {
+    $impactResult = $sharedImpact.result
+    $impactRoundTripMs = $sharedImpact.roundTripDurationMs
+    Write-Verbose 'Task brief reused SQLite impact from the scoped diff.'
+} else {
+    # Supplied diffs, intent-based discovery, empty scopes and embedded plans
+    # do not run the combined changed-path query.
+    $impactStopwatch = [Diagnostics.Stopwatch]::StartNew()
+    $impactResult = Invoke-LlmWikiSqliteQuery -Arguments @{
+        Action = 'task-brief-impact'
+        ChangedPath = $changedPathsForQuality
+    }
+    $impactRoundTripMs = [Math]::Round($impactStopwatch.Elapsed.TotalMilliseconds, 2)
 }
-$impactStopwatch.Stop()
 Write-TaskBriefTiming 'compiled-impact'
 if (-not [bool]$impactResult.ready) {
     throw "SQLite task-brief impact projection is unavailable ($($impactResult.unavailableReason)). Run ./.llm-wiki/wiki.ps1 graph-build and retry."
@@ -356,7 +367,7 @@ $impactIndexDiagnostics = [ordered]@{
     source = [string]$impactResult.source
     selectionMode = [string]$impactResult.selectionMode
     sqlDurationMs = [double]$impactResult.durationMs
-    roundTripDurationMs = [Math]::Round($impactStopwatch.Elapsed.TotalMilliseconds, 2)
+    roundTripDurationMs = $impactRoundTripMs
     scannedRecords = [int]$impactResult.scannedRecords
     candidateRecords = [int]$impactResult.candidateRecords
     returnedRecords = [int]$impactResult.returnedRecords

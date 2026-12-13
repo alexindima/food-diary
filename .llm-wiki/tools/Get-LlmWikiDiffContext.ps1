@@ -14,10 +14,13 @@ param(
     [int]$Limit = 8,
     # Internal JSON consumers request only the evidence they use.
     [ValidateSet('Full', 'Brief', 'TestPlan')]
-    [string]$Projection = 'Full'
+    [string]$Projection = 'Full',
+    # Pass impact to the calling brief without a second JSON round trip.
+    [ref]$TaskBriefImpactOut
 )
 
 $ErrorActionPreference = 'Stop'
+if ($null -ne $TaskBriefImpactOut) { $TaskBriefImpactOut.Value = $null }
 if ($Projection -ne 'Full' -and $Format -ne 'Json') {
     throw 'A partial diff projection requires JSON output.'
 }
@@ -175,34 +178,48 @@ if ($reusedCompiledInput) {
     }
 } else {
     . (Join-Path $PSScriptRoot 'Ensure-LlmWikiSqliteProjection.ps1')
-    $compiledResult = Invoke-LlmWikiSqliteQuery -Arguments @{ Action = 'compiled-context'; CompiledMode = 'ChangedPaths'; ChangedPath = $changedPaths; IncludeFrontendFeatures = [bool]$IncludeFrontendFeatures }
+    $combineImpact = $Projection -eq 'Brief' -and $null -ne $TaskBriefImpactOut -and -not $IncludeFrontendFeatures
+    $compiledResult = Invoke-LlmWikiSqliteQuery -Arguments @{
+        Action = 'compiled-context'
+        CompiledMode = if ($combineImpact) { 'Brief' } else { 'ChangedPaths' }
+        ChangedPath = $changedPaths
+        IncludeFrontendFeatures = [bool]$IncludeFrontendFeatures
+    }
+    if ($combineImpact) {
+        $TaskBriefImpactOut.Value = [pscustomobject]@{
+            result = $compiledResult.taskBriefImpact
+            roundTripDurationMs = [Math]::Round($compiledIndexStopwatch.Elapsed.TotalMilliseconds, 2)
+        }
+    }
 }
 if (-not [bool]$compiledResult.ready) {
     throw "SQLite compiled-index projection is unavailable ($($compiledResult.unavailableReason)). Run ./.llm-wiki/wiki.ps1 graph-build and retry."
 }
 $catalog = $compiledResult.catalog
-$symbolIndex = [pscustomobject]@{ symbols = @($compiledResult.symbols) }
-$frontendIndex = [pscustomobject]@{ symbols = @($compiledResult.frontendSymbols) }
-$compiledIndexDiagnostics = [ordered]@{
-    source = [string]$compiledResult.source
-    selectionMode = [string]$compiledResult.selectionMode
-    sqlDurationMs = [double]$compiledResult.durationMs
-    scannedRecords = [int]$compiledResult.scannedRecords
-    candidateRecords = [int]$compiledResult.returnedRecords
-    returnedRecords = 0
-    sourceBytesRead = $null
-    sourceHashes = $compiledResult.sourceHashes
+if ($Projection -eq 'Full') {
+    $symbolIndex = [pscustomobject]@{ symbols = @($compiledResult.symbols) }
+    $frontendIndex = [pscustomobject]@{ symbols = @($compiledResult.frontendSymbols) }
+    $compiledIndexDiagnostics = [ordered]@{
+        source = [string]$compiledResult.source
+        selectionMode = [string]$compiledResult.selectionMode
+        sqlDurationMs = [double]$compiledResult.durationMs
+        scannedRecords = [int]$compiledResult.scannedRecords
+        candidateRecords = [int]$compiledResult.returnedRecords
+        returnedRecords = 0
+        sourceBytesRead = $null
+        sourceHashes = $compiledResult.sourceHashes
+    }
+    if ($IncludeFrontendFeatures) {
+        $compiledIndexDiagnostics['frontendFeatures'] = @($compiledResult.frontendFeatureCatalog)
+        $compiledIndexDiagnostics['sourceBytesVerified'] = $compiledResult.sourceBytesVerified
+    }
+    if ($reusedCompiledInput) {
+        $compiledIndexDiagnostics['reusedFromSelectionMode'] = [string]$CompiledIndexInput.selectionMode
+        $compiledIndexDiagnostics['reusedSqlDurationMs'] = [double]$CompiledIndexInput.durationMs
+    }
+    $compiledIndexStopwatch.Stop()
+    $compiledIndexDiagnostics['roundTripDurationMs'] = [Math]::Round($compiledIndexStopwatch.Elapsed.TotalMilliseconds, 2)
 }
-if ($IncludeFrontendFeatures) {
-    $compiledIndexDiagnostics['frontendFeatures'] = @($compiledResult.frontendFeatureCatalog)
-    $compiledIndexDiagnostics['sourceBytesVerified'] = $compiledResult.sourceBytesVerified
-}
-if ($reusedCompiledInput) {
-    $compiledIndexDiagnostics['reusedFromSelectionMode'] = [string]$CompiledIndexInput.selectionMode
-    $compiledIndexDiagnostics['reusedSqlDurationMs'] = [double]$CompiledIndexInput.durationMs
-}
-$compiledIndexStopwatch.Stop()
-$compiledIndexDiagnostics['roundTripDurationMs'] = [Math]::Round($compiledIndexStopwatch.Elapsed.TotalMilliseconds, 2)
 $scopes = [ordered]@{
     Backend = @($changedPaths | Where-Object {
         $_ -match '\.cs$|\.csproj$|Directory\.(Build|Packages)\.props$' -or

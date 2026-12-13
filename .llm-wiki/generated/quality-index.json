@@ -144,11 +144,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-      "nonBlankLines": 839,
-      "decisionPoints": 129,
+      "nonBlankLines": 850,
+      "decisionPoints": 130,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 212.28
+      "structuralRiskScore": 214
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiResearchPacket.ps1",
@@ -327,6 +327,14 @@
       "structuralRiskScore": 166.24
     },
     {
+      "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
+      "nonBlankLines": 619,
+      "decisionPoints": 101,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 165.88
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.ts",
       "nonBlankLines": 844,
       "decisionPoints": 99,
@@ -357,14 +365,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 161.36
-    },
-    {
-      "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-      "nonBlankLines": 602,
-      "decisionPoints": 97,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 159.54
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/billing.service.ts",
@@ -1210,11 +1210,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-      "nonBlankLines": 602,
-      "decisionPoints": 97,
+      "nonBlankLines": 619,
+      "decisionPoints": 101,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 159.54
+      "structuralRiskScore": 165.88
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiDispatchMetrics.ps1",
@@ -1386,11 +1386,11 @@
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-      "nonBlankLines": 839,
-      "decisionPoints": 129,
+      "nonBlankLines": 850,
+      "decisionPoints": 130,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 212.28
+      "structuralRiskScore": 214
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTaskGraph.ps1",
@@ -2026,11 +2026,11 @@
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiCodeGraph.ps1",
-      "nonBlankLines": 182,
-      "decisionPoints": 57,
+      "nonBlankLines": 185,
+      "decisionPoints": 58,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 91.14
+      "structuralRiskScore": 92.7
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiConfidenceLedger.ps1",

@@ -44,6 +44,28 @@ foreach ($name in $projections.Keys) {
     }
 }
 
+# Compare against the standalone reads on the actual product scope. Duplicates,
+# generated indexes and review metadata must not leak into the impact query.
+$mixedPaths = $diffArgs.ChangedPath + @(
+    $diffArgs.ChangedPath[1].Replace('/', '\')
+    '.llm-wiki/generated/quality-index.json'
+    '.llm-wiki/reviews/source-impact-reviews.json'
+)
+$shared = $null
+$combinedDiff = & $diffTool -ChangedPath $mixedPaths -Projection Brief -Format Json -TaskBriefImpactOut ([ref]$shared) | ConvertFrom-Json
+if ($null -eq $shared -or -not $shared.result.ready -or
+    ($combinedDiff.changedPaths -join '|') -cne ($fullDiff.changedPaths -join '|') -or
+    (Compare-Object $projections.Brief @($combinedDiff.PSObject.Properties.Name))) {
+    throw 'The combined brief must keep the filtered scope and unchanged diff contract.'
+}
+$standalone = & $manager -Action task-brief-impact -ChangedPath $fullDiff.changedPaths -SkipRefresh -Format Json | ConvertFrom-Json
+foreach ($result in $shared.result, $standalone) { $result.PSObject.Properties.Remove('durationMs') }
+if (($shared.result | ConvertTo-Json -Depth 30 -Compress) -cne ($standalone | ConvertTo-Json -Depth 30 -Compress)) {
+    throw 'The combined brief changed the impact groups, scope or source diagnostics.'
+}
+$null = & $diffTool -ChangedPath @() -Projection Brief -Format Json -TaskBriefImpactOut ([ref]$shared)
+if ($null -ne $shared) { throw 'An empty diff retained impact from an earlier request.' }
+
 # Packet refresh supplies an already resolved diff. Inferring a fresh scope
 # from its Wiki objective used to cap the same six risk points at four.
 $refreshPath = '.llm-wiki/tools/Get-LlmWikiTaskBrief.ps1'
@@ -177,15 +199,17 @@ try {
         Compact = $true
         SkipTestPlan = $true
     }
-    $expected = & $briefTool @scoped -SkipQueryCache | ConvertFrom-Json
+    # Supplying the resolved diff forces the independent impact reader.
+    $resolved = & $diffTool -ChangedPath $scoped.ProposedPath -Projection Brief -Format Json | ConvertFrom-Json
+    $expected = & $briefTool @scoped -DiffInput $resolved -SkipQueryCache | ConvertFrom-Json
     $request = @{ schemaVersion = 1; arguments = $scoped }
     [IO.File]::WriteAllText($requestFile, ($request | ConvertTo-Json -Depth 5))
     $output = & $bridge -Command brief -RequestFile $requestFile -WikiPath (Join-Path $PSScriptRoot '../wiki.ps1') -Verbose 4>&1
     $timings = @($output | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] })
     $actual = $output | Where-Object { $_ -is [string] } | ConvertFrom-Json
-    if (-not ($timings -match 'phase=scope-and-diff') -or ($timings -match 'phase=response-cache') -or
+    if (-not ($timings -match 'reused SQLite impact from the scoped diff') -or ($timings -match 'phase=response-cache') -or
         (ConvertTo-FunctionalJson $actual) -cne (ConvertTo-FunctionalJson $expected)) {
-        throw 'Scoped MCP planning must preserve the brief without using the PowerShell response cache.'
+        throw 'Scoped MCP planning must reuse impact and preserve the brief without a second cache lookup.'
     }
 } finally {
     [IO.File]::Delete($requestFile)

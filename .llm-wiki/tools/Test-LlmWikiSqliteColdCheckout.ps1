@@ -74,8 +74,12 @@ for (const path of process.argv.slice(2)) {
 '@)
     & node $damageScript @privateDatabases
     Assert-ColdCheckout ($LASTEXITCODE -eq 0) 'Unable to prepare the stale projection fixture.'
-    $recoveredBrief = & $shellPath -NoLogo -NoProfile -File $facade brief -Intent 'Review billing webhook idempotency' -ProposedPath $backendPath -BackendOnlyRefresh -ChangeType Backend -Compact -Format Json -Limit 2 | ConvertFrom-Json
-    Assert-ColdCheckout ($recoveredBrief.analysis.impactIndex.source -eq 'sqlite-task-brief-impact') 'Backend planning did not recover the stale private projection.'
+    # The cold request used an embedded plan. Recover via the combined MCP
+    # projection and verify both the module selection and the repaired impact.
+    $recoveredBrief = & $shellPath -NoLogo -NoProfile -File $facade brief -Intent 'Review billing webhook idempotency' -ProposedPath $backendPath -BackendOnlyRefresh -ChangeType Backend -Compact -SkipTestPlan -Format Json -Limit 2 | ConvertFrom-Json
+    Assert-ColdCheckout ($recoveredBrief.analysis.impactIndex.source -eq 'sqlite-task-brief-impact' -and
+        $recoveredBrief.analysis.impactIndex.sourceHashes.quality -eq $brief.analysis.impactIndex.sourceHashes.quality -and
+        'Billing' -in $recoveredBrief.change.directModules) 'Combined planning did not recover the stale private projection.'
     $journeys = & $shellPath -NoLogo -NoProfile -File $facade journeys -Intent 'Review billing webhook idempotency' -ProposedPath $backendPath -BackendOnlyRefresh -ChangeType Backend -Format Json -Limit 3 | ConvertFrom-Json
     Assert-ColdCheckout (@($journeys.journeys.id) -contains 'FD-BILLING') 'Cold journeys lost billing scenarios.'
     $plan = & $shellPath -NoLogo -NoProfile -File $facade test-plan -Intent 'Review billing webhook idempotency' -ProposedPath $backendPath -BackendOnlyRefresh -ChangeType Backend -Format Json -Limit 3 | ConvertFrom-Json

@@ -47,9 +47,15 @@ It also queries the scoped compiled impact once and passes its frontend
 contracts to the test planner. Direct test-plan calls retain their own SQLite
 query. These inputs are reused only within the current request.
 
-MCP requests compact JSON and prepares its test plan separately. This brief
-keeps module ownership, Wiki pages, warnings and policy checks. It skips test
-discovery, rollout and ADR analysis. The standalone test planner still finds
+MCP requests compact JSON and prepares its test plan separately. For a scoped
+brief, the diff reader selects module ownership and impact from the same SQLite
+transaction. It checks the three compiled indexes and seven impact sources.
+If any projection is stale, the reader refreshes once and retries both selections.
+An existing diff or an intent search that already supplied the catalog keeps
+its separate impact lookup.
+
+The compact response keeps module ownership, Wiki pages, warnings and policy
+checks. It skips test discovery, rollout and ADR analysis. The standalone test planner still finds
 focused tests and affected test projects without scanning Wiki page headers.
 Use the full brief for rollout and decision details, or the standalone diff
 for changed symbols and applicable agent guides.
@@ -63,6 +69,9 @@ required checks are preserved; this does not reuse freshness across requests.
 Use `-Verbose` to inspect `Task brief phase=` and `Test plan phase=` durations.
 They distinguish cache lookup, scope/diff analysis, planners, compiled impact,
 test discovery and serialization without adding fields to the JSON response.
+For a combined read, the scope/diff phase includes the SQLite round trip.
+The impact diagnostics report that shared round trip and the time spent
+selecting impact records within it.
 
 Use one command to prepare or review a change:
 

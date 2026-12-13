@@ -16,7 +16,7 @@ param(
     [string]$ExcludePathPrefix,
     [string]$RecordKind,
     [string]$InputPath,
-    [ValidateSet('Context', 'ChangedPaths')]
+    [ValidateSet('Context', 'ChangedPaths', 'Brief')]
     [string]$CompiledMode = 'Context',
     [switch]$IncludeFrontendFeatures,
     [ValidateSet('all', 'contracts', 'consumers', 'production', 'tests', 'ambiguous', 'unconsumed')]
@@ -41,6 +41,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($CompiledMode -eq 'Brief' -and ($Action -ne 'compiled-context' -or $Format -ne 'Json' -or $IncludeFrontendFeatures)) {
+    throw 'Brief mode requires compiled-context JSON without a frontend feature catalog.'
+}
 $scriptPath = Join-Path $PSScriptRoot 'code-graph.mjs'
 $insideReadOnlySnapshot = -not [string]::IsNullOrWhiteSpace([string]$env:LLM_WIKI_READ_ONLY_SNAPSHOT_ROOT)
 if ($Action -notin @('build', 'build-plan', 'status', 'ownership-audit') -and -not $SkipRefresh -and -not $insideReadOnlySnapshot) {

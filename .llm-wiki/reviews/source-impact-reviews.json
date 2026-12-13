@@ -300,14 +300,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "64ad4b3edc68393420a7198e84322e92a58a2946ed1b439821421a803cbe70a0",
-          "reviewReason": "The quality index measures the extra process ownership branches in PowerShellWikiCommandExecutor and the compact bridge cache condition. The new test reference covers the bridge behavior. Ranking and counting rules are unchanged."
+          "sha256": "bb2019def126b72851fb41d4804b7c5e27cbb0ec5be0cf6df5346517c30e569a",
+          "reviewReason": "The new measurements reflect the edited planning readers and regression tests. Structural risk scoring and the meaning of test references are unchanged."
         }
       ],
-      "reason": "The quality index measures the extra process ownership branches in PowerShellWikiCommandExecutor and the compact bridge cache condition. The new test reference covers the bridge behavior. Ranking and counting rules are unchanged.",
+      "reason": "The new measurements reflect the edited planning readers and regression tests. Structural risk scoring and the meaning of test references are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "3443a64b6957eaf7f08c34693466177ebb1b6fa8",
-      "reviewedAtUtc": "2026-12-13T10:42:18.2036728Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:44.8452914Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -415,8 +415,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "07b20ad396cf9c89d4d0e70cf4f11f71e1222822c673bc71eb63b9f215937dea",
-          "reviewReason": "The brief retains explicit paths, change scopes, risk and policy checks. Internal selection of diff fields leaves the development route and its required evidence intact."
+          "sha256": "d27b958022c52e2f3d55593cf059eae85e8309e415648ac624353641c6861c49",
+          "reviewReason": "The scoped brief still provides paths, ownership, risks and policy evidence for route selection. Reading impact during diff selection changes no development obligations."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1",
@@ -439,10 +439,10 @@
           "reviewReason": "The recipe maintenance route on lines 316 to 318 still runs verify-nutrition-mutation.mjs after restoring the local tool. That alias ran the recipe profile alone and detected all 74 nutrition changes. The new commands in AI_DEVELOPMENT.md extend the available checks to exercises and TDEE without changing task classification."
         }
       ],
-      "reason": "The brief retains explicit paths, change scopes, risk and policy checks. Internal selection of diff fields leaves the development route and its required evidence intact.",
+      "reason": "The scoped brief still provides paths, ownership, risks and policy evidence for route selection. Reading impact during diff selection changes no development obligations.",
       "baseRef": "HEAD",
-      "gitHead": "accaa79fa07491c2223bbe06326ebbd449485b90",
-      "reviewedAtUtc": "2026-12-13T06:54:31.1852892Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:45.0935389Z"
     },
     {
       "pageId": "workflow-api-compatibility",
@@ -518,14 +518,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "fd9ae0e4d9bd919aa02f5cddf7b79928ef3a74ae58090956b7641368bbff8875",
-          "reviewReason": "Consumer edges keep their public contract keys and source order. The separate stable search identity does not change declarations, text-only exclusions, definition paths or module links."
+          "sha256": "64189da3747cb748f4d0310c2bbbc2675ccbb0d13ed4524317844713ec29b9ec",
+          "reviewReason": "The scoped brief uses the same backend contract document group and exact consumer path filters. The dedicated contract views and evidence rules are untouched."
         }
       ],
-      "reason": "Consumer edges keep their public contract keys and source order. The separate stable search identity does not change declarations, text-only exclusions, definition paths or module links.",
+      "reason": "The scoped brief uses the same backend contract document group and exact consumer path filters. The dedicated contract views and evidence rules are untouched.",
       "baseRef": "HEAD",
-      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
-      "reviewedAtUtc": "2026-12-12T22:21:03.8369636Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:45.3617665Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -534,8 +534,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "07b20ad396cf9c89d4d0e70cf4f11f71e1222822c673bc71eb63b9f215937dea",
-          "reviewReason": "The manifest continues to consume the complete brief with rollout flags, verification obligations and scenarios. Only compact JSON skips rollout and decision analysis."
+          "sha256": "d27b958022c52e2f3d55593cf059eae85e8309e415648ac624353641c6861c49",
+          "reviewReason": "Manifest compilation keeps the complete brief including embedded planning, risk and rollout evidence. No path or confirmation rules changed."
         },
         {
           "path": ".llm-wiki/tools/Manage-LlmWikiEvidence.ps1",
@@ -543,10 +543,10 @@
           "reviewReason": "The facade now forwards explicit task scope and routes pinned planning to committed sources. The brief keeps its existing source and index contracts. Focused tests cover scoped traces, direct test ownership, and typed evidence arguments. Required evidence remains bound to the canonical policy command and verification fingerprint."
         }
       ],
-      "reason": "The manifest continues to consume the complete brief with rollout flags, verification obligations and scenarios. Only compact JSON skips rollout and decision analysis.",
+      "reason": "Manifest compilation keeps the complete brief including embedded planning, risk and rollout evidence. No path or confirmation rules changed.",
       "baseRef": "HEAD",
-      "gitHead": "accaa79fa07491c2223bbe06326ebbd449485b90",
-      "reviewedAtUtc": "2026-12-13T06:54:31.4585334Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:45.629393Z"
     },
     {
       "pageId": "workflow-change-packet",
@@ -555,19 +555,19 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-          "sha256": "dc583c36a525c42fbbdfaf236b083a692c6d763a6d4eca11c24b347a10fa6de5",
-          "reviewReason": "The packet still supplies an existing diff to each reader. The narrower projections are used only when individual readers prepare their own scope."
+          "sha256": "f6cee8b98ac803e19a7cc8134129604c7f77313beb98c07b302ae82f6b3d8592",
+          "reviewReason": "A caller-supplied diff still determines change scope. The packet continues to pass its existing objects and the brief still queries impact separately for supplied diffs."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "07b20ad396cf9c89d4d0e70cf4f11f71e1222822c673bc71eb63b9f215937dea",
-          "reviewReason": "The packet still supplies an existing diff to each reader. The narrower projections are used only when individual readers prepare their own scope."
+          "sha256": "d27b958022c52e2f3d55593cf059eae85e8309e415648ac624353641c6861c49",
+          "reviewReason": "A caller-supplied diff still determines change scope. The packet continues to pass its existing objects and the brief still queries impact separately for supplied diffs."
         }
       ],
-      "reason": "The packet still supplies an existing diff to each reader. The narrower projections are used only when individual readers prepare their own scope.",
+      "reason": "A caller-supplied diff still determines change scope. The packet continues to pass its existing objects and the brief still queries impact separately for supplied diffs.",
       "baseRef": "HEAD",
-      "gitHead": "accaa79fa07491c2223bbe06326ebbd449485b90",
-      "reviewedAtUtc": "2026-12-13T06:54:57.4428457Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:45.9123483Z"
     },
     {
       "pageId": "workflow-code-graph",
@@ -575,19 +575,34 @@
       "pageSha256": "7b91b44074bf4f57fb9624378785f98052d7693d39760ff63534306e611efdf7",
       "sources": [
         {
+          "path": ".llm-wiki/tools/code-graph.mjs",
+          "sha256": "64189da3747cb748f4d0310c2bbbc2675ccbb0d13ed4524317844713ec29b9ec",
+          "reviewReason": "The scoped brief runs the existing task-brief-impact query inside compiled-context with all source checks retained. The standalone views and intent discovery still work separately. The cold checkout test exercises recovery of the shared read."
+        },
+        {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-          "sha256": "dc583c36a525c42fbbdfaf236b083a692c6d763a6d4eca11c24b347a10fa6de5",
-          "reviewReason": "The same SQLite readiness checks run before selecting diff fields. The additional brief tests check matching module, page and test evidence without changing graph discovery."
+          "sha256": "f6cee8b98ac803e19a7cc8134129604c7f77313beb98c07b302ae82f6b3d8592",
+          "reviewReason": "The scoped brief runs the existing task-brief-impact query inside compiled-context with all source checks retained. The standalone views and intent discovery still work separately. The cold checkout test exercises recovery of the shared read."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "07b20ad396cf9c89d4d0e70cf4f11f71e1222822c673bc71eb63b9f215937dea",
-          "reviewReason": "The same SQLite readiness checks run before selecting diff fields. The additional brief tests check matching module, page and test evidence without changing graph discovery."
+          "sha256": "d27b958022c52e2f3d55593cf059eae85e8309e415648ac624353641c6861c49",
+          "reviewReason": "The scoped brief runs the existing task-brief-impact query inside compiled-context with all source checks retained. The standalone views and intent discovery still work separately. The cold checkout test exercises recovery of the shared read."
+        },
+        {
+          "path": ".llm-wiki/tools/Manage-LlmWikiCodeGraph.ps1",
+          "sha256": "92ac8dbb0ff005a6e33a43ec43a6e2fc572b104475db29114f6709b53519e353",
+          "reviewReason": "The scoped brief runs the existing task-brief-impact query inside compiled-context with all source checks retained. The standalone views and intent discovery still work separately. The cold checkout test exercises recovery of the shared read."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiSqliteColdCheckout.ps1",
+          "sha256": "0ed741a86d5cba4017f94244797dab1f25c5afeede3854d312b7e378adf40b69",
+          "reviewReason": "The scoped brief runs the existing task-brief-impact query inside compiled-context with all source checks retained. The standalone views and intent discovery still work separately. The cold checkout test exercises recovery of the shared read."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiTaskBriefQueries.ps1",
-          "sha256": "d600384b3510d9b70b41dccf568cef955aa2e5539f1360acbeb007ae0ef4e18a",
-          "reviewReason": "The extended task brief regression compares scoped MCP and CLI evidence on the existing graph. Selection, recovery and the SQLite writer are unchanged."
+          "sha256": "b5e51ec1a64782cbe9a85ab268d33894bd01988cfe5abab5895d6bc00669ad7c",
+          "reviewReason": "The scoped brief runs the existing task-brief-impact query inside compiled-context with all source checks retained. The standalone views and intent discovery still work separately. The cold checkout test exercises recovery of the shared read."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs",
@@ -600,10 +615,10 @@
           "reviewReason": "Fingerprint tests cover Git filters, deletion, untracked sources and ordered batches. Flow selection now prefers an existing frontend candidate with the same UI role as the first match and the subject of the current flow. The search batch, scope bounds, ownership of the SQLite graph, and source freshness checks are unchanged."
         }
       ],
-      "reason": "The extended task brief regression compares scoped MCP and CLI evidence on the existing graph. Selection, recovery and the SQLite writer are unchanged.",
+      "reason": "The scoped brief runs the existing task-brief-impact query inside compiled-context with all source checks retained. The standalone views and intent discovery still work separately. The cold checkout test exercises recovery of the shared read.",
       "baseRef": "HEAD",
-      "gitHead": "3443a64b6957eaf7f08c34693466177ebb1b6fa8",
-      "reviewedAtUtc": "2026-12-13T10:36:45.4489025Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:46.2140049Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -664,8 +679,8 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-          "sha256": "dc583c36a525c42fbbdfaf236b083a692c6d763a6d4eca11c24b347a10fa6de5",
-          "reviewReason": "Standalone diff and bundle callers still receive both backend and frontend symbols and applicable guides. The planner-only selections do not affect bundle compilation."
+          "sha256": "f6cee8b98ac803e19a7cc8134129604c7f77313beb98c07b302ae82f6b3d8592",
+          "reviewReason": "Full diffs used for bundle preparation keep their existing symbol selection, guides, pages and ownership. Only a brief requesting shared impact selects the smaller module catalog."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskHandoff.ps1",
@@ -678,10 +693,10 @@
           "reviewReason": "Reviewed .llm-wiki/workflows/context-bundles.md handoff and audit integration against the final source diff: the compact journal now selects unresolved blockers from the complete journal before applying its display limit and reports omitted blockers. Extended artifact, verdict, graph, learning, proof and forecast projections retain their existing producers and fields; the page does not promise a complete compact journal. Regression covers an old blocker behind recent decisions, Markdown and overflow. Earlier verified audit attention semantics remain in effect; this review does not certify the separate open task-completion recovery issue. Reviewed decomposition owner grouping: Modules/<owner> now forms independent buckets alongside Services and Shared; child bundle creation and mandatory-context rules are unchanged. Actual public create succeeds for independent Users and Meals scopes."
         }
       ],
-      "reason": "Standalone diff and bundle callers still receive both backend and frontend symbols and applicable guides. The planner-only selections do not affect bundle compilation.",
+      "reason": "Full diffs used for bundle preparation keep their existing symbol selection, guides, pages and ownership. Only a brief requesting shared impact selects the smaller module catalog.",
       "baseRef": "HEAD",
-      "gitHead": "accaa79fa07491c2223bbe06326ebbd449485b90",
-      "reviewedAtUtc": "2026-12-13T06:54:58.1396902Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:46.4975804Z"
     },
     {
       "pageId": "workflow-context-quality-benchmark",
@@ -909,8 +924,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "fd9ae0e4d9bd919aa02f5cddf7b79928ef3a74ae58090956b7641368bbff8875",
-          "reviewReason": "Search now maps each selected catalogue row back to its current public key. The existing SQLite writer, read-only context routes and snapshot checks still apply."
+          "sha256": "64189da3747cb748f4d0310c2bbbc2675ccbb0d13ed4524317844713ec29b9ec",
+          "reviewReason": "Brief is an internal SQLite selection for existing scoped requests. Public commands, discovery boundaries and help groups remain unchanged."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
@@ -923,10 +938,10 @@
           "reviewReason": "Concurrent MCP queries share a graph refresh, with individual snapshot checks. Type and member lookup changes discovery ranking only."
         }
       ],
-      "reason": "The bridge skips a redundant cache lookup for scoped compact briefs with separate planning. It retains the existing commands and request schema. The main MCP cache checks its snapshot before returning the response.",
+      "reason": "Brief is an internal SQLite selection for existing scoped requests. Public commands, discovery boundaries and help groups remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "3443a64b6957eaf7f08c34693466177ebb1b6fa8",
-      "reviewedAtUtc": "2026-12-13T10:36:45.6941685Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:46.7876731Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1056,24 +1071,24 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "fd9ae0e4d9bd919aa02f5cddf7b79928ef3a74ae58090956b7641368bbff8875",
-          "reviewReason": "The catalogue retains endpoints even when two calls use the same method on one line. Forecasts still read the same SQLite categories and public fields in source order."
+          "sha256": "64189da3747cb748f4d0310c2bbbc2675ccbb0d13ed4524317844713ec29b9ec",
+          "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-          "sha256": "dc583c36a525c42fbbdfaf236b083a692c6d763a6d4eca11c24b347a10fa6de5",
-          "reviewReason": "Impact simulation keeps the complete diff with its frontend catalog. The compact brief omits unused rollout work and leaves explicit Git scope and inferred path handling unchanged."
+          "sha256": "f6cee8b98ac803e19a7cc8134129604c7f77313beb98c07b302ae82f6b3d8592",
+          "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "07b20ad396cf9c89d4d0e70cf4f11f71e1222822c673bc71eb63b9f215937dea",
-          "reviewReason": "Impact simulation keeps the complete diff with its frontend catalog. The compact brief omits unused rollout work and leaves explicit Git scope and inferred path handling unchanged."
+          "sha256": "d27b958022c52e2f3d55593cf059eae85e8309e415648ac624353641c6861c49",
+          "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "Impact simulation keeps the complete diff with its frontend catalog. The compact brief omits unused rollout work and leaves explicit Git scope and inferred path handling unchanged.",
+      "reason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks.",
       "baseRef": "HEAD",
-      "gitHead": "accaa79fa07491c2223bbe06326ebbd449485b90",
-      "reviewedAtUtc": "2026-12-13T06:54:58.7904508Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:47.4180545Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1082,8 +1097,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "07b20ad396cf9c89d4d0e70cf4f11f71e1222822c673bc71eb63b9f215937dea",
-          "reviewReason": "The full brief continues to supply policy, ownership, test scenarios, rollout flags and decision context for plan compilation. The compact MCP path does not populate the plan."
+          "sha256": "d27b958022c52e2f3d55593cf059eae85e8309e415648ac624353641c6861c49",
+          "reviewReason": "The planner can still reuse complete brief evidence. The combined query supplies the same ownership, checks and impact for a separate test plan."
         },
         {
           "path": ".llm-wiki/tools/LlmWikiImplementationBrief.ps1",
@@ -1101,10 +1116,10 @@
           "reviewReason": "Reviewed the strict-mode readiness regression appended to the implementation-plan suite. Planner normalization and phase generation remain unchanged; supplied scalar privacy impact, complete empty impact, and abbreviated summaries now have explicit consumer assertions."
         }
       ],
-      "reason": "The full brief continues to supply policy, ownership, test scenarios, rollout flags and decision context for plan compilation. The compact MCP path does not populate the plan.",
+      "reason": "The planner can still reuse complete brief evidence. The combined query supplies the same ownership, checks and impact for a separate test plan.",
       "baseRef": "HEAD",
-      "gitHead": "accaa79fa07491c2223bbe06326ebbd449485b90",
-      "reviewedAtUtc": "2026-12-13T06:54:33.2210913Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:47.7214828Z"
     },
     {
       "pageId": "workflow-independent-change-critique",
@@ -1221,14 +1236,14 @@
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "07b20ad396cf9c89d4d0e70cf4f11f71e1222822c673bc71eb63b9f215937dea",
-          "reviewReason": "Focused tests, checks and warnings remain available to the scan. A brief embedding its own plan retains all required diff evidence."
+          "sha256": "d27b958022c52e2f3d55593cf059eae85e8309e415648ac624353641c6861c49",
+          "reviewReason": "The brief still supplies warnings, direct modules and checks to the scan. Embedded test discovery retains its complete diff."
         }
       ],
-      "reason": "Focused tests, checks and warnings remain available to the scan. A brief embedding its own plan retains all required diff evidence.",
+      "reason": "The brief still supplies warnings, direct modules and checks to the scan. Embedded test discovery retains its complete diff.",
       "baseRef": "HEAD",
-      "gitHead": "accaa79fa07491c2223bbe06326ebbd449485b90",
-      "reviewedAtUtc": "2026-12-13T06:54:34.0250876Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:48.0011135Z"
     },
     {
       "pageId": "workflow-learned-regression-evals",
@@ -1403,8 +1418,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "fd9ae0e4d9bd919aa02f5cddf7b79928ef3a74ae58090956b7641368bbff8875",
-          "reviewReason": "Sensitive records retain the same payloads, categories and query keys. Internal hashed search identities remain in the derived SQLite file and do not change which evidence is returned."
+          "sha256": "64189da3747cb748f4d0310c2bbbc2675ccbb0d13ed4524317844713ec29b9ec",
+          "reviewReason": "The existing sensitive-data projection is still content-verified and scoped by normalized paths. The shared read adds no persistent cache, payload logging or external transfers."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1412,10 +1427,10 @@
           "reviewReason": "Followed merged recipe images from signed raw upload through server-owned private storage, authenticated previews and approval. The merged gallery and cook/detail flows retain owner reads without a CDN fallback for private bytes."
         }
       ],
-      "reason": "Reviewed the additional TransactionCalls candidate against the reader and wire record. Only repository-relative code locations and method names are returned to the local developer. No customer data, saved request bodies, provider traffic or authorization changes are involved.",
+      "reason": "The existing sensitive-data projection is still content-verified and scoped by normalized paths. The shared read adds no persistent cache, payload logging or external transfers.",
       "baseRef": "HEAD",
-      "gitHead": "464b51a3368f16df20580b3acd91f6cd744fd608",
-      "reviewedAtUtc": "2026-12-13T03:33:17.7447219Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:48.366279Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1493,12 +1508,17 @@
           "path": ".llm-wiki/tools/Get-LlmWikiCompiledIndexMigration.ps1",
           "sha256": "4b953d81c7099333bc0fd1ada8692cfebd8a631857e690fabbaf10d43540fa8e",
           "reviewReason": "Reviewed conservative migration hint against static-signal caveats here. Zero PS/MJS/MD references do not prove absence of C# or dynamic consumers. No quality index interpretation, provider, schema or hotspot query behavior changed."
+        },
+        {
+          "path": ".llm-wiki/tools/Manage-LlmWikiCodeGraph.ps1",
+          "sha256": "92ac8dbb0ff005a6e33a43ec43a6e2fc572b104475db29114f6709b53519e353",
+          "reviewReason": "The new selection is limited to compiled-context JSON. The standalone risk reader and its ranking criteria are unchanged."
         }
       ],
-      "reason": "Reviewed the quality generator and atomic publication helper. Quality signal selection and all static-coverage limitations are unchanged; only complete file replacement avoids truncating a mapped Windows reader. Portability tests verify old reader/new file contents and temporary-file cleanup.",
+      "reason": "The new selection is limited to compiled-context JSON. The standalone risk reader and its ranking criteria are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "a324091e04a0ac0de9f541cf7b4db6ae164da94c",
-      "reviewedAtUtc": "2026-11-01T08:01:23.199729Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:48.6945003Z"
     },
     {
       "pageId": "workflow-release-readiness",
@@ -1910,14 +1930,14 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-          "sha256": "dc583c36a525c42fbbdfaf236b083a692c6d763a6d4eca11c24b347a10fa6de5",
-          "reviewReason": "Standalone diff retains its full JSON contract and matched Wiki pages. Focused comparisons exercise the smaller planning selections without changing evaluation cases or thresholds."
+          "sha256": "f6cee8b98ac803e19a7cc8134129604c7f77313beb98c07b302ae82f6b3d8592",
+          "reviewReason": "The public diff still provides all symbols and matched pages. The scoped brief comparison exercises the same impact groups and filtered paths without changing evaluation thresholds."
         }
       ],
-      "reason": "Standalone diff retains its full JSON contract and matched Wiki pages. Focused comparisons exercise the smaller planning selections without changing evaluation cases or thresholds.",
+      "reason": "The public diff still provides all symbols and matched pages. The scoped brief comparison exercises the same impact groups and filtered paths without changing evaluation thresholds.",
       "baseRef": "HEAD",
-      "gitHead": "accaa79fa07491c2223bbe06326ebbd449485b90",
-      "reviewedAtUtc": "2026-12-13T06:54:58.4367956Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:47.077253Z"
     },
     {
       "pageId": "workflow.evidence-bundle",
@@ -1988,18 +2008,18 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "fd9ae0e4d9bd919aa02f5cddf7b79928ef3a74ae58090956b7641368bbff8875",
-          "reviewReason": "The CLI resolves the winning physical row through the current catalogue. Its public keys, title expansion and ordering were exercised after renumbering. The MCP response still omits the internal key and preserves freshness checks."
+          "sha256": "64189da3747cb748f4d0310c2bbbc2675ccbb0d13ed4524317844713ec29b9ec",
+          "reviewReason": "The scoped brief reuses one verified SQLite read for ownership and impact. Bridge tests compare functional output with independent selection. Context ranking, intent discovery and freshness checks are retained."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-          "sha256": "dc583c36a525c42fbbdfaf236b083a692c6d763a6d4eca11c24b347a10fa6de5",
-          "reviewReason": "Internal diff projections retain the evidence selected by compact planning. Regression tests compare the fields and empty scopes with the standalone diff. Search ranking and SQLite readiness checks are unchanged."
+          "sha256": "f6cee8b98ac803e19a7cc8134129604c7f77313beb98c07b302ae82f6b3d8592",
+          "reviewReason": "The scoped brief reuses one verified SQLite read for ownership and impact. Bridge tests compare functional output with independent selection. Context ranking, intent discovery and freshness checks are retained."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiTaskBrief.ps1",
-          "sha256": "07b20ad396cf9c89d4d0e70cf4f11f71e1222822c673bc71eb63b9f215937dea",
-          "reviewReason": "Internal diff projections retain the evidence selected by compact planning. Regression tests compare the fields and empty scopes with the standalone diff. Search ranking and SQLite readiness checks are unchanged."
+          "sha256": "d27b958022c52e2f3d55593cf059eae85e8309e415648ac624353641c6861c49",
+          "reviewReason": "The scoped brief reuses one verified SQLite read for ownership and impact. Bridge tests compare functional output with independent selection. Context ranking, intent discovery and freshness checks are retained."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1",
@@ -2018,8 +2038,8 @@
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiTaskBriefQueries.ps1",
-          "sha256": "d600384b3510d9b70b41dccf568cef955aa2e5539f1360acbeb007ae0ef4e18a",
-          "reviewReason": "The added regression checks that the scoped bridge brief retains full functional parity without a second cache probe. It does not change query ranking, index selection or test evidence."
+          "sha256": "b5e51ec1a64782cbe9a85ab268d33894bd01988cfe5abab5895d6bc00669ad7c",
+          "reviewReason": "The scoped brief reuses one verified SQLite read for ownership and impact. Bridge tests compare functional output with independent selection. Context ranking, intent discovery and freshness checks are retained."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
@@ -2032,10 +2052,10 @@
           "reviewReason": "Flow lookups reuse one command per read transaction and short anchor searches validate policy, projection and expected snapshot before ranking reuse. Compact search returns distinct paths from the same bounded rows, with unchanged sorting and source evidence."
         }
       ],
-      "reason": "The added regression checks that the scoped bridge brief retains full functional parity without a second cache probe. It does not change query ranking, index selection or test evidence.",
+      "reason": "The scoped brief reuses one verified SQLite read for ownership and impact. Bridge tests compare functional output with independent selection. Context ranking, intent discovery and freshness checks are retained.",
       "baseRef": "HEAD",
-      "gitHead": "3443a64b6957eaf7f08c34693466177ebb1b6fa8",
-      "reviewedAtUtc": "2026-12-13T10:36:46.0749638Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:49.0600744Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2044,14 +2064,14 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
-          "sha256": "dc583c36a525c42fbbdfaf236b083a692c6d763a6d4eca11c24b347a10fa6de5",
-          "reviewReason": "The default diff still returns symbols, guides, pages, test files and commands. Reading headers through their closing delimiter preserves declared source links on valid pages."
+          "sha256": "f6cee8b98ac803e19a7cc8134129604c7f77313beb98c07b302ae82f6b3d8592",
+          "reviewReason": "Default review output still carries changed symbols, tests, pages, guides and diagnostics. The optional impact handoff is internal to the brief and follows path filtering."
         }
       ],
-      "reason": "The default diff still returns symbols, guides, pages, test files and commands. Reading headers through their closing delimiter preserves declared source links on valid pages.",
+      "reason": "Default review output still carries changed symbols, tests, pages, guides and diagnostics. The optional impact handoff is internal to the brief and follows path filtering.",
       "baseRef": "HEAD",
-      "gitHead": "accaa79fa07491c2223bbe06326ebbd449485b90",
-      "reviewedAtUtc": "2026-12-13T06:54:59.7163056Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:49.3625909Z"
     },
     {
       "pageId": "workflow.self-maintenance",
@@ -2060,14 +2080,14 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "fd9ae0e4d9bd919aa02f5cddf7b79928ef3a74ae58090956b7641368bbff8875",
-          "reviewReason": "The query schema version refreshes the changed catalogue format through the existing writer. Removing, rebuilding, and renumbering inputs are covered by the graph tests. The maintenance commands and source ownership have not changed."
+          "sha256": "64189da3747cb748f4d0310c2bbbc2675ccbb0d13ed4524317844713ec29b9ec",
+          "reviewReason": "The verification still hashes source contents on every read, preserving CRLF normalization. Stale projections trigger the existing refresh and retry for both selections together."
         }
       ],
-      "reason": "The query schema version refreshes the changed catalogue format through the existing writer. Removing, rebuilding, and renumbering inputs are covered by the graph tests. The maintenance commands and source ownership have not changed.",
+      "reason": "The verification still hashes source contents on every read, preserving CRLF normalization. Stale projections trigger the existing refresh and retry for both selections together.",
       "baseRef": "HEAD",
-      "gitHead": "88a5eeebd12e924c760c00e251208924d7c11b9c",
-      "reviewedAtUtc": "2026-12-12T22:21:10.0672958Z"
+      "gitHead": "c8dae3fa5c126f56da3c5a02fc470fa5e85de513",
+      "reviewedAtUtc": "2026-12-13T11:30:49.6733937Z"
     }
   ]
 }

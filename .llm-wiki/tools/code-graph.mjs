@@ -1,3 +1,4 @@
+import { isUtf8 } from 'node:buffer';
 import { createHash, randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -791,6 +792,15 @@ function pathsHaveAffinity(path, scopePaths) {
   return false;
 }
 
+function indexSourceFingerprint(sourcePath) {
+  const bytes = readFileSync(resolve(repositoryRoot, sourcePath));
+  // Most generated files are LF-only UTF-8. Hash those bytes directly without
+  // decoding and re-encoding the whole index. Preserve the original text rules otherwise.
+  if (!bytes.includes(13) && isUtf8(bytes)) return { hash: sha256(bytes), length: bytes.length };
+  const text = bytes.toString('utf8');
+  return { hash: normalizedTextHash(text), length: Buffer.byteLength(text, 'utf8') };
+}
+
 function compiledContext(database, options) {
   const started = performance.now();
   const catalogRow = database.prepare(`
@@ -812,20 +822,17 @@ function compiledContext(database, options) {
       durationMs: Math.round((performance.now() - started) * 100) / 100,
     };
   }
-  const catalogSourceText = readFileSync(resolve(repositoryRoot, catalogRow.sourcePath), 'utf8');
-  const symbolSourceText = readFileSync(resolve(repositoryRoot, symbolIndex.sourcePath), 'utf8');
-  const frontendSourceText = readFileSync(resolve(repositoryRoot, frontendIndex.sourcePath), 'utf8');
-  const currentCatalogHash = normalizedTextHash(catalogSourceText);
-  const currentSymbolHash = normalizedTextHash(symbolSourceText);
-  const currentFrontendHash = normalizedTextHash(frontendSourceText);
-  if (currentCatalogHash !== catalogRow.contentHash || currentSymbolHash !== symbolIndex.contentHash || currentFrontendHash !== frontendIndex.contentHash) {
+  const catalogSource = indexSourceFingerprint(catalogRow.sourcePath);
+  const symbolSource = indexSourceFingerprint(symbolIndex.sourcePath);
+  const frontendSource = indexSourceFingerprint(frontendIndex.sourcePath);
+  if (catalogSource.hash !== catalogRow.contentHash || symbolSource.hash !== symbolIndex.contentHash || frontendSource.hash !== frontendIndex.contentHash) {
     return {
       ready: false,
       unavailableReason: 'compiled-index-projection-stale',
       sourceHashes: {
-        repositoryCatalog: { projected: catalogRow.contentHash, current: currentCatalogHash },
-        csharpSymbols: { projected: symbolIndex.contentHash, current: currentSymbolHash },
-        frontend: { projected: frontendIndex.contentHash, current: currentFrontendHash },
+        repositoryCatalog: { projected: catalogRow.contentHash, current: catalogSource.hash },
+        csharpSymbols: { projected: symbolIndex.contentHash, current: symbolSource.hash },
+        frontend: { projected: frontendIndex.contentHash, current: frontendSource.hash },
       },
       durationMs: Math.round((performance.now() - started) * 100) / 100,
     };
@@ -835,12 +842,51 @@ function compiledContext(database, options) {
   const scopePaths = (options.path ?? '').split(';').filter(Boolean);
   const selectionMode = options['compiled-mode'] ?? 'context';
   const includeFrontendFeatures = options['include-frontend-features'] === 'true';
-  if (!['context', 'changed-paths'].includes(selectionMode)) {
+  if (!['context', 'changed-paths', 'brief'].includes(selectionMode)) {
     throw new Error(`Unsupported compiled-context selection mode: ${selectionMode}`);
   }
   const terms = normalizedSearchTerms(module, query);
   const phrases = [module, query].filter(Boolean).map((value) => value.toLocaleLowerCase('en-US'));
   const catalog = JSON.parse(catalogRow.payloadJson);
+  const moduleCatalog = {
+    applicationModules: (catalog.applicationModules ?? []).map((item) => ({
+      name: item.name,
+      dependencies: item.dependencies ?? [],
+      origin: item.origin,
+      project: item.project,
+    })),
+    extractedApplicationModules: (catalog.extractedApplicationModules ?? []).map((item) => ({
+      name: item.name,
+      project: item.project,
+    })),
+  };
+  const verifiedSources = {
+    sourceHashes: {
+      repositoryCatalog: catalogRow.contentHash,
+      csharpSymbols: symbolIndex.contentHash,
+      frontend: frontendIndex.contentHash,
+    },
+    sourceBytesVerified: {
+      repositoryCatalog: catalogSource.length,
+      csharpSymbols: symbolSource.length,
+      frontend: frontendSource.length,
+    },
+  };
+  if (selectionMode === 'brief') {
+    // The diff has already normalized the scope. Use this read transaction for
+    // both halves, and retry the entire selection if either projection is stale.
+    const taskBriefImpact = taskBriefImpactContext(database, scopePaths);
+    if (!taskBriefImpact.ready) return taskBriefImpact;
+    return {
+      ready: true,
+      source: 'sqlite-compiled-index',
+      selectionMode,
+      catalog: moduleCatalog,
+      ...verifiedSources,
+      taskBriefImpact,
+      durationMs: Math.round((performance.now() - started) * 100) / 100,
+    };
+  }
   const matchedModule = (() => {
     if (!module) return undefined;
     return [...(catalog.applicationModules ?? []), ...(catalog.extractedApplicationModules ?? [])]
@@ -931,16 +977,7 @@ function compiledContext(database, options) {
     });
   }
   const contextCatalog = {
-    applicationModules: (catalog.applicationModules ?? []).map((item) => ({
-      name: item.name,
-      dependencies: item.dependencies ?? [],
-      origin: item.origin,
-      project: item.project,
-    })),
-    extractedApplicationModules: (catalog.extractedApplicationModules ?? []).map((item) => ({
-      name: item.name,
-      project: item.project,
-    })),
+    ...moduleCatalog,
     dotnet: {
       projects: (catalog.dotnet?.projects ?? []).map((item) => ({
         name: item.name,
@@ -991,16 +1028,7 @@ function compiledContext(database, options) {
     frontendSymbols: frontendSelected.filter((row) => row.recordKind === 'symbol').map((row) => JSON.parse(row.payloadJson)),
     frontendRoutes: frontendSelected.filter((row) => row.recordKind === 'route').map((row) => JSON.parse(row.payloadJson)),
     frontendLocalization: frontendSelected.filter((row) => row.recordKind === 'localization').map((row) => JSON.parse(row.payloadJson)),
-    sourceHashes: {
-      repositoryCatalog: catalogRow.contentHash,
-      csharpSymbols: symbolIndex.contentHash,
-      frontend: frontendIndex.contentHash,
-    },
-    sourceBytesVerified: {
-      repositoryCatalog: Buffer.byteLength(catalogSourceText, 'utf8'),
-      csharpSymbols: Buffer.byteLength(symbolSourceText, 'utf8'),
-      frontend: Buffer.byteLength(frontendSourceText, 'utf8'),
-    },
+    ...verifiedSources,
     scannedRecords,
     returnedRecords: selected.length + frontendSelected.length,
     durationMs: Math.round((performance.now() - started) * 100) / 100,
@@ -1474,9 +1502,8 @@ function taskBriefImpactContext(database, changedPaths) {
         durationMs: Math.round((performance.now() - started) * 100) / 100,
       };
     }
-    const sourceText = readFileSync(resolve(repositoryRoot, sourcePath), 'utf8');
-    sourceBytesVerified += Buffer.byteLength(sourceText, 'utf8');
-    const currentHash = normalizedTextHash(sourceText);
+    const { hash: currentHash, length } = indexSourceFingerprint(sourcePath);
+    sourceBytesVerified += length;
     if (projectedHash !== currentHash) {
       return {
         ready: false,
