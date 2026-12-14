@@ -95,7 +95,7 @@ describe('MealService query', () => {
         const result = await pending;
         expect(result.page).toBe(DEFAULT_PAGE);
         expect(result.limit).toBe(DEFAULT_LIMIT);
-        expect(result.data.length).toBe(1);
+        expect(result.data).toHaveLength(1);
         expect(requiredItem(result.data, 0).id).toBe('m1');
     });
 

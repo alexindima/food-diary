@@ -206,7 +206,7 @@ describe('buildMealDetailViewModel item preview state', () => {
     it('combines manual and AI item previews with translated fallback names and known units', () => {
         const viewModel = buildMealDetailViewModel(createMealWithItemPreview(), translate);
 
-        expect(viewModel.itemPreview.length).toBe(EXPECTED_ITEM_PREVIEW_COUNT);
+        expect(viewModel.itemPreview).toHaveLength(EXPECTED_ITEM_PREVIEW_COUNT);
         expect(viewModel.itemPreview).toEqual([
             { name: 'Oatmeal', amount: BASE_AMOUNT, unitKey: 'GENERAL.UNITS.G', unitText: null },
             {

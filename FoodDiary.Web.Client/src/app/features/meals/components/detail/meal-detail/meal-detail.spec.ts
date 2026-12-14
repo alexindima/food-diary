@@ -222,7 +222,7 @@ describe('MealDetailComponent item previews', () => {
 
 describe('MealDetailComponent macro blocks and expanded preview', () => {
     it('should build macro blocks', () => {
-        expect(component['viewModel']().macroBlocks.length).toBe(EXPECTED_MACRO_BLOCK_COUNT);
+        expect(component['viewModel']().macroBlocks).toHaveLength(EXPECTED_MACRO_BLOCK_COUNT);
         expect(requiredItem(component['viewModel']().macroBlocks, 0).value).toBe(TOTAL_PROTEINS);
         expect(requiredItem(component['viewModel']().macroBlocks, 1).value).toBe(TOTAL_FATS);
         expect(requiredItem(component['viewModel']().macroBlocks, 2).value).toBe(TOTAL_CARBS);

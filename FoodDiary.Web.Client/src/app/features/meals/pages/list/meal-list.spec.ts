@@ -321,7 +321,7 @@ function registerGroupingTests(context: TestContext): void {
             TestBed.tick();
 
             const grouped = context.component()['groupedMeals']();
-            expect(grouped.length).toBe(NEXT_PAGE_NUMBER);
+            expect(grouped).toHaveLength(NEXT_PAGE_NUMBER);
 
             const march16Group = grouped.find(
                 g =>
@@ -358,7 +358,7 @@ function registerGroupingTests(context: TestContext): void {
             TestBed.tick();
 
             const grouped = context.component()['groupedMeals']();
-            expect(grouped.length).toBe(NEXT_PAGE_NUMBER);
+            expect(grouped).toHaveLength(NEXT_PAGE_NUMBER);
             const newerGroup = requiredItem(grouped, 0);
             const olderGroup = requiredItem(grouped, 1);
             expect(newerGroup.date.getFullYear()).toBe(CURRENT_YEAR);

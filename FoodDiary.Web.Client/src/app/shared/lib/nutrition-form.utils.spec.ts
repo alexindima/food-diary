@@ -252,7 +252,7 @@ function registerMacroBarStateTests(): void {
         it('should calculate percentages for all three macros', () => {
             const result = calculateMacroBarState(PROTEIN_10, FAT_10, CARBS_10);
             expect(result.isEmpty).toBe(false);
-            expect(result.segments.length).toBe(MACRO_SEGMENT_COUNT);
+            expect(result.segments).toHaveLength(MACRO_SEGMENT_COUNT);
             expect(requiredItem(result.segments, 0).key).toBe('proteins');
             expect(requiredItem(result.segments, 0).percent).toBeCloseTo(ONE_THIRD_PERCENT, 2);
             expect(requiredItem(result.segments, 1).key).toBe('fats');
@@ -269,7 +269,7 @@ function registerAdditionalMacroBarStateTests(): void {
     it('should only include positive macros', () => {
         const result = calculateMacroBarState(PROTEIN_20, 0, CARBS_80);
         expect(result.isEmpty).toBe(false);
-        expect(result.segments.length).toBe(2);
+        expect(result.segments).toHaveLength(2);
         expect(result.segments).toEqual([
             { key: 'proteins', percent: PROTEIN_20 },
             { key: 'carbs', percent: CARBS_80 },
@@ -291,7 +291,7 @@ function registerAdditionalMacroBarStateTests(): void {
     it('should calculate correct percentages for realistic macros', () => {
         const result = calculateMacroBarState(PROTEIN_31, FAT_36, 0);
         expect(result.isEmpty).toBe(false);
-        expect(result.segments.length).toBe(2);
+        expect(result.segments).toHaveLength(2);
 
         const proteinSegment = result.segments.find(s => s.key === 'proteins');
         const fatSegment = result.segments.find(s => s.key === 'fats');

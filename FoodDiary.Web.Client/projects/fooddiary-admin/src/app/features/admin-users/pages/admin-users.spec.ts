@@ -196,7 +196,7 @@ describe('AdminUsersComponent', () => {
         await fixture.whenStable();
         component['goToPage'](OUT_OF_RANGE_PAGE);
         await fixture.whenStable();
-        expect(usersService.getUsers.mock.calls.length).toBe(callCount);
+        expect(usersService.getUsers.mock.calls).toHaveLength(callCount);
     });
 });
 

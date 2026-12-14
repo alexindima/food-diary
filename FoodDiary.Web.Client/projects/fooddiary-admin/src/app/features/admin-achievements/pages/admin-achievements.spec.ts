@@ -247,7 +247,9 @@ describe('AdminAchievementsComponent pending mutation ownership', () => {
         expect(component['formModel']().key).toBe(DEFINITION.key);
         expect(component['form'].titleEn().disabled()).toBe(true);
         const host = fixture.nativeElement as HTMLElement;
-        expect([...host.querySelectorAll<HTMLButtonElement>('button.definition-card')].every(button => button.disabled)).toBe(true);
+        const cards = [...host.querySelectorAll<HTMLButtonElement>('button.definition-card')];
+        expect(cards).toHaveLength(2);
+        expect(cards.every(button => button.disabled)).toBe(true);
         expect(host.querySelector<HTMLInputElement>('form input')?.disabled).toBe(true);
         if (outcome === 'error') {
             pending.error(new Error('offline'));

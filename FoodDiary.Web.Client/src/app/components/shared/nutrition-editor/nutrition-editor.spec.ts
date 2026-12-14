@@ -93,7 +93,7 @@ describe('NutritionEditorComponent', () => {
 
         fixture.detectChanges();
 
-        expect(el.querySelectorAll('.nutrition-editor__errors').length).toBe(0);
+        expect(el.querySelectorAll('.nutrition-editor__errors')).toHaveLength(0);
     });
 
     it('should not render error containers for blank error text', async () => {
@@ -103,7 +103,7 @@ describe('NutritionEditorComponent', () => {
 
         fixture.detectChanges();
 
-        expect(el.querySelectorAll('.nutrition-editor__errors').length).toBe(0);
+        expect(el.querySelectorAll('.nutrition-editor__errors')).toHaveLength(0);
     });
 
     it('should render error containers when error text is provided', async () => {
@@ -114,11 +114,11 @@ describe('NutritionEditorComponent', () => {
         fixture.detectChanges();
 
         const caloriesErrors = el.querySelectorAll('.nutrition-editor__errors');
-        expect(caloriesErrors.length).toBe(1);
+        expect(caloriesErrors).toHaveLength(1);
         expect(requiredItem(caloriesErrors, 0).textContent).toContain('Calories are required.');
 
         const macrosErrors = el.querySelectorAll('.nutrition-editor-messages__errors');
-        expect(macrosErrors.length).toBe(1);
+        expect(macrosErrors).toHaveLength(1);
         expect(requiredItem(macrosErrors, 0).textContent).toContain('Macros do not match.');
     });
 
@@ -134,7 +134,7 @@ describe('NutritionEditorComponent', () => {
         expect(el.querySelector('.fd-ui-nutrient-input__error')).toBeNull();
 
         const messagesErrors = el.querySelectorAll('.nutrition-editor-messages__errors');
-        expect(messagesErrors.length).toBe(1);
+        expect(messagesErrors).toHaveLength(1);
         const errors = requiredItem(messagesErrors, 0).textContent;
         expect(errors).toContain('NUTRITION_EDITOR.FIELD_LABELS.PROTEINS');
         expect(errors).toContain('NUTRITION_EDITOR.FIELD_LABELS.FATS');

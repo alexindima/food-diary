@@ -1,9 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
-import { of, Subject, throwError } from 'rxjs';
+import { FdUiSelectComponent } from 'fd-ui-kit';
+import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -208,6 +210,52 @@ it('shows total results without a reset action in the filter bar', async () => {
         language: 'en',
     });
 });
+it('reuses the preset times when unrelated filters change and never duplicates a bookmarked preset', async () => {
+    const harness = await openCatalogAsync('/explore?maxTotalTime=30');
+    const select = catalogTimeSelect(harness);
+    const presets = select.options();
+    expect(presets.map(option => option.value)).toEqual(['', '15', '30', '60']);
+    expect(select.value()).toBe('30');
+
+    await harness.navigateByUrl('/explore?search=Soup&maxTotalTime=30');
+    await harness.fixture.whenStable();
+    expect(select.options()).toBe(presets);
+});
+
+it.each(['030', '30.0'])('matches the bookmarked value %s to the standard 30-minute option', async value => {
+    const harness = await openCatalogAsync(`/explore?maxTotalTime=${value}`);
+    const select = catalogTimeSelect(harness);
+    expect(select.value()).toBe('30');
+    expect(select.options().map(option => option.value)).toEqual(['', '15', '30', '60']);
+    expect(facade.query).toHaveBeenLastCalledWith(expect.objectContaining({ maxTotalTime: 30 }));
+});
+
+it('translates custom and preset times on language change while keeping the bookmarked time selected', async () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { PUBLIC_RECIPES: { ANY_TIME: 'Any time', TIME_UP_TO: 'Up to {{minutes}} min' } });
+    translate.setTranslation('ru', { PUBLIC_RECIPES: { ANY_TIME: 'Любое время', TIME_UP_TO: 'До {{minutes}} мин' } });
+    await firstValueFrom(translate.use('en'));
+    const harness = await openCatalogAsync('/explore?maxTotalTime=37');
+    const select = catalogTimeSelect(harness);
+    expect(select.options().map(option => option.label)).toEqual([
+        'Any time',
+        'Up to 15 min',
+        'Up to 30 min',
+        'Up to 60 min',
+        'Up to 37 min',
+    ]);
+
+    await firstValueFrom(translate.use('ru'));
+    await harness.fixture.whenStable();
+    expect(select.options().map(option => option.label)).toEqual(['Любое время', 'До 15 мин', 'До 30 мин', 'До 60 мин', 'До 37 мин']);
+    expect(select.value()).toBe('37');
+
+    await harness.navigateByUrl('/explore?maxTotalTime=60');
+    await harness.fixture.whenStable();
+    expect(select.options().map(option => option.value)).toEqual(['', '15', '30', '60']);
+    expect(select.value()).toBe('60');
+});
+
 it('filters by explicit language and supports all languages', async () => {
     const harness = await RouterTestingHarness.create('/explore?language=ru&page=2');
     expect(facade.query).toHaveBeenLastCalledWith(expect.objectContaining({ language: 'ru', page: 2 }));
@@ -311,6 +359,10 @@ async function openCatalogAsync(url: string): Promise<RouterTestingHarness> {
     const harness = await RouterTestingHarness.create(url);
     await harness.fixture.whenStable();
     return harness;
+}
+
+function catalogTimeSelect(harness: RouterTestingHarness): FdUiSelectComponent<string> {
+    return harness.fixture.debugElement.query(By.css('.catalog-filters > fd-ui-select')).injector.get(FdUiSelectComponent<string>);
 }
 
 function selectCatalogOption(harness: RouterTestingHarness, control: string, optionLabel: string): void {

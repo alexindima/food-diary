@@ -69,7 +69,7 @@ describe('RecipeLookupService', () => {
         const response = await pending;
         expect(response.id).toBe(recipeId);
         expect(response.servings).toBe(SERVINGS);
-        expect(response.steps.length).toBe(1);
+        expect(response.steps).toHaveLength(1);
     });
 
     it('should include includePublic param when provided', async () => {

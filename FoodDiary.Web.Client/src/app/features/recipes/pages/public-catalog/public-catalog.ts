@@ -73,11 +73,6 @@ export class PublicRecipeCatalogComponent {
     public readonly sortBy = input(undefined, { transform: firstQueryValue });
     public readonly language = input(undefined, { transform: firstQueryValue });
     public readonly page = input(undefined, { transform: firstQueryValue });
-    protected readonly timePresets = ['15', '30', '60'];
-    protected readonly customTime = computed(() => {
-        const value = this.positiveNumber(this.filters().maxTotalTime);
-        return value !== null && !this.timePresets.includes(String(value)) ? value : null;
-    });
     private readonly appLanguage = toSignal(this.translate.onLangChange.pipe(map(event => event.lang)), {
         initialValue: this.translate.getCurrentLang() ?? 'en',
     });
@@ -90,7 +85,7 @@ export class PublicRecipeCatalogComponent {
         const filters = {
             search: this.search() ?? '',
             category: this.category() ?? '',
-            maxTotalTime: this.maxTotalTime() ?? '',
+            maxTotalTime: this.positiveNumber(this.maxTotalTime() ?? null)?.toString() ?? '',
             sortBy: this.normalizeSort(this.sortBy()),
             language: this.catalogLanguage(this.language(), fallbackLanguage),
         };
@@ -104,6 +99,18 @@ export class PublicRecipeCatalogComponent {
     });
     protected readonly filters = linkedSignal(() => this.catalogRequest().filters);
     protected readonly filterForm = form(this.filters);
+    protected readonly timeOptions = computed(() => {
+        this.appLanguage();
+        const selected = this.filterForm.maxTotalTime().value();
+        const times = ['15', '30', '60'];
+        if (selected !== '' && !times.includes(selected)) {
+            times.push(selected);
+        }
+        return [
+            { value: '', label: this.translate.instant('PUBLIC_RECIPES.ANY_TIME') },
+            ...times.map(value => ({ value, label: this.translate.instant('PUBLIC_RECIPES.TIME_UP_TO', { minutes: Number(value) }) })),
+        ];
+    });
     private readonly searchDebounceMs = 350;
     private readonly catalog = rxResource({
         params: this.catalogRequest,

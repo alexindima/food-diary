@@ -49,8 +49,8 @@ function registerRenderingTests(): void {
     describe('rendering', () => {
         it('should render 5 levels', () => {
             const levelButtons = buttons();
-            expect(levelButtons.length).toBe(LEVEL_COUNT);
-            expect(DEFAULT_SATIETY_LEVELS.length).toBe(LEVEL_COUNT);
+            expect(levelButtons).toHaveLength(LEVEL_COUNT);
+            expect(DEFAULT_SATIETY_LEVELS).toHaveLength(LEVEL_COUNT);
         });
     });
 }
@@ -93,7 +93,7 @@ function registerValueAccessorTests(): void {
             expect(component.value()).toBeNull();
 
             const selected = host().querySelectorAll<HTMLButtonElement>('.satiety-scale__option--selected');
-            expect(selected.length).toBe(0);
+            expect(selected).toHaveLength(0);
         });
     });
 }

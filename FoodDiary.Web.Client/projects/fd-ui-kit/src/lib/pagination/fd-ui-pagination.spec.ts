@@ -35,7 +35,7 @@ describe('FdUiPaginationComponent', () => {
         fixture.componentRef.setInput('pageSize', PAGE_SIZE);
         fixture.detectChanges();
 
-        expect(pageButtons().length).toBe(EXPECTED_BUTTON_COUNT);
+        expect(pageButtons()).toHaveLength(EXPECTED_BUTTON_COUNT);
     });
 
     it('should render translated navigation labels', () => {

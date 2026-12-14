@@ -102,7 +102,7 @@ describe('AiFoodService analysis', () => {
         const recognition = TestBed.inject(FoodRecognitionService);
         const recognitionStart = vi.spyOn(recognition, 'start').mockReturnValue(of(response));
         const result = await firstValueFrom(service.analyzeFoodImage(request));
-        expect(result.items.length).toBe(VISION_ITEM_COUNT);
+        expect(result.items).toHaveLength(VISION_ITEM_COUNT);
         expect(requiredItem(result.items, 0).nameEn).toBe('Lettuce');
         expect(result.notes).toBe(`Detected ${VISION_ITEM_COUNT} items`);
 
@@ -125,7 +125,7 @@ describe('AiFoodService analysis', () => {
         const result = await pending;
         expect(result.calories).toBe(CHICKEN_CALORIES);
         expect(result.protein).toBe(CHICKEN_PROTEIN);
-        expect(result.items.length).toBe(1);
+        expect(result.items).toHaveLength(1);
     });
 
     it('should parse food text with an idempotency key (POST /api/v1/ai/food/text)', async () => {

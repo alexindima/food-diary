@@ -400,7 +400,7 @@ describe('Meal photo asynchronous requests', () => {
     it('does not reuse review items from the previous image after clearing selection', async () => {
         const { component } = await setupComponentAsync();
         await component['onImageChangedAsync'](imageSelection(null, 'first'));
-        expect(component['reviewItems']().length).toBe(1);
+        expect(component['reviewItems']()).toHaveLength(1);
         await component['onImageChangedAsync'](null);
         expect(component['reviewItems']()).toEqual([]);
         component['addToMeal']();

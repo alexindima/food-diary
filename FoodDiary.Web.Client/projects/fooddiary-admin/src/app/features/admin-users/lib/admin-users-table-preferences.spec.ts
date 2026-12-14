@@ -138,7 +138,7 @@ describe('Accounts table when preferences cannot be stored', () => {
         const preferences = setup();
         preferences.saveSort('email-desc');
         expect(preferences.sort()).toBe('email-desc');
-        expect(localStorage.length).toBe(0);
+        expect(localStorage).toHaveLength(0);
     });
 
     it.each(['server', 'browser'])('works in %s without a browser window', platform => {
@@ -146,6 +146,6 @@ describe('Accounts table when preferences cannot be stored', () => {
         expect(preferences.sort()).toBe(DEFAULT_ADMIN_USERS_SORT);
         preferences.saveSort('last-login-asc');
         expect(preferences.sort()).toBe('last-login-asc');
-        expect(localStorage.length).toBe(0);
+        expect(localStorage).toHaveLength(0);
     });
 });

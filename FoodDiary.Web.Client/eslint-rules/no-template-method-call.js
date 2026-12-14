@@ -13,30 +13,87 @@ const sharedOwners = new Map(
     [...sharedComponentTemplates].map(([source, url]) => [resolve(root, dirname(source), url), resolve(root, source)]),
 );
 
-// Ask about the callable itself, not its spelling, arity or return type. Signal,
-// InputSignal, ModelSignal, queries and Signal Forms have callable types, not
-// class method declarations. Unknown bindings belong to strictTemplates.
-function applicationMethod(checker, component, receiver) {
+function isApplicationMethod(declaration) {
+    return (
+        declaration &&
+        ts.isMethodDeclaration(declaration) &&
+        ts.isClassLike(declaration.parent) &&
+        !declaration.getSourceFile().isDeclarationFile
+    );
+}
+
+// Array.concat allocates on every check. String.concat and methods on other
+// types have different contracts, even though they share the same spelling.
+function isArrayConcat(types, declaration) {
+    return (
+        ts.isMethodSignature(declaration) &&
+        declaration.name.getText() === 'concat' &&
+        types.isArrayType(types.getTypeAtLocation(declaration.parent))
+    );
+}
+
+function unwrapParentheses(expression) {
+    let current = expression;
+    while (current && ts.isParenthesizedExpression(current)) {
+        current = current.expression;
+    }
+    return current;
+}
+
+function returnedExpression(body) {
+    if (!ts.isBlock(body)) {
+        return body;
+    }
+    const [statement] = body.statements;
+    return body.statements.length === 1 && ts.isReturnStatement(statement) ? statement.expression : undefined;
+}
+
+// Only follow a direct invocation or Function.bind. Ordinary callbacks, signal
+// reads and bindings to built-ins do not resolve to application class methods.
+function forwardedMethod(initializer) {
+    if (ts.isArrowFunction(initializer) || ts.isFunctionExpression(initializer)) {
+        const expression = unwrapParentheses(returnedExpression(initializer.body));
+        return expression && ts.isCallExpression(expression) ? expression.expression : undefined;
+    }
+    if (
+        ts.isCallExpression(initializer) &&
+        ts.isPropertyAccessExpression(initializer.expression) &&
+        initializer.expression.name.text === 'bind'
+    ) {
+        return initializer.expression.expression;
+    }
+    return;
+}
+
+function forwardsApplicationMethod(types, declaration) {
+    if (!ts.isPropertyDeclaration(declaration) || !declaration.initializer) {
+        return false;
+    }
+    const target = unwrapParentheses(forwardedMethod(unwrapParentheses(declaration.initializer)));
+    return target && isApplicationMethod(types.getSymbolAtLocation(target)?.valueDeclaration);
+}
+
+// Resolve the callable declaration rather than matching signal names or arity.
+// Unknown bindings belong to strictTemplates.
+function applicationMethod(checker, types, component, receiver) {
     const symbol = checker.getSymbolOfNode(receiver, component);
-    if (!symbol) {
+    const declaration = symbol && checker.getTsSymbolOfSymbol(symbol)?.valueDeclaration;
+    if (!declaration) {
         return;
     }
-    const declaration = checker.getTsSymbolOfSymbol(symbol)?.valueDeclaration;
-    if (!declaration || !ts.isMethodDeclaration(declaration) || !ts.isClassLike(declaration.parent)) {
-        return;
+    if (isApplicationMethod(declaration) || isArrayConcat(types, declaration) || forwardsApplicationMethod(types, declaration)) {
+        return declaration.name.getText();
     }
-    if (declaration.getSourceFile().isDeclarationFile) {
-        return;
-    }
-    return declaration.name.getText();
+    return;
 }
 
 // Angular's combined visitor traverses the iterable and body but skips the track
 // expression. Event handlers likewise run in a different context from bindings.
 class BindingVisitor extends CombinedRecursiveAstVisitor {
-    constructor(checker, component) {
+    constructor(checker, types, component) {
         super();
         this.checker = checker;
+        this.types = types;
         this.component = component;
         this.calls = new Map();
     }
@@ -46,7 +103,7 @@ class BindingVisitor extends CombinedRecursiveAstVisitor {
             return;
         }
         if (node instanceof Call || node instanceof SafeCall) {
-            const name = applicationMethod(this.checker, this.component, node.receiver);
+            const name = applicationMethod(this.checker, this.types, this.component, node.receiver);
             if (name) {
                 const { start, end } = node.sourceSpan;
                 this.calls.set(start, { name, start, end });
@@ -76,13 +133,14 @@ function analyze(templates, currentFile, text) {
     const program = new NgtscProgram(templates.map(companion), settings, host);
     const checker = program.compiler.getTemplateTypeChecker();
     checker.generateAllTypeCheckBlocks();
+    const types = program.compiler.getCurrentProgram().getTypeChecker();
     const results = new Map();
     for (const template of templates) {
         const source = program.getTsProgram().getSourceFile(companion(template));
         const component = source?.statements.find(node => ts.isClassDeclaration(node) && angularDecorator(node, 'Component'));
         const nodes = component && checker.getTemplate(component);
         if (nodes) {
-            const visitor = new BindingVisitor(checker, component);
+            const visitor = new BindingVisitor(checker, types, component);
             for (const node of nodes) {
                 visitor.visit(node);
             }

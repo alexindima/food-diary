@@ -24,7 +24,7 @@ describe('NutrientBadgesComponent', () => {
         fixture.detectChanges();
         const el = fixture.nativeElement as HTMLElement;
         const chips = el.querySelectorAll('.nutrient-badges__chip-value');
-        expect(chips.length).toBe(EXPECTED_CHIP_COUNT);
+        expect(chips).toHaveLength(EXPECTED_CHIP_COUNT);
     });
 
     it('should hide alcohol when its value is zero', () => {

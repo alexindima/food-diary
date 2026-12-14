@@ -41,6 +41,13 @@ export class Probe {
     readonly rows = signal([this.store]);
     readonly callback = (value: number) => value;
     readonly ids = new Set([1]);
+    readonly boundCallback = this.callback.bind(this);
+    readonly nativeHas = this.ids.has.bind(this.ids);
+    readonly readCount = () => this.count();
+    readonly wrapped = () => (this.price());
+    readonly forwarded = (n: number) => { return this.format(n); };
+    readonly bound = this.format.bind(this);
+    readonly boundStore = this.store.calculate.bind(this.store);
     price() { return 3; }
     format(n: number) { return String(n); }
     save() {}
@@ -50,7 +57,8 @@ export class Probe {
 {{ count() }} {{ quantity() }} {{ priceSignal() }} {{ store.price() }}
 {{ linked() }} {{ nested()() }} {{ editor() }} {{ fields.name().value() }}
 {{ ids.has(count()) }} {{ callback(count()) }}
-<button (click)="save(); format(price())">Save</button>
+{{ boundCallback(count()) }} {{ nativeHas(count()) }} {{ readCount() }} {{ 'a'.concat('b') }}
+<button (click)="save(); format(price()); wrapped(); bound(count())">Save</button>
 @for (item of rows(); track item.calculate()) { {{ item.price() }} }`;
     await writeFile(filePath, valid);
     const methods = async html => {
@@ -63,13 +71,25 @@ export class Probe {
 @if (store.calculate()) { {{ count() }} }
 @for (item of rows(); track item.calculate()) { {{ item.calculate() }} }
 @let label = format(price());
-<div [title]="label"></div>`;
+<div [title]="label"></div>
+{{ wrapped() }}
+{{ forwarded(count()) }}
+{{ bound(count()) }}
+{{ boundStore() }}
+{{ [1, 2].concat([3]) }}
+{{ rows().concat(rows()) }}`;
     assert.deepEqual(await methods(edited), [
         [1, 4],
         [2, 6],
         [3, 52],
         [4, 14],
         [4, 21],
+        [6, 4],
+        [7, 4],
+        [8, 4],
+        [9, 4],
+        [10, 4],
+        [11, 4],
     ]);
 } finally {
     await rm(directory, { recursive: true, force: true });

@@ -231,6 +231,7 @@ export class WeightHistoryPageComponent {
                 providers: [{ provide: WeightHistoryFacade, useValue: this.facade }],
             })
             .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(() => {
                 if (this.facade.isEditing()) {
                     this.facade.cancelEdit();
@@ -252,6 +253,7 @@ export class WeightHistoryPageComponent {
                 },
             )
             .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(result => {
                 if (result?.action === 'edit') {
                     this.startEdit(result.entry);

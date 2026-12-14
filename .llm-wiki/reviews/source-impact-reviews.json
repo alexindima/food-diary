@@ -1054,14 +1054,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "6369c113f5855b38110e1923bb363048cda2f9ae6a83dfd610419906238bc0c7",
-          "reviewReason": "The Storybook Angular adapter now matches Storybook 11. The browser QA scripts, Playwright version, and required visual evidence are unchanged."
+          "sha256": "119bf7a979bba30e41001a28840698a61ca3bf5983bf8b7a0a4469e982c86f42",
+          "reviewReason": "The package.json change only includes the dialog-result lint regression tests in test:tooling. The visual QA commands, browser defaults, screenshot policy, runtime dependencies and upload flow described in workflow-frontend-visual-evidence remain unchanged."
         }
       ],
-      "reason": "The Storybook Angular adapter now matches Storybook 11. The browser QA scripts, Playwright version, and required visual evidence are unchanged.",
+      "reason": "The package.json change only includes the dialog-result lint regression tests in test:tooling. The visual QA commands, browser defaults, screenshot policy, runtime dependencies and upload flow described in workflow-frontend-visual-evidence remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
-      "reviewedAtUtc": "2026-12-14T06:03:04.2245595Z"
+      "gitHead": "afd7399766d2b6b38cb3042ff8833dad42b0da9a",
+      "reviewedAtUtc": "2026-12-14T13:50:15.9986630Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",

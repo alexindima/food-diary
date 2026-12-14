@@ -38,7 +38,7 @@ beforeEach(async () => {
 
 it('should render tabs', () => {
     const tabLabels = tabs();
-    expect(tabLabels.length).toBe(TAB_COUNT);
+    expect(tabLabels).toHaveLength(TAB_COUNT);
 });
 
 it('should set selected tab based on selectedValue', () => {

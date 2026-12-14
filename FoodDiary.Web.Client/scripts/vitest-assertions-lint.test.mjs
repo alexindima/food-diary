@@ -193,6 +193,59 @@ test('detects tests supported only by every() on a dynamic collection', () => {
     );
 });
 
+test('unrelated assertions do not establish the size of a fresh DOM query, including in parameterized tests', () => {
+    assert.deepEqual(
+        diagnostics(`
+        import { it as scenario, expect as check } from 'vitest';
+        scenario('locks editing', () => {
+            check(form.disabled).toBe(true);
+            check(Array.from(host.querySelectorAll('input')).every(field => field.disabled)).toBe(true);
+        });
+        scenario.each(['save', 'delete'])('locks %s', action => {
+            check(host.querySelectorAll('.row')).toHaveLength(2);
+            check([...host.querySelectorAll('button')].every(button => button.disabled)).toBe(true);
+        });
+        scenario.each([1, 2])('renders %i items', count => {
+            check(items(count).every(item => item.visible)).toBe(true);
+        });
+        function expectDisabled(section) {
+            check(Array.from(section.querySelectorAll('button')).every(button => button.disabled)).toBe(true);
+        }
+    `),
+        Array(4).fill(every),
+    );
+});
+
+test('accepts checked DOM collections, nonempty literal arrays and unrelated each helpers', () => {
+    assert.deepEqual(
+        diagnostics(`
+        test.each([1, 2])('disables %i buttons', count => {
+            const buttons = [...host.querySelectorAll('button')];
+            expect(buttons).toHaveLength(count);
+            expect(buttons.every(button => button.disabled)).toBe(true);
+        });
+        it('locks controls', () => {
+            const inputs = host.querySelectorAll('input');
+            expect(inputs.length).toBeGreaterThan(0);
+            expect(Array.from(inputs).every(input => input.disabled)).toBe(true);
+        });
+        it('contains at least one enabled button', () => {
+            expect([...host.querySelectorAll('button')].every(button => button.disabled)).toBe(false);
+        });
+        it('includes a required button', () => {
+            expect([requiredButton, ...host.querySelectorAll('button')].every(Boolean)).toBe(true);
+        });
+        helper.each([1])('other test API', () => {
+            expect(inputs.every(Boolean)).toBe(true);
+        });
+        function other(expect) {
+            expect(Array.from(host.querySelectorAll('input')).every(Boolean)).toBe(true);
+        }
+    `),
+        [],
+    );
+});
+
 test('fixed test sleeps include const aliases, expression bodies and block bodies', () => {
     const issues = diagnostics(`
         const delay = 20;

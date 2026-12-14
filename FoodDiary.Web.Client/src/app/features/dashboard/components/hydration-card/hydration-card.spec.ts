@@ -129,7 +129,7 @@ describe('HydrationCardComponent amount and progress', () => {
         component.addClick.subscribe(add);
         fixture.detectChanges();
         const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.hydration-card__quick-action button');
-        expect(buttons.length).toBe(HYDRATION_CARD_ADD_AMOUNTS_ML.length);
+        expect(buttons).toHaveLength(HYDRATION_CARD_ADD_AMOUNTS_ML.length);
         buttons.forEach(button => {
             expect(button.disabled).toBe(true);
             button.click();

@@ -193,7 +193,7 @@ function pressArrow(button: HTMLButtonElement, key: string): void {
 describe('FdUiSegmentedToggleComponent', () => {
     it('should render all options', () => {
         const buttons = radioButtons();
-        expect(buttons.length).toBe(OPTION_COUNT);
+        expect(buttons).toHaveLength(OPTION_COUNT);
         expect(requiredItem(buttons, 0).textContent.trim()).toBe('Day');
         expect(requiredItem(buttons, 1).textContent.trim()).toBe('Week');
         expect(requiredItem(buttons, 2).textContent.trim()).toBe('Month');

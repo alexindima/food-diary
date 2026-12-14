@@ -178,7 +178,7 @@ describe('RecipeDetailComponent summary state', () => {
     });
 
     it('should have summary and cooking tabs', () => {
-        expect(component['tabs'].length).toBe(EXPECTED_TAB_COUNT);
+        expect(component['tabs']).toHaveLength(EXPECTED_TAB_COUNT);
         expect(requiredItem(component['tabs'], 0).value).toBe('summary');
         expect(requiredItem(component['tabs'], 1).value).toBe('cook');
     });
@@ -295,6 +295,6 @@ describe('RecipeDetailComponent actions', () => {
     });
 
     it('should build macro blocks', () => {
-        expect(component['viewModel']().macroBlocks.length).toBe(EXPECTED_MACRO_BLOCK_COUNT);
+        expect(component['viewModel']().macroBlocks).toHaveLength(EXPECTED_MACRO_BLOCK_COUNT);
     });
 });

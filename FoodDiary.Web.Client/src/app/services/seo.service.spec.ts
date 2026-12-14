@@ -129,7 +129,7 @@ describe('SeoService canonical urls', () => {
         service.update({ path: '/second' });
 
         const links = document.querySelectorAll('link[rel="canonical"]');
-        expect(links.length).toBe(1);
+        expect(links).toHaveLength(1);
         expect(requiredItem(links, 0).getAttribute('href')).toBe('https://fooddiary.club/second');
     });
 
@@ -181,7 +181,7 @@ describe('SeoService alternate links', () => {
     it('removes public alternates when navigating to an account route', () => {
         service.update({ path: '/calorie-counter' });
         service.update({ path: '/products', noIndex: true });
-        expect(document.querySelectorAll('link[hreflang]').length).toBe(0);
+        expect(document.querySelectorAll('link[hreflang]')).toHaveLength(0);
     });
 });
 

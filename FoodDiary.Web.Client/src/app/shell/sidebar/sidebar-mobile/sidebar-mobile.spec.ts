@@ -22,8 +22,8 @@ describe('SidebarMobileComponent', () => {
         const links = host.querySelectorAll('.sidebar-mobile__sheet-link');
 
         expect(getDialogLabel()).toBe('SIDEBAR.REPORTS_AND_GOALS');
-        expect(links.length).toBe(MOBILE_REPORT_ITEMS.length);
-        expect(host.querySelectorAll('button.is-open').length).toBe(1);
+        expect(links).toHaveLength(MOBILE_REPORT_ITEMS.length);
+        expect(host.querySelectorAll('button.is-open')).toHaveLength(1);
     });
 
     it('emits the clicked mobile section trigger', () => {

@@ -118,6 +118,74 @@ test('allows date conversions, clock signals, deferred reads and shadowed bindin
     assert.deepEqual(lint("import { computed } from 'other'; computed(() => Date.now());"), []);
 });
 
+test('browser access respects lexical scope and TypeScript type positions', async () => {
+    const eslint = new ESLint();
+    const rule = 'no-restricted-globals';
+    async function check(filename, code) {
+        const { rules } = await eslint.calculateConfigForFile(filename);
+        assert.equal(rules[rule]?.[0], 2, filename);
+        const config = { files: ['**/*.ts'], languageOptions: { parser }, rules: { [rule]: rules[rule] } };
+        return new Linter().verify(code, [config], { filename }).map(message => message.ruleId);
+    }
+    for (const file of [
+        'src/app/shell/app.ts',
+        'projects/fooddiary-admin/src/app/probe.ts',
+        'projects/fd-ui-kit/src/lib/probe.ts',
+        'projects/fd-tour/src/lib/probe.ts',
+        'projects/fd-webmcp/src/lib/probe.ts',
+    ]) {
+        assert.deepEqual(
+            await check(file, "use(window as Window, document, navigator, globalThis.localStorage, globalThis['sessionStorage']);"),
+            Array(5).fill(rule),
+        );
+        assert.deepEqual(
+            await check(
+                file,
+                `
+                type Browser = typeof window;
+                const document = inject(DOCUMENT);
+                function read(window: Browser) { return window.location; }
+                use(document.body, this.navigator, state.localStorage);
+            `,
+            ),
+            [],
+        );
+    }
+    assert.deepEqual(await check('src/app/app.config.ts', 'use(window, document);'), [rule]);
+    assert.equal((await eslint.calculateConfigForFile('src/app/probe.spec.ts')).rules[rule], undefined);
+});
+
+test('TypeScript catches invalid regular expressions, interpolation, self assignments, loops and unsafe arithmetic', async () => {
+    const eslint = new ESLint();
+    const names = [
+        'no-invalid-regexp',
+        'no-template-curly-in-string',
+        'no-self-assign',
+        'no-unmodified-loop-condition',
+        'no-unsafe-optional-chaining',
+    ];
+    const code = [
+        "new RegExp('[');",
+        "const text = 'Value ${value}';",
+        'let offset = 1; offset = offset;',
+        'let limit = readLimit(); while (limit > 0) { next(); }',
+        'const ratio = item?.amount / count;',
+    ].join('\n');
+    for (const filename of ['src/app/probe.ts', 'projects/fd-ui-kit/src/lib/probe.spec.ts']) {
+        const { rules } = await eslint.calculateConfigForFile(filename);
+        const selected = {};
+        for (const name of names) {
+            assert.equal(rules[name]?.[0], 2, name);
+            selected[name] = rules[name];
+        }
+        const config = { files: ['**/*.ts'], languageOptions: { parser }, rules: selected };
+        assert.deepEqual(
+            new Linter().verify(code, [config], { filename }).map(message => message.ruleId),
+            names,
+        );
+    }
+});
+
 test('checks runtime code across applications, packages and shared API without applying runtime rules to specs', async () => {
     const eslint = new ESLint();
     for (const path of [
@@ -152,6 +220,10 @@ test('checks runtime code across applications, packages and shared API without a
             'unicorn/no-duplicate-set-values',
             'unicorn/no-duplicate-loops',
             'rxjs-x/no-ignored-notifier',
+            'rxjs-x/no-ignored-takewhile-value',
+            'rxjs-x/no-redundant-notify',
+            'rxjs-x/no-subject-unsubscribe',
+            'rxjs-x/throw-error',
             'rxjs-x/no-sharereplay-before-takeuntil',
             'rxjs-x/no-unsafe-takeuntil',
         ]) {

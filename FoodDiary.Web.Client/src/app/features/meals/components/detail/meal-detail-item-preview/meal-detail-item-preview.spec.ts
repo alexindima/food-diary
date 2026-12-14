@@ -14,7 +14,7 @@ describe('MealDetailItemPreviewComponent', () => {
 
         fixture.detectChanges();
 
-        expect(component['visibleItems']().length).toBe(PREVIEW_LIMIT);
+        expect(component['visibleItems']()).toHaveLength(PREVIEW_LIMIT);
         expect(component['hiddenItemPreviewCount']()).toBe(1);
         expect(getFixtureText(fixture)).toContain('MEAL_DETAIL.SUMMARY.ITEMS_MORE');
     });

@@ -63,7 +63,7 @@ describe('FdUiRadioGroupComponent', () => {
 
         setRadioOptions(fixture);
         const radioButtons = Array.from(host().querySelectorAll<HTMLElement>('.fd-ui-radio'));
-        expect(radioButtons.length).toBe(OPTION_COUNT);
+        expect(radioButtons).toHaveLength(OPTION_COUNT);
         expect(requiredItem(radioButtons, 0).textContent).toContain('Option A');
         expect(requiredItem(radioButtons, 1).textContent).toContain('Option B');
         expect(requiredItem(radioButtons, 2).textContent).toContain('Option C');

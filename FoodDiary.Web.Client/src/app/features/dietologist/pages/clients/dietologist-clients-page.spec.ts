@@ -139,12 +139,11 @@ describe('Dietologist bulk recommendation recovery', () => {
         );
         component['sendBulkRecommendation']();
         fixture.detectChanges();
-        expect((fixture.nativeElement as HTMLElement).querySelector('textarea')?.disabled).toBe(true);
-        expect(
-            Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input[type="checkbox"]')).every(
-                checkbox => checkbox.disabled,
-            ),
-        ).toBe(true);
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('textarea')?.disabled).toBe(true);
+        const checkboxes = Array.from(host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+        expect(checkboxes).toHaveLength(2);
+        expect(checkboxes.every(checkbox => checkbox.disabled)).toBe(true);
         component['sendBulkRecommendation']();
         expect(dietologistService.bulkCreateRecommendations).toHaveBeenCalledTimes(1);
 

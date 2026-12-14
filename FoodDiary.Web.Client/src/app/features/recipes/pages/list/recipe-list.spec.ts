@@ -4,7 +4,7 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { EMPTY, firstValueFrom, type Observable, of } from 'rxjs';
+import { EMPTY, firstValueFrom, type Observable, of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../testing/required-item';
@@ -112,6 +112,21 @@ describe('RecipeListComponent initial loading and filters', () => {
 });
 
 describe('RecipeListComponent detail actions', () => {
+    it('ignores detail actions after the list is destroyed', async () => {
+        const { fixture, component } = setupComponent();
+        const closed = new Subject<RecipeDetailActionResult>();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => closed });
+        await component['openRecipeAsync'](createRecipe());
+        expect(dialogService.open).toHaveBeenCalledOnce();
+        facade.requestView.mockClear();
+
+        fixture.destroy();
+        closed.next(new RecipeDetailActionResult('recipe-1', 'Edit'));
+
+        expect(facade.requestView).not.toHaveBeenCalled();
+        expect(facade.handleDetailActionAsync).not.toHaveBeenCalled();
+    });
+
     it('opens current usage state instead of a stale list snapshot', async () => {
         const { component } = setupComponent();
         const recipe = createRecipe();

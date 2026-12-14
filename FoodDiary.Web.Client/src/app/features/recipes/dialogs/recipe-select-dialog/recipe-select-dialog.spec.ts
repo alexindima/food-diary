@@ -190,7 +190,7 @@ describe('RecipeSelectDialogComponent filters and actions', () => {
 
         component['onCreateRecipeClick']();
 
-        expect(requests.length).toBe(1);
+        expect(requests).toHaveLength(1);
     });
 });
 

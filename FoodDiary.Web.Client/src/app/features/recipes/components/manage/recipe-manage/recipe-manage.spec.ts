@@ -152,7 +152,7 @@ describe('RecipeManageComponent form population', () => {
     it('should create one empty step for new recipes', async () => {
         const { component } = await setupComponentAsync();
 
-        expect(component['steps'].length).toBe(1);
+        expect(component['steps']).toHaveLength(1);
         expect(component['steps'][0]?.ingredients.length).toBe(0);
     });
 
@@ -737,7 +737,7 @@ describe('RecipeManageComponent import draft shell', () => {
         expect(component['recipeFormModel']().name).toBe('Pancakes');
         expect(component['recipeFormModel']().description).toContain('Flour\nMilk');
         expect(component['recipeFormModel']().comment).toBe('RECIPE_MANAGE.IMPORT.SOURCE_LABEL: https://example.test/recipe');
-        expect(component['steps'].length).toBe(DEFAULT_SERVINGS);
+        expect(component['steps']).toHaveLength(DEFAULT_SERVINGS);
         expect(component['steps'][0]?.description).toBe('Mix batter');
         expect(component['steps'][1]?.description).toBe('Cook on pan');
         expect(component['expandedStepsSet']().has(0)).toBe(true);
@@ -896,12 +896,12 @@ describe('RecipeManageComponent steps and ingredients', () => {
         const { component } = await setupComponentAsync();
 
         component['addStep']();
-        expect(component['steps'].length).toBe(DEFAULT_SERVINGS);
+        expect(component['steps']).toHaveLength(DEFAULT_SERVINGS);
         expect(component['expandedStepsSet']().has(1)).toBe(true);
 
         component['removeStep'](0);
 
-        expect(component['steps'].length).toBe(1);
+        expect(component['steps']).toHaveLength(1);
         expect(component['expandedStepsSet']().has(0)).toBe(true);
     });
 

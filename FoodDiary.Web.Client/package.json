@@ -45,7 +45,7 @@
         "start:staging": "ng serve --configuration=staging",
         "start:admin": "ng serve fooddiary-admin",
         "watch": "ng build --watch --configuration development",
-        "test:tooling": "node --test scripts/date-display-lint.test.mjs scripts/architecture-lint.test.mjs scripts/guardrails-lint.test.mjs scripts/translated-options-lint.test.mjs scripts/translated-labels-lint.test.mjs scripts/editable-rows-lint.test.mjs scripts/vitest-assertions-lint.test.mjs scripts/test-suite-lint.test.mjs scripts/run-local-coverage.test.mjs scripts/verify-frontend-mutations.test.mjs",
+        "test:tooling": "node --test scripts/date-display-lint.test.mjs scripts/architecture-lint.test.mjs scripts/dialog-result-lint.test.mjs scripts/guardrails-lint.test.mjs scripts/translated-options-lint.test.mjs scripts/translated-labels-lint.test.mjs scripts/editable-rows-lint.test.mjs scripts/vitest-assertions-lint.test.mjs scripts/test-suite-lint.test.mjs scripts/run-local-coverage.test.mjs scripts/verify-frontend-mutations.test.mjs",
         "lint": "npm run check:api-client-usage && npm run test:motion:lint && npm run test:tooling && node scripts/verify-template-lint.mjs && node scripts/check-template-complexity.mjs && eslint .",
         "lint:fix": "eslint . --fix",
         "lint:deps": "depcruise --config .dependency-cruiser.cjs --ignore-known .dependency-cruiser-known-violations.json src/app projects/fooddiary-admin/src/app projects/fd-ui-kit/src/lib projects/fd-tour/src/lib projects/fd-webmcp/src/lib",

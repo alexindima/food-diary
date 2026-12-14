@@ -254,7 +254,9 @@ async function verifySessionRecoveryUiAsync(): Promise<void> {
     expect(api.getAll).toHaveBeenCalledTimes(2);
     expect(section.querySelectorAll('.user-manage__login-method')).toHaveLength(2);
     expect(section.querySelector('[role="status"]')?.textContent).toContain('USER_MANAGE.ACTIVE_SESSIONS_LOADING');
-    expect(Array.from(section.querySelectorAll('button')).every(button => button.disabled)).toBe(true);
+    const buttons = Array.from(section.querySelectorAll('button'));
+    expect(buttons).toHaveLength(2);
+    expect(buttons.every(button => button.disabled)).toBe(true);
 
     retry.next([currentSession]);
     retry.complete();

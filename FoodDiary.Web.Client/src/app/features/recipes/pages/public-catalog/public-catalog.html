@@ -9,18 +9,7 @@
                 [formField]="filterForm.maxTotalTime"
                 [label]="'PUBLIC_RECIPES.TIME' | translate"
                 [ariaLabel]="'PUBLIC_RECIPES.TIME' | translate"
-                [options]="
-                    [
-                        { value: '', label: 'PUBLIC_RECIPES.ANY_TIME' | translate },
-                        { value: '15', label: 'PUBLIC_RECIPES.TIME_UP_TO' | translate: { minutes: 15 } },
-                        { value: '30', label: 'PUBLIC_RECIPES.TIME_UP_TO' | translate: { minutes: 30 } },
-                        { value: '60', label: 'PUBLIC_RECIPES.TIME_UP_TO' | translate: { minutes: 60 } },
-                    ].concat(
-                        customTime() === null
-                            ? []
-                            : [{ value: filters().maxTotalTime, label: 'PUBLIC_RECIPES.TIME_UP_TO' | translate: { minutes: customTime() } }]
-                    )
-                "
+                [options]="timeOptions()"
             />
             <fd-ui-select
                 [formField]="filterForm.language"

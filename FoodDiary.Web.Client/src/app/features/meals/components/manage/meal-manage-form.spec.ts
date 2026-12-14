@@ -314,7 +314,7 @@ describe('MealManageFormComponent submit behavior', () => {
         );
         expect(mealManageFacade.showSuccessToastAndRedirectAsync).toHaveBeenCalledWith(false);
         expect(component['aiSessions']()).toEqual([]);
-        expect(component['items'].length).toBe(1);
+        expect(component['items']).toHaveLength(1);
     });
 
     it('should show global error and skip submit when form is invalid', async () => {
@@ -556,7 +556,7 @@ describe('MealManageFormComponent item and AI behavior', () => {
         component['addMealItem']();
         await waitForAsyncTasksAsync();
 
-        expect(component['items'].length).toBe(1);
+        expect(component['items']).toHaveLength(1);
     });
 
     it('appends a recognition and removes it through its rendered action', async () => {

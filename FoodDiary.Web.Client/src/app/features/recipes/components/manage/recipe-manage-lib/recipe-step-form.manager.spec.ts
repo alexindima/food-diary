@@ -36,7 +36,7 @@ describe('RecipeStepFormManager expansion', () => {
 
         manager.removeStep(0);
 
-        expect(state.steps.length).toBe(2);
+        expect(state.steps).toHaveLength(2);
         expect(state.steps[0]?.title).toBe('Second');
         expect(manager.expandedSteps().has(0)).toBe(false);
         expect(manager.expandedSteps().has(1)).toBe(true);
@@ -77,7 +77,7 @@ describe('RecipeStepFormManager', () => {
 
         manager.populateRecipeSteps(createRecipe());
 
-        expect(state.steps.length).toBe(2);
+        expect(state.steps).toHaveLength(2);
         expect([...manager.expandedSteps()]).toEqual([0]);
         expect(state.steps[0]?.ingredients[0]?.foodName).toBe('Unknown 1');
         expect(state.steps[1]?.ingredients[0]?.foodName).toBe('Flour');
@@ -89,7 +89,7 @@ describe('RecipeStepFormManager', () => {
 
         manager.populateRecipeSteps({ ...createRecipe(), steps: [] });
 
-        expect(state.steps.length).toBe(1);
+        expect(state.steps).toHaveLength(1);
         expect(manager.expandedSteps().has(0)).toBe(true);
     });
 

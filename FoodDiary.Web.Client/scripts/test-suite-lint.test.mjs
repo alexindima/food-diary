@@ -7,7 +7,10 @@ import { ESLint, Linter } from 'eslint';
 const eslint = new ESLint();
 const suiteTitle = 'local/no-duplicate-suite-title';
 const subscription = 'local/no-expect-in-subscribe';
+const playwrightRules = ['sonarjs/no-networkidle-wait', 'sonarjs/no-debug-commands-in-ui-tests'];
 const vitestRules = [
+    'sonarjs/hooks-before-test-cases',
+    'sonarjs/prefer-specific-assertions',
     'sonarjs/no-incomplete-assertions',
     'sonarjs/no-trivial-assertions',
     'sonarjs/no-empty-parameterized-test-dataset',
@@ -49,9 +52,13 @@ test('Vitest suites and test cases have distinct titles, run without focus and a
     assert.deepEqual((await diagnostics('src/app/fixture.spec.ts', source)).sort(), [...testRules].sort());
 });
 
-test('Vitest rejects incomplete or trivial checks, invalid data sets, nested mocks and skipped cases', async () => {
+test('Vitest checks assertions, setup order, data sets, mocks and skipped cases', async () => {
     const source = `
-        import { it, expect, vi } from 'vitest';
+        import { beforeEach, describe, it, expect, vi } from 'vitest';
+        describe('items', () => {
+            it('length', () => { expect(items.length).toBe(2); });
+            beforeEach(() => { setup(); });
+        });
         it('missing matcher', () => { expect(result); });
         it('constant', () => { expect(true).toBe(true); });
         it.each([])('empty %s', value => expect(value).toBeDefined());
@@ -65,6 +72,20 @@ test('Vitest rejects incomplete or trivial checks, invalid data sets, nested moc
     ]) {
         assert.deepEqual((await diagnostics(file, source, vitestRules)).sort(), [...vitestRules].sort());
     }
+});
+
+test('Playwright checks both specs and helpers for network idle waits and debug commands', async () => {
+    const source = `
+        import { test } from '@playwright/test';
+        test('open', async ({ page }) => {
+            await page.waitForLoadState('networkidle');
+            await page.pause();
+        });`;
+    for (const file of ['e2e/client-smoke/fixture.spec.ts', 'e2e/helpers/open.ts']) {
+        assert.deepEqual((await diagnostics(file, source, playwrightRules)).sort(), [...playwrightRules].sort());
+    }
+    const { rules } = await eslint.calculateConfigForFile('src/app/fixture.spec.ts');
+    for (const rule of playwrightRules) assert.equal(rules[rule]?.[0] ?? 0, 0, rule);
 });
 
 test('Vitest-only checks leave Playwright suites alone', async () => {
@@ -137,5 +158,5 @@ test('subscription spies, awaited results, shadowed names and other callbacks ar
 
 test('test rules do not apply to production code', async () => {
     const { rules } = await eslint.calculateConfigForFile('src/app/fixture.ts');
-    for (const rule of [...testRules, ...vitestRules, subscription]) assert.equal(rules[rule]?.[0] ?? 0, 0, rule);
+    for (const rule of [...testRules, ...vitestRules, ...playwrightRules, subscription]) assert.equal(rules[rule]?.[0] ?? 0, 0, rule);
 });

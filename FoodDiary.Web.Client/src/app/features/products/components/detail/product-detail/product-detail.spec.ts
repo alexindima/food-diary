@@ -133,8 +133,8 @@ describe('ProductDetailComponent summary state', () => {
     });
 
     it('should build macro blocks and macro bar state with positive segments only', () => {
-        expect(component['macroBlocks'].length).toBe(USED_PRODUCT_USAGE_COUNT);
-        expect(component['macroSummaryBlocks'].length).toBe(MACRO_SUMMARY_BLOCK_COUNT);
+        expect(component['macroBlocks']).toHaveLength(USED_PRODUCT_USAGE_COUNT);
+        expect(component['macroSummaryBlocks']).toHaveLength(MACRO_SUMMARY_BLOCK_COUNT);
         expect(requiredItem(component['macroBlocks'], 0).value).toBe(PRODUCT_PROTEINS);
         expect(requiredItem(component['macroBlocks'], 1).value).toBe(PRODUCT_FATS);
         expect(requiredItem(component['macroBlocks'], 2).value).toBe(0);
@@ -144,7 +144,7 @@ describe('ProductDetailComponent summary state', () => {
 
     it('shows all nutrients without duplicate tabs and adds the product to the diary', () => {
         expect((fixture.nativeElement as HTMLElement).querySelector('fd-ui-tabs')).toBeNull();
-        expect((fixture.nativeElement as HTMLElement).querySelectorAll('.product-detail__macro-summary dd').length).toBe(
+        expect((fixture.nativeElement as HTMLElement).querySelectorAll('.product-detail__macro-summary dd')).toHaveLength(
             USED_PRODUCT_USAGE_COUNT,
         );
         const add = vi.spyOn(TestBed.inject(QuickMealService), 'addProduct');

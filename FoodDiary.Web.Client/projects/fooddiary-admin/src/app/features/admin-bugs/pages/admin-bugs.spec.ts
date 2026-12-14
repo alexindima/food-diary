@@ -109,7 +109,7 @@ it('refreshes an unchanged URL filter through the rendered Apply action', async 
     }
     apply.click();
     await fixture.fixture.whenStable();
-    expect(getPage.mock.calls.length).toBe(count + 1);
+    expect(getPage.mock.calls).toHaveLength(count + 1);
 });
 
 it('defaults to user reports with a pressed source filter and no audit panel', async () => {

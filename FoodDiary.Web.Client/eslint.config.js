@@ -27,6 +27,7 @@ import noIndexTrackForEditableRows from './eslint-rules/no-index-track-for-edita
 import noStaticTranslatedOptions, { noTranslatedSignalSnapshot } from './eslint-rules/no-static-translated-options.js';
 import noTemplateMethodCall from './eslint-rules/no-template-method-call.js';
 import noUnconditionalSmoothScroll from './eslint-rules/no-unconditional-smooth-scroll.js';
+import noUnownedDialogResult from './eslint-rules/no-unowned-dialog-result.js';
 import noUntrackedClockInComputed from './eslint-rules/no-untracked-clock-in-computed.js';
 import noUntranslatedLabel from './eslint-rules/no-untranslated-label.js';
 import requireDateDisplayPipe from './eslint-rules/require-date-display-pipe.js';
@@ -513,64 +514,17 @@ const noRedundantBooleanComparisonSyntax = [
     },
 ];
 
-const restrictedBrowserGlobals = new Set(['window', 'document', 'navigator', 'localStorage', 'sessionStorage']);
-const importIdentifierDeclarations = new Set(['ImportSpecifier', 'ImportDefaultSpecifier', 'ImportNamespaceSpecifier']);
-const namedIdentifierDeclarations = new Set(['VariableDeclarator', 'FunctionDeclaration', 'FunctionExpression']);
-
-const isTypeScriptIdentifier = node => node.parent?.type.startsWith('TS') === true;
-
-const isObjectIdentifierKey = (node, parent) =>
-    (parent.type === 'MemberExpression' && parent.property === node && !parent.computed) ||
-    ((parent.type === 'Property' || parent.type === 'PropertyDefinition' || parent.type === 'MethodDefinition') && parent.key === node);
-
-const isIdentifierDeclaration = (node, parent) =>
-    importIdentifierDeclarations.has(parent.type) ||
-    (namedIdentifierDeclarations.has(parent.type) && parent.id === node) ||
-    (parent.type === 'AssignmentPattern' && parent.left === node);
-
-const isIdentifierDeclarationOrKey = node => {
-    const parent = node.parent;
-    if (!parent) {
-        return false;
-    }
-
-    if (isTypeScriptIdentifier(node)) {
-        return true;
-    }
-
-    return isObjectIdentifierKey(node, parent) || isIdentifierDeclaration(node, parent);
-};
-
-const createNoBrowserGlobalsRule = context => ({
-    Identifier(node) {
-        if (!restrictedBrowserGlobals.has(node.name) || isIdentifierDeclarationOrKey(node)) {
-            return;
-        }
-
-        context.report({
-            node,
-            messageId: 'browserGlobal',
-            data: {
-                name: node.name,
-            },
-        });
+const browserGlobals = ['window', 'document', 'navigator', 'localStorage', 'sessionStorage'];
+const restrictBrowserGlobals = names => [
+    'error',
+    {
+        checkGlobalObject: true,
+        globals: names.map(name => ({
+            name,
+            message: 'Use injected DOCUMENT or a platform service and guard browser-only work for SSR.',
+        })),
     },
-});
-
-const noBrowserGlobalsRule = {
-    meta: {
-        type: 'problem',
-        docs: {
-            description: 'Disallow direct browser globals in Angular runtime code.',
-        },
-        messages: {
-            browserGlobal:
-                'Do not use global `{{name}}` directly in runtime code. Inject DOCUMENT, use Renderer2/RendererFactory2 when mutating DOM, and guard browser-only work with isPlatformBrowser.',
-        },
-        schema: [],
-    },
-    create: createNoBrowserGlobalsRule,
-};
+];
 
 const appBoundaryElements = [
     { type: 'app-shared-models', pattern: 'src/app/shared/models' },
@@ -1365,6 +1319,7 @@ const localTsPlugin = {
         'no-static-translated-options': noStaticTranslatedOptions,
         'no-translated-signal-snapshot': noTranslatedSignalSnapshot,
         'no-unchecked-every-assertion': noUncheckedEveryAssertion,
+        'no-unowned-dialog-result': noUnownedDialogResult,
         'no-untracked-clock-in-computed': noUntrackedClockInComputed,
         'no-unconditional-smooth-scroll': noUnconditionalSmoothScroll,
         'no-mojibake': noMojibakeRule,
@@ -1373,7 +1328,6 @@ const localTsPlugin = {
         'angular-specific-fields-before-methods': angularSpecificFieldsBeforeMethodsRule,
         'no-http-client-in-presentation': noHttpClientInPresentationRule,
         'no-new-api-import-in-presentation': noNewApiImportInPresentationRule,
-        'no-browser-globals': noBrowserGlobalsRule,
         'no-fd-ui-kit-self-import': noFdUiKitSelfImportRule,
         'no-legacy-angular-forms-imports': noLegacyAngularFormsImportsRule,
         'no-root-stateful-feature-facade': noRootStatefulFeatureFacade,
@@ -1920,6 +1874,11 @@ export default [
             },
         },
         rules: {
+            'no-invalid-regexp': 'error',
+            'no-self-assign': 'error',
+            'no-template-curly-in-string': 'error',
+            'no-unmodified-loop-condition': 'error',
+            'no-unsafe-optional-chaining': ['error', { disallowArithmeticOperators: true }],
             'no-redeclare': 'off',
             '@typescript-eslint/no-redeclare': 'error',
             '@typescript-eslint/consistent-type-exports': 'error',
@@ -2086,12 +2045,21 @@ export default [
             'local/no-nullable-dom-assertion': 'error',
             'local/no-optional-dom-action-before-negative-assertion': 'error',
             'local/no-unchecked-every-assertion': 'error',
+            'sonarjs/hooks-before-test-cases': 'error',
+            'sonarjs/prefer-specific-assertions': 'error',
             'sonarjs/no-incomplete-assertions': 'error',
             'sonarjs/no-trivial-assertions': 'error',
             'sonarjs/no-empty-parameterized-test-dataset': 'error',
             'sonarjs/no-duplicate-parameterized-test-case': 'error',
             'sonarjs/vitest-mock-at-module-scope': 'error',
             'sonarjs/no-skipped-tests': 'error',
+        },
+    },
+    {
+        files: ['e2e/**/*.ts'],
+        rules: {
+            'sonarjs/no-debug-commands-in-ui-tests': 'error',
+            'sonarjs/no-networkidle-wait': 'error',
         },
     },
     {
@@ -2132,11 +2100,7 @@ export default [
         },
     },
     {
-        files: [
-            'src/app/components/shared/ai-input-bar/ai-input-bar.ts',
-            'src/app/features/auth/lib/google-identity.service.ts',
-            'src/app/features/premium/lib/paddle-checkout.service.ts',
-        ],
+        files: ['src/app/components/shared/ai-input-bar/ai-input-bar.ts', 'src/app/features/premium/lib/paddle-checkout.service.ts'],
         rules: {
             // These files augment the global Window interface for browser SDKs.
             // Type aliases cannot participate in declaration merging.
@@ -2144,44 +2108,13 @@ export default [
         },
     },
     {
-        files: ['src/app/**/*.ts', 'projects/fooddiary-admin/src/app/**/*.ts', 'projects/fd-ui-kit/src/lib/**/*.ts'],
-        ignores: [
-            '**/*.spec.ts',
-            '**/*.stories.ts',
-            'src/app/app.config.ts',
-            'src/app/components/shared/ai-input-bar/ai-input-bar.ts',
-            'src/app/components/shared/barcode-scanner/barcode-scanner.ts',
-            'src/app/components/shared/dashboard-summary-card/dashboard-summary-card.ts',
-            'src/app/components/shared/nutrients-summary/nutrients-summary.ts',
-            'src/app/constants/chart-colors.ts',
-            'src/app/features/auth/components/auth/auth-lib/auth-countdown.utils.ts',
-            'src/app/features/auth/components/auth/auth.ts',
-            'src/app/features/auth/lib/google-identity.service.ts',
-            'src/app/features/auth/pages/email-verification-pending/email-verification-pending.ts',
-            'src/app/features/dashboard/lib/dashboard-layout.service.ts',
-            'src/app/features/dashboard/lib/dashboard.facade.ts',
-            'src/app/features/goals/pages/goals-page.ts',
-            'src/app/features/premium/lib/paddle-checkout.service.ts',
-            'src/app/features/public/components/landing-preview-tour/landing-preview-tour.ts',
-            'src/app/features/statistics/lib/statistics-chart-config.ts',
-            'src/app/shared/platform/browser-performance.service.ts',
-            'src/app/shared/platform/browser-window.service.ts',
-            'src/app/shared/notifications/push-notification.service.ts',
-            'src/app/shared/platform/browser-storage.service.ts',
-            'src/app/shared/platform/viewport.service.ts',
-            'src/app/shell/app.ts',
-            'src/app/shell/sidebar/sidebar.ts',
-        ],
-        rules: {
-            'local/no-browser-globals': 'error',
-        },
-    },
-    {
         files: ['src/app/**/*.ts', 'projects/*/src/**/*.ts', 'projects/fd-api/**/*.ts'],
         ignores: ['**/*.spec.ts', '**/*.stories.ts', '**/testing/**', '**/*.d.ts', '**/generated/**'],
         rules: {
+            'no-restricted-globals': restrictBrowserGlobals(browserGlobals),
             'local/no-static-translated-options': 'error',
             'local/no-translated-signal-snapshot': 'error',
+            'local/no-unowned-dialog-result': 'error',
             'local/no-untracked-clock-in-computed': 'error',
             '@angular-eslint/prefer-service-decorator': 'error',
             'unicorn/no-boolean-sort-comparator': 'error',
@@ -2205,6 +2138,10 @@ export default [
             '@typescript-eslint/no-unsafe-declaration-merging': 'error',
             '@angular-eslint/use-pipe-transform-interface': 'error',
             'rxjs-x/no-ignored-notifier': 'error',
+            'rxjs-x/no-ignored-takewhile-value': 'error',
+            'rxjs-x/no-redundant-notify': 'error',
+            'rxjs-x/no-subject-unsubscribe': 'error',
+            'rxjs-x/throw-error': 'error',
             'rxjs-x/no-sharereplay-before-takeuntil': [
                 'error',
                 {
@@ -2218,6 +2155,11 @@ export default [
                 },
             ],
         },
+    },
+    {
+        // Bootstrap detects the browser shell before Angular creates its injector.
+        files: ['src/app/app.config.ts'],
+        rules: { 'no-restricted-globals': restrictBrowserGlobals(browserGlobals.filter(name => name !== 'window')) },
     },
     {
         files: ['**/*.ts'],

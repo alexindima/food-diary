@@ -128,7 +128,7 @@ describe('ProductService query', () => {
         expect(req.request.params.get('includePublic')).toBe('false');
         req.flush(MOCK_PAGE);
         const result = await pending;
-        expect(result.data.length).toBe(1);
+        expect(result.data).toHaveLength(1);
     });
 
     it('should not include empty search filter', () => {

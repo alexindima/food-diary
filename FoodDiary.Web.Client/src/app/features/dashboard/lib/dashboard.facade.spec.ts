@@ -374,7 +374,7 @@ describe('DashboardFacade loading (1)', () => {
         facade.setSelectedDate(new Date('2026-03-20T12:00:00Z'));
         TestBed.tick();
 
-        expect(dashboardService.getSnapshot.mock.calls.length).toBe(initialCallCount + 1);
+        expect(dashboardService.getSnapshot.mock.calls).toHaveLength(initialCallCount + 1);
     });
 });
 

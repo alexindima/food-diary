@@ -290,6 +290,31 @@ describe('Weight history page composition', () => {
         expect(facade.isEditing()).toBe(action === 'edit');
     });
 });
+describe('Weight history dialog lifetime', () => {
+    it('ignores a dismissed editor after the page is destroyed', () => {
+        const { component, facade, fixture, closed, open } = context;
+        component['startEdit'](ENTRY);
+        expect(open).toHaveBeenCalledOnce();
+        const cancelEdit = vi.spyOn(facade, 'cancelEdit');
+
+        fixture.destroy();
+        closed.next(undefined);
+
+        expect(cancelEdit).not.toHaveBeenCalled();
+    });
+
+    it.each(['edit', 'remove'] as const)('ignores a late %s action from all records', action => {
+        const { component, fixture, closed, open } = context;
+        component['openEntriesDialog']();
+        expect(open).toHaveBeenCalledOnce();
+
+        fixture.destroy();
+        closed.next({ action, entry: ENTRY });
+
+        expect(open).toHaveBeenCalledOnce();
+    });
+});
+
 describe('Measurement deletion confirmation', () => {
     it.each([true, false, undefined])('deletes the dated row only after confirmation: %s', async confirmed => {
         const { fixture, open } = context;

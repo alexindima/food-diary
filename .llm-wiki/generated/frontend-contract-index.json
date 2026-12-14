@@ -7,7 +7,7 @@
     "outputs": 600,
     "apiCalls": 339,
     "templatesWithTranslations": 415,
-    "translationKeys": 2534,
+    "translationKeys": 2532,
     "consumerEdges": 1454,
     "consumedComponents": 363,
     "unconsumedComponents": 199
@@ -28685,7 +28685,6 @@
       "feature": "recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/public-catalog.html",
       "keys": [
-        "PUBLIC_RECIPES.ANY_TIME",
         "PUBLIC_RECIPES.BY_NAME",
         "PUBLIC_RECIPES.BY_NAME_DESC",
         "PUBLIC_RECIPES.CATALOG",
@@ -28703,7 +28702,6 @@
         "PUBLIC_RECIPES.SORT",
         "PUBLIC_RECIPES.SUBTITLE",
         "PUBLIC_RECIPES.TIME",
-        "PUBLIC_RECIPES.TIME_UP_TO",
         "RECIPE_LANGUAGE.ALL",
         "RECIPE_LANGUAGE.EN",
         "RECIPE_LANGUAGE.LABEL",

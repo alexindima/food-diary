@@ -75,7 +75,7 @@ describe('PublicProductPreviewComponent', () => {
             description: 'Crunchy oats',
         });
         const buttons = element.querySelectorAll<HTMLButtonElement>('.thumbnails button');
-        expect(buttons.length).toBe(['cover.webp', 'back.webp', 'side.webp'].length);
+        expect(buttons).toHaveLength(['cover.webp', 'back.webp', 'side.webp'].length);
         requiredItem(buttons, 1).click();
         fixture.detectChanges();
         expect(element.querySelector('.cover img')?.getAttribute('src')).toBe('back.webp');

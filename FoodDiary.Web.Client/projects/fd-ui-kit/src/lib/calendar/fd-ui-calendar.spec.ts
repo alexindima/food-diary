@@ -243,7 +243,7 @@ function registerWeekSelectionTests(): void {
 
             expect(component.value()?.getDate()).toBe(MIN_DAY);
             expect(dateSelected).toHaveBeenCalledExactlyOnceWith(new Date(TEST_YEAR, MARCH_INDEX, MIN_DAY));
-            expect(host().querySelectorAll('.fd-ui-calendar__day--week-selected').length).toBe(WEEK_DAYS_COUNT);
+            expect(host().querySelectorAll('.fd-ui-calendar__day--week-selected')).toHaveLength(WEEK_DAYS_COUNT);
         });
 
         it('keeps standalone appearance by default and supports embedded appearance', () => {
@@ -263,8 +263,8 @@ function registerRenderTests(): void {
             const rows = host().querySelectorAll('.fd-ui-calendar__week');
             const cells = host().querySelectorAll('.fd-ui-calendar__day');
 
-            expect(rows.length).toBe(CALENDAR_WEEKS_COUNT);
-            expect(cells.length).toBe(CALENDAR_DAYS_COUNT);
+            expect(rows).toHaveLength(CALENDAR_WEEKS_COUNT);
+            expect(cells).toHaveLength(CALENDAR_DAYS_COUNT);
         });
 
         it('should render weekday labels starting on Monday by default', () => {
@@ -300,7 +300,7 @@ function registerRenderTests(): void {
             fixture.detectChanges();
 
             const markedDate = requireElement('[data-date="2025-03-15"]');
-            expect(markedDate.querySelectorAll('.fd-ui-calendar__marker').length).toBe(2);
+            expect(markedDate.querySelectorAll('.fd-ui-calendar__marker')).toHaveLength(2);
             expect(markedDate.getAttribute('aria-label')).toContain('Logged bleeding');
             expect(markedDate.getAttribute('aria-label')).toContain('Predicted period');
             expect(markedDate.getAttribute('aria-label')?.match(/Logged bleeding/g)).toHaveLength(1);

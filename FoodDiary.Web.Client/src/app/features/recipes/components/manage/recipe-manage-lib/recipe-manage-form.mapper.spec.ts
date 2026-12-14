@@ -93,7 +93,7 @@ describe('recipe manage form creation', () => {
         expect(form.servings).toBe(1);
         expect(form.visibility).toBe(RecipeVisibility.Private);
         expect(form.calculateNutritionAutomatically).toBe(true);
-        expect(form.steps.length).toBe(0);
+        expect(form.steps).toHaveLength(0);
     });
 
     it('should create a step without ingredients when no values are provided', () => {

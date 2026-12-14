@@ -250,6 +250,7 @@ export class RecipeListComponent {
                 data: currentRecipe,
             })
             .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(result => {
                 this.reloadCurrentPage();
                 if (!(result instanceof RecipeDetailActionResult)) {
