@@ -205,7 +205,7 @@
         "prettier": "^3.10.2",
         "sass": "^1.108.2",
         "selfsigned": "5.5.0",
-        "storybook": "^10.6.5",
+        "storybook": "^11.0.4",
         "stylelint": "^18.2.0",
         "stylelint-config-clean-order": "^10.0.0",
         "stylelint-config-standard": "^41.1.0",
