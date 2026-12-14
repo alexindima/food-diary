@@ -28,7 +28,29 @@ function Get-LlmWikiSimpleWorktreeStatus([string]$RepositoryRoot) {
         }
     }
     if ($head) {
-        [pscustomobject]@{ head = $head; paths = @(ConvertFrom-LlmWikiGitPathOutput ($paths -join [char]0)) }
+        # Preserve Sort-Object -Unique's culture and leave normalization and
+        # the choice between equivalent names to the original path parser.
+        $ordered = [Collections.Generic.SortedSet[string]]::new($paths, [StringComparer]::CurrentCultureIgnoreCase)
+        if ($ordered.Count -ne $paths.Count -or $status.StandardOutput.Contains('\') -or
+            $status.StandardOutput.Contains('./') -or $status.StandardOutput.Contains([char]0xFEFF)) {
+            return [pscustomobject]@{ head = $head; paths = @(ConvertFrom-LlmWikiGitPathOutput ($paths -join [char]0)) }
+        }
+        [pscustomobject]@{ head = $head; paths = [string[]]$ordered }
+    }
+}
+
+function Get-LlmWikiSnapshotFileHasher {
+    # Keep compiled artifacts in the tools checkout, even when scanning a
+    # different repository that may not ignore .artifacts.
+    $source = 'LlmWikiRuntimeTopologyScanner.cs'
+    $loader = Join-Path $PSScriptRoot 'LlmWikiNativeCompilation.ps1'
+    if (-not [IO.File]::Exists($loader) -or -not [IO.File]::Exists((Join-Path $PSScriptRoot $source))) { return }
+    try {
+        . $loader
+        $toolsRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+        Get-LlmWikiCompiledToolType -RepositoryRoot $toolsRoot -SourceFile $source -ClassName FileHasher
+    } catch {
+        Write-Verbose "Using sequential snapshot hashing because the compiled helper is unavailable: $_"
     }
 }
 
@@ -40,6 +62,8 @@ function Get-LlmWikiChangeSetSnapshot {
         [ref]$ContentHashesOut
     )
 
+    # A failed read must terminate the probe before either output is published.
+    $ErrorActionPreference = 'Stop'
     $normalizedRelevantPaths = @($RelevantPath | Where-Object { $_ } | ForEach-Object { ([string]$_).Replace('\', '/').TrimEnd('/') } | Sort-Object -Unique)
     $status = if ($normalizedRelevantPaths.Count -eq 0) { Get-LlmWikiSimpleWorktreeStatus $RepositoryRoot }
     if ($null -ne $status) {
@@ -80,21 +104,31 @@ function Get-LlmWikiChangeSetSnapshot {
     if ($null -ne $ContentHashesOut) {
         $contentHashes = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
     }
+    # Keep small edits off the compilation and worker startup path.
+    $hasher = if ($workspacePaths.Count -ge 64) { Get-LlmWikiSnapshotFileHasher }
+    $hashes = $null
+    if ($null -ne $hasher) {
+        $hashes = $hasher::HashRawFiles($RepositoryRoot, $workspacePaths)
+    }
     $material = [Collections.Generic.List[string]]::new()
     $material.Add("head=$head")
-    foreach ($path in $workspacePaths) {
-        $absolutePath = [IO.Path]::Combine($RepositoryRoot, $path)
-        $contentHash = if ([IO.File]::Exists($absolutePath)) {
-            $stream = [IO.File]::OpenRead($absolutePath)
-            $sha = [Security.Cryptography.SHA256]::Create()
-            try { ([BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLowerInvariant() }
-            finally { $sha.Dispose(); $stream.Dispose() }
-        } else { '<missing>' }
-        if ($null -ne $ContentHashesOut) { $contentHashes[$path] = $contentHash }
-        $material.Add("$path=$contentHash")
-    }
     $sha = [Security.Cryptography.SHA256]::Create()
     try {
+        for ($i = 0; $i -lt $workspacePaths.Count; $i++) {
+            $path = $workspacePaths[$i]
+            if ($null -ne $hashes) {
+                $contentHash = $hashes[$i]
+            } else {
+                $absolutePath = [IO.Path]::Combine($RepositoryRoot, $path)
+                $contentHash = if ([IO.File]::Exists($absolutePath)) {
+                    $stream = [IO.File]::OpenRead($absolutePath)
+                    try { [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '').ToLowerInvariant() }
+                    finally { $stream.Dispose() }
+                } else { '<missing>' }
+            }
+            if ($null -ne $ContentHashesOut) { $contentHashes[$path] = $contentHash }
+            $material.Add("$path=$contentHash")
+        }
         $fingerprint = ([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($material -join "`n"))) -replace '-', '').ToLowerInvariant()
     } finally { $sha.Dispose() }
 

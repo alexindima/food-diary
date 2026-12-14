@@ -305,14 +305,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "c3806c5a1839399c522120ba3e5b3a332931f3b54c9431dc64d2f0535ef9e5db",
-          "reviewReason": "The runner now appears in the hotspot list and the reliability suite references the shared runtime resolver. The scoring rules and product filters are unchanged."
+          "sha256": "45477ce2edaeb3e879a3e849721a6b7ab4c603b3889642ff5e3321fffb6908af",
+          "reviewReason": "Regeneration changed line counts, decision points and derived scores for two PowerShell tools. The scoring definition and interpretation of hotspots are unchanged."
         }
       ],
-      "reason": "The runner now appears in the hotspot list and the reliability suite references the shared runtime resolver. The scoring rules and product filters are unchanged.",
+      "reason": "Regeneration changed line counts, decision points and derived scores for two PowerShell tools. The scoring definition and interpretation of hotspots are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "09c2c1ebc0938a5a0a7d764833911a23bb95b140",
-      "reviewedAtUtc": "2026-12-14T01:23:41.3206655Z"
+      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
+      "reviewedAtUtc": "2026-12-14T02:03:59.965453Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -435,8 +435,8 @@
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiQueryCache.ps1",
-          "sha256": "0caf3f4b474c2d5cc1272b112773b305e6a5599355c2fa80fab0ba91a2700df6",
-          "reviewReason": "Verified full workspace snapshots remain separate from path-scoped keys. The parity tests cover staged moves, deletions, untracked paths and cancellation of staged edits."
+          "sha256": "f6fff53ecd564fe375ab92054e61fc1250fa16aa1b479bbea86ad06d7a6124a8",
+          "reviewReason": "The query-cache regression now checks the original dirty-content guard across multiple files, including an edit at the old timestamp. Research and design routing remain unchanged."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiReadOnlyGuard.ps1",
@@ -454,10 +454,10 @@
           "reviewReason": "The recipe maintenance route on lines 316 to 318 still runs verify-nutrition-mutation.mjs after restoring the local tool. That alias ran the recipe profile alone and detected all 74 nutrition changes. The new commands in AI_DEVELOPMENT.md extend the available checks to exercises and TDEE without changing task classification."
         }
       ],
-      "reason": "Verified full workspace snapshots remain separate from path-scoped keys. The parity tests cover staged moves, deletions, untracked paths and cancellation of staged edits.",
+      "reason": "The query-cache regression now checks the original dirty-content guard across multiple files, including an edit at the old timestamp. Research and design routing remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
-      "reviewedAtUtc": "2026-12-13T14:44:21.1441244Z"
+      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
+      "reviewedAtUtc": "2026-12-14T02:04:00.2748103Z"
     },
     {
       "pageId": "workflow-api-compatibility",
@@ -770,53 +770,18 @@
     {
       "pageId": "workflow-controlled-learning-promotion",
       "pagePath": ".llm-wiki/workflows/controlled-learning-promotion.md",
-      "pageSha256": "00754da39296338560265042aa50850550f9b7f938d9e9de2e0007a277eefba6",
+      "pageSha256": "4032a07f4488987326e85d5c7614a14bb487bbf17aa0610e4d68b8b3efec780f",
       "sources": [
         {
           "path": ".llm-wiki/knowledge/learning-promotions.json",
-          "sha256": "0532692a5a8c4eb3508c4d7536b35216f56ccdd6d595cded3b1c2db07bef47ed",
-          "reviewReason": "Reviewed the appended sealed-task observation and candidate: it remains a reviewable cost-calibration hypothesis, with append-only hashes and no approval, application, policy or durable-memory change. The existing promotion and experiment boundaries remain accurate."
-        },
-        {
-          "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
-          "sha256": "14d265f1da9bb5fc1c592e60e9a137479e4d9bd6324656180369195590f5edb0",
-          "reviewReason": "Reviewed the declared changed owners for .llm-wiki/workflows/controlled-learning-promotion.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiTaskAudit.ps1",
-          "sha256": "51aafc713079e673f83ab652b9af11bcb785671bd9c0d4ced2ed3fbb2e681c21",
-          "reviewReason": "Reviewed the declared changed owners for .llm-wiki/workflows/controlled-learning-promotion.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiTaskHandoff.ps1",
-          "sha256": "492353120af92ad464618d5be23a4dca4bc984d5b615a0c6f838b37b4434aadc",
-          "reviewReason": "Reviewed the declared changed owners for .llm-wiki/workflows/controlled-learning-promotion.md against the final script diff and relevant workflow claims. Completion still checks readiness, confidence, critique and sealed artifacts before publication. New pending publication is invalid for task-verify and retry validates the same seal, preserves retrospective identity, replays idempotent observations and clears pending only after all succeed. Actual completion fixture injects a late I/O failure, verifies unchanged seal bytes and every observer on retry. Related status, handoff, learning, proof and forecast projections keep their producers and fields. Previous verified baseline, Git path, caller environment, handoff and resource-bound fixes remain covered. This page review certifies consistency with these changes, not unexecuted audit hypotheses or deployment."
-        },
-        {
-          "path": ".llm-wiki/tools/Manage-LlmWikiContextBundle.ps1",
-          "sha256": "728d2d02e35fd74d1831bc172dcc645352b25d713350bf26a2883e5bf362f5b7",
-          "reviewReason": "Reviewed command additions and the corresponding health, design, context and evaluation usage. Existing graph, dispatch and frontend query commands are compatible."
-        },
-        {
-          "path": ".llm-wiki/tools/Manage-LlmWikiLearningPromotion.ps1",
-          "sha256": "14fcf7b4b58fb64db21f405392a6a7ea1e98bc07ff9896dfbd70fb1d23ecfd9c",
-          "reviewReason": "Verified that event hashes use a UTC timestamp for new entries, existing journal hashes verify under the Wiki JSON defaults on Windows and Linux, and corrupt history is still rejected. The promotion, approval, and rollback workflow is unchanged."
-        },
-        {
-          "path": ".llm-wiki/tools/Manage-LlmWikiRetrospective.ps1",
-          "sha256": "41297718b1e74a2751170d6fb4a9b4bda681460c121d825b5b2a7fa920c7f63a",
-          "reviewReason": "Reviewed the empty-check telemetry and orphan cost-estimate guards against the learning contracts. No observations are invented or silently promoted; original sealing, receipt hashes and candidate review remain required. Pure calibration and real empty-check retrospective regressions retain their assertions."
-        },
-        {
-          "path": ".llm-wiki/tools/Manage-LlmWikiVerificationCost.ps1",
-          "sha256": "b6de79034b6ec1e8b8b7a8f7074dd8798c28cc52faa650f9275ec1d3194da12a",
-          "reviewReason": "Reviewed the empty-check telemetry and orphan cost-estimate guards against the learning contracts. No observations are invented or silently promoted; original sealing, receipt hashes and candidate review remain required. Pure calibration and real empty-check retrospective regressions retain their assertions."
+          "sha256": "fd341c84151fb0b9a64c47b62d8d09163373cc572b29586c3e63f780504a1b10",
+          "reviewReason": "Task completion appended one cost calibration observation for Wiki verification. The registry chain verified. No promotion, threshold, approval or rollout changed."
         }
       ],
-      "reason": "Reviewed the appended sealed-task observation and candidate: it remains a reviewable cost-calibration hypothesis, with append-only hashes and no approval, application, policy or durable-memory change. The existing promotion and experiment boundaries remain accurate.",
-      "baseRef": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
-      "gitHead": "850163b5cd4df502db9462383c8a7ea284bc18e7",
-      "reviewedAtUtc": "2026-12-10T13:37:42.6621295Z"
+      "reason": "Task completion appended one cost calibration observation for Wiki verification. The registry chain verified. No promotion, threshold, approval or rollout changed.",
+      "baseRef": "HEAD",
+      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
+      "reviewedAtUtc": "2026-12-14T02:15:39.3410831Z"
     },
     {
       "pageId": "workflow-controlled-repair-loop",
@@ -934,8 +899,8 @@
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiQueryCache.ps1",
-          "sha256": "0caf3f4b474c2d5cc1272b112773b305e6a5599355c2fa80fab0ba91a2700df6",
-          "reviewReason": "The full MCP planner can reuse pending responses after a restart. It checks current workspace bytes, graph marker, prerequisites and receipts. Explicit checks and injected data bypass this reuse."
+          "sha256": "f6fff53ecd564fe375ab92054e61fc1250fa16aa1b479bbea86ad06d7a6124a8",
+          "reviewReason": "The extended query-cache fixture compares fresh raw file digests with the portable route and checks read failures. Scope rules, cache storage and invalidation remain as described."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
@@ -943,10 +908,10 @@
           "reviewReason": "Concurrent MCP queries share a graph refresh, with individual snapshot checks. Type and member lookup changes discovery ranking only."
         }
       ],
-      "reason": "The full MCP planner can reuse pending responses after a restart. It checks current workspace bytes, graph marker, prerequisites and receipts. Explicit checks and injected data bypass this reuse.",
+      "reason": "The extended query-cache fixture compares fresh raw file digests with the portable route and checks read failures. Scope rules, cache storage and invalidation remain as described.",
       "baseRef": "HEAD",
-      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
-      "reviewedAtUtc": "2026-12-13T14:44:22.3804751Z"
+      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
+      "reviewedAtUtc": "2026-12-14T02:04:00.6351809Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1194,8 +1159,8 @@
         },
         {
           "path": ".llm-wiki/tools/LlmWikiChangeSetSnapshot.ps1",
-          "sha256": "5651c74dd642532cdc375b9884ae5219375a3eb0cb0a4ad772d2e93af908269b",
-          "reviewReason": "Full snapshots use one status probe for simple worktrees and fall back to the original diff for mixed staging. File hashes, scoped keys, generator inputs and final index checks retain their roles."
+          "sha256": "9c74236de1483bb2bf0116b9db16fdbb225cfcbaeaeac8bb90fb6c17f4f71c9f",
+          "reviewReason": "The worktree probe preserves Git fallback and hashes exact bytes in ordered batches. The receipt consumer reuses that order. Neither the generated index contract nor the final freshness guards change."
         },
         {
           "path": ".llm-wiki/tools/LlmWikiGitPaths.ps1",
@@ -1209,8 +1174,8 @@
         },
         {
           "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
-          "sha256": "d2013e60975dc54e23644baf73b111f656d2505597d7858a22259f25e7315e82",
-          "reviewReason": "Full snapshots use one status probe for simple worktrees and fall back to the original diff for mixed staging. File hashes, scoped keys, generator inputs and final index checks retain their roles."
+          "sha256": "9534bef450b08222952d0dc01bdf355a0e3b25a2a55a714b1385ce1b4cff4328",
+          "reviewReason": "The worktree probe preserves Git fallback and hashes exact bytes in ordered batches. The receipt consumer reuses that order. Neither the generated index contract nor the final freshness guards change."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiReadOnlyGuard.ps1",
@@ -1218,26 +1183,26 @@
           "reviewReason": "Git confirms the private clone before refresh and before taking the existing index lock. The slot key skips an unused HEAD lookup but the content fingerprint still checks HEAD and refs. The planner continues to distinguish the cache and receipt fingerprints."
         }
       ],
-      "reason": "The planner can search for tests while checking policy and consumers. It waits for the scan before ranking or publishing any result. The four command groups, scoped Git searches, receipts and cache freshness checks still follow their documented rules.",
+      "reason": "The worktree probe preserves Git fallback and hashes exact bytes in ordered batches. The receipt consumer reuses that order. Neither the generated index contract nor the final freshness guards change.",
       "baseRef": "HEAD",
-      "gitHead": "342f60ce6f44857cd7cc7acddbb88cfb1af37fdd",
-      "reviewedAtUtc": "2026-12-13T20:02:29.4457977Z"
+      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
+      "reviewedAtUtc": "2026-12-14T02:04:01.6096603Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
       "pagePath": ".llm-wiki/workflows/instruction-effectiveness.md",
-      "pageSha256": "42befb67571b33eaf499dfed9f6a4f5d8e25e92dda138431551027e04fb1f9b4",
+      "pageSha256": "edeb8134d0f93de54a60970da4ae3293fab58dd23d1696731c2b1c45380a5a9e",
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "77cd526977b474495bad16aa607f06c85a3c5346c0609f042a4ea48edeab337d",
-          "reviewReason": "Reviewed the single appended instruction-outcome observation from the sealed deployment task. It binds existing instruction fingerprints and measured task outcome; no AGENTS, instruction experiment or governing requirement changed. The documented append-only observation workflow remains accurate."
+          "sha256": "bbffb5222202a512be71d49bec6eda8dc8aa1fd5202757654720adc68b804376",
+          "reviewReason": "The completion record appends the root instruction fingerprint and task outcome. The verified chain preserves previous events and unchanged interpretation rules."
         }
       ],
-      "reason": "Reviewed the single appended instruction-outcome observation from the sealed deployment task. It binds existing instruction fingerprints and measured task outcome; no AGENTS, instruction experiment or governing requirement changed. The documented append-only observation workflow remains accurate.",
-      "baseRef": "877bbbf4b57d2f7b4e50c7eaf1dd944cb6d81fe6",
-      "gitHead": "850163b5cd4df502db9462383c8a7ea284bc18e7",
-      "reviewedAtUtc": "2026-12-10T13:37:45.5707235Z"
+      "reason": "The completion record appends the root instruction fingerprint and task outcome. The verified chain preserves previous events and unchanged interpretation rules.",
+      "baseRef": "HEAD",
+      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
+      "reviewedAtUtc": "2026-12-14T02:15:39.9314273Z"
     },
     {
       "pageId": "workflow-integration-scan",
@@ -1272,8 +1237,8 @@
         },
         {
           "path": ".llm-wiki/knowledge/eval-promotions.json",
-          "sha256": "be4c99f5542406bcc946c4e195a424347f812ffc73fa9ab627043d55f07cb568",
-          "reviewReason": "Checked the outgoing source impact of event 38 from bc9c32b8c. It appends an observed candidate, which is the documented observation step. The later reviewer decision and application are still separate. This page review does not approve or apply the candidate."
+          "sha256": "0e1ebd763af0f95e0e2ffc489f04068b85c321205c06dc002f130857a1cd23b1",
+          "reviewReason": "Task completion recorded one observed evaluation candidate for the verification cost estimate. Chain validation passed. The event neither approves nor enables an evaluation case."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -1296,10 +1261,10 @@
           "reviewReason": "Reviewed changed evidence, review, CLI and test contracts. Canonicalization preserves real requirement/source/check drift detection and original payload integrity. Recovery validates original logs/command/checkout/fingerprints under an exclusive lease and preserves actual failure codes. UTF-8 and additive progress diagnostics do not promote silence or wrapper success into passing evidence; focused behavior, lease, canonical mapping and execution-result regressions passed."
         }
       ],
-      "reason": "Checked the outgoing source impact of event 38 from bc9c32b8c. It appends an observed candidate, which is the documented observation step. The later reviewer decision and application are still separate. This page review does not approve or apply the candidate.",
-      "baseRef": "81dc3b2304e329c7a8c941a80d90b3cc2fecc1d7",
-      "gitHead": "bc9c32b8cd53e141095f973971cec5e875609fa5",
-      "reviewedAtUtc": "2026-12-12T12:37:00.3648447Z"
+      "reason": "Task completion recorded one observed evaluation candidate for the verification cost estimate. Chain validation passed. The event neither approves nor enables an evaluation case.",
+      "baseRef": "HEAD",
+      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
+      "reviewedAtUtc": "2026-12-14T02:15:40.5521236Z"
     },
     {
       "pageId": "workflow-model-routing",
@@ -1658,12 +1623,17 @@
           "path": ".llm-wiki/policies/change-policies.json",
           "sha256": "b293e3b9b1723026f2d1ca75479efa8ae0c2121cbfabc716fb5f8a6b7caa33fc",
           "reviewReason": "Checked tool and MCP guidance against the current implementation and local configuration."
+        },
+        {
+          "path": ".llm-wiki/tools/LlmWikiRuntimeTopologyScanner.cs",
+          "sha256": "b16918808583d336cda20d5c6f16d6a1194592175dd05908c52d2017aa11b02b",
+          "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Only the topology source digest changed. There is no change to the runtime inventory, impact matching or source freshness criteria.",
+      "reason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "3443a64b6957eaf7f08c34693466177ebb1b6fa8",
-      "reviewedAtUtc": "2026-12-13T10:42:18.5640646Z"
+      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
+      "reviewedAtUtc": "2026-12-14T02:04:02.32492Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1846,33 +1816,18 @@
     {
       "pageId": "workflow-test-plan",
       "pagePath": ".llm-wiki/workflows/test-plan.md",
-      "pageSha256": "f7595294dc48ef095fa65d3053959af5f7fee7487f116cbb1308cd54bd5b7c10",
+      "pageSha256": "41bba93c682596fc02372fda32dfa6df8efaf16176028d43ec3b0e79c18bcfdf",
       "sources": [
         {
-          "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "b164dfa5c709732b830bcac5043b335351e50522b1a56b3c7eacd654d1111bea",
-          "reviewReason": "The internal test projection preserves changed paths, scopes, modules, focused tests and project checks. Precision tests confirmed planned test files and commands. Receipt handling is unchanged."
-        },
-        {
           "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
-          "sha256": "0d6ac1cf060b3540bb39ab79ceedf2ac39dd160dda2d2efd7aab91c12859ce47",
-          "reviewReason": "The resolved diff still drives mixed frontend consumer checks. Backend plans avoid unnecessary Angular impact queries. The planner validates receipts before reusing the full snapshot for its cache key."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiTestPlanPrecision.ps1",
-          "sha256": "3c3d2dc5d91e7e9fed9b80b9b7003f6dec27d6964f6446da3431dc5d35d8df32",
-          "reviewReason": "The resolved diff still drives mixed frontend consumer checks. Backend plans avoid unnecessary Angular impact queries. The planner validates receipts before reusing the full snapshot for its cache key."
-        },
-        {
-          "path": "docs/TESTING_STRATEGY.md",
-          "sha256": "4f575192d6689f97445769682d54f8d73fe58258fad81a222b28bf3af6f0ff92",
-          "reviewReason": "The testing strategy adds an opt-in frontend mutation probe with a passing control. It does not change test discovery, the required verify command, coverage thresholds or evidence reuse."
+          "sha256": "9534bef450b08222952d0dc01bdf355a0e3b25a2a55a714b1385ce1b4cff4328",
+          "reviewReason": "The shared receipt scan filters already ordered paths without a second sort. Tests confirm generated-only edits still invalidate the query digest and source edits invalidate the receipt. Selection and evidence requirements remain in force."
         }
       ],
-      "reason": "The internal test projection preserves changed paths, scopes, modules, focused tests and project checks. Precision tests confirmed planned test files and commands. Receipt handling is unchanged.",
+      "reason": "The shared receipt scan filters already ordered paths without a second sort. Tests confirm generated-only edits still invalidate the query digest and source edits invalidate the receipt. Selection and evidence requirements remain in force.",
       "baseRef": "HEAD",
-      "gitHead": "accaa79fa07491c2223bbe06326ebbd449485b90",
-      "reviewedAtUtc": "2026-12-13T06:54:35.4406397Z"
+      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
+      "reviewedAtUtc": "2026-12-14T02:04:03.0469900Z"
     },
     {
       "pageId": "workflow-trace-feature",
@@ -1981,13 +1936,13 @@
         },
         {
           "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
-          "sha256": "d2013e60975dc54e23644baf73b111f656d2505597d7858a22259f25e7315e82",
-          "reviewReason": "Verification receipts retain their worktree-local directory. Command normalization, runtime seals, log validation and full repository evidence checks remain in force."
+          "sha256": "9534bef450b08222952d0dc01bdf355a0e3b25a2a55a714b1385ce1b4cff4328",
+          "reviewReason": "Receipt validation filters the same three excluded prefixes from ordered paths. The standalone and combined fingerprints agree for deletions and derived files. Execution evidence and receipt validity rules are unchanged."
         },
         {
           "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
-          "sha256": "d2013e60975dc54e23644baf73b111f656d2505597d7858a22259f25e7315e82",
-          "reviewReason": "Verification receipts retain their worktree-local directory. Command normalization, runtime seals, log validation and full repository evidence checks remain in force."
+          "sha256": "9534bef450b08222952d0dc01bdf355a0e3b25a2a55a714b1385ce1b4cff4328",
+          "reviewReason": "Receipt validation filters the same three excluded prefixes from ordered paths. The standalone and combined fingerprints agree for deletions and derived files. Execution evidence and receipt validity rules are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiChangePolicy.ps1",
@@ -1995,10 +1950,10 @@
           "reviewReason": "Policy and readiness use the same privacy inventory. Evidence still records canonical commands and distinct review obligations through the existing allowlist."
         }
       ],
-      "reason": "Verification receipts retain their worktree-local directory. Command normalization, runtime seals, log validation and full repository evidence checks remain in force.",
+      "reason": "Receipt validation filters the same three excluded prefixes from ordered paths. The standalone and combined fingerprints agree for deletions and derived files. Execution evidence and receipt validity rules are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "81d8a2aa6bc0a7414c553b7e4c04370c7a472db8",
-      "reviewedAtUtc": "2026-12-13T14:44:22.9926279Z"
+      "gitHead": "bfca1d75bc6e3f1df97efe8a6dfab3ce7c589c87",
+      "reviewedAtUtc": "2026-12-14T02:04:01.0638535Z"
     },
     {
       "pageId": "workflow.frontend-contract-review",

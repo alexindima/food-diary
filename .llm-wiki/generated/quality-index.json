@@ -1674,11 +1674,11 @@
     },
     {
       "path": ".llm-wiki/tools/LlmWikiChangeSetSnapshot.ps1",
-      "nonBlankLines": 103,
-      "decisionPoints": 23,
+      "nonBlankLines": 136,
+      "decisionPoints": 29,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 38.56
+      "structuralRiskScore": 48.22
     },
     {
       "path": ".llm-wiki/tools/LlmWikiCollections.ps1",
@@ -1978,11 +1978,11 @@
     },
     {
       "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
-      "nonBlankLines": 148,
-      "decisionPoints": 27,
+      "nonBlankLines": 151,
+      "decisionPoints": 31,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 45.46
+      "structuralRiskScore": 51.52
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiAcceptanceMatrix.ps1",

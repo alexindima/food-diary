@@ -5949,6 +5949,57 @@
       },
       "reason": "",
       "eventHash": "f969c53ada139b71ab645a2b006ecab4ee160a9688d41f483b802c70b09245f3"
+    },
+    {
+      "schemaVersion": 1,
+      "sequence": 40,
+      "kind": "observed",
+      "candidateId": "learned-59db7da6e7196cb0",
+      "createdAtUtc": "2026-12-14T02:14:46.4574904Z",
+      "previousHash": "f969c53ada139b71ab645a2b006ecab4ee160a9688d41f483b802c70b09245f3",
+      "observation": {
+        "workspace": ".artifacts/llm-wiki/tasks/snapshot24",
+        "retrospectiveHash": "3b86f95e1ca4d3a7ba78122cea9d7946d34372072566b42ce5cf5005250af7e2",
+        "packetFingerprint": "944ae214b7d6d0f7ec18d530c5f5de602fed50daa93496949f07568de70566bb",
+        "signals": [
+          {
+            "id": "cost-wiki-verify",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'wiki-verify'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "error=122.68%",
+              "wiki-verify"
+            ]
+          }
+        ],
+        "case": {
+          "id": "learned-59db7da6e7196cb0",
+          "changedPaths": [
+            ".llm-wiki/tools/LlmWikiChangeSetSnapshot.ps1",
+            ".llm-wiki/tools/LlmWikiRuntimeTopologyScanner.cs",
+            ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
+            ".llm-wiki/tools/Test-LlmWikiQueryCache.ps1",
+            ".llm-wiki/tools/Test-LlmWikiVerificationReceipts.ps1"
+          ],
+          "expectedModules": [],
+          "expectedScopes": [
+            "Backend",
+            "Documentation",
+            "Tooling"
+          ],
+          "expectedRules": [
+            "llm-wiki"
+          ],
+          "expectedChecks": [
+            "wiki-verify"
+          ],
+          "expectedViolationRules": []
+        },
+        "caseHash": "0bc3b687c3c9dbcd9d26542411eb558c5b61f22b1c5ba5f08384bd22dfd25d86"
+      },
+      "reason": "",
+      "eventHash": "4bd50774da01a014cd2fb880738b14c6c23063c5416c6bb31d76649a1c8b5e93"
     }
   ]
 }

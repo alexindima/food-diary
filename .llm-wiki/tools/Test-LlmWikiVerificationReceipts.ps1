@@ -60,6 +60,18 @@ try {
     $projection = Join-Path $derived 'sample.json'
     [IO.File]::WriteAllText($projection, '[]')
     [IO.File]::WriteAllText((Join-Path $fingerprintFixture 'name=part.cs'), 'partial')
+    foreach ($folder in '.artifacts', '.llm-wiki/reviews') {
+        $directory = [IO.Directory]::CreateDirectory((Join-Path $fingerprintFixture $folder))
+        [IO.File]::WriteAllText((Join-Path $directory.FullName 'excluded.txt'), 'derived')
+    }
+    [IO.File]::Delete((Join-Path $fingerprintFixture 'baseline.txt'))
+    $standalone = Get-LlmWikiVerificationFingerprint $fingerprintFixture
+    $combined = Get-LlmWikiVerificationFingerprint $fingerprintFixture -QueryWorkspaceOut ([ref]$queryWorkspace)
+    $expectedPaths = @('baseline.txt', 'name=part.cs', $unicodeName) | Sort-Object
+    if ($standalone.fingerprint -cne $combined.fingerprint -or
+        ($combined.paths -join [char]0) -cne ($expectedPaths -join [char]0) -or $queryWorkspace.changedPathCount -ne 6) {
+        throw 'Combined receipt validation changed path ordering, deletions or derived-file exclusions.'
+    }
     & (Join-Path $PSScriptRoot 'Manage-LlmWikiVerificationReceipts.ps1') Record -RepositoryRoot $fingerprintFixture -Command $command -Format Json | Out-Null
     $fresh = @(Get-LlmWikiVerificationReceipts $fingerprintFixture -QueryWorkspaceOut ([ref]$queryWorkspace))
     if ($fresh.Count -ne 1 -or -not $fresh[0].validForCurrentState) { throw 'Single-pass verification changed the receipt identity.' }

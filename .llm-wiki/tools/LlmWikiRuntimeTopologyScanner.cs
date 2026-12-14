@@ -43,14 +43,7 @@ namespace LlmWiki.TestDiscovery {
                     if (!excluded.Contains(child.Name) && (child.Attributes & FileAttributes.ReparsePoint) == 0) { directories.Push(child); }
                 }
             }
-            var hashes = new string[files.Count];
-            var hasOuterLimit = int.TryParse(Environment.GetEnvironmentVariable("LLM_WIKI_SMOKE_MAX_CONCURRENCY"), out var outerLimit);
-            var concurrency = Math.Min(4, Math.Max(1, Environment.ProcessorCount / (hasOuterLimit ? Math.Max(1, outerLimit) : 1)));
-            if (hasOuterLimit) { concurrency = Math.Min(concurrency, Math.Max(1, outerLimit)); }
-            Parallel.For(0, files.Count, new ParallelOptions { MaxDegreeOfParallelism = concurrency },
-                SHA256.Create,
-                (index, state, localHasher) => { hashes[index] = Hash(files[index].FullName, localHasher); return localHasher; },
-                localHasher => localHasher.Dispose());
+            var hashes = FileHasher.HashInOrder(files.Count, (index, worker) => Hash(files[index].FullName, worker));
             for (var index = 0; index < files.Count; index++) { result[files[index].FullName] = hashes[index]; }
             return result;
         }
@@ -61,6 +54,31 @@ namespace LlmWiki.TestDiscovery {
             // File.ReadAllText used by the generator and legacy PowerShell path.
             var text = File.ReadAllText(path).Replace("\r\n", "\n").Replace("\r", "\n");
             return BitConverter.ToString(hasher.ComputeHash(Encoding.UTF8.GetBytes(text))).Replace("-", "").ToLowerInvariant();
+        }
+    }
+
+    public static class FileHasher {
+        // Worktree snapshots use exact bytes, including BOMs and line endings.
+        // Keep topology's text normalization separate from this reader.
+        public static string[] HashRawFiles(string repositoryRoot, string[] paths) {
+            return HashInOrder(paths.Length, (index, worker) => {
+                var path = Path.Combine(repositoryRoot, paths[index]);
+                if (!File.Exists(path)) { return "<missing>"; }
+                using var stream = File.OpenRead(path);
+                return BitConverter.ToString(worker.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+            });
+        }
+
+        internal static string[] HashInOrder(int count, Func<int, SHA256, string> hash) {
+            var hashes = new string[count];
+            var hasOuterLimit = int.TryParse(Environment.GetEnvironmentVariable("LLM_WIKI_SMOKE_MAX_CONCURRENCY"), out var outerLimit);
+            var concurrency = Math.Min(4, Math.Max(1, Environment.ProcessorCount / (hasOuterLimit ? Math.Max(1, outerLimit) : 1)));
+            if (hasOuterLimit) { concurrency = Math.Min(concurrency, Math.Max(1, outerLimit)); }
+            Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = concurrency },
+                SHA256.Create,
+                (index, state, localHasher) => { hashes[index] = hash(index, localHasher); return localHasher; },
+                localHasher => localHasher.Dispose());
+            return hashes;
         }
     }
 }

@@ -27,6 +27,14 @@ try {
         }
     }
     Assert-SnapshotParity 'clean'
+    & {
+        function Invoke-LlmWikiGitCommand {
+            $records = @("# branch.oid $('a' * 40)", '? ./a\b.txt', '? a/b.txt', "? $([char]0xFEFF)other.txt", '')
+            [pscustomobject]@{ ExitCode = 0; StandardError = ''; StandardOutput = $records -join [char]0 }
+        }
+        $parsed = Get-LlmWikiSimpleWorktreeStatus $tempRoot
+        if (($parsed.paths -join '|') -cne 'a/b.txt|other.txt') { throw 'Non-canonical Git paths lost normalization or uniqueness.' }
+    }
     $extra = 'файл с пробелом.txt'
     $moved = 'new name.txt'
     $extraPath = Join-Path $tempRoot $extra
@@ -44,6 +52,59 @@ try {
     & git -C $tempRoot add -- $extra
     [IO.File]::Delete($extraPath)
     Assert-SnapshotParity 'deletion'
+
+    # Cross the worker threshold with tracked and untracked paths in a
+    # different order from Git. Build the expected digest from exact bytes.
+    $batch = Join-Path $tempRoot 'batch'
+    $null = [IO.Directory]::CreateDirectory($batch)
+    $binary = Join-Path $batch 'Ёж = 1.dat'
+    $bytes = [byte[]]::new(131073)
+    [Random]::new(42).NextBytes($bytes)
+    [IO.File]::WriteAllBytes($binary, $bytes)
+    foreach ($i in 1..64) { [IO.File]::WriteAllText((Join-Path $batch "part $i.txt"), "part $i") }
+    [IO.File]::WriteAllText((Join-Path $batch 'empty.txt'), '')
+    if (('System.IO.EnumerationOptions' -as [type]) -and $null -eq (Get-LlmWikiSnapshotFileHasher)) {
+        throw 'Native snapshot hashing is unavailable on a supported runtime.'
+    }
+    Assert-SnapshotParity 'mixed batch'
+    $hashes = $null
+    $snapshot = Get-LlmWikiChangeSetSnapshot $tempRoot -ContentHashesOut ([ref]$hashes)
+    $expectedPaths = @(@($extra) + @(Get-ChildItem -LiteralPath $batch -File | ForEach-Object { "batch/$($_.Name)" }) | Sort-Object -Unique)
+    if (($snapshot.changedPaths -join [char]0) -cne ($expectedPaths -join [char]0) -or $hashes.Count -ne $expectedPaths.Count) {
+        throw 'Batch snapshot changed path ordering or membership.'
+    }
+    $lines = @(foreach ($path in $expectedPaths) {
+        $digest = if ($path -ceq $extra) { '<missing>' } else {
+            (Get-FileHash -LiteralPath (Join-Path $tempRoot $path) -Algorithm SHA256).Hash.ToLowerInvariant()
+        }
+        if ($hashes[$path] -cne $digest) { throw "Wrong raw content hash for $path." }
+        "$path=$digest"
+    })
+    $expected = Get-LlmWikiSha256 ((@("head=$($snapshot.head)") + $lines) -join [char]10)
+    $portable = & {
+        function Get-LlmWikiSnapshotFileHasher { return }
+        Get-LlmWikiChangeSetSnapshot $tempRoot
+    }
+    if ($snapshot.fingerprint -cne $expected -or $portable.fingerprint -cne $expected) {
+        throw 'Batch and portable snapshot fingerprints must match the raw file digests.'
+    }
+    $timestamp = [IO.File]::GetLastWriteTimeUtc($binary)
+    $bytes[-1] = $bytes[-1] -bxor 1
+    [IO.File]::WriteAllBytes($binary, $bytes)
+    [IO.File]::SetLastWriteTimeUtc($binary, $timestamp)
+    if ((Get-LlmWikiChangeSetSnapshot $tempRoot).fingerprint -ceq $expected) {
+        throw 'Batch hashing missed a same-time edit beyond the first read buffer.'
+    }
+    if ([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT) {
+        $lease = [IO.File]::Open($binary, 'Open', 'Read', 'None')
+        try {
+            $failed = $false
+            $partial = $null
+            try { $null = Get-LlmWikiChangeSetSnapshot $tempRoot -ContentHashesOut ([ref]$partial) }
+            catch { if ($_.Exception.GetBaseException() -isnot [IO.IOException]) { throw }; $failed = $true }
+            if (-not $failed -or $null -ne $partial) { throw 'A failed batch read published incomplete hashes.' }
+        } finally { $lease.Dispose() }
+    }
 
     $arguments = @{ Intent = 'same request'; Paths = @('source.txt') }
     $first = Get-LlmWikiQueryCacheEntry -RepositoryRoot $tempRoot -Namespace test -Arguments $arguments -RelevantPath 'source.txt' -DependencyPath 'dependency.txt'

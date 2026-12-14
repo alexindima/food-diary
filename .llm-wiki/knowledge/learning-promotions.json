@@ -17329,6 +17329,55 @@
       "targetId": "",
       "reason": "",
       "eventHash": "27d49be011d81fa12563da0917e8d31cfff194c94a06d90b37aaaf6caefef7f6"
+    },
+    {
+      "schemaVersion": 1,
+      "sequence": 144,
+      "kind": "observed",
+      "id": "learning-08a457b53cbcc7519a45",
+      "createdAtUtc": "2026-12-14T02:14:42.0422173Z",
+      "previousHash": "27d49be011d81fa12563da0917e8d31cfff194c94a06d90b37aaaf6caefef7f6",
+      "observation": {
+        "workspace": ".artifacts/llm-wiki/tasks/snapshot24",
+        "retrospectiveHash": "3b86f95e1ca4d3a7ba78122cea9d7946d34372072566b42ce5cf5005250af7e2",
+        "completionFingerprint": "ba73f51ce38d20c78c2b5945bd0e8807b136364a285021bba29c505fc345fd5b",
+        "packetFingerprint": "944ae214b7d6d0f7ec18d530c5f5de602fed50daa93496949f07568de70566bb",
+        "sourceCandidateId": "cost-wiki-verify",
+        "type": "cost-calibration",
+        "target": "verification-calibration",
+        "statement": "Adjust the expected cost of 'wiki-verify'; the previous forecast overestimated actual effort.",
+        "rationale": "Expected 864s versus 388s, error 122.68%.",
+        "score": 70,
+        "evidence": [
+          "error=122.68%",
+          "wiki-verify"
+        ],
+        "tags": [
+          "calibration",
+          "cost",
+          "verification"
+        ],
+        "data": {
+          "checkId": "wiki-verify",
+          "recommendedSeconds": 388.0,
+          "expectedSeconds": 864.0,
+          "errorPercent": 122.68
+        },
+        "changedPaths": [
+          ".llm-wiki/tools/LlmWikiChangeSetSnapshot.ps1",
+          ".llm-wiki/tools/LlmWikiRuntimeTopologyScanner.cs",
+          ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
+          ".llm-wiki/tools/Test-LlmWikiQueryCache.ps1",
+          ".llm-wiki/tools/Test-LlmWikiVerificationReceipts.ps1"
+        ],
+        "subjectIds": [
+          "wiki-verify"
+        ]
+      },
+      "decision": null,
+      "targetId": "",
+      "reason": "",
+      "eventHash": "0c2ebbf40144e805d799e4391289afe8d200d6a3de12b553c2bc8a7eb193df8c"
     }
   ],
   "hashSchemaVersion": 2

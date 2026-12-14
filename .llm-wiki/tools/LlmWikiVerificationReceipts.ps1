@@ -76,12 +76,15 @@ function Get-LlmWikiVerificationFingerprint([string]$RepositoryRoot, [ref]$Query
             Invoke-LlmWikiGitPathList -RepositoryRoot $RepositoryRoot -Arguments @('ls-files', '--others', '--exclude-standard') -FailureMessage 'Unable to enumerate untracked paths for verification receipts.'
         )
     }
-    $paths = $inventory | Where-Object {
-        $_ -and $_ -notmatch '^(?:\.artifacts/|\.llm-wiki/reviews/|\.llm-wiki/generated/)'
-    } | ForEach-Object { $_.Replace('\', '/') } | Sort-Object -Unique
-    $entries = @($paths | ForEach-Object {
-        $digest = if ($null -ne $contentHashes) { $contentHashes[$_] } else { Get-LlmWikiFileSha256 (Join-Path $RepositoryRoot $_) }
-        "$($_):$digest"
+    # Both Git readers normalize separators. The combined snapshot already
+    # sorted and deduplicated the paths before computing its content hashes.
+    $paths = foreach ($path in $inventory) {
+        if ($path -and $path -notmatch '^(?:\.artifacts/|\.llm-wiki/reviews/|\.llm-wiki/generated/)') { $path }
+    }
+    if ($null -eq $contentHashes) { $paths = $paths | Sort-Object -Unique }
+    $entries = @(foreach ($path in $paths) {
+        $digest = if ($null -ne $contentHashes) { $contentHashes[$path] } else { Get-LlmWikiFileSha256 (Join-Path $RepositoryRoot $path) }
+        "$($path):$digest"
     })
     [pscustomobject]@{
         head = $head
