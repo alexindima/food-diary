@@ -171,7 +171,7 @@
         "@emnapi/wasi-threads": "^2.3.0",
         "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
         "@material-design-icons/font": "^0.14.15",
-        "@openai/codex": "0.172.0",
+        "@openai/codex": "0.177.0",
         "@playwright/test": "^1.65.2",
         "@storybook/angular-vite": "^10.6.9",
         "@types/express": "^5.0.6",
