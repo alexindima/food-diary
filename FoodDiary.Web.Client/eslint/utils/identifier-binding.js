@@ -1,5 +1,4 @@
 /** Resolve the identifier at its use site, including import aliases and shadowed names. */
-// eslint-disable-next-line @typescript-eslint/explicit-function-return-type -- JavaScript helper returns the parser's binding or undefined.
 export function bindingOf(sourceCode, identifier) {
     for (let scope = sourceCode.getScope(identifier); scope; scope = scope.upper) {
         const variable = scope.set.get(identifier.name);
@@ -8,4 +7,20 @@ export function bindingOf(sourceCode, identifier) {
         }
     }
     return;
+}
+
+export function importedName(source, callee, moduleName) {
+    const namespace = callee.type === 'MemberExpression' && !callee.computed;
+    const identifier = namespace ? callee.object : callee;
+    if (identifier.type !== 'Identifier') {
+        return;
+    }
+    const binding = bindingOf(source, identifier);
+    if (binding?.type !== 'ImportBinding' || binding.parent.source.value !== moduleName) {
+        return;
+    }
+    if (namespace) {
+        return binding.node.type === 'ImportNamespaceSpecifier' ? callee.property.name : undefined;
+    }
+    return binding.node.imported?.name;
 }

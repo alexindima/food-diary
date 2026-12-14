@@ -11,6 +11,7 @@ export const runtimeConfig = {
         ...translatedStateRules,
         'local/no-unowned-dialog-result': 'error',
         'local/no-untracked-clock-in-computed': 'error',
+        'local/readonly-signal-alias': 'error',
         '@angular-eslint/prefer-service-decorator': 'error',
         'unicorn/no-boolean-sort-comparator': 'error',
         'unicorn/no-impossible-length-comparison': 'error',

@@ -6,8 +6,8 @@
     "inputs": 2018,
     "outputs": 600,
     "apiCalls": 339,
-    "templatesWithTranslations": 415,
-    "translationKeys": 2532,
+    "templatesWithTranslations": 416,
+    "translationKeys": 2533,
     "consumerEdges": 1454,
     "consumedComponents": 363,
     "unconsumedComponents": 199
@@ -27365,11 +27365,15 @@
       "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-upload-panel/meal-photo-upload-panel.html",
       "keys": [
+        "GENERAL.UNITS.G",
         "GENERAL.UNITS.KCAL",
         "MEAL_MANAGE.PHOTO_AI_DIALOG.ANNOTATIONS_LABEL",
         "MEAL_MANAGE.PHOTO_AI_DIALOG.UPLOAD_DESC",
         "MEAL_MANAGE.PHOTO_AI_DIALOG.UPLOAD_LABEL",
-        "MEAL_MANAGE.PHOTO_AI_DIALOG.UPLOAD_RECOMMENDED"
+        "MEAL_MANAGE.PHOTO_AI_DIALOG.UPLOAD_RECOMMENDED",
+        "NUTRITION_EDITOR.CARBS",
+        "NUTRITION_EDITOR.FATS",
+        "NUTRITION_EDITOR.PROTEINS"
       ]
     },
     {
@@ -28968,6 +28972,13 @@
         "DASHBOARD.NUTRITION_DETAILS.OPEN_CALORIES",
         "DASHBOARD.NUTRITION_DETAILS.OPEN_NUTRIENT",
         "MEAL_RING.UNIT"
+      ]
+    },
+    {
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/favorites-section/favorites-section.html",
+      "keys": [
+        "COMMON.LOADING_MORE"
       ]
     },
     {

@@ -21,6 +21,7 @@ import { getRecordProperty, getStringProperty } from '../../../shared/lib/unknow
 import { UserFacade } from '../../../shared/lib/user.facade';
 import type { Recipe, RecipeDto } from '../../../shared/models/recipe.data';
 import type { RecipeId } from '../../../shared/models/semantics/entity-id';
+import { afterOwnedDialogClosed } from '../../../shared/ui/after-owned-dialog-closed';
 import { RecipeService } from '../api/recipe.service';
 import type { IngredientFormValues, NutritionScaleMode, StepFormValues } from '../components/manage/recipe-manage-lib/recipe-manage.types';
 import {
@@ -68,14 +69,11 @@ export class RecipeManageFacade {
         return this.publication.prepareAsync(data, isCurrent, cancelLookup);
     }
     public async confirmRecipeLanguageAsync(detected: string, selected: string): Promise<RecipeLanguageChoice | undefined> {
-        return firstValueFrom(
-            this.dialogService
-                .open<RecipeLanguageDialogComponent, RecipeLanguageDialogData, RecipeLanguageChoice>(RecipeLanguageDialogComponent, {
-                    size: 'md',
-                    data: { detected, selected },
-                })
-                .afterClosed(),
+        const dialog = this.dialogService.open<RecipeLanguageDialogComponent, RecipeLanguageDialogData, RecipeLanguageChoice>(
+            RecipeLanguageDialogComponent,
+            { size: 'md', data: { detected, selected } },
         );
+        return firstValueFrom(afterOwnedDialogClosed(dialog, this.destroyRef), { defaultValue: undefined });
     }
     private readonly errorMessage = signal<string | LiteralMessage | null>(null);
     public readonly globalError = translatedMessage(this.translateService, this.errorMessage);
@@ -339,16 +337,16 @@ export class RecipeManageFacade {
     }
 
     public async confirmDiscardChangesAsync(data: ConfirmDeleteDialogData): Promise<boolean> {
-        const confirmed = await firstValueFrom(
-            this.dialogService
-                .open<ConfirmDeleteDialogComponent, ConfirmDeleteDialogData, boolean>(ConfirmDeleteDialogComponent, {
-                    preset: 'confirm',
-                    data,
-                })
-                .afterClosed(),
+        const dialog = this.dialogService.open<ConfirmDeleteDialogComponent, ConfirmDeleteDialogData, boolean>(
+            ConfirmDeleteDialogComponent,
+            {
+                preset: 'confirm',
+                data,
+            },
         );
+        const confirmed = await firstValueFrom(afterOwnedDialogClosed(dialog, this.destroyRef), { defaultValue: false });
 
-        return confirmed === true;
+        return !this.destroyRef.destroyed && confirmed === true;
     }
 
     public clearGlobalError(): void {

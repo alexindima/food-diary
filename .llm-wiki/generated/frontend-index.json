@@ -1955,7 +1955,7 @@
       "role": "Component",
       "selector": "fd-ui-datetime-input",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/datetime-input/fd-ui-datetime-input.ts",
-      "line": 34
+      "line": 35
     },
     {
       "name": "FdUiDialogShellComponent",
@@ -2109,14 +2109,14 @@
       "role": "Component",
       "selector": "fd-ui-inline-alert",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
-      "line": 25
+      "line": 26
     },
     {
       "name": "FdUiInputComponent",
       "role": "Component",
       "selector": "fd-ui-input",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
-      "line": 48
+      "line": 62
     },
     {
       "name": "FdUiActivateDirective",
@@ -2683,7 +2683,7 @@
       "role": "Component",
       "selector": "fd-admin-billing",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing.ts",
-      "line": 35
+      "line": 38
     },
     {
       "name": "AdminBugsService",
@@ -2830,7 +2830,7 @@
       "role": "Component",
       "selector": "fd-admin-email-template-edit-dialog",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-email-templates/dialogs/admin-email-template-edit-dialog.ts",
-      "line": 51
+      "line": 52
     },
     {
       "name": "AdminEmailTemplatesFacade",
@@ -3201,7 +3201,7 @@
       "role": "Component",
       "selector": "fd-admin-user-edit-dialog",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-edit-dialog.ts",
-      "line": 36
+      "line": 37
     },
     {
       "name": "AdminUserImpersonationDialogComponent",
@@ -3838,7 +3838,7 @@
       "role": "Component",
       "selector": "fd-favorites-section",
       "path": "FoodDiary.Web.Client/src/app/components/shared/favorites-section/favorites-section.ts",
-      "line": 11
+      "line": 12
     },
     {
       "name": "FoodRecognitionHistoryDialogComponent",
@@ -4307,7 +4307,7 @@
       "role": "Component",
       "selector": "fd-telegram-auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/telegram-auth/telegram-auth.ts",
-      "line": 49
+      "line": 48
     },
     {
       "name": "CyclesService",
@@ -6211,14 +6211,14 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-dietologist.facade.ts",
-      "line": 23
+      "line": 22
     },
     {
       "name": "ProfileManageFacade",
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.ts",
-      "line": 38
+      "line": 39
     },
     {
       "name": "PrivacySettingsComponent",
@@ -6533,7 +6533,7 @@
       "role": "Component",
       "selector": "fd-recipe-list-filters-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.ts",
-      "line": 34
+      "line": 33
     },
     {
       "name": "RecipeListFavoritesComponent",
@@ -6680,7 +6680,7 @@
       "role": "Component",
       "selector": "fd-public-recipe-qr-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/public-recipe-qr-dialog/public-recipe-qr-dialog.ts",
-      "line": 14
+      "line": 16
     },
     {
       "name": "RecipeFavoritesPickerComponent",
@@ -6778,7 +6778,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-manage.facade.ts",
-      "line": 50
+      "line": 51
     },
     {
       "name": "RecipePublicationService",
@@ -6932,7 +6932,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list.facade.ts",
-      "line": 40
+      "line": 39
     },
     {
       "name": "ShoppingListItemsPanelComponent",
@@ -8332,7 +8332,7 @@
       "role": "Component",
       "selector": "fd-sidebar",
       "path": "FoodDiary.Web.Client/src/app/shell/sidebar/sidebar.ts",
-      "line": 44
+      "line": 45
     },
     {
       "name": "RecipeEditorStubComponent",
@@ -8942,8 +8942,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2031,
-      "russianProperties": 2031,
+      "englishProperties": 2034,
+      "russianProperties": 2034,
       "countsMatch": true
     },
     {

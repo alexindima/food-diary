@@ -380,6 +380,33 @@ describe('Profile overview read recovery', () => {
     });
 });
 
+describe('ProfileManageFacade Telegram confirmation ownership', () => {
+    it.each(['pending', 'just confirmed'])('ignores a %s dialog when leaving the profile', async state => {
+        const page = createEnvironmentInjector([ProfileManageFacade], TestBed.inject(EnvironmentInjector));
+        const profile = page.get(ProfileManageFacade);
+        const linked = { ...user, hasTelegramIdentity: true, hasGoogleIdentity: true };
+        const unlinked = { ...linked, hasTelegramIdentity: false };
+        profile.user.set(linked);
+        const confirmation = new Subject<User>();
+        const close = vi.fn();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => confirmation, close });
+
+        const pending = profile.unlinkTelegramAsync();
+        expect(confirmation.observed).toBe(true);
+        if (state === 'just confirmed') {
+            confirmation.next(unlinked);
+        }
+        page.destroy();
+        expect(confirmation.observed).toBe(false);
+        confirmation.next(unlinked);
+        await pending;
+        expect(close).toHaveBeenCalledTimes(state === 'pending' ? 1 : 0);
+        expect(profile.user()).toBe(linked);
+        expect(profile.telegramUnlinkError()).toBeNull();
+        expect(toastService.success).not.toHaveBeenCalled();
+    });
+});
+
 describe('ProfileManageFacade account actions', () => {
     it('offers the configured confirmations and keeps the user in their profile', async () => {
         const linked = { ...user, hasTelegramIdentity: true, hasGoogleIdentity: true, hasPassword: true };

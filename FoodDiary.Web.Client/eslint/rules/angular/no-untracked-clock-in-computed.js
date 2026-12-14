@@ -1,21 +1,4 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- JavaScript rule uses the parser's AST shapes. */
-import { bindingOf } from '../../utils/identifier-binding.js';
-
-function importedName(source, callee, moduleName) {
-    const namespace = callee.type === 'MemberExpression' && !callee.computed;
-    const identifier = namespace ? callee.object : callee;
-    if (identifier.type !== 'Identifier') {
-        return;
-    }
-    const binding = bindingOf(source, identifier);
-    if (binding?.type !== 'ImportBinding' || binding.parent.source.value !== moduleName) {
-        return;
-    }
-    if (namespace) {
-        return binding.node.type === 'ImportNamespaceSpecifier' ? callee.property.name : undefined;
-    }
-    return binding.node.imported?.name;
-}
+import { bindingOf, importedName } from '../../utils/identifier-binding.js';
 
 function isAngularComputed(source, callee) {
     return importedName(source, callee, '@angular/core') === 'computed';

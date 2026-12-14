@@ -48,6 +48,14 @@ describe('FdUiEntityCardComponent', () => {
         expect(titleEl?.textContent.trim()).toBe('Test Title');
     });
 
+    it('uses the localized title as alt text and leaves an unlabelled thumbnail decorative', () => {
+        const image = hostEl.querySelector('img');
+        expect(image?.alt).toBe('Test Title');
+        fixture.componentInstance.title.set('');
+        fixture.detectChanges();
+        expect(image?.alt).toBe('');
+    });
+
     it('should display meta when provided', () => {
         expect(hostEl.querySelector('.fd-ui-entity-card__meta')).toBeNull();
 

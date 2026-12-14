@@ -1,4 +1,5 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 
 import { FdUiIconComponent } from '../icon/fd-ui-icon';
 import { FdUiInlineAlertActionsComponent } from './fd-ui-inline-alert-actions';
@@ -23,6 +24,8 @@ export type FdUiInlineAlertAppearance = 'alert' | 'notice';
     },
 })
 export class FdUiInlineAlertComponent {
+    private readonly translate = inject(TranslateService, { optional: true });
+
     public readonly appearance = input<FdUiInlineAlertAppearance>('alert');
     public readonly severity = input<FdUiInlineAlertSeverity>('info');
     public readonly title = input('');
@@ -35,6 +38,8 @@ export class FdUiInlineAlertComponent {
     public readonly secondaryAction = output();
     public readonly dismiss = output();
 
+    protected readonly dismissLabel =
+        this.translate === null ? signal('Close notification') : this.translate.translate('COMMON.CLOSE_NOTIFICATION');
     protected readonly iconName = computed(() => {
         switch (this.severity()) {
             case 'warning': {

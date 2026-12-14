@@ -4,8 +4,12 @@ import {
     kilogramsToPounds,
     type MeasurementSystem,
 } from '../../../../../shared/measurements/measurement-system.service';
-import type { ClientSummary, DietologistPermissions } from '../../../../../shared/models/dietologist.data';
-import type { DietologistClientGoals, DietologistRecommendation } from '../../../../../shared/models/dietologist.data';
+import type {
+    ClientSummary,
+    DietologistClientGoals,
+    DietologistPermissions,
+    DietologistRecommendation,
+} from '../../../../../shared/models/dietologist.data';
 import type { FastingSession } from '../../../../../shared/models/fasting.data';
 import type { Meal, MealItem, MealItemResponseDto, MealResponseDto } from '../../../../../shared/models/meal.data';
 import { type CalendarDate, calendarDate, type UtcInstant, utcInstant } from '../../../../../shared/models/semantics/date-value';

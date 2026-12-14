@@ -1059,14 +1059,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "5358909922f8e7e7dc56f6a2d3fbee302e8d9d9abac9761fbee829f0f89775f7",
-          "reviewReason": "The package scripts discover lint suites under eslint/tests including motion. The browser scripts, visual evidence flow and application dependencies are unchanged."
+          "sha256": "8b513cc1191f69d028a11eb875ed79d545045807f8c2dca664a7585ea8ca0844",
+          "reviewReason": "The frontend package replaces angularx-qrcode with uqr for the lazy public recipe QR dialog. The browser tooling, Playwright commands and visual evidence workflow are unchanged."
         }
       ],
-      "reason": "The package scripts discover lint suites under eslint/tests including motion. The browser scripts, visual evidence flow and application dependencies are unchanged.",
+      "reason": "The frontend package replaces angularx-qrcode with uqr for the lazy public recipe QR dialog. The browser tooling, Playwright commands and visual evidence workflow are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "30ddfad08192ccb9b12083a0b664c299a08d27aa",
-      "reviewedAtUtc": "2026-12-14T17:10:45.3523827Z"
+      "gitHead": "3bf679f56fa6c4ee4e26fa8843ac1a9820db8e14",
+      "reviewedAtUtc": "2026-12-14T18:38:05.8861290Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",

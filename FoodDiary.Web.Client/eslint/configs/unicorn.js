@@ -1,5 +1,4 @@
 export const unicornRules = {
-    'unicorn/better-regex': 'error',
     'unicorn/catch-error-name': 'error',
     'unicorn/consistent-date-clone': 'error',
     'unicorn/consistent-empty-array-spread': 'error',
@@ -24,7 +23,6 @@ export const unicornRules = {
     'unicorn/no-console-spaces': 'error',
     'unicorn/no-document-cookie': 'error',
     'unicorn/no-empty-file': 'error',
-    'unicorn/no-hex-escape': 'error',
     'unicorn/no-instanceof-builtins': 'error',
     'unicorn/no-invalid-fetch-options': 'error',
     'unicorn/no-invalid-remove-event-listener': 'error',

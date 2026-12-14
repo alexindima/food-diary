@@ -1,3 +1,5 @@
 <fd-ui-dialog [title]="'PUBLIC_RECIPES.QR_TITLE' | translate" [subtitle]="'PUBLIC_RECIPES.QR_HINT' | translate">
-    <qrcode class="recipe-qr" elementType="img" [qrdata]="data.url" [width]="192" [alt]="'PUBLIC_RECIPES.QR_TITLE' | translate" />
+    <div class="recipe-qr">
+        <img width="192" height="192" [src]="qrImage" [alt]="'PUBLIC_RECIPES.QR_TITLE' | translate" />
+    </div>
 </fd-ui-dialog>

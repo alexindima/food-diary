@@ -38,6 +38,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     position: absolute;
+    z-index: 1;
     top: 50%;
     left: var(--fd-space-control-label-inset-inline);
     transform: translateY(-50%);
@@ -121,31 +122,6 @@
 
 .fd-ui-datetime-input__segment--date fd-ui-date-input {
     width: 100%;
-}
-
-.fd-ui-datetime-input__segment--date .fd-ui-date-input {
-    gap: 0;
-}
-
-.fd-ui-datetime-input__segment--date .fd-ui-date-input__control-wrap {
-    height: var(--fd-datetime-height);
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: var(--fd-shadow-none);
-}
-
-.fd-ui-datetime-input__segment--date .fd-ui-date-input__control-wrap:focus-within {
-    border-color: transparent;
-    box-shadow: var(--fd-shadow-none);
-}
-
-.fd-ui-datetime-input__segment--date .fd-ui-date-input__segment {
-    padding: 0 var(--fd-space-control-segment-affix-padding-x) 0 var(--fd-space-control-segment-padding-x);
-}
-
-.fd-ui-datetime-input__segment:first-child {
-    padding-right: var(--fd-space-control-segment-affix-padding-x);
 }
 
 .fd-ui-datetime-input__divider {

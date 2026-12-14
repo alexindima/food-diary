@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- Local JavaScript rules inspect the TypeScript parser's ESTree nodes. */
 import { isDomQuery, isNegatedMockCall } from '../../utils/vitest-assertions.js';
 
 function isFixtureUpdate(statement) {

@@ -109,7 +109,7 @@ export class RecipeListComponent {
 
     protected readonly pageSize = this.recipeListFacade.pageSize;
     protected recipeData = this.recipeListFacade.recipeData;
-    protected recentRecipes = this.recipeListFacade.recentRecipes;
+    protected readonly recentRecipes = this.recipeListFacade.recentRecipes;
     protected readonly favorites = this.recipeListFacade.favoriteRecipes;
     protected readonly favoriteTotalCount = this.recipeListFacade.favoriteTotalCount;
     protected readonly isFavoritesOpen = signal(false);

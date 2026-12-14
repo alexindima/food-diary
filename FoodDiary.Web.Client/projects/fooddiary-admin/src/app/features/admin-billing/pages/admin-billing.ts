@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { convertToParamMap } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -6,6 +7,7 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
 import { adminPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
@@ -20,6 +22,7 @@ import { AdminBillingRecordsComponent } from './admin-billing-records';
         FdUiTabsComponent,
         AdminBillingRecordsComponent,
         AdminPeriodControlComponent,
+        DecimalPipe,
         TranslatePipe,
         FdUiButtonComponent,
         FdUiPaginationComponent,
@@ -34,6 +37,8 @@ import { AdminBillingRecordsComponent } from './admin-billing-records';
 })
 export class AdminBillingComponent {
     protected readonly billing = inject(AdminBillingFacade);
+    protected readonly locale = inject(AdminLocalizationService).language;
+    protected readonly revenueDigits = '1.2-3';
 
     public readonly search = input(undefined, { transform: firstAdminQueryValue });
     public readonly provider = input(undefined, { transform: firstAdminQueryValue });

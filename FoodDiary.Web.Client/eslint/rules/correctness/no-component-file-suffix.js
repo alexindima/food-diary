@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- local rule helpers are inferred from ESLint AST shapes */
 import { getLintFilename } from '../../utils/lint-filename.js';
 
 const componentFileSuffixPattern = /\.component(?:\.spec)?\.(?:html|js|ts)$/;

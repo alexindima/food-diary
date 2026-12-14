@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type, @typescript-eslint/explicit-member-accessibility -- JavaScript AST helpers use inferred shapes and cannot declare TypeScript access modifiers. */
 const scrollMethods = new Set(['scroll', 'scrollTo', 'scrollBy', 'scrollIntoView', 'scrollToPosition', 'scrollToAnchor']);
 
 function propertyName(node) {

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- local rule helpers are inferred from ESLint AST shapes */
 const createNoLocallyCaughtThrowRule = context => {
     let caughtTryDepth = 0;
     const functionTryDepthStack = [];
@@ -19,15 +18,13 @@ const createNoLocallyCaughtThrowRule = context => {
         'FunctionExpression:exit': exitFunction,
         ArrowFunctionExpression: enterFunction,
         'ArrowFunctionExpression:exit': exitFunction,
-        TryStatement(node) {
-            if (node.handler) {
-                caughtTryDepth += 1;
-            }
+        // A handler only catches throws from its try block. An outer try can
+        // still catch throws from a nested catch or finally.
+        'TryStatement[handler] > BlockStatement.block'() {
+            caughtTryDepth += 1;
         },
-        'TryStatement:exit'(node) {
-            if (node.handler) {
-                caughtTryDepth -= 1;
-            }
+        'TryStatement[handler] > BlockStatement.block:exit'() {
+            caughtTryDepth -= 1;
         },
         ThrowStatement(node) {
             if (caughtTryDepth === 0) {

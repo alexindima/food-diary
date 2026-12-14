@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- JavaScript rule uses the TypeScript parser's AST shapes. */
 import { fieldOf, imported, isTranslator } from '../../utils/translation-source.js';
 
 function isStringConversion(node) {

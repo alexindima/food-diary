@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- Local JavaScript rules inspect the TypeScript parser's ESTree nodes. */
 import { isDomQuery, isVitestExpect, queryOf } from '../../utils/vitest-assertions.js';
 
 function testsOnlyNull(source, node) {

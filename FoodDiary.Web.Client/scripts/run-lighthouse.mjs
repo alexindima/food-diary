@@ -65,7 +65,9 @@ See ../docs/frontend/PUBLIC_LIGHTHOUSE.md. Check/baseline modes do not launch Ch
             baseline = readJson(baselineFile);
         } catch (error) {
             if (error.code === 'ENOENT')
-                throw new Error(`Baseline missing: ${baselineFile}. Review a three-run report, then run audit:lighthouse:baseline.`);
+                throw new Error(`Baseline missing: ${baselineFile}. Review a three-run report, then run audit:lighthouse:baseline.`, {
+                    cause: error,
+                });
             throw error;
         }
         const result = checkSummary(summary, config, baseline);

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- Stylelint plugins operate on PostCSS nodes. */
 import stylelint from 'stylelint';
 
 const ruleName = 'food-diary/reduced-motion';

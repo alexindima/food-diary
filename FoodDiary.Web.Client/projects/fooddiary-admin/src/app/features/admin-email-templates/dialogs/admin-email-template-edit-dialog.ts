@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
@@ -50,6 +51,7 @@ type TestEmailFormModel = {
 })
 export class AdminEmailTemplateEditDialogComponent {
     protected readonly data = inject<AdminEmailTemplate>(FD_UI_DIALOG_DATA);
+    private readonly destroyRef = inject(DestroyRef);
     private readonly dialogRef = inject<FdUiDialogRef<AdminEmailTemplateEditDialogComponent, AdminEmailTemplate>>(FdUiDialogRef);
     private readonly templatesFacade = inject(AdminEmailTemplatesFacade);
 
@@ -169,6 +171,7 @@ export class AdminEmailTemplateEditDialogComponent {
                 htmlBody: value.htmlBody,
                 textBody: value.textBody,
             })
+            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: () => {
                     this.isSendingTest.set(false);

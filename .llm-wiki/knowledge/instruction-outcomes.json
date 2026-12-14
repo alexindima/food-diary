@@ -4436,6 +4436,120 @@
       "policyFingerprint": "22acd16ce8ab68d265d3579ebbb02ed7ebd0288da6ce72846da26748f963302d",
       "previousEventHash": "eb31db319d2d8a6c10da032640bf911fa43c1366031b66d98a82822533f99f1c",
       "eventHash": "17b6c9cda55276fafb6133f30d27f5e33125b1fb6d17faf84abcbae72546e93d"
+    },
+    {
+      "schemaVersion": 2,
+      "eventId": "70e2887d0d75415daa5f8dd47ee7c853",
+      "workspace": ".artifacts/llm-wiki/tasks/frontend-rules-3bf679f56",
+      "recordedAtUtc": "2026-12-14T18:28:26.1768722Z",
+      "completionFingerprint": "0c2f51171cc3a7d91bc7806948bed4c831209740ce720d62de5e3b543b8c1dd1",
+      "retrospectiveHash": "3bc9a21b72f0154d2b2ea3a77c52056098ca9022e3182562391224dac7903a7f",
+      "instructionSetFingerprint": "ecad339d9798e4bbead9413214c250c55cd01eda32c87cc5e5105ee0a04d262a",
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "fingerprint": "7684c38186829ff3fb75b8fd75bc550a080268272e03c8433a1d1b9ec2775e12"
+        },
+        {
+          "path": "FoodDiary.Web.Client/AGENTS.md",
+          "fingerprint": "dea944c59696ce90d481f844f1f02918c9d30d8fdca95e5d298687872261972c"
+        },
+        {
+          "path": "FoodDiary.Web.Client/eslint/AGENTS.md",
+          "fingerprint": "da91083d016b50ffac7b4d33347ec834386f42345ff1e749257ccf05d38c4cda"
+        },
+        {
+          "path": "FoodDiary.Web.Client/projects/fd-ui-kit/AGENTS.md",
+          "fingerprint": "0ea7f367af008446a9119fa7e2a9b10b2a62bcd4c61569bda347d34a5ef5fd2b"
+        },
+        {
+          "path": "FoodDiary.Web.Client/projects/fooddiary-admin/AGENTS.md",
+          "fingerprint": "973d85ff39c3cf4f86a52463237a53ec84f313f3eedbfca6e9cb201a88d5da96"
+        },
+        {
+          "path": "FoodDiary.Web.Client/src/app/AGENTS.md",
+          "fingerprint": "8b6385621170cecb815d041c32d0d9581767972c153d8395fa328a707c21e865"
+        },
+        {
+          "path": "FoodDiary.Web.Client/src/app/features/AGENTS.md",
+          "fingerprint": "a6d97182073a246c9dc9fa52882726d72824b550ffdcee3c3f587716611c33b7"
+        }
+      ],
+      "taskSignals": {
+        "riskLevel": "critical",
+        "complexityScore": 85,
+        "complexityBandUpperBound": 100,
+        "cohortKey": "critical|complexity<=100",
+        "modelRouteId": "unrouted",
+        "contextStrategyId": "default"
+      },
+      "outcome": {
+        "score": 71.25,
+        "quality": "good",
+        "readinessScore": 100.0,
+        "confidenceScore": 95.0,
+        "critiqueScore": 90.0,
+        "verificationScore": 0.0,
+        "repairAttempts": 0,
+        "falseNegativeCount": 0
+      },
+      "success": false,
+      "policyFingerprint": "22acd16ce8ab68d265d3579ebbb02ed7ebd0288da6ce72846da26748f963302d",
+      "previousEventHash": "17b6c9cda55276fafb6133f30d27f5e33125b1fb6d17faf84abcbae72546e93d",
+      "eventHash": "614565c7b43694181f740657e047948541a157a987054af918423b5bb08b65a5"
+    },
+    {
+      "schemaVersion": 2,
+      "eventId": "9387ca86829047eeb465ad7c3a764a5c",
+      "workspace": ".artifacts/llm-wiki/tasks/lint-five-3bf679f56",
+      "recordedAtUtc": "2026-12-14T19:49:35.9160412Z",
+      "completionFingerprint": "fe1859ecfe10470c75fe57eddf1977b9df6a8a98bb931cde801459182d8fd583",
+      "retrospectiveHash": "f6c3ec1928b820076feaaef8e49a0dd340ceb53db6acdc3641c9fd7de6c975a9",
+      "instructionSetFingerprint": "3d8854892f1690235d8ec0d287a8cf9371f602ce94d2fb82f6e29fdf4e5e5cc2",
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "fingerprint": "7684c38186829ff3fb75b8fd75bc550a080268272e03c8433a1d1b9ec2775e12"
+        },
+        {
+          "path": "FoodDiary.Web.Client/AGENTS.md",
+          "fingerprint": "dea944c59696ce90d481f844f1f02918c9d30d8fdca95e5d298687872261972c"
+        },
+        {
+          "path": "FoodDiary.Web.Client/eslint/AGENTS.md",
+          "fingerprint": "da91083d016b50ffac7b4d33347ec834386f42345ff1e749257ccf05d38c4cda"
+        },
+        {
+          "path": "FoodDiary.Web.Client/projects/fooddiary-admin/AGENTS.md",
+          "fingerprint": "973d85ff39c3cf4f86a52463237a53ec84f313f3eedbfca6e9cb201a88d5da96"
+        },
+        {
+          "path": "FoodDiary.Web.Client/src/app/features/AGENTS.md",
+          "fingerprint": "a6d97182073a246c9dc9fa52882726d72824b550ffdcee3c3f587716611c33b7"
+        }
+      ],
+      "taskSignals": {
+        "riskLevel": "high",
+        "complexityScore": 78,
+        "complexityBandUpperBound": 79,
+        "cohortKey": "high|complexity<=79",
+        "modelRouteId": "unrouted",
+        "contextStrategyId": "default"
+      },
+      "outcome": {
+        "score": 72.5,
+        "quality": "excellent",
+        "readinessScore": 100.0,
+        "confidenceScore": 95.0,
+        "critiqueScore": 95.0,
+        "verificationScore": 0.0,
+        "repairAttempts": 0,
+        "falseNegativeCount": 0
+      },
+      "success": false,
+      "policyFingerprint": "22acd16ce8ab68d265d3579ebbb02ed7ebd0288da6ce72846da26748f963302d",
+      "previousEventHash": "614565c7b43694181f740657e047948541a157a987054af918423b5bb08b65a5",
+      "eventHash": "2bffe3fc191c1670be8d2b24f8229c700cdc7035274759b3976ecfd9810df5a5"
     }
   ]
 }

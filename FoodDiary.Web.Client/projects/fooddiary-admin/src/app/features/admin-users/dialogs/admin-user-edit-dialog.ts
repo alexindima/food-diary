@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiCheckboxComponent, FdUiSelectComponent } from 'fd-ui-kit';
@@ -34,6 +35,7 @@ type AdminUserFormModel = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminUserEditDialogComponent {
+    private readonly destroyRef = inject(DestroyRef);
     private readonly dialogRef = inject<FdUiDialogRef<AdminUserEditDialogComponent, boolean>>(FdUiDialogRef);
     private readonly data = inject<AdminUser>(FD_UI_DIALOG_DATA);
     private readonly usersService = inject(AdminUsersFacade);
@@ -64,7 +66,39 @@ export class AdminUserEditDialogComponent {
             return;
         }
 
-        const value = this.formModel();
+        const payload = this.buildUpdate(this.formModel());
+        if (Object.keys(payload).length === 0) {
+            this.dialogRef.close(false);
+            return;
+        }
+
+        this.isSaving.set(true);
+        this.saveFailed.set(false);
+        this.usersService
+            .updateUser(this.user.id, payload)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: () => {
+                    this.dialogRef.close(true);
+                },
+                error: () => {
+                    this.isSaving.set(false);
+                    this.saveFailed.set(true);
+                },
+            });
+    }
+
+    protected toggleRole(role: string): void {
+        if (this.isSaving()) {
+            return;
+        }
+        const current = this.formModel().roles;
+        const hasRole = current.includes(role);
+        const next = hasRole ? current.filter(item => item !== role) : [...current, role];
+        this.formModel.update(value => ({ ...value, roles: next }));
+    }
+
+    private buildUpdate(value: AdminUserFormModel): AdminUserUpdate {
         const payload: AdminUserUpdate = {};
         if (value.isActive !== this.user.isActive) {
             payload.isActive = value.isActive;
@@ -79,33 +113,7 @@ export class AdminUserEditDialogComponent {
         if (value.language !== currentLanguage) {
             payload.language = value.language;
         }
-
-        if (Object.keys(payload).length === 0) {
-            this.dialogRef.close(false);
-            return;
-        }
-
-        this.isSaving.set(true);
-        this.saveFailed.set(false);
-        this.usersService.updateUser(this.user.id, payload).subscribe({
-            next: () => {
-                this.dialogRef.close(true);
-            },
-            error: () => {
-                this.isSaving.set(false);
-                this.saveFailed.set(true);
-            },
-        });
-    }
-
-    protected toggleRole(role: string): void {
-        if (this.isSaving()) {
-            return;
-        }
-        const current = this.formModel().roles;
-        const hasRole = current.includes(role);
-        const next = hasRole ? current.filter(item => item !== role) : [...current, role];
-        this.formModel.update(value => ({ ...value, roles: next }));
+        return payload;
     }
 
     private normalizeLanguage(value: string | null | undefined): 'en' | 'ru' | null {

@@ -1,14 +1,15 @@
-import type { MenstrualEpisode } from '../../models/cycle.data';
-import type { CycleFactor } from '../../models/cycle.data';
 import type {
     BleedingEntry,
+    CycleFactor,
     CycleLogDay,
     CycleNutritionSummary,
+    CyclePredictionRevision,
+    CyclePredictions,
     CycleResponse,
     CycleSymptomEntry,
     FertilitySignal,
+    MenstrualEpisode,
 } from '../../models/cycle.data';
-import type { CyclePredictionRevision, CyclePredictions } from '../../models/cycle.data';
 import * as cycleValues from '../../models/cycle.data';
 import { calendarDate, optionalCalendarDate, optionalUtcInstant, utcInstant } from '../../models/semantics/date-value';
 import { entityId } from '../../models/semantics/entity-id';

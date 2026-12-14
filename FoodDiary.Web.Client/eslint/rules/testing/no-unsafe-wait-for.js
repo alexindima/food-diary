@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- Local JavaScript rules inspect the TypeScript parser's ESTree nodes. */
 import { isNegatedMockCall, isVitestBinding, isVitestExpect, queryOf, singleExpression } from '../../utils/vitest-assertions.js';
 
 function isPrematureWait(source, check) {

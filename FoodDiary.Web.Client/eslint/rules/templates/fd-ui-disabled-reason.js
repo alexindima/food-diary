@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- local rule helpers are inferred from ESLint AST shapes */
 import { getTemplateAttributes, hasTemplateAttribute } from '../../utils/template-attributes.js';
 
 const disabledReasonElementNames = new Set(['fd-ui-button', 'fd-ui-menu-item']);

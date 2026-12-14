@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import {
     afterRenderEffect,
     ChangeDetectionStrategy,
@@ -11,12 +12,11 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiIconComponent } from 'fd-ui-kit';
 
 import { DashboardWidgetFrameComponent } from '../../../../components/shared/dashboard-widget-frame/dashboard-widget-frame';
-import { LocalizationService } from '../../../../shared/i18n/localization.service';
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { buildFastingTimerCardComputedState } from '../../../../shared/lib/fasting-timer-card-state';
 import { PERCENT_MULTIPLIER } from '../../../../shared/lib/nutrition.constants';
 import { MS_PER_SECOND } from '../../../../shared/lib/time.constants';
@@ -27,17 +27,16 @@ const EMPTY_DURATION_MS = 0;
 
 @Component({
     selector: 'fd-dashboard-fasting-card',
-    imports: [TranslatePipe, FdUiIconComponent, DashboardWidgetFrameComponent],
+    imports: [DecimalPipe, TranslatePipe, FdUiIconComponent, DashboardWidgetFrameComponent],
     templateUrl: './dashboard-fasting-card.html',
     styleUrl: './dashboard-fasting-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardFastingCardComponent {
     private readonly destroyRef = inject(DestroyRef);
-    private readonly localizationService = inject(LocalizationService);
     private readonly translateService = inject(TranslateService);
+    protected readonly currentLanguage = injectCurrentLanguage();
     private readonly now = signal(new Date());
-    private readonly currentLanguage = signal(this.localizationService.getCurrentLanguage());
     private timerInterval: ReturnType<typeof setInterval> | null = null;
     private readonly cycleList = viewChild<ElementRef<HTMLOListElement>>('cycleList');
     private positionedCycleDay: Element | null = null;
@@ -152,10 +151,6 @@ export class DashboardFastingCardComponent {
             }
 
             this.stopTimer();
-        });
-
-        this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-            this.currentLanguage.set(this.localizationService.getCurrentLanguage());
         });
 
         this.destroyRef.onDestroy(() => {

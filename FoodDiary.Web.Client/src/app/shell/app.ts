@@ -105,9 +105,9 @@ export class AppComponent {
     private readonly completedUrl = signal<string | null>(null);
     private publicScrollNavigationId: number | null = null;
 
-    protected isAuthenticated = this.authService.isAuthenticated;
-    protected isImpersonating = this.authService.isImpersonating;
-    protected impersonationReason = this.authService.impersonationReason;
+    protected readonly isAuthenticated = this.authService.isAuthenticated;
+    protected readonly isImpersonating = this.authService.isImpersonating;
+    protected readonly impersonationReason = this.authService.impersonationReason;
     protected readonly shellMode = signal<AppShellMode>(this.getShellMode());
     protected readonly routeContentActive = signal(true);
     protected readonly usesAuthenticatedShell = computed(() => this.isAuthenticated() && this.shellMode() === 'authenticated');

@@ -11,12 +11,12 @@ import { fallbackApiError, rethrowApiError } from '../lib/api-error.utils';
 import type { DietologistRelationship } from '../models/dietologist.data';
 import type { NotificationPreferences, WebPushSubscriptionItem } from '../models/notification.data';
 import { utcInstant } from '../models/semantics/date-value';
-import type { GoalHistoryPage } from '../models/user.data';
 import type {
     ChangePasswordRequest,
     DashboardLayoutSettings,
     DesiredWaistResponse,
     DesiredWeightResponse,
+    GoalHistoryPage,
     SetPasswordRequest,
     UpdateUserAppearanceDto,
     UpdateUserDto,

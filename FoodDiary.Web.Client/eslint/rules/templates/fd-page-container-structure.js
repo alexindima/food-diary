@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- local rule helpers are inferred from ESLint AST shapes */
 import { hasTemplateAttribute } from '../../utils/template-attributes.js';
 
 const allowedPageContainerChildElements = new Set(['fd-page-header', 'fd-page-body']);

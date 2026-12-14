@@ -14,10 +14,12 @@ import { provideTranslateTesting } from '../../../../../testing/translate-testin
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { MealPlanFacade } from '../../lib/meal-plan.facade';
 import type { MealPlan } from '../../models/meal-plan.data';
-import { plannedServingsFromStored } from '../../models/meal-plan-values';
-import { plannedMealTypeFromStored } from '../../models/meal-plan-values';
-import { planDayNumberFromStored } from '../../models/meal-plan-values';
-import { planDurationDaysFromStored } from '../../models/meal-plan-values';
+import {
+    planDayNumberFromStored,
+    planDurationDaysFromStored,
+    plannedMealTypeFromStored,
+    plannedServingsFromStored,
+} from '../../models/meal-plan-values';
 import { MealPlanDetailPageComponent } from './meal-plan-detail-page';
 
 describe('MealPlanDetailPageComponent route reuse', () => {

@@ -1,12 +1,7 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- JavaScript rule uses the TypeScript parser's AST shapes. */
-import { bindingOf } from './identifier-binding.js';
+import { importedName } from './identifier-binding.js';
 
 export function imported(source, identifier, moduleName, name) {
-    if (identifier?.type !== 'Identifier') {
-        return false;
-    }
-    const binding = bindingOf(source, identifier);
-    return binding?.parent?.source?.value === moduleName && binding.node.imported?.name === name;
+    return identifier?.type === 'Identifier' && importedName(source, identifier, moduleName) === name;
 }
 
 export function isTranslator(source, initializer) {

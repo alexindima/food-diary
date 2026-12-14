@@ -170,10 +170,16 @@ describe('AdminMealPlanEditorComponent pending saves', () => {
         component['save']();
         fixture.detectChanges();
 
-        for (const control of element.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')) {
+        const fieldCount = 7;
+        const buttonCount = 8;
+        const controls = element.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea');
+        const buttons = element.querySelectorAll('button');
+        expect(controls).toHaveLength(fieldCount);
+        expect(buttons).toHaveLength(buttonCount);
+        for (const control of controls) {
             expect(control.disabled).toBe(true);
         }
-        for (const button of element.querySelectorAll<HTMLButtonElement>('button')) {
+        for (const button of buttons) {
             expect(button.disabled).toBe(true);
         }
         component['addMeal'](0);

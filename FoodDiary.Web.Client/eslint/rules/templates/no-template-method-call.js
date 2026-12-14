@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type, @typescript-eslint/explicit-member-accessibility -- JavaScript has no TypeScript return annotations or public modifiers. */
 import { dirname, resolve } from 'node:path';
 
 import { Call, CombinedRecursiveAstVisitor, SafeCall, TmplAstBoundEvent } from '@angular/compiler';

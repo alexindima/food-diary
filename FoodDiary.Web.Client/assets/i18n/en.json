@@ -299,6 +299,7 @@
         "SAVE": "Save",
         "CONFIRM": "Confirm",
         "LOADING": "Loading",
+        "LOADING_MORE": "Loading more items.",
         "MORE_ACTIONS": "More actions",
         "ACTIVE_FILTERS": "Active filters",
         "REMOVE_FILTER": "Remove filter: {{filter}}",
@@ -321,6 +322,8 @@
     },
     "CALENDAR": {
         "CHOOSE_DATE": "Choose date",
+        "TIME": "Time",
+        "CHOOSE_TIME": "Choose time",
         "CHOOSE_YEAR": "Choose year",
         "OUTSIDE_RANGE": "Outside the available date range",
         "PREVIOUS_MONTH": "Previous month",

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- This shared JavaScript helper inspects TypeScript compiler nodes. */
 import ts from 'typescript';
 
 const featureSource = /(?:^|\/)(?:src\/app\/(?:components\/shared|features)|projects\/fooddiary-admin\/src\/app\/features)\//u;

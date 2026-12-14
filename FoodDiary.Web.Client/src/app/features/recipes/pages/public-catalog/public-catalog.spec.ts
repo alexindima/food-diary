@@ -123,6 +123,7 @@ it('normalizes unsupported pages before the request and stops on a genuine empty
     facade.query.mockImplementation(filters => of({ data: [], page: filters.page, limit: 20, totalPages: 0, totalItems: 0 }));
     const harness = await RouterTestingHarness.create('/explore?page=999999&sortBy=name');
     await harness.fixture.whenStable();
+    expect(facade.query).toHaveBeenCalled();
     expect(facade.query.mock.calls.every(([filters]) => filters.page === 1)).toBe(true);
     expect(facade.query.mock.calls.length).toBeLessThanOrEqual(2);
     expect(TestBed.inject(Router).url).not.toContain('page=');

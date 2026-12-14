@@ -1,16 +1,19 @@
 <div [class]="hostClass()">
     <div class="fd-ui-datetime-input__control-wrap" (focusin)="onFocusIn()" (focusout)="onFocusOut($event)">
         @if (label()) {
-            <label class="fd-ui-datetime-input__label" [attr.for]="id()">
+            <label class="fd-ui-datetime-input__label" [attr.for]="`${id()}-date`">
                 <span class="fd-ui-datetime-input__label-text">{{ label() }}</span>
                 @if (required()) {
                     <span class="fd-ui-datetime-input__required">*</span>
                 }
             </label>
+        } @else {
+            <label class="fd-visually-hidden-focusable" [attr.for]="`${id()}-date`">{{ dateLabel() }}</label>
         }
         <div class="fd-ui-datetime-input__fields">
             <div class="fd-ui-datetime-input__segment fd-ui-datetime-input__segment--date">
                 <fd-ui-date-input
+                    class="fd-ui-date-input--embedded"
                     [id]="`${id()}-date`"
                     [value]="dateModel()"
                     [disabled]="disabled()"
@@ -29,13 +32,20 @@
                     type="time"
                     step="60"
                     inputmode="numeric"
+                    [attr.aria-label]="timeLabel()"
                     [value]="timeValue()"
                     [attr.placeholder]="shouldFloatLabel() ? null : 'HH:mm'"
                     [disabled]="disabled()"
                     (input)="onTimeInput(timeInput.value)"
                     (blur)="onTimeBlur()"
                 />
-                <button type="button" class="fd-ui-datetime-input__suffix" [disabled]="disabled()" (click)="focusTimeInput(timeInput)">
+                <button
+                    type="button"
+                    class="fd-ui-datetime-input__suffix"
+                    [attr.aria-label]="chooseTimeLabel()"
+                    [disabled]="disabled()"
+                    (click)="focusTimeInput(timeInput)"
+                >
                     <fd-ui-icon name="schedule" />
                 </button>
             </div>

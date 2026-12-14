@@ -16,7 +16,7 @@ const action = 'local/no-optional-dom-action-before-negative-assertion';
 const every = 'local/no-unchecked-every-assertion';
 const waitFor = 'local/no-unsafe-wait-for';
 
-function diagnostics(source) {
+function lint(source) {
     const config = {
         files: ['**/*.ts'],
         languageOptions: { parser },
@@ -33,7 +33,11 @@ function diagnostics(source) {
         },
         rules: { [dom]: 'error', [sleep]: 'error', [action]: 'error', [every]: 'error', [waitFor]: 'error' },
     };
-    return new Linter().verify(source, [config], { filename: 'fixture.spec.ts' }).map(issue => issue.ruleId);
+    return new Linter().verify(source, [config], { filename: 'fixture.spec.ts' });
+}
+
+function diagnostics(source) {
+    return lint(source).map(issue => issue.ruleId);
 }
 
 test('an optional DOM lookup can be undefined even when a negated null check passes', () => {
@@ -157,6 +161,91 @@ test('Angular render and stabilization calls can separate optional DOM actions f
     );
 });
 
+test('reports the DOM loop once when an empty query skips its Vitest assertions', () => {
+    const issues = lint(`
+        import { expect as check } from 'vitest';
+        it('disables both fields', () => {
+            check(form.ready).toBe(true);
+            for (const field of root.querySelectorAll<HTMLInputElement>('input')) {
+                check.soft(field.disabled).toBe(true);
+                check(field).toBeDefined();
+            }
+        });
+    `);
+    assert.deepEqual(
+        issues.map(({ ruleId, messageId, line, column }) => ({ ruleId, messageId, line, column })),
+        [{ ruleId: every, messageId: 'emptyLoop', line: 5, column: 13 }],
+    );
+});
+
+test('requires a positive size check on the same DOM snapshot before iteration', () => {
+    assert.deepEqual(
+        diagnostics(`
+        const controls = root.querySelectorAll('input');
+        expect(root.querySelectorAll('input')).toHaveLength(2);
+        expect(controls).toHaveLength(0);
+        for (const control of controls) expect(control.disabled).toBe(true);
+        expect(controls).toHaveLength(2);
+    `),
+        [every],
+    );
+    assert.deepEqual(
+        diagnostics(`
+        const inputs = root.querySelectorAll('input');
+        expect(inputs).toHaveLength(2);
+        for (const input of inputs) expect(input.disabled).toBe(true);
+        const buttons = root.querySelectorAll('button');
+        expect(buttons.length).toBeGreaterThan(0);
+        for (const button of buttons) expect(button).toBeDisabled();
+    `),
+        [],
+    );
+});
+
+test('accepts a size assertion before entering a branch but keeps shadowed collections separate', () => {
+    assert.deepEqual(
+        diagnostics(`
+        const inputs = root.querySelectorAll('input');
+        expect(inputs).toHaveLength(2);
+        if (locked) {
+            for (const input of inputs) expect(input.disabled).toBe(true);
+        }
+    `),
+        [],
+    );
+    assert.deepEqual(
+        diagnostics(`
+        const inputs = root.querySelectorAll('input');
+        expect(inputs).toHaveLength(2);
+        if (locked) {
+            const inputs = other.querySelectorAll('input');
+            for (const input of inputs) expect(input.disabled).toBe(true);
+        }
+    `),
+        [every],
+    );
+});
+
+test('allows non-asserting loops, shadowed names, unrelated assertions and other collections', () => {
+    assert.deepEqual(
+        diagnostics(`
+        import { expect as check } from 'another-library';
+        for (const input of root.querySelectorAll('input')) {
+            input.click();
+            check(input.disabled).toBe(true);
+            expect(ready).toBe(true);
+            expect(ready, input.name).toBe(true);
+            { const input = fallback; expect(input).toBeDefined(); }
+        }
+        for (const row of rows) expect(row.complete).toBe(true);
+        function helper(expect) {
+            for (const button of root.querySelectorAll('button')) expect(button.disabled).toBe(true);
+        }
+    `),
+        [],
+    );
+});
+
 test('detects tests supported only by every() on a dynamic collection', () => {
     assert.deepEqual(
         diagnostics(`
@@ -242,6 +331,144 @@ test('accepts checked DOM collections, nonempty literal arrays and unrelated eac
         function other(expect) {
             expect(Array.from(host.querySelectorAll('input')).every(Boolean)).toBe(true);
         }
+    `),
+        [],
+    );
+});
+
+test('requires evidence that the same mock ran before checking every call', () => {
+    const issues = lint(`import { expect as check, it } from 'vitest';
+it('loads', () => {
+    check(other.query).toHaveBeenCalled();
+    check(api.query).not.toHaveBeenCalled();
+    check(api.query.mock.calls.length).toBeLessThanOrEqual(2);
+    check.soft(api.query.mock.calls.every(accept)).toBe(true);
+    check(api.query).toHaveBeenCalled();
+});`);
+    assert.deepEqual(
+        issues.map(({ ruleId, messageId, line, column }) => ({ ruleId, messageId, line, column })),
+        [{ ruleId: every, messageId: 'empty', line: 6, column: 5 }],
+    );
+    assert.deepEqual(
+        diagnostics(`
+        it('accepts exact calls', () => {
+            expect(load).toHaveBeenLastCalledWith(1);
+            expect(load.mock.calls.every(accept)).toBe(true);
+        });
+        function assertCalls() {
+            expect(api.query).toHaveBeenCalled();
+            expect(api.query.mock.calls.every(accept)).toBe(true);
+        }
+        it('accepts a positive lower bound', () => {
+            const calls = save.mock.calls;
+            expect(calls.length).toBeGreaterThan(0);
+            expect(calls.every(accept)).toBe(true);
+        });
+    `),
+        [],
+    );
+});
+
+test('only calls since the latest reset can establish a nonempty mock history', () => {
+    assert.deepEqual(
+        diagnostics(`
+        import { vi as runner } from 'vitest';
+        it('clears one mock', () => {
+            expect(save).toHaveBeenCalledTimes(1);
+            save.mockClear();
+            expect(save.mock.calls.every(accept)).toBe(true);
+        });
+        it('resets all mocks', () => {
+            expect(save.mock.calls).not.toHaveLength(0);
+            runner.resetAllMocks();
+            expect(save).toHaveBeenCalledTimes(0);
+            expect(save.mock.calls.every(accept)).toBe(true);
+        });
+        it('ignores an unrelated clear', () => {
+            expect(save.mock.calls).not.toHaveLength(0);
+            load.mockClear();
+            expect(save.mock.calls.every(accept)).toBe(true);
+        });
+    `),
+        [every, every],
+    );
+});
+
+test('recognizes the same mock call list through a const alias in either assertion', () => {
+    assert.deepEqual(
+        diagnostics(`
+        it('checks the original list first', () => {
+            const calls = api.mock.calls;
+            expect(api.mock.calls.length).toBeGreaterThan(0);
+            expect(calls.every(accept)).toBe(true);
+        });
+        it('checks the alias first', () => {
+            const calls = api.mock.calls;
+            expect(calls).toHaveLength(1);
+            expect(api.mock.calls.every(accept)).toBe(true);
+        });
+    `),
+        [],
+    );
+});
+
+test('distinguishes a named zero count from a nonempty collection', () => {
+    assert.deepEqual(
+        diagnostics(`
+        const zero = 0;
+        it('has no calls', () => {
+            expect(api.mock.calls).toHaveLength(zero);
+            expect(api.mock.calls.every(accept)).toBe(true);
+        });
+    `),
+        [every],
+    );
+    assert.deepEqual(
+        diagnostics(`
+        const zero = 0;
+        it('has calls', () => {
+            expect(api).not.toHaveBeenCalledTimes(zero);
+            expect(api.mock.calls.every(accept)).toBe(true);
+        });
+    `),
+        [],
+    );
+});
+
+test('checks the collection returned by a local DOM helper, including its arguments', () => {
+    assert.deepEqual(
+        diagnostics(`
+        function buttons(root) { return Array.from(root.querySelectorAll('button')); }
+        const radios = host => [...host.querySelectorAll('[role=radio]')];
+        it.each([true])('checks the menu', () => {
+            expect(buttons(sidebar)).toHaveLength(2);
+            expect(buttons(menu).every(disabled)).toBe(true);
+        });
+        it('does not rely on a sibling assertion', () => {
+            const items = radios(form);
+            expect(items).toHaveLength(0);
+            expect(items.every(disabled)).toBe(true);
+        });
+    `),
+        [every, every],
+    );
+    assert.deepEqual(
+        diagnostics(`
+        function buttons(root) { return [...root.querySelectorAll('button')]; }
+        it('checks the snapshot', () => {
+            const items = buttons(menu);
+            expect(items).toHaveLength(ITEM_COUNT);
+            expect(items.every(disabled)).toBe(true);
+        });
+        it('requires a rendered option', () => {
+            expect(buttons(menu).filter(enabled)).toEqual([active]);
+            expect(buttons(menu).every(visible)).toBe(true);
+        });
+        it('ignores unrelated helpers', () => {
+            const buttons = root => root.fixedOptions;
+            expect(ready).toBe(true);
+            expect(buttons(menu).every(visible)).toBe(true);
+        });
     `),
         [],
     );

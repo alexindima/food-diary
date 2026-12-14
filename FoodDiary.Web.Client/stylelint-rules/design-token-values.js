@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- Stylelint plugins are plain JavaScript functions. */
 /* eslint-disable security/detect-unsafe-regex -- CSS declaration values are short Stylelint inputs, not unbounded user payloads. */
 import stylelint from 'stylelint';
 

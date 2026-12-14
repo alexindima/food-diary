@@ -22,7 +22,7 @@
                     variant="secondary"
                     fill="outline"
                     [disabled]="isLoadingMore()"
-                    [disabledReason]="isLoadingMore() ? 'Loading more items.' : null"
+                    [disabledReason]="isLoadingMore() ? ('COMMON.LOADING_MORE' | translate) : null"
                     (click)="onLoadMore()"
                 >
                     {{ loadMoreLabel() }}

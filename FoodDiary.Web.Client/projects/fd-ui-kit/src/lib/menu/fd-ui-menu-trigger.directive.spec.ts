@@ -282,7 +282,9 @@ describe('FdUiMenuComponent interactions without a selectable option', () => {
         await flushOverlayFocusAsync(fixture);
         const menu = overlayRoot.querySelector('[role="menu"]');
         expect(menu).not.toBeNull();
-        expect(menuItems(overlayRoot).every(item => item.disabled)).toBe(true);
+        const items = menuItems(overlayRoot);
+        expect(items).toHaveLength(MENU_ITEM_COUNT);
+        expect(items.every(item => item.disabled)).toBe(true);
         expect(document.activeElement).toBe(trigger);
         const down = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
         menu?.dispatchEvent(down);

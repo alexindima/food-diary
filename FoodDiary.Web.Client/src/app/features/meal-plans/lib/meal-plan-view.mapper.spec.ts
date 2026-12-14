@@ -5,10 +5,12 @@ const TEST_PLAN_DURATION_DAYS = 7;
 import { requiredItem } from '../../../../testing/required-item';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { MealPlan, MealPlanSummary } from '../models/meal-plan.data';
-import { plannedServingsFromStored } from '../models/meal-plan-values';
-import { plannedMealTypeFromStored } from '../models/meal-plan-values';
-import { planDayNumberFromStored } from '../models/meal-plan-values';
-import { planDurationDaysFromStored } from '../models/meal-plan-values';
+import {
+    planDayNumberFromStored,
+    planDurationDaysFromStored,
+    plannedMealTypeFromStored,
+    plannedServingsFromStored,
+} from '../models/meal-plan-values';
 import { buildMealPlanCards, buildMealPlanDetailView, buildMealPlanDietFilterOptions } from './meal-plan-view.mapper';
 
 describe('meal plan view mapper', () => {

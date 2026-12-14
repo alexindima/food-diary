@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { of } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
@@ -14,6 +15,38 @@ import { MealPhotoUploadPanelComponent } from './meal-photo-upload-panel';
 const RESIZE_MAX_DIMENSION = 1536;
 
 describe('MealPhotoUploadPanelComponent', () => {
+    it('translates annotation macros and units when the language changes', async () => {
+        const { fixture } = await setupComponentAsync();
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', { NUTRITION_EDITOR: { PROTEINS: 'P', FATS: 'F', CARBS: 'C' }, GENERAL: { UNITS: { G: 'g' } } });
+        translate.setTranslation('ru', { NUTRITION_EDITOR: { PROTEINS: 'Б', FATS: 'Ж', CARBS: 'У' }, GENERAL: { UNITS: { G: 'г' } } });
+        await firstValueFrom(translate.use('en'));
+        fixture.componentRef.setInput('selection', imageSelection('https://example.com/photo.jpg', 'asset-1'));
+        fixture.componentRef.setInput('annotations', [
+            {
+                id: 'a',
+                name: 'Apple',
+                amount: 1,
+                unit: 'g',
+                centerX: 1,
+                centerY: 1,
+                cardX: 1,
+                cardY: 1,
+                calories: 1,
+                protein: 1,
+                fat: 2,
+                carbs: 0,
+            },
+        ]);
+        fixture.detectChanges();
+        const macros = (fixture.nativeElement as HTMLElement).querySelector('.photo-ai-dialog__annotation-nutrition span');
+        expect(macros?.textContent.trim()).toBe('P 1 · F 2 · C 0 g');
+
+        await firstValueFrom(translate.use('ru'));
+        fixture.detectChanges();
+        expect(macros?.textContent.trim()).toBe('Б 1 · Ж 2 · У 0 г');
+    });
+
     it('should pass image upload inputs and emit image changes', async () => {
         const initialSelection: ImageSelection = imageSelection('https://example.com/photo.jpg', 'asset-1');
         const nextSelection: ImageSelection = imageSelection('https://example.com/next.jpg', 'asset-2');

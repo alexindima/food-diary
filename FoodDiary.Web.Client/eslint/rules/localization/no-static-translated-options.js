@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- JavaScript rule uses the TypeScript parser's AST shapes. */
 import { bindingOf } from '../../utils/identifier-binding.js';
 import { fieldOf, isTranslator } from '../../utils/translation-source.js';
 

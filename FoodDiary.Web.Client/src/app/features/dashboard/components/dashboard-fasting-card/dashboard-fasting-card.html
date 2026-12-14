@@ -101,7 +101,8 @@
                 <div class="dashboard-fasting-card__timer">
                     <strong class="dashboard-fasting-card__elapsed">{{ view.elapsedFormatted }}</strong>
                     <span>{{
-                        'FASTING.REDESIGN.PHASE_PROGRESS' | translate: { hours: phaseDurationHours(), percent: progress().toFixed(0) }
+                        'FASTING.REDESIGN.PHASE_PROGRESS'
+                            | translate: { hours: phaseDurationHours(), percent: (progress() | number: '1.0-0' : currentLanguage()) }
                     }}</span>
                 </div>
                 <div class="dashboard-fasting-card__remaining" [hidden]="axis.intermittent">

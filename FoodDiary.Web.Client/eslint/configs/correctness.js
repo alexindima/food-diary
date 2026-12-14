@@ -12,6 +12,7 @@ export const correctnessRules = {
 
 export const typeScriptCorrectnessRules = {
     'for-direction': 'error',
+    'no-duplicate-imports': ['error', { allowSeparateTypeImports: true }],
     'no-invalid-regexp': 'error',
     'no-loss-of-precision': 'error',
     'no-misleading-character-class': 'error',
@@ -22,6 +23,8 @@ export const typeScriptCorrectnessRules = {
     'no-unmodified-loop-condition': 'error',
     'no-unsafe-optional-chaining': ['error', { disallowArithmeticOperators: true }],
     'no-useless-backreference': 'error',
+    'no-useless-catch': 'error',
+    'preserve-caught-error': 'error',
     'unicorn/no-invalid-dom-token': 'error',
     'unicorn/no-prevent-default-in-passive-listener': 'error',
 };

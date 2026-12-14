@@ -136,6 +136,19 @@ describe('Admin edit dialog pending saves and retries', () => {
         expect(component['isSaving']()).toBe(true);
     });
 
+    it('detaches a pending save when its dialog is destroyed', () => {
+        const pending = new Subject<typeof user>();
+        usersService.updateUser.mockReturnValueOnce(pending);
+        toggleCheckbox('role-Support');
+        clickSave();
+        expect(pending.observed).toBe(true);
+
+        fixture.destroy();
+        expect(pending.observed).toBe(false);
+        pending.next(user);
+        expect(dialogRef.close).not.toHaveBeenCalled();
+    });
+
     it('locks account fields, role changes and dismissal until a pending save fails', () => {
         const pending = new Subject<typeof user>();
         usersService.updateUser.mockReturnValueOnce(pending);
@@ -143,7 +156,9 @@ describe('Admin edit dialog pending saves and retries', () => {
         component['save']();
         fixture.detectChanges();
         const element = fixture.nativeElement as HTMLElement;
-        for (const control of element.querySelectorAll<HTMLInputElement>('input')) {
+        const controls = element.querySelectorAll('input');
+        expect(controls).toHaveLength(2 + component['roles'].length);
+        for (const control of controls) {
             expect(control.disabled).toBe(true);
         }
         expect(element.querySelector<HTMLButtonElement>('fd-ui-select button')?.disabled).toBe(true);

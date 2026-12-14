@@ -49,35 +49,35 @@
                             <dl>
                                 <div>
                                     <dt>{{ 'ADMIN_BILLING.REVENUE.GROSS' | translate }}</dt>
-                                    <dd>{{ item.gross.toFixed(2) }}</dd>
+                                    <dd>{{ item.gross | number: revenueDigits : locale() }}</dd>
                                 </div>
                                 <div>
                                     <dt>{{ 'ADMIN_BILLING.REVENUE.REFUNDS' | translate }}</dt>
-                                    <dd>{{ item.refunds.toFixed(2) }}</dd>
+                                    <dd>{{ item.refunds | number: revenueDigits : locale() }}</dd>
                                 </div>
                                 <div>
                                     <dt>{{ 'ADMIN_BILLING.REVENUE.CHARGEBACKS' | translate }}</dt>
-                                    <dd>{{ item.chargebacks.toFixed(2) }}</dd>
+                                    <dd>{{ item.chargebacks | number: revenueDigits : locale() }}</dd>
                                 </div>
                                 <div>
                                     <dt>{{ 'ADMIN_BILLING.REVENUE.REVERSALS' | translate }}</dt>
-                                    <dd>{{ item.reversals.toFixed(2) }}</dd>
+                                    <dd>{{ item.reversals | number: revenueDigits : locale() }}</dd>
                                 </div>
                                 <div class="admin-billing__revenue-net">
                                     <dt>{{ 'ADMIN_BILLING.REVENUE.NET' | translate }}</dt>
-                                    <dd>{{ item.net.toFixed(2) }}</dd>
+                                    <dd>{{ item.net | number: revenueDigits : locale() }}</dd>
                                 </div>
                                 <div>
                                     <dt>{{ 'ADMIN_BILLING.REVENUE.TAX' | translate }}</dt>
-                                    <dd>{{ item.tax.toFixed(2) }}</dd>
+                                    <dd>{{ item.tax | number: revenueDigits : locale() }}</dd>
                                 </div>
                                 <div>
                                     <dt>{{ 'ADMIN_BILLING.REVENUE.FEES' | translate }}</dt>
-                                    <dd>{{ item.paddleFees.toFixed(2) }}</dd>
+                                    <dd>{{ item.paddleFees | number: revenueDigits : locale() }}</dd>
                                 </div>
                                 <div>
                                     <dt>{{ 'ADMIN_BILLING.REVENUE.EARNINGS' | translate }}</dt>
-                                    <dd>{{ item.paddleEarnings.toFixed(2) }}</dd>
+                                    <dd>{{ item.paddleEarnings | number: revenueDigits : locale() }}</dd>
                                 </div>
                                 <div>
                                     <dt>{{ 'ADMIN_BILLING.REVENUE.PAYMENTS' | translate }}</dt>

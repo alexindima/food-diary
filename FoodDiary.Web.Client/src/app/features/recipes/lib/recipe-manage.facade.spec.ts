@@ -1,6 +1,5 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import { signal } from '@angular/core';
-import { Injector } from '@angular/core';
+import { Injector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -86,6 +85,34 @@ beforeEach(() => {
     });
 
     facade = TestBed.inject(RecipeManageFacade);
+});
+
+describe('RecipeManageFacade confirmation ownership', () => {
+    it('returns the selected language choice without closing the dialog again', async () => {
+        const close = vi.fn();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of('change'), close });
+        expect(await facade.confirmRecipeLanguageAsync('ru', 'en')).toBe('change');
+        expect(close).not.toHaveBeenCalled();
+    });
+
+    it.each(['language', 'discard'])('cancels a pending %s decision when leaving the editor', async decision => {
+        const editor = Injector.create({ providers: [RecipeManageFacade], parent: TestBed.inject(Injector) });
+        const scoped = editor.get(RecipeManageFacade);
+        const response = new Subject<unknown>();
+        const close = vi.fn();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => response, close });
+        const pending =
+            decision === 'language'
+                ? scoped.confirmRecipeLanguageAsync('ru', 'en')
+                : scoped.confirmDiscardChangesAsync({ title: 'Discard', message: 'Unsaved changes' });
+        expect(response.observed).toBe(true);
+
+        editor.destroy();
+        expect(response.observed).toBe(false);
+        response.next(decision === 'language' ? 'change' : true);
+        expect(await pending).toBe(decision === 'language' ? undefined : false);
+        expect(close).toHaveBeenCalledOnce();
+    });
 });
 
 describe('RecipeManageFacade submit', () => {

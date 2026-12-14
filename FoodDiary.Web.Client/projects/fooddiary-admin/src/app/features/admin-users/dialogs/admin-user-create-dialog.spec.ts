@@ -139,7 +139,10 @@ describe('AdminUserCreateDialogComponent pending creation', () => {
         component['submit']();
         fixture.detectChanges();
         const element = fixture.nativeElement as HTMLElement;
-        for (const control of element.querySelectorAll<HTMLInputElement>('input')) {
+        const accountFieldCount = 7;
+        const controls = element.querySelectorAll('input');
+        expect(controls).toHaveLength(accountFieldCount + component['availableRoles'].length);
+        for (const control of controls) {
             expect(control.disabled).toBe(true);
         }
         component['toggleRole']('Admin');

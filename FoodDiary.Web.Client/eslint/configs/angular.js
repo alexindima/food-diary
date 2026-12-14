@@ -38,6 +38,9 @@ export const angularConfig = {
         '@angular-eslint/use-injectable-provided-in': 'error',
         '@angular-eslint/no-async-lifecycle-method': 'error',
         '@angular-eslint/no-empty-lifecycle-method': 'error',
+        '@angular-eslint/contextual-lifecycle': 'error',
+        '@angular-eslint/require-lifecycle-on-prototype': 'error',
+        '@angular-eslint/use-lifecycle-interface': 'error',
         '@angular-eslint/no-forward-ref': 'error',
         '@angular-eslint/no-implicit-take-until-destroyed': 'error',
         '@angular-eslint/no-input-rename': 'error',
@@ -69,7 +72,7 @@ export const angularConfig = {
             },
             {
                 selector:
-                    'ClassDeclaration[decorators.length>0] > ClassBody > MethodDefinition[kind=\"constructor\"] > FunctionExpression > TSParameterProperty',
+                    'ClassDeclaration[decorators.length>0] > ClassBody > MethodDefinition[kind="constructor"] > FunctionExpression > TSParameterProperty',
                 message: 'Use inject() instead of constructor parameter DI in Angular-decorated classes.',
             },
             {

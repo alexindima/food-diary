@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- This JavaScript rule uses the parser's inferred AST node shapes. */
 import { bindingOf } from '../../utils/identifier-binding.js';
 
 function isVitestSuite(sourceCode, callee) {

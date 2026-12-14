@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- Local JavaScript rules inspect the TypeScript parser's ESTree nodes. */
 import { bindingOf } from '../../utils/identifier-binding.js';
 import { singleExpression } from '../../utils/vitest-assertions.js';
 

@@ -1,3 +1,21 @@
+@mixin button-palette($variant, $keep-text-on-interaction: false) {
+    --btn-bg: var(--fd-button-#{$variant}-background-default);
+    --btn-bg-hover: var(--fd-button-#{$variant}-background-hover);
+    --btn-bg-active: var(--fd-button-#{$variant}-background-active);
+    --btn-bg-disabled: var(--fd-button-#{$variant}-background-disabled);
+    --btn-border: var(--fd-button-#{$variant}-border-default);
+    --btn-border-hover: var(--fd-button-#{$variant}-border-hover);
+    --btn-border-active: var(--fd-button-#{$variant}-border-active);
+    --btn-border-disabled: var(--fd-button-#{$variant}-border-disabled);
+    --btn-fg: var(--fd-button-#{$variant}-text-default);
+    --btn-fg-disabled: var(--fd-button-#{$variant}-text-disabled);
+
+    @if $keep-text-on-interaction {
+        --btn-fg-hover: var(--fd-button-#{$variant}-text-default);
+        --btn-fg-active: var(--fd-button-#{$variant}-text-default);
+    }
+}
+
 :host {
     display: inline-flex;
     width: var(--fd-button-host-width);
@@ -9,11 +27,24 @@
 }
 
 .fd-ui-button {
+    // Resolve public tokens here so each button starts with its own local palette.
+    --btn-bg: var(--fd-button-background-default);
+    --btn-bg-hover: var(--fd-button-background-hover);
+    --btn-bg-active: var(--fd-button-background-active);
+    --btn-bg-disabled: var(--fd-button-background-disabled);
+    --btn-border: var(--fd-button-border-default);
+    --btn-border-hover: var(--fd-button-border-hover);
+    --btn-border-active: var(--fd-button-border-active);
+    --btn-border-disabled: var(--fd-button-border-disabled);
+    --btn-fg: var(--fd-button-text-default);
+    --btn-fg-hover: var(--fd-button-text-hover);
+    --btn-fg-active: var(--fd-button-text-active);
+    --btn-fg-disabled: var(--fd-button-text-disabled);
     appearance: none;
-    background: var(--fd-button-background-default);
-    border: var(--fd-button-border-width) var(--fd-button-border-style) var(--fd-button-border-default);
+    background: var(--btn-bg);
+    border: var(--fd-button-border-width) var(--fd-button-border-style) var(--btn-border);
     border-radius: var(--fd-button-border-radius);
-    color: var(--fd-button-text-default);
+    color: var(--btn-fg);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -38,17 +69,17 @@
     transform: var(--fd-button-transform-default);
 
     &:where(:enabled:hover) {
-        background: var(--fd-button-background-hover);
-        border-color: var(--fd-button-border-hover);
-        color: var(--fd-button-text-hover);
+        background: var(--btn-bg-hover);
+        border-color: var(--btn-border-hover);
+        color: var(--btn-fg-hover);
         box-shadow: var(--fd-button-shadow-hover);
         transform: var(--fd-button-transform-hover);
     }
 
     &:where(:enabled:active) {
-        background: var(--fd-button-background-active);
-        border-color: var(--fd-button-border-active);
-        color: var(--fd-button-text-active);
+        background: var(--btn-bg-active);
+        border-color: var(--btn-border-active);
+        color: var(--btn-fg-active);
         box-shadow: var(--fd-button-shadow-active);
         transform: var(--fd-button-transform-active);
     }
@@ -60,9 +91,9 @@
     }
 
     &:disabled {
-        background: var(--fd-button-background-disabled);
-        border-color: var(--fd-button-border-disabled);
-        color: var(--fd-button-text-disabled);
+        background: var(--btn-bg-disabled);
+        border-color: var(--btn-border-disabled);
+        color: var(--btn-fg-disabled);
         box-shadow: var(--fd-button-shadow-disabled);
         cursor: not-allowed;
         opacity: var(--fd-button-disabled-opacity);
@@ -133,15 +164,15 @@
 }
 
 .fd-ui-button--primary.fd-ui-button--solid {
-    --fd-button-background-default: linear-gradient(135deg, var(--fd-color-primary-700), var(--fd-color-primary-800));
-    --fd-button-background-hover: linear-gradient(135deg, var(--fd-color-primary-800), var(--fd-color-primary-900));
-    --fd-button-background-active: linear-gradient(135deg, var(--fd-color-primary-900), var(--fd-color-primary-800));
-    --fd-button-background-disabled: var(--fd-color-gray-300);
+    --btn-bg: linear-gradient(135deg, var(--fd-color-primary-700), var(--fd-color-primary-800));
+    --btn-bg-hover: linear-gradient(135deg, var(--fd-color-primary-800), var(--fd-color-primary-900));
+    --btn-bg-active: linear-gradient(135deg, var(--fd-color-primary-900), var(--fd-color-primary-800));
+    --btn-bg-disabled: var(--fd-color-gray-300);
     border: none;
-    --fd-button-text-default: var(--fd-color-on-brand);
-    --fd-button-text-hover: var(--fd-color-on-brand);
-    --fd-button-text-active: var(--fd-color-on-brand);
-    --fd-button-text-disabled: var(--fd-color-surface-muted);
+    --btn-fg: var(--fd-color-on-brand);
+    --btn-fg-hover: var(--fd-color-on-brand);
+    --btn-fg-active: var(--fd-color-on-brand);
+    --btn-fg-disabled: var(--fd-color-surface-muted);
     --fd-button-border-width: 0;
     --fd-button-shadow-default: var(--fd-shadow-accent);
     --fd-button-shadow-hover: var(--fd-shadow-accent-strong);
@@ -156,8 +187,8 @@
     --fd-button-min-width: var(--fd-size-control-toolbar);
     --fd-button-padding-x: 0;
     --fd-button-border-radius: var(--fd-radius-button);
-    --fd-button-border-default: var(--fd-color-border);
-    --fd-button-background-default: var(--fd-bg-surface-raised);
+    --btn-border: var(--fd-color-border);
+    --btn-bg: var(--fd-bg-surface-raised);
     --fd-button-shadow-default: var(--fd-shadow-none);
     --fd-button-shadow-hover: var(--fd-shadow-none);
     --fd-button-focus-ring-shadow: var(--fd-shadow-button-focus-ring);
@@ -185,15 +216,15 @@
     --fd-button-height-explicit: var(--fd-size-control-md);
     --fd-button-height: var(--fd-size-control-md);
     --fd-button-padding-x: 0;
-    --fd-button-background-default: color-mix(in srgb, var(--fd-color-primary-600) 12%, var(--fd-bg-surface-raised));
-    --fd-button-background-hover: color-mix(in srgb, var(--fd-color-primary-600) 18%, var(--fd-bg-surface-raised));
-    --fd-button-background-active: color-mix(in srgb, var(--fd-color-primary-600) 22%, var(--fd-bg-surface-raised));
-    --fd-button-border-default: color-mix(in srgb, var(--fd-color-primary-600) 22%, transparent);
-    --fd-button-border-hover: color-mix(in srgb, var(--fd-color-primary-600) 32%, transparent);
-    --fd-button-border-active: color-mix(in srgb, var(--fd-color-primary-600) 38%, transparent);
-    --fd-button-text-default: var(--fd-color-primary-500);
-    --fd-button-text-hover: var(--fd-color-primary-500);
-    --fd-button-text-active: var(--fd-color-primary-500);
+    --btn-bg: color-mix(in srgb, var(--fd-color-primary-600) 12%, var(--fd-bg-surface-raised));
+    --btn-bg-hover: color-mix(in srgb, var(--fd-color-primary-600) 18%, var(--fd-bg-surface-raised));
+    --btn-bg-active: color-mix(in srgb, var(--fd-color-primary-600) 22%, var(--fd-bg-surface-raised));
+    --btn-border: color-mix(in srgb, var(--fd-color-primary-600) 22%, transparent);
+    --btn-border-hover: color-mix(in srgb, var(--fd-color-primary-600) 32%, transparent);
+    --btn-border-active: color-mix(in srgb, var(--fd-color-primary-600) 38%, transparent);
+    --btn-fg: var(--fd-color-primary-500);
+    --btn-fg-hover: var(--fd-color-primary-500);
+    --btn-fg-active: var(--fd-color-primary-500);
     --fd-button-shadow-default: var(--fd-shadow-none);
     --fd-button-shadow-hover: var(--fd-shadow-ring-inset-brand-strong);
     --fd-button-shadow-active: var(--fd-shadow-ring-inset-brand-strong);
@@ -202,15 +233,15 @@
     --fd-button-label-display: none;
     --fd-button-border-width: var(--fd-border-width);
     --fd-button-border-style: solid;
-    border: var(--fd-border-width) solid var(--fd-button-border-default);
+    border: var(--fd-border-width) solid var(--btn-border);
 }
 
 .fd-ui-button--appearance-dashed {
     --fd-button-width: 100%;
     --fd-button-border-style: dashed;
-    --fd-button-border-default: var(--fd-color-border-divider-strong);
-    --fd-button-background-default: var(--fd-bg-surface-elevated);
-    --fd-button-text-default: var(--fd-color-text-muted);
+    --btn-border: var(--fd-color-border-divider-strong);
+    --btn-bg: var(--fd-bg-surface-elevated);
+    --btn-fg: var(--fd-color-text-muted);
     --fd-button-shadow-default: var(--fd-shadow-none);
     --fd-button-shadow-hover: var(--fd-shadow-none);
     --fd-button-font-weight: var(--fd-text-action-weight);
@@ -224,8 +255,8 @@
     --fd-button-min-width: var(--fd-size-control-compact);
     --fd-button-padding-x: 0;
     --fd-button-border-width: 0;
-    --fd-button-background-default: transparent;
-    --fd-button-text-default: var(--fd-color-text);
+    --btn-bg: transparent;
+    --btn-fg: var(--fd-color-text);
     --fd-button-shadow-default: var(--fd-shadow-none);
     --fd-button-shadow-hover: var(--fd-shadow-none);
     --fd-button-focus-ring-shadow: var(--fd-shadow-button-focus-ring);
@@ -241,153 +272,62 @@
 }
 
 .fd-ui-button--appearance-ai-action.fd-ui-button--primary.fd-ui-button--solid {
-    --fd-button-background-default: linear-gradient(135deg, var(--fd-gradient-ai-start), var(--fd-gradient-ai-end));
-    --fd-button-background-hover: linear-gradient(135deg, var(--fd-gradient-ai-hover-start), var(--fd-gradient-ai-hover-end));
-    --fd-button-background-active: linear-gradient(135deg, var(--fd-gradient-ai-start), var(--fd-gradient-ai-end));
-    --fd-button-text-default: var(--fd-color-on-ai);
+    --btn-bg: linear-gradient(135deg, var(--fd-gradient-ai-start), var(--fd-gradient-ai-end));
+    --btn-bg-hover: linear-gradient(135deg, var(--fd-gradient-ai-hover-start), var(--fd-gradient-ai-hover-end));
+    --btn-bg-active: linear-gradient(135deg, var(--fd-gradient-ai-start), var(--fd-gradient-ai-end));
+    --btn-fg: var(--fd-color-on-ai);
     --fd-button-shadow-default: var(--fd-shadow-button-ai);
     --fd-button-shadow-hover: var(--fd-shadow-button-ai-hover);
 }
 
 .fd-ui-button--primary.fd-ui-button--solid:where(:has(.fd-ui-button__label:empty)) {
-    color: var(--fd-button-text-default);
+    color: var(--btn-fg);
 }
 
 .fd-ui-button--appearance-chip {
     --fd-button-border-radius: var(--fd-radius-chip);
     --fd-button-padding-x: var(--fd-space-sm);
-    --fd-button-background-default: var(--fd-bg-surface-raised);
-    --fd-button-border-default: var(--fd-color-border-dark-muted);
+    --btn-bg: var(--fd-bg-surface-raised);
+    --btn-border: var(--fd-color-border-dark-muted);
     --fd-button-shadow-default: var(--fd-shadow-none);
 }
 
 .fd-ui-button--primary.fd-ui-button--outline,
 .fd-ui-button--outline:where(:not(.fd-ui-button--secondary, .fd-ui-button--danger, .fd-ui-button--info)) {
-    --fd-button-background-default: var(--fd-button-outline-background-default);
-    --fd-button-background-hover: var(--fd-button-outline-background-hover);
-    --fd-button-background-active: var(--fd-button-outline-background-active);
-    --fd-button-background-disabled: var(--fd-button-outline-background-disabled);
-    --fd-button-border-default: var(--fd-button-outline-border-default);
-    --fd-button-border-hover: var(--fd-button-outline-border-hover);
-    --fd-button-border-active: var(--fd-button-outline-border-active);
-    --fd-button-border-disabled: var(--fd-button-outline-border-disabled);
-    --fd-button-text-default: var(--fd-button-outline-text-default);
-    --fd-button-text-hover: var(--fd-button-outline-text-default);
-    --fd-button-text-active: var(--fd-button-outline-text-default);
-    --fd-button-text-disabled: var(--fd-button-outline-text-disabled);
+    @include button-palette(outline, $keep-text-on-interaction: true);
 }
 
 .fd-ui-button--primary.fd-ui-button--text,
 .fd-ui-button--ghost {
-    --fd-button-background-default: var(--fd-button-ghost-background-default);
-    --fd-button-background-hover: var(--fd-button-ghost-background-hover);
-    --fd-button-background-active: var(--fd-button-ghost-background-active);
-    --fd-button-background-disabled: var(--fd-button-ghost-background-disabled);
-    --fd-button-border-default: var(--fd-button-ghost-border-default);
-    --fd-button-border-hover: var(--fd-button-ghost-border-hover);
-    --fd-button-border-active: var(--fd-button-ghost-border-active);
-    --fd-button-border-disabled: var(--fd-button-ghost-border-disabled);
-    --fd-button-text-default: var(--fd-button-ghost-text-default);
-    --fd-button-text-hover: var(--fd-button-ghost-text-default);
-    --fd-button-text-active: var(--fd-button-ghost-text-default);
-    --fd-button-text-disabled: var(--fd-button-ghost-text-disabled);
+    @include button-palette(ghost, $keep-text-on-interaction: true);
 }
 
 .fd-ui-button--secondary:where(:not(.fd-ui-button--text)) {
-    --fd-button-background-default: var(--fd-button-secondary-background-default);
-    --fd-button-background-hover: var(--fd-button-secondary-background-hover);
-    --fd-button-background-active: var(--fd-button-secondary-background-active);
-    --fd-button-background-disabled: var(--fd-button-secondary-background-disabled);
-    --fd-button-border-default: var(--fd-button-secondary-border-default);
-    --fd-button-border-hover: var(--fd-button-secondary-border-hover);
-    --fd-button-border-active: var(--fd-button-secondary-border-active);
-    --fd-button-border-disabled: var(--fd-button-secondary-border-disabled);
-    --fd-button-text-default: var(--fd-button-secondary-text-default);
-    --fd-button-text-disabled: var(--fd-button-secondary-text-disabled);
+    @include button-palette(secondary);
 }
 
 .fd-ui-button--secondary.fd-ui-button--text {
-    --fd-button-background-default: var(--fd-button-secondary-text-background-default);
-    --fd-button-background-hover: var(--fd-button-secondary-text-background-hover);
-    --fd-button-background-active: var(--fd-button-secondary-text-background-active);
-    --fd-button-background-disabled: var(--fd-button-secondary-text-background-disabled);
-    --fd-button-border-default: var(--fd-button-secondary-text-border-default);
-    --fd-button-border-hover: var(--fd-button-secondary-text-border-hover);
-    --fd-button-border-active: var(--fd-button-secondary-text-border-active);
-    --fd-button-border-disabled: var(--fd-button-secondary-text-border-disabled);
-    --fd-button-text-default: var(--fd-button-secondary-text-text-default);
-    --fd-button-text-disabled: var(--fd-button-secondary-text-text-disabled);
+    @include button-palette(secondary-text);
 }
 
 .fd-ui-button--info:where(:not(.fd-ui-button--text)) {
-    --fd-button-background-default: var(--fd-button-info-background-default);
-    --fd-button-background-hover: var(--fd-button-info-background-hover);
-    --fd-button-background-active: var(--fd-button-info-background-active);
-    --fd-button-background-disabled: var(--fd-button-info-background-disabled);
-    --fd-button-border-default: var(--fd-button-info-border-default);
-    --fd-button-border-hover: var(--fd-button-info-border-hover);
-    --fd-button-border-active: var(--fd-button-info-border-active);
-    --fd-button-border-disabled: var(--fd-button-info-border-disabled);
-    --fd-button-text-default: var(--fd-button-info-text-default);
-    --fd-button-text-disabled: var(--fd-button-info-text-disabled);
+    @include button-palette(info);
 }
 
 .fd-ui-button--info.fd-ui-button--text {
-    --fd-button-background-default: var(--fd-button-info-text-background-default);
-    --fd-button-background-hover: var(--fd-button-info-text-background-hover);
-    --fd-button-background-active: var(--fd-button-info-text-background-active);
-    --fd-button-background-disabled: var(--fd-button-info-text-background-disabled);
-    --fd-button-border-default: var(--fd-button-info-text-border-default);
-    --fd-button-border-hover: var(--fd-button-info-text-border-hover);
-    --fd-button-border-active: var(--fd-button-info-text-border-active);
-    --fd-button-border-disabled: var(--fd-button-info-text-border-disabled);
-    --fd-button-text-default: var(--fd-button-info-text-text-default);
-    --fd-button-text-disabled: var(--fd-button-info-text-text-disabled);
+    @include button-palette(info-text);
 }
 
 .fd-ui-button--danger.fd-ui-button--solid {
-    --fd-button-background-default: var(--fd-button-danger-background-default);
-    --fd-button-background-hover: var(--fd-button-danger-background-hover);
-    --fd-button-background-active: var(--fd-button-danger-background-active);
-    --fd-button-background-disabled: var(--fd-button-danger-background-disabled);
-    --fd-button-border-default: var(--fd-button-danger-border-default);
-    --fd-button-border-hover: var(--fd-button-danger-border-hover);
-    --fd-button-border-active: var(--fd-button-danger-border-active);
-    --fd-button-border-disabled: var(--fd-button-danger-border-disabled);
-    --fd-button-text-default: var(--fd-button-danger-text-default);
-    --fd-button-text-hover: var(--fd-button-danger-text-default);
-    --fd-button-text-active: var(--fd-button-danger-text-default);
-    --fd-button-text-disabled: var(--fd-button-danger-text-disabled);
+    @include button-palette(danger, $keep-text-on-interaction: true);
 }
 
 .fd-ui-button--danger.fd-ui-button--outline {
-    --fd-button-background-default: var(--fd-button-danger-outline-background-default);
-    --fd-button-background-hover: var(--fd-button-danger-outline-background-hover);
-    --fd-button-background-active: var(--fd-button-danger-outline-background-active);
-    --fd-button-background-disabled: var(--fd-button-danger-outline-background-disabled);
-    --fd-button-border-default: var(--fd-button-danger-outline-border-default);
-    --fd-button-border-hover: var(--fd-button-danger-outline-border-hover);
-    --fd-button-border-active: var(--fd-button-danger-outline-border-active);
-    --fd-button-border-disabled: var(--fd-button-danger-outline-border-disabled);
-    --fd-button-text-default: var(--fd-button-danger-outline-text-default);
-    --fd-button-text-hover: var(--fd-button-danger-outline-text-default);
-    --fd-button-text-active: var(--fd-button-danger-outline-text-default);
-    --fd-button-text-disabled: var(--fd-button-danger-outline-text-disabled);
+    @include button-palette(danger-outline, $keep-text-on-interaction: true);
 }
 
 .fd-ui-button--danger.fd-ui-button--text {
-    --fd-button-background-default: var(--fd-button-danger-ghost-background-default);
-    --fd-button-background-hover: var(--fd-button-danger-ghost-background-hover);
-    --fd-button-background-active: var(--fd-button-danger-ghost-background-active);
-    --fd-button-background-disabled: var(--fd-button-danger-ghost-background-disabled);
-    --fd-button-border-default: var(--fd-button-danger-ghost-border-default);
-    --fd-button-border-hover: var(--fd-button-danger-ghost-border-hover);
-    --fd-button-border-active: var(--fd-button-danger-ghost-border-active);
-    --fd-button-border-disabled: var(--fd-button-danger-ghost-border-disabled);
-    --fd-button-text-default: var(--fd-button-danger-ghost-text-default);
-    --fd-button-text-hover: var(--fd-button-danger-ghost-text-default);
-    --fd-button-text-active: var(--fd-button-danger-ghost-text-default);
-    --fd-button-text-disabled: var(--fd-button-danger-ghost-text-disabled);
+    @include button-palette(danger-ghost, $keep-text-on-interaction: true);
 }
 
 .fd-ui-button--size-sm {
@@ -414,15 +354,15 @@
     --fd-button-font-size: var(--fd-text-caption-size);
     --fd-button-font-weight: var(--fd-font-weight-semibold);
     --fd-button-line-height: var(--fd-text-caption-line-height);
-    --fd-button-background-default: var(--fd-bg-accent-soft);
-    --fd-button-background-hover: var(--fd-bg-accent-medium);
-    --fd-button-background-active: var(--fd-bg-accent-medium);
-    --fd-button-border-default: var(--fd-color-border-dark-muted);
-    --fd-button-border-hover: var(--fd-color-primary-500);
-    --fd-button-border-active: var(--fd-color-primary-500);
-    --fd-button-text-default: var(--fd-color-primary-700);
-    --fd-button-text-hover: var(--fd-color-primary-800);
-    --fd-button-text-active: var(--fd-color-primary-800);
+    --btn-bg: var(--fd-bg-accent-soft);
+    --btn-bg-hover: var(--fd-bg-accent-medium);
+    --btn-bg-active: var(--fd-bg-accent-medium);
+    --btn-border: var(--fd-color-border-dark-muted);
+    --btn-border-hover: var(--fd-color-primary-500);
+    --btn-border-active: var(--fd-color-primary-500);
+    --btn-fg: var(--fd-color-primary-700);
+    --btn-fg-hover: var(--fd-color-primary-800);
+    --btn-fg-active: var(--fd-color-primary-800);
     --fd-button-touch-min-size: var(--fd-size-control-sm);
 }
 

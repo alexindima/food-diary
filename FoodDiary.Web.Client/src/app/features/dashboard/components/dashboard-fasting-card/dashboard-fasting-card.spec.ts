@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
-import { LocalizationService } from '../../../../shared/i18n/localization.service';
 import { HOURS_PER_DAY, MS_PER_HOUR, MS_PER_SECOND } from '../../../../shared/lib/time.constants';
 import type { FastingSession } from '../../../../shared/models/fasting.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
@@ -256,9 +255,10 @@ it('translates the existing past-target state without resetting the running dash
         vi.useRealTimers();
     });
     const translations = TestBed.inject(TranslateService);
-    const currentLanguage = vi.spyOn(TestBed.inject(LocalizationService), 'getCurrentLanguage').mockReturnValue('en');
-    translations.setTranslation('en', { FASTING: { REDESIGN: { PAST_TARGET: 'Past target' } } });
-    translations.setTranslation('ru', { FASTING: { REDESIGN: { PAST_TARGET: 'Цель уже достигнута' } } });
+    translations.setTranslation('en', { FASTING: { REDESIGN: { PAST_TARGET: 'Past target', PHASE_PROGRESS: 'Progress {{ percent }}%' } } });
+    translations.setTranslation('ru', {
+        FASTING: { REDESIGN: { PAST_TARGET: 'Цель уже достигнута', PHASE_PROGRESS: 'Прогресс {{ percent }}%' } },
+    });
     await firstValueFrom(translations.use('en'));
     fixture.componentRef.setInput('session', { ...createSession(), startedAtUtc: utcInstant('2026-04-10T00:00:00Z') });
     fixture.detectChanges();
@@ -266,13 +266,14 @@ it('translates the existing past-target state without resetting the running dash
     const stage = host.querySelector('.dashboard-fasting-card__stage');
     const progress = host.querySelector('[role="progressbar"]');
     expect(stage?.textContent).toContain('Past target');
+    expect(host.querySelector('.dashboard-fasting-card__timer')?.textContent).toContain('Progress 100%');
     expect(progress?.getAttribute('aria-valuetext')).toBe('60:00:00');
 
-    currentLanguage.mockReturnValue('ru');
     await firstValueFrom(translations.use('ru'));
     fixture.detectChanges();
 
     expect(stage?.textContent).toContain('Цель уже достигнута');
+    expect(host.querySelector('.dashboard-fasting-card__timer')?.textContent).toContain('Прогресс 100%');
     expect(progress?.getAttribute('aria-valuetext')).toBe('60:00:00');
 });
 
@@ -281,7 +282,7 @@ function createRenderedCard(): ComponentFixture<DashboardFastingCardComponent> {
     vi.setSystemTime(new Date('2026-04-12T12:00:00Z'));
     TestBed.configureTestingModule({
         imports: [DashboardFastingCardComponent],
-        providers: [provideTranslateTesting(), { provide: LocalizationService, useValue: { getCurrentLanguage: (): string => 'en' } }],
+        providers: [provideTranslateTesting()],
     });
     const fixture = TestBed.createComponent(DashboardFastingCardComponent);
     fixture.componentRef.setInput('session', createSession());

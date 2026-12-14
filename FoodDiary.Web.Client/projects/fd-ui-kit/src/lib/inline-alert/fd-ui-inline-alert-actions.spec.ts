@@ -2,9 +2,33 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../src/testing/required-item';
+import { provideTranslateTesting } from '../../../../../src/testing/translate-testing.module';
 import { FdUiInlineAlertComponent } from './fd-ui-inline-alert';
 
 describe('FdUiInlineAlert actions', () => {
+    it('names the dismiss action even without a translation provider', () => {
+        TestBed.configureTestingModule({ imports: [FdUiInlineAlertComponent] });
+        const fixture = TestBed.createComponent(FdUiInlineAlertComponent);
+        fixture.componentRef.setInput('dismissible', true);
+        fixture.detectChanges();
+        const button = requiredItem((fixture.nativeElement as HTMLElement).querySelectorAll('button'), 0);
+        expect(button.getAttribute('aria-label')).toBe('Close notification');
+    });
+
+    it('names the dismiss button and emits a dismissal', () => {
+        TestBed.configureTestingModule({ imports: [FdUiInlineAlertComponent], providers: [provideTranslateTesting()] });
+        const fixture = TestBed.createComponent(FdUiInlineAlertComponent);
+        const dismiss = vi.fn();
+        fixture.componentInstance.dismiss.subscribe(dismiss);
+        fixture.componentRef.setInput('dismissible', true);
+        fixture.detectChanges();
+
+        const button = requiredItem((fixture.nativeElement as HTMLElement).querySelectorAll('button'), 0);
+        expect(button.getAttribute('aria-label')).toBe('COMMON.CLOSE_NOTIFICATION');
+        button.click();
+        expect(dismiss).toHaveBeenCalledOnce();
+    });
+
     it('preserves two named native buttons and routes each click to its own output', () => {
         TestBed.configureTestingModule({ imports: [FdUiInlineAlertComponent] });
         const fixture = TestBed.createComponent(FdUiInlineAlertComponent);

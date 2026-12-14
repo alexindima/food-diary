@@ -11,6 +11,7 @@ import {
     signal,
 } from '@angular/core';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
+import { TranslateService } from '@ngx-translate/core';
 
 import { fdUiFormatDateInputValue, fdUiFormatTimeInputValue, fdUiParseLocalDate, fdUiParseLocalDateTime } from '../date/fd-ui-date.utils';
 import { FdUiDateInputComponent } from '../date-input/fd-ui-date-input';
@@ -33,6 +34,7 @@ let uniqueId = 0;
 })
 export class FdUiDatetimeInputComponent implements FormValueControl<string | Date | null> {
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly translate = inject(TranslateService, { optional: true });
 
     // eslint-disable-next-line local/prefer-protected-template-members -- Public Signal Forms focus contract.
     public readonly focus = injectFdUiControlFocus();
@@ -45,6 +47,9 @@ export class FdUiDatetimeInputComponent implements FormValueControl<string | Dat
     public readonly size = input<FdUiFieldSize>('md');
     public readonly value = model<string | Date | null>(null);
     public readonly touched = model(false);
+    protected readonly dateLabel = this.translate === null ? signal('Choose date') : this.translate.translate('CALENDAR.CHOOSE_DATE');
+    protected readonly timeLabel = this.translate === null ? signal('Time') : this.translate.translate('CALENDAR.TIME');
+    protected readonly chooseTimeLabel = this.translate === null ? signal('Choose time') : this.translate.translate('CALENDAR.CHOOSE_TIME');
     protected readonly resolvedError = injectFdUiFieldError(this.error, this.errors, this.touched);
     public readonly touch = output();
     public readonly disabled = input(false);

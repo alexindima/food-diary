@@ -2,13 +2,23 @@ import parser from '@typescript-eslint/parser';
 import eslintConfigPrettier from 'eslint-config-prettier';
 
 import { boundarySettings, dependencyRules } from '../architecture/boundaries.js';
-import { scriptPlugins } from '../plugins.js';
+import { directivePlugins, scriptPlugins } from '../plugins.js';
 import { buildIgnores, workspaceIgnores } from '../scopes.js';
 import { correctnessRules } from './correctness.js';
 import { securityRecommendedRules } from './security.js';
 import { unicornRules } from './unicorn.js';
 
 export const globalIgnores = { ignores: workspaceIgnores };
+
+export const directiveConfig = {
+    files: ['**/*.{ts,js,mjs,cjs,html}'],
+    plugins: directivePlugins,
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
+    rules: {
+        'eslint-comments/no-unlimited-disable': 'error',
+        'eslint-comments/require-description': 'error',
+    },
+};
 
 export const baseConfig = {
     ignores: buildIgnores,
@@ -81,21 +91,6 @@ export const baseConfig = {
         'sonarjs/no-redundant-boolean': 'error',
         'sonarjs/no-small-switch': 'error',
         'sonarjs/prefer-single-boolean-return': 'error',
-        '@typescript-eslint/explicit-member-accessibility': [
-            'error',
-            {
-                accessibility: 'explicit',
-            },
-        ],
-        '@typescript-eslint/explicit-function-return-type': [
-            'error',
-            {
-                allowExpressions: false,
-                allowTypedFunctionExpressions: true,
-                allowHigherOrderFunctions: true,
-                allowDirectConstAssertionInArrowFunctions: true,
-            },
-        ],
         'no-multiple-empty-lines': ['error', { max: 1, maxEOF: 1 }],
         'no-trailing-spaces': 'error',
         '@typescript-eslint/array-type': ['error', { default: 'array-simple' }],
@@ -118,9 +113,6 @@ export const baseConfig = {
         '@typescript-eslint/no-explicit-any': 'error',
         '@typescript-eslint/no-require-imports': 'error',
         '@typescript-eslint/no-shadow': 'error',
-        'eslint-comments/no-unlimited-disable': 'error',
-        'eslint-comments/no-unused-disable': 'error',
-        'eslint-comments/require-description': 'error',
         '@typescript-eslint/no-unused-vars': [
             'error',
             {

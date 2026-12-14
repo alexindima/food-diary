@@ -326,6 +326,20 @@ describe('AdminEmailTemplateEditDialogComponent saving', () => {
 });
 
 describe('AdminEmailTemplateEditDialogComponent test send', () => {
+    it('detaches a pending test send when the dialog is destroyed', async () => {
+        const { component, fixture, service } = await setupEmailTemplateDialogAsync();
+        const pending = new Subject<void>();
+        service.sendTest.mockReturnValueOnce(pending);
+        component['testEmailModel'].set({ email: 'admin@example.com' });
+        component['onSendTest']();
+        expect(pending.observed).toBe(true);
+
+        fixture.destroy();
+        expect(pending.observed).toBe(false);
+        pending.error(new Error('offline'));
+        expect(component['testSendStatus']()).toBe('idle');
+    });
+
     it('should send current form values as a test email', async () => {
         const { component, service } = await setupEmailTemplateDialogAsync();
         component['testEmailModel'].set({ email: 'admin@example.com' });
@@ -387,7 +401,10 @@ describe('AdminEmailTemplateEditDialogComponent pending saves', () => {
         send.click();
         fixture.detectChanges();
 
-        for (const control of element.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')) {
+        const templateFieldCount = 7;
+        const controls = element.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea');
+        expect(controls).toHaveLength(templateFieldCount);
+        for (const control of controls) {
             expect(control.disabled).toBe(true);
         }
         expect(cancel.disabled).toBe(true);

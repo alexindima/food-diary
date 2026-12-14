@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- local rule helpers are inferred from ESLint AST shapes */
 const genericEventHandlerNamePattern = /^(?:handle[A-Z]\w*|onClick)$/;
 
 const isGenericEventHandlerName = name => typeof name === 'string' && genericEventHandlerNamePattern.test(name);

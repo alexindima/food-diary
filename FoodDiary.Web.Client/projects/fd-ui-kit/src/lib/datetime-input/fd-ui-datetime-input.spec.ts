@@ -3,6 +3,8 @@ import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { disabled, form, FormField } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
+import { TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../src/testing/translate-testing.module';
@@ -103,6 +105,29 @@ describe('FdUiDatetimeInputComponent model contract', () => {
 });
 
 describe('FdUiDatetimeInputComponent native time interactions', () => {
+    it('associates the date label and translates both time control names on language changes', async () => {
+        const fixture = await setupAsync();
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', { CALENDAR: { TIME: 'Time', CHOOSE_TIME: 'Choose time' } });
+        translate.setTranslation('ru', { CALENDAR: { TIME: 'Время', CHOOSE_TIME: 'Выберите время' } });
+        await firstValueFrom(translate.use('en'));
+        fixture.componentRef.setInput('label', 'Meal time');
+        fixture.detectChanges();
+
+        const host = fixture.nativeElement as HTMLElement;
+        const date = host.querySelector('fd-ui-date-input input');
+        const trigger = host.querySelector('.fd-ui-datetime-input__suffix');
+        expect(date).toBeInstanceOf(HTMLInputElement);
+        expect(host.querySelector('label')?.control).toBe(date);
+        expect(timeInput(fixture).getAttribute('aria-label')).toBe('Time');
+        expect(trigger?.getAttribute('aria-label')).toBe('Choose time');
+
+        await firstValueFrom(translate.use('ru'));
+        fixture.detectChanges();
+        expect(timeInput(fixture).getAttribute('aria-label')).toBe('Время');
+        expect(trigger?.getAttribute('aria-label')).toBe('Выберите время');
+    });
+
     it('keeps the committed value when blurring the time, then commits midnight for a cleared field', async () => {
         const fixture = await setupAsync();
         const component = fixture.componentInstance;
@@ -202,6 +227,16 @@ describe('FdUiDatetimeInputComponent time drafts', () => {
 });
 
 describe('FdUiDatetimeInputComponent signal forms integration', () => {
+    it('provides accessible names even without a translation provider', () => {
+        TestBed.configureTestingModule({ imports: [FdUiDatetimeInputComponent] });
+        const fixture = TestBed.createComponent(FdUiDatetimeInputComponent);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('label')?.textContent.trim()).toBe('Choose date');
+        expect(timeInput(fixture).getAttribute('aria-label')).toBe('Time');
+        expect(host.querySelector('.fd-ui-datetime-input__suffix')?.getAttribute('aria-label')).toBe('Choose time');
+    });
+
     it('discards an incomplete draft when the parent resets to the same value', async () => {
         await TestBed.configureTestingModule({ imports: [DatetimeFormHost] }).compileComponents();
         const fixture = TestBed.createComponent(DatetimeFormHost);

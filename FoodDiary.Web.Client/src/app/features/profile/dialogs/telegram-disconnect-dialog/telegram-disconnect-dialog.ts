@@ -98,7 +98,9 @@ export class TelegramDisconnectDialogComponent {
                 this.google.renderButton(target, 'filled_blue', this.locale());
             }
         } catch {
-            this.googleUnavailable.set(true);
+            if (!this.destroyRef.destroyed) {
+                this.googleUnavailable.set(true);
+            }
         }
     }
 
@@ -109,17 +111,25 @@ export class TelegramDisconnectDialogComponent {
         this.errorKey.set(null);
         this.isSubmitting.set(true);
         try {
+            // Let the account operation settle even if its profile page closes.
             const user = await firstValueFrom(this.auth.disconnectTelegram(this.data.owner, confirmation));
-            this.values.set({ password: '' });
-            this.dialogRef.close(user);
+            if (!this.destroyRef.destroyed) {
+                this.values.set({ password: '' });
+                this.dialogRef.close(user);
+            }
         } catch (error: unknown) {
+            if (this.destroyRef.destroyed) {
+                return;
+            }
             if (error instanceof HttpErrorResponse && error.status === HTTP_STATUS.TooManyRequests) {
                 this.errorKey.set('USER_MANAGE.TELEGRAM_DISCONNECT_RATE_LIMITED');
             } else {
                 this.errorKey.set('USER_MANAGE.TELEGRAM_DISCONNECT_CONFIRM_ERROR');
             }
         } finally {
-            this.isSubmitting.set(false);
+            if (!this.destroyRef.destroyed) {
+                this.isSubmitting.set(false);
+            }
         }
     }
 }

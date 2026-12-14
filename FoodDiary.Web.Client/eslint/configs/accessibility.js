@@ -1,4 +1,5 @@
 export const accessibilityRules = {
+    'local/native-control-accessible-name': 'error',
     '@angular-eslint/template/alt-text': 'error',
     '@angular-eslint/template/elements-content': 'error',
     '@angular-eslint/template/click-events-have-key-events': 'error',

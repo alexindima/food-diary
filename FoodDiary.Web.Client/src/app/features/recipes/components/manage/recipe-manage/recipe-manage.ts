@@ -110,7 +110,7 @@ export class RecipeManageComponent implements UnsavedEditor {
 
     public readonly recipe = input<Recipe | null>(null);
     private readonly recipeChanges = toObservable(this.recipe);
-    protected globalError = this.recipeManageFacade.globalError;
+    protected readonly globalError = this.recipeManageFacade.globalError;
     protected readonly photoOwnerId = computed(() => this.recipe()?.id ?? null);
     protected readonly stepPhotosUploading = linkedSignal({ source: this.photoOwnerId, computation: () => false });
     protected readonly photosUploading = linkedSignal({ source: this.photoOwnerId, computation: () => false });

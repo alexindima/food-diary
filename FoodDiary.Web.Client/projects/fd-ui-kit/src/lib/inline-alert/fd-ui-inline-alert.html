@@ -20,7 +20,7 @@
 </div>
 
 @if (dismissible()) {
-    <button type="button" class="fd-ui-inline-alert__dismiss" (click)="dismiss.emit()">
+    <button type="button" class="fd-ui-inline-alert__dismiss" [attr.aria-label]="dismissLabel()" (click)="dismiss.emit()">
         <fd-ui-icon name="close" />
     </button>
 }

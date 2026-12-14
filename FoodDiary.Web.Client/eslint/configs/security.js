@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- Flat config values are inferred from JavaScript. */
 import securityPlugin from 'eslint-plugin-security';
 
 export const securityRecommendedRules = Object.fromEntries(

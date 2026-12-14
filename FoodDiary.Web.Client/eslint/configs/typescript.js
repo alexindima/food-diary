@@ -13,6 +13,21 @@ export const typeScriptConfig = {
     },
     rules: {
         ...typeScriptCorrectnessRules,
+        '@typescript-eslint/explicit-member-accessibility': [
+            'error',
+            {
+                accessibility: 'explicit',
+            },
+        ],
+        '@typescript-eslint/explicit-function-return-type': [
+            'error',
+            {
+                allowExpressions: false,
+                allowTypedFunctionExpressions: true,
+                allowHigherOrderFunctions: true,
+                allowDirectConstAssertionInArrowFunctions: true,
+            },
+        ],
         'no-redeclare': 'off',
         '@typescript-eslint/no-redeclare': 'error',
         '@typescript-eslint/consistent-type-exports': 'error',

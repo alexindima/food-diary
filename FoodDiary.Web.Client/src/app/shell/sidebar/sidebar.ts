@@ -16,6 +16,7 @@ import { AuthService } from '../../services/auth.service';
 import { UnsavedChangesService } from '../../services/unsaved-changes.service';
 import { NotificationService } from '../../shared/notifications/notification.service';
 import { BrowserWindowService } from '../../shared/platform/browser-window.service';
+import { afterOwnedDialogClosed } from '../../shared/ui/after-owned-dialog-closed';
 import { confirmRoutedEditorDepartureAsync } from '../app-lib/routed-editor-departure';
 import { AdminPanelLauncherService } from './admin-panel-launcher.service';
 import { SidebarFacade } from './sidebar.facade';
@@ -59,11 +60,11 @@ export class SidebarComponent {
     public readonly isCollapsed = input(false);
     public readonly collapsedToggle = output();
 
-    protected isAuthenticated = this.authService.isAuthenticated;
-    protected isPremium = this.authService.isPremium;
-    protected isDietologist = this.authService.isDietologist;
-    protected isAdmin = this.authService.isAdmin;
-    protected unreadNotificationCount = this.notificationService.unreadCount;
+    protected readonly isAuthenticated = this.authService.isAuthenticated;
+    protected readonly isPremium = this.authService.isPremium;
+    protected readonly isDietologist = this.authService.isDietologist;
+    protected readonly isAdmin = this.authService.isAdmin;
+    protected readonly unreadNotificationCount = this.notificationService.unreadCount;
     protected readonly primaryNavItems = computed<SidebarNavItem[]>(() =>
         buildPrimarySidebarNavItems(this.isDietologist(), this.isAdmin()),
     );
@@ -210,7 +211,7 @@ export class SidebarComponent {
         this.openingNotifications = true;
         try {
             const { NotificationsDialogComponent } = await import('../../components/shared/notifications-dialog/notifications-dialog');
-            if (this.destroyRef.destroyed) {
+            if (this.isDestroyed()) {
                 return;
             }
             const dialog = this.dialogService.open(NotificationsDialogComponent, { preset: 'list' });
@@ -252,35 +253,42 @@ export class SidebarComponent {
 
     protected async logoutAsync(restoreFocus: FdUiDialogConfig['restoreFocus'] = true): Promise<void> {
         const confirmed = await this.confirmLogoutAsync(restoreFocus);
-        if (!confirmed) {
+        if (!confirmed || this.isDestroyed()) {
             return;
         }
 
-        if (!(await confirmRoutedEditorDepartureAsync(this.outletContexts)) || !(await this.confirmUnsavedChangesAsync())) {
+        if (!(await confirmRoutedEditorDepartureAsync(this.outletContexts)) || this.isDestroyed()) {
+            return;
+        }
+
+        if (!(await this.confirmUnsavedChangesAsync()) || this.isDestroyed()) {
             return;
         }
 
         await this.authService.onLogoutAsync(true);
-        this.closeUserMenu();
-        this.closeMobileMenus();
+        if (!this.isDestroyed()) {
+            this.closeUserMenu();
+            this.closeMobileMenus();
+        }
+    }
+
+    private isDestroyed(): boolean {
+        return this.destroyRef.destroyed;
     }
 
     private async confirmLogoutAsync(restoreFocus: FdUiDialogConfig['restoreFocus']): Promise<boolean> {
-        const result = await firstValueFrom(
-            this.dialogService
-                .open(FdUiConfirmDialogComponent, {
-                    preset: 'confirm',
-                    restoreFocus,
-                    data: {
-                        title: this.translateService.instant('HEADER.LOGOUT_CONFIRM_TITLE'),
-                        message: this.translateService.instant('HEADER.LOGOUT_CONFIRM_MESSAGE'),
-                        confirmLabel: this.translateService.instant('HEADER.LOGOUT_CONFIRM_ACTION'),
-                        cancelLabel: this.translateService.instant('COMMON.CANCEL'),
-                        danger: true,
-                    },
-                })
-                .afterClosed(),
-        );
+        const dialog = this.dialogService.open(FdUiConfirmDialogComponent, {
+            preset: 'confirm',
+            restoreFocus,
+            data: {
+                title: this.translateService.instant('HEADER.LOGOUT_CONFIRM_TITLE'),
+                message: this.translateService.instant('HEADER.LOGOUT_CONFIRM_MESSAGE'),
+                confirmLabel: this.translateService.instant('HEADER.LOGOUT_CONFIRM_ACTION'),
+                cancelLabel: this.translateService.instant('COMMON.CANCEL'),
+                danger: true,
+            },
+        });
+        const result = await firstValueFrom(afterOwnedDialogClosed(dialog, this.destroyRef), { defaultValue: false });
 
         return result === true;
     }
@@ -291,13 +299,14 @@ export class SidebarComponent {
             return true;
         }
 
-        const result = await firstValueFrom(
-            this.dialogService
-                .open<UnsavedChangesDialogComponent, null, UnsavedChangesDialogResult>(UnsavedChangesDialogComponent, {
-                    preset: 'confirm',
-                })
-                .afterClosed(),
+        const dialog = this.dialogService.open<UnsavedChangesDialogComponent, null, UnsavedChangesDialogResult>(
+            UnsavedChangesDialogComponent,
+            { preset: 'confirm' },
         );
+        const result = await firstValueFrom(afterOwnedDialogClosed(dialog, this.destroyRef), { defaultValue: undefined });
+        if (this.isDestroyed()) {
+            return false;
+        }
 
         if (result === 'save') {
             const saveResult = await handler.save();

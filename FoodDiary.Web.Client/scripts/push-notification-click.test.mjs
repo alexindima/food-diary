@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 // Backend payload tests independently protect the operation and every target URL.
 const workerSource = readFileSync(new URL('../node_modules/@angular/service-worker/ngsw-worker.js', import.meta.url), 'utf8');
 const bootstrap =
-    /  var scope = self;\r?\n  var adapter = new Adapter\(scope.registration.scope, self.caches\);\r?\n  new Driver\(scope, adapter, new CacheDatabase\(adapter\)\);/u;
+    / {2}var scope = self;\r?\n {2}var adapter = new Adapter\(scope.registration.scope, self.caches\);\r?\n {2}new Driver\(scope, adapter, new CacheDatabase\(adapter\)\);/u;
 assert.match(workerSource, bootstrap, 'Review the Angular worker contract after a bootstrap change.');
 const context = { URL };
 runInNewContext(workerSource.replace(bootstrap, 'globalThis.WorkerDriver = Driver;'), context);

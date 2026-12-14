@@ -116,6 +116,26 @@ describe('Telegram disconnect with a password', () => {
     });
 });
 
+it.each(['accepted', 'rejected'])('lets a submitted request settle without touching a closed dialog when %s', async outcome => {
+    const pending = new Subject<User>();
+    disconnect.mockReturnValueOnce(pending);
+    const { component, result } = openDisconnect({ canUsePassword: true, canUseGoogle: false });
+    const close = vi.spyOn(component['dialogRef'], 'close');
+    const submitted = component['confirmAsync']({ password: PASSWORD });
+
+    TestBed.inject(FdUiDialogService).closeAll();
+    await expect(result).resolves.toBeUndefined();
+    expect(pending.observed).toBe(true);
+    if (outcome === 'accepted') {
+        pending.next(DISCONNECTED);
+    } else {
+        pending.error(new Error('offline'));
+    }
+    await submitted;
+    expect(close).not.toHaveBeenCalled();
+    expect(component['errorKey']()).toBeNull();
+});
+
 it('leaves password confirmation usable when Google configuration is absent', async () => {
     const previous = environment.googleClientId;
     environment.googleClientId = undefined;
@@ -287,7 +307,11 @@ describe('Telegram disconnect with both confirmation methods', () => {
     });
 });
 
-function openDisconnect(options: Omit<TelegramDisconnectDialogData, 'owner'>): { root: HTMLElement; result: Promise<User | undefined> } {
+function openDisconnect(options: Omit<TelegramDisconnectDialogData, 'owner'>): {
+    root: HTMLElement;
+    result: Promise<User | undefined>;
+    component: TelegramDisconnectDialogComponent;
+} {
     const dialog = TestBed.inject(FdUiDialogService).open<TelegramDisconnectDialogComponent, TelegramDisconnectDialogData, User>(
         TelegramDisconnectDialogComponent,
         { data: { owner: OWNER, ...options } },
@@ -295,10 +319,11 @@ function openDisconnect(options: Omit<TelegramDisconnectDialogData, 'owner'>): {
     const result = firstValueFrom(dialog.afterClosed());
     TestBed.tick();
     const root = document.querySelector<HTMLElement>('fd-telegram-disconnect-dialog');
-    if (root === null) {
+    const component = dialog.componentInstance;
+    if (root === null || component === null) {
         throw new Error('Expected the rendered Telegram confirmation dialog');
     }
-    return { root, result };
+    return { root, result, component };
 }
 
 function button(root: HTMLElement, label: string): HTMLButtonElement {

@@ -4,7 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { type Observable, of } from 'rxjs';
+import { firstValueFrom, type Observable, of, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
@@ -131,6 +131,70 @@ describe('SidebarComponent mobile behavior', () => {
         harness.closeMobileMenus();
         expect(harness.mobileSheet()).toBeNull();
         expect(focusSpy).toHaveBeenCalledOnce();
+    });
+});
+
+describe('SidebarComponent logout ownership', () => {
+    beforeEach(setupSidebarTestEnvironment);
+    afterEach(cleanupSidebarTestEnvironment);
+
+    it('does not open another dialog if a routed editor answers after destruction', async () => {
+        const { authService, component, dialogService, fixture, unsavedHandler } = createComponent();
+        const routerHarness = await RouterTestingHarness.create();
+        const editor = await routerHarness.navigateByUrl('/editor', SidebarEditorStubComponent);
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of(true) });
+        const departure = new Subject<boolean>();
+        editor.canLeaveAsync.mockReturnValueOnce(firstValueFrom(departure));
+
+        const pending = (component as unknown as SidebarHarness).logoutAsync();
+        await vi.waitFor(() => {
+            expect(editor.canLeaveAsync).toHaveBeenCalledOnce();
+        });
+        fixture.destroy();
+        departure.next(true);
+        await pending;
+        expect(dialogService.open).toHaveBeenCalledOnce();
+        expect(unsavedHandler.hasChanges).not.toHaveBeenCalled();
+        expect(authService.onLogoutAsync).not.toHaveBeenCalled();
+    });
+
+    it('does not end the session if a draft finishes saving after destruction', async () => {
+        const { authService, component, dialogService, fixture, unsavedHandler } = createComponent();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of(true) }).mockReturnValueOnce({ afterClosed: () => of('save') });
+        const saved = new Subject<boolean>();
+        unsavedHandler.save.mockReturnValueOnce(firstValueFrom(saved));
+
+        const pending = (component as unknown as SidebarHarness).logoutAsync();
+        await vi.waitFor(() => {
+            expect(unsavedHandler.save).toHaveBeenCalledOnce();
+        });
+        fixture.destroy();
+        saved.next(true);
+        await pending;
+        expect(authService.onLogoutAsync).not.toHaveBeenCalled();
+    });
+
+    it.each(['logout', 'save', 'discard'])('cancels a pending %s decision after destruction', async decision => {
+        const { authService, component, dialogService, fixture, unsavedHandler } = createComponent();
+        const confirmation = new Subject<unknown>();
+        const close = vi.fn();
+        if (decision !== 'logout') {
+            dialogService.open.mockReturnValueOnce({ afterClosed: () => of(true) });
+        }
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => confirmation, close });
+
+        const pending = (component as unknown as SidebarHarness).logoutAsync();
+        await vi.waitFor(() => {
+            expect(confirmation.observed).toBe(true);
+        });
+        fixture.destroy();
+        expect(confirmation.observed).toBe(false);
+        confirmation.next(decision === 'logout' ? true : decision);
+        await pending;
+        expect(close).toHaveBeenCalledOnce();
+        expect(unsavedHandler.save).not.toHaveBeenCalled();
+        expect(unsavedHandler.discard).not.toHaveBeenCalled();
+        expect(authService.onLogoutAsync).not.toHaveBeenCalled();
     });
 });
 

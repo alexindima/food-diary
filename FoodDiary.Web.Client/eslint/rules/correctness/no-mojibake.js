@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- local rule helpers are inferred from ESLint AST shapes */
 const mojibakeMarkers = [
     { codePoint: 0xfffd, label: 'replacement character' },
     { codePoint: 0x00c2, label: 'U+00C2' },

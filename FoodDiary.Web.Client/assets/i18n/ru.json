@@ -299,6 +299,7 @@
         "SAVE": "Сохранить",
         "CONFIRM": "Подтвердить",
         "LOADING": "Загрузка",
+        "LOADING_MORE": "Загружаем следующие элементы.",
         "MORE_ACTIONS": "Ещё действия",
         "ACTIVE_FILTERS": "Активные фильтры",
         "REMOVE_FILTER": "Убрать фильтр: {{filter}}",
@@ -321,6 +322,8 @@
     },
     "CALENDAR": {
         "CHOOSE_DATE": "Выберите дату",
+        "TIME": "Время",
+        "CHOOSE_TIME": "Выберите время",
         "CHOOSE_YEAR": "Выберите год",
         "OUTSIDE_RANGE": "За пределами доступного диапазона дат",
         "PREVIOUS_MONTH": "Предыдущий месяц",

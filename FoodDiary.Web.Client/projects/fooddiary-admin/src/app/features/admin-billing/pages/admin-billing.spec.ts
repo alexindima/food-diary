@@ -2,7 +2,8 @@ import { formatDate } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { of, Subject, throwError } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../../../src/testing/required-item';
@@ -146,7 +147,7 @@ const subscriptionsPage = {
     totalItems: number;
 };
 
-describe('AdminBillingComponent loading', () => {
+describe('AdminBillingComponent payment precision', () => {
     it.each([
         [THREE_DECIMAL_AMOUNT, '7.991 BHD'],
         [TWO_DECIMAL_AMOUNT, '7.99 BHD'],
@@ -173,6 +174,44 @@ describe('AdminBillingComponent loading', () => {
         expect(billing.paymentItems()[0]?.amountText).toBe(expected);
     });
 
+    it('preserves revenue precision when the display language changes', async () => {
+        const api = createBillingServiceMock();
+        const summary: AdminBillingRevenueSummary = {
+            fromUtc: '2026-04-01T00:00:00Z',
+            toUtc: '2026-05-01T00:00:00Z',
+            currencies: [
+                {
+                    currency: 'BHD',
+                    gross: THREE_DECIMAL_AMOUNT,
+                    refunds: 0,
+                    chargebacks: 0,
+                    reversals: 0,
+                    net: THREE_DECIMAL_AMOUNT,
+                    successfulPayments: 1,
+                    tax: 0,
+                    paddleFees: 0,
+                    paddleEarnings: THREE_DECIMAL_AMOUNT,
+                    earningsTrackedPayments: 1,
+                },
+            ],
+        };
+        api.getRevenueSummary.mockReturnValue(of(summary));
+        const { fixture } = await setupBillingAsync(api);
+        await fixture.whenStable();
+        const host = fixture.nativeElement as HTMLElement;
+        const amounts = (): string[] =>
+            Array.from(host.querySelectorAll('.admin-billing__revenue-card dd'), cell => cell.textContent.trim());
+        expect(host.querySelector('.admin-billing__revenue-card h3')?.textContent).toBe('BHD');
+        expect(amounts()).toEqual(['7.991', '0.00', '0.00', '0.00', '7.991', '0.00', '0.00', '7.991', '1', '1/1']);
+
+        await firstValueFrom(TestBed.inject(TranslateService).use('ru'));
+        fixture.detectChanges();
+
+        expect(amounts()).toEqual(['7,991', '0,00', '0,00', '0,00', '7,991', '0,00', '0,00', '7,991', '1', '1/1']);
+    });
+});
+
+describe('AdminBillingComponent loading', () => {
     it('should load subscriptions on init', async () => {
         const { billingApi, billing, fixture } = await setupBillingAsync();
         await fixture.whenStable();

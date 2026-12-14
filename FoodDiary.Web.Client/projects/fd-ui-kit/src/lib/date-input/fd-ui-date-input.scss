@@ -79,6 +79,13 @@
     box-shadow: var(--fd-shadow-focus);
 }
 
+:host(.fd-ui-date-input--embedded) .fd-ui-date-input__control-wrap {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: var(--fd-shadow-none);
+}
+
 .fd-ui-date-input__segment {
     position: relative;
     display: flex;

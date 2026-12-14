@@ -7,9 +7,7 @@ import { requiredItem } from '../../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../../../shared/models/semantics/entity-id';
 import type { MealPlanDayViewModel } from '../../../../lib/meal-plan-view.mapper';
-import { plannedServingsFromStored } from '../../../../models/meal-plan-values';
-import { plannedMealTypeFromStored } from '../../../../models/meal-plan-values';
-import { planDayNumberFromStored } from '../../../../models/meal-plan-values';
+import { planDayNumberFromStored, plannedMealTypeFromStored, plannedServingsFromStored } from '../../../../models/meal-plan-values';
 import { MealPlanDetailDaysComponent } from './meal-plan-detail-days';
 
 describe('MealPlanDetailDaysComponent', () => {

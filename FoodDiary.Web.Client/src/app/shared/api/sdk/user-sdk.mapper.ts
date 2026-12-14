@@ -6,11 +6,11 @@ import type {
     DesiredWaistResponse,
     DesiredWeightResponse,
     GoalHistoryPage,
+    UpdateUserDto,
     User,
     WaistGoalHistoryItem,
     WeightGoalHistoryItem,
 } from '../../models/user.data';
-import type { UpdateUserDto } from '../../models/user.data';
 import { relationshipFromSdk } from './dietologist-sdk.mapper';
 import type { ProfileOverviewHttpResponse } from './generated/model/profile-overview-http-response';
 import type { UpdateUserHttpRequest } from './generated/model/update-user-http-request';

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- local rule helpers are inferred from ESLint AST shapes */
 const isFdUiKitSelfImport = source => source === 'fd-ui-kit' || source.startsWith('fd-ui-kit/');
 
 const createNoFdUiKitSelfImportRule = context => ({

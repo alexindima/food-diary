@@ -320,7 +320,9 @@ describe('FdUiEmojiPickerComponent dynamic tab stops', () => {
             OPTIONS.map(option => ({ ...option, disabled: true })),
         );
         harness.fixture.detectChanges();
-        expect(radios(harness).every(button => button.disabled && button.tabIndex === -1)).toBe(true);
+        const disabledOptions = radios(harness);
+        expect(disabledOptions).toHaveLength(OPTIONS.length);
+        expect(disabledOptions.every(button => button.disabled && button.tabIndex === -1)).toBe(true);
         harness.fixture.componentRef.setInput(
             'options',
             OPTIONS.map(option => ({ ...option, disabled: option.value !== 'low' })),

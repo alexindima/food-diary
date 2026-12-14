@@ -450,6 +450,8 @@ The minute list scrolls to the closest available minute. The model retains its e
 
 Date + time input (value as `YYYY-MM-DDTHH:mm`).
 
+The label targets the nested date field. Without a visible label, the date field uses a visually hidden localized label. The time field and picker button each have a localized accessible name. Standalone hosts without a translation provider use English labels.
+
 **Inputs**
 
 - `label?: string`
@@ -621,6 +623,8 @@ Use inside `fd-ui-card` for action rows.
 #### `fd-ui-entity-card`
 
 Entity tile/card (e.g. product/recipe cards).
+
+The thumbnail uses the supplied title as alternative text. Without a title it is decorative.
 
 **Inputs**
 
@@ -952,6 +956,8 @@ Hunger/satiety scale widget.
 #### `fd-ui-inline-alert`
 
 Inline alert/banner for actionable warnings, info states, or success notices.
+
+The dismiss button uses the localized `COMMON.CLOSE_NOTIFICATION` accessible name. Standalone hosts without a translation provider use “Close notification”.
 
 Set `--fd-inline-alert-icon-background: transparent` for a bare severity icon on an existing status surface. The default keeps the tinted icon tile.
 

@@ -2,6 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
+import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { FavoritesSectionComponent } from './favorites-section';
 
 const FAVORITES_COUNT = 3;
@@ -37,6 +38,7 @@ describe('FavoritesSectionComponent', () => {
         fixture.componentInstance['onLoadMore']();
 
         expect(loadMore).not.toHaveBeenCalled();
+        expect(requiredItem(getHost(fixture).querySelectorAll('button'), 1).title).toBe('COMMON.LOADING_MORE');
     });
 });
 
@@ -47,6 +49,7 @@ function createComponent(inputs: {
 }): ComponentFixture<FavoritesSectionComponent> {
     TestBed.configureTestingModule({
         imports: [FavoritesSectionComponent],
+        providers: [provideTranslateTesting()],
     });
 
     const fixture = TestBed.createComponent(FavoritesSectionComponent);

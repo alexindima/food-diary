@@ -166,7 +166,9 @@ describe('AdminUserSetPasswordDialogComponent pending saves', () => {
         component['submit']();
         fixture.detectChanges();
         const element = fixture.nativeElement as HTMLElement;
-        for (const control of element.querySelectorAll<HTMLInputElement>('input')) {
+        const controls = element.querySelectorAll('input');
+        expect(controls).toHaveLength(2);
+        for (const control of controls) {
             expect(control.disabled).toBe(true);
         }
         component['close']();

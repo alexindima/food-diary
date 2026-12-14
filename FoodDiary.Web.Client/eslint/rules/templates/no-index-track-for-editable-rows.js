@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- ESLint local rule is JavaScript and operates on template AST shapes. */
 function owningLoop(node) {
     for (let parent = node.parent; parent; parent = parent.parent) {
         if (parent.type === 'ForLoopBlockEmpty') {

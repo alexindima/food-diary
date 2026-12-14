@@ -24,6 +24,7 @@ import {
     type WebPushSubscriptionItem,
 } from '../../../shared/notifications/notification.service';
 import { ThemeService } from '../../../shared/theme/theme.service';
+import { afterOwnedDialogClosed } from '../../../shared/ui/after-owned-dialog-closed';
 import { ProfileMeasurementsService } from '../api/profile-measurements.service';
 import { ChangePasswordDialogComponent } from '../dialogs/change-password-dialog/change-password-dialog';
 import { PasswordSuccessDialogComponent } from '../dialogs/password-success-dialog/password-success-dialog';
@@ -263,24 +264,30 @@ export class ProfileManageFacade {
             this.telegramUnlinkError.set('USER_MANAGE.TELEGRAM_BACKUP_REQUIRED');
             return;
         }
+        return this.confirmTelegramDisconnectAsync({ owner: user.id, canUsePassword, canUseGoogle });
+    }
+
+    private async confirmTelegramDisconnectAsync(data: TelegramDisconnectDialogData): Promise<void> {
         this.isUnlinkingTelegram.set(true);
         this.telegramUnlinkError.set(null);
         try {
-            const updated = await firstValueFrom(
-                this.dialogService
-                    .open<TelegramDisconnectDialogComponent, TelegramDisconnectDialogData, User>(TelegramDisconnectDialogComponent, {
-                        data: { owner: user.id, canUsePassword, canUseGoogle },
-                    })
-                    .afterClosed(),
+            const dialog = this.dialogService.open<TelegramDisconnectDialogComponent, TelegramDisconnectDialogData, User>(
+                TelegramDisconnectDialogComponent,
+                { data },
             );
-            if (updated !== undefined && updated.id === this.user()?.id) {
+            const updated = await firstValueFrom(afterOwnedDialogClosed(dialog, this.destroyRef), { defaultValue: undefined });
+            if (updated !== undefined && !this.destroyRef.destroyed && updated.id === this.user()?.id) {
                 this.user.set(updated);
                 this.toastService.success(this.translateService.instant('USER_MANAGE.TELEGRAM_DISCONNECT_SUCCESS'));
             }
         } catch {
-            this.telegramUnlinkError.set('USER_MANAGE.TELEGRAM_UNLINK_ERROR');
+            if (!this.destroyRef.destroyed) {
+                this.telegramUnlinkError.set('USER_MANAGE.TELEGRAM_UNLINK_ERROR');
+            }
         } finally {
-            this.isUnlinkingTelegram.set(false);
+            if (!this.destroyRef.destroyed) {
+                this.isUnlinkingTelegram.set(false);
+            }
         }
     }
 

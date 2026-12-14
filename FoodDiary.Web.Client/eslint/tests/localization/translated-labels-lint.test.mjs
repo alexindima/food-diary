@@ -48,6 +48,31 @@ test('allows decorative images, brands, translated inputs, symbols and identifie
     );
 });
 
+test('checks displayed branches and text around interpolations without inspecting signals or translation keys', () => {
+    assert.deepEqual(
+        check(`
+            <fd-ui-button [disabledReason]="loading() ? 'Loading more items.' : null" />
+            <img [alt]="title() || 'entity image'" />
+            <input [placeholder]="(label() ?? 'Поиск')" />
+            <img [alt]="\`Photo of \${name()}\`" />
+            <span>Б {{ protein() }} · Ж {{ fat() }} г</span>
+            <span>{{ busy() ? 'Wait' : ('DONE' | translate) }}</span>
+        `),
+        ['untranslated', 'untranslated', 'untranslated', 'untranslated', 'untranslatedText', 'untranslatedText'],
+    );
+    assert.deepEqual(
+        check(`
+            <input [placeholder]="floating() ? null : 'HH:mm'" />
+            <img [alt]="title() || ('IMAGE' | translate)" />
+            <fd-ui-button [disabledReason]="status() === 'busy' ? ('LOADING' | translate) : null" />
+            <span>{{ created() | date: 'HH:mm' }} UTC</span>
+            <span>{{ 'TITLE' | translate }} · Δ {{ amount() }}</span>
+            <span>{{ displayFor('name') }}</span>
+        `),
+        [],
+    );
+});
+
 test('the client, admin and UI kit all check localized labels', async () => {
     const eslint = new ESLint();
     for (const file of ['src/app/probe.html', 'projects/fooddiary-admin/src/app/probe.html', 'projects/fd-ui-kit/src/lib/probe.html']) {

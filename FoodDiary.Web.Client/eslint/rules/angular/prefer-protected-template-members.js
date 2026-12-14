@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- local rule helpers are inferred from ESLint AST shapes */
 import { getPropertyName } from '../../utils/property-name.js';
 
 const angularClassDecoratorNames = new Set(['Component', 'Directive']);

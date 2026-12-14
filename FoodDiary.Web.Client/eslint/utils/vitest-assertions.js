@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- Local JavaScript rules inspect the TypeScript parser's ESTree nodes. */
 import { bindingOf } from './identifier-binding.js';
 
 const domQueries = new Set(['querySelector', 'closest', 'getElementById']);

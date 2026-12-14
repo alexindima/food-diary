@@ -10,8 +10,7 @@ import { createClientId } from '../../../shared/lib/client-id.utils';
 import { resolveAppLocale } from '../../../shared/lib/locale.constants';
 import type { MeasurementUnit } from '../../../shared/models/product.data';
 import { optionalUtcInstant } from '../../../shared/models/semantics/date-value';
-import type { ShoppingListItemId } from '../../../shared/models/semantics/entity-id';
-import type { ShoppingListId } from '../../../shared/models/semantics/entity-id';
+import type { ShoppingListId, ShoppingListItemId } from '../../../shared/models/semantics/entity-id';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type {
     ShoppingList,

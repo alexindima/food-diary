@@ -6,8 +6,8 @@ import type { AdminBillingSubscriptionHttpResponse } from '../../../shared/api/s
 import type { AdminBillingWebhookEventHttpResponse } from '../../../shared/api/sdk/generated/model/admin-billing-webhook-event-http-response';
 import { requireSdkFields } from '../../../shared/api/sdk/sdk-response';
 import { adminId, adminUtcInstant, optionalAdminId, optionalAdminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
-import type { AdminBillingCancellation } from '../models/admin-billing.models';
 import type {
+    AdminBillingCancellation,
     AdminBillingPayment,
     AdminBillingRevenueCurrency,
     AdminBillingRevenueSummary,

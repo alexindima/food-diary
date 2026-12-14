@@ -18,6 +18,7 @@ import noUnownedDialogResult from './rules/angular/no-unowned-dialog-result.js';
 import noUntrackedClockInComputed from './rules/angular/no-untracked-clock-in-computed.js';
 import preferProtectedTemplateMembers from './rules/angular/prefer-protected-template-members.js';
 import preferServiceDecoratorForRootSingletons from './rules/angular/prefer-service-decorator-for-root-singletons.js';
+import readonlySignalAlias from './rules/angular/readonly-signal-alias.js';
 import angularFileName from './rules/architecture/angular-file-name.js';
 import componentTemplate from './rules/architecture/component-template.js';
 import noFdUiKitSelfImport from './rules/architecture/no-fd-ui-kit-self-import.js';
@@ -42,6 +43,7 @@ import fdPageContainerStructure from './rules/templates/fd-page-container-struct
 import fdUiButtonAccessibleName from './rules/templates/fd-ui-button-accessible-name.js';
 import fdUiDisabledReason from './rules/templates/fd-ui-disabled-reason.js';
 import formRequiresFormRoot from './rules/templates/form-requires-form-root.js';
+import nativeControlAccessibleName from './rules/templates/native-control-accessible-name.js';
 import noIndexTrackForEditableRows from './rules/templates/no-index-track-for-editable-rows.js';
 import noLabelWrappedControl from './rules/templates/no-label-wrapped-control.js';
 import noTemplateMethodCall from './rules/templates/no-template-method-call.js';
@@ -65,6 +67,7 @@ const localTsPlugin = {
         'no-unsafe-wait-for': noUnsafeWaitFor,
         'no-unowned-dialog-result': noUnownedDialogResult,
         'no-untracked-clock-in-computed': noUntrackedClockInComputed,
+        'readonly-signal-alias': readonlySignalAlias,
         'no-unconditional-smooth-scroll': noUnconditionalSmoothScroll,
         'no-mojibake': noMojibake,
         'no-component-file-suffix': noComponentFileSuffix,
@@ -100,14 +103,16 @@ const localTemplatePlugin = {
         'form-requires-form-root': formRequiresFormRoot,
         'fd-ui-disabled-reason': fdUiDisabledReason,
         'no-label-wrapped-control': noLabelWrappedControl,
+        'native-control-accessible-name': nativeControlAccessibleName,
         'fd-ui-button-accessible-name': fdUiButtonAccessibleName,
     },
 };
 
+export const directivePlugins = { 'eslint-comments': eslintCommentsPlugin };
+
 export const scriptPlugins = {
     '@typescript-eslint': tsPlugin,
     '@angular-eslint': angularPlugin,
-    'eslint-comments': eslintCommentsPlugin,
     prettier: prettierPlugin,
     'simple-import-sort': simpleImportSortPlugin,
     boundaries: boundariesPlugin,

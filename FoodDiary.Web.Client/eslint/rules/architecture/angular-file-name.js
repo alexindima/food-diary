@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- Local JavaScript rules use the TypeScript parser supplied by ESLint. */
 import { filePath } from '../../utils/angular-rule-context.js';
 
 function fileForClass(name, role) {

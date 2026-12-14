@@ -6000,6 +6000,157 @@
       },
       "reason": "",
       "eventHash": "4bd50774da01a014cd2fb880738b14c6c23063c5416c6bb31d76649a1c8b5e93"
+    },
+    {
+      "schemaVersion": 1,
+      "sequence": 41,
+      "kind": "observed",
+      "candidateId": "learned-37e301acb9aaede2",
+      "createdAtUtc": "2026-12-14T18:28:20.5804865Z",
+      "previousHash": "4bd50774da01a014cd2fb880738b14c6c23063c5416c6bb31d76649a1c8b5e93",
+      "observation": {
+        "workspace": ".artifacts/llm-wiki/tasks/frontend-rules-3bf679f56",
+        "retrospectiveHash": "3bc9a21b72f0154d2b2ea3a77c52056098ca9022e3182562391224dac7903a7f",
+        "packetFingerprint": "821d048378b51785165452d725a6923da07193fa3a0f4d5f1d016f4fab168628",
+        "signals": [
+          {
+            "id": "cost-frontend-i18n",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'frontend-i18n'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "error=115400%",
+              "frontend-i18n"
+            ]
+          },
+          {
+            "id": "cost-npm-vulnerability-audit",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'npm-vulnerability-audit'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "error=48500%",
+              "npm-vulnerability-audit"
+            ]
+          }
+        ],
+        "case": {
+          "id": "learned-37e301acb9aaede2",
+          "changedPaths": [
+            "FoodDiary.Web.Client/assets/i18n/en.json",
+            "FoodDiary.Web.Client/assets/i18n/en/core.json",
+            "FoodDiary.Web.Client/assets/i18n/ru.json",
+            "FoodDiary.Web.Client/assets/i18n/ru/core.json",
+            "FoodDiary.Web.Client/eslint.config.js",
+            "FoodDiary.Web.Client/eslint/configs/accessibility.js",
+            "FoodDiary.Web.Client/eslint/configs/correctness.js",
+            "FoodDiary.Web.Client/eslint/configs/runtime.js",
+            "FoodDiary.Web.Client/eslint/configs/tooling.js",
+            "FoodDiary.Web.Client/eslint/plugins.js",
+            "FoodDiary.Web.Client/eslint/rules/angular/no-unowned-dialog-result.js",
+            "FoodDiary.Web.Client/eslint/rules/angular/no-untracked-clock-in-computed.js",
+            "FoodDiary.Web.Client/eslint/rules/angular/readonly-signal-alias.js",
+            "FoodDiary.Web.Client/eslint/rules/correctness/no-locally-caught-throw.js",
+            "FoodDiary.Web.Client/eslint/rules/localization/no-untranslated-label.js",
+            "FoodDiary.Web.Client/eslint/rules/templates/native-control-accessible-name.js",
+            "FoodDiary.Web.Client/eslint/rules/testing/no-unchecked-every-assertion.js",
+            "FoodDiary.Web.Client/eslint/tests/angular/dialog-result-lint.test.mjs",
+            "FoodDiary.Web.Client/eslint/tests/angular/signal-aliases.test.mjs",
+            "FoodDiary.Web.Client/eslint/tests/config/tooling.test.mjs",
+            "FoodDiary.Web.Client/eslint/tests/correctness/correctness-lint.test.mjs",
+            "FoodDiary.Web.Client/eslint/tests/localization/translated-labels-lint.test.mjs",
+            "FoodDiary.Web.Client/eslint/tests/templates/native-control-accessible-name.test.mjs",
+            "FoodDiary.Web.Client/eslint/tests/testing/vitest-assertions-lint.test.mjs",
+            "FoodDiary.Web.Client/eslint/utils/identifier-binding.js",
+            "FoodDiary.Web.Client/eslint/utils/translation-source.js",
+            "FoodDiary.Web.Client/package-lock.json",
+            "FoodDiary.Web.Client/package.json",
+            "FoodDiary.Web.Client/projects/fd-ui-kit/COMPONENTS.md",
+            "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.scss",
+            "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/datetime-input/fd-ui-datetime-input.html",
+            "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/datetime-input/fd-ui-datetime-input.scss",
+            "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/datetime-input/fd-ui-datetime-input.spec.ts",
+            "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/datetime-input/fd-ui-datetime-input.ts",
+            "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/emoji-picker/fd-ui-emoji-picker.spec.ts",
+            "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/entity-card/fd-ui-entity-card.html",
+            "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/entity-card/fd-ui-entity-card.spec.ts",
+            "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert-actions.spec.ts",
+            "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.html",
+            "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
+            "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+            "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu-trigger.directive.spec.ts",
+            "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/api/admin-billing-sdk.mapper.ts",
+            "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/api/admin-billing.service.ts",
+            "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-email-templates/dialogs/admin-email-template-edit-dialog.spec.ts",
+            "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-email-templates/dialogs/admin-email-template-edit-dialog.ts",
+            "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-edit-dialog.spec.ts",
+            "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-edit-dialog.ts",
+            "FoodDiary.Web.Client/scripts/push-notification-click.test.mjs",
+            "FoodDiary.Web.Client/scripts/run-lighthouse.mjs",
+            "FoodDiary.Web.Client/src/app/components/shared/favorites-section/favorites-section.html",
+            "FoodDiary.Web.Client/src/app/components/shared/favorites-section/favorites-section.spec.ts",
+            "FoodDiary.Web.Client/src/app/components/shared/favorites-section/favorites-section.ts",
+            "FoodDiary.Web.Client/src/app/features/auth/pages/telegram-auth/telegram-auth.ts",
+            "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-lib/client-dashboard.mapper.ts",
+            "FoodDiary.Web.Client/src/app/features/meal-plans/lib/meal-plan-view.mapper.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/meal-plans/lib/meal-plan.facade.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/meal-plans/pages/detail/meal-plan-detail-page.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/meal-plans/pages/detail/meal-plan-detail-sections/meal-plan-detail-days/meal-plan-detail-days.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-upload-panel/meal-photo-upload-panel.html",
+            "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-upload-panel/meal-photo-upload-panel.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/profile/dialogs/telegram-disconnect-dialog/telegram-disconnect-dialog.integration.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/profile/dialogs/telegram-disconnect-dialog/telegram-disconnect-dialog.ts",
+            "FoodDiary.Web.Client/src/app/features/profile/lib/profile-dietologist.facade.ts",
+            "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.ts",
+            "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.ts",
+            "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.ts",
+            "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-manage.facade.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-manage.facade.ts",
+            "FoodDiary.Web.Client/src/app/features/recipes/pages/list/recipe-list.ts",
+            "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/public-catalog.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list.facade.ts",
+            "FoodDiary.Web.Client/src/app/features/waist-history/lib/waist-history.facade.spec.ts",
+            "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history.facade.spec.ts",
+            "FoodDiary.Web.Client/src/app/shared/api/sdk/cycle-sdk.mapper.ts",
+            "FoodDiary.Web.Client/src/app/shared/api/sdk/user-sdk.mapper.ts",
+            "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
+            "FoodDiary.Web.Client/src/app/shell/app.ts",
+            "FoodDiary.Web.Client/src/app/shell/sidebar/sidebar.spec.ts",
+            "FoodDiary.Web.Client/src/app/shell/sidebar/sidebar.ts"
+          ],
+          "expectedModules": [
+            "Dietologist",
+            "Meals",
+            "Recipes"
+          ],
+          "expectedScopes": [
+            "Frontend",
+            "Localization",
+            "Tests"
+          ],
+          "expectedRules": [
+            "dependency-npm",
+            "deployment-rollout",
+            "frontend-component-contract",
+            "frontend-component-style",
+            "frontend-workspace",
+            "localization-pair",
+            "security-sensitive",
+            "shared-ui-consumer-contract"
+          ],
+          "expectedChecks": [
+            "frontend-i18n",
+            "frontend-verify",
+            "npm-vulnerability-audit"
+          ],
+          "expectedViolationRules": []
+        },
+        "caseHash": "3a4888128cc02d6748749a14601ebeeeb9eefb73a169cbcda4753a9c422c4592"
+      },
+      "reason": "",
+      "eventHash": "1af8f50ceb25ff1c7d48aa2589745f6379bbd3486519dd3edce3dc4e7d8f465e"
     }
   ]
 }

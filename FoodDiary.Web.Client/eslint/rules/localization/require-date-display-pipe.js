@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type -- ESLint local rule is JavaScript and operates on template AST shapes. */
 const dateField =
     /^(?:date|dateTime|timestamp|now|today|\w+(?:Date|DateTime|Timestamp|Utc)|(?:created|updated|modified|published|saved|received|sent|registered|started|completed|scheduled|reviewed|expires|ends)(?:At|On))$/;
 const datePipes = new Set(['adminCalendarDate', 'adminUtcDateTime', 'calendarDate', 'userDateTime', 'date', 'localizedDate']);
