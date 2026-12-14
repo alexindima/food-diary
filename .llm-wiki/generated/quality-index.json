@@ -751,6 +751,14 @@
       "structuralRiskScore": 112.74
     },
     {
+      "path": ".llm-wiki/tools/LlmWikiAssessmentRunner.ps1",
+      "nonBlankLines": 284,
+      "decisionPoints": 70,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 112.68
+    },
+    {
       "path": ".llm-wiki/tools/Update-LlmWikiTaskEvidence.ps1",
       "nonBlankLines": 359,
       "decisionPoints": 69,
@@ -805,14 +813,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 109.72
-    },
-    {
-      "path": ".llm-wiki/tools/Manage-LlmWikiSchedulePlan.ps1",
-      "nonBlankLines": 352,
-      "decisionPoints": 67,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 109.54
     }
   ],
   "files": [
@@ -1642,11 +1642,11 @@
     },
     {
       "path": ".llm-wiki/tools/LlmWikiAssessmentRunner.ps1",
-      "nonBlankLines": 223,
-      "decisionPoints": 59,
+      "nonBlankLines": 284,
+      "decisionPoints": 70,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 94.96
+      "structuralRiskScore": 112.68
     },
     {
       "path": ".llm-wiki/tools/LlmWikiBehaviorSpecification.ps1",
@@ -73993,9 +73993,10 @@
       "role": "WikiTool",
       "path": ".llm-wiki/tools/Manage-LlmWikiImpactSimulation.ps1",
       "line": 1,
-      "testReferenceCount": 5,
+      "testReferenceCount": 6,
       "testReferences": [
         ".llm-wiki/tools/Test-LlmWikiAuditRegression.ps1",
+        ".llm-wiki/tools/Test-LlmWikiFeedbackReliability.ps1",
         ".llm-wiki/tools/Test-LlmWikiGovernedDeliveryRegression.ps1",
         ".llm-wiki/tools/Test-LlmWikiImpactSimulationQueries.ps1",
         ".llm-wiki/tools/Test-LlmWikiTaskHandoff.ps1",

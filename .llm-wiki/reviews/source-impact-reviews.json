@@ -305,14 +305,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "7e287b1362cf8d714c7f10c2210782b5cea2a63b81b09f568c7ee81940a8053b",
-          "reviewReason": "The refreshed index records updated line and decision counts for the assessment runner. Scoring and query behavior remain unchanged."
+          "sha256": "c3806c5a1839399c522120ba3e5b3a332931f3b54c9431dc64d2f0535ef9e5db",
+          "reviewReason": "The runner now appears in the hotspot list and the reliability suite references the shared runtime resolver. The scoring rules and product filters are unchanged."
         }
       ],
-      "reason": "The refreshed index records updated line and decision counts for the assessment runner. Scoring and query behavior remain unchanged.",
+      "reason": "The runner now appears in the hotspot list and the reliability suite references the shared runtime resolver. The scoring rules and product filters are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "057b7dd95b5111fe65872aa880fe5685579188fe",
-      "reviewedAtUtc": "2026-12-13T20:36:18.9768195Z"
+      "gitHead": "09c2c1ebc0938a5a0a7d764833911a23bb95b140",
+      "reviewedAtUtc": "2026-12-14T01:23:41.3206655Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -1148,8 +1148,8 @@
         },
         {
           "path": ".llm-wiki/tools/LlmWikiAssessmentRunner.ps1",
-          "sha256": "d21a71ee1c86f75289d3a4d35ce9b5d3ae506b7d6e844f3241ff04f1d815efdf",
-          "reviewReason": "Critique and confidence still depend on saved receipts. Their child computations only reuse unchanged inputs, with a fresh check of evidence and execution logs before cache publication."
+          "sha256": "b36d70362e2ec66a8ac82985727908450f6f4f55d68195a352cebffe4d222a1d",
+          "reviewReason": "Critique continues to check the graph runtimes and all recorded execution runtimes. A failed probe cannot replay an assessment, and changed versions or task inputs during execution prevent publication."
         },
         {
           "path": ".llm-wiki/tools/LlmWikiSubstantiveReview.ps1",
@@ -1172,10 +1172,10 @@
           "reviewReason": "Reviewed unchanged manifest and critique semantics: regression evidence uses the existing bundle and lineage, and the focused fixture now covers both runs and stale handoff reporting."
         }
       ],
-      "reason": "Critique and confidence still depend on saved receipts. Their child computations only reuse unchanged inputs, with a fresh check of evidence and execution logs before cache publication.",
+      "reason": "Critique continues to check the graph runtimes and all recorded execution runtimes. A failed probe cannot replay an assessment, and changed versions or task inputs during execution prevent publication.",
       "baseRef": "HEAD",
-      "gitHead": "057b7dd95b5111fe65872aa880fe5685579188fe",
-      "reviewedAtUtc": "2026-12-13T20:36:19.1420422Z"
+      "gitHead": "09c2c1ebc0938a5a0a7d764833911a23bb95b140",
+      "reviewedAtUtc": "2026-12-14T01:23:41.7114088Z"
     },
     {
       "pageId": "workflow-index-pipeline",

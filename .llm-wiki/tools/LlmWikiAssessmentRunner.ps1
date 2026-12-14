@@ -8,7 +8,8 @@ function Get-LlmWikiAssessmentDependencyPath {
         [Parameter(Mandatory)][string]$RepositoryRoot,
         [Parameter(Mandatory)][string]$WorkspacePath,
         [Parameter(Mandatory)][string]$ToolName,
-        [Parameter(Mandatory)][string]$Action
+        [Parameter(Mandatory)][string]$Action,
+        [Collections.Generic.HashSet[string]]$EvidenceRuntimes
     )
 
     $unconsumedOutputs = @()
@@ -68,13 +69,60 @@ function Get-LlmWikiAssessmentDependencyPath {
         $items = @($evidence.checks) + @($evidence.reviews)
         if ($evidence.PSObject.Properties['supplementalChecks']) { $items += @($evidence.supplementalChecks) }
         foreach ($item in $items) {
-            if ($null -ne $item -and $item.PSObject.Properties['lineage'] -and $null -ne $item.lineage -and $item.lineage.PSObject.Properties['artifacts']) {
+            if ($null -eq $item -or -not $item.PSObject.Properties['lineage'] -or $null -eq $item.lineage) { continue }
+            if ($null -ne $EvidenceRuntimes -and $item.lineage.PSObject.Properties['execution']) {
+                $execution = $item.lineage.execution
+                if ($null -ne $execution -and $execution.PSObject.Properties['runtime']) {
+                    $null = $EvidenceRuntimes.Add([string]$execution.runtime)
+                }
+            }
+            if ($item.lineage.PSObject.Properties['artifacts']) {
                 foreach ($artifact in @($item.lineage.artifacts)) {
                     if ($null -ne $artifact -and $artifact.PSObject.Properties['path']) { [string]$artifact.path }
                 }
             }
         }
     }
+}
+
+function Get-LlmWikiAssessmentRuntimeVersions {
+    param(
+        [Parameter(Mandatory)][string]$RepositoryRoot,
+        [Parameter(Mandatory)][string]$ToolName,
+        [Parameter(Mandatory)][AllowEmptyCollection()][Collections.Generic.HashSet[string]]$EvidenceRuntimes
+    )
+
+    # PowerShell is already part of every query key. Plan and requirement
+    # assessments read task files directly. Proof additionally validates the
+    # recorded executions. Other stages can rebuild a packet or call them.
+    $versions = [ordered]@{}
+    if ($ToolName -in @('Manage-LlmWikiPlanConformance.ps1', 'Manage-LlmWikiRequirementModel.ps1')) { return $versions }
+    $graph = $ToolName -ne 'Manage-LlmWikiProofOfChange.ps1'
+    $names = @(foreach ($name in 'dotnet', 'node', 'npm', 'python', 'docker') {
+        if (($graph -and $name -in 'dotnet', 'node') -or
+            ($name -eq 'node' -and $EvidenceRuntimes.Contains('npm')) -or
+            $EvidenceRuntimes.Contains($name)) { $name }
+    })
+    if ($names.Count -eq 0) { return $versions }
+
+    # Use the same fixed command mapping and working directory as the worker.
+    # Never execute a command name supplied by evidence.
+    . (Join-Path $PSScriptRoot 'LlmWikiVerificationReceipts.ps1')
+    Push-Location -LiteralPath $RepositoryRoot
+    try {
+        foreach ($name in $names) {
+            try {
+                $version = Get-LlmWikiEvidenceRuntimeVersion $name
+                if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($version)) { return $null }
+            } catch {
+                # A probe failure disables reuse. The worker decides which
+                # recorded checks are applicable to the current assessment.
+                return $null
+            }
+            $versions[$name] = $version
+        }
+    } finally { Pop-Location }
+    return $versions
 }
 
 function Invoke-LlmWikiAssessment {
@@ -101,7 +149,8 @@ function Invoke-LlmWikiAssessment {
     if ($cacheable) {
         $workspace = [string]$callArguments.WorkspacePath
         if ([IO.Path]::IsPathRooted($workspace) -or $workspace.Replace('\', '/') -notmatch '^\.artifacts/llm-wiki/tasks/[^/]+$') { throw 'Assessment cache requires an owned task workspace.' }
-        $dependencyOptions = @{ RepositoryRoot = $repository; WorkspacePath = $workspace; ToolName = $ToolName; Action = $action }
+        $runtimes = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        $dependencyOptions = @{ RepositoryRoot = $repository; WorkspacePath = $workspace; ToolName = $ToolName; Action = $action; EvidenceRuntimes = $runtimes }
         $dependencies = @(Get-LlmWikiAssessmentDependencyPath @dependencyOptions)
         $telemetryPath = $env:LLM_WIKI_VERIFICATION_TELEMETRY_PATH
         if (-not $telemetryPath) {
@@ -121,10 +170,23 @@ function Invoke-LlmWikiAssessment {
             if (-not $telemetry.valid) { throw 'Unable to initialize the assessment telemetry baseline.' }
         }
         $configuration = @(Get-ChildItem Env: | Where-Object Name -like 'LLM_WIKI_*' | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join "`n"
-        $environment = [ordered]@{ os = [Runtime.InteropServices.RuntimeInformation]::OSDescription; architecture = [string][Runtime.InteropServices.RuntimeInformation]::OSArchitecture; dotnet = [string](& dotnet --version); npm = [string](& npm --version); node = [string](& node --version); telemetryPath = $telemetryPath; telemetryHash = Get-LlmWikiFileSha256 $telemetryPath; configurationHash = Get-LlmWikiSha256 $(if ($configuration) { $configuration } else { '<none>' }) }
+        $environment = [ordered]@{
+            os = [Runtime.InteropServices.RuntimeInformation]::OSDescription
+            architecture = [string][Runtime.InteropServices.RuntimeInformation]::OSArchitecture
+            framework = [Runtime.InteropServices.RuntimeInformation]::FrameworkDescription
+            versions = Get-LlmWikiAssessmentRuntimeVersions $repository $ToolName $runtimes
+            telemetryPath = $telemetryPath
+            telemetryHash = Get-LlmWikiFileSha256 $telemetryPath
+            configurationHash = Get-LlmWikiSha256 $(if ($configuration) { $configuration } else { '<none>' })
+        }
         $cacheArguments = @{ tool = $ToolName; arguments = $argumentIdentity; environment = $environment }
-        $entry = Get-LlmWikiQueryCacheEntry -RepositoryRoot $repository -Namespace 'task-assessments' -Arguments $cacheArguments -DependencyPath $dependencies
-        $cached = Read-LlmWikiQueryCache $entry
+        $cached = $null
+        if ($null -ne $environment.versions) {
+            $entry = Get-LlmWikiQueryCacheEntry -RepositoryRoot $repository -Namespace 'task-assessments' -Arguments $cacheArguments -DependencyPath $dependencies
+            $cached = Read-LlmWikiQueryCache $entry
+        } else {
+            Write-Verbose 'Assessment cache bypassed because a runtime version was unavailable.'
+        }
         if ($null -ne $cached) {
             try {
                 $envelope = $cached | ConvertFrom-Json
@@ -208,7 +270,9 @@ function Invoke-LlmWikiAssessment {
         if ($null -ne $entry -and $successful) {
             $environment.telemetryHash = Get-LlmWikiFileSha256 $telemetryPath
             # Re-enumerate to catch newly added evidence as well as edited files.
+            $runtimes.Clear()
             $dependencies = @(Get-LlmWikiAssessmentDependencyPath @dependencyOptions)
+            $environment.versions = Get-LlmWikiAssessmentRuntimeVersions $repository $ToolName $runtimes
             $after = Get-LlmWikiQueryCacheEntry -RepositoryRoot $repository -Namespace 'task-assessments' -Arguments $cacheArguments -DependencyPath $dependencies
             if ($after.fingerprint -cne $entry.fingerprint) { throw "Assessment inputs changed while $Label was running; discard this result and rerun the stage. Log: $logPath" }
             $envelope = @{ inputFingerprint = $entry.fingerprint; outputHash = Get-LlmWikiSha256 $json; outputJson = $json } | ConvertTo-Json -Compress

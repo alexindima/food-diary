@@ -43,7 +43,7 @@ if ($Group -in @('Pure', 'All')) {
         $tools = Join-Path $fixture '.llm-wiki/tools'
         $workspace = '.artifacts/llm-wiki/tasks/cache'
         $null = New-Item -ItemType Directory -Path $tools,(Join-Path $fixture "$workspace/logs"),(Join-Path $fixture 'src'),(Join-Path $fixture '.llm-wiki/policies') -Force
-        foreach ($name in @('LlmWikiAssessmentRunner', 'LlmWikiProcess', 'LlmWikiQueryCache', 'LlmWikiChangeSetSnapshot', 'LlmWikiGitPaths', 'Invoke-LlmWikiObservedStage', 'LlmWikiNavigationSemantics', 'LlmWikiJson', 'Get-LlmWikiImpact', 'Add-LlmWikiSourceReview')) {
+        foreach ($name in @('LlmWikiAssessmentRunner', 'LlmWikiVerificationReceipts', 'LlmWikiProcess', 'LlmWikiQueryCache', 'LlmWikiChangeSetSnapshot', 'LlmWikiGitPaths', 'Invoke-LlmWikiObservedStage', 'LlmWikiNavigationSemantics', 'LlmWikiJson', 'Get-LlmWikiImpact', 'Add-LlmWikiSourceReview')) {
             Copy-Item -LiteralPath (Join-Path $PSScriptRoot "$name.ps1") -Destination $tools
         }
         [IO.File]::WriteAllText((Join-Path $fixture '.gitignore'), '.artifacts/')
@@ -65,6 +65,7 @@ $timestamp = '{"value":"2026-01-01T00:04:30.0000000Z"}' | ConvertFrom-Json
 @{ valid = [IO.File]::ReadAllText((Join-Path $root "$WorkspacePath/valid.txt")) -eq 'true'; call = $count + 1; stringDate = $timestamp.value -is [string] } | ConvertTo-Json
 '@
         [IO.File]::WriteAllText((Join-Path $tools 'Manage-LlmWikiRequirementModel.ps1'), $stub)
+        [IO.File]::WriteAllText((Join-Path $tools 'Manage-LlmWikiProofOfChange.ps1'), $stub)
         $null = New-Item -ItemType Directory -Path (Join-Path $fixture '.llm-wiki/reviews'),(Join-Path $fixture '.llm-wiki/workflows'),(Join-Path $fixture '.llm-wiki/generated') -Force
         [IO.File]::WriteAllText((Join-Path $fixture '.llm-wiki/reviews/source-impact-reviews.json'), '{"schemaVersion":1,"reviews":[]}')
         $index = '{"schemaVersion":1,"generator":".llm-wiki/tools/Build-LlmWikiFrontendIndex.ps1","symbols":[{"path":"src/a.ts","line":3,"selector":"fd-a"}]}'
@@ -134,6 +135,56 @@ $timestamp = '{"value":"2026-01-01T00:04:30.0000000Z"}' | ConvertFrom-Json
             $rerun = Invoke-LlmWikiAssessment -ToolName 'Manage-LlmWikiRequirementModel.ps1' -Arguments $arguments
             Assert-Reliability ($rerun.call -eq $beforeCount + 1) "Changed dependency '$path' replayed stale success."
         }
+        # Scope the test commands to this block. No real SDK or Docker is required.
+        & {
+            $probes = [Collections.Generic.List[string]]::new()
+            $testVersions = @{ npm = '1'; python = '2'; docker = '3'; drift = $false }
+            function npm {
+                $probes.Add('npm')
+                if ($testVersions.drift) { $testVersions.npm += '1' }
+                $testVersions.npm
+            }
+            function python { $probes.Add('python'); $testVersions.python }
+            function docker { $probes.Add('docker'); $testVersions.docker }
+            function node { $probes.Add('node'); 'v4' }
+            function dotnet { $probes.Add('dotnet'); '5' }
+            function New-RuntimeEvidence([string]$Name) { @{ lineage = @{ execution = @{ runtime = $Name } } } }
+
+            $names = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+            $null = $names.Add('powershell')
+            foreach ($tool in 'RequirementModel', 'PlanConformance', 'ProofOfChange') {
+                $null = Get-LlmWikiAssessmentRuntimeVersions $fixture "Manage-LlmWiki$tool.ps1" $names
+            }
+            Assert-Reliability ($probes.Count -eq 0) 'A PowerShell-only assessment started external version probes.'
+            $null = Get-LlmWikiAssessmentRuntimeVersions $fixture 'Manage-LlmWikiImpactSimulation.ps1' $names
+            Assert-Reliability (($probes -join ',') -eq 'dotnet,node') 'Graph assessment lost its runtime dependencies.'
+
+            $record = @{
+                checks = @((New-RuntimeEvidence 'python'), (New-RuntimeEvidence 'PYTHON'))
+                reviews = @((New-RuntimeEvidence 'docker'))
+                supplementalChecks = @((New-RuntimeEvidence 'npm'))
+            }
+            [IO.File]::WriteAllText((Join-Path $fixture "$workspace/evidence.json"), ($record | ConvertTo-Json -Depth 8))
+            $proof = @{ ToolName = 'Manage-LlmWikiProofOfChange.ps1'; Arguments = $arguments }
+            $firstProof = Invoke-LlmWikiAssessment @proof
+            $probes.Clear()
+            $hit = Invoke-LlmWikiAssessment @proof
+            Assert-Reliability ($hit.call -eq $firstProof.call -and ($probes -join ',') -eq 'node,npm,python,docker') 'Expected one probe per recorded runtime on a cache hit.'
+            $testVersions.npm = '6'
+            $changed = Invoke-LlmWikiAssessment @proof
+            Assert-Reliability ($changed.call -eq $hit.call + 1) 'A changed supplemental runtime replayed stale proof.'
+            $testVersions.npm = ''
+            $uncached = Invoke-LlmWikiAssessment @proof
+            $uncachedAgain = Invoke-LlmWikiAssessment @proof
+            Assert-Reliability ($uncached.call -gt $changed.call -and $uncachedAgain.call -gt $uncached.call) 'An unavailable version allowed cache reuse.'
+            # Start with an unseen version so the worker must run before the second probe.
+            $testVersions.npm = '7'
+            $testVersions.drift = $true
+            $driftRejected = $false
+            try { $null = Invoke-LlmWikiAssessment @proof } catch { $driftRejected = $_.Exception.Message -match 'inputs changed while' }
+            Assert-Reliability $driftRejected 'A runtime version changed while the worker ran but its result escaped the freshness check.'
+        }
+        [IO.File]::WriteAllText((Join-Path $fixture "$workspace/evidence.json"), ($evidence | ConvertTo-Json -Depth 6))
         [IO.File]::WriteAllText((Join-Path $fixture "$workspace/valid.txt"), 'false')
         $failed = Invoke-LlmWikiAssessment -ToolName 'Manage-LlmWikiRequirementModel.ps1' -Arguments $arguments
         $failedAgain = Invoke-LlmWikiAssessment -ToolName 'Manage-LlmWikiRequirementModel.ps1' -Arguments $arguments

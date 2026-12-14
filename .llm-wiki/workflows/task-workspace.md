@@ -150,6 +150,15 @@ task inputs and execution logs. Before publishing a successful result, the
 runner checks the file list again to catch new evidence. Failed and blocked
 assessments run again.
 
+The cache key includes PowerShell and its hosting framework. Plan conformance
+and requirement checks read task files without starting external version probes.
+Proof of change checks the tools named by recorded executions, including reviews
+and supplemental checks. Stages that can rebuild a change packet also check Node.js
+and the .NET SDK. An npm execution depends on both npm and Node.js. If a
+version is unavailable, the worker runs without using the cache. The runner
+checks selected versions again before publishing a result. Every cache lookup
+still takes a fresh Git snapshot.
+
 Plan conformance, requirements, proof of change and impact simulation compute
 fresh receipts in `assess` mode. Rewriting the task descriptor, review report
 or generated receipts during completion does not invalidate these calculations.
