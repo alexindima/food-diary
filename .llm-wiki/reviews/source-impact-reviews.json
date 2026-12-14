@@ -154,19 +154,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "f48e3e5aa1c23f393c647691309b8e01b253227b325e60300803e7976f11257c",
-          "reviewReason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes."
+          "sha256": "39ea64605df3dd6f73e12b9a423107251cc8da4332350a834ef36146a92868f1",
+          "reviewReason": "Reviewed the added private ClientErrorDiagnostics record and two ClientTelemetryLogHttpRequest consumer edges in the regenerated indexes. No wire shape, public capability or module ownership changed. The page still accurately explains static consumer navigation and source verification."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "8c2e7ade362b31fa7e507960cd789fc03ecec14f4851d9fd565d14c1500fa2d0",
-          "reviewReason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes. The two added C# records describe service references and indexed call sites in the developer protocol. No application contract declarations, module edges, or source ownership changed. The generated backend contract index remained byte identical."
+          "sha256": "57b4ef99f3aa0363687303d8d27cb0413044072568991793c6fd23df42987b38",
+          "reviewReason": "Reviewed the added private ClientErrorDiagnostics record and two ClientTelemetryLogHttpRequest consumer edges in the regenerated indexes. No wire shape, public capability or module ownership changed. The page still accurately explains static consumer navigation and source verification."
         }
       ],
-      "reason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes. The two added C# records describe service references and indexed call sites in the developer protocol. No application contract declarations, module edges, or source ownership changed. The generated backend contract index remained byte identical.",
-      "baseRef": "HEAD",
-      "gitHead": "464b51a3368f16df20580b3acd91f6cd744fd608",
-      "reviewedAtUtc": "2026-12-13T03:33:14.819795Z"
+      "reason": "Reviewed the added private ClientErrorDiagnostics record and two ClientTelemetryLogHttpRequest consumer edges in the regenerated indexes. No wire shape, public capability or module ownership changed. The page still accurately explains static consumer navigation and source verification.",
+      "baseRef": "ae79e9c18c226a4b5db0f5c7aa817c96703220a9",
+      "gitHead": "5ce0b6c9988f2628c34863272c0242bcaab1eb6e",
+      "reviewedAtUtc": "2026-12-14T08:33:03.6130997Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -300,19 +300,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "8c2e7ade362b31fa7e507960cd789fc03ecec14f4851d9fd565d14c1500fa2d0",
-          "reviewReason": "Reviewed architecture and runtime ownership against the owner code, migration, direct test dependencies, command boundaries and changed generated indexes. The architecture page now covers the four atomic meal commands, target transfer, active fasting constraint, Stars invoice deadline and SMTP acceptance. Index generation and the workflow instructions are unchanged. Internal deadline and cursor fields stay outside the HTTP schema. Recipe and mail changes retain public-only descriptions and avoid logging mail content. The domain, quality, privacy and runtime review pages remain accurate for these changes. The extra files are protocol records. The contract reader now ranks among the structural hotspots due to the bounded second lookup. The index still uses the documented structural scoring rules. Focused tests cover missing projections, ambiguous implementations, type evidence and truncation."
+          "sha256": "57b4ef99f3aa0363687303d8d27cb0413044072568991793c6fd23df42987b38",
+          "reviewReason": "Reviewed the added bounded sanitizer risk entry, updated processor line count and additional LogsController test reference. Scores and exact-symbol test counts retain their documented static meaning, not runtime coverage; page descriptions and query guidance remain accurate."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "dcd67968979a1fa55f55d5c7d97618a2bd85d8d8b68b1b70ab4d4ff24efb4a82",
-          "reviewReason": "Regeneration updated file counts and structural risk rankings for the edited frontend code and tests. The scanner, score definition, and query ordering remain unchanged."
+          "sha256": "f1e6d7b65657be3b7bf2d604ef86a8305cf83239c77e003c174abfde8fc54f46",
+          "reviewReason": "Reviewed the added bounded sanitizer risk entry, updated processor line count and additional LogsController test reference. Scores and exact-symbol test counts retain their documented static meaning, not runtime coverage; page descriptions and query guidance remain accurate."
         }
       ],
-      "reason": "Regeneration updated file counts and structural risk rankings for the edited frontend code and tests. The scanner, score definition, and query ordering remain unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
-      "reviewedAtUtc": "2026-12-14T06:29:41.0840589Z"
+      "reason": "Reviewed the added bounded sanitizer risk entry, updated processor line count and additional LogsController test reference. Scores and exact-symbol test counts retain their documented static meaning, not runtime coverage; page descriptions and query guidance remain accurate.",
+      "baseRef": "ae79e9c18c226a4b5db0f5c7aa817c96703220a9",
+      "gitHead": "5ce0b6c9988f2628c34863272c0242bcaab1eb6e",
+      "reviewedAtUtc": "2026-12-14T08:33:04.3089173Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -367,8 +367,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "45dcf38c41e36da1e947a9e5767e46f864a91b3cb808720c55e8d900c171ec4d",
-          "reviewReason": "Only the source fingerprint changed. The generated service, worker, client, webhook, and recurring job inventories are identical."
+          "sha256": "61ccffd34b5336457fd76bb5ef15d4eacc15f7d5b3acbf157c618a88e04e9603",
+          "reviewReason": "The topology diff changes only freshness fingerprint and source-file count for the new pure telemetry sanitizer. No services, networking, workers, jobs or billing paths changed; the topology and billing recovery guidance remain accurate."
         },
         {
           "path": "Modules/Billing/Application/Services/BillingSubscriptionActivation.cs",
@@ -381,10 +381,10 @@
           "reviewReason": "The same user payment lock protects reconciliation on restoration and on administrative changes to active account roles. I checked the subscription expiry calculation and independent role handling. The documented restoration and webhook paths, deployment units and job registration stay current."
         }
       ],
-      "reason": "Only the source fingerprint changed. The generated service, worker, client, webhook, and recurring job inventories are identical.",
-      "baseRef": "HEAD",
-      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
-      "reviewedAtUtc": "2026-12-14T06:29:41.3368639Z"
+      "reason": "The topology diff changes only freshness fingerprint and source-file count for the new pure telemetry sanitizer. No services, networking, workers, jobs or billing paths changed; the topology and billing recovery guidance remain accurate.",
+      "baseRef": "ae79e9c18c226a4b5db0f5c7aa817c96703220a9",
+      "gitHead": "5ce0b6c9988f2628c34863272c0242bcaab1eb6e",
+      "reviewedAtUtc": "2026-12-14T08:33:04.6971616Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -1671,8 +1671,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "45dcf38c41e36da1e947a9e5767e46f864a91b3cb808720c55e8d900c171ec4d",
-          "reviewReason": "A fingerprint-only refresh of the topology preserved every runtime entry. Sources are still hashed on each request and the impact review procedure is unchanged."
+          "sha256": "61ccffd34b5336457fd76bb5ef15d4eacc15f7d5b3acbf157c618a88e04e9603",
+          "reviewReason": "Reviewed the runtime inventory freshness-only update for the private sanitizer. No runtime binding or persistence flow changed. The workflow still correctly requires source tracing, provider diagnostics and compiled-index validation; no procedural claim needs modification."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1685,10 +1685,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "A fingerprint-only refresh of the topology preserved every runtime entry. Sources are still hashed on each request and the impact review procedure is unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "e48fe6590f71bfa36c111960319c89d35930e749",
-      "reviewedAtUtc": "2026-12-14T06:29:41.7332915Z"
+      "reason": "Reviewed the runtime inventory freshness-only update for the private sanitizer. No runtime binding or persistence flow changed. The workflow still correctly requires source tracing, provider diagnostics and compiled-index validation; no procedural claim needs modification.",
+      "baseRef": "ae79e9c18c226a4b5db0f5c7aa817c96703220a9",
+      "gitHead": "5ce0b6c9988f2628c34863272c0242bcaab1eb6e",
+      "reviewedAtUtc": "2026-12-14T08:33:05.3721739Z"
     },
     {
       "pageId": "workflow-security-review",
