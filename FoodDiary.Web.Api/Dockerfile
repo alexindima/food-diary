@@ -586,7 +586,7 @@ COPY Shared/FoodDiary.Audit.Infrastructure/ Shared/FoodDiary.Audit.Infrastructur
 ARG PUBLISH_READY_TO_RUN=true
 RUN dotnet publish FoodDiary.Web.Api/FoodDiary.Web.Api.csproj -c Release -o /app/publish --no-restore --runtime linux-musl-x64 --self-contained false -p:PublishReadyToRun="$PUBLISH_READY_TO_RUN" -p:FoodDiaryRuntimeLockIdentifier=linux-musl-x64
 
-FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine@sha256:d39b72ad1534fa0faf52b488bffb0762df7ba269d120f0338713d4dda2a41bf5
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine@sha256:2ed709f1f77e0d3fd033bbf28d8b183ad636e0fe7aae11eb6a58c78b5d5ea11c
 
 WORKDIR /app
 RUN apk add --no-cache \
