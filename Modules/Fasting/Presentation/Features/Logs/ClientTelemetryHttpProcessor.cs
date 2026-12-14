@@ -25,6 +25,8 @@ public sealed class ClientTelemetryHttpProcessor(ISender sender, ILogger<LogsCon
 
         string? pageRoute = NormalizeTelemetryRoute(request.PageRoute);
         string? metricId = GetWebVitalMetricId(request);
+        var error = ClientErrorDiagnostics.FromRequest(request);
+        string? buildVersion = error is not null ? error.BuildVersion : NormalizeForLog(request.BuildVersion, 64);
         using IDisposable? scope = logger.BeginScope(new Dictionary<string, object?>(StringComparer.Ordinal) {
             ["ClientTelemetryCategory"] = request.Category,
             ["ClientTelemetryName"] = request.Name,
@@ -36,12 +38,16 @@ public sealed class ClientTelemetryHttpProcessor(ISender sender, ILogger<LogsCon
             ["ClientTelemetryDurationMs"] = request.DurationMs,
             ["ClientTelemetryValue"] = request.Value,
             ["ClientTelemetryUnit"] = NormalizeForLog(request.Unit, 16),
-            ["ClientTelemetryBuildVersion"] = NormalizeForLog(request.BuildVersion, 64),
+            ["ClientTelemetryBuildVersion"] = buildVersion,
             ["ClientTelemetryTimestamp"] = request.Timestamp,
+            ["ClientTelemetryErrorType"] = error?.Type,
+            ["ClientTelemetryErrorCode"] = error?.Code,
+            ["ClientTelemetryErrorReason"] = error?.Reason,
+            ["ClientTelemetryErrorStack"] = error?.Stack,
         });
         logger.Log(
             logLevel,
-            "Client telemetry event {Category}/{Name}. Outcome={Outcome}; StatusCode={StatusCode}; DurationMs={DurationMs}; Value={Value}; Unit={Unit}; PageRoute={PageRoute}; Method={HttpMethod}; BuildVersion={BuildVersion}; MetricId={MetricId}",
+            "Client telemetry event {Category}/{Name}. Outcome={Outcome}; StatusCode={StatusCode}; DurationMs={DurationMs}; Value={Value}; Unit={Unit}; PageRoute={PageRoute}; Method={HttpMethod}; BuildVersion={BuildVersion}; MetricId={MetricId}; ErrorType={ErrorType}; ErrorCode={ErrorCode}; ErrorReason={ErrorReason}; ErrorStack={ErrorStack}",
             request.Category,
             request.Name,
             NormalizeForLog(request.Outcome, 32),
@@ -51,8 +57,12 @@ public sealed class ClientTelemetryHttpProcessor(ISender sender, ILogger<LogsCon
             NormalizeForLog(request.Unit, 16),
             pageRoute,
             NormalizeForLog(request.HttpMethod, 16),
-            NormalizeForLog(request.BuildVersion, 64),
-            metricId);
+            buildVersion,
+            metricId,
+            error?.Type,
+            error?.Code,
+            error?.Reason,
+            error?.Stack);
         return result;
     }
 
