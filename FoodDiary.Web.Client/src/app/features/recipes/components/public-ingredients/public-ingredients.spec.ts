@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
@@ -215,6 +216,40 @@ function stubDesktopMedia(): void {
     });
 }
 
+it.each(['destroyed', 'replaced', 'opened'])('owns the product preview when the recipe changes (%s)', async state => {
+    const closed = new Subject<void>();
+    const close = vi.fn();
+    const open = vi.fn(() => ({ close, afterClosed: (): Subject<void> => closed }));
+    TestBed.configureTestingModule({
+        imports: [PublicIngredientsComponent],
+        providers: [provideRouter([]), provideTranslateTesting(), { provide: FdUiDialogService, useValue: { open } }],
+    });
+    const fixture = TestBed.createComponent(PublicIngredientsComponent);
+    const recipe = publicRecipeFixture();
+    fixture.componentRef.setInput('recipe', recipe);
+    fixture.componentRef.setInput('servings', recipe.servings);
+    fixture.detectChanges();
+    const preview = vi.spyOn(TestBed.inject(PublicProductPreviewService), 'openAsync');
+    fixture.componentInstance['viewProduct'](entityId<'product'>('oats'));
+    const pending = requiredItem(preview.mock.results, 0);
+    if (state !== 'opened') {
+        if (state === 'destroyed') {
+            fixture.destroy();
+        } else {
+            fixture.componentRef.setInput('recipe', { ...recipe, id: entityId<'recipe'>('other') });
+            fixture.detectChanges();
+        }
+        await pending.value;
+        expect(open).not.toHaveBeenCalled();
+    } else {
+        await pending.value;
+        expect(open).toHaveBeenCalledOnce();
+        fixture.destroy();
+        expect(close).toHaveBeenCalledOnce();
+        expect(closed.observed).toBe(false);
+    }
+});
+
 it('opens the public product from an ingredient and dismisses an unavailable preview without leaving the recipe', async () => {
     stubDesktopMedia();
     TestBed.configureTestingModule({
@@ -248,7 +283,7 @@ it('opens the public product from an ingredient and dismisses an unavailable pre
     const openPreviewAsync = async (): Promise<TestRequest> => {
         openProduct.mockClear();
         link.click();
-        expect(openProduct).toHaveBeenCalledExactlyOnceWith(productId);
+        expect(openProduct).toHaveBeenCalledExactlyOnceWith(productId, expect.objectContaining({ destroyed: false }), expect.any(Function));
         await requiredItem(openProduct.mock.results, 0).value;
         TestBed.tick();
         expect(preview()?.querySelector('fd-ui-loader')).toBeInstanceOf(HTMLElement);

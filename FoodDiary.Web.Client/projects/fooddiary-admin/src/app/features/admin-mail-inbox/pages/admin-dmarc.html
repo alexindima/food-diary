@@ -22,15 +22,17 @@
         <div class="dmarc-metrics fd-grid fd-gap-sm">
             <fd-ui-card>
                 <p>{{ 'ADMIN_DMARC.COUNTED_REPORTS' | translate }}</p>
-                <strong class="fd-ui-title-md">{{ summary.countedReports | number }}</strong>
+                <strong class="fd-ui-title-md">{{ summary.countedReports | number: undefined : locale() }}</strong>
             </fd-ui-card>
             <fd-ui-card>
                 <p>{{ 'ADMIN_DMARC.MESSAGES' | translate }}</p>
-                <strong class="fd-ui-title-md">{{ summary.countedReports === 0 ? '—' : (summary.totals.messages | number) }}</strong>
+                <strong class="fd-ui-title-md">{{
+                    summary.countedReports === 0 ? '—' : (summary.totals.messages | number: undefined : locale())
+                }}</strong>
             </fd-ui-card>
             <fd-ui-card>
                 <p>{{ 'ADMIN_DMARC.FAILURE_RATE' | translate }}</p>
-                <strong class="fd-ui-title-md">{{ (summary.totals.failureRate | percent: '1.0-1') ?? '—' }}</strong>
+                <strong class="fd-ui-title-md">{{ (summary.totals.failureRate | percent: '1.0-1' : locale()) ?? '—' }}</strong>
             </fd-ui-card>
         </div>
 
@@ -59,19 +61,19 @@
                                     <td>{{ source.firstReportedAtUtc | adminUtcDateTime: 'mediumDate' }}</td>
                                 </ng-template>
                                 <ng-template #messagesCell>
-                                    <td>{{ source.messages | number }}</td>
+                                    <td>{{ source.messages | number: undefined : locale() }}</td>
                                 </ng-template>
                                 <ng-template #passedCell>
-                                    <td>{{ source.passed | number }}</td>
+                                    <td>{{ source.passed | number: undefined : locale() }}</td>
                                 </ng-template>
                                 <ng-template #failedCell>
-                                    <td [class.dmarc-failed]="source.failed > 0">{{ source.failed | number }}</td>
+                                    <td [class.dmarc-failed]="source.failed > 0">{{ source.failed | number: undefined : locale() }}</td>
                                 </ng-template>
                                 <ng-template #unknownCell>
-                                    <td>{{ source.unknown | number }}</td>
+                                    <td>{{ source.unknown | number: undefined : locale() }}</td>
                                 </ng-template>
                                 <ng-template #failureRateCell>
-                                    <td>{{ (source.failureRate | percent: '1.0-1') ?? '—' }}</td>
+                                    <td>{{ (source.failureRate | percent: '1.0-1' : locale()) ?? '—' }}</td>
                                 </ng-template>
                             </tr>
                         }

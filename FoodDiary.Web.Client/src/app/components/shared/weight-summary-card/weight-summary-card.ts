@@ -1,13 +1,13 @@
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, formatNumber } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiActivateDirective } from 'fd-ui-kit';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 
+import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
 import { MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
 
 const TREND_EPSILON = 0.01;
-const TREND_DISPLAY_FRACTION_DIGITS = 1;
 
 @Component({
     selector: 'fd-weight-summary-card',
@@ -19,6 +19,7 @@ const TREND_DISPLAY_FRACTION_DIGITS = 1;
 export class WeightSummaryCardComponent {
     private readonly translateService = inject(TranslateService);
     protected readonly measurements = inject(MeasurementSystemService);
+    protected readonly locale = injectCurrentLanguage();
 
     public readonly latest = input<number | null>(null);
     public readonly previous = input<number | null>(null);
@@ -30,10 +31,11 @@ export class WeightSummaryCardComponent {
     });
 
     protected readonly metaText = computed(() => {
+        const locale = this.locale();
         const desiredValue = this.desired();
         if (desiredValue !== null) {
             return this.translateService.instant('WEIGHT_CARD.GOAL', {
-                value: this.measurements.displayWeight(desiredValue),
+                value: formatNumber(this.measurements.displayWeight(desiredValue), locale, '1.0-1'),
                 unit: this.translateService.instant(this.measurements.weightUnitKey()),
             });
         }
@@ -42,6 +44,7 @@ export class WeightSummaryCardComponent {
     });
 
     protected readonly trend = computed(() => {
+        const locale = this.locale();
         const latest = this.latest();
         const previous = this.previous();
         if (latest === null || previous === null) {
@@ -68,8 +71,9 @@ export class WeightSummaryCardComponent {
             status = isImproving ? 'positive' : 'negative';
         }
 
+        const change = formatNumber(Math.abs(this.measurements.displayWeight(diff)), locale, '1.1-1');
         return {
-            label: `${direction} ${Math.abs(this.measurements.displayWeight(diff)).toFixed(TREND_DISPLAY_FRACTION_DIGITS)} ${this.translateService.instant(this.measurements.weightUnitKey())}`,
+            label: `${direction} ${change} ${this.translateService.instant(this.measurements.weightUnitKey())}`,
             status,
         };
     });

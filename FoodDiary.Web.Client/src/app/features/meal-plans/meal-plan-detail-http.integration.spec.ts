@@ -107,10 +107,11 @@ describe('Meal Plan detail recovery', () => {
             return button;
         });
         retry.click();
-        await vi.waitFor(() => {
+        const retryRequest = await vi.waitFor(() => {
             harness.detectChanges();
-            http.expectOne(detail).flush(DETAIL);
+            return http.expectOne(detail);
         });
+        retryRequest.flush(DETAIL);
 
         await vi.waitFor(() => {
             harness.detectChanges();

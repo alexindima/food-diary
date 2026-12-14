@@ -518,6 +518,9 @@ export class DashboardComponent {
 
     protected async openTdeeDetailsAsync(): Promise<void> {
         const action = await this.facade.openTdeeDetailsAsync();
+        if (this.destroyRef.destroyed) {
+            return;
+        }
         switch (action?.type) {
             case 'profile': {
                 void this.openProfileAsync();

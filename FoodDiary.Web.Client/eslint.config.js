@@ -36,6 +36,7 @@ import {
     noNullableDomAssertion,
     noOptionalDomActionBeforeNegativeAssertion,
     noUncheckedEveryAssertion,
+    noUnsafeWaitFor,
 } from './eslint-rules/vitest-assertions.js';
 import { restrictImports, scopedImportRestrictions } from './scripts/scoped-import-restrictions.mjs';
 
@@ -1319,6 +1320,7 @@ const localTsPlugin = {
         'no-static-translated-options': noStaticTranslatedOptions,
         'no-translated-signal-snapshot': noTranslatedSignalSnapshot,
         'no-unchecked-every-assertion': noUncheckedEveryAssertion,
+        'no-unsafe-wait-for': noUnsafeWaitFor,
         'no-unowned-dialog-result': noUnownedDialogResult,
         'no-untracked-clock-in-computed': noUntrackedClockInComputed,
         'no-unconditional-smooth-scroll': noUnconditionalSmoothScroll,
@@ -1488,7 +1490,7 @@ export default [
         ],
     },
     {
-        files: ['scripts/**/*.mjs'],
+        files: ['**/*.{mjs,cjs}'],
         rules: {
             ...correctnessRules,
             'no-unused-vars': ['error', { ignoreRestSiblings: true }],
@@ -1874,11 +1876,19 @@ export default [
             },
         },
         rules: {
+            'for-direction': 'error',
             'no-invalid-regexp': 'error',
+            'no-loss-of-precision': 'error',
+            'no-misleading-character-class': 'error',
             'no-self-assign': 'error',
+            'no-sparse-arrays': 'error',
             'no-template-curly-in-string': 'error',
+            'no-unassigned-vars': 'error',
             'no-unmodified-loop-condition': 'error',
             'no-unsafe-optional-chaining': ['error', { disallowArithmeticOperators: true }],
+            'no-useless-backreference': 'error',
+            'unicorn/no-invalid-dom-token': 'error',
+            'unicorn/no-prevent-default-in-passive-listener': 'error',
             'no-redeclare': 'off',
             '@typescript-eslint/no-redeclare': 'error',
             '@typescript-eslint/consistent-type-exports': 'error',
@@ -2045,6 +2055,7 @@ export default [
             'local/no-nullable-dom-assertion': 'error',
             'local/no-optional-dom-action-before-negative-assertion': 'error',
             'local/no-unchecked-every-assertion': 'error',
+            'local/no-unsafe-wait-for': 'error',
             'sonarjs/hooks-before-test-cases': 'error',
             'sonarjs/prefer-specific-assertions': 'error',
             'sonarjs/no-incomplete-assertions': 'error',
@@ -2854,6 +2865,22 @@ export default [
         files: ['src/app/**/*.html', 'projects/*/src/**/*.html'],
         ignores: ['**/*.stories.html'],
         rules: { 'local/no-untranslated-label': 'error' },
+    },
+    {
+        files: ['src/app/**/*.html', 'projects/fooddiary-admin/src/app/**/*.html'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector: 'BindingPipe[name=/^(number|percent)$/][args.length<2]',
+                    message: 'Pass the current language after digitsInfo so the number or percentage updates when the language changes.',
+                },
+                {
+                    selector: 'BindingPipe[name="currency"][args.length<4]',
+                    message: 'Pass the current language after currencyCode, display and digitsInfo.',
+                },
+            ],
+        },
     },
     {
         files: ['src/app/**/*.html'],

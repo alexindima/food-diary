@@ -14,20 +14,21 @@
     <div class="admin-ai-usage fd-grid fd-gap-md">
         <fd-ui-card
             ><span>{{ 'ADMIN_AI.TOTAL' | translate }}</span
-            ><strong class="fd-ui-metric-md">{{ data.totalTokens | number }}</strong></fd-ui-card
+            ><strong class="fd-ui-metric-md">{{ data.totalTokens | number: undefined : locale() }}</strong></fd-ui-card
         >
         <fd-ui-card
             ><span>{{ 'ADMIN_AI.INPUT' | translate }}</span
-            ><strong class="fd-ui-metric-md">{{ data.inputTokens | number }}</strong></fd-ui-card
+            ><strong class="fd-ui-metric-md">{{ data.inputTokens | number: undefined : locale() }}</strong></fd-ui-card
         >
         <fd-ui-card
             ><span>{{ 'ADMIN_AI.OUTPUT' | translate }}</span
-            ><strong class="fd-ui-metric-md">{{ data.outputTokens | number }}</strong></fd-ui-card
+            ><strong class="fd-ui-metric-md">{{ data.outputTokens | number: undefined : locale() }}</strong></fd-ui-card
         >
     </div>
     <fd-ui-card>
         <h2>{{ 'ADMIN_AI.DAILY' | translate }}</h2>
         <fd-ui-line-chart
+            [locale]="locale()"
             [points]="data.points"
             [minValue]="0"
             [showAxisLabels]="true"
@@ -56,13 +57,13 @@
                                         <td>{{ row.key }}</td>
                                     </ng-template>
                                     <ng-template #inputTokensCell>
-                                        <td>{{ row.inputTokens | number }}</td>
+                                        <td>{{ row.inputTokens | number: undefined : locale() }}</td>
                                     </ng-template>
                                     <ng-template #outputTokensCell>
-                                        <td>{{ row.outputTokens | number }}</td>
+                                        <td>{{ row.outputTokens | number: undefined : locale() }}</td>
                                     </ng-template>
                                     <ng-template #totalTokensCell>
-                                        <td>{{ row.totalTokens | number }}</td>
+                                        <td>{{ row.totalTokens | number: undefined : locale() }}</td>
                                     </ng-template>
                                 </tr>
                             } @empty {
@@ -88,7 +89,7 @@
                                     </td>
                                 </ng-template>
                                 <ng-template #totalTokensCell>
-                                    <td>{{ user.totalTokens | number }}</td>
+                                    <td>{{ user.totalTokens | number: undefined : locale() }}</td>
                                 </ng-template>
                             </tr>
                         } @empty {

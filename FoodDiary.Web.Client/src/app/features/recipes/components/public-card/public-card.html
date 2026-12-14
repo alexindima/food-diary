@@ -42,7 +42,7 @@
                 @if (calories() === null) {
                     {{ 'PUBLIC_RECIPES.NO_NUTRITION' | translate }}
                 } @else {
-                    {{ calories() | number: '1.0-0' }} {{ 'PUBLIC_RECIPES.KCAL_SERVING' | translate }}
+                    {{ calories() | number: '1.0-0' : locale() }} {{ 'PUBLIC_RECIPES.KCAL_SERVING' | translate }}
                 }
             </span>
             @if (recipe().missingIngredientCount > 0) {

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { recipeCategoryKey } from '../../../../shared/models/recipe-category';
 import type { PublicRecipe } from '../../models/public-recipe.data';
 
@@ -15,6 +16,8 @@ import type { PublicRecipe } from '../../models/public-recipe.data';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicRecipeCardComponent {
+    protected readonly locale = injectCurrentLanguage();
+
     protected readonly categoryKey = computed(() => recipeCategoryKey(this.recipe().category));
     public readonly recipe = input.required<PublicRecipe>();
     public readonly priority = input(false);

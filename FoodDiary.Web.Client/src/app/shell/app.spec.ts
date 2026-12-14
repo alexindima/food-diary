@@ -14,10 +14,10 @@ import {
     RouterOutlet,
     Scroll,
 } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourHostComponent, FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { Subject } from 'rxjs';
+import { firstValueFrom, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../testing/async-testing';
@@ -427,6 +427,47 @@ describe('AppComponent shell behavior', () => {
         },
         SHELL_TEST_TIMEOUT_MS,
     );
+
+    it(
+        'refreshes SEO without navigation once the selected language is ready and ignores an older route load',
+        async () => {
+            const { localizationService, router, routerEvents, seoService } = await createComponentAsync();
+            const translate = TestBed.inject(TranslateService);
+            translate.setTranslation('en', {});
+            translate.setTranslation('ru', {});
+            await firstValueFrom(translate.use('en'));
+            await waitForAsyncTasksAsync();
+            seoService.update.mockClear();
+            localizationService.loadTranslationsForRouteAsync.mockClear();
+
+            const previous = new Subject<void>();
+            const current = new Subject<void>();
+            localizationService.loadTranslationsForRouteAsync
+                .mockReturnValueOnce(firstValueFrom(previous))
+                .mockReturnValueOnce(firstValueFrom(current));
+            routerEvents.next(new NavigationEnd(NAVIGATION_ID, router.url, router.url));
+            await firstValueFrom(translate.use('ru'));
+            expect(localizationService.loadTranslationsForRouteAsync).toHaveBeenNthCalledWith(2, router.url);
+
+            previous.next();
+            await waitForAsyncTasksAsync();
+            expect(seoService.update).not.toHaveBeenCalled();
+            current.next();
+            await waitForAsyncTasksAsync();
+            expect(seoService.update).toHaveBeenCalledExactlyOnceWith({
+                titleKey: 'SEO.DASHBOARD.TITLE',
+                descriptionKey: 'SEO.DASHBOARD.DESCRIPTION',
+                path: router.url,
+            });
+        },
+        SHELL_TEST_TIMEOUT_MS,
+    );
+});
+
+describe('AppComponent navigation layout', () => {
+    beforeEach(() => {
+        TestBed.resetTestingModule();
+    });
 
     it(
         'uses compact mobile navigation spacing only for dashboard routes',

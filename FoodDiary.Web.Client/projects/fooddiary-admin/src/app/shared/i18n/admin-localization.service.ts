@@ -1,6 +1,6 @@
 import { DOCUMENT, registerLocaleData } from '@angular/common';
 import localeRu from '@angular/common/locales/ru';
-import { inject, Service } from '@angular/core';
+import { computed, inject, Service } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -16,12 +16,14 @@ export class AdminLocalizationService {
     private readonly translate = inject(TranslateService);
     private readonly document = inject(DOCUMENT);
 
+    public readonly language = computed(() => adminLanguage(this.translate.currentLang()) ?? 'en');
+
     public constructor() {
         registerLocaleData(localeRu);
     }
 
     public getLanguage(): AdminLanguage {
-        return adminLanguage(this.translate.getCurrentLang()) ?? 'en';
+        return this.language();
     }
 
     public async applyLanguageAsync(accountLanguage?: string | null): Promise<void> {

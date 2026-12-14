@@ -225,6 +225,64 @@ it('applies only the final search text and reloads from page one', async () => {
     });
 });
 
+it('keeps applying filters after a rejected navigation and preserves the previous URL filters', async () => {
+    await setupComponentAsync();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/?page=2&role=Support&search=alex');
+    await fixture.whenStable();
+    const navigate = vi.spyOn(router, 'navigate').mockRejectedValueOnce(new Error('Navigation failed'));
+    await applyAdvancedFiltersAsync({ status: 'inactive' });
+    expect(navigate).toHaveBeenCalledOnce();
+    expect(component['filters']()).toMatchObject({ page: SECOND_PAGE, role: 'Support', status: 'active', search: 'alex' });
+
+    await applyAdvancedFiltersAsync({ emailConfirmed: 'true' });
+    expect(navigate).toHaveBeenCalledTimes(2);
+    await requiredItem(navigate.mock.results, 1).value;
+    expect(router.parseUrl(router.url).queryParams).toEqual({ page: '1', role: 'Support', search: 'alex', emailConfirmed: 'true' });
+});
+
+it('restores the applied search after a rejected navigation and accepts another search', async () => {
+    await setupComponentAsync();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/?search=alex');
+    await fixture.whenStable();
+    const navigate = vi.spyOn(router, 'navigate').mockRejectedValueOnce(new Error('Navigation failed'));
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+        component['changeTextFilter']('failed');
+        await vi.runAllTimersAsync();
+        expect(navigate).toHaveBeenCalledOnce();
+        expect(component['draftSearch']()).toBe('alex');
+        component['changeTextFilter']('valid');
+        await vi.runAllTimersAsync();
+        await fixture.whenStable();
+        expect(router.parseUrl(router.url).queryParams).toEqual({ page: '1', search: 'valid' });
+    } finally {
+        vi.useRealTimers();
+    }
+});
+
+it('does not overwrite newer input when an older search fails', async () => {
+    await setupComponentAsync();
+    const router = TestBed.inject(Router);
+    const pending = new Subject<boolean>();
+    const navigate = vi.spyOn(router, 'navigate').mockReturnValueOnce(firstValueFrom(pending));
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+        component['changeTextFilter']('pending');
+        await vi.runAllTimersAsync();
+        expect(navigate).toHaveBeenCalledOnce();
+        component['changeTextFilter']('newer');
+        pending.error(new Error('Navigation failed'));
+        await vi.runAllTimersAsync();
+        await fixture.whenStable();
+        expect(component['draftSearch']()).toBe('newer');
+        expect(router.parseUrl(router.url).queryParams).toEqual({ page: '1', search: 'newer' });
+    } finally {
+        vi.useRealTimers();
+    }
+});
+
 it('discards a pending search when going back to an earlier filter state', async () => {
     await setupComponentAsync();
     const router = TestBed.inject(Router);

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { formatNumber } from '@angular/common';
 import { createEnvironmentInjector, createNgModule, CSP_NONCE, NgModule, PLATFORM_ID, REQUEST_CONTEXT } from '@angular/core';
 import { SwRegistrationOptions } from '@angular/service-worker';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -45,6 +46,8 @@ describe('Server application providers', () => {
             const bundles = injector.get(SERVER_TRANSLATIONS);
             expect(bundles).toHaveProperty(['en', 'core', 'COMMON', 'SAVE'], 'Save');
             expect(bundles).toHaveProperty(['ru', 'core', 'COMMON', 'SAVE'], 'Сохранить');
+            const ingredientAmount = 12.25;
+            expect(formatNumber(ingredientAmount, 'ru', '1.0-2')).toBe('12,25');
         } finally {
             injector.destroy();
             parent.destroy();

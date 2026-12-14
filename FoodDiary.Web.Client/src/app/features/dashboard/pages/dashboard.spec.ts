@@ -287,6 +287,17 @@ describe('Dashboard layout draft protection', () => {
 });
 
 describe('Dashboard TDEE dialog continuation', () => {
+    it('does not follow a TDEE action once the dashboard is destroyed', async () => {
+        const { fixture, facade, navigation } = await setupAsync(false, false, { renderTdee: true });
+        const closed = new Subject<TdeeInsightDialogAction>();
+        facade.openTdeeDetailsAsync.mockReturnValueOnce(firstValueFrom(closed));
+        const pending = fixture.componentInstance['openTdeeDetailsAsync']();
+        closed.next({ type: 'goals' });
+        fixture.destroy();
+        await pending;
+        expect(navigation.navigateToGoalsAsync).not.toHaveBeenCalled();
+    });
+
     it.each([
         ['profile', 'navigateToProfileAsync', []],
         ['meal', 'navigateToMealAddAsync', [undefined, { manual: true }]],

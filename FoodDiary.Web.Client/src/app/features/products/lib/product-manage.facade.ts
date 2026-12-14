@@ -12,6 +12,7 @@ import {
 import { NavigationService } from '../../../services/navigation.service';
 import { getNumberProperty, getRecordProperty } from '../../../shared/lib/unknown-value.utils';
 import type { CreateProductRequest, Product, UpdateProductRequest } from '../../../shared/models/product.data';
+import { afterOwnedDialogClosed } from '../../../shared/ui/after-owned-dialog-closed';
 import { EditorDialogsService } from '../../../shared/ui/editor-dialogs.service';
 import { ProductService } from '../api/product.service';
 import type { ProductDeleteResult } from './product-manage.types';
@@ -45,16 +46,18 @@ export class ProductManageFacade {
     }
 
     public async deleteProductAsync(product: Product, confirmData: ConfirmDeleteDialogData): Promise<ProductDeleteResult> {
-        const confirmed = await firstValueFrom(
-            this.fdDialogService.open(ConfirmDeleteDialogComponent, { data: confirmData, preset: 'confirm' }).afterClosed(),
-        );
+        const dialog = this.fdDialogService.open(ConfirmDeleteDialogComponent, { data: confirmData, preset: 'confirm' });
+        const confirmed = await firstValueFrom(afterOwnedDialogClosed(dialog, this.destroyRef), { defaultValue: false });
 
-        if (confirmed !== true) {
+        if (confirmed !== true || this.destroyRef.destroyed) {
             return 'cancelled';
         }
+        return this.deleteConfirmedProductAsync(product.id);
+    }
 
+    private async deleteConfirmedProductAsync(id: Product['id']): Promise<ProductDeleteResult> {
         try {
-            await firstValueFrom(this.productService.deleteById(product.id));
+            await firstValueFrom(this.productService.deleteById(id));
             if (!this.destroyRef.destroyed) {
                 this.committed.next();
                 await this.navigationService.navigateToProductListAsync();

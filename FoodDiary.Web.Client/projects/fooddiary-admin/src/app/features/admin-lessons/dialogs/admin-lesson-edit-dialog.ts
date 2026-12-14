@@ -14,6 +14,7 @@ import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { FdUiSelectComponent, type FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
 import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
 
+import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
 import { AdminLessonsFacade } from '../lib/admin-lessons.facade';
 import { type AdminLesson, CONTENT_MAX_LENGTH, LESSON_CATEGORIES, LESSON_DIFFICULTIES, LESSON_LOCALES } from '../models/admin-lesson.data';
 
@@ -62,6 +63,7 @@ export class AdminLessonEditDialogComponent {
     private readonly dialogRef = inject<FdUiDialogRef<AdminLessonEditDialogComponent, boolean>>(FdUiDialogRef);
     private readonly lessonsFacade = inject(AdminLessonsFacade);
     private readonly destroyRef = inject(DestroyRef);
+    protected readonly locale = inject(AdminLocalizationService).language;
 
     protected readonly isNew = (this.data as AdminLesson & { isNew?: boolean }).isNew === true;
     protected readonly isSaving = signal(false);

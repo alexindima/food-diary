@@ -6,6 +6,7 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiCardActionsDirective } from 'fd-ui-kit/card/fd-ui-card-actions.directive';
 
+import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
 import { DynamicProgressBarComponent } from '../dynamic-progress-bar/dynamic-progress-bar';
 import { calculateDailyProgressPercent, calculateRemainingCalories, resolveDailyProgressMotivationKey } from './daily-progress-card.utils';
 
@@ -25,6 +26,8 @@ import { calculateDailyProgressPercent, calculateRemainingCalories, resolveDaily
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DailyProgressCardComponent {
+    protected readonly locale = injectCurrentLanguage();
+
     public readonly date = input.required<Date>();
     public readonly consumed = input<number>(0);
     public readonly goal = input<number>(0);

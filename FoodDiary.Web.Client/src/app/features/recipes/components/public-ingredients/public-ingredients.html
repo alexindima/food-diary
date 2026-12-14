@@ -79,7 +79,7 @@
                         @if (ingredient.amountText) {
                             {{ ingredient.amountText }}
                         } @else if (ingredient.scaledAmount; as amountValue) {
-                            {{ amountValue | number: '1.0-2' }}
+                            {{ amountValue | number: '1.0-2' : locale() }}
                             {{ ingredient.unitKey ? (ingredient.unitKey | translate) : ingredient.unit }}
                         }
                     </span>

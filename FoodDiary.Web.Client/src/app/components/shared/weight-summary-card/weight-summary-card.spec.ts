@@ -39,6 +39,27 @@ function registerBasicTests(): void {
             expect(component['latest']()).toBe(LATEST_WEIGHT);
         });
 
+        it('updates the measurement, goal and trend in place when the language changes', () => {
+            const translate = TestBed.inject(TranslateService);
+            translate.setTranslation('en', { WEIGHT_CARD: { GOAL: 'Goal {{value}}' } });
+            translate.setTranslation('ru', { WEIGHT_CARD: { GOAL: 'Цель {{value}}' } });
+            translate.use('en');
+            fixture.componentRef.setInput('latest', LATEST_WEIGHT);
+            fixture.componentRef.setInput('previous', LOWER_WEIGHT);
+            fixture.componentRef.setInput('desired', LATEST_WEIGHT - 1);
+            fixture.detectChanges();
+            const host = fixture.nativeElement as HTMLElement;
+            expect(host.querySelector('.weight-summary-card__value')?.textContent).toContain('80.5');
+            expect(host.textContent).toContain('Goal 79.5');
+            expect(host.querySelector('.weight-summary-card__trend')?.textContent).toContain('1.5');
+
+            translate.use('ru');
+            fixture.detectChanges();
+            expect(host.querySelector('.weight-summary-card__value')?.textContent).toContain('80,5');
+            expect(host.textContent).toContain('Цель 79,5');
+            expect(host.querySelector('.weight-summary-card__trend')?.textContent).toContain('1,5');
+        });
+
         it.each(['Enter', ' '])('activates with %s from the keyboard', key => {
             fixture.detectChanges();
             const activated = vi.fn();
@@ -62,6 +83,29 @@ function registerBasicTests(): void {
 
 function registerMetaTextTests(): void {
     describe('metaText', () => {
+        it.each([
+            { previous: null, en: 'No history', ru: 'Нет истории' },
+            { previous: LATEST_WEIGHT, en: 'No change', ru: 'Без изменений' },
+        ])('refreshes empty goal and $en labels when switching languages', ({ previous, en, ru }) => {
+            const translate = TestBed.inject(TranslateService);
+            translate.setTranslation('en', { WEIGHT_CARD: { META_EMPTY: 'No goal', NO_PREVIOUS: 'No history', NO_CHANGE: 'No change' } });
+            translate.setTranslation('ru', {
+                WEIGHT_CARD: { META_EMPTY: 'Нет цели', NO_PREVIOUS: 'Нет истории', NO_CHANGE: 'Без изменений' },
+            });
+            translate.use('en');
+            fixture.componentRef.setInput('latest', LATEST_WEIGHT);
+            fixture.componentRef.setInput('previous', previous);
+            fixture.detectChanges();
+            const host = fixture.nativeElement as HTMLElement;
+            expect(host.textContent).toContain('No goal');
+            expect(host.textContent).toContain(en);
+
+            translate.use('ru');
+            fixture.detectChanges();
+            expect(host.textContent).toContain('Нет цели');
+            expect(host.textContent).toContain(ru);
+        });
+
         it('should return goal text when desired is set', () => {
             fixture.componentRef.setInput('desired', DESIRED_WEIGHT);
             fixture.detectChanges();

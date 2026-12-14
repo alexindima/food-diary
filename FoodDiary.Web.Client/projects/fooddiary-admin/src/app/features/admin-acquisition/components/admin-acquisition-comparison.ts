@@ -1,8 +1,9 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiCardComponent, FdUiLineChartComponent } from 'fd-ui-kit';
 
+import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { acquisitionTrend } from '../lib/admin-acquisition-trend';
 import type { MarketingAttributionRange } from '../models/admin-acquisition-range';
@@ -15,6 +16,8 @@ import type { MarketingAttributionRange } from '../models/admin-acquisition-rang
     host: { class: 'fd-grid fd-gap-md' },
 })
 export class AdminAcquisitionComparisonComponent {
+    protected readonly locale = inject(AdminLocalizationService).language;
+
     public readonly report = input.required<MarketingAttributionRange | null>();
     protected readonly comparison = computed(() => {
         const report = this.report();

@@ -5,6 +5,7 @@ import { convertToParamMap, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiCardComponent, FdUiLineChartComponent } from 'fd-ui-kit';
 
+import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
 import { adminExclusiveDatePeriod, adminPeriod } from '../../../shared/period/admin-period';
 import { AdminPeriodControlComponent } from '../../../shared/period/admin-period-control';
 import { firstAdminQueryValue } from '../../../shared/period/admin-query';
@@ -32,6 +33,7 @@ import type { AdminAiUsageBreakdown, AdminAiUsageUser } from '../models/admin-ai
 })
 export class AdminAiUsageComponent {
     private readonly aiUsageFacade = inject(AdminAiUsageFacade);
+    protected readonly locale = inject(AdminLocalizationService).language;
 
     protected readonly breakdownTable = createAdminLocalTable<AdminAiUsageBreakdown>('ai-usage-breakdown', 'ADMIN_AI.OPERATIONS', [
         ['key', 'ADMIN_COMMON.NAME', 'key'],

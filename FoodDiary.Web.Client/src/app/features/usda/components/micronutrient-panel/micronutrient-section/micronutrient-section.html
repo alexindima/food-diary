@@ -4,7 +4,9 @@
         @for (nutrient of nutrients(); track nutrient.nutrientId) {
             <div class="nutrient-row fd-grid fd-gap-xs fd-align-center">
                 <span class="nutrient-name fd-ui-stat-label">{{ nutrient.name }}</span>
-                <span class="nutrient-amount fd-ui-caption">{{ nutrient.amountPer100g | number: '1.1-1' }} {{ nutrient.unit }}</span>
+                <span class="nutrient-amount fd-ui-caption"
+                    >{{ nutrient.amountPer100g | number: '1.1-1' : locale() }} {{ nutrient.unit }}</span
+                >
                 @if (nutrient.percentDailyValue !== null) {
                     <div class="dv-bar-container">
                         <div

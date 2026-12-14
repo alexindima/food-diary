@@ -350,6 +350,26 @@ describe('ProductManageFacade submit', () => {
 });
 
 describe('ProductManageFacade delete', () => {
+    it.each([true, false])('ignores confirmation when the editor leaves (confirmed before teardown: %s)', async confirmedBefore => {
+        const editor = TestBed.createComponent(ProductManageScopeHost);
+        const scoped = editor.debugElement.injector.get(ProductManageFacade);
+        const closed = new Subject<boolean>();
+        const close = vi.fn();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => closed, close });
+        const pending = scoped.deleteProductAsync(product, { title: 'Delete', message: 'Confirm' });
+        expect(closed.observed).toBe(true);
+        if (confirmedBefore) {
+            closed.next(true);
+        }
+        editor.destroy();
+        expect(closed.observed).toBe(false);
+        closed.next(true);
+        await expect(pending).resolves.toBe('cancelled');
+        expect(close).toHaveBeenCalledTimes(confirmedBefore ? 0 : 1);
+        expect(productService.deleteById).not.toHaveBeenCalled();
+        expect(navigationService.navigateToProductListAsync).not.toHaveBeenCalled();
+    });
+
     it('should delete product and navigate after confirmation', async () => {
         dialogService.open.mockReturnValueOnce({ afterClosed: () => of(true) });
 

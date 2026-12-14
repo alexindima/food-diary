@@ -9,7 +9,7 @@
     <div class="waist-summary-card__content fd-stack fd-gap-xxs">
         <strong class="waist-summary-card__value fd-ui-metric-lg">
             @if (displayLatest()) {
-                {{ displayLatest() | number: '1.0-1' }} {{ measurements.lengthUnitKey() | translate }}
+                {{ displayLatest() | number: '1.0-1' : locale() }} {{ measurements.lengthUnitKey() | translate }}
             } @else {
                 {{ 'WAIST_CARD.NO_DATA' | translate }}
             }

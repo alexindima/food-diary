@@ -52,9 +52,9 @@
                     'ADMIN_LESSONS.CHARACTERS'
                         | translate
                             : {
-                                  used: (contentLength() | number),
-                                  max: (contentMaxLength | number),
-                                  remaining: (contentRemaining() | number),
+                                  used: (contentLength() | number: undefined : locale()),
+                                  max: (contentMaxLength | number: undefined : locale()),
+                                  remaining: (contentRemaining() | number: undefined : locale()),
                               }
                 }}
             </div>

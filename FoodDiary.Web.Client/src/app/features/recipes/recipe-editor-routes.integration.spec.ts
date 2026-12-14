@@ -717,13 +717,14 @@ it(
 
         const item = getButton(host, `button[aria-label="${RECIPE.name}"]`);
         item.click();
-        await vi.waitFor(
+        const deleteButton = await vi.waitFor(
             () => {
                 harness.detectChanges();
-                recipeTextButton(document.querySelector('fd-recipe-detail'), 'RECIPE_DETAIL.DELETE_BUTTON').click();
+                return recipeTextButton(document.querySelector('fd-recipe-detail'), 'RECIPE_DETAIL.DELETE_BUTTON');
             },
             { timeout: LAZY_DIALOG_READY_TIMEOUT_MS },
         );
+        deleteButton.click();
         await chooseRecipeConfirmationAsync(harness, 'CONFIRM_DELETE.CONFIRM');
         expect(deleteRecipe).toHaveBeenCalledExactlyOnceWith(RECIPE.id);
 
@@ -2586,10 +2587,11 @@ function getButton(host: ParentNode | null, selector: string): HTMLButtonElement
 }
 
 async function chooseRecipeConfirmationAsync(harness: RouterTestingHarness, label: string): Promise<void> {
-    await vi.waitFor(() => {
+    const action = await vi.waitFor(() => {
         harness.detectChanges();
-        recipeTextButton(document.querySelector('fd-confirm-delete-dialog'), label).click();
+        return recipeTextButton(document.querySelector('fd-confirm-delete-dialog'), label);
     });
+    action.click();
 }
 
 function recipeTextButton(host: ParentNode | null, label: string): HTMLButtonElement {

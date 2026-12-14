@@ -16,7 +16,7 @@
                     [style.line-height]="nutrientStyles().lineHeight"
                 >
                     {{ 'SHARED.NUTRIENTS_SUMMARY.FIBER' | translate }}:
-                    <span> {{ fiberValue() | number: '1.0-2' }} {{ fiberUnitKey() | translate }} </span>
+                    <span> {{ fiberValue() | number: '1.0-2' : locale() }} {{ fiberUnitKey() | translate }} </span>
                 </p>
             }
             @if (alcoholValue() !== null) {
@@ -26,7 +26,7 @@
                     [style.line-height]="nutrientStyles().lineHeight"
                 >
                     {{ 'NUTRIENTS.ALCOHOL' | translate }}:
-                    <span> {{ alcoholValue() | number: '1.0-2' }} {{ alcoholUnitKey() | translate }} </span>
+                    <span> {{ alcoholValue() | number: '1.0-2' : locale() }} {{ alcoholUnitKey() | translate }} </span>
                 </p>
             }
             <ul class="nutrient-list fd-stack fd-gap-xs">
@@ -41,7 +41,7 @@
                         [style.height]="nutrientColorStyles().height"
                         [style.width]="nutrientColorStyles().width"
                     ></span>
-                    {{ 'NUTRIENTS.PROTEINS' | translate }}: {{ nutrientChartData().proteins | number: '1.0-2' }}
+                    {{ 'NUTRIENTS.PROTEINS' | translate }}: {{ nutrientChartData().proteins | number: '1.0-2' : locale() }}
                     {{ 'PRODUCT_AMOUNT_UNITS_SHORT.G' | translate }}
                 </li>
                 <li
@@ -55,7 +55,7 @@
                         [style.height]="nutrientColorStyles().height"
                         [style.width]="nutrientColorStyles().width"
                     ></span>
-                    {{ 'NUTRIENTS.FATS' | translate }}: {{ nutrientChartData().fats | number: '1.0-2' }}
+                    {{ 'NUTRIENTS.FATS' | translate }}: {{ nutrientChartData().fats | number: '1.0-2' : locale() }}
                     {{ 'PRODUCT_AMOUNT_UNITS_SHORT.G' | translate }}
                 </li>
                 <li
@@ -69,7 +69,7 @@
                         [style.height]="nutrientColorStyles().height"
                         [style.width]="nutrientColorStyles().width"
                     ></span>
-                    {{ 'NUTRIENTS.CARBS' | translate }}: {{ nutrientChartData().carbs | number: '1.0-2' }}
+                    {{ 'NUTRIENTS.CARBS' | translate }}: {{ nutrientChartData().carbs | number: '1.0-2' : locale() }}
                     {{ 'PRODUCT_AMOUNT_UNITS_SHORT.G' | translate }}
                 </li>
             </ul>

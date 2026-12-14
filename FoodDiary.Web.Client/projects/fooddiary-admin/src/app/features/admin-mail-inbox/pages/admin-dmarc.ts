@@ -6,6 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiCardComponent, FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from 'fd-ui-kit';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { firstAdminQueryValue } from '../../../shared/period/admin-query';
 import {
@@ -41,6 +42,7 @@ export class AdminDmarcComponent {
     private readonly router = inject(Router);
     private readonly route = inject(ActivatedRoute);
     private readonly facade = inject(AdminMailInboxFacade);
+    protected readonly locale = inject(AdminLocalizationService).language;
 
     protected readonly sourcesTable = createAdminLocalTable<AdminDmarcView['summary']['sources'][number]>(
         'dmarc',

@@ -170,16 +170,7 @@ export class AdminUsersComponent {
             })),
         );
         merge(this.filterChanges, debouncedTextChanges)
-            .pipe(
-                concatMap(async queryParams => {
-                    await this.router.navigate([], {
-                        relativeTo: this.route,
-                        queryParamsHandling: 'merge',
-                        queryParams: { ...queryParams, page: 1 },
-                    });
-                }),
-                takeUntilDestroyed(),
-            )
+            .pipe(concatMap(this.applyFiltersAsync.bind(this)), takeUntilDestroyed())
             .subscribe();
 
         connectAdminDevelopmentScreen({
@@ -278,6 +269,19 @@ export class AdminUsersComponent {
 
     protected openDetails(user: AdminUser): void {
         void this.router.navigate(['/users', user.id], { queryParamsHandling: 'preserve' });
+    }
+
+    private async applyFiltersAsync(queryParams: FilterChange): Promise<void> {
+        const applied = await this.router
+            .navigate([], {
+                relativeTo: this.route,
+                queryParamsHandling: 'merge',
+                queryParams: { ...queryParams, page: 1 },
+            })
+            .catch(() => false);
+        if (!applied && !this.destroyRef.destroyed && queryParams.search === adminQueryValue(this.draftSearch())) {
+            this.draftSearch.set(this.filters().search);
+        }
     }
 
     private refreshAfterCreate(): void {

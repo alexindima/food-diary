@@ -1,7 +1,7 @@
 <div class="entity-card__content fd-grid fd-gap-entity-card-content fd-min-w-0">
     <div class="entity-card__title-block fd-stack fd-gap-entity-card-title fd-min-w-0">
         <div class="entity-card__calories fd-ui-body-sm">
-            <span class="entity-card__calories-value">{{ (calories() | number: '1.0-0') ?? '—' }}</span>
+            <span class="entity-card__calories-value">{{ (calories() | number: '1.0-0' : locale()) ?? '—' }}</span>
             <span class="entity-card__calories-unit">{{ caloriesUnitKey() | translate }}</span>
             <span class="entity-card__calories-unit" [hidden]="!caloriesBasis()">/ {{ caloriesBasis() }}</span>
             @if (nutritionNote(); as note) {

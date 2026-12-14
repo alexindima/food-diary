@@ -44353,6 +44353,7 @@
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-acquisition/components/admin-acquisition-comparison.html",
       "occurrences": 1,
       "inputsUsed": [
+        "locale",
         "minValue",
         "points",
         "showAxisLabels",
@@ -44369,6 +44370,7 @@
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-ai-usage/pages/admin-ai-usage.html",
       "occurrences": 1,
       "inputsUsed": [
+        "locale",
         "minValue",
         "points",
         "showAxisLabels",
@@ -44386,6 +44388,7 @@
       "occurrences": 3,
       "inputsUsed": [
         "emptyLabel",
+        "locale",
         "minValue",
         "points",
         "showArea",

@@ -1,4 +1,6 @@
+import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import localeRu from '@angular/common/locales/ru';
 import {
     type ApplicationConfig,
     ErrorHandler,
@@ -37,6 +39,8 @@ import { AppVersionRecoveryService } from './shared/service-worker/app-version-r
 import { PwaInstallService } from './shared/service-worker/pwa-install.service';
 import { PwaInstallPromotionService } from './shared/service-worker/pwa-install-promotion.service';
 import { ThemeService } from './shared/theme/theme.service';
+
+registerLocaleData(localeRu);
 
 const isBrowserEnvironment = typeof window !== 'undefined';
 const isMobileShellEnvironment = isBrowserEnvironment && isMobileShellWindow(window);

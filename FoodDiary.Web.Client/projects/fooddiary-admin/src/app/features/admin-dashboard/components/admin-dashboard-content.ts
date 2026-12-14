@@ -1,9 +1,10 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiCardComponent, FdUiLineChartComponent, FdUiSelectComponent } from 'fd-ui-kit';
 
+import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import type { AdminReportingPeriod } from '../../../shared/period/admin-reporting-period';
 import type { AdminDashboardOverview } from '../models/admin-dashboard-overview.data';
@@ -21,6 +22,8 @@ const DATE_MONTH_START = 5;
     host: { class: 'fd-grid fd-gap-md' },
 })
 export class AdminDashboardContentComponent {
+    protected readonly locale = inject(AdminLocalizationService).language;
+
     public readonly data = input.required<AdminDashboardOverview>();
     public readonly periodParams = input.required<AdminReportingPeriod>();
     protected readonly currency = signal<string | null>(null);

@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiHintDirective, FdUiIconComponent, FdUiStopActivationDirective } from 'fd-ui-kit';
 
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { NutrientBadgesComponent } from '../../nutrient-badges/nutrient-badges';
 import type { EntityCardNormalizedQuality, EntityCardNutrition } from '../entity-card-lib/entity-card.types';
 
@@ -17,6 +18,8 @@ import type { EntityCardNormalizedQuality, EntityCardNutrition } from '../entity
     },
 })
 export class EntityCardBodyComponent {
+    protected readonly locale = injectCurrentLanguage();
+
     public readonly title = input.required<string>();
     public readonly titleMuted = input<string | null>(null);
     public readonly description = input<string | null>(null);

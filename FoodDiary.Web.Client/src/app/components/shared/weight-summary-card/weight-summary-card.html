@@ -9,7 +9,7 @@
     <div class="weight-summary-card__content fd-stack fd-gap-xxs">
         <strong class="weight-summary-card__value fd-ui-metric-lg">
             @if (displayLatest()) {
-                {{ displayLatest() | number: '1.0-1' }} {{ measurements.weightUnitKey() | translate }}
+                {{ displayLatest() | number: '1.0-1' : locale() }} {{ measurements.weightUnitKey() | translate }}
             } @else {
                 {{ 'WEIGHT_CARD.NO_DATA' | translate }}
             }

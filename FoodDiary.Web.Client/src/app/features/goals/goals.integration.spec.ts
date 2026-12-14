@@ -125,10 +125,11 @@ function redraw(harness: RouterTestingHarness): void {
 }
 
 async function confirmGoalsDepartureAsync(harness: RouterTestingHarness, selector: string): Promise<void> {
-    await vi.waitFor(() => {
+    const action = await vi.waitFor(() => {
         redraw(harness);
-        requiredButton(document, `fd-unsaved-changes-dialog ${selector}`).click();
+        return requiredButton(document, `fd-unsaved-changes-dialog ${selector}`);
     });
+    action.click();
 }
 
 describe('Routed goal refresh deduplication', () => {

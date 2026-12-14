@@ -455,9 +455,8 @@ describe('server-backed browser sessions', () => {
         expect(window.location.search).toBe(search);
         expect(window.location.hash).toBe(hash);
         exchange.flush({ contextId: 'context-one' });
-        await vi.waitFor(() => {
-            requests.expectOne(`${base}/session`).flush({ ...response, sessionId: null, impersonationContext: 'context-one' });
-        });
+        const session = await vi.waitFor(() => requests.expectOne(`${base}/session`));
+        session.flush({ ...response, sessionId: null, impersonationContext: 'context-one' });
         await restored;
         expect(service.isAuthenticated()).toBe(true);
         expect(service.isImpersonating()).toBe(true);

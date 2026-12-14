@@ -26,11 +26,11 @@ import {
     RouterOutlet,
     Scroll,
 } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourHostComponent } from 'fd-tour';
 import { FdUiToastHostComponent, FdUiTopLoaderComponent } from 'fd-ui-kit';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { filter, from, mergeMap } from 'rxjs';
+import { filter, from, map, merge, switchMap } from 'rxjs';
 
 import { AppUpdateNoticeComponent } from '../components/shared/app-update-notice/app-update-notice';
 import { AuthRecoveryNoticeComponent } from '../components/shared/auth-recovery-notice/auth-recovery-notice';
@@ -85,6 +85,7 @@ export class AppComponent {
     private readonly activatedRoute = inject(ActivatedRoute);
     private readonly seoService = inject(SeoService);
     private readonly localizationService = inject(LocalizationService);
+    private readonly translate = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly injector = inject(Injector);
     private readonly globalLoadingService = inject(GlobalLoadingService);
@@ -202,16 +203,7 @@ export class AppComponent {
                 this.viewportScroller.scrollToPosition([0, 0], { behavior });
             });
 
-        this.router.events
-            .pipe(
-                filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-                mergeMap(event => from(this.localizationService.loadTranslationsForRouteAsync(event.urlAfterRedirects))),
-                takeUntilDestroyed(this.destroyRef),
-            )
-            .subscribe(() => {
-                const seo = this.getMergedSeoData(this.activatedRoute);
-                this.seoService.update({ ...seo, path: this.router.url });
-            });
+        this.observeRouteSeo();
 
         this.router.events
             .pipe(
@@ -225,6 +217,23 @@ export class AppComponent {
                 }
 
                 this.routeLoadingService.endLoad();
+            });
+    }
+
+    private observeRouteSeo(): void {
+        const navigations = this.router.events.pipe(
+            filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+            map(event => event.urlAfterRedirects),
+        );
+        const languageChanges = this.translate.onLangChange.pipe(map(() => this.router.url));
+        merge(navigations, languageChanges)
+            .pipe(
+                switchMap(url => from(this.localizationService.loadTranslationsForRouteAsync(url))),
+                takeUntilDestroyed(this.destroyRef),
+            )
+            .subscribe(() => {
+                const seo = this.getMergedSeoData(this.activatedRoute);
+                this.seoService.update({ ...seo, path: this.router.url });
             });
     }
 

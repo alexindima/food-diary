@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { FdUiBarChartItem, FdUiPieChartSegment } from 'fd-ui-kit';
 
+import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
 import type { NutrientData } from '../../../shared/models/charts.data';
 import { BrowserWindowService } from '../../../shared/platform/browser-window.service';
 import { ChartColorsService } from '../../../shared/theme/chart-colors.service';
@@ -23,6 +24,7 @@ export class NutrientsSummaryComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly translateService = inject(TranslateService);
     private readonly browserWindow = inject(BrowserWindowService);
+    protected readonly locale = injectCurrentLanguage();
 
     public readonly calories = input.required<number>();
     public readonly nutrientChartData = input.required<NutrientData>();

@@ -3,7 +3,6 @@ import { rxResource, takeUntilDestroyed, toObservable } from '@angular/core/rxjs
 import { form } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import {
     catchError,
@@ -39,6 +38,7 @@ import type { FavoriteProductId, ProductId } from '../../../../shared/models/sem
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { resolvePaginationPage } from '../../../../shared/navigation/pagination-query.utils';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
+import { afterOwnedDialogClosed } from '../../../../shared/ui/after-owned-dialog-closed';
 import { QuickMealService } from '../../../meals/contracts/quick-meal';
 import { FavoriteProductService } from '../../api/favorite-product.service';
 import { ProductService } from '../../api/product.service';
@@ -242,7 +242,7 @@ export class ProductListFacade {
 
     public openBarcodeScanner(): void {
         const dialog = this.fdDialogService.open<BarcodeScannerComponent, null, string | null>(BarcodeScannerComponent, { size: 'lg' });
-        this.afterOwnedDialogClosed(dialog)
+        afterOwnedDialogClosed(dialog, this.destroyRef)
             .pipe(take(1))
             .subscribe(barcode => {
                 if (barcode !== null && barcode !== undefined && barcode.length > 0) {
@@ -286,7 +286,7 @@ export class ProductListFacade {
                 hasImage: currentHasImage,
             },
         });
-        this.afterOwnedDialogClosed(dialog).subscribe(result => {
+        afterOwnedDialogClosed(dialog, this.destroyRef).subscribe(result => {
             if (result === null || result === undefined) {
                 return;
             }
@@ -606,20 +606,7 @@ export class ProductListFacade {
             return null;
         }
         const dialog = this.fdDialogService.open(ProductDetailComponent, { preset: 'detail', data: product });
-        return firstValueFrom(this.afterOwnedDialogClosed(dialog), { defaultValue: null });
-    }
-
-    private afterOwnedDialogClosed<Result>(
-        dialog: Pick<FdUiDialogRef<unknown, Result>, 'afterClosed' | 'close'>,
-    ): Observable<Result | undefined> {
-        return dialog.afterClosed().pipe(
-            takeUntilDestroyed(this.destroyRef),
-            finalize(() => {
-                if (this.destroyRef.destroyed) {
-                    dialog.close();
-                }
-            }),
-        );
+        return firstValueFrom(afterOwnedDialogClosed(dialog, this.destroyRef), { defaultValue: null });
     }
 
     private bindSearch(): void {

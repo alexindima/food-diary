@@ -1454,14 +1454,15 @@ function nativeEditorButton(host: ParentNode, label: string): HTMLButtonElement 
 }
 
 async function chooseDepartureAsync(harness: RouterTestingHarness, label: string): Promise<void> {
-    await vi.waitFor(() => {
+    const action = await vi.waitFor(() => {
         harness.detectChanges();
         const dialog = document.querySelector('fd-confirm-delete-dialog');
         if (dialog === null) {
             throw new Error('Expected the native discard confirmation');
         }
-        nativeEditorButton(dialog, label).click();
+        return nativeEditorButton(dialog, label);
     });
+    action.click();
 }
 
 async function waitForDiaryAsync(harness: RouterTestingHarness): Promise<void> {

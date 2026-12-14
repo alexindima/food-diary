@@ -242,6 +242,107 @@ describe('Dashboard live updates', () => {
     });
 });
 
+function pendingDashboardDialog(): { close: ReturnType<typeof vi.fn>; closed: Subject<unknown> } {
+    const closed = new Subject<unknown>();
+    const close = vi.fn<() => void>();
+    const dialog = {
+        close: (): void => {
+            close();
+        },
+        afterClosed: (): Observable<unknown> => closed,
+    };
+    vi.spyOn(TestBed.inject(FdUiDialogService), 'open').mockReturnValue(dialog as ReturnType<FdUiDialogService['open']>);
+    return { close, closed };
+}
+
+describe('Dashboard dialog ownership', () => {
+    it('skips the meal dialog if its page is destroyed while loading the component', async () => {
+        const { facade } = setupFacade();
+        const meal = createMeal();
+        mockMealDialog({ action: 'Edit', id: meal.id });
+        const open = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
+        const pending = facade.openMealDetailsAsync(meal.id, meal);
+        TestBed.resetTestingModule();
+        await pending;
+        expect(open).not.toHaveBeenCalled();
+    });
+
+    it('closes a pending meal dialog and ignores a late delete', async () => {
+        const { facade } = setupFacade();
+        const meal = createMeal();
+        const { close, closed } = pendingDashboardDialog();
+        const remove = vi.spyOn(TestBed.inject(MealService), 'deleteById').mockReturnValue(of(void 0));
+        const pending = facade.openMealDetailsAsync(meal.id, meal);
+        await vi.waitFor(() => {
+            expect(closed.observed).toBe(true);
+        });
+        TestBed.resetTestingModule();
+        expect(closed.observed).toBe(false);
+        closed.next({ action: 'Delete', id: meal.id });
+        await pending;
+        expect(remove).not.toHaveBeenCalled();
+        expect(close).toHaveBeenCalledOnce();
+    });
+
+    it('skips an edit when the page leaves between the dialog result and its continuation', async () => {
+        const { facade } = setupFacade();
+        const meal = createMeal();
+        const { close, closed } = pendingDashboardDialog();
+        const edit = vi.spyOn(TestBed.inject(NavigationService), 'navigateToMealEditAsync');
+        const pending = facade.openMealDetailsAsync(meal.id, meal);
+        await vi.waitFor(() => {
+            expect(closed.observed).toBe(true);
+        });
+        closed.next({ action: 'Edit', id: meal.id });
+        TestBed.resetTestingModule();
+        await pending;
+        expect(edit).not.toHaveBeenCalled();
+        expect(close).not.toHaveBeenCalled();
+    });
+
+    it('dismisses the TDEE dialog and resolves without an action on teardown', async () => {
+        const { facade } = setupFacade();
+        const { close, closed } = pendingDashboardDialog();
+        const pending = facade.openTdeeDetailsAsync();
+        await vi.waitFor(() => {
+            expect(closed.observed).toBe(true);
+        });
+        TestBed.resetTestingModule();
+        expect(closed.observed).toBe(false);
+        closed.next({ type: 'goals' });
+        await expect(pending).resolves.toBeUndefined();
+        expect(close).toHaveBeenCalledOnce();
+    });
+});
+
+describe('Dashboard writes on teardown', () => {
+    it('does not submit a goal from a stale TDEE callback', async () => {
+        const { facade, goalsService } = setupFacade();
+        TestBed.resetTestingModule();
+        await expect(facade.applyTdeeGoalAsync(TDEE_TARGET)).resolves.toBe(false);
+        expect(goalsService.updateGoals).not.toHaveBeenCalled();
+    });
+
+    it('invalidates nutrition without refreshing a destroyed dashboard after a confirmed meal deletion', async () => {
+        const { facade } = setupFacade();
+        const meal = createMeal();
+        mockMealDialog({ action: 'Delete', id: meal.id });
+        const response = new Subject<void>();
+        vi.spyOn(TestBed.inject(MealService), 'deleteById').mockReturnValue(response);
+        const reload = vi.spyOn(facade, 'reload');
+        const invalidate = vi.spyOn(TestBed.inject(NutritionDataInvalidationService), 'reportMealMutation');
+        const pending = facade.openMealDetailsAsync(meal.id, meal);
+        await vi.waitFor(() => {
+            expect(response.observed).toBe(true);
+        });
+        TestBed.resetTestingModule();
+        response.next();
+        await pending;
+        expect(invalidate).toHaveBeenCalledOnce();
+        expect(reload).not.toHaveBeenCalled();
+    });
+});
+
 describe('Dashboard meal details', () => {
     it('opens a full-day source meal that is absent from the dashboard preview', async () => {
         const { facade } = setupFacade();

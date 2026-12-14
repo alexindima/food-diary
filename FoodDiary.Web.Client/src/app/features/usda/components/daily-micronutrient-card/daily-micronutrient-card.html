@@ -17,7 +17,7 @@
                     <div class="nutrient-header fd-ui-progress-item__header">
                         <span class="nutrient-name fd-ui-stat-label">{{ nutrient.name }}</span>
                         <span class="nutrient-value fd-ui-progress-item__value fd-ui-caption">
-                            {{ nutrient.totalAmount | number: '1.0-1' }}{{ nutrient.unit }}
+                            {{ nutrient.totalAmount | number: '1.0-1' : locale() }}{{ nutrient.unit }}
                             @if (nutrient.percentDailyValue !== null) {
                                 <span
                                     class="dv-text"
@@ -25,7 +25,7 @@
                                     [class.dv-mid]="nutrient.percentDailyValue >= 25 && nutrient.percentDailyValue < 75"
                                     [class.dv-good]="nutrient.percentDailyValue >= 75"
                                 >
-                                    {{ nutrient.percentDailyValue | number: '1.0-0' }}%
+                                    {{ nutrient.percentDailyValue | number: '1.0-0' : locale() }}%
                                 </span>
                             }
                         </span>

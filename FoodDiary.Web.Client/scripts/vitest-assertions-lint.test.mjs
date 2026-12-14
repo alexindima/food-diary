@@ -9,12 +9,14 @@ import {
     noNullableDomAssertion,
     noOptionalDomActionBeforeNegativeAssertion,
     noUncheckedEveryAssertion,
+    noUnsafeWaitFor,
 } from '../eslint-rules/vitest-assertions.js';
 
 const dom = 'local/no-nullable-dom-assertion';
 const sleep = 'local/no-fixed-test-delay';
 const action = 'local/no-optional-dom-action-before-negative-assertion';
 const every = 'local/no-unchecked-every-assertion';
+const waitFor = 'local/no-unsafe-wait-for';
 
 function diagnostics(source) {
     const config = {
@@ -27,10 +29,11 @@ function diagnostics(source) {
                     'no-fixed-test-delay': noFixedTestDelay,
                     'no-optional-dom-action-before-negative-assertion': noOptionalDomActionBeforeNegativeAssertion,
                     'no-unchecked-every-assertion': noUncheckedEveryAssertion,
+                    'no-unsafe-wait-for': noUnsafeWaitFor,
                 },
             },
         },
-        rules: { [dom]: 'error', [sleep]: 'error', [action]: 'error', [every]: 'error' },
+        rules: { [dom]: 'error', [sleep]: 'error', [action]: 'error', [every]: 'error', [waitFor]: 'error' },
     };
     return new Linter().verify(source, [config], { filename: 'fixture.spec.ts' }).map(issue => issue.ruleId);
 }
@@ -246,6 +249,59 @@ test('accepts checked DOM collections, nonempty literal arrays and unrelated eac
     );
 });
 
+test('Vitest waitFor retries must not repeat clicks or HTTP responses', () => {
+    assert.deepEqual(
+        diagnostics(`
+        import { vi as runner } from 'vitest';
+        await runner.waitFor(() => getButton().click());
+        await runner.waitFor(() => {
+            fixture.detectChanges();
+            const request = http.expectOne(url);
+            expect(request.request.method).toBe('GET');
+            request.flush(result);
+        });
+        await runner.waitFor(function () { http.expectOne(url).flush(result); });
+    `),
+        Array(3).fill(waitFor),
+    );
+});
+
+test('a negative mock check alone cannot wait for an asynchronous operation to finish', () => {
+    assert.deepEqual(
+        diagnostics(`
+        import { vi, expect as check } from 'vitest';
+        await vi.waitFor(() => { check(save).not.toHaveBeenCalled(); });
+        await vi.waitFor(() => check.soft(save).not.toHaveBeenCalledWith(item));
+        await vi.waitFor(() => check(save).toHaveBeenCalledTimes(0));
+    `),
+        Array(3).fill(waitFor),
+    );
+});
+
+test('allows readiness signals, actions outside the retry and unrelated waitFor or flush methods', () => {
+    assert.deepEqual(
+        diagnostics(`
+        import { expect, vi } from 'vitest';
+        const button = await vi.waitFor(() => { fixture.detectChanges(); return getButton(); });
+        button.click();
+        const request = await vi.waitFor(() => http.expectOne(url));
+        request.flush(data);
+        await vi.waitFor(() => {
+            TestBed.tick();
+            expect(done).toHaveBeenCalledOnce();
+            expect(save).not.toHaveBeenCalled();
+        });
+        await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+        await vi.waitFor(() => scheduler.flush());
+        await vi.waitFor(() => expect(() => button.click()).toBeTypeOf('function'));
+        await panel.waitFor(() => button.click());
+        function helper(vi) { return vi.waitFor(() => button.click()); }
+        function check(expect) { return vi.waitFor(() => expect(save).not.toHaveBeenCalled()); }
+    `),
+        [],
+    );
+});
+
 test('fixed test sleeps include const aliases, expression bodies and block bodies', () => {
     const issues = diagnostics(`
         const delay = 20;
@@ -282,7 +338,7 @@ test('the workspace enables these rules for Vitest specs only', async () => {
     ]) {
         const { rules } = await eslint.calculateConfigForFile(file);
         const level = file.endsWith('.spec.ts') && !file.startsWith('e2e/') ? 2 : 0;
-        for (const rule of [dom, sleep, action, every]) {
+        for (const rule of [dom, sleep, action, every, waitFor]) {
             assert.equal(rules[rule]?.[0] ?? 0, level, `${rule} in ${file}`);
         }
     }

@@ -155,7 +155,7 @@ test('browser access respects lexical scope and TypeScript type positions', asyn
     assert.equal((await eslint.calculateConfigForFile('src/app/probe.spec.ts')).rules[rule], undefined);
 });
 
-test('TypeScript catches invalid regular expressions, interpolation, self assignments, loops and unsafe arithmetic', async () => {
+test('TypeScript detects invalid expressions, loops, literals and DOM operations', async () => {
     const eslint = new ESLint();
     const names = [
         'no-invalid-regexp',
@@ -163,6 +163,14 @@ test('TypeScript catches invalid regular expressions, interpolation, self assign
         'no-self-assign',
         'no-unmodified-loop-condition',
         'no-unsafe-optional-chaining',
+        'for-direction',
+        'no-unassigned-vars',
+        'no-loss-of-precision',
+        'no-sparse-arrays',
+        'no-misleading-character-class',
+        'no-useless-backreference',
+        'unicorn/no-invalid-dom-token',
+        'unicorn/no-prevent-default-in-passive-listener',
     ];
     const code = [
         "new RegExp('[');",
@@ -170,20 +178,68 @@ test('TypeScript catches invalid regular expressions, interpolation, self assign
         'let offset = 1; offset = offset;',
         'let limit = readLimit(); while (limit > 0) { next(); }',
         'const ratio = item?.amount / count;',
+        'for (let i = 0; i < rows.length; i--) { log(rows[i]); }',
+        'let result: number | undefined; log(result);',
+        'const externalId = 9007199254740993;',
+        "log(['a', , 'c']);",
+        'log(/[👍]/.test(name));',
+        String.raw`log(/(a)|b\1/u.test(name));`,
+        "element.classList.add('primary disabled');",
+        "element.addEventListener('touchmove', event => { event.preventDefault(); }, { passive: true });",
     ].join('\n');
     for (const filename of ['src/app/probe.ts', 'projects/fd-ui-kit/src/lib/probe.spec.ts']) {
-        const { rules } = await eslint.calculateConfigForFile(filename);
+        const { rules, plugins } = await eslint.calculateConfigForFile(filename);
         const selected = {};
         for (const name of names) {
             assert.equal(rules[name]?.[0], 2, name);
             selected[name] = rules[name];
         }
-        const config = { files: ['**/*.ts'], languageOptions: { parser }, rules: selected };
+        const config = { files: ['**/*.ts'], languageOptions: { parser }, plugins: { unicorn: plugins.unicorn }, rules: selected };
         assert.deepEqual(
             new Linter().verify(code, [config], { filename }).map(message => message.ruleId),
             names,
         );
     }
+});
+
+test('tooling, browser fixtures and root configs use the same checks as scripts', async () => {
+    const eslint = new ESLint();
+    const { rules } = await eslint.calculateConfigForFile('scripts/guardrails-lint.test.mjs');
+    assert.equal(rules['no-useless-assignment'][0], 2);
+    for (const path of [
+        'quality/modern-web-guidance/browser.mjs',
+        'e2e/support/openapi-fixtures.mjs',
+        'vitest.config.mjs',
+        '.dependency-cruiser.cjs',
+    ]) {
+        const actual = await eslint.calculateConfigForFile(path);
+        for (const [name, setting] of Object.entries(rules)) {
+            assert.deepEqual(actual.rules[name], setting, path + ' ' + name);
+        }
+    }
+});
+
+test('numeric pipes in app templates require a locale without restricting localized pipes or signals', async () => {
+    const eslint = new ESLint();
+    const rule = 'no-restricted-syntax';
+    for (const filename of ['src/app/probe.html', 'projects/fooddiary-admin/src/app/probe.html']) {
+        const { languageOptions, rules } = await eslint.calculateConfigForFile(filename);
+        assert.equal(rules[rule]?.[0], 2, filename);
+        const config = { files: ['**/*.html'], languageOptions, rules: { [rule]: rules[rule] } };
+        const lintTemplate = html => new Linter().verify(html, [config], { filename }).map(message => message.ruleId);
+        assert.deepEqual(
+            lintTemplate("{{ count() | number }} {{ ratio | percent: digits }} {{ price | currency: code : 'symbol' : digits }}"),
+            [rule, rule, rule],
+        );
+        assert.deepEqual(
+            lintTemplate(`
+                {{ count() | number: digits : locale() }} {{ ratio | percent: digits : language() }}
+                {{ price | currency: code : 'symbol' : digits : locale() }} {{ total | localizedNumber: language() }}
+            `),
+            [],
+        );
+    }
+    assert.equal((await eslint.calculateConfigForFile('projects/fd-ui-kit/src/lib/probe.html')).rules[rule], undefined);
 });
 
 test('checks runtime code across applications, packages and shared API without applying runtime rules to specs', async () => {

@@ -1,10 +1,11 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model, output, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, model, output, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import type { ProductId } from '../../../../shared/models/semantics/entity-id';
 import type { ShoppingListItemDto } from '../../../../shared/models/shopping-list.data';
 import { CapitalizeFirstLetterPipe } from '../../../../shared/ui/capitalize-first-letter.pipe';
@@ -45,9 +46,12 @@ type IngredientRow = PublicRecipeIngredient & { scaledAmount: number | null; uni
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicIngredientsComponent {
-    protected readonly productPreview = inject(PublicProductPreviewService);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly productPreview = inject(PublicProductPreviewService);
     private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
+    protected readonly locale = injectCurrentLanguage();
+
     public readonly recipe = input.required<PublicRecipe>();
     public readonly servings = model.required<number>();
     public readonly shoppingBusy = input(false);
@@ -81,7 +85,8 @@ export class PublicIngredientsComponent {
         });
     }
     protected viewProduct(productId: ProductId): void {
-        void this.productPreview.openAsync(productId);
+        const recipe = this.recipe();
+        void this.productPreview.openAsync(productId, this.destroyRef, () => this.recipe() === recipe);
     }
     protected add(index: number, ingredient: IngredientRow): void {
         this.shoppingAdd.emit({ index, item: this.shoppingItem(ingredient) });

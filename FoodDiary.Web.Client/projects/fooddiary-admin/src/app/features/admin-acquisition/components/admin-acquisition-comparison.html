@@ -9,12 +9,14 @@
         <fd-ui-card>
             <h2>{{ `ADMIN_ACQUISITION.${metric.key}` | translate }}</h2>
             <p>
-                {{ metric.current | number }}
+                {{ metric.current | number: undefined : locale() }}
                 @if (view.hasComparison) {
-                    · {{ 'ADMIN_ACQUISITION.PREVIOUS' | translate }}: {{ metric.previous | number }} · Δ {{ metric.delta | number }}
+                    · {{ 'ADMIN_ACQUISITION.PREVIOUS' | translate }}: {{ metric.previous | number: undefined : locale() }} · Δ
+                    {{ metric.delta | number: undefined : locale() }}
                 }
             </p>
             <fd-ui-line-chart
+                [locale]="locale()"
                 [points]="metric.points"
                 [minValue]="0"
                 [showAxisLabels]="true"

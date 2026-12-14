@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { FdUiLineChartComponent } from 'fd-ui-kit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -100,6 +101,21 @@ async function selectCurrencyAsync(fixture: ContentFixture, currency: string): P
     option.click();
     fixture.detectChanges();
 }
+
+it('reformats monetary amounts and grouped counts when the admin language changes', async () => {
+    const fixture = await setupAsync({ ...DATA, totalUsersNow: 12345 });
+    const translate = TestBed.inject(TranslateService);
+    translate.use('en');
+    fixture.detectChanges();
+    expect(grossCard(fixture)).toContain('45.00 EUR');
+    expect(host(fixture).textContent).toContain('12,345');
+
+    translate.use('ru');
+    fixture.detectChanges();
+    expect(grossCard(fixture)).toContain('45,00 EUR');
+    expect(grossCard(fixture)).toContain('0,00 EUR');
+    expect(host(fixture).textContent.replaceAll(/\s/gu, ' ')).toContain('12 345');
+});
 
 describe('Admin dashboard displayed period', () => {
     it('renders inclusive date ranges and carries the selected period to each drill-down', async () => {

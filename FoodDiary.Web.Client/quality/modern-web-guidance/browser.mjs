@@ -63,7 +63,7 @@ export async function inspectPage(page, check, scenario) {
         const AxeBuilder = module.default;
         const forcedColors = await page.evaluate(() => matchMedia('(forced-colors: active)').matches);
         let result;
-        let attempts = 0;
+        let attempts;
         // A route can be ready while a viewport-deferred component is still
         // rendering. Accept only a complete scan of an unchanged DOM, whether
         // it passes or fails. Never retry an axe error or discard stable findings.

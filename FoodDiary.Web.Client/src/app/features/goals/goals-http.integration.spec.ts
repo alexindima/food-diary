@@ -300,8 +300,9 @@ function setNumber(control: HTMLInputElement, value: number | ''): void {
 }
 
 async function chooseDepartureAsync(harness: RouterTestingHarness, selector: string): Promise<void> {
-    await vi.waitFor(() => {
+    const action = await vi.waitFor(() => {
         harness.detectChanges();
-        button(document, `fd-unsaved-changes-dialog ${selector}`).click();
+        return button(document, `fd-unsaved-changes-dialog ${selector}`);
     });
+    action.click();
 }

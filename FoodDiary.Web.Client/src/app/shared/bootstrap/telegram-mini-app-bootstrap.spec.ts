@@ -101,14 +101,12 @@ afterEach(() => {
 
 async function restoreAsync(status: number, error: string, endpoint = 'refresh'): Promise<void> {
     const startup = TestBed.inject(AppBootstrapService).initializeSessionAsync();
-    await vi.waitFor(() => {
-        const request = requests.expectOne(`${base}/${endpoint}`);
-        expect(request.request.headers.get('X-FoodDiary-Client')).toBe('telegram');
-        if (endpoint === 'refresh') {
-            expect(request.request.body).toEqual({});
-        }
-        request.flush({ error }, { status, statusText: 'Session unavailable' });
-    });
+    const request = await vi.waitFor(() => requests.expectOne(`${base}/${endpoint}`));
+    expect(request.request.headers.get('X-FoodDiary-Client')).toBe('telegram');
+    if (endpoint === 'refresh') {
+        expect(request.request.body).toEqual({});
+    }
+    request.flush({ error }, { status, statusText: 'Session unavailable' });
     await startup;
 }
 

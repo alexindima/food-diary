@@ -37,7 +37,7 @@
                         }
                         @if (offProduct.caloriesPer100G !== null && offProduct.caloriesPer100G !== undefined) {
                             <span class="product-list__off-kcal fd-ui-caption">
-                                {{ offProduct.caloriesPer100G | number: '1.0-0' }} {{ 'PRODUCT_LIST.OFF_KCAL' | translate }}
+                                {{ offProduct.caloriesPer100G | number: '1.0-0' : locale() }} {{ 'PRODUCT_LIST.OFF_KCAL' | translate }}
                             </span>
                         }
                     </span>

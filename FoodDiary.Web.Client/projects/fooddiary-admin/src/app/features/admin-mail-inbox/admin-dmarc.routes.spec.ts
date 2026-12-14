@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting, type TestRequest } fro
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -21,6 +22,34 @@ const API = `${environment.apiUrls.auth.replace(/\/auth$/, '')}/admin/mail-inbox
 const DAY_MS = 86_400_000;
 const STABLE_REPORT = message('stable-report', 'stable@example.test');
 const FAILED_REPORT = message('failed-report', 'failed@example.test');
+
+it('reformats fractional failure rates and preserves the unavailable rate on a language change', async () => {
+    const { harness, http, element } = await openDmarcAsync();
+    const translate = TestBed.inject(TranslateService);
+    translate.use('en');
+    const start = flushList(http, [STABLE_REPORT]);
+    const sourceIp = '192.0.2.1';
+    const detail = verifiedDetail(STABLE_REPORT, start, sourceIp);
+    requestReport(http, STABLE_REPORT).flush({
+        ...detail,
+        dmarcReport: {
+            ...detail.dmarcReport,
+            records: [
+                { sourceIp, count: 2, dkim: 'pass' },
+                { sourceIp, count: 1, dkim: 'fail', spf: 'fail' },
+                { sourceIp: '192.0.2.2', count: 1, dkim: 'unknown' },
+            ],
+        },
+    });
+    await renderDmarcAsync(harness);
+    expect(element.textContent.match(/33\.3%/gu)).toHaveLength(2);
+
+    translate.use('ru');
+    await renderDmarcAsync(harness);
+    expect(element.textContent.match(/33,3\s*%/gu)).toHaveLength(2);
+    expect(element.querySelector('.dmarc-table tbody')?.textContent).toContain('—');
+    http.verify();
+});
 
 describe('DMARC attachment failure and retry', () => {
     it('retries only failed attachments for the same period and keeps the verified rows visible', async () => {

@@ -23,6 +23,7 @@ import { utcInstant } from '../../../shared/models/semantics/date-value';
 import type { FavoriteMealId, MealId } from '../../../shared/models/semantics/entity-id';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
 import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
+import { afterOwnedDialogClosed } from '../../../shared/ui/after-owned-dialog-closed';
 import { CALORIE_GOAL_ACTIONS } from '../../goals/contracts/calorie-goal-actions';
 import { HYDRATION_ACTIONS } from '../../hydration/contracts/hydration-actions';
 import { FAVORITE_MEAL_ACTIONS, MEAL_ACTIONS } from '../../meals/contracts/meal-actions';
@@ -83,17 +84,23 @@ export class DashboardFacade {
             return;
         }
         const { MealDetailComponent } = await import('../../meals/contracts/meal-detail');
-        const result = await firstValueFrom(
-            this.dialogService
-                .open<InstanceType<typeof MealDetailComponent>, Meal, MealDetailActionResult>(MealDetailComponent, {
-                    preset: 'detail',
-                    data: meal,
-                })
-                .afterClosed(),
-        );
-        if (result === undefined) {
+        if (this.isDestroyed()) {
             return;
         }
+        const dialog = this.dialogService.open<InstanceType<typeof MealDetailComponent>, Meal, MealDetailActionResult>(
+            MealDetailComponent,
+            {
+                preset: 'detail',
+                data: meal,
+            },
+        );
+        const result = await firstValueFrom(afterOwnedDialogClosed(dialog, this.destroyRef), { defaultValue: undefined });
+        if (result !== undefined && !this.isDestroyed()) {
+            await this.applyMealDetailActionAsync(result);
+        }
+    }
+
+    private async applyMealDetailActionAsync(result: MealDetailActionResult): Promise<void> {
         if (result.favoriteChanged || result.action === 'FavoriteChanged') {
             this.favoriteStates.set({});
             this.reload(false);
@@ -113,10 +120,17 @@ export class DashboardFacade {
                     : this.mealService.deleteById(result.id),
             );
             this.invalidation.reportMealMutation();
-            this.reload(false);
+            if (!this.isDestroyed()) {
+                this.reload(false);
+            }
         } catch {
-            this.toastService.error(this.translateService.instant('MEAL_LIST.OPERATION_ERROR_MESSAGE'));
+            if (!this.isDestroyed()) {
+                this.toastService.error(this.translateService.instant('MEAL_LIST.OPERATION_ERROR_MESSAGE'));
+            }
         }
+    }
+    private isDestroyed(): boolean {
+        return this.destroyRef.destroyed;
     }
     public toggleMealFavorite(mealId: MealId): void {
         const meal = this.meals().find(item => item.id === mealId);
@@ -391,6 +405,9 @@ export class DashboardFacade {
     }
 
     public async applyTdeeGoalAsync(target: number): Promise<boolean> {
+        if (this.destroyRef.destroyed) {
+            return false;
+        }
         if (this.tdeeGoalRequest !== null) {
             return this.tdeeGoalRequest;
         }
@@ -414,7 +431,7 @@ export class DashboardFacade {
                 this.goalsService.updateGoals({ dailyCalorieTarget: target }).pipe(takeUntilDestroyed(this.destroyRef)),
                 { defaultValue: null },
             );
-            if (goals === null) {
+            if (goals === null || this.destroyRef.destroyed) {
                 return false;
             }
             this.loadDashboardSnapshot(false);
@@ -429,14 +446,11 @@ export class DashboardFacade {
         if (this.destroyRef.destroyed) {
             return;
         }
-        return firstValueFrom(
-            this.dialogService
-                .open<TdeeInsightDialogComponentType, TdeeInsightDialogData, TdeeInsightDialogAction | undefined>(
-                    TdeeInsightDialogComponent,
-                    { size: 'md', data: { insight: this.tdeeInsight(), applyGoalAsync: this.applyTdeeGoalAsync.bind(this) } },
-                )
-                .afterClosed(),
+        const dialog = this.dialogService.open<TdeeInsightDialogComponentType, TdeeInsightDialogData, TdeeInsightDialogAction>(
+            TdeeInsightDialogComponent,
+            { size: 'md', data: { insight: this.tdeeInsight(), applyGoalAsync: this.applyTdeeGoalAsync.bind(this) } },
         );
+        return firstValueFrom(afterOwnedDialogClosed(dialog, this.destroyRef), { defaultValue: undefined });
     }
 
     public reload(showLoader = true): void {

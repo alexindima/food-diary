@@ -23,11 +23,12 @@
         <fd-ui-card>
             <div class="fd-grid fd-gap-xs">
                 <span class="admin-dashboard__muted">{{ `ADMIN_OVERVIEW.${card.key}` | translate }}</span>
-                <strong class="fd-ui-metric-md">{{ card.value | number: card.digits }} {{ card.currency }}</strong>
+                <strong class="fd-ui-metric-md">{{ card.value | number: card.digits : locale() }} {{ card.currency }}</strong>
                 <small class="admin-dashboard__muted">{{ card.hint | translate }}</small>
                 @if (data().previous) {
                     <small class="admin-dashboard__muted"
-                        >{{ 'ADMIN_OVERVIEW.PREVIOUS' | translate }}: {{ card.previous | number: card.digits }} {{ card.currency }}</small
+                        >{{ 'ADMIN_OVERVIEW.PREVIOUS' | translate }}: {{ card.previous | number: card.digits : locale() }}
+                        {{ card.currency }}</small
                     >
                 }
             </div>
@@ -39,6 +40,7 @@
         <h2 class="fd-ui-title-sm">{{ 'ADMIN_OVERVIEW.REVENUE_TREND' | translate }} {{ selectedCurrency() }}</h2>
         <fd-ui-line-chart
             xAxisLabelLayout="stacked"
+            [locale]="locale()"
             [minValue]="0"
             [showAxisLabels]="true"
             [showGrid]="true"
@@ -53,6 +55,7 @@
         <h2 class="fd-ui-title-sm">{{ 'ADMIN_OVERVIEW.REGISTRATIONS' | translate }}</h2>
         <fd-ui-line-chart
             xAxisLabelLayout="stacked"
+            [locale]="locale()"
             [minValue]="0"
             [showAxisLabels]="true"
             [showGrid]="true"
@@ -69,6 +72,7 @@
         <h2 class="fd-ui-title-sm">{{ 'ADMIN_OVERVIEW.AI_TOKENS' | translate }}</h2>
         <fd-ui-line-chart
             xAxisLabelLayout="stacked"
+            [locale]="locale()"
             [minValue]="0"
             [showAxisLabels]="true"
             [showGrid]="true"
@@ -83,14 +87,18 @@
         <div class="fd-grid fd-gap-md">
             <h2 class="fd-ui-title-sm">{{ 'ADMIN_OVERVIEW.NOW' | translate }}</h2>
             <div class="fd-row fd-justify-between fd-gap-sm">
-                <span>{{ 'ADMIN_OVERVIEW.TOTAL_USERS' | translate }}</span><strong>{{ data().totalUsersNow | number }}</strong>
+                <span>{{ 'ADMIN_OVERVIEW.TOTAL_USERS' | translate }}</span><strong>{{
+                    data().totalUsersNow | number: undefined : locale()
+                }}</strong>
             </div>
             <div class="fd-row fd-justify-between fd-gap-sm">
-                <span>{{ 'ADMIN_OVERVIEW.PREMIUM' | translate }}</span><strong>{{ data().premiumUsersNow | number }}</strong>
+                <span>{{ 'ADMIN_OVERVIEW.PREMIUM' | translate }}</span><strong>{{
+                    data().premiumUsersNow | number: undefined : locale()
+                }}</strong>
             </div>
             <div class="fd-row fd-justify-between fd-gap-sm">
                 <a routerLink="/moderation">{{ 'ADMIN_OVERVIEW.PENDING' | translate }}</a><strong>{{
-                    data().pendingReportsNow | number
+                    data().pendingReportsNow | number: undefined : locale()
                 }}</strong>
             </div>
             <a routerLink="/mail-inbox">{{ 'ADMIN_OVERVIEW.OPEN_MAIL' | translate }}</a>

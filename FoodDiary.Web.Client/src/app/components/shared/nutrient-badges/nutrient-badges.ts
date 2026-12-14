@@ -5,6 +5,7 @@ import { FdUiHintDirective, FdUiStopActivationDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
+import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
 import type { QualityGrade } from '../../../shared/models/quality-grade.data';
 
 export type NutrientBadgesQuality = {
@@ -21,6 +22,8 @@ export type NutrientBadgesQuality = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NutrientBadgesComponent {
+    protected readonly locale = injectCurrentLanguage();
+
     public readonly proteins = input.required<number>();
     public readonly fats = input.required<number>();
     public readonly carbs = input.required<number>();

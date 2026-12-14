@@ -17,7 +17,7 @@
                 <div>
                     <span class="daily-progress-card__label fd-ui-overline">{{ 'DAILY_PROGRESS_CARD.CONSUMED' | translate }}</span>
                     <strong class="daily-progress-card__value fd-ui-metric-lg">
-                        {{ consumed() | number: '1.0-0' }} {{ 'DAILY_PROGRESS_CARD.UNIT' | translate }}
+                        {{ consumed() | number: '1.0-0' : locale() }} {{ 'DAILY_PROGRESS_CARD.UNIT' | translate }}
                     </strong>
                 </div>
                 <span class="daily-progress-card__percent fd-ui-metric-lg">{{ progressPercent() }}%</span>
@@ -28,14 +28,16 @@
             <div class="daily-progress-card__meta fd-gap-card-content">
                 <div>
                     <span class="daily-progress-card__meta-label fd-ui-stat-label">{{ 'DAILY_PROGRESS_CARD.GOAL_LABEL' | translate }}</span>
-                    <strong class="fd-ui-stat-value">{{ goal() | number: '1.0-0' }} {{ 'DAILY_PROGRESS_CARD.UNIT' | translate }}</strong>
+                    <strong class="fd-ui-stat-value"
+                        >{{ goal() | number: '1.0-0' : locale() }} {{ 'DAILY_PROGRESS_CARD.UNIT' | translate }}</strong
+                    >
                 </div>
                 <div>
                     <span class="daily-progress-card__meta-label fd-ui-stat-label">{{
                         'DAILY_PROGRESS_CARD.REMAINING_LABEL' | translate
                     }}</span>
                     <strong class="fd-ui-stat-value"
-                        >{{ remaining() | number: '1.0-0' }} {{ 'DAILY_PROGRESS_CARD.UNIT' | translate }}</strong
+                        >{{ remaining() | number: '1.0-0' : locale() }} {{ 'DAILY_PROGRESS_CARD.UNIT' | translate }}</strong
                     >
                 </div>
             </div>
@@ -44,7 +46,7 @@
                 <div>
                     <span class="daily-progress-card__label fd-ui-overline">{{ 'DAILY_PROGRESS_CARD.CONSUMED' | translate }}</span>
                     <strong class="daily-progress-card__value fd-ui-metric-lg">
-                        {{ consumed() | number: '1.0-0' }} {{ 'DAILY_PROGRESS_CARD.UNIT' | translate }}
+                        {{ consumed() | number: '1.0-0' : locale() }} {{ 'DAILY_PROGRESS_CARD.UNIT' | translate }}
                     </strong>
                 </div>
             </div>

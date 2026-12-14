@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiIconComponent } from 'fd-ui-kit';
 import { FdUiAccentSurfaceComponent } from 'fd-ui-kit/accent-surface/fd-ui-accent-surface';
 
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import type { WeeklyCheckInTrendCardViewModel } from '../../lib/weekly-check-in.types';
 
 @Component({
@@ -14,5 +15,7 @@ import type { WeeklyCheckInTrendCardViewModel } from '../../lib/weekly-check-in.
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeeklyCheckInTrendsComponent {
+    protected readonly locale = injectCurrentLanguage();
+
     public readonly trends = input.required<WeeklyCheckInTrendCardViewModel[]>();
 }

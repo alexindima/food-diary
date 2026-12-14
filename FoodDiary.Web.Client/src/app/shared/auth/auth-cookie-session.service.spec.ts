@@ -82,11 +82,11 @@ describe('AuthCookieSessionService lock completion', () => {
         );
         const factory = vi.fn(() => of('cancelled'));
         const queued = service.run(factory).subscribe();
+        const successor = firstValueFrom(service.run(() => of('next')));
         queued.unsubscribe();
         acquire();
-        await vi.waitFor(() => {
-            expect(factory).not.toHaveBeenCalled();
-        });
+        await expect(successor).resolves.toBe('next');
+        expect(factory).not.toHaveBeenCalled();
     });
 
     it('releases the next writer after an error or a factory exception', () => {
